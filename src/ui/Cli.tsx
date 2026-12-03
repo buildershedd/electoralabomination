@@ -2,12 +2,20 @@
 // `show` to see every setting, `set <setting> <value>` to change one; parties and tickets have their
 // own commands. Tab completes, the up and down arrows walk back through what was typed. Command words
 // are the same in every language, as on a real command line; what the terminal answers is translated.
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { Baseline, Chamber, PrFormula, Settings, System } from "../engine/types.ts";
 import { sizePresets } from "../engine/defaults.ts";
 import { emptyTicket } from "../engine/tickets.ts";
-import { localParty, t, type Key } from "../i18n/core.ts";
-import { resetAll, shareHash, undo, update, useApp } from "../state/store.ts";
+import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
+import { resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
+import { getPrefs, setPrefs } from "../state/prefs.ts";
+import { THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { RunCtx } from "./context.ts";
+import { chamberName } from "./util.ts";
+import { ascii, lead } from "./tty/AsciiMap.tsx";
+import { onTtyRun, setZoom } from "./tty/ttyState.ts";
+import { openNight } from "./night/Night.tsx";
+import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { chooseChamber, SYSTEMS } from "./Ballot.tsx";
 import { fmt, pct } from "./util.ts";
@@ -22,6 +30,12 @@ const onOff = (v: boolean) => (v ? "on" : "off");
 const SETTINGS = ["chamber", "size", "system", "mene", "formula", "threshold", "baseline", "squeeze", "expanded"] as const;
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
+/** the commands that replace the rest of the page when the command line is the whole app */
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "lang", "night", "infobox", "about"];
+const bar = (n: number, of: number, w = 24) => {
+  const k = of > 0 ? Math.round((n / of) * w) : 0;
+  return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
+};
 const FORMULAS: PrFormula[] = ["dhondt", "sainte-lague", "hare"];
 const BASELINES: Baseline[] = ["2024", "2026", "ideology"];
 const CHAMBERS: Chamber[] = ["house", "senate", "president"];
@@ -71,11 +85,12 @@ function words(line: string): string[] {
 }
 const pad = (s: string, n: number) => (s.length >= n ? s + " " : s + " ".repeat(n - s.length));
 
-export default function Cli() {
+export default function Cli({ app = false }: { app?: boolean }) {
   const s = useApp((st) => st.settings);
+  const info = useContext(RunCtx);
   const [rows, setRows] = useState<Row[]>(() => [
-    { kind: "head", text: "ELECTORAL ABOMINATION  ·  settings shell" },
-    { kind: "out", text: t("cli.welcome") },
+    { kind: "head", text: app ? "ELECTORAL ABOMINATION - tty1" : "ELECTORAL ABOMINATION - settings shell" },
+    { kind: "out", text: t(app ? "tty.welcome" : "cli.welcome") },
   ]);
   const [line, setLine] = useState("");
   const [past, setPast] = useState<string[]>([]);
@@ -85,6 +100,13 @@ export default function Cli() {
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [rows]);
+  // commands typed for us (a click on the map, a function key)
+  const runRef = useRef<(raw: string) => void>(() => {});
+  runRef.current = (raw: string) => {
+    if (raw === "clear") return setRows([]);
+    setRows((r) => [...r.slice(-400), { kind: "in", text: raw }, ...run(raw)]);
+  };
+  useEffect(() => (app ? onTtyRun((c) => runRef.current(c)) : undefined), [app]);
 
   const partyOf = (id: string) => {
     const want = id.toLowerCase();
@@ -113,15 +135,28 @@ export default function Cli() {
           ["party <id> swing <-15..15>", t("cli.hSwing")],
           ["party <id> ballot on|off", t("cli.hBallot")],
           ["party <id> major on|off", t("cli.hMajor")],
-          ["party <id> name \"…\"", t("cli.hName")],
+          ["party <id> name \"...\"", t("cli.hName")],
           ["party <id> color #rrggbb", t("cli.hColor")],
           ["party <id> pos <econ> <diplo> <cult>", t("cli.hPos")],
           ["tickets", t("cli.hTickets")],
-          ["ticket <id> pres|vp \"…\"", t("cli.hTicket")],
-          ["undo · reset · link", `${t("foot.undo")} · ${t("foot.reset")} · ${t("foot.copy")}`],
-          ["clear · history", t("cli.hClear")],
+          ["ticket <id> pres|vp \"...\"", t("cli.hTicket")],
+          ["undo / reset / link", `${t("foot.undo")} / ${t("foot.reset")} / ${t("foot.copy")}`],
+          ["clear / history", t("cli.hClear")],
         ];
-        return [out(t("cli.helpHead"), "head"), ...lines.map(([a, b]) => out(`  ${a}\n      ${b}`)), out(t("cli.helpSettings", { list: SETTINGS.join(", ") }))];
+        const appLines: [string, string][] = app
+          ? [
+              ["results", t("tty.hResults")],
+              ["state <id>", t("tty.hState")],
+              ["canvass", t("tty.hCanvass")],
+              ["zoom <id> / zoom out", t("tty.hZoom")],
+              ["resim", t("tty.hResim")],
+              ["theme <id>", t("tty.hTheme")],
+              ["lang <id>", t("tty.hLang")],
+              ["night / infobox", t("tty.hNight")],
+              ["about", t("tty.hAbout")],
+            ]
+          : [];
+        return [out(t("cli.helpHead"), "head"), ...[...appLines, ...lines].map(([a, b]) => out(`  ${a}\n      ${b}`)), out(t("cli.helpSettings", { list: SETTINGS.join(", ") }))];
       }
       case "show":
       case "ls":
@@ -236,7 +271,7 @@ export default function Cli() {
           out(t("tab.tickets"), "head"),
           ...s.parties.filter((p) => !s.removed.includes(p.id)).map((p) => {
             const tk = s.tickets[p.id] ?? emptyTicket();
-            return out(`  ${pad(p.id, 6)}${tk.pres.name || "—"}\n        vp ${tk.vp.name || "—"}`);
+            return out(`  ${pad(p.id, 6)}${tk.pres.name || "-"}\n        vp ${tk.vp.name || "-"}`);
           }),
         ];
       }
@@ -251,7 +286,7 @@ export default function Cli() {
           const cur = st.tickets[p.id] ?? emptyTicket();
           return { tickets: { ...st.tickets, [p.id]: { ...cur, [role]: { ...cur[role as "pres" | "vp"], name } } } };
         }, `ticket:${p.id}:${role}:name`);
-        return [out(t("cli.set", { name: `${p.id}.${role}`, value: name || "—" }), "ok")];
+        return [out(t("cli.set", { name: `${p.id}.${role}`, value: name || "-" }), "ok")];
       }
       case "undo":
         undo();
@@ -271,9 +306,96 @@ export default function Cli() {
         return [];
       case "history":
         return past.map((p, i) => out(`  ${String(i + 1).padStart(3)}  ${p}`));
+      case "results":
+      case "tally": {
+        if (!app || !info) break;
+        const r = info.run;
+        const order = r.parties.map((_, j) => j).filter((j) => r.totals[j] > 0 || (r.votes[j] ?? 0) >= 0.5).sort((a, b) => r.totals[b] - r.totals[a]);
+        return [
+          out(`${chamberName(s)} - ${t("app.needed", { n: r.majority })}`, "head"),
+          ...order.map((j) => {
+            const p = localParty(r.parties[j]);
+            const won = r.totals[j] >= r.majority ? " *" : "";
+            return out(`  ${pad(p.short, 6)}${bar(r.totals[j], r.totalSeats, 16)} ${fmt(r.totals[j])}${won}\n        ${p.name} - ${pct(r.votes[j] ?? 0, 1)}`);
+          }),
+        ];
+      }
+      case "state":
+      case "place": {
+        if (!app || !info) break;
+        const q = args.join(" ").toLowerCase();
+        const e = info.run.entities.find((x) => x.id.toLowerCase() === q || x.name.toLowerCase() === q) ?? info.run.entities.find((x) => x.name.toLowerCase().startsWith(q));
+        if (!q || !e) return [err(t("tty.noState", { id: args.join(" ") }))];
+        const r = info.run;
+        const l = lead(e);
+        const order = r.parties.map((_, j) => j).filter((j) => (e.shares[j] ?? 0) >= 0.5 || e.seats[j] > 0).sort((a, b) => e.shares[b] - e.shares[a]);
+        return [
+          out(`${e.id} - ${e.name} - ${fmt(e.total)} ${t("tty.seats")}`, "head"),
+          ...order.map((j) => out(`  ${pad(localParty(r.parties[j]).short, 6)}${bar(e.shares[j], 100, 16)} ${pct(e.shares[j], 1)}  ${e.seats[j] ? `[${e.seats[j]}]` : ""}`)),
+          ...(e.districts ? [out(`  ${t("tty.districts", { n: e.districts.length })}`)] : []),
+          out(`  ${l.j >= 0 ? localParty(r.parties[l.j]).short : "-"} +${(l.margin * 100).toFixed(1)}`, "ok"),
+        ];
+      }
+      case "canvass": {
+        if (!app || !info) break;
+        const r = info.run;
+        const by = (args[0] ?? "").toLowerCase();
+        const list = r.entities.map((e) => ({ e, l: lead(e) }));
+        if (by === "margin") list.sort((a, b) => a.l.margin - b.l.margin);
+        else if (by === "seats") list.sort((a, b) => b.e.total - a.e.total);
+        return [
+          out(t("tty.canvassHead"), "head"),
+          ...list.map(({ e, l }) => out(`  ${pad(e.id, 5)}${pad(l.j >= 0 ? localParty(r.parties[l.j]).short : "-", 6)}${pad("+" + (l.margin * 100).toFixed(1), 7)}${pad(String(e.total), 5)}${e.name}`)),
+        ];
+      }
+      case "zoom": {
+        if (!app || !info) break;
+        const q = args.join(" ").toLowerCase();
+        if (!q || q === "out" || q === "us" || q === "all") {
+          setZoom(null);
+          return [out(t("tty.zoomOut"), "ok")];
+        }
+        const e = info.run.entities.find((x) => x.id.toLowerCase() === q || x.name.toLowerCase() === q) ?? info.run.entities.find((x) => x.name.toLowerCase().startsWith(q));
+        if (!e) return [err(t("tty.noState", { id: args.join(" ") }))];
+        setZoom(e.id);
+        return [out(t("tty.zoomIn", { name: e.name }), "ok")];
+      }
+      case "resim":
+        if (!app) break;
+        resimulate();
+        return [out(t("view.resimDone"), "ok")];
+      case "theme": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        const pick = THEME_PICKS.find((x) => x.id === v);
+        if (!pick) return [out(t("tty.themes"), "head"), ...THEME_PICKS.map((x) => out(`  ${pad(x.id, 16)}${t(x.label)}${x.id === getPrefs().theme ? "  *" : ""}`))];
+        setPrefs({ theme: v as ThemePick });
+        return [out(t("cli.set", { name: "theme", value: v }), "ok")];
+      }
+      case "lang": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        const l = LANGS.find((x) => x.id === v);
+        if (!l) return [out(t("disp.language"), "head"), ...LANGS.map((x) => out(`  ${pad(x.id, 6)}${x.name}${x.id === getPrefs().lang ? "  *" : ""}`))];
+        setPrefs({ lang: v as Lang });
+        return [];
+      }
+      case "night":
+        if (!app) break;
+        if (s.chamber !== "president") return [err(t("cli.notHere", { name: "night" }))];
+        openNight();
+        return [out(t("tty.opened"), "ok")];
+      case "infobox":
+        if (!app) break;
+        openInfobox();
+        return [out(t("tty.opened"), "ok")];
+      case "about":
+        if (!app) break;
+        return [out(t("about.title"), "head"), ...(["votes", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}`))];
       default:
-        return [err(t("cli.unknown", { cmd }))];
+        break;
     }
+    return [err(t("cli.unknown", { cmd }))];
   }
 
   const submit = () => {
@@ -292,7 +414,10 @@ export default function Cli() {
     const idx = fresh ? w.length : w.length - 1;
     const stem = fresh ? "" : (w[idx] ?? "");
     let opts: string[] = [];
-    if (idx <= 0) opts = COMMANDS;
+    if (idx <= 0) opts = app ? [...APP_COMMANDS, ...COMMANDS] : COMMANDS;
+    else if (["state", "zoom"].includes(w[0])) opts = idx === 1 ? (info?.run.entities.map((e) => e.id) ?? []) : [];
+    else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
+    else if (w[0] === "lang") opts = idx === 1 ? LANGS.map((x) => x.id) : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];
     else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];
     else if (w[0] === "show") opts = idx === 1 ? ["parties", "tickets"] : [];
@@ -330,12 +455,12 @@ export default function Cli() {
   };
 
   return (
-    <section id="ballot" className="ballot mode-cli cli" aria-label={t("ballot.label")} dir="ltr" onClick={() => input.current?.focus()}>
+    <section id={app ? "tty-cli" : "ballot"} className={app ? "tty-cli cli" : "ballot mode-cli cli"} aria-label={t("ballot.label")} dir="ltr" onClick={() => window.getSelection()?.toString() || input.current?.focus()}>
       <div className="cli-out" ref={box} role="log" aria-live="polite">
         {rows.map((r, i) => (
           <div key={i} className={`cli-row cli-k-${r.kind}`}>
             {r.kind === "in" ? <span className="cli-ps">ea&gt; </span> : null}
-            {r.text}
+            {app ? ascii(r.text) : r.text}
           </div>
         ))}
       </div>

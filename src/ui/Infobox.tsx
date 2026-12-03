@@ -36,6 +36,9 @@ const useOpen = () =>
     () => open,
   );
 
+/** open the infobox maker (the Terminal theme's `infobox` command) */
+export const openInfobox = () => setOpen(true);
+
 export function InfoboxButton() {
   return (
     <button type="button" className="ib-btn" onClick={() => setOpen(true)}>

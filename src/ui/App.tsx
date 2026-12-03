@@ -17,6 +17,7 @@ import Coalition from "./Coalition.tsx";
 import StatePage from "./StatePage.tsx";
 import RacePicker from "./RacePicker.tsx";
 import TtyBar from "./TtyBar.tsx";
+import TerminalApp from "./tty/TerminalApp.tsx";
 import { NightButton, NightLayer } from "./night/Night.tsx";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
@@ -128,6 +129,16 @@ export default function App() {
   const racePills = !!th.moved?.includes("chamber");
   // a new state starts unzoomed, coloured by district
   useEffect(() => setUi({ zoomed: null, hover: null }), [selected]);
+
+  // the Terminal theme is a text console of its own: a command line and an ASCII map
+  if (th.id === "terminal")
+    return (
+      <RunCtx.Provider value={info}>
+        <TerminalApp />
+        <NightLayer />
+        <InfoboxLayer />
+      </RunCtx.Provider>
+    );
 
   return (
     <RunCtx.Provider value={info}>

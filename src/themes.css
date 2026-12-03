@@ -131,8 +131,8 @@
    cyan menu bar on top, black status line, double-line boxes with titles in the border,
    cyan bar on the current choice, grey dialogs with hard black shadows, function-key bar
    at the bottom, parties in the 16-colour console palette. */
-:root[data-theme="terminal"] { --head-weight: 400; --tty-blue: #0000aa; --tty-cyan: #00aaaa; --tty-gray: #aaaaaa; --tty-yellow: #ffff55; }
-:root[data-theme="terminal"] body { background: #0000aa; padding-bottom: 34px; -webkit-font-smoothing: none; font-smooth: never; }
+:root[data-theme="terminal"] { --head-weight: 400; --tty-blue: #000000; --tty-cyan: #00aaaa; --tty-gray: #aaaaaa; --tty-yellow: #ffff55; }
+:root[data-theme="terminal"] body { background: #000000; padding-bottom: 34px; -webkit-font-smoothing: none; font-smooth: never; }
 :root[data-theme="terminal"] body *:not(.nb-stage, .nb-stage *) { font-family: var(--font) !important; font-size: 20px !important; line-height: 1.2 !important; letter-spacing: 0 !important; font-weight: 400 !important; font-style: normal !important; text-transform: none !important; border-radius: 0 !important; box-shadow: none; text-shadow: none; }
 :root[data-theme="terminal"] :is(.finding, .masthead h1, .page-head h2) { font-size: 40px !important; line-height: 1 !important; }
 :root[data-theme="terminal"] :is(h2, h3, h4, .canvass summary, .figs dd, .sp-head h3) { color: var(--tty-yellow); }
@@ -822,3 +822,40 @@
   :root[data-theme="encyclopedia"] .masthead, :root[data-theme="encyclopedia"] .layout { max-width: 2600px; }
 }
 
+
+/* ── Terminal theme as a text console: status line, command line, ASCII map, function keys ── */
+:root[data-theme="terminal"] body .tty-app { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #000; color: #fff; z-index: 1; }
+:root[data-theme="terminal"] body .tty-app .tty-status { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 1ch; background: #000; color: #aaa; }
+:root[data-theme="terminal"] body .tty-app .tty-title { color: #fff; }
+:root[data-theme="terminal"] body .tty-app .cli-line input, :root[data-theme="terminal"] body .tty-app .cli-line input:focus { background: transparent !important; color: #fff !important; outline: none !important; box-shadow: none !important; border: 0 !important; }
+:root[data-theme="terminal"] body .tty-app .tty-need { margin-inline-start: auto; }
+:root[data-theme="terminal"] body .tty-app .tty-panes { display: grid; grid-template-columns: minmax(34ch, 2fr) minmax(0, 3fr); min-height: 0; }
+:root[data-theme="terminal"] body .tty-app .tty-frame { display: flex; flex-direction: column; min-height: 0; margin: 0; padding: 0; border: 0; background: #000; color: #aaa; }
+:root[data-theme="terminal"] body .tty-app .tty-rule { display: flex; white-space: pre; overflow: hidden; flex: none; color: #aaa; }
+:root[data-theme="terminal"] body .tty-app .tty-rule .tty-fill { flex: 1; overflow: hidden; min-width: 0; }
+:root[data-theme="terminal"] body .tty-app .tty-rule span:first-child { color: #fff; }
+:root[data-theme="terminal"] body .tty-app .tty-sides { display: flex; flex: 1; min-height: 0; }
+:root[data-theme="terminal"] body .tty-app .tty-bar { flex: none; white-space: pre; overflow: hidden; color: #aaa; }
+:root[data-theme="terminal"] body .tty-app .tty-inner { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; color: #fff; }
+:root[data-theme="terminal"] body .tty-app .tty-cli { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 0; margin: 0; padding: 0; background: none; }
+:root[data-theme="terminal"] body .tty-app .tty-cli .cli-out { flex: 1; height: auto; min-height: 0; }
+:root[data-theme="terminal"] body .tty-app .tty-cli .cli-line { border-top: 0; }
+:root[data-theme="terminal"] body .tty-app .tty-mapbox { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0 0.5ch; }
+:root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-family: "Courier New", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace !important; font-size: 22px !important; line-height: 1 !important; letter-spacing: 0 !important; }
+:root[data-theme="terminal"] body .tty-app .tty-map-text { margin: 0; flex: 1; min-height: 0; overflow: hidden; white-space: pre; cursor: crosshair; color: #555; }
+:root[data-theme="terminal"] body .tty-app .tty-map-row { height: 1em; }
+:root[data-theme="terminal"] body .tty-app .tty-probe { position: absolute; visibility: hidden; display: inline-block; white-space: pre; flex: none; }
+:root[data-theme="terminal"] body .tty-app :is(.tty-map-status, .tty-legend) { color: var(--tty-gray); padding: 0 0.5ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-theme="terminal"] body .tty-app .tty-map-status { color: #fff; }
+:root[data-theme="terminal"] body .tty-app .tty-keys { position: static; inset: auto; display: flex; flex-wrap: wrap; gap: 0 1ch; background: #000; padding: 0 1ch; }
+:root[data-theme="terminal"] body .tty-app .tty-keys button { background: none; border: 0; color: #000; padding: 0; min-height: 0; cursor: pointer; }
+:root[data-theme="terminal"] body .tty-app .tty-keys button b { color: #fff; background: none; margin-inline-end: 0.5ch; }
+:root[data-theme="terminal"] body .tty-app .tty-keys button { color: #000; background: var(--tty-cyan); padding: 0 0.5ch; }
+:root[data-theme="terminal"] body .tty-app .tty-keys button b { background: #000; padding: 0 0.5ch; margin-inline-start: -0.5ch; }
+:root[data-theme="terminal"] body .tty-app .tty-leave { margin-inline-start: auto; color: var(--tty-gray); }
+:root[data-theme="terminal"] body .tty-app .tty-keys button::before, :root[data-theme="terminal"] body .tty-app .tty-keys button::after { content: none; }
+@media (max-width: 800px) {
+  :root[data-theme="terminal"] body .tty-app .tty-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); }
+  :root[data-theme="terminal"] body .tty-app .tty-map { order: -1; }
+  :root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-size: 13px !important; }
+}

@@ -107,6 +107,9 @@ const useNightUi = () =>
   );
 
 /** The button in President mode that opens the broadcast. */
+/** open the election-night broadcast (the Terminal theme's `night` command) */
+export const openNight = () => setNight({ open: true });
+
 export function NightButton() {
   return (
     <div className="night-entry">

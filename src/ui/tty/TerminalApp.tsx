@@ -1,0 +1,75 @@
+// The Terminal theme as a whole: a text console. A status line along the top, the command line on the
+// left (everything the rest of the page does is a command there), the map drawn in ASCII on the right,
+// and the function keys along the bottom. Click a place on the map to look it up.
+import { useContext, useEffect } from "react";
+import { localParty, t } from "../../i18n/core.ts";
+import { resetAll, resimulate, undo, useApp } from "../../state/store.ts";
+import { RunCtx } from "../context.ts";
+import Cli from "../Cli.tsx";
+import { chamberName } from "../util.ts";
+import AsciiMap, { ascii } from "./AsciiMap.tsx";
+import Frame from "./Frame.tsx";
+import { setZoom, ttyRun, useZoom } from "./ttyState.ts";
+import { vgaPair } from "../../theme/themes.ts";
+
+const KEYS: { k: string; label: Parameters<typeof t>[0]; act: () => void }[] = [
+  { k: "F1", label: "tty.help", act: () => ttyRun("help") },
+  { k: "F2", label: "tty.results", act: () => ttyRun("results") },
+  { k: "F3", label: "tty.setup", act: () => ttyRun("show") },
+  { k: "F4", label: "tty.canvass", act: () => ttyRun("canvass") },
+  { k: "F5", label: "tty.resim", act: () => resimulate() },
+  { k: "F8", label: "tty.undo", act: () => undo() },
+  { k: "F9", label: "tty.reset", act: () => resetAll() },
+  { k: "Esc", label: "tty.back", act: () => setZoom(null) },
+];
+
+export default function TerminalApp() {
+  const info = useContext(RunCtx);
+  const s = useApp((st) => st.settings);
+  const zoom = useZoom();
+  const r = info.run;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const key = KEYS.find((x) => x.k === e.key || (x.k === "Esc" && e.key === "Escape"));
+      if (!key) return;
+      e.preventDefault();
+      key.act();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const order = r.parties.map((_, j) => j).filter((j) => r.totals[j] > 0).sort((a, b) => r.totals[b] - r.totals[a]);
+  return (
+    <div className="tty-app">
+      <header className="tty-status">
+        <span className="tty-title">{ascii(t("app.title"))}</span>
+        <span>{ascii(chamberName(s))}</span>
+        {order.slice(0, 6).map((j) => (
+          <span key={j} style={{ color: vgaPair(r.parties[j].color)[0] }}>
+            {localParty(r.parties[j]).short} {r.totals[j]}
+            {r.totals[j] >= r.majority ? " *" : ""}
+          </span>
+        ))}
+        <span className="tty-need">{ascii(t("app.needed", { n: r.majority }))}</span>
+      </header>
+      <main className="tty-panes">
+        <Frame title="tty1" className="tty-cli-frame" label={t("ballot.label")}>
+          <Cli app />
+        </Frame>
+        <Frame title={ascii(zoom ? (r.entities.find((e) => e.id === zoom)?.name ?? zoom) : t("map.region"))} className="tty-map" label={t("map.region")}>
+          <AsciiMap run={r} expanded={s.expanded} zoom={zoom} onPick={(id) => ttyRun(`state ${id}`)} />
+          <div className="tty-legend">{`# >=20  % >=10  + >=5  : <5 ${ascii(t("tty.marginPts"))}`}</div>
+        </Frame>
+      </main>
+      <footer className="tty-keys">
+        {KEYS.map((x) => (
+          <button key={x.k} type="button" onClick={x.act}>
+            <b>{x.k}</b>
+            {ascii(t(x.label))}
+          </button>
+        ))}
+        <span className="tty-leave">{ascii(t("tty.leave"))}</span>
+      </footer>
+    </div>
+  );
+}
