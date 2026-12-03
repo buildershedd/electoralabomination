@@ -161,45 +161,45 @@
    progress bars carry a travelling shine; the command link (green arrow, blue text) for the big
    action; a glow follows the pointer along the taskbar; balloon tips rise from the taskbar; the
    busy indicator is a turning ring. Transitions sit around 167–250 ms with a soft landing. */
-:root[data-theme="aero"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill) { position: relative; isolation: isolate; }
-:root[data-theme="aero"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill)::before {
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill) { position: relative; isolation: isolate; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill)::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: var(--aero-btn-hover); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 4px rgba(60, 160, 230, 0.45); opacity: 0; transition: opacity 0.6s ease-out;
 }
-:root[data-theme="aero"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover::before { opacity: 1; transition-duration: 0.05s; }
-:root[data-theme="aero"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover { background: var(--aero-btn); }
-:root[data-theme="aero"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):active::before { background: var(--aero-btn-down); }
-:root[data-theme="aero"] .chip[aria-pressed="true"]::before, :root[data-theme="aero"] .view-btns .panel-btn[aria-expanded="false"]::before { opacity: 1; background: var(--aero-btn-down); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover::before { opacity: 1; transition-duration: 0.05s; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover { background: var(--aero-btn); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):active::before { background: var(--aero-btn-down); }
+:root:is([data-theme="aero"], [data-theme="view"]) .chip[aria-pressed="true"]::before, :root:is([data-theme="aero"], [data-theme="view"]) .view-btns .panel-btn[aria-expanded="false"]::before { opacity: 1; background: var(--aero-btn-down); }
 /* list selection fades too */
-:root[data-theme="aero"] :is(.opt, .closest button, .dlist li button, .co-list button) { transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s; }
-:root[data-theme="aero"] :is(.opt, .closest button, .dlist li button, .co-list button):hover { transition-duration: 0.05s; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.opt, .closest button, .dlist li button, .co-list button) { transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.opt, .closest button, .dlist li button, .co-list button):hover { transition-duration: 0.05s; }
 /* the progress bar shine */
-:root[data-theme="aero"] .seatbar-track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: 28%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); animation: aero-shine 3s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+:root:is([data-theme="aero"], [data-theme="view"]) .seatbar-track::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: 28%; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent); animation: aero-shine 3s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
 @keyframes aero-shine { from { transform: translateX(-110%); } 70%, to { transform: translateX(380%); } }
-:root[data-theme="aero"] .seatbar-track { overflow: hidden; }
+:root:is([data-theme="aero"], [data-theme="view"]) .seatbar-track { overflow: hidden; }
 /* the command link */
-:root[data-theme="aero"] .night-entry .night-btn {
+:root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn {
   display: inline-flex; align-items: center; gap: 10px; min-height: 42px; padding: 6px 16px 6px 10px; border: 1px solid transparent; border-radius: 3px;
   background: transparent; box-shadow: none; color: #151c55; font: 400 16px/1.2 var(--font); animation: none; transition: background-color 0.5s, border-color 0.5s;
 }
-:root[data-theme="aero"] .night-entry .night-btn::before { content: "➜"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; background: radial-gradient(circle at 50% 30%, #9ae27a, #2f9a1d 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.35); }
-:root[data-theme="aero"] .night-entry .night-btn .night-dot { display: none; }
-:root[data-theme="aero"] .extras-row { background: rgba(255, 255, 255, 0.92); border-radius: 4px; padding: 6px 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.3); }
-:root[data-theme="aero"] .extras-row .night-note { color: #5a6270; text-shadow: none; }
-:root[data-theme="aero"] .night-entry .night-btn:hover { background: linear-gradient(#f5fbfe, #e3f2fb); border-color: #b8d6fb; transition-duration: 0.05s; }
+:root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn::before { content: "➜"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; background: radial-gradient(circle at 50% 30%, #9ae27a, #2f9a1d 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.35); }
+:root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn .night-dot { display: none; }
+:root:is([data-theme="aero"], [data-theme="view"]) .extras-row { background: rgba(255, 255, 255, 0.92); border-radius: 4px; padding: 6px 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.3); }
+:root:is([data-theme="aero"], [data-theme="view"]) .extras-row .night-note { color: #5a6270; text-shadow: none; }
+:root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn:hover { background: linear-gradient(#f5fbfe, #e3f2fb); border-color: #b8d6fb; transition-duration: 0.05s; }
 /* the taskbar glow follows the pointer */
-:root[data-theme="aero"] .sticky-bar:hover { background-image: radial-gradient(circle 120px at var(--hx, 50%) 100%, rgba(140, 200, 255, 0.45), transparent 70%), linear-gradient(rgba(96, 110, 124, 0.55), rgba(22, 28, 34, 0.82) 48%, rgba(0, 0, 0, 0.9) 50%, rgba(10, 14, 18, 0.92)); }
+:root:is([data-theme="aero"], [data-theme="view"]) .sticky-bar:hover { background-image: radial-gradient(circle 120px at var(--hx, 50%) 100%, rgba(140, 200, 255, 0.45), transparent 70%), linear-gradient(rgba(96, 110, 124, 0.55), rgba(22, 28, 34, 0.82) 48%, rgba(0, 0, 0, 0.9) 50%, rgba(10, 14, 18, 0.92)); }
 /* busy ring */
-:root[data-theme="aero"] :is(.map-loading, .page-loader)::before { content: ""; display: block; width: 30px; height: 30px; margin: 0 auto 10px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(60, 180, 240, 0) 0%, #6fd2ff 60%, #1b74c8 100%); -webkit-mask: radial-gradient(circle, transparent 50%, #000 52%); mask: radial-gradient(circle, transparent 50%, #000 52%); animation: lg-spokes 1.1s linear infinite; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.map-loading, .page-loader)::before { content: ""; display: block; width: 30px; height: 30px; margin: 0 auto 10px; border-radius: 50%; background: conic-gradient(from 0deg, rgba(60, 180, 240, 0) 0%, #6fd2ff 60%, #1b74c8 100%); -webkit-mask: radial-gradient(circle, transparent 50%, #000 52%); mask: radial-gradient(circle, transparent 50%, #000 52%); animation: lg-spokes 1.1s linear infinite; }
 /* balloon tip from the taskbar */
-:root[data-theme="aero"] .ea-toast {
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-toast {
   bottom: 52px; right: 16px; max-width: 300px; padding: 10px 14px 10px 40px; border: 1px solid #767676; border-radius: 5px; color: #1e1e1e; font: 400 13px/1.35 var(--font);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%233a87d8'/%3E%3Ccircle cx='10' cy='10' r='9' fill='url(%23g)'/%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.55'/%3E%3Cstop offset='.5' stop-color='%23fff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='10' y='14.5' font-size='12' font-family='Georgia' font-weight='bold' fill='white' text-anchor='middle'%3Ei%3C/text%3E%3C/svg%3E") 12px 10px / 18px no-repeat, linear-gradient(#ffffff, #e4e5f0);
   box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.35); transform: translateY(6px); transition: opacity 0.25s ease-out, transform 0.25s ease-out;
 }
-:root[data-theme="aero"] .ea-toast::after { content: ""; position: absolute; right: 26px; bottom: -11px; width: 18px; height: 11px; background: #e4e5f0; clip-path: polygon(0 0, 100% 0, 100% 100%); filter: drop-shadow(0 1px 0 #767676); }
-:root[data-theme="aero"] .ea-toast.show { opacity: 1; transform: none; }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-toast::after { content: ""; position: absolute; right: 26px; bottom: -11px; width: 18px; height: 11px; background: #e4e5f0; clip-path: polygon(0 0, 100% 0, 100% 100%); filter: drop-shadow(0 1px 0 #767676); }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-toast.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-theme="aero"] .seatbar-track::before { animation: none; display: none; }
+  :root:is([data-theme="aero"], [data-theme="view"]) .seatbar-track::before { animation: none; display: none; }
 }
 
 /* ═══ METRO (Windows 8.1) ════════════════════════════════════════════════════════

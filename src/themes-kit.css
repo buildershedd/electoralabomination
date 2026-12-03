@@ -43,7 +43,7 @@
   --k-row-hover: var(--ng-faint); --k-sel: rgba(255, 138, 0, 0.16); --k-sel-ring: inset 3px 0 0 var(--ng-amber); --k-ok: var(--ng-green); --k-link: var(--ng-amber); --k-accent: var(--ng-amber); --k-danger: var(--ng-red);
   --k-h-font: 700 19px/1.15 var(--font); --k-h-fg: var(--ng-amber); --k-h-tt: uppercase; --k-h-ls: 0.12em; --k-bar-r: 0;
 }
-:root[data-theme="aero"] {
+:root:is([data-theme="aero"], [data-theme="view"]) {
   --k-card-bg: linear-gradient(#fff, #fff) padding-box, var(--aero-frame) border-box; --k-card-bd: 7px solid transparent; --k-card-r: 8px;
   --k-card-sh: 0 0 0 1px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(80, 104, 128, 0.55), 0 10px 30px rgba(0, 0, 0, 0.45); --k-card-pad: 12px 14px; --k-card-blur: blur(10px);
   --k-btn-bg: var(--aero-btn); --k-btn-fg: #000; --k-btn-bd: 1px solid #707070; --k-btn-r: 3px; --k-btn-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.75); --k-btn-font: 400 13.5px/1.2 var(--font); --k-btn-h: 26px; --k-btn-pad: 3px 14px; --k-btn-hover: var(--aero-btn-hover); --k-btn-tt: none; --k-btn-ls: normal; --k-btn-clip: none;
@@ -70,12 +70,12 @@
 :root[data-family="glass"] .page-head h2 { font-weight: 700; letter-spacing: -0.025em; }
 :root[data-family="material"] .page-head h2 { font-weight: 400; }
 :root[data-theme="newgen"] .page-head h2 { font: 800 clamp(30px, 3.6vw, 52px)/1 var(--font-head); color: #fff; text-transform: uppercase; transform: scaleX(0.84); transform-origin: 0 0; width: calc(100% / 0.84); }
-:root[data-theme="aero"] .page-head h2 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); font-weight: 400; }
-:root[data-theme="aero"] .page-crumbs { color: #d8ecff; }
-:root[data-theme="aero"] .page-crumbs button { color: #fff; }
+:root:is([data-theme="aero"], [data-theme="view"]) .page-head h2 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); font-weight: 400; }
+:root:is([data-theme="aero"], [data-theme="view"]) .page-crumbs { color: #d8ecff; }
+:root:is([data-theme="aero"], [data-theme="view"]) .page-crumbs button { color: #fff; }
 :root[data-theme="metro"] .page-head h2 { font: 300 42px/1.1 var(--font-head); }
 :root[data-kit] .page-crumbs button { color: var(--k-link); text-decoration-color: color-mix(in srgb, var(--k-link) 45%, transparent); }
-:root[data-theme="aero"] .page-crumbs button { color: #fff; }
+:root:is([data-theme="aero"], [data-theme="view"]) .page-crumbs button { color: #fff; }
 :root[data-kit] .page-loader { font: 500 15px/1.4 var(--font); }
 
 /* ---------- buttons the theme blocks don't list ---------- */
@@ -89,7 +89,7 @@
 :root[data-theme="metro"] :is(.page-back, .race-pill, .map-failed button, .co-list + button, .coalition > button):active { background: #fff; color: #000; }
 :root[data-family="glass"] .page-back { color: var(--accent); }
 :root[data-family="glass"] .page-back::before { content: ""; }
-:root[data-theme="aero"] :is(.page-back, .race-pill, .map-failed button, .co-list + button, .coalition > button):hover { border-color: #3c7fb1; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.page-back, .race-pill, .map-failed button, .co-list + button, .coalition > button):hover { border-color: #3c7fb1; }
 
 /* ---------- results tables (state page, state panel, counties) ---------- */
 :root[data-kit] :is(.rtable thead th, .sp-table thead th, .county-table thead th) { color: var(--k-head-fg); border-bottom: var(--k-head-bd); background: var(--k-head-bg); text-transform: var(--k-head-tt); letter-spacing: var(--k-head-ls); font-weight: 600; }
@@ -117,8 +117,8 @@
 :root[data-family="material"] .page-card .rtable { margin-inline: -20px; }
 :root[data-family="material"] .page-card .rtable :is(th, td):first-child { padding-inline-start: 20px; }
 :root[data-family="material"] .page-card .rtable :is(th, td):last-child { padding-inline-end: 20px; }
-:root[data-theme="aero"] :is(.rtable tbody tr, .county-table tbody tr):hover :is(th, td) { background: transparent; }
-:root[data-theme="aero"] :is(.rtable tbody tr, .county-table tbody tr):hover { background: var(--k-row-hover); box-shadow: inset 0 0 0 1px #b8d6fb; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.rtable tbody tr, .county-table tbody tr):hover :is(th, td) { background: transparent; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.rtable tbody tr, .county-table tbody tr):hover { background: var(--k-row-hover); box-shadow: inset 0 0 0 1px #b8d6fb; }
 
 /* ---------- district list ---------- */
 :root[data-kit] .dlist ol { border-top: var(--k-head-bd); border-bottom: 1px solid var(--k-sep); border-radius: 0; }
@@ -133,18 +133,18 @@
 :root[data-family="material"] .co-chip[aria-pressed="true"] { border-color: transparent; color: var(--md-on-secondary-container); }
 :root[data-theme="metro"] .co-chip[aria-pressed="true"] { background: #fff; color: #000; }
 :root[data-theme="newgen"] .co-chip[aria-pressed="true"] { background: var(--ng-amber); color: #000; }
-:root[data-theme="aero"] .co-chip[aria-pressed="true"] { border-color: #2c628b; background: var(--aero-btn-down); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25); }
+:root:is([data-theme="aero"], [data-theme="view"]) .co-chip[aria-pressed="true"] { border-color: #2c628b; background: var(--aero-btn-down); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25); }
 :root[data-kit] .co-list button { border-bottom-color: var(--k-sep); }
 :root[data-kit] .co-list button:hover { background: var(--k-row-hover); }
 :root[data-kit] .co-rest { background: var(--tile-empty); }
 :root[data-kit] .co-swatches i { border-radius: var(--k-bar-r); }
 
 /* ---------- ticket cards: the winner ---------- */
-:root[data-kit]:not([data-theme="aero"]) .tcard.won { box-shadow: 0 0 0 2px var(--k-accent), var(--k-card-sh); }
+:root[data-kit]:not(:is([data-theme="aero"], [data-theme="view"])) .tcard.won { box-shadow: 0 0 0 2px var(--k-accent), var(--k-card-sh); }
 :root[data-theme="metro"] .tcard.won { box-shadow: none; }
 :root[data-family="material"] .tcard.won { background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: none; }
 :root[data-family="material"] .tcard.won :is(.tcard-who span, .tcard-num span) { color: var(--md-on-primary-container); }
-:root[data-kit]:not([data-theme="aero"]) .tcard-win { border-radius: var(--k-btn-r); background: var(--k-accent); color: #fff; }
+:root[data-kit]:not(:is([data-theme="aero"], [data-theme="view"])) .tcard-win { border-radius: var(--k-btn-r); background: var(--k-accent); color: #fff; }
 :root[data-theme="newgen"] .tcard-win { color: #000; border-radius: 0; }
 :root[data-theme="metro"] .tcard-win { background: #fff; color: #000; }
 
@@ -154,7 +154,7 @@
   min-height: var(--k-btn-h); padding: 4px 10px; border: var(--k-field-bd); border-radius: var(--k-field-r); background: var(--k-field-bg); color: var(--k-field-fg); font: 400 15px/1.3 var(--font);
 }
 :root[data-family="material"] :is(.ed-row input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), .ed-row select, .cand select, .cand input[type="text"]) { border-bottom: 1px solid var(--md-on-variant); min-height: 48px; }
-:root[data-theme="aero"] :is(.ed-row input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), .ed-row select, .cand select, .cand input[type="text"]) { border-top-color: #828790; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.ed-row input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), .ed-row select, .cand select, .cand input[type="text"]) { border-top-color: #828790; }
 :root[data-kit] .ed-label { color: var(--k-head-fg); }
 :root[data-kit] .sym-preview { border: 1px solid var(--k-sep); border-radius: var(--k-field-r); }
 :root[data-kit] .cand { border-bottom-color: var(--k-sep); }

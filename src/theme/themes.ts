@@ -3,7 +3,7 @@
 // Layout, backgrounds and finishing details live in src/themes.css under :root[data-theme=…].
 import type { Key } from "../i18n/core.ts";
 
-export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast";
+export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast";
 export type ThemePick = ThemeId | "auto";
 
 export interface Theme {
@@ -191,6 +191,15 @@ export const THEMES: Theme[] = [
     map: { gap: "#ffffff", soft: "rgba(30,30,30,0.26)", grid: "rgba(30,30,30,0.12)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#f1f4f7" },
   },
   {
+    // View: the first Aero look, kept as its own theme. Translucent glass window frames over an aurora desktop, white client
+    // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI
+    id: "view", label: "theme.view", dark: false, kit: true,
+    fonts: ["Noto Sans:wght@400;600;700"],
+    font: '"Segoe UI", Selawik, "Noto Sans", Tahoma, Geneva, Verdana, sans-serif', head: '"Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif', fig: '"Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif', cond: "100%", size: 14.5, ballot: "stack", open: "page",
+    c: { bg: "#ffffff", ink: "#1e1e1e", ink2: "#5a6270", rule: "#3c7fb1", line: "#d5dfe5", panel: "#ffffff", ballot: "#ffffff", tile: "#e8ecf0", tie: "#c2c8d0", focus: "#3399ff", hover: "#e5f3fb", selected: "#cce8ff", danger: "#c42b1c" },
+    map: { gap: "#ffffff", soft: "rgba(30,30,30,0.26)", grid: "rgba(30,30,30,0.12)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#f1f4f7" },
+  },
+  {
     // Metro: Windows 8.1. Flat colour, no chrome, big light Segoe headings, live tiles, a settings
     // flyout, pivot headers and the square toggle switch
     id: "metro", label: "theme.metro", dark: true, kit: true,
@@ -204,7 +213,7 @@ export const THEMES: Theme[] = [
     // toolbar, console tree, results pane, Actions pane, status bar) in the 3D grey of the era
     id: "redmond", label: "theme.redmond", dark: false, kit: true,
     fonts: [],
-    font: 'Tahoma, "Microsoft Sans Serif", Verdana, "DejaVu Sans", Geneva, sans-serif', head: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', fig: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', cond: "100%", size: 13, ballot: "tabs", open: "zoom",
+    font: 'Tahoma, "Microsoft Sans Serif", Verdana, "DejaVu Sans", Geneva, sans-serif', head: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', fig: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', cond: "100%", size: 11, ballot: "tabs", open: "zoom",
     c: { bg: "#d4d0c8", ink: "#000000", ink2: "#404040", rule: "#808080", line: "#a0a0a0", panel: "#ffffff", ballot: "#d4d0c8", tile: "#e0ded8", tie: "#b0aca4", focus: "#0a246a", hover: "#e8e6e1", selected: "#0a246a", danger: "#c00000" },
     map: { gap: "#ffffff", soft: "rgba(0,0,0,0.3)", grid: "rgba(0,0,0,0.14)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#eeece8" },
   },

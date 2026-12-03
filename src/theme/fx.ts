@@ -89,7 +89,7 @@ let lightFrame = 0;
 const HOVERABLE = "button, select, .opt, .chip, .sticky-bar, .st-side, .tcard, .seg[role=radiogroup]";
 function onPointer(e: PointerEvent) {
   const theme = root().dataset.theme;
-  if (family === "glass" || theme === "aero" || theme === "metro") {
+  if (family === "glass" || theme === "aero" || theme === "view" || theme === "metro") {
     const el = (e.target as Element | null)?.closest?.(HOVERABLE) as HTMLElement | null;
     if (el) {
       const b = el.getBoundingClientRect();
