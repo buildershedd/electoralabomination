@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (later) · Grok
+- Neon Stream no longer laughs at a routine call (a safe state, the first call, or a batch). Laughs stay on big calls, upsets, nail-biters and a win for its side. An upset against it is still just a nervous chuckle.
+
 ## 2026-12-03 · Grok
 - Neon Stream laughs on calls that go its way (chuckle on a safe state, a real laugh on a big or shocking call, a bigger one when its side wins). Clips are CC0, in `public/night/laugh-*.ogg`, chosen in `src/ui/night/laugh.ts`. They play while the night is running at 2x or slower, including over a rendered video.
 - Not done: the owner asked for laughs ripped from the Real American YouTube channel. That audio is copyrighted and the hosts have to stay fictional, so it was not used.

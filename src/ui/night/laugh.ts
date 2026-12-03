@@ -19,7 +19,6 @@ export function laughFor(kind: MomentKind, theirs: boolean): LaughKind | null {
   if (kind === "mega" || kind === "nail" || kind === "flip24" || kind === "leadflip") return theirs ? "laugh" : null;
   if (kind === "shock") return theirs ? "laugh" : "chuckle";
   if (kind === "third") return theirs ? "laugh" : null;
-  if (kind === "safe" || kind === "first" || kind === "batch") return theirs ? "chuckle" : null;
   return null;
 }
 
