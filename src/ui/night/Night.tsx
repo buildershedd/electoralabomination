@@ -26,6 +26,8 @@ import { loadPictures } from "./cv/draw.ts";
 import { NB_LOGO, nbMode, nbPic, picKey, setPicture, shrinkFigure, usePictures } from "../../state/pictures.ts";
 import { LOOK_BY_ID, LOOKS, resolveLook, type LookId } from "./looks.ts";
 import { PasteImage } from "../PasteImage.tsx";
+import { isRight } from "./meters.ts";
+import { laugh, laughFor, warmLaughs } from "./laugh.ts";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -324,6 +326,20 @@ function NightView() {
   }, [playing, u.voice]);
   useEffect(() => () => stopAll(), []);
 
+  // Neon Stream laughs when a call goes its way. One laugh per minute, and only while the night is actually playing.
+  const laughedAt = useRef(-1);
+  useEffect(() => {
+    if (u.look !== "neon" || !playing || speed > 2) return;
+    if (minute < laughedAt.current) laughedAt.current = -1;
+    const m = plan.moment;
+    if (!m || m.start !== minute || laughedAt.current === minute) return;
+    const theirs = m.party >= 0 && isRight(night.parties[m.party]);
+    const kind = laughFor(m.kind, theirs);
+    if (!kind) return;
+    laughedAt.current = minute;
+    laugh(kind);
+  }, [minute, playing, speed, u.look, plan.moment, night.parties]);
+
   const startRender = async () => {
     stopAll();
     setPlaying(false);
@@ -424,6 +440,7 @@ function NightView() {
             disabled={!!job}
             onClick={() => {
               unlockAudio();
+              if (u.look === "neon") void warmLaughs();
               if (minute >= NIGHT_END) {
                 seek(0);
                 setPlaying(true);

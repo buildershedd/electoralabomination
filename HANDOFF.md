@@ -4,6 +4,10 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-03 · Grok
+- Neon Stream laughs on calls that go its way (chuckle on a safe state, a real laugh on a big or shocking call, a bigger one when its side wins). Clips are CC0, in `public/night/laugh-*.ogg`, chosen in `src/ui/night/laugh.ts`. They play while the night is running at 2x or slower, including over a rendered video.
+- Not done: the owner asked for laughs ripped from the Real American YouTube channel. That audio is copyrighted and the hosts have to stay fictional, so it was not used.
+
+## 2026-12-03 · Grok
 - Terminal keyboard sound is a real IBM 5150 buckling-spring click (press, then release), public domain, in `public/tty/{key,space,enter,back}.ogg`. The old synthesized click is gone. `sound on|off` still works.
 - `onTtyRun`'s cleanup now returns nothing, so `npm run typecheck` passes again.
 
