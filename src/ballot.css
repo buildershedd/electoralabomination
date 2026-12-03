@@ -679,7 +679,7 @@ html[lang="ja"] { line-break: strict; }
 .top-stack { position: sticky; top: 0; z-index: 60; }
 .top-stack > .live-bar, .top-stack > .sticky-bar { position: static; }
 .top-plain { display: contents; }
-@media (max-width: 700px) { .live-news { flex-basis: 100%; white-space: normal; } }
+@media (max-width: 700px) { .live-news { flex-basis: 100%; white-space: normal; } .top-stack { position: static; } }
 @media (prefers-reduced-motion: reduce) {
   .lv-badge::before { animation: none; }
 }
