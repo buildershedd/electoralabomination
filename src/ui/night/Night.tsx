@@ -31,7 +31,7 @@ const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 // ── open/closed, polling miss, night number and voice, kept in this browser ─────
 interface Ui {
   open: boolean;
-  /** the typical polling miss, in points of margin */
+  /** the polling miss, in points of margin: negative toward the left-hand party, positive toward the right-hand one */
   miss: number;
   seed: number;
   voice: boolean;
@@ -59,7 +59,7 @@ function cleanHosts(raw: unknown): HostEdits {
   }
   return out;
 }
-const DEFAULT_NIGHT: Ui = { open: false, miss: 3, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio", hosts: {} };
+const DEFAULT_NIGHT: Ui = { open: false, miss: 0, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio", hosts: {} };
 let ui: Ui = DEFAULT_NIGHT;
 const subs = new Set<() => void>();
 /** Read saved night settings after the page is in the browser. */
@@ -69,7 +69,8 @@ export function loadNightPrefs() {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     ui = {
       open: false,
-      miss: Number.isFinite(s.miss) ? Math.max(0, Math.min(10, s.miss)) : 3,
+      // saved as pmiss since it became signed (an old unsigned miss isn't a direction)
+      miss: Number.isFinite(s.pmiss) ? Math.max(-20, Math.min(20, s.pmiss)) : 0,
       seed: Number.isFinite(s.seed) ? s.seed : 1,
       voice: !!s.voice,
       voicePref: s.voicePref === "builtin" || s.voicePref === "neural" ? s.voicePref : "auto",
@@ -88,7 +89,7 @@ function setNight(p: Partial<Ui>) {
   ui = { ...ui, ...p };
   setHostEdits(ui.hosts);
   try {
-    localStorage.setItem(KEY, JSON.stringify({ miss: ui.miss, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look, hosts: ui.hosts }));
+    localStorage.setItem(KEY, JSON.stringify({ pmiss: ui.miss, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look, hosts: ui.hosts }));
   } catch {
     /* storage unavailable */
   }
@@ -216,6 +217,7 @@ function NightView() {
     };
   }, []);
   const voiceKind = voiceFor(langId, u.voicePref);
+  const missText = u.miss === 0 ? t("nb.missNone") : t("nb.missToward", { p: night.parties[u.miss < 0 ? night.pair[0] : night.pair[1]].short, n: num(Math.abs(u.miss), 1) });
 
   // ── pre-rendered video ─────────────────────────────────────────────────────
   const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
@@ -455,12 +457,9 @@ function NightView() {
         <div className="nb-row nb-row2">
           <label className="nb-random">
             <span>{t("nb.random")}</span>
-            <input type="range" min={0} max={10} step={0.5} value={u.miss} disabled={!!job} onChange={(e) => setNight({ miss: Number(e.target.value) })} />
-            <output>{t("nb.missPts", { n: num(u.miss, 1) })}</output>
+            <input type="range" min={-20} max={20} step={0.5} value={u.miss} disabled={!!job} onChange={(e) => setNight({ miss: Number(e.target.value) })} aria-valuetext={missText} />
+            <output>{missText}</output>
           </label>
-          {u.miss > 0 && Math.abs(night.natMiss) >= 0.05 && (
-            <span className="nb-miss">{t("nb.missThis", { n: num(Math.abs(night.natMiss), 1), p: night.parties[night.natMiss > 0 ? night.pair[0] : night.pair[1]].short })}</span>
-          )}
           <span className="nb-seed">
             {t("nb.seed")} <b>{fmt(u.seed)}</b>
           </span>

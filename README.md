@@ -166,12 +166,13 @@ consonants and starts high after voiceless ones, a slow irregular wander in pitc
 room (a short reverb and gentle EQ) instead of a dry signal. While a line is
 spoken at 2× or slower, the clock waits for it.
 
-The **polling miss** (0–10 points, 3 by default) treats your scenario as the polls and sets
-how far the real result lands from them, the way polls actually miss: together. One national
-error moves every state the same way; a "lopsided" error makes the polls under- or overstate
-how one-sided each state is; each region shares an error; and each state adds a smaller one.
-At 0 every state ends exactly on your scenario; about 3 points is a typical presidential miss,
-enough to flip a close race. The controls show which way tonight's national miss went. The
+The **polling miss** (−20 to +20 points, 0 by default) treats your scenario as the polls and sets
+how far, and which way, the real result lands from them: below 0 toward the left-hand of the two
+leading parties, above 0 toward the right-hand one. Polls miss together: the whole country moves by
+the miss, and around it a "lopsided" error under- or overstates how one-sided each state is, each
+region shares an error, and each state adds a smaller one, all in proportion to the miss (so the
+same miss scatters differently from night to night). At 0 every state ends exactly on your
+scenario; about 3 points either way is a typical presidential miss, enough to flip a close race. The
 count itself always comes in in uneven batches with early and late shifts. Each night has a
 number: the same number and miss give the same night; **Re-roll** picks another. Play, pause, restart, speed
 (½× to 16×), a scrubbable timeline, previous/next moment and full screen are under the

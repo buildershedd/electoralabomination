@@ -9,14 +9,13 @@
  * lean (a "mirage" that shrinks to nothing as the count finishes), plus some
  * noise, so the count always comes in in uneven batches.
  *
- * The scenario plays the part of the polls, and the polling miss says how far the
- * real result lands from them, as polls really miss: together, not state by state.
- * One national error moves every state the same way; a "lopsided" error makes the
- * polls under- or overstate how one-sided each state is (as when they missed the
- * deepest red and blue states most); each region shares an error of its own; and
- * each state adds a smaller one. With the miss at 0 every contest ends exactly on
- * the scenario's result; a typical presidential miss (about 3 points) is enough to
- * swing a close election.
+ * The scenario plays the part of the polls, and the polling miss says how far, and which way, the
+ * real result lands from them (negative: toward the left-hand of the two leading parties; positive:
+ * toward the right-hand one). Polls miss together, not state by state: the whole country moves by
+ * the miss, and around it a "lopsided" error makes the polls under- or overstate how one-sided each
+ * state is (as when they missed the deepest red and blue states most), each region shares an error
+ * of its own, and each state adds a smaller one, all in proportion to the size of the miss. At 0
+ * every contest ends exactly on the scenario's result; a typical presidential miss is about 3 points.
  *
  * A contest is projected only once its outcome can no longer change (the count
  * is known in advance, so a projection is never wrong): safe states at poll
@@ -99,7 +98,7 @@ export interface Contest {
 }
 export interface Night {
   seed: number;
-  /** the typical polling miss this night was built with (margin points) */
+  /** the polling miss this night was built with (margin points; negative toward the left-hand party, positive toward the right-hand one) */
   miss: number;
   /** the national part of this night's miss, in margin points toward the left-hand party of `pair` (negative: toward the right-hand one) */
   natMiss: number;
@@ -219,7 +218,7 @@ export interface NightInput {
   settings: Settings;
   entities: EntityDef[];
   seed: number;
-  /** the typical polling miss, in points of margin between the two leading parties (0: the result is the scenario) */
+  /** the polling miss, in points of margin between the two leading parties: negative toward the left-hand one, positive toward the right-hand one (0: the result is the scenario) */
   miss: number;
 }
 
@@ -228,7 +227,8 @@ const LUMP = 0.35;
 
 export function buildNight({ run, settings, entities, seed, miss }: NightInput): Night {
   const P = run.parties.length;
-  const M = clamp(miss, 0, 15);
+  const signed = clamp(miss, -20, 20);
+  const M = Math.abs(signed);
   const rand = LUMP;
   const byId = new Map(entities.map((e) => [e.id, e]));
   // the two leading parties nationally: the count's shifts and the final drift move votes between them
@@ -237,8 +237,8 @@ export function buildNight({ run, settings, entities, seed, miss }: NightInput):
   let B = order[1]?.[1] ?? A;
   if (run.parties[A].pos[0] > run.parties[B].pos[0]) [A, B] = [B, A];
   const nightR = rng(hash(`night:${seed}`));
-  // the polling miss, in margin points (positive: toward the left-hand party A)
-  const natErr = gauss(nightR) * M;
+  // the polling miss, in margin points (positive: toward the left-hand party A); the scatter around it is random
+  const natErr = -signed;
   const lopsided = gauss(nightR) * 0.5 * M;
   const regErr: Record<string, number> = {};
   for (const r of ["ne", "ma", "enc", "wnc", "sa", "esc", "wsc", "mtn", "pac", "x"]) regErr[r] = gauss(nightR) * 0.45 * M;
@@ -363,7 +363,7 @@ export function buildNight({ run, settings, entities, seed, miss }: NightInput):
       }
     }
   }
-  return { seed, miss: M, natMiss: natErr, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B] };
+  return { seed, miss: signed, natMiss: natErr, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B] };
 }
 
 export type Status = "open" | "early" | "close" | "called";
