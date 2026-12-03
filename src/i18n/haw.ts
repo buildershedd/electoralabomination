@@ -429,6 +429,7 @@ export const haw: Catalog = {
   "tty.hLang": "hoʻololi i ka ʻōlelo (lang wale nō e papa inoa)",
   "tty.hNight": "wehe i ka pō koho · wehe i ka mea hana infobox",
   "tty.hAbout": "ka hana ʻana o ke kumu hoʻohālike",
+  "tty.hSound": "nā kani papa pihi",
   "tty.noState": "{id}: ʻaʻohe wahi pēlā",
   "tty.seats": "noho",
   "tty.districts": "{n} ʻāpana koho",

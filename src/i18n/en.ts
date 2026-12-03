@@ -464,6 +464,7 @@ export const en = {
   "tty.hLang": "switch language (lang on its own lists them)",
   "tty.hNight": "open election night · open the infobox maker",
   "tty.hAbout": "how the model works",
+  "tty.hSound": "keyboard sounds",
   "tty.noState": "{id}: no such place",
   "tty.seats": "seats",
   "tty.districts": "{n} districts",

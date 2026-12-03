@@ -441,6 +441,7 @@ export const de: Catalog = {
   "tty.hLang": "Sprache wechseln (lang allein listet sie)",
   "tty.hNight": "Wahlnacht öffnen · Infobox-Ersteller öffnen",
   "tty.hAbout": "wie das Modell funktioniert",
+  "tty.hSound": "Tastaturgeräusche",
   "tty.noState": "{id}: kein solcher Ort",
   "tty.seats": "Sitze",
   "tty.districts": "{n} Wahlkreise",

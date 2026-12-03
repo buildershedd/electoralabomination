@@ -443,6 +443,7 @@ export const la: Catalog = {
   "tty.hLang": "linguam mutare (lang solum enumerat)",
   "tty.hNight": "noctem comitiorum aperire · artificem infoboxis aperire",
   "tty.hAbout": "quomodo exemplar operetur",
+  "tty.hSound": "soni claviaturae",
   "tty.noState": "{id}: nullus talis locus",
   "tty.seats": "sedes",
   "tty.districts": "{n} regiones",

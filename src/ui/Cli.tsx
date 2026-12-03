@@ -14,6 +14,7 @@ import { RunCtx } from "./context.ts";
 import { chamberName } from "./util.ts";
 import { ascii, lead } from "./tty/AsciiMap.tsx";
 import { onTtyRun, setZoom } from "./tty/ttyState.ts";
+import { keyClick, kindOf, setSound, soundOn } from "./tty/keys.ts";
 import { openNight } from "./night/Night.tsx";
 import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
@@ -31,7 +32,7 @@ const SETTINGS = ["chamber", "size", "system", "mene", "formula", "threshold", "
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "lang", "night", "infobox", "about"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "lang", "night", "infobox", "about", "sound"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -106,7 +107,27 @@ export default function Cli({ app = false }: { app?: boolean }) {
     if (raw === "clear") return setRows([]);
     setRows((r) => [...r.slice(-400), { kind: "in", text: raw }, ...run(raw)]);
   };
-  useEffect(() => (app ? onTtyRun((c) => runRef.current(c)) : undefined), [app]);
+  // a click types its command out, key by key, before it runs (one command at a time)
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const typeOut = (cmd: string) => {
+    queue.current = queue.current.then(async () => {
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      const fast = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!fast) {
+        for (let i = 1; i <= cmd.length; i++) {
+          setLine(cmd.slice(0, i));
+          keyClick(cmd[i - 1] === " " ? "space" : "key");
+          await wait(28 + Math.random() * 45);
+        }
+        await wait(90);
+      }
+      keyClick("enter");
+      setLine("");
+      if (cmd.trim()) setPast((p) => [...p.slice(-99), cmd]);
+      runRef.current(cmd);
+    });
+  };
+  useEffect(() => (app ? onTtyRun(typeOut) : undefined), [app]);
 
   const partyOf = (id: string) => {
     const want = id.toLowerCase();
@@ -154,6 +175,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
               ["about", t("tty.hAbout")],
+              ["sound on|off", t("tty.hSound")],
             ]
           : [];
         return [out(t("cli.helpHead"), "head"), ...[...appLines, ...lines].map(([a, b]) => out(`  ${a}\n      ${b}`)), out(t("cli.helpSettings", { list: SETTINGS.join(", ") }))];
@@ -316,7 +338,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           ...order.map((j) => {
             const p = localParty(r.parties[j]);
             const won = r.totals[j] >= r.majority ? " *" : "";
-            return out(`  ${pad(p.short, 6)}${bar(r.totals[j], r.totalSeats, 16)} ${fmt(r.totals[j])}${won}\n        ${p.name} - ${pct(r.votes[j] ?? 0, 1)}`);
+            return out(`  ${pad(p.short, 6)}${bar(r.totals[j], r.totalSeats, 12)} ${fmt(r.totals[j])}${won}\n        ${p.name} - ${pct(r.votes[j] ?? 0, 1)}`);
           }),
         ];
       }
@@ -331,7 +353,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
         const order = r.parties.map((_, j) => j).filter((j) => (e.shares[j] ?? 0) >= 0.5 || e.seats[j] > 0).sort((a, b) => e.shares[b] - e.shares[a]);
         return [
           out(`${e.id} - ${e.name} - ${fmt(e.total)} ${t("tty.seats")}`, "head"),
-          ...order.map((j) => out(`  ${pad(localParty(r.parties[j]).short, 6)}${bar(e.shares[j], 100, 16)} ${pct(e.shares[j], 1)}  ${e.seats[j] ? `[${e.seats[j]}]` : ""}`)),
+          ...order.map((j) => out(`  ${pad(localParty(r.parties[j]).short, 6)}${bar(e.shares[j], 100, 12)} ${pct(e.shares[j], 1)}  ${e.seats[j] ? `[${e.seats[j]}]` : ""}`)),
           ...(e.districts ? [out(`  ${t("tty.districts", { n: e.districts.length })}`)] : []),
           out(`  ${l.j >= 0 ? localParty(r.parties[l.j]).short : "-"} +${(l.margin * 100).toFixed(1)}`, "ok"),
         ];
@@ -389,6 +411,13 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!app) break;
         openInfobox();
         return [out(t("tty.opened"), "ok")];
+      case "sound": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (v !== "on" && v !== "off") return [out(`sound = ${soundOn() ? "on" : "off"}`), out(`  ${t("cli.choices", { list: "on | off" })}`)];
+        setSound(v === "on");
+        return [out(t("cli.set", { name: "sound", value: v }), "ok")];
+      }
       case "about":
         if (!app) break;
         return [out(t("about.title"), "head"), ...(["votes", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}`))];
@@ -418,6 +447,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     else if (["state", "zoom"].includes(w[0])) opts = idx === 1 ? (info?.run.entities.map((e) => e.id) ?? []) : [];
     else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
     else if (w[0] === "lang") opts = idx === 1 ? LANGS.map((x) => x.id) : [];
+    else if (w[0] === "sound") opts = idx === 1 ? ["on", "off"] : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];
     else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];
     else if (w[0] === "show") opts = idx === 1 ? ["parties", "tickets"] : [];
@@ -426,7 +456,9 @@ export default function Cli({ app = false }: { app?: boolean }) {
     else if (hits.length > 1) setRows((r) => [...r, { kind: "out", text: hits.join("  ") }]);
   };
 
-  const keys = (e: { key: string; ctrlKey: boolean; preventDefault(): void }) => {
+  const keys = (e: { key: string; ctrlKey: boolean; metaKey?: boolean; repeat?: boolean; preventDefault(): void }) => {
+    const k = app && !e.ctrlKey && !e.metaKey ? kindOf(e.key) : null;
+    if (k) keyClick(k);
     if (e.key === "Enter") {
       e.preventDefault();
       submit();

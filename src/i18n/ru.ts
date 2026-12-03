@@ -441,6 +441,7 @@ export const ru: Catalog = {
   "tty.hLang": "сменить язык (lang без слов покажет список)",
   "tty.hNight": "открыть ночь выборов · открыть конструктор инфобокса",
   "tty.hAbout": "как работает модель",
+  "tty.hSound": "звуки клавиатуры",
   "tty.noState": "{id}: нет такого места",
   "tty.seats": "мест",
   "tty.districts": "округов: {n}",

@@ -429,6 +429,7 @@ export const tl: Catalog = {
   "tty.hLang": "magpalit ng wika (lang lang ay naglilista)",
   "tty.hNight": "buksan ang gabi ng halalan · buksan ang gumagawa ng infobox",
   "tty.hAbout": "paano gumagana ang modelo",
+  "tty.hSound": "tunog ng keyboard",
   "tty.noState": "{id}: walang ganoong lugar",
   "tty.seats": "upuan",
   "tty.districts": "{n} distrito",

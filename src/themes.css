@@ -132,9 +132,9 @@
    cyan bar on the current choice, grey dialogs with hard black shadows, function-key bar
    at the bottom, parties in the 16-colour console palette. */
 :root[data-theme="terminal"] { --head-weight: 400; --tty-blue: #000000; --tty-cyan: #00aaaa; --tty-gray: #aaaaaa; --tty-yellow: #ffff55; }
-:root[data-theme="terminal"] body { background: #000000; padding-bottom: 34px; -webkit-font-smoothing: none; font-smooth: never; }
-:root[data-theme="terminal"] body *:not(.nb-stage, .nb-stage *) { font-family: var(--font) !important; font-size: 20px !important; line-height: 1.2 !important; letter-spacing: 0 !important; font-weight: 400 !important; font-style: normal !important; text-transform: none !important; border-radius: 0 !important; box-shadow: none; text-shadow: none; }
-:root[data-theme="terminal"] :is(.finding, .masthead h1, .page-head h2) { font-size: 40px !important; line-height: 1 !important; }
+:root[data-theme="terminal"] body { background: #000000; padding-bottom: 34px; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; }
+:root[data-theme="terminal"] body *:not(.nb-stage, .nb-stage *) { font-family: var(--font) !important; font-size: 24px !important; line-height: 1 !important; letter-spacing: 0 !important; font-weight: 400 !important; font-style: normal !important; text-transform: none !important; border-radius: 0 !important; box-shadow: none; text-shadow: none; }
+:root[data-theme="terminal"] :is(.finding, .masthead h1, .page-head h2) { font-size: 48px !important; line-height: 1 !important; }
 :root[data-theme="terminal"] :is(h2, h3, h4, .canvass summary, .figs dd, .sp-head h3) { color: var(--tty-yellow); }
 :root[data-theme="terminal"] :focus-visible { outline: 0; background: var(--tty-cyan) !important; color: #000 !important; }
 :root[data-theme="terminal"] ::selection { background: var(--tty-cyan); color: #000; }
@@ -841,7 +841,7 @@
 :root[data-theme="terminal"] body .tty-app .tty-cli .cli-out { flex: 1; height: auto; min-height: 0; }
 :root[data-theme="terminal"] body .tty-app .tty-cli .cli-line { border-top: 0; }
 :root[data-theme="terminal"] body .tty-app .tty-mapbox { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0 0.5ch; }
-:root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-family: "Courier New", "DejaVu Sans Mono", Consolas, "Liberation Mono", monospace !important; font-size: 22px !important; line-height: 1 !important; letter-spacing: 0 !important; }
+:root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-family: var(--font) !important; font-size: 24px !important; line-height: 1 !important; letter-spacing: 0 !important; }
 :root[data-theme="terminal"] body .tty-app .tty-map-text { margin: 0; flex: 1; min-height: 0; overflow: hidden; white-space: pre; cursor: crosshair; color: #555; }
 :root[data-theme="terminal"] body .tty-app .tty-map-row { height: 1em; }
 :root[data-theme="terminal"] body .tty-app .tty-probe { position: absolute; visibility: hidden; display: inline-block; white-space: pre; flex: none; }
@@ -857,5 +857,6 @@
 @media (max-width: 800px) {
   :root[data-theme="terminal"] body .tty-app .tty-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); }
   :root[data-theme="terminal"] body .tty-app .tty-map { order: -1; }
-  :root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-size: 13px !important; }
+  :root[data-theme="terminal"] body *:not(.nb-stage, .nb-stage *) { font-size: 16px !important; }
+  :root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-size: 12px !important; }
 }

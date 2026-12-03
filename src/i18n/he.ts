@@ -441,6 +441,7 @@ export const he: Catalog = {
   "tty.hLang": "להחליף שפה (lang לבד מציג רשימה)",
   "tty.hNight": "לפתוח את ליל הבחירות · לפתוח את יוצר האינפובוקס",
   "tty.hAbout": "איך המודל עובד",
+  "tty.hSound": "צלילי מקלדת",
   "tty.noState": "{id}: אין מקום כזה",
   "tty.seats": "מושבים",
   "tty.districts": "{n} מחוזות",

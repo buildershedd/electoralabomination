@@ -441,6 +441,7 @@ export const fr: Catalog = {
   "tty.hLang": "changer de langue (lang seul les liste)",
   "tty.hNight": "ouvrir la soirée électorale · ouvrir le créateur d’infobox",
   "tty.hAbout": "comment marche le modèle",
+  "tty.hSound": "bruits du clavier",
   "tty.noState": "{id} : lieu inconnu",
   "tty.seats": "sièges",
   "tty.districts": "{n} circonscriptions",

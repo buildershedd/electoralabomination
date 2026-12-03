@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-02 (late) · Claude
+- Terminal theme font is **BigBlue Terminal Plus** (VileR, CC BY-SA 4.0), served from `public/fonts/` and loaded by `applyTheme` via `localFonts`. Use it at multiples of 12px.
+- Typing sounds in the terminal (`src/ui/tty/keys.ts`, Web Audio, `sound on|off`); clicks and function keys type their command out before running it (`ttyRun`).
+
 ## 2026-12-02 (night) · Claude
 - **Terminal theme is now a full text console** (`src/ui/tty/`): `App.tsx` renders `TerminalApp` instead of the page when the theme is `terminal`. Command line on the left (`ui/Cli.tsx`, app mode adds results/state/canvass/zoom/resim/theme/lang/night/infobox/about), ASCII map on the right (`tty/AsciiMap.tsx` rasterizes the state shapes into characters `# % + :` by margin), ASCII frames (`tty/Frame.tsx`), black background. **Rule: only plain ASCII characters in this theme** (run text through `ascii()`).
 - Every image upload has a **Paste image** button (`ui/PasteImage.tsx`).

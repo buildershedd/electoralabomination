@@ -429,6 +429,7 @@ export const ko: Catalog = {
   "tty.hLang": "언어 바꾸기(lang만 치면 목록)",
   "tty.hNight": "선거의 밤 열기 · 인포박스 만들기 열기",
   "tty.hAbout": "모델의 원리",
+  "tty.hSound": "키보드 소리",
   "tty.noState": "{id}: 그런 지역이 없습니다",
   "tty.seats": "의석",
   "tty.districts": "선거구 {n}개",

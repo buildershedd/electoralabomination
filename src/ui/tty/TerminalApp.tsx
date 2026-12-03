@@ -3,24 +3,25 @@
 // and the function keys along the bottom. Click a place on the map to look it up.
 import { useContext, useEffect } from "react";
 import { localParty, t } from "../../i18n/core.ts";
-import { resetAll, resimulate, undo, useApp } from "../../state/store.ts";
+import { useApp } from "../../state/store.ts";
 import { RunCtx } from "../context.ts";
 import Cli from "../Cli.tsx";
 import { chamberName } from "../util.ts";
 import AsciiMap, { ascii } from "./AsciiMap.tsx";
 import Frame from "./Frame.tsx";
-import { setZoom, ttyRun, useZoom } from "./ttyState.ts";
+import { ttyRun, useZoom } from "./ttyState.ts";
 import { vgaPair } from "../../theme/themes.ts";
 
-const KEYS: { k: string; label: Parameters<typeof t>[0]; act: () => void }[] = [
-  { k: "F1", label: "tty.help", act: () => ttyRun("help") },
-  { k: "F2", label: "tty.results", act: () => ttyRun("results") },
-  { k: "F3", label: "tty.setup", act: () => ttyRun("show") },
-  { k: "F4", label: "tty.canvass", act: () => ttyRun("canvass") },
-  { k: "F5", label: "tty.resim", act: () => resimulate() },
-  { k: "F8", label: "tty.undo", act: () => undo() },
-  { k: "F9", label: "tty.reset", act: () => resetAll() },
-  { k: "Esc", label: "tty.back", act: () => setZoom(null) },
+// every key types its command out, so you see (and hear) what it does
+const KEYS: { k: string; label: Parameters<typeof t>[0]; cmd: string }[] = [
+  { k: "F1", label: "tty.help", cmd: "help" },
+  { k: "F2", label: "tty.results", cmd: "results" },
+  { k: "F3", label: "tty.setup", cmd: "show" },
+  { k: "F4", label: "tty.canvass", cmd: "canvass" },
+  { k: "F5", label: "tty.resim", cmd: "resim" },
+  { k: "F8", label: "tty.undo", cmd: "undo" },
+  { k: "F9", label: "tty.reset", cmd: "reset" },
+  { k: "Esc", label: "tty.back", cmd: "zoom out" },
 ];
 
 export default function TerminalApp() {
@@ -33,7 +34,7 @@ export default function TerminalApp() {
       const key = KEYS.find((x) => x.k === e.key || (x.k === "Esc" && e.key === "Escape"));
       if (!key) return;
       e.preventDefault();
-      key.act();
+      ttyRun(key.cmd);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -63,7 +64,7 @@ export default function TerminalApp() {
       </main>
       <footer className="tty-keys">
         {KEYS.map((x) => (
-          <button key={x.k} type="button" onClick={x.act}>
+          <button key={x.k} type="button" onClick={() => ttyRun(x.cmd)}>
             <b>{x.k}</b>
             {ascii(t(x.label))}
           </button>

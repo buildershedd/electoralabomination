@@ -34,6 +34,8 @@ export interface Theme {
   kit?: boolean;
   /** draw parties in the 16-colour text-console palette */
   vga?: boolean;
+  /** fonts the app serves itself (public/fonts), as [family, file] */
+  localFonts?: [string, string][];
   c: {
     bg: string; ink: string; ink2: string; rule: string; line: string; panel: string; ballot: string;
     tile: string; tie: string; focus: string; hover: string; selected: string; danger: string;
@@ -94,8 +96,8 @@ export const THEMES: Theme[] = [
   },
   {
     id: "terminal", label: "theme.terminal", dark: true, vga: true,
-    fonts: ["VT323"],
-    font: 'VT323, "Courier New", ui-monospace, monospace', head: 'VT323, "Courier New", ui-monospace, monospace', fig: 'VT323, "Courier New", ui-monospace, monospace', cond: "100%", size: 20, ballot: "cli", open: "load",
+    fonts: [], localFonts: [["BigBlue Terminal", "BigBlueTerminalPlus.ttf"]],
+    font: '"BigBlue Terminal", "Courier New", ui-monospace, monospace', head: '"BigBlue Terminal", "Courier New", ui-monospace, monospace', fig: '"BigBlue Terminal", "Courier New", ui-monospace, monospace', cond: "100%", size: 24, ballot: "cli", open: "load",
     c: { bg: "#000000", ink: "#ffffff", ink2: "#aaaaaa", rule: "#aaaaaa", line: "#5555ff", panel: "#000000", ballot: "#000000", tile: "#555555", tie: "#aaaaaa", focus: "#ffff55", hover: "#00aaaa", selected: "#00aaaa", danger: "#ff5555" },
     map: { gap: "#000000", soft: "rgba(170,170,170,0.55)", grid: "rgba(170,170,170,0.35)", halo: "#000000", fadeTo: [0, 0, 0], fade: 0.6, fadedTile: "#202020" },
   },
@@ -235,8 +237,18 @@ export function applyTheme(th: Theme) {
   };
   for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val);
   root.style.colorScheme = th.dark ? "dark" : "light";
+  for (const [family, file] of th.localFonts ?? []) {
+    if (loadedFonts.has(file) || typeof FontFace === "undefined") continue;
+    loadedFonts.add(file);
+    // served beside the page, like the map data
+    const face = new FontFace(family, `url(${new URL("fonts/" + file, document.baseURI).href})`);
+    face.load().then((f) => {
+      document.fonts.add(f);
+      window.dispatchEvent(new Event("ea-fonts"));
+    }, () => loadedFonts.delete(file));
+  }
   const key = th.fonts.join("|");
-  if (!loadedFonts.has(key)) {
+  if (th.fonts.length && !loadedFonts.has(key)) {
     loadedFonts.add(key);
     const link = document.createElement("link");
     link.rel = "stylesheet";
