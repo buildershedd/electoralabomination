@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (night) · Grok
+- Anchors are redrawn in `src/ui/night/cv/people.ts`: a skull under a key light (jaw, lids, a mouth that opens), hair that sits on the head, and a tailored jacket. Women at the desk wear a necklace instead of a tie. Poses, outfits and uploaded photos are unchanged.
+
 ## 2026-12-03 · Claude
 - **Neural voices are faster** (`src/tts/neural.ts`): Kokoro runs in a module worker built from a string (`WORKER`), on WebGPU (fp32) where there is a graphics adapter, otherwise WebAssembly (q8). Lines are made a sentence at a time (`sentences()`), queued with wanted-now lines first, and the night prefetches its next three captions (`prefetchLine` in `Night.tsx`). Falls back to the old on-page loader if the worker can't load. Tested with a stand-in model; the real model still can't be reached from my sandbox. WebGPU downloads the larger fp32 model (about 330 MB, once).
 - **Mystery** (`src/state/mystery.ts`): a checkbox beside the night buttons (and `mystery on|off` in the terminal) hides the headline, ticket cards, map and tallies behind a notice until the broadcast or the real-time page reaches the end of the night. A reveal belongs to one result (`RunInfo.key` = settings + resimulation count), so new settings or Resimulate hide it again.
