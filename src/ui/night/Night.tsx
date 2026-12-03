@@ -14,7 +14,7 @@ import { buildScript, events, type Namer } from "../nightScript.ts";
 import { unlockAudio } from "../../tts/synth.ts";
 import { onVoices } from "../../tts/device.ts";
 import { neuralProgress, neuralState, onNeural } from "../../tts/neural.ts";
-import { neuralLangs, sayLine, stopAll, voiceFor, type VoicePref } from "../../tts/voice.ts";
+import { neuralLangs, prefetchLine, sayLine, stopAll, voiceFor, type VoicePref } from "../../tts/voice.ts";
 import type { TtsLang } from "../../tts/words.ts";
 import { cardText, lineString, listText } from "./hud.tsx";
 import { useCounties } from "./maps.ts";
@@ -321,6 +321,27 @@ function NightView() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan.capKey, u.voice, playing, useVideo]);
+  // neural voices take a moment to make a line, so the next few are made ahead while this one plays
+  const ahead = useRef(new Set<string>());
+  useEffect(() => ahead.current.clear(), [scene]);
+  useEffect(() => {
+    if (useVideo || !u.voice || voiceKind !== "neural") return;
+    let found = 0;
+    const seen = new Set<string>();
+    for (let m = minute; m <= Math.min(NIGHT_END, minute + 40) && found < 3; m++) {
+      const p = planAt(scene, m, true);
+      if (!p.cap || !p.capKey || p.capKey === plan.capKey || seen.has(p.capKey)) continue;
+      seen.add(p.capKey);
+      if (ahead.current.has(p.capKey)) {
+        found++;
+        continue;
+      }
+      ahead.current.add(p.capKey);
+      if (ahead.current.size > 400) ahead.current.clear();
+      prefetchLine(lineString(p.cap.line), speakerOf(u.look, p.cap.line.who), voiceKind);
+      found++;
+    }
+  }, [minute, scene, u.voice, voiceKind, useVideo, u.look, plan.capKey]);
   useEffect(() => {
     if (!playing || !u.voice) stopAll();
   }, [playing, u.voice]);

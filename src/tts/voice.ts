@@ -2,7 +2,7 @@
 // picked and loaded; otherwise the device's own voices, a different one cast for each host where the
 // device has enough; otherwise the built-in synthesiser, which reads every language.
 import { deviceSeconds, hasDeviceVoice, speakDevice, stopDevice } from "./device.ts";
-import { loadNeural, neuralBuffer, neuralSamples, neuralState } from "./neural.ts";
+import { loadNeural, neuralBuffer, neuralPieces, neuralState, prefetchNeural } from "./neural.ts";
 import { audioContext, canSpeak, lineBuffer, speak, stopSpeaking, type Voice } from "./synth.ts";
 import type { TtsLang } from "./words.ts";
 
@@ -39,20 +39,43 @@ export function voiceFor(lang: string, pref: VoicePref): VoiceKind | null {
 
 const clean = (s: string) => s.replace(/[·​]+/g, " ");
 
+/** counts lines started, so a line cut off mid-way doesn't carry on with its next sentence */
+let turn = 0;
+
 /** say a line in a host's voice; resolves when it has been said (or cut off) */
 export async function sayLine(text: string, lang: TtsLang, sp: Speaker, team: Speaker[], kind: VoiceKind, ready?: AudioBuffer | null): Promise<void> {
   stopAll();
+  const mine = ++turn;
   if (kind === "neural") {
     const c = audioContext();
-    const buf = ready ?? (c ? await neuralBuffer(c, clean(text), sp.neural, sp.rate) : null);
-    if (buf) return speak(clean(text), lang, sp.synth, buf);
+    if (ready) return speak(clean(text), lang, sp.synth, ready);
+    if (c) {
+      // sentence by sentence: the first plays as soon as it's made while the rest are still being made
+      const pieces = neuralPieces(c, clean(text), sp.neural, sp.rate);
+      let said = false;
+      for (const p of pieces) {
+        const buf = await p;
+        if (turn !== mine) return;
+        if (!buf) break;
+        await speak(clean(text), lang, sp.synth, buf);
+        said = true;
+        if (turn !== mine) return;
+      }
+      if (said) return;
+    }
     kind = hasDeviceVoice(lang) ? "device" : "builtin";
   }
   if (kind === "device") return speakDevice(clean(text), lang, sp, team);
   return speak(clean(text), lang, sp.synth, ready);
 }
 
+/** have a line made ahead of time where that helps (neural voices), so it plays without a wait */
+export function prefetchLine(text: string, sp: Speaker, kind: VoiceKind | null) {
+  if (kind === "neural") prefetchNeural(clean(text), sp.neural, sp.rate);
+}
+
 export function stopAll() {
+  turn++;
   stopSpeaking();
   stopDevice();
 }
@@ -62,11 +85,8 @@ export async function prepareLine(text: string, lang: TtsLang, sp: Speaker, kind
   if (kind === "device") return { seconds: deviceSeconds(clean(text), lang), buffer: null };
   if (kind === "neural") {
     const c = audioContext();
-    const s = await neuralSamples(clean(text), sp.neural, sp.rate);
-    if (c && s) {
-      const buf = await neuralBuffer(c, clean(text), sp.neural, sp.rate);
-      if (buf) return { seconds: buf.duration, buffer: buf };
-    }
+    const buf = c ? await neuralBuffer(c, clean(text), sp.neural, sp.rate) : null;
+    if (buf) return { seconds: buf.duration, buffer: buf };
   }
   const buffer = lineBuffer(clean(text), lang, sp.synth);
   return { seconds: buffer ? buffer.duration : 0, buffer };
