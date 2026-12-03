@@ -1,0 +1,126 @@
+export type Vec3 = [number, number, number];
+
+export interface EntityDef {
+  id: string;
+  name: string;
+  /** state = one of the 50; district = DC (presidential only); expanded = Expanded-US entity */
+  kind: "state" | "district" | "expanded";
+  fips: string | null;
+  pop: number;
+  /** tile-grid position */
+  col: number;
+  row: number;
+  /** ideology centre and axis importances: [economic, diplomatic, cultural] */
+  pos: Vec3;
+  imp: Vec3;
+  /** certified 2024 presidential result, % [D, R, other]; null for expanded entities */
+  r2024: [number, number, number] | null;
+  /**
+   * Expanded entities: two-party share of the Democrats (or Canada's left bloc),
+   * 0–1 — Canada's 2021 federal election, otherwise modelled (tools/xlean.ts)
+   */
+  lean?: number;
+}
+
+export interface PartyDef {
+  id: string;
+  name: string;
+  short: string;
+  /** how the party is named in a headline, e.g. "Republicans" */
+  plural?: string;
+  color: string;
+  colorDark?: string;
+  pos: Vec3;
+  imp: Vec3;
+  custom?: boolean;
+}
+
+/** A presidential or vice-presidential candidate. */
+export interface Candidate {
+  name: string;
+  /** home state or place id */
+  home: string | null;
+  /** distance from the party's own position on [economic, diplomatic, cultural], each within ±0.5 */
+  div: Vec3;
+}
+export interface Ticket {
+  pres: Candidate;
+  vp: Candidate;
+}
+
+export type Chamber = "house" | "senate" | "president";
+export type System = "pr" | "fptp" | "mmp" | "parallel" | "wta";
+export type PrFormula = "dhondt" | "sainte-lague" | "hare";
+export type Baseline = "2024" | "2026" | "ideology";
+
+export interface Settings {
+  chamber: Chamber;
+  houseSize: number;
+  system: System;
+  prFormula: PrFormula;
+  /** statewide vote threshold for PR / list seats, in % */
+  threshold: number;
+  baseline: Baseline;
+  expanded: boolean;
+  /** 0 = no two-party squeeze, 1 = real world, 2 = double */
+  majorEffect: number;
+  /** Electoral College winner-take-all: split Maine & Nebraska by district (real rules) */
+  splitMeNe: boolean;
+  parties: PartyDef[];
+  removed: string[];
+  majors: string[];
+  /** when a major party is off the ballot, the party that takes over its place (else the closest one) */
+  heirs?: Record<string, string>;
+  /** the party template in use (a country's slate), if any */
+  template?: string;
+  /** national uniform swing per party, percentage points */
+  tweaks: Record<string, number>;
+  /** presidential tickets by party id (names, home states, divergences) */
+  tickets: Record<string, Ticket>;
+  /** derived, never stored: extra points per place and party (home-state bonuses) */
+  homeSwing?: Record<string, Record<string, number>>;
+}
+
+export interface DistrictResult {
+  /** vote shares (fractions) aligned with the run's party list */
+  shares: number[];
+  winner: number;
+  /** winner minus runner-up, fraction */
+  margin: number;
+  /** the district's own ideology position [economic, diplomatic, cultural] */
+  pos?: Vec3;
+}
+
+export interface EntityResult {
+  id: string;
+  name: string;
+  seats: number[];
+  total: number;
+  /** statewide vote shares, % aligned with party list */
+  shares: number[];
+  districts: DistrictResult[] | null;
+  /** MMP/parallel: list/PR seats per party (subset of `seats`) */
+  listSeats: number[] | null;
+  overhang: number;
+  /** index of the party with the most seats, -1 if tied/none */
+  plurality: number;
+  tiedParties: number[];
+  drawer: "R" | "D" | null;
+  drawerBasis: string | null;
+  /** districts come from a county-drawn map (vs. simulated while it's drawn) */
+  drawn: boolean;
+  /** key of the county-drawn plan, when there is one */
+  planKey: string | null;
+}
+
+export interface RunResult {
+  parties: PartyDef[];
+  entities: EntityResult[];
+  totals: number[];
+  totalSeats: number;
+  majority: number;
+  /** national vote %, weighted by population */
+  votes: number[];
+  /** states whose county-drawn districts are still being drawn */
+  pending: number;
+}

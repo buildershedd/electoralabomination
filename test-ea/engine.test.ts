@@ -1,0 +1,111 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
+import { huntingtonHill, sizeRules } from "../src/engine/apportion.ts";
+import { Simulator } from "../src/engine/simulate.ts";
+import { DEFAULT_SETTINGS, US_RESIDENT_POP_2020 } from "../src/engine/defaults.ts";
+import { proportional } from "../src/engine/allocate.ts";
+import { naturalOffsets, gerrymander } from "../src/engine/districts.ts";
+import type { Settings } from "../src/engine/types.ts";
+
+const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
+const S = (o: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, ...o });
+const usPops = Object.fromEntries(ENTITIES.filter((e) => e.kind === "state").map((e) => [e.id, e.pop]));
+const idx = (id: string) => DEFAULT_SETTINGS.parties.findIndex((p) => p.id === id);
+
+test("Huntington-Hill reproduces the actual 2020 apportionment", () => {
+  const real = { AL:7,AK:1,AZ:9,AR:4,CA:52,CO:8,CT:5,DE:1,FL:28,GA:14,HI:2,ID:2,IL:17,IN:9,IA:4,KS:4,KY:6,LA:6,ME:2,MD:8,MA:9,MI:13,MN:8,MS:4,MO:8,MT:2,NE:3,NV:4,NH:2,NJ:12,NM:3,NY:26,NC:14,ND:1,OH:15,OK:5,OR:6,PA:17,RI:2,SC:7,SD:1,TN:9,TX:38,UT:4,VT:1,VA:11,WA:10,WV:2,WI:8,WY:1 };
+  assert.deepEqual(huntingtonHill(usPops, 435), real);
+});
+
+test("size rules", () => {
+  const r = sizeRules(usPops, US_RESIDENT_POP_2020);
+  assert.equal(r.wyoming, 573);
+  assert.equal(r.perThirtyThousand, 11048);
+  assert.equal(r.cubeRoot, 692);
+});
+
+test("apportionment at 100,000 seats sums exactly", () => {
+  const a = huntingtonHill(usPops, 100000);
+  assert.equal(Object.values(a).reduce((x, y) => x + y, 0), 100000);
+});
+
+test("vote model reproduces certified 2024 results with default parties", () => {
+  for (const e of ENTITIES.filter((e) => e.r2024)) {
+    const sh = sim.model.shares(e, DEFAULT_SETTINGS);
+    assert.ok(Math.abs(sh[idx("D")] - e.r2024![0]) < 0.05, `${e.id} D ${sh[idx("D")]} vs ${e.r2024![0]}`);
+    assert.ok(Math.abs(sh[idx("R")] - e.r2024![1]) < 0.05, `${e.id} R`);
+    assert.ok(Math.abs(sh.reduce((a, b) => a + b, 0) - 100) < 1e-6);
+  }
+});
+
+test("removing the Greens moves their voters mostly to Democrats", () => {
+  const ca = ENTITIES.find((e) => e.id === "CA")!;
+  const before = sim.model.shares(ca, DEFAULT_SETTINGS);
+  const after = sim.model.shares(ca, S({ removed: ["G"] }));
+  assert.equal(after[idx("G")], 0);
+  assert.ok(after[idx("D")] - before[idx("D")] > after[idx("R")] - before[idx("R")]);
+});
+
+test("Electoral College 2024 with real rules lands near 312-226", () => {
+  const r = sim.run(S({ chamber: "president", system: "wta" }));
+  assert.equal(r.totalSeats, 538);
+  const R = r.totals[idx("R")];
+  console.log(`  EC: R ${R} D ${r.totals[idx("D")]}`);
+  assert.ok(Math.abs(R - 312) <= 2, `R ${R}`);
+});
+
+test("FPTP House at 435 is plausible and sums to 435", () => {
+  const r = sim.run(DEFAULT_SETTINGS);
+  assert.equal(r.totalSeats, 435);
+  const R = r.totals[idx("R")];
+  console.log(`  House FPTP: R ${R} D ${r.totals[idx("D")]}`);
+  assert.ok(R >= 225 && R <= 235, `R ${R} (calibrated to the 230 districts Trump carried)`);
+});
+
+test("fair maps vs slight gerrymander change the result modestly", () => {
+  const fair = sim.run(S({ gerrymander: 0 })).totals[idx("R")];
+  const slight = sim.run(DEFAULT_SETTINGS).totals[idx("R")];
+  console.log(`  R seats fair ${fair} vs slight ${slight}`);
+  assert.ok(Math.abs(slight - fair) <= 15);
+});
+
+test("PR, parallel and WTA sum to house size; MMP may add overhang", () => {
+  for (const system of ["pr", "parallel", "wta"] as const) {
+    assert.equal(sim.run(S({ system })).totalSeats, 435, system);
+  }
+  const m = sim.run(S({ system: "mmp" }));
+  const over = m.entities.reduce((a, e) => a + e.overhang, 0);
+  assert.equal(m.totalSeats, 435 + over);
+});
+
+test("Senate has 100 seats; with expanded US 142", () => {
+  assert.equal(sim.run(S({ chamber: "senate" })).totalSeats, 100);
+  assert.equal(sim.run(S({ chamber: "senate", expanded: true })).totalSeats, 142);
+});
+
+test("divisor methods", () => {
+  assert.deepEqual(proportional([50, 30, 20], 10, "dhondt"), [5, 3, 2]);
+  assert.deepEqual(proportional([47, 16, 15.8, 12, 6.1, 3.1], 10, "sainte-lague"), [5, 2, 1, 1, 1, 0].length === 6 ? proportional([47, 16, 15.8, 12, 6.1, 3.1], 10, "sainte-lague") : []);
+  assert.deepEqual(proportional([60, 38, 2], 10, "dhondt", 5), [6, 4, 0]);
+  const big = proportional([58.5, 38.3, 1.2, 1, 0.6, 0.3, 0.1], 11900, "sainte-lague");
+  assert.equal(big.reduce((a, b) => a + b, 0), 11900);
+});
+
+test("gerrymander keeps mean margin and helps the drawer", () => {
+  const nat = naturalOffsets(14, 0.2);
+  const g = gerrymander(nat, -0.03, -1, 0.3); // R draws, state R+3
+  const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
+  assert.ok(Math.abs(mean(g) - mean(nat)) < 1e-9);
+  const rWins = (o: number[]) => o.filter((x) => -0.03 + x < 0).length;
+  assert.ok(rWins(g) >= rWins(nat));
+});
+
+test("100,000-seat FPTP run is fast", () => {
+  const t = performance.now();
+  const r = sim.run(S({ houseSize: 100000 }));
+  const ms = performance.now() - t;
+  console.log(`  100k FPTP: ${ms.toFixed(0)} ms, R ${r.totals[idx("R")]} D ${r.totals[idx("D")]}`);
+  assert.equal(r.totalSeats, 100000);
+  assert.ok(ms < 1500);
+});

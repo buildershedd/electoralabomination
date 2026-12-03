@@ -1,0 +1,60 @@
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { AuthProvider } from "@/lib/auth/provider";
+import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import appCss from "../styles.css?url";
+import ballotCss from "../ballot.css?url";
+import themesCss from "../themes.css?url";
+import themesPlatformCss from "../themes-platform.css?url";
+import themesRetroCss from "../themes-retro.css?url";
+import themesKitCss from "../themes-kit.css?url";
+import themesHigCss from "../themes-hig.css?url";
+
+const APP_NAME = "Electoral Abomination";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { title: APP_NAME },
+      { name: "theme-color", content: "#111111" },
+      {
+        name: "description",
+        content:
+          "Rebuild American elections: any chamber size, any voting system, any parties, with gerrymandered districts.",
+      },
+    ],
+    links: [
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap",
+      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "stylesheet", href: ballotCss },
+      { rel: "stylesheet", href: themesCss },
+      { rel: "stylesheet", href: themesPlatformCss },
+      { rel: "stylesheet", href: themesRetroCss },
+      { rel: "stylesheet", href: themesKitCss },
+      { rel: "stylesheet", href: themesHigCss },
+      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+    ],
+  }),
+  component: () => (
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <PreviewHostBridge />
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
+        <Scripts />
+      </body>
+    </html>
+  ),
+});

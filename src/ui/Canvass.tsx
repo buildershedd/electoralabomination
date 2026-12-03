@@ -1,0 +1,63 @@
+import { useContext } from "react";
+import { select } from "../state/store.ts";
+import { RunCtx } from "./context.ts";
+import { fmt, num } from "./util.ts";
+import { compareNames, t } from "../i18n/core.ts";
+import { Symbol } from "./Symbol.tsx";
+
+export default function Canvass() {
+  const { run, settings } = useContext(RunCtx);
+  const cols = run.totals
+    .map((v, j) => [v, j])
+    .filter(([v]) => v > 0)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 4)
+    .map(([, j]) => j);
+  const showDrawer = run.entities.some((e) => e.districts);
+  const rows = run.entities.slice().sort((a, b) => compareNames(a.name, b.name));
+  return (
+    <details className="canvass">
+      <summary>{t(settings.expanded ? "canvass.places" : "canvass.states", { n: rows.length })}</summary>
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t("canvass.state")}</th>
+              <th scope="col">{t(settings.chamber === "president" ? "canvass.electors" : "canvass.seats")}</th>
+              {cols.map((j) => (
+                <th scope="col" key={j}>
+                  <Symbol party={run.parties[j]} />
+                  {run.parties[j].short}
+                </th>
+              ))}
+              <th scope="col">{t("canvass.lead")}</th>
+              {showDrawer && <th scope="col">{t("canvass.drawer")}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((e) => {
+              const s = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
+              return (
+                <tr key={e.id}>
+                  <th scope="row">
+                    <button type="button" className="linkish" onClick={() => select(e.id)}>
+                      {e.name}
+                    </button>
+                  </th>
+                  <td>{fmt(e.total)}</td>
+                  {cols.map((j) => (
+                    <td key={j}>{e.seats[j] ? fmt(e.seats[j]) : ""}</td>
+                  ))}
+                  <td className="nowrap">
+                    {run.parties[s[0][1]].short} +{num(s[0][0] - (s[1]?.[0] ?? 0))}
+                  </td>
+                  {showDrawer && <td>{e.districts ? t(e.drawer === "R" ? "canvass.rep" : e.drawer === "D" ? "canvass.dem" : "canvass.fair") : ""}</td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}

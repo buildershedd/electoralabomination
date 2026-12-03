@@ -1,0 +1,824 @@
+/* THEMES — colours and fonts come from src/theme/themes.ts; this file gives each theme its
+   own background, layout and finish. Layout changes apply from 1000px; phones stay stacked.
+   ballot      white ballot paper, ballot column on the left (the base stylesheet)
+   ballot-dark the same ballot at night
+   night       broadcast studio: glowing navy, glass panels, ballot on the right
+   broadsheet  newspaper election edition: newsprint, blackletter nameplate, ballot as a left rail
+   blueprint   drafting sheet: grid paper, dashed outlines, the ballot laid out across the top
+   terminal    Linux text console: blue screen, double-line boxes, function-key bar, keyboard driven
+   charter     1787 parchment: one centred document, the ballot as a petition in two columns
+   civics      school notebook: ruled paper, taped cards, the ballot a sticky note on the right
+   contrast    high contrast: black, white and yellow, big type, ballot first in one column
+   glass       Liquid Glass (Apple): glass panels and capsules over a colourful backdrop
+   material    Material You (Material 3): tonal surfaces, pill buttons, segmented buttons, drawer
+   adwaita     Libadwaita (GNOME): header bar, sidebar, boxed lists, linked buttons
+   newgen      New Generation: a late-90s anime command-centre display, black, amber and warning red
+   aero        Aero: Windows Vista glass frames on an aurora desktop
+   metro       Metro: Windows 8.1, flat tiles and light Segoe type
+   glass, material and adwaita follow the device's light or dark mode (their -dark versions);
+   they and the last three live in themes-platform.css and themes-retro.css. */
+
+:root[data-theme] { --head-weight: 800; }
+:root[data-mode="dark"] .ballot-foot .primary,
+:root[data-mode="dark"] .seg button[aria-checked="true"] { color: var(--bg); }
+
+/* ---------- Election night ---------- */
+:root[data-theme="night"] { --head-weight: 600; }
+:root[data-theme="night"] body {
+  background: radial-gradient(1100px 700px at 8% -12%, #2b4fc4 0%, transparent 62%), radial-gradient(900px 640px at 108% 4%, #0d7391 0%, transparent 58%), linear-gradient(180deg, #0d1840 0%, #070d24 72%);
+  background-attachment: fixed;
+}
+:root[data-theme="night"] .masthead { border-bottom: 0; padding-bottom: 18px; }
+:root[data-theme="night"] .masthead h1 { text-transform: uppercase; font-weight: 700; font-size: clamp(28px, 3.2vw, 40px); }
+:root[data-theme="night"] .finding { font-weight: 600; font-size: clamp(32px, 4vw, 54px); line-height: 1.02; }
+:root[data-theme="night"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about) {
+  background: rgba(16, 28, 70, 0.72); border: 1px solid rgba(190, 205, 255, 0.16); border-radius: 14px; backdrop-filter: blur(6px);
+}
+:root[data-theme="night"] :is(.statepanel, .tallysec, .hemi, .about) { padding: 16px 18px; }
+:root[data-theme="night"] .canvass { padding: 0 18px 12px; }
+:root[data-theme="night"] .canvass summary { border-top: 0; }
+:root[data-theme="night"] .seatbar-track { height: 36px; }
+:root[data-theme="night"] .seatbar .seg:first-child { border-radius: 18px 0 0 18px; }
+:root[data-theme="night"] .seatbar .seg:last-child { border-radius: 0 18px 18px 0; }
+:root[data-theme="night"] .seatbar.compact .seatbar-track { height: 12px; }
+:root[data-theme="night"] .ballot { border: 1px solid rgba(190, 205, 255, 0.22); border-radius: 16px; padding-inline-start: 0; box-shadow: 0 24px 60px -30px #000; }
+:root[data-theme="night"] .timing { display: none; }
+:root[data-theme="night"] .ballot-top { border-bottom: 1px solid var(--line); }
+:root[data-theme="night"] .contest { border-bottom: 1px solid var(--line); }
+:root[data-theme="night"] .contest-head { margin: 10px 10px 0; width: calc(100% - 20px); border-radius: 6px; font-weight: 600; text-transform: uppercase; font-size: 15px; }
+:root[data-theme="night"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .map-mode .back, .zoom-btns button, .close, .display select, .dlist-head select, .more, .step) { border-radius: 8px; }
+:root[data-theme="night"] .tip { border-radius: 10px; border-color: rgba(190, 205, 255, 0.4); box-shadow: 0 12px 30px -12px #000; }
+@media (min-width: 1000px) {
+  :root[data-theme="night"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 380px); }
+  :root[data-theme="night"] .ballot { grid-column: 2; }
+  :root[data-theme="night"] .results.top, :root[data-theme="night"] .results.bottom { grid-column: 1; }
+}
+
+/* ---------- Broadsheet ---------- */
+:root[data-theme="broadsheet"] { --head-weight: 700; }
+:root[data-theme="broadsheet"] body {
+  background-color: #eeebe3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .07 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root[data-theme="broadsheet"] .masthead { flex-direction: column; justify-content: center; text-align: center; gap: 8px; border-top: 1px solid var(--rule); border-bottom: 6px double var(--rule); margin-top: 12px; max-width: 1640px; }
+:root[data-theme="broadsheet"] .mast-text { flex-direction: column; align-items: center; gap: 4px; }
+:root[data-theme="broadsheet"] .masthead h1 { font: 700 clamp(40px, 6.4vw, 84px)/1 UnifrakturCook, "Old Standard TT", serif; letter-spacing: 0; }
+:root[data-theme="broadsheet"] .masthead p { font-style: italic; font-size: 16px; }
+:root[data-theme="broadsheet"] .display { justify-content: center; width: 100%; border-top: 1px solid var(--rule); padding-top: 8px; }
+:root[data-theme="broadsheet"] .layout { max-width: 1640px; }
+:root[data-theme="broadsheet"] .finding { font-size: clamp(32px, 4.4vw, 60px); line-height: 1.04; max-width: 24ch; }
+:root[data-theme="broadsheet"] .finding-sub { font-style: italic; font-size: 17px; }
+:root[data-theme="broadsheet"] .seatbar .seg { border-radius: 0 !important; }
+:root[data-theme="broadsheet"] :is(.statepanel, .about) { border-top: 3px double var(--rule); }
+:root[data-theme="broadsheet"] .about-cols { display: block; columns: 4 15em; column-gap: 28px; column-rule: 1px solid var(--line); }
+:root[data-theme="broadsheet"] .about p { color: var(--ink); text-align: justify; hyphens: auto; margin-bottom: 12px; break-inside: avoid-column; }
+:root[data-theme="broadsheet"] .about p:first-child::first-letter { float: inline-start; font: 700 3.3em/0.82 "Old Standard TT", serif; padding: 4px 6px 0 0; }
+:root[data-theme="broadsheet"] .ballot { background: transparent; border: 0; border-inline-end: 1px solid var(--rule); padding-inline-start: 0; padding-inline-end: 16px; }
+:root[data-theme="broadsheet"] .timing { display: none; }
+:root[data-theme="broadsheet"] .ballot-top { border-bottom: 3px double var(--rule); padding-inline: 0; font-size: 22px; }
+:root[data-theme="broadsheet"] .contest { border-bottom: 1px solid var(--rule); }
+:root[data-theme="broadsheet"] .contest-head { background: none; color: var(--ink); padding: 10px 0 4px; font-size: 18px; font-variant: small-caps; border-bottom: 1px solid var(--line); }
+:root[data-theme="broadsheet"] .contest-note, :root[data-theme="broadsheet"] .custom-size { padding-inline: 0; }
+:root[data-theme="broadsheet"] .opts, :root[data-theme="broadsheet"] .parties { padding-inline: 0; }
+:root[data-theme="broadsheet"] .sub { margin-inline: 0; }
+:root[data-theme="broadsheet"] .ballot-foot { padding-inline: 0; }
+:root[data-theme="broadsheet"] .mapview { background: #f4f2ec; border-color: var(--rule); }
+:root[data-theme="broadsheet"] .tally thead th, :root[data-theme="broadsheet"] .sp-table thead th { font-style: italic; }
+
+/* ---------- Blueprint ---------- */
+:root[data-theme="blueprint"] { --head-weight: 600; }
+:root[data-theme="blueprint"] body {
+  background-color: #0d3b72;
+  background-image:
+    linear-gradient(rgba(234, 243, 255, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(234, 243, 255, 0.15) 1px, transparent 1px),
+    linear-gradient(rgba(234, 243, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(234, 243, 255, 0.06) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+:root[data-theme="blueprint"] .masthead { border-bottom: 2px solid var(--rule); }
+:root[data-theme="blueprint"] .masthead h1 { text-transform: uppercase; font-weight: 600; }
+:root[data-theme="blueprint"] .finding { font-weight: 500; font-size: clamp(26px, 3.2vw, 42px); }
+:root[data-theme="blueprint"] .mapview { background: transparent; border: 1.5px dashed var(--ink-2); }
+:root[data-theme="blueprint"] :is(.tallysec, .hemi, .statepanel, .about) { position: relative; padding: 14px 16px; border: 1px solid var(--ink-2); background: rgba(13, 59, 114, 0.82); }
+:root[data-theme="blueprint"] :is(.tallysec, .hemi, .statepanel, .about)::before {
+  content: ""; position: absolute; inset: -6px; pointer-events: none;
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / 14px 1.5px, linear-gradient(var(--ink), var(--ink)) 0 0 / 1.5px 14px,
+    linear-gradient(var(--ink), var(--ink)) 100% 100% / 14px 1.5px, linear-gradient(var(--ink), var(--ink)) 100% 100% / 1.5px 14px;
+  background-repeat: no-repeat;
+}
+:root[data-theme="blueprint"] .statepanel { border-top-width: 1px; }
+:root[data-theme="blueprint"] .seatbar .seg { border-radius: 0 !important; outline: 1px solid rgba(234, 243, 255, 0.5); outline-offset: -1px; }
+:root[data-theme="blueprint"] .ballot { border: 1.5px solid var(--ink); padding-inline-start: 0; background: rgba(15, 66, 124, 0.9); }
+:root[data-theme="blueprint"] .timing { display: none; }
+:root[data-theme="blueprint"] .contest { border-bottom: 1px dashed var(--line); }
+:root[data-theme="blueprint"] .contest-head { background: none; color: var(--ink); border-bottom: 1px solid var(--ink-2); text-transform: uppercase; font-weight: 600; font-size: 14.5px; }
+:root[data-theme="blueprint"] .oval { border-style: dashed; border-radius: 3px; width: 22px; height: 16px; }
+:root[data-theme="blueprint"] .opt input:checked + .oval { border-style: solid; background: var(--ink); }
+:root[data-theme="blueprint"] :is(.seg button, .chip, .ballot-foot button, .add-party, .hemi-tools button, .more) { border-style: dashed; }
+@media (min-width: 1000px) {
+  :root[data-theme="blueprint"] .layout { grid-template-columns: clamp(380px, 30vw, 520px) minmax(0, 1fr); }
+  :root[data-theme="blueprint"] .results.top { grid-column: 1 / -1; grid-row: 1; }
+  :root[data-theme="blueprint"] .ballot { grid-column: 1; grid-row: 2; top: 56px; max-height: calc(100dvh - 72px); }
+  :root[data-theme="blueprint"] .results.bottom { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="blueprint"] .results.bottom .chamber { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1280px) {
+  :root[data-theme="blueprint"] .mapsec { grid-template-columns: minmax(0, 1fr) clamp(360px, 30vw, 560px); }
+}
+
+/* ---------- Terminal: a Linux text-console application ----------
+   one console font at one size (headline and title at VT100 double height), blue screen,
+   cyan menu bar on top, black status line, double-line boxes with titles in the border,
+   cyan bar on the current choice, grey dialogs with hard black shadows, function-key bar
+   at the bottom, parties in the 16-colour console palette. */
+:root[data-theme="terminal"] { --head-weight: 400; --tty-blue: #0000aa; --tty-cyan: #00aaaa; --tty-gray: #aaaaaa; --tty-yellow: #ffff55; }
+:root[data-theme="terminal"] body { background: #0000aa; padding-bottom: 34px; -webkit-font-smoothing: none; font-smooth: never; }
+:root[data-theme="terminal"] body *:not(.nb-stage, .nb-stage *) { font-family: var(--font) !important; font-size: 20px !important; line-height: 1.2 !important; letter-spacing: 0 !important; font-weight: 400 !important; font-style: normal !important; text-transform: none !important; border-radius: 0 !important; box-shadow: none; text-shadow: none; }
+:root[data-theme="terminal"] :is(.finding, .masthead h1, .page-head h2) { font-size: 40px !important; line-height: 1 !important; }
+:root[data-theme="terminal"] :is(h2, h3, h4, .canvass summary, .figs dd, .sp-head h3) { color: var(--tty-yellow); }
+:root[data-theme="terminal"] :focus-visible { outline: 0; background: var(--tty-cyan) !important; color: #000 !important; }
+:root[data-theme="terminal"] ::selection { background: var(--tty-cyan); color: #000; }
+/* menu bar and status line */
+:root[data-theme="terminal"] .masthead { max-width: none; margin: 0; padding: 0 1ch; background: var(--tty-cyan); color: #000; border: 0; gap: 0 2ch; }
+:root[data-theme="terminal"] .masthead :is(h1, p, label, span) { color: #000; }
+:root[data-theme="terminal"] .masthead h1 { padding: 4px 0; }
+:root[data-theme="terminal"] .masthead h1::after { content: "█"; margin-inline-start: 4px; animation: ea-blink 1.06s steps(1) infinite; }
+@keyframes ea-blink { 50% { opacity: 0; } }
+:root[data-theme="terminal"] .display select { background: #000; color: var(--tty-cyan); border: 0; min-height: 0; padding: 0 1ch; }
+:root[data-theme="terminal"] .sticky-bar { display: flex !important; background: #000; color: var(--tty-gray); border: 0; padding: 0 1ch; }
+:root[data-theme="terminal"] .sticky-bar .seatbar { flex: 0 1 40ch; }
+:root[data-theme="terminal"] .sticky-bar .seatbar-track { height: 12px; gap: 0; }
+/* boxes */
+:root[data-theme="terminal"] .layout { max-width: none; padding: 18px 1ch 24px; gap: 18px 1ch; }
+:root[data-theme="terminal"] :is(.summary, .mapsec, .tallysec, .hemi, .canvass, .about, .coalition, .ballot, .page-card, .page-head, .tcard) { position: relative; background: var(--tty-blue); border: 4px double var(--tty-gray); padding: 14px 1ch 8px; }
+:root[data-theme="terminal"] .statepanel { border-top: 1px dashed var(--tty-gray); }
+:root[data-theme="terminal"] :is(.about h2, .coalition h2, .ballot-top > span:first-child, .page-card h3) { position: absolute; top: -0.68em; left: 50%; transform: translateX(-50%); background: var(--tty-blue); color: #fff; padding: 0 1ch; white-space: nowrap; z-index: 1; }
+:root[data-theme="terminal"] :is(.about h2, .coalition h2, .ballot-top > span:first-child, .page-card h3)::before { content: "┤ "; color: var(--tty-gray); }
+:root[data-theme="terminal"] :is(.about h2, .coalition h2, .ballot-top > span:first-child, .page-card h3)::after { content: " ├"; color: var(--tty-gray); }
+:root[data-theme="terminal"] .closest h3 { padding: 6px 0 0; }
+:root[data-theme="terminal"] .closest h3::before { content: "■ "; color: var(--tty-cyan); }
+:root[data-theme="terminal"] .ballot-top { border: 0; padding: 0; min-height: 4px; }
+:root[data-theme="terminal"] .ballot-hint { display: none; }
+:root[data-theme="terminal"] .timing { display: none; }
+:root[data-theme="terminal"] .seatbar .seg { border-radius: 0 !important; }
+:root[data-theme="terminal"] .seatbar-track { gap: 0; height: 20px; }
+:root[data-theme="terminal"] .majline { background: var(--tty-yellow); }
+:root[data-theme="terminal"] .mapview { background: #000; border: 2px solid var(--tty-gray); }
+:root[data-theme="terminal"] .map-note, :root[data-theme="terminal"] .tip { background: var(--tty-gray); color: #000; border: 0; box-shadow: 1ch 10px 0 #000; padding: 4px 1ch; }
+:root[data-theme="terminal"] .tip :is(b, span, em) { color: #000; }
+:root[data-theme="terminal"] .tip b { color: var(--tty-blue); }
+:root[data-theme="terminal"] .avatar:not(.nb-stage *) { border-radius: 0 !important; }
+/* buttons: [ Label ] */
+:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .co-chip, .zoom-btns button, .ed-actions button, .add-party, .step, .race-pill, .file-chip, .linkish, .co-list button, .page-crumbs button) { background: transparent; color: #fff; border: 0; padding: 0 2px; min-height: 0; width: auto; height: auto; }
+:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .co-chip, .ed-actions button, .add-party, .file-chip)::before { content: "[ "; color: var(--tty-gray); }
+:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .co-chip, .ed-actions button, .add-party, .file-chip)::after { content: " ]"; color: var(--tty-gray); }
+:root[data-theme="terminal"] :is(button, .file-chip):hover:not(:disabled) { background: var(--tty-cyan) !important; color: #000 !important; }
+:root[data-theme="terminal"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .co-chip[aria-pressed="true"], .ballot-foot .primary) { background: var(--tty-gray); color: #000; }
+:root[data-theme="terminal"] .zoom-btns button { background: var(--tty-gray); color: #000; width: 3ch; }
+:root[data-theme="terminal"] .zoom-btns { gap: 6px; }
+:root[data-theme="terminal"] button:disabled { color: #5555ff; }
+/* fields */
+:root[data-theme="terminal"] :is(input:not([type]), input[type="text"], select, .dlist-head select) { background: var(--tty-cyan) !important; color: #000 !important; border: 0 !important; min-height: 0 !important; padding: 0 1ch !important; }
+:root[data-theme="terminal"] input[type="range"] { height: 20px; }
+:root[data-theme="terminal"] input[type="range"]::-webkit-slider-runnable-track { height: 20px; border-radius: 0; background: repeating-linear-gradient(90deg, #5555ff 0 6px, transparent 6px 10px); }
+:root[data-theme="terminal"] input[type="range"]::-moz-range-track { height: 20px; border-radius: 0; background: repeating-linear-gradient(90deg, #5555ff 0 6px, transparent 6px 10px); }
+:root[data-theme="terminal"] input[type="range"]::-webkit-slider-thumb { width: 12px; height: 20px; margin-top: 0; border-radius: 0; border: 0; background: var(--tty-yellow); box-shadow: none; }
+:root[data-theme="terminal"] input[type="range"]::-moz-range-thumb { width: 12px; height: 20px; border-radius: 0; border: 0; background: var(--tty-yellow); box-shadow: none; }
+/* settings: folding sections and ( ) / (*) choices with the cyan bar */
+:root[data-theme="terminal"] .ballot { padding: 14px 0 6px; }
+:root[data-theme="terminal"] .contest { border-bottom: 0; }
+:root[data-theme="terminal"] .contest-head { background: none; color: #fff; padding: 0 1ch; }
+:root[data-theme="terminal"] .contest.acc > summary { justify-content: flex-start; gap: 1ch; }
+:root[data-theme="terminal"] .contest.acc > summary::after { content: none; }
+:root[data-theme="terminal"] .contest.acc > summary::before { content: "[+]"; color: var(--tty-yellow); }
+:root[data-theme="terminal"] .contest.acc[open] > summary::before { content: "[-]"; }
+:root[data-theme="terminal"] .contest.acc > summary:hover { background: var(--tty-cyan); color: #000; }
+:root[data-theme="terminal"] .contest-note, :root[data-theme="terminal"] .sub-note { color: var(--tty-gray); padding-inline: 1ch; }
+:root[data-theme="terminal"] .opts, :root[data-theme="terminal"] .opts.two { display: grid; grid-template-columns: minmax(0, 1fr); padding: 2px 0; }
+:root[data-theme="terminal"] .opt { min-height: 0; padding: 0 1ch; gap: 1ch; }
+:root[data-theme="terminal"] .opt:hover { background: #000055; }
+:root[data-theme="terminal"] .opt:has(input:checked) { background: var(--tty-cyan); }
+:root[data-theme="terminal"] .opt:has(input:checked) :is(.opt-label, .opt-desc, .oval) { color: #000; }
+:root[data-theme="terminal"] .opt:has(input:focus-visible) { background: var(--tty-yellow); outline: 0; }
+:root[data-theme="terminal"] .opt:has(input:focus-visible) :is(.opt-label, .opt-desc, .oval) { color: #000; }
+:root[data-theme="terminal"] .opt-desc { color: var(--tty-gray); }
+:root[data-theme="terminal"] .oval { width: auto; height: auto; border: 0; background: none !important; margin-top: 0; color: #fff; }
+:root[data-theme="terminal"] .oval::before { content: "( )"; white-space: pre; }
+:root[data-theme="terminal"] input:checked + .oval::before { content: "(*)"; }
+:root[data-theme="terminal"] input[type="checkbox"] + .oval::before { content: "[ ]"; }
+:root[data-theme="terminal"] input[type="checkbox"]:checked + .oval::before { content: "[x]"; }
+:root[data-theme="terminal"] .sub { margin: 4px 1ch 0; border-top: 0; }
+:root[data-theme="terminal"] .party, :root[data-theme="terminal"] .ticket { border-bottom: 0; padding: 2px 0; }
+:root[data-theme="terminal"] .party-ctl { padding-inline-start: 4ch; gap: 1ch; }
+:root[data-theme="terminal"] .editor { border: 2px solid var(--tty-gray); background: #000055; margin-inline: 1ch; }
+:root[data-theme="terminal"] .parties, :root[data-theme="terminal"] .tickets { padding-inline: 1ch; }
+:root[data-theme="terminal"] .ballot-foot { padding: 6px 1ch; gap: 1ch; }
+/* tables */
+:root[data-theme="terminal"] :is(.tally, .sp-table, .canvass table, .rtable table, .county-table) :is(th, td) { border: 0 !important; padding: 0 1ch !important; background: none; }
+:root[data-theme="terminal"] :is(.tally, .sp-table, .canvass table, .rtable table, .county-table) thead th { color: var(--tty-yellow); border-bottom: 2px solid var(--tty-gray) !important; }
+:root[data-theme="terminal"] .rtable tr.win :is(th, td) { background: var(--tty-cyan) !important; color: #000; }
+:root[data-theme="terminal"] .rtable tbody th { box-shadow: none; }
+:root[data-theme="terminal"] .ct-lead { box-shadow: none; color: var(--pc); }
+:root[data-theme="terminal"] .dlist li button { border-bottom: 0; min-height: 0; padding: 0 1ch; }
+:root[data-theme="terminal"] .dlist li.hot button, :root[data-theme="terminal"] .dlist li button:hover { background: var(--tty-cyan); color: #000; }
+:root[data-theme="terminal"] .dlist li.hot button *, :root[data-theme="terminal"] .dlist li button:hover * { color: #000; }
+:root[data-theme="terminal"] .closest button { border-bottom: 0; min-height: 0; padding: 0 1ch; }
+:root[data-theme="terminal"] .closest button:hover { background: var(--tty-cyan); }
+:root[data-theme="terminal"] .closest button:hover * { color: #000; }
+/* function-key bar and help dialog */
+.tty-keys { position: fixed; inset: auto 0 0 0; z-index: 80; display: flex; background: #000; overflow-x: auto; scrollbar-width: none; }
+.tty-keys button { flex: 1 0 auto; display: flex; align-items: center; gap: 0; padding: 0 !important; border: 0; background: #00aaaa; color: #000 !important; min-height: 28px; text-align: start; margin-inline-start: 1ch; }
+.tty-keys button span { background: #000; color: #fff; padding: 0 2px 0 0; min-width: 2ch; text-align: end; }
+.tty-keys button:hover { background: #ffff55 !important; }
+.tty-dialog { position: fixed; z-index: 90; left: 50%; top: 22%; transform: translateX(-50%); display: grid; gap: 10px; justify-items: center; padding: 12px 3ch; background: #aaaaaa; color: #000; border: 4px double #000; box-shadow: 2ch 14px 0 #000 !important; }
+.tty-dialog b { color: #aa0000; }
+.tty-dialog pre { margin: 0; white-space: pre; color: #000; }
+.tty-dialog button { background: #0000aa; color: #fff; border: 0; padding: 0 2ch; }
+.tty-dialog button::before { content: "< "; }
+.tty-dialog button::after { content: " >"; }
+/* the loading screen: a grey dialog with a gauge */
+:root[data-theme="terminal"] .page-loader { min-height: 50vh; }
+:root[data-theme="terminal"] .page-loader > * { color: #000; }
+:root[data-theme="terminal"] .page-loader { place-content: center; }
+:root[data-theme="terminal"] .page-loader span:first-child { background: #aaaaaa; padding: 10px 3ch 0; width: 46ch; text-align: center; }
+:root[data-theme="terminal"] .page-loader .pl-bar { background: #aaaaaa; padding: 6px 3ch 12px; width: 46ch; text-align: center; color: #0000aa; box-shadow: 2ch 12px 0 #000; }
+:root[data-theme="terminal"] .page-loader { gap: 0; }
+@media (min-width: 1700px) {
+  :root[data-theme="terminal"] .layout { grid-template-columns: clamp(300px, 22vw, 400px) minmax(0, 1.35fr) minmax(0, 1fr); }
+  :root[data-theme="terminal"] .ballot { grid-column: 1; grid-row: 1; }
+  :root[data-theme="terminal"] .results.top { grid-column: 2; grid-row: 1; }
+  :root[data-theme="terminal"] .results.bottom { grid-column: 3; grid-row: 1; grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="terminal"] .mapsec { grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="terminal"] .results.bottom .chamber { grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="terminal"] .statepanel { position: static; max-height: none; }
+}
+
+/* ---------- Charter ---------- */
+:root[data-theme="charter"] { --head-weight: 400; }
+:root[data-theme="charter"] body {
+  background-color: #ecdcb6;
+  background-image:
+    radial-gradient(ellipse at 50% 35%, rgba(255, 250, 232, 0.6), transparent 65%),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(120, 78, 28, 0.3) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+:root[data-theme="charter"] h1, :root[data-theme="charter"] h2, :root[data-theme="charter"] h3, :root[data-theme="charter"] h4 { font-weight: 400; line-height: 1.1; }
+:root[data-theme="charter"] .masthead { flex-direction: column; text-align: center; justify-content: center; border-bottom: 1px solid var(--rule); box-shadow: 0 4px 0 -1px #ecdcb6, 0 5px 0 0 var(--rule); max-width: 1180px; }
+:root[data-theme="charter"] .mast-text { flex-direction: column; align-items: center; gap: 2px; }
+:root[data-theme="charter"] .masthead h1 { font-size: clamp(38px, 5.4vw, 66px); font-style: italic; }
+:root[data-theme="charter"] .masthead p { font-style: italic; font-size: 18px; }
+:root[data-theme="charter"] .display { justify-content: center; }
+:root[data-theme="charter"] .finding { font-size: clamp(32px, 4.2vw, 54px); max-width: 26ch; margin-inline: auto; text-align: center; }
+:root[data-theme="charter"] .finding-sub { text-align: center; margin-inline: auto; font-style: italic; }
+:root[data-theme="charter"] .seatbar .seg { border-radius: 0 !important; }
+:root[data-theme="charter"] .mapview { background: rgba(255, 248, 226, 0.35); border-color: var(--rule); }
+:root[data-theme="charter"] :is(.statepanel, .about) { border-top: 1px solid var(--rule); box-shadow: inset 0 3px 0 -1px #ecdcb6, inset 0 4px 0 0 var(--rule); }
+:root[data-theme="charter"] .about h2 { text-align: center; font-size: 30px; }
+:root[data-theme="charter"] .about p { color: var(--ink); text-align: justify; hyphens: auto; }
+:root[data-theme="charter"] .about-cols p:first-child::first-letter { float: inline-start; font: 3.6em/0.8 "IM Fell English", serif; padding: 4px 8px 0 0; }
+:root[data-theme="charter"] .ballot { background: rgba(244, 232, 200, 0.75); border: 1px solid var(--rule); outline: 1px solid var(--rule); outline-offset: -7px; padding: 10px 14px 6px; }
+:root[data-theme="charter"] .timing { display: none; }
+:root[data-theme="charter"] .ballot-top { justify-content: center; text-align: center; font-family: "IM Fell English SC", var(--font-head); font-weight: 400; font-size: 24px; border-bottom: 1px solid var(--rule); }
+:root[data-theme="charter"] .ballot-hint { width: 100%; font-style: italic; }
+:root[data-theme="charter"] .contest { border-bottom: 0; }
+:root[data-theme="charter"] .contest-head { background: none; color: var(--ink); display: flex; align-items: center; gap: 10px; font-family: "IM Fell English SC", var(--font-head); font-weight: 400; font-size: 19px; padding-top: 12px; }
+:root[data-theme="charter"] .contest-head::before, :root[data-theme="charter"] .contest-head::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+:root[data-theme="charter"] .oval { border-width: 1.5px; }
+@media (min-width: 1000px) {
+  :root[data-theme="charter"] .layout { grid-template-columns: minmax(0, 1fr); max-width: 1180px; }
+  :root[data-theme="charter"] .results.top { grid-column: 1; grid-row: 1; }
+  :root[data-theme="charter"] .ballot { grid-column: 1; grid-row: 2; position: relative; top: auto; max-height: none; overflow: visible; columns: 2 340px; column-gap: 34px; column-rule: 1px solid var(--line); }
+  :root[data-theme="charter"] .ballot > :is(.ballot-top, .ballot-foot) { column-span: all; }
+  :root[data-theme="charter"] .contest { break-inside: avoid; }
+  :root[data-theme="charter"] .results.bottom { grid-column: 1; grid-row: 3; }
+}
+
+/* ---------- Civics class ---------- */
+:root[data-theme="civics"] { --head-weight: 400; }
+:root[data-theme="civics"] body {
+  background-color: #fbfbf5;
+  background-image: linear-gradient(90deg, transparent 46px, rgba(226, 104, 104, 0.6) 46px 48px, transparent 48px), repeating-linear-gradient(to bottom, transparent 0 31px, #d3dff3 31px 32px);
+}
+:root[data-theme="civics"] h1, :root[data-theme="civics"] h2, :root[data-theme="civics"] h3, :root[data-theme="civics"] h4 { font-weight: 400; line-height: 1.15; }
+:root[data-theme="civics"] .masthead { border-bottom: 0; padding-inline-start: max(64px, 3vw); }
+:root[data-theme="civics"] .masthead h1 { font-size: clamp(30px, 3.6vw, 44px); transform: rotate(-1.5deg); background: linear-gradient(transparent 58%, rgba(255, 233, 64, 0.85) 58% 92%, transparent 92%); padding: 0 6px; }
+:root[data-theme="civics"] .layout { padding-inline-start: max(64px, 3vw); }
+:root[data-theme="civics"] .finding { font-size: clamp(30px, 3.8vw, 48px); }
+:root[data-theme="civics"] .seatbar-track { gap: 3px; }
+:root[data-theme="civics"] .seatbar .seg { border-radius: 6px 3px 7px 4px !important; }
+:root[data-theme="civics"] :is(.tallysec, .hemi, .statepanel, .about, .canvass) {
+  position: relative; background: #fff; border: 1px solid #e2e6ee; border-radius: 3px; padding: 18px 18px 14px;
+  box-shadow: 0 1px 0 rgba(29, 39, 71, 0.06), 0 10px 22px -14px rgba(29, 39, 71, 0.45);
+}
+:root[data-theme="civics"] :is(.tallysec, .hemi, .statepanel, .about)::before {
+  content: ""; position: absolute; top: -11px; left: 50%; width: 110px; height: 24px; margin-left: -55px; transform: rotate(-2deg);
+  background: rgba(236, 223, 186, 0.75); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="civics"] .hemi:nth-child(even)::before { transform: rotate(3deg); }
+:root[data-theme="civics"] .canvass summary { border-top: 0; }
+:root[data-theme="civics"] .statepanel { border-top-width: 1px; }
+:root[data-theme="civics"] .mapview { background: #fff; border: 1.5px solid #c3cfe6; border-radius: 4px; }
+:root[data-theme="civics"] .ballot { border: 0; padding-inline-start: 0; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.04), 0 18px 30px -18px rgba(70, 60, 0, 0.55); }
+:root[data-theme="civics"] .timing { display: none; }
+:root[data-theme="civics"] .ballot-top { border-bottom: 2px solid rgba(29, 39, 71, 0.5); font-family: var(--font-head); font-weight: 400; font-size: 21px; }
+:root[data-theme="civics"] .contest { border-bottom: 1.5px dashed rgba(29, 39, 71, 0.35); }
+:root[data-theme="civics"] .contest-head { background: linear-gradient(transparent 52%, rgba(255, 128, 170, 0.45) 52% 90%, transparent 90%); color: var(--ink); width: auto; margin: 8px 12px 0; padding: 0 4px; font-family: var(--font-head); font-weight: 400; font-size: 17px; }
+:root[data-theme="civics"] .oval { border-radius: 52% 46% 55% 44% / 50% 58% 42% 50%; border-width: 2px; }
+:root[data-theme="civics"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .dlist-head select) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+:root[data-theme="civics"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .dl-shares, .cl-where) { font-size: 15.5px; }
+@media (min-width: 1000px) {
+  :root[data-theme="civics"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 380px); gap: 36px; }
+  :root[data-theme="civics"] .ballot { grid-column: 2; transform: rotate(0.6deg); }
+  :root[data-theme="civics"] .results.top, :root[data-theme="civics"] .results.bottom { grid-column: 1; }
+}
+
+/* ---------- High contrast ---------- */
+:root[data-theme="contrast"] { --head-weight: 700; }
+:root[data-theme="contrast"] :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+:root[data-theme="contrast"] .masthead { border-bottom: 4px solid var(--rule); }
+:root[data-theme="contrast"] .masthead p, :root[data-theme="contrast"] .display label { font-size: 17px; }
+:root[data-theme="contrast"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .sp-table thead th, .canvass thead th, .dl-shares, .cl-where, .ladder-axis, .tip, .tip-axes, .tip-hint, .hemi figcaption, .ballot-hint, .seatbar-maj, .seatbar-labels, .drawing, .map-note, .axis-ends, .ed-row label, .ed-label) { font-size: 16px; }
+:root[data-theme="contrast"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .dlist-head select) { border-width: 2px; border-color: var(--ink); font-size: 16px; }
+:root[data-theme="contrast"] .seg button[aria-checked="true"], :root[data-theme="contrast"] .chip[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: #000; }
+:root[data-theme="contrast"] .linkish, :root[data-theme="contrast"] .closest .cl-name { text-decoration: underline; text-decoration-color: var(--ink); }
+:root[data-theme="contrast"] .tally td, :root[data-theme="contrast"] .tally th, :root[data-theme="contrast"] .sp-table td, :root[data-theme="contrast"] .sp-table th { border-bottom-color: var(--line); }
+:root[data-theme="contrast"] .mapview { border: 2px solid var(--ink); }
+:root[data-theme="contrast"] .tip { border-width: 2px; }
+:root[data-theme="contrast"] .ballot { border-width: 3px; }
+:root[data-theme="contrast"] .oval { width: 30px; height: 18px; border-width: 2.5px; }
+:root[data-theme="contrast"] .opt:hover .oval { background: #444; }
+@media (min-width: 1000px) {
+  :root[data-theme="contrast"] .layout { grid-template-columns: minmax(0, 1fr); max-width: 1320px; }
+  :root[data-theme="contrast"] .ballot { grid-column: 1; grid-row: 1; position: relative; top: auto; max-height: none; overflow: visible; columns: 2 400px; column-gap: 0; column-rule: 3px solid var(--rule); }
+  :root[data-theme="contrast"] .ballot > :is(.ballot-top, .ballot-foot) { column-span: all; }
+  :root[data-theme="contrast"] .contest { break-inside: avoid; }
+  :root[data-theme="contrast"] .results.top { grid-column: 1; grid-row: 2; }
+  :root[data-theme="contrast"] .results.bottom { grid-column: 1; grid-row: 3; }
+}
+
+/* where the ballot sits away from the headline, keep the slim seat bar on screen */
+@media (min-width: 1000px) {
+  :root:is([data-theme="charter"], [data-theme="contrast"], [data-theme="blueprint"]) .sticky-bar { display: flex !important; }
+}
+
+/* the map and charts read left to right in every language */
+[dir="rtl"] .seatbar-maj { direction: ltr; }
+@media (max-width: 600px) {
+  :root[data-theme="civics"] body { background-image: linear-gradient(90deg, transparent 18px, rgba(226, 104, 104, 0.6) 18px 20px, transparent 20px), repeating-linear-gradient(to bottom, transparent 0 31px, #d3dff3 31px 32px); }
+  :root[data-theme="civics"] .masthead, :root[data-theme="civics"] .layout { padding-inline-start: 30px; }
+  :root[data-theme="broadsheet"] .masthead h1 { font-size: 40px; }
+}
+
+/* ======================================================================
+   SETTINGS PER THEME — same controls, different form
+   ballot      paper ballot: ovals, timing marks, stacked contests (base)
+   night       control panel: tab bar, options as lit pill buttons
+   new york    options bar across the top: underlined tabs, grey toggle groups
+   decision    watchlist sidebar on the right: folding sections, list rows with yellow radio dots
+   broadsheet  newspaper index: leader dots and a check beside the choice
+   blueprint   sheet tabs, square tick boxes
+   terminal    folding [+]/[-] sections, ( ) and (*) choices on a cyan bar, [x] checks
+   charter     petition in two columns (layout above)
+   civics      quiz sheet: lettered choices circled in marker
+   contrast    big bordered rows, the choice filled yellow
+   ====================================================================== */
+
+/* ---------- Election night: control panel ---------- */
+:root[data-theme="night"] .ballot-tabs { border-bottom: 1px solid var(--line); padding: 10px; gap: 6px; }
+:root[data-theme="night"] .ballot-tabs button { border: 1px solid rgba(190, 205, 255, 0.3); border-radius: 999px; min-height: 34px; padding: 4px 12px; font: 600 13px/1 var(--font-head); text-transform: uppercase; letter-spacing: 0.03em; }
+:root[data-theme="night"] .ballot-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+:root[data-theme="night"] .ballot-hint { display: none; }
+:root[data-theme="night"] :is(.opts, .sub) .opt { margin: 4px 0; padding: 9px 12px; border: 1px solid rgba(190, 205, 255, 0.22); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
+:root[data-theme="night"] :is(.opts, .sub) .opt .oval { display: none; }
+:root[data-theme="night"] :is(.opts, .sub) .opt:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 0 22px -4px rgba(125, 211, 252, 0.6); }
+:root[data-theme="night"] :is(.opts, .sub) .opt:has(input:checked) .opt-desc { color: #3a4a74; }
+:root[data-theme="night"] .opts.two { column-gap: 8px; }
+:root[data-theme="night"] .opts { padding-top: 8px; }
+
+/* ---------- New York ---------- */
+:root[data-theme="nyt"] { --head-weight: 700; }
+:root[data-theme="nyt"] .masthead { max-width: 1120px; border-bottom: 1px solid var(--line); padding-top: 12px; padding-bottom: 10px; }
+:root[data-theme="nyt"] .masthead h1 { font-family: var(--font-head); font-weight: 700; font-size: 26px; }
+:root[data-theme="nyt"] .masthead p { font-size: 14px; }
+:root[data-theme="nyt"] .display label { font-size: 12.5px; }
+:root[data-theme="nyt"] .display select { border: 1px solid #c7c7c7; border-radius: 3px; }
+:root[data-theme="nyt"] .layout { max-width: 1120px; grid-template-columns: minmax(0, 1fr); gap: 34px; }
+:root[data-theme="nyt"] .finding { font-family: var(--font-head); font-weight: 700; font-size: clamp(30px, 4vw, 50px); line-height: 1.08; max-width: 20ch; letter-spacing: -0.015em; }
+:root[data-theme="nyt"] .finding-sub { font-size: 17px; color: #363636; }
+:root[data-theme="nyt"] .seatbar-labels { font: 700 15px/1.2 var(--font-fig); }
+:root[data-theme="nyt"] .seatbar-track { height: 26px; gap: 1px; }
+:root[data-theme="nyt"] .seatbar .seg { border-radius: 0 !important; }
+:root[data-theme="nyt"] .majline { background: #121212; width: 1px; top: -9px; bottom: -9px; }
+:root[data-theme="nyt"] .seatbar-maj { font-weight: 600; color: #121212; }
+:root[data-theme="nyt"] .mapsec { grid-template-columns: minmax(0, 1fr) !important; }
+:root[data-theme="nyt"] .statepanel { position: static !important; max-height: none !important; border-top: 1px solid #121212; }
+:root[data-theme="nyt"] .mapview { border: 0; }
+:root[data-theme="nyt"] :is(.statepanel h4, .sp-head h3, .closest h3, .about h2, .coalition h2, .canvass summary) { font-family: var(--font-fig); font-weight: 700; }
+:root[data-theme="nyt"] :is(.about, .coalition) { border-top: 1px solid #121212; }
+:root[data-theme="nyt"] .about p { color: #363636; }
+:root[data-theme="nyt"] :is(.seg button, .chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select) { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; }
+:root[data-theme="nyt"] .seg button[aria-checked="true"] { background: #121212; border-color: #121212; color: #fff; }
+:root[data-theme="nyt"] .tally thead th { border-bottom: 1px solid #121212; text-transform: none; }
+:root[data-theme="nyt"] .tcards { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+:root[data-theme="nyt"] .tcard { display: flex; flex-direction: column; gap: 6px; border: 0; background: none; padding: 16px 10px; }
+:root[data-theme="nyt"] .tcard + .tcard { border-inline-start: 1px solid var(--line); }
+:root[data-theme="nyt"] .tcard-win { position: static; grid-column: 1 / -1; justify-self: start; order: -1; background: none; color: var(--ink); padding: 0; font-size: 13px; }
+:root[data-theme="nyt"] .tcard-num b { font-size: 40px; font-weight: 700; }
+/* settings: an options bar across the top */
+:root[data-theme="nyt"] .ballot { order: -1; background: var(--ballot); border: 0; border-top: 1px solid #121212; border-bottom: 1px solid var(--line); padding: 0 16px 6px; position: relative; top: auto; max-height: none; overflow: visible; }
+:root[data-theme="nyt"] .timing, :root[data-theme="nyt"] .ballot-hint { display: none; }
+:root[data-theme="nyt"] .ballot-top { padding: 12px 0 0; border: 0; font: 700 12px/1 var(--font-fig); color: var(--ink-2); }
+:root[data-theme="nyt"] .ballot-tabs { padding: 4px 0 0; gap: 22px; border-bottom: 1px solid var(--line); }
+:root[data-theme="nyt"] .ballot-tabs button { border: 0; border-bottom: 3px solid transparent; padding: 8px 0; min-height: 40px; font: 600 15px/1 var(--font-fig); background: none; color: var(--ink-2); }
+:root[data-theme="nyt"] .ballot-tabs button[aria-selected="true"] { background: none; color: var(--ink); border-bottom-color: #121212; }
+:root[data-theme="nyt"] .contest { border: 0; padding-bottom: 6px; }
+:root[data-theme="nyt"] .contest-head { background: none; color: var(--ink); padding: 14px 0 2px; font: 700 18px/1.2 var(--font-head); }
+:root[data-theme="nyt"] .contest-note { padding: 4px 0 0; max-width: 80ch; }
+:root[data-theme="nyt"] .opts, :root[data-theme="nyt"] .opts.two { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 0; }
+:root[data-theme="nyt"] :is(.opts, .sub) .opt { flex: 0 1 220px; min-height: 0; padding: 8px 12px; border: 1px solid #c7c7c7; border-radius: 3px; background: #fff; }
+:root[data-theme="nyt"] :is(.opts, .sub) .opt .oval { display: none; }
+:root[data-theme="nyt"] :is(.opts, .sub) .opt:has(input:checked) { background: #121212; border-color: #121212; color: #fff; }
+:root[data-theme="nyt"] :is(.opts, .sub) .opt:has(input:checked) .opt-desc { color: #d6d6d6; }
+:root[data-theme="nyt"] .opt-label { font-weight: 600; }
+:root[data-theme="nyt"] .sub { margin: 8px 0 0; }
+:root[data-theme="nyt"] .parties, :root[data-theme="nyt"] .tickets { padding-inline: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 24px; }
+:root[data-theme="nyt"] .add-party { margin-inline: 0; width: auto; padding-inline: 18px; border: 1px dashed #8a8a8a; border-radius: 3px; }
+:root[data-theme="nyt"] .ballot-foot { padding-inline: 0; }
+:root[data-theme="nyt"] .ballot-foot .primary { flex: 0 1 auto; background: #121212; border-color: #121212; color: #fff; }
+@media (min-width: 1000px) {
+  :root[data-theme="nyt"] .ballot { grid-column: 1; grid-row: 1; }
+  :root[data-theme="nyt"] .results.top { grid-column: 1; grid-row: 2; }
+  :root[data-theme="nyt"] .results.bottom { grid-column: 1; grid-row: 3; grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="nyt"] .results.bottom .chamber { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  :root[data-theme="nyt"] .sticky-bar { display: flex !important; }
+}
+
+/* ---------- Decision Maker: a data desk's results page at night ----------
+   black top bar and balance-of-power strip, navy ground fading to near-black,
+   centred headline, party tiles either side of the majority mark, thin seat bar
+   with a yellow majority tick, the map straight on the ground, dark cards below,
+   and the settings as a watchlist-style sidebar on the right */
+@property --win { syntax: "<color>"; inherits: true; initial-value: #3a3f4b; }
+:root[data-theme="ddhq"] { --head-weight: 700; --dm-yellow: #f5c400; --dm-card: rgba(20, 21, 25, 0.92); --dm-edge: #2a2c33; transition: --win 0.8s ease; }
+:root[data-theme="ddhq"] body {
+  /* tinted by the winning party (--win, set from the result); slate when no one has a majority */
+  background: linear-gradient(180deg, color-mix(in oklab, var(--win) 36%, #09090b) 0%, color-mix(in oklab, var(--win) 17%, #08080a) 34%, color-mix(in oklab, var(--win) 5%, #070708) 70%, #060607 100%) fixed;
+  background-color: #060607;
+  font-feature-settings: "tnum";
+}
+:root[data-theme="ddhq"] .win-emblem { display: grid; place-items: center; width: 84px; height: 84px; margin: 0 auto 14px; overflow: hidden; border-radius: 16px 16px 40px 40px / 16px 16px 30px 30px; color: #fff; font: 800 22px/1 var(--font); letter-spacing: 0.02em; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
+:root[data-theme="ddhq"] :is(.win-emblem, .st-icon).face .avatar { width: 100% !important; height: 100% !important; border-radius: 0; font-size: 28px !important; }
+:root[data-theme="ddhq"] .st-icon.face .avatar { font-size: 18px !important; }
+:root[data-theme="ddhq"] .st-icon { overflow: hidden; }
+:root[data-theme="ddhq"] .masthead { max-width: none; margin: 0; padding: 10px max(16px, 2vw); background: #121212; border-bottom: 1px solid #262626; align-items: center; }
+:root[data-theme="ddhq"] .mast-text { align-items: center; gap: 4px 16px; }
+:root[data-theme="ddhq"] .masthead h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
+:root[data-theme="ddhq"] .masthead p { font-size: 12.5px; color: #a3a3a3; }
+:root[data-theme="ddhq"] .display label { font-size: 12px; color: #a3a3a3; }
+:root[data-theme="ddhq"] .view-btns button { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
+:root[data-theme="ddhq"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--dm-yellow); border-color: var(--dm-yellow); color: #111; }
+:root[data-theme="ddhq"] .display select { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
+/* the slim balance-of-power strip, on every width */
+:root[data-theme="ddhq"] .sticky-bar { display: flex !important; background: #0e0e0e; border-bottom: 1px solid #262626; padding: 7px max(16px, 2vw); font: 700 11.5px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: #d4d4d4; }
+:root[data-theme="ddhq"] .sticky-bar .seatbar { flex: 0 1 260px; margin-inline: auto; }
+:root[data-theme="ddhq"] .sticky-bar .seatbar-track { height: 8px; border-radius: 4px; overflow: hidden; }
+:root[data-theme="ddhq"] .sticky-bar span:last-child { color: var(--dm-yellow); }
+/* main column centred, settings sidebar on the right */
+:root[data-theme="ddhq"] .layout { max-width: none; padding: 0; gap: 0; }
+:root[data-theme="ddhq"] .results { padding: 26px max(16px, 3vw) 40px; }
+:root[data-theme="ddhq"] .results.top { padding-bottom: 8px; }
+:root[data-theme="ddhq"] .summary { width: min(100%, 940px); justify-self: center; text-align: center; display: grid; justify-items: center; }
+:root[data-theme="ddhq"] .finding { max-width: 24ch; margin: 0 auto; font-size: clamp(28px, 3vw, 40px); font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
+:root[data-theme="ddhq"] .finding-sub { margin: 10px auto 22px; font: 600 12.5px/1.4 "JetBrains Mono", ui-monospace, monospace; color: #e7eaf0; }
+:root[data-theme="ddhq"] .seat-tiles { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; width: 100%; margin-bottom: 14px; }
+:root[data-theme="ddhq"] .st-side { display: flex; align-items: center; gap: 10px; }
+:root[data-theme="ddhq"] .st-side.r { flex-direction: row-reverse; text-align: end; }
+:root[data-theme="ddhq"] .st-icon { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 8px; color: #fff; font: 800 15px/1 var(--font); letter-spacing: 0.02em; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18); }
+:root[data-theme="ddhq"] .st-text { display: grid; line-height: 1.1; }
+:root[data-theme="ddhq"] .st-name { font-size: 11.5px; color: #cfd5df; }
+:root[data-theme="ddhq"] .st-num { display: flex; align-items: center; gap: 8px; }
+:root[data-theme="ddhq"] .st-side.r .st-num { flex-direction: row-reverse; }
+:root[data-theme="ddhq"] .st-num b { font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
+:root[data-theme="ddhq"] .st-num i { font-style: normal; font-size: 10.5px; font-weight: 700; padding: 2px 5px; border-radius: 3px; }
+:root[data-theme="ddhq"] .st-num i.up { background: rgba(46, 160, 67, 0.25); color: #6ee787; }
+:root[data-theme="ddhq"] .st-num i.down { background: rgba(219, 39, 119, 0.22); color: #f9a8d4; }
+:root[data-theme="ddhq"] .st-unit { font-size: 11px; color: var(--ink-2); }
+:root[data-theme="ddhq"] .st-mid { font-size: 14px; color: #cfd5df; }
+:root[data-theme="ddhq"] .summary .seatbar { width: 100%; }
+:root[data-theme="ddhq"] .summary .seatbar-labels, :root[data-theme="ddhq"] .summary .seatbar-maj { display: none; }
+:root[data-theme="ddhq"] .seatbar-track { height: 14px; gap: 0; border-radius: 3px; overflow: hidden; }
+:root[data-theme="ddhq"] .seatbar .seg { border-radius: 0 !important; }
+:root[data-theme="ddhq"] .majline { background: var(--dm-yellow); width: 3px; margin-left: -1.5px; top: -3px; bottom: -3px; }
+/* map straight on the ground */
+:root[data-theme="ddhq"] .mapsec { grid-template-columns: minmax(0, 1fr) !important; width: min(100%, 1240px); justify-self: center; margin-top: 18px; }
+:root[data-theme="ddhq"] .map-tools { justify-content: center; }
+:root[data-theme="ddhq"] .mapview { background: transparent; border: 0; }
+:root[data-theme="ddhq"] .map-key { text-align: center; margin-inline: auto; font-size: 12.5px; }
+:root[data-theme="ddhq"] .statepanel { position: static !important; max-height: none !important; }
+/* pills */
+:root[data-theme="ddhq"] :is(.seg button, .chip, .hemi-tools button, .close, .map-mode .back, .more, .co-chip, .dlist-head select, .zoom-btns button) { border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: #e5e9f0; font-size: 12.5px; }
+:root[data-theme="ddhq"] .zoom-btns button { font-size: 18px; }
+:root[data-theme="ddhq"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .co-chip[aria-pressed="true"]) { background: #24262c; border-color: var(--dm-yellow); color: #fff; box-shadow: none; }
+:root[data-theme="ddhq"] .map-mode .back { background: #18191e; color: #fff; }
+/* dark cards below the map */
+:root[data-theme="ddhq"] :is(.statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .tcard) { background: var(--dm-card); border: 1px solid var(--dm-edge); border-radius: 8px; padding: 14px 16px; }
+:root[data-theme="ddhq"] .tcards { width: min(100%, 940px); justify-self: center; }
+:root[data-theme="ddhq"] .tcards:has(.tcard:nth-child(3)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+:root[data-theme="ddhq"] .tcard.won { border-color: var(--dm-yellow); }
+:root[data-theme="ddhq"] .tcard-win { background: var(--dm-yellow); color: #111; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+:root[data-theme="ddhq"] .tcard-num b { font-size: 36px; font-weight: 800; }
+:root[data-theme="ddhq"] :is(.sp-head h3, .statepanel h4, .closest h3, .about h2, .coalition h2, .coalition h3, .canvass summary) { font-weight: 700; letter-spacing: -0.01em; }
+:root[data-theme="ddhq"] .canvass summary { border: 0; padding: 4px 0; font-size: 17px; }
+:root[data-theme="ddhq"] :is(.tally, .sp-table, .canvass table) thead th { font: 700 11px/1 var(--font); text-transform: uppercase; letter-spacing: 0.07em; color: #969aa3; border-bottom: 1px solid var(--dm-edge); padding-block: 9px; }
+:root[data-theme="ddhq"] :is(.tally, .sp-table, .canvass table) :is(td, th) { border-bottom-color: #202227; }
+:root[data-theme="ddhq"] .figs dd { font-weight: 800; }
+:root[data-theme="ddhq"] .closest button { border-bottom-color: #202227; }
+:root[data-theme="ddhq"] .cl-name { font-size: 13.5px; }
+:root[data-theme="ddhq"] .cl-where { font-size: 11.5px; }
+:root[data-theme="ddhq"] .tip { background: #18191e; border: 1px solid #34363e; border-radius: 8px; box-shadow: 0 14px 30px -12px #000; }
+/* settings: the watchlist sidebar */
+:root[data-theme="ddhq"] .ballot { --rule: #e8ecf2; --line: #25272d; --hover: #1b1c21; --selected: #222429; background: var(--ballot); border: 0; border-radius: 0; padding: 0; color: var(--ink); }
+:root[data-theme="ddhq"] .timing, :root[data-theme="ddhq"] .ballot-hint { display: none; }
+:root[data-theme="ddhq"] .ballot-top { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); font: 700 11.5px/1 var(--font); letter-spacing: 0.09em; text-transform: uppercase; color: #c9d1dd; }
+:root[data-theme="ddhq"] .contest { border-bottom: 1px solid var(--line); }
+:root[data-theme="ddhq"] .contest-head { background: none; color: #c9d1dd; padding: 13px 16px; font: 700 11px/1.3 var(--font); letter-spacing: 0.08em; text-transform: uppercase; }
+:root[data-theme="ddhq"] .contest.acc > summary:hover { background: var(--hover); }
+:root[data-theme="ddhq"] .contest.acc > summary::after { content: "⌄"; display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #34363e; border-radius: 5px; font-size: 13px; line-height: 1; padding-bottom: 4px; }
+:root[data-theme="ddhq"] .contest.acc[open] > summary::after { content: "⌃"; padding: 4px 0 0; }
+:root[data-theme="ddhq"] .contest-note { padding: 0 16px; font-size: 12px; }
+:root[data-theme="ddhq"] .opts, :root[data-theme="ddhq"] .opts.two { display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px 8px 0; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt { flex-direction: row-reverse; justify-content: space-between; gap: 10px; min-height: 0; padding: 8px 8px; border-radius: 6px; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt:hover { background: var(--hover); }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt .opt-label { font-size: 13px; font-weight: 600; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt .opt-desc { font-size: 11.5px; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt .oval { width: 16px; height: 16px; border: 1.5px solid #585b63; border-radius: 50%; margin-top: 2px; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt input:checked + .oval { background: var(--dm-yellow); border-color: var(--dm-yellow); box-shadow: inset 0 0 0 3px var(--ballot); }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt:has(input:checked) { background: var(--selected); }
+:root[data-theme="ddhq"] .sub { margin-inline: 16px; }
+:root[data-theme="ddhq"] .parties, :root[data-theme="ddhq"] .tickets { padding-inline: 12px; }
+:root[data-theme="ddhq"] .party-name { font-size: 13.5px; }
+:root[data-theme="ddhq"] .party .oval, :root[data-theme="ddhq"] .ticket .oval { border-color: #585b63; }
+:root[data-theme="ddhq"] .party-on input:checked + .oval { background: var(--dm-yellow); border-color: var(--dm-yellow); }
+:root[data-theme="ddhq"] .add-party { border: 1px dashed #3d4048; border-radius: 6px; color: #c9d1dd; }
+:root[data-theme="ddhq"] .ballot-foot button { border: 1px solid #34363e; border-radius: 6px; background: #18191e; font-size: 13px; }
+:root[data-theme="ddhq"] .ballot-foot .primary { background: var(--dm-yellow); border-color: var(--dm-yellow); color: #111; }
+:root[data-theme="ddhq"] .ballot :is(input:not([type]), input[type="text"], select) { border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: var(--ink); }
+:root[data-theme="ddhq"] .editor { border-color: #34363e; border-radius: 6px; }
+:root[data-theme="ddhq"] input[type="range"]::-webkit-slider-thumb { background: var(--dm-yellow); border-color: var(--ballot); box-shadow: 0 0 0 1px var(--dm-yellow); }
+:root[data-theme="ddhq"] input[type="range"]::-moz-range-thumb { background: var(--dm-yellow); border-color: var(--ballot); box-shadow: 0 0 0 1px var(--dm-yellow); }
+@media (min-width: 1000px) {
+  :root[data-theme="ddhq"] .layout { grid-template-columns: minmax(0, 1fr) clamp(300px, 21vw, 360px); }
+  :root[data-theme="ddhq"] .results.top { grid-column: 1; grid-row: 1; }
+  :root[data-theme="ddhq"] .results.bottom { grid-column: 1; grid-row: 2; }
+  :root[data-theme="ddhq"] .ballot { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 30px; height: calc(100dvh - 30px); max-height: calc(100dvh - 30px); border-inline-start: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  :root[data-theme="ddhq"] .seat-tiles { grid-template-columns: 1fr 1fr; }
+  :root[data-theme="ddhq"] .st-mid { grid-row: 2; grid-column: 1 / -1; }
+  :root[data-theme="ddhq"] .st-icon { width: 42px; height: 42px; font-size: 12px; }
+  :root[data-theme="ddhq"] .st-num b { font-size: 24px; }
+}
+
+/* ---------- Broadsheet: a newspaper index ---------- */
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt { align-items: baseline; }
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt .oval { order: 2; width: auto; height: auto; flex: 1; align-self: baseline; border: 0; border-bottom: 2px dotted var(--line); border-radius: 0; background: none !important; margin: 0 4px; min-width: 18px; }
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt::after { content: ""; order: 3; flex: none; width: 1.2em; font-weight: 700; text-align: end; }
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt:has(input:checked)::after { content: "✓"; }
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt .opt-text { order: 1; flex: 0 1 auto; }
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt:has(input:checked) .opt-label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+:root[data-theme="broadsheet"] :is(.opts, .sub) .opt .opt-label { font-weight: 400; }
+:root[data-theme="broadsheet"] .opt-desc { font-style: italic; }
+
+/* ---------- Blueprint: sheet tabs and tick boxes ---------- */
+:root[data-theme="blueprint"] .ballot-tabs { border-bottom: 1px solid var(--ink-2); gap: 0; padding: 10px 10px 0; }
+:root[data-theme="blueprint"] .ballot-tabs button { border: 1px dashed var(--ink-2); border-bottom: 0; margin-inline-end: -1px; font: 500 13px/1 var(--font-head); text-transform: uppercase; color: var(--ink-2); }
+:root[data-theme="blueprint"] .ballot-tabs button[aria-selected="true"] { border-style: solid; border-color: var(--ink); background: transparent; color: var(--ink); box-shadow: inset 0 3px 0 var(--ink); }
+:root[data-theme="blueprint"] :is(.opts, .sub) .opt input:checked + .oval { background: transparent; position: relative; }
+:root[data-theme="blueprint"] :is(.opts, .sub) .opt input:checked + .oval::before { content: "✕"; position: absolute; inset: -4px 0 0; text-align: center; font: 700 14px/18px var(--font-head); }
+
+/* ---------- Civics class: a quiz sheet with lettered choices ---------- */
+:root[data-theme="civics"] .opts { counter-reset: choice; }
+:root[data-theme="civics"] .opts .opt .oval { counter-increment: choice; width: 30px; height: 30px; margin-top: -3px; display: grid; place-items: center; border: 2px solid var(--ink); }
+:root[data-theme="civics"] .opts .opt .oval::before { content: counter(choice, upper-alpha); font: 400 17px/1 var(--font-head); }
+:root[data-theme="civics"] .opts .opt input:checked + .oval { background: rgba(255, 128, 170, 0.55); border-color: #c2255c; box-shadow: 0 0 0 3px rgba(255, 128, 170, 0.35); }
+
+/* ---------- High contrast: big bordered rows ---------- */
+:root[data-theme="contrast"] :is(.opts, .sub) .opt { margin: 6px 0; padding: 12px; border: 2px solid var(--ink); }
+:root[data-theme="contrast"] :is(.opts, .sub) .opt:has(input:checked) { background: var(--focus); border-color: var(--focus); color: #000; }
+:root[data-theme="contrast"] :is(.opts, .sub) .opt:has(input:checked) .opt-desc { color: #000; }
+:root[data-theme="contrast"] :is(.opts, .sub) .opt:has(input:checked) .oval { border-color: #000; background: #000; }
+:root[data-theme="contrast"] .opts.two { column-gap: 10px; }
+
+/* ---------- Charter: quill tick boxes ---------- */
+:root[data-theme="charter"] .oval { width: 18px; height: 18px; border-radius: 2px; border: 1.5px solid var(--rule); transform: rotate(-2deg); margin-top: 4px; position: relative; }
+:root[data-theme="charter"] .opt input:checked + .oval { background: transparent; }
+:root[data-theme="charter"] .opt input:checked + .oval::before { content: "✗"; position: absolute; inset: -9px -4px 0 1px; font: 400 26px/1 "IM Fell English", serif; color: var(--ink); }
+:root[data-theme="night"] .ballot-foot .primary { flex-basis: 100%; }
+@media (max-width: 700px) {
+  :root[data-theme="nyt"] .ballot-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 18px; scrollbar-width: none; }
+  :root[data-theme="nyt"] .ballot-tabs button { flex: none; }
+}
+:root[data-theme="ddhq"] .results.bottom { width: min(100%, 1240px); justify-self: center; grid-template-columns: minmax(0, 1fr) !important; }
+:root[data-theme="ddhq"] .results.bottom .about { grid-column: auto; }
+@media (min-width: 1280px) { :root[data-theme="ddhq"] .results.bottom .chamber { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; } }
+:root[data-theme="ddhq"] .statepanel { width: 100%; }
+:root[data-theme="ddhq"] .ballot :is(.sub-note, .contest-note) { font-size: 12px; line-height: 1.45; }
+:root[data-theme="ddhq"] .ballot .sub-label, :root[data-theme="ddhq"] .ballot .sub-row output { font-size: 12.5px; }
+
+/* Decision Maker: the state results table on hover */
+:root[data-theme="ddhq"] .tip:has(.dtip) { padding: 0; min-width: 0; background: #1a1b20; border: 1px solid #34363e; border-radius: 8px; overflow: hidden; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.85); }
+:root[data-theme="ddhq"] .dtip { width: max-content; min-width: 330px; max-width: min(540px, 92vw); font-size: 13px; }
+:root[data-theme="ddhq"] .dtip-head { display: block; padding: 10px 12px 8px; font-size: 14.5px; font-weight: 700; }
+:root[data-theme="ddhq"] .dtip .rtable table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+:root[data-theme="ddhq"] .dtip .rtable thead th { padding: 4px 12px 6px; font: 700 10.5px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: #8e929b; text-align: end; border-bottom: 1px solid #2c2e35; }
+:root[data-theme="ddhq"] .dtip .rtable thead th:first-child { text-align: start; }
+:root[data-theme="ddhq"] .dtip .rtable tbody th, :root[data-theme="ddhq"] .dtip .rtable tbody td { padding: 8px 12px; border-bottom: 1px solid #2c2e35; text-align: end; white-space: nowrap; }
+:root[data-theme="ddhq"] .dtip .rtable tbody th { display: flex; align-items: center; gap: 8px; text-align: start; font-weight: 500; box-shadow: inset 3px 0 0 var(--pc); white-space: normal; min-width: 11em; }
+:root[data-theme="ddhq"] .dtip .rtable tbody td:nth-child(2) { color: #c9ccd2; }
+:root[data-theme="ddhq"] .dtip tr.win :is(th, td) { background: color-mix(in srgb, var(--pc) 30%, #1a1b20); font-weight: 700; }
+:root[data-theme="ddhq"] .dtip tr.win th { box-shadow: inset 4px 0 0 var(--pc); }
+:root[data-theme="ddhq"] .dtip .rt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
+:root[data-theme="ddhq"] .dtip .avatar { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.25); font-size: 9px !important; }
+:root[data-theme="ddhq"] .rtable .rt-check { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #22c55e; color: #0b0b0e; font-size: 10px; font-weight: 900; }
+:root[data-theme="ddhq"] .dtip .rt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 10px; font: 600 11.5px/1.2 "JetBrains Mono", ui-monospace, monospace; color: var(--dm-yellow); }
+:root[data-theme="ddhq"] .rt-bar { display: flex; flex: none; width: 92px; height: 9px; border-radius: 2px; overflow: hidden; background: #2b2e36; }
+:root[data-theme="ddhq"] .rt-bar i { display: block; height: 100%; }
+
+/* Decision Maker: race pills at the top and the race page */
+:root[data-theme="ddhq"] .race-picker { margin: 0 auto 18px; }
+:root[data-theme="ddhq"] .race-pill { background: rgba(20, 21, 25, 0.75); border-color: #2c2e35; border-radius: 10px; }
+:root[data-theme="ddhq"] .race-pill > b { color: var(--dm-yellow); font-weight: 700; font-size: 13.5px; }
+:root[data-theme="ddhq"] .race-pill[aria-checked="true"] { background: #1d1e23; border-color: #4a4c55; box-shadow: 0 0 0 1px #4a4c55; }
+:root[data-theme="ddhq"] .layout.paged .results.top { padding-top: 18px; }
+:root[data-theme="ddhq"] .state-page { width: min(100%, 1320px); justify-self: center; gap: 18px; }
+:root[data-theme="ddhq"] .page-head { margin: 0 -2px; padding: 16px 18px 12px; background: #141519; border: 1px solid var(--dm-edge); border-top: 3px solid var(--pc); border-radius: 8px; }
+:root[data-theme="ddhq"] .page-head h2 { font-size: clamp(24px, 2.4vw, 30px); font-weight: 700; letter-spacing: -0.01em; }
+:root[data-theme="ddhq"] .page-back { border: 1px solid #34363e; border-radius: 6px; background: #18191e; font-size: 12.5px; min-height: 32px; padding: 4px 10px; }
+:root[data-theme="ddhq"] .page-crumbs { font-size: 13.5px; }
+:root[data-theme="ddhq"] .page-crumbs button { color: var(--dm-yellow); text-decoration: none; }
+:root[data-theme="ddhq"] .page-card { background: var(--dm-card); border: 1px solid var(--dm-edge); border-radius: 8px; padding: 14px 16px; }
+:root[data-theme="ddhq"] .page-card h3 { font-size: 18px; font-weight: 700; }
+:root[data-theme="ddhq"] .rtable thead th, :root[data-theme="ddhq"] .county-table thead th { font: 700 10.5px/1 var(--font); letter-spacing: 0.08em; text-transform: uppercase; color: #8e929b; border-bottom: 1px solid #2c2e35; padding-block: 9px; }
+:root[data-theme="ddhq"] .rtable tbody :is(th, td), :root[data-theme="ddhq"] .county-table :is(th, td) { border-bottom-color: #25272d; }
+:root[data-theme="ddhq"] .rtable tr.win :is(th, td) { background: color-mix(in srgb, var(--pc) 30%, #141519); }
+:root[data-theme="ddhq"] .rt-check { background: #22c55e; color: #0b0b0e; }
+:root[data-theme="ddhq"] .rt-foot { font: 600 11.5px/1.2 "JetBrains Mono", ui-monospace, monospace; color: var(--dm-yellow); }
+:root[data-theme="ddhq"] .ct-lead { background: var(--pc); color: #fff; box-shadow: none; }
+:root[data-theme="ddhq"] .page-map .mapview { background: #101114; border: 1px solid var(--dm-edge); border-radius: 8px; }
+:root[data-theme="terminal"] .ballot-top { display: block; text-align: center; padding: 0 0 4px; }
+:root[data-theme="terminal"] .ballot-top > span:first-child { position: static; transform: none; display: inline; }
+:root[data-theme="terminal"] .ballot { padding-top: 6px; }
+:root[data-theme="terminal"] .zoom-btns button { background: var(--tty-gray) !important; color: #000 !important; }
+
+/* ======================================================================
+   WIDESCREEN (1900px and wider): every theme spreads into columns
+   ====================================================================== */
+@media (min-width: 1900px) {
+  /* settings on the right: map · results · settings */
+  :root:is([data-theme="night"], [data-theme="civics"]) .layout { grid-template-columns: minmax(0, 1.7fr) minmax(380px, 1fr) clamp(340px, 16vw, 420px); }
+  :root:is([data-theme="night"], [data-theme="civics"]) .results.top { grid-column: 1; grid-row: 1 / span 2; }
+  :root:is([data-theme="night"], [data-theme="civics"]) .results.bottom { grid-column: 2; grid-row: 1 / span 2; }
+  :root:is([data-theme="night"], [data-theme="civics"]) .ballot { grid-column: 3; grid-row: 1 / span 2; }
+  :root:is([data-theme="night"], [data-theme="civics"]) .layout.paged .results.top { grid-column: 1 / span 2; }
+
+  /* Decision Maker: one wide results column (map, then the seat charts and tables below), watchlist on the right */
+  :root[data-theme="ddhq"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 16vw, 380px); }
+  :root[data-theme="ddhq"] .results.top { grid-column: 1; grid-row: 1; }
+  :root[data-theme="ddhq"] .results.bottom { grid-column: 1; grid-row: 2; width: min(100%, 1500px); justify-self: center; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  :root[data-theme="ddhq"] .results.bottom > :is(.chamber) { grid-column: 1 / -1; }
+  :root[data-theme="ddhq"] .results.bottom .chamber { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  :root[data-theme="ddhq"] .ballot { grid-column: 2; grid-row: 1 / span 2; }
+  :root[data-theme="ddhq"] .layout.paged .results.top { grid-column: 1; }
+  :root[data-theme="ddhq"] .mapsec { width: min(100%, 1500px); }
+  :root[data-theme="ddhq"] .layout.no-ballot > .results.top { grid-column: 1 / -1 !important; grid-row: 2 !important; }
+  :root[data-theme="ddhq"] .layout.no-ballot > .results.bottom { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+
+  /* Blueprint: the headline row stays full width, the drawing sheet gets three columns */
+  :root[data-theme="blueprint"] .layout { grid-template-columns: clamp(380px, 18vw, 480px) minmax(0, 1.7fr) minmax(380px, 1fr); }
+  :root[data-theme="blueprint"] .results.top { grid-column: 2; grid-row: 1 / span 2; }
+  :root[data-theme="blueprint"] .ballot { grid-column: 1; grid-row: 1 / span 2; top: 56px; }
+  :root[data-theme="blueprint"] .results.bottom { grid-column: 3; grid-row: 1 / span 2; }
+  :root[data-theme="blueprint"] .mapsec { grid-template-columns: minmax(0, 1fr) clamp(300px, 32%, 540px); }
+
+  /* New York: a wider page; the options bar on top, then the map beside the results */
+  :root[data-theme="nyt"] .masthead { max-width: 1760px; }
+  :root[data-theme="nyt"] .layout { max-width: 1760px; grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr); }
+  :root[data-theme="nyt"] .ballot { grid-column: 1 / -1; grid-row: 1; }
+  :root[data-theme="nyt"] .results.top { grid-column: 1; grid-row: 2; }
+  :root[data-theme="nyt"] .results.bottom { grid-column: 2; grid-row: 2; }
+  :root[data-theme="nyt"] .results.bottom .chamber { grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="nyt"] .layout.paged .results.top { grid-column: 1 / -1; }
+  :root[data-theme="nyt"] .mapsec { grid-template-columns: minmax(0, 1fr) clamp(280px, 32%, 420px) !important; }
+
+  /* Broadsheet: a wider sheet with the usual three columns */
+  :root[data-theme="broadsheet"] .masthead, :root[data-theme="broadsheet"] .layout { max-width: 2400px; }
+
+  /* Charter and High contrast: one page, results in two columns, the settings across the foot (or head) */
+  :root[data-theme="charter"] .masthead { max-width: 1800px; }
+  :root[data-theme="charter"] .layout { max-width: 1800px; grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); }
+  :root[data-theme="charter"] .results.top { grid-column: 1; grid-row: 1; }
+  :root[data-theme="charter"] .results.bottom { grid-column: 2; grid-row: 1; }
+  :root[data-theme="charter"] .ballot { grid-column: 1 / -1; grid-row: 2; columns: 3 340px; }
+  :root[data-theme="charter"] .layout.paged .results.top { grid-column: 1 / -1; }
+  :root[data-theme="contrast"] .layout { max-width: 1900px; grid-template-columns: minmax(0, 1.6fr) minmax(380px, 1fr); }
+  :root[data-theme="contrast"] .ballot { grid-column: 1 / -1; grid-row: 1; columns: 3 400px; }
+  :root[data-theme="contrast"] .results.top { grid-column: 1; grid-row: 2; }
+  :root[data-theme="contrast"] .results.bottom { grid-column: 2; grid-row: 2; }
+  :root[data-theme="contrast"] .layout.paged .results.top { grid-column: 1 / -1; }
+
+  /* Terminal already runs three panes from 1700px; an open state takes both result panes */
+  :root[data-theme="terminal"] .layout.paged .results.top { grid-column: 2 / -1; }
+}
+@media (min-width: 1700px) and (max-width: 1899.98px) {
+  :root[data-theme="terminal"] .layout.paged .results.top { grid-column: 2 / -1; }
+}
+@media (min-width: 2600px) {
+  :root[data-theme="charter"] .masthead, :root[data-theme="charter"] .layout { max-width: 2300px; }
+  :root[data-theme="contrast"] .layout { max-width: 2400px; }
+  :root[data-theme="nyt"] .masthead, :root[data-theme="nyt"] .layout { max-width: 2200px; }
+}
+
+:root[data-theme="ddhq"] .ballot-reopen { margin: 16px max(16px, 3vw) 0; border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: #e5e9f0; font-size: 13px; }
+:root[data-theme="night"] .ballot-reopen { border: 1px solid rgba(190, 205, 255, 0.3); border-radius: 999px; background: transparent; }
+:root[data-theme="terminal"] .ballot-reopen { border: 0; background: var(--tty-gray); color: #000; font: inherit; min-height: 0; padding: 0 1ch; }
+:root[data-theme="terminal"] .ballot-reopen::before { display: none; }
+:root[data-theme="terminal"] .ballot-reopen span::before { content: "F6 "; color: #aa0000; }
+:root[data-theme="terminal"] .view-btns button { border: 0; background: var(--tty-blue); color: #fff; font: inherit; min-height: 0; padding: 0 1ch; }
+:root[data-theme="civics"] .ballot-reopen { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: #fff59d; }
+:root[data-theme="civics"] .view-btns button { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+:root[data-theme="night"] .view-btns button { border-radius: 8px; border-color: rgba(190, 205, 255, 0.4); background: transparent; }
+:root[data-theme="night"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--ink); color: var(--bg); }
+:root[data-theme="nyt"] .view-btns button, :root[data-theme="nyt"] .ballot-reopen { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; background: #fff; }
+:root[data-theme="nyt"] .view-btns .panel-btn[aria-expanded="false"] { background: #121212; color: #fff; border-color: #121212; }
+:root[data-theme="blueprint"] .view-btns button, :root[data-theme="blueprint"] .ballot-reopen { border-style: dashed; background: transparent; }
+:root[data-theme="contrast"] .view-btns button, :root[data-theme="contrast"] .ballot-reopen { border-width: 2px; border-color: var(--ink); font-size: 16px; }
+/* election night button per theme */
+:root[data-theme="ddhq"] .night-entry { justify-content: center; }
+:root[data-theme="ddhq"] .night-btn { border: 1px solid var(--dm-yellow); border-radius: 6px; background: #18191e; color: #fff; }
+:root[data-theme="night"] .night-btn { border-radius: 999px; }
+:root[data-theme="terminal"] .night-btn { border: 0; background: var(--tty-gray); color: #000; font: inherit; min-height: 0; padding: 0 1ch; }
+:root[data-theme="civics"] .night-btn { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+:root[data-theme="nyt"] .night-btn { border-radius: 3px; background: #121212; border-color: #121212; color: #fff; }
+
+/* ── Encyclopedia: an election article in an online encyclopedia ─────────────── */
+:root[data-theme="encyclopedia"] { --head-weight: 400; }
+:root[data-theme="encyclopedia"] body { background: #ffffff; }
+:root[data-theme="encyclopedia"] .masthead { max-width: 1600px; align-items: end; border-bottom: 1px solid #a2a9b1; padding-top: 16px; padding-bottom: 6px; }
+:root[data-theme="encyclopedia"] .masthead h1 { font-family: var(--font-head); font-weight: 400; font-size: clamp(26px, 2.4vw, 32px); line-height: 1.3; }
+:root[data-theme="encyclopedia"] .masthead p { font-size: 13px; color: #54595d; }
+:root[data-theme="encyclopedia"] .layout { max-width: 1600px; gap: 24px 32px; }
+:root[data-theme="encyclopedia"] :is(h2, h3, .finding, .about h2, .coalition h2, .closest h3, .sp-head h3, .statepanel h4) { font-family: var(--font-head); font-weight: 400; }
+:root[data-theme="encyclopedia"] .finding { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.25; max-width: none; padding-bottom: 4px; border-bottom: 1px solid #a2a9b1; }
+:root[data-theme="encyclopedia"] .finding-sub { font-size: 15px; line-height: 1.6; }
+:root[data-theme="encyclopedia"] :is(.about h2, .coalition h2, .closest h3, .canvass summary) { padding-bottom: 3px; border-bottom: 1px solid #a2a9b1; }
+:root[data-theme="encyclopedia"] :is(.about, .coalition, .statepanel) { border-top: 0; }
+:root[data-theme="encyclopedia"] .about p { line-height: 1.65; }
+/* tables: plain and grey-bordered */
+:root[data-theme="encyclopedia"] .tally { border-collapse: collapse; border: 1px solid #a2a9b1; background: #f8f9fa; }
+:root[data-theme="encyclopedia"] .tally th, :root[data-theme="encyclopedia"] .tally td { border: 1px solid #a2a9b1; padding: 4px 8px; }
+:root[data-theme="encyclopedia"] .tally thead th { background: #eaecf0; color: #202122; font-weight: 700; text-align: center; border-bottom: 1px solid #a2a9b1; }
+/* the map as a framed figure with its key as the caption */
+:root[data-theme="encyclopedia"] .mapview { border: 1px solid #c8ccd1; background: #fff; box-shadow: 0 0 0 3px #f8f9fa, 0 0 0 4px #c8ccd1; }
+:root[data-theme="encyclopedia"] .map-key { font-size: 13px; color: #202122; }
+/* controls: link blue, grey-bordered buttons */
+:root[data-theme="encyclopedia"] :is(.seg button, .chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select, .display select, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .tpl-row select) { border: 1px solid #a2a9b1; border-radius: 2px; background: #f8f9fa; color: #202122; font-weight: 700; }
+:root[data-theme="encyclopedia"] :is(.seg button, .chip, .ib-btn, .view-btns button, .ballot-foot button):hover { background: #ffffff; border-color: #72777d; }
+:root[data-theme="encyclopedia"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]) { background: #3366cc; border-color: #3366cc; color: #ffffff; }
+:root[data-theme="encyclopedia"] .add-party { border: 1px dashed #a2a9b1; border-radius: 2px; color: #3366cc; }
+:root[data-theme="encyclopedia"] :is(.party-name, .tk-name, .rt-name) { color: #3366cc; }
+/* the settings as the article's infobox, on the right */
+:root[data-theme="encyclopedia"] .ballot { border: 1px solid #a2a9b1; padding-inline-start: 0; background: #f8f9fa; font-size: 14px; }
+:root[data-theme="encyclopedia"] .ballot-top { justify-content: center; text-align: center; border-bottom: 0; font: 700 18px/1.3 var(--font-head); }
+:root[data-theme="encyclopedia"] .timing { display: none; }
+:root[data-theme="encyclopedia"] .contest { border-bottom: 0; }
+:root[data-theme="encyclopedia"] .contest-head { float: none; display: block; box-sizing: border-box; width: calc(100% - 12px); margin: 6px 6px 0; padding: 3px 8px; background: #eaecf0; color: #202122; text-align: center; font: 700 14.5px/1.35 var(--font); }
+:root[data-theme="encyclopedia"] .oval { border-width: 1px; border-color: #72777d; width: 16px; height: 16px; border-radius: 2px; background: #fff; }
+:root[data-theme="encyclopedia"] .opt input:checked + .oval { background: #3366cc; border-color: #3366cc; box-shadow: inset 0 0 0 3px #fff; }
+:root[data-theme="encyclopedia"] :is(.sub-note, .opt-desc, .contest-note) { color: #54595d; }
+/* candidate cards like an infobox's columns */
+:root[data-theme="encyclopedia"] .tcard { border: 1px solid #a2a9b1; border-radius: 0; background: #f8f9fa; }
+:root[data-theme="encyclopedia"] .tcard-win { background: #3366cc; }
+:root[data-theme="encyclopedia"] .seatbar .seg { border-radius: 0 !important; }
+:root[data-theme="encyclopedia"] .majline { background: #202122; width: 1px; }
+:root[data-theme="encyclopedia"] .night-btn { border: 1px solid #3366cc; border-radius: 2px; background: #3366cc; color: #fff; }
+:root[data-theme="encyclopedia"] .night-btn:hover { background: #447ff5; border-color: #447ff5; }
+@media (min-width: 1000px) {
+  :root[data-theme="encyclopedia"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 400px); }
+  :root[data-theme="encyclopedia"] .ballot { grid-column: 2; grid-row: 1 / span 2; }
+  :root[data-theme="encyclopedia"] .results.top { grid-column: 1; grid-row: 1; }
+  :root[data-theme="encyclopedia"] .results.bottom { grid-column: 1; grid-row: 2; }
+}
+@media (min-width: 1900px) {
+  :root[data-theme="encyclopedia"] .masthead, :root[data-theme="encyclopedia"] .layout { max-width: 2000px; }
+  :root[data-theme="encyclopedia"] .layout { grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr) clamp(340px, 17vw, 420px); }
+  :root[data-theme="encyclopedia"] .ballot { grid-column: 3; grid-row: 1 / span 2; }
+  :root[data-theme="encyclopedia"] .results.top { grid-column: 1; grid-row: 1 / span 2; }
+  :root[data-theme="encyclopedia"] .results.bottom { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  :root[data-theme="encyclopedia"] .layout.paged .results.top { grid-column: 1 / span 2; }
+  :root[data-theme="encyclopedia"] .layout.no-ballot { grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr) !important; }
+}
+@media (min-width: 2600px) {
+  :root[data-theme="encyclopedia"] .masthead, :root[data-theme="encyclopedia"] .layout { max-width: 2600px; }
+}
+

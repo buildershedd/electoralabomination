@@ -1,0 +1,273 @@
+// Share links carry only what differs from the defaults, under short keys, so a template
+// is a few dozen characters instead of every party's name. Old `s-` links still open.
+import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
+import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
+import { NATIVE, TEMPLATES } from "../data/templates.ts";
+
+const B32 = "abcdefghijklmnopqrstuvwxyz234567";
+
+export function toB32(bytes: Uint8Array): string {
+  let bits = 0;
+  let val = 0;
+  let out = "";
+  for (const b of bytes) {
+    val = (val << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32[(val >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32[(val << (5 - bits)) & 31];
+  return out;
+}
+
+export function fromB32(str: string): Uint8Array {
+  let bits = 0;
+  let val = 0;
+  const out: number[] = [];
+  for (const ch of str) {
+    const i = B32.indexOf(ch);
+    if (i < 0) continue;
+    val = (val << 5) | i;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((val >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(out);
+}
+
+const KEY: Record<string, string> = {
+  chamber: "c",
+  houseSize: "z",
+  system: "y",
+  prFormula: "f",
+  threshold: "t",
+  baseline: "b",
+  expanded: "x",
+  majorEffect: "m",
+  splitMeNe: "n",
+  parties: "p",
+  removed: "r",
+  majors: "j",
+  heirs: "h",
+  template: "g",
+  tweaks: "w",
+  tickets: "k",
+};
+const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]));
+
+const CHAMBER: Record<string, string> = { house: "h", senate: "s", president: "p" };
+const SYSTEM: Record<string, string> = { pr: "p", fptp: "f", mmp: "m", parallel: "a", wta: "w" };
+const BASELINE: Record<string, string> = { "2024": "4", "2026": "6", ideology: "i" };
+const FORMULA: Record<string, string> = { dhondt: "d", "sainte-lague": "s", hare: "h" };
+const flip = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
+
+const cloneParty = (p: PartyDef): PartyDef => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 });
+
+/** The slate a template produces: the American parties, plus that country's, unchanged. */
+export function slateFor(template?: string): PartyDef[] {
+  const us = DEFAULT_SETTINGS.parties.map(cloneParty);
+  const tpl = template ? TEMPLATES.find((t) => t.id === template) : undefined;
+  if (!tpl || template === "us") return us;
+  return [...us, ...tpl.parties.map(cloneParty)];
+}
+
+const sameVec = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+function namesMatch(p: PartyDef, base: PartyDef, template?: string): boolean {
+  if (p.name === base.name && p.short === base.short && (p.plural ?? "") === (base.plural ?? "")) return true;
+  const nat = template ? NATIVE[template]?.names[p.id] : undefined;
+  return !!nat && p.name === nat[0] && p.short === nat[1] && (p.plural ?? "") === (base.plural ?? "");
+}
+
+function sameParty(p: PartyDef, base: PartyDef, template?: string): boolean {
+  return (
+    p.id === base.id &&
+    p.color === base.color &&
+    (p.colorDark ?? "") === (base.colorDark ?? "") &&
+    sameVec(p.pos, base.pos) &&
+    sameVec(p.imp, base.imp) &&
+    !!p.custom === !!base.custom &&
+    namesMatch(p, base, template)
+  );
+}
+
+function partyDelta(p: PartyDef, base: PartyDef): Record<string, unknown> | null {
+  const d: Record<string, unknown> = {};
+  if (p.name !== base.name) d.n = p.name;
+  if (p.short !== base.short) d.s = p.short;
+  if ((p.plural ?? "") !== (base.plural ?? "")) d.l = p.plural ?? "";
+  if (p.color !== base.color) d.c = p.color;
+  if ((p.colorDark ?? "") !== (base.colorDark ?? "")) d.d = p.colorDark ?? "";
+  if (!sameVec(p.pos, base.pos)) d.o = p.pos;
+  if (!sameVec(p.imp, base.imp)) d.i = p.imp;
+  if (!!p.custom !== !!base.custom) d.u = p.custom ? 1 : 0;
+  return Object.keys(d).length ? d : null;
+}
+
+function packParty(p: PartyDef): unknown[] {
+  const row: unknown[] = [p.id, p.name, p.short, p.color, p.pos, p.imp];
+  if (p.plural || p.colorDark || p.custom) row.push(p.plural ?? "");
+  if (p.colorDark || p.custom) row.push(p.colorDark ?? "");
+  if (p.custom) row.push(1);
+  return row;
+}
+
+function unpackParty(row: unknown[]): PartyDef {
+  const [id, name, short, color, pos, imp, plural, colorDark, custom] = row;
+  const p: PartyDef = {
+    id: String(id),
+    name: typeof name === "string" ? name : String(id),
+    short: typeof short === "string" ? short : String(id),
+    color: typeof color === "string" ? color : "#888888",
+    pos: (Array.isArray(pos) ? pos : [0, 0, 0]) as Vec3,
+    imp: (Array.isArray(imp) ? imp : [2, 2, 2]) as Vec3,
+  };
+  if (typeof plural === "string" && plural) p.plural = plural;
+  if (typeof colorDark === "string" && colorDark) p.colorDark = colorDark;
+  if (custom === 1) p.custom = true;
+  return p;
+}
+
+function applyDelta(base: PartyDef, d: Record<string, unknown>): PartyDef {
+  const p = cloneParty(base);
+  if (typeof d.n === "string") p.name = d.n;
+  if (typeof d.s === "string") p.short = d.s;
+  if (typeof d.l === "string") p.plural = d.l || undefined;
+  if (typeof d.c === "string") p.color = d.c;
+  if (typeof d.d === "string") p.colorDark = d.d || undefined;
+  if (Array.isArray(d.o)) p.pos = d.o as Vec3;
+  if (Array.isArray(d.i)) p.imp = d.i as Vec3;
+  if (d.u === 1) p.custom = true;
+  if (d.u === 0) delete p.custom;
+  return p;
+}
+
+const bit = (v: boolean) => (v ? 1 : 0);
+
+/** The compact object a share link encodes. Empty when nothing differs from the defaults. */
+export function packSettings(s: Settings): Record<string, unknown> {
+  const template = s.template;
+  const base = slateFor(template);
+  const tpl = template ? TEMPLATES.find((t) => t.id === template) : undefined;
+  const usIds = DEFAULT_SETTINGS.parties.map((p) => p.id);
+  const out: Record<string, unknown> = {};
+
+  const put = (key: keyof typeof KEY, value: unknown) => {
+    out[KEY[key]] = value;
+  };
+
+  if (s.chamber !== DEFAULT_SETTINGS.chamber) put("chamber", CHAMBER[s.chamber] ?? s.chamber);
+  if (s.houseSize !== DEFAULT_SETTINGS.houseSize) put("houseSize", s.houseSize);
+  if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);
+  if (s.prFormula !== DEFAULT_SETTINGS.prFormula) put("prFormula", FORMULA[s.prFormula] ?? s.prFormula);
+  if (s.threshold !== DEFAULT_SETTINGS.threshold) put("threshold", s.threshold);
+  const impliedBaseline = template && template !== "us" ? "ideology" : DEFAULT_SETTINGS.baseline;
+  if (s.baseline !== impliedBaseline) put("baseline", BASELINE[s.baseline] ?? s.baseline);
+  if (s.expanded !== DEFAULT_SETTINGS.expanded) put("expanded", bit(s.expanded));
+  if (s.majorEffect !== DEFAULT_SETTINGS.majorEffect) put("majorEffect", s.majorEffect);
+  if (s.splitMeNe !== DEFAULT_SETTINGS.splitMeNe) put("splitMeNe", bit(s.splitMeNe));
+  if (template) put("template", template);
+
+  const untouched =
+    s.parties.length === base.length && s.parties.every((p, i) => sameParty(p, base[i], template));
+  if (!untouched) {
+    const head = s.parties.slice(0, base.length);
+    const tail = s.parties.slice(base.length);
+    const prefix = head.length === base.length && head.every((p, i) => p.id === base[i].id);
+    if (prefix) {
+      const patch: Record<string, unknown> = {};
+      head.forEach((p, i) => {
+        const d = partyDelta(p, base[i]);
+        if (d) patch[p.id] = d;
+      });
+      if (tail.length) patch["+"] = tail.map(packParty);
+      if (Object.keys(patch).length) put("parties", patch);
+    } else put("parties", s.parties.map(packParty));
+  }
+
+  const removedIsTemplate =
+    !!tpl && template !== "us" && s.removed.length === usIds.length && usIds.every((id) => s.removed.includes(id));
+  if (!removedIsTemplate && JSON.stringify(s.removed) !== JSON.stringify(DEFAULT_SETTINGS.removed)) put("removed", s.removed);
+
+  if (JSON.stringify(s.majors) !== JSON.stringify(DEFAULT_SETTINGS.majors)) put("majors", s.majors);
+
+  const heirsMatch = tpl ? JSON.stringify(s.heirs ?? {}) === JSON.stringify(tpl.heirs) : !s.heirs || !Object.keys(s.heirs).length;
+  if (!heirsMatch && s.heirs && Object.keys(s.heirs).length) put("heirs", s.heirs);
+
+  const tweaks = Object.fromEntries(Object.entries(s.tweaks).filter(([, v]) => v));
+  if (Object.keys(tweaks).length) put("tweaks", tweaks);
+
+  if (s.tickets && Object.keys(s.tickets).length) {
+    const tickets: Record<string, unknown[]> = {};
+    for (const [id, tk] of Object.entries(s.tickets)) {
+      tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div];
+    }
+    put("tickets", tickets);
+  }
+  return out;
+}
+
+function expandTickets(raw: unknown): Record<string, Ticket> {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Record<string, Ticket> = {};
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (Array.isArray(v)) {
+      const [pn, ph, pd, vn, vh, vd] = v;
+      const cand = (name: unknown, home: unknown, div: unknown) => ({
+        name: typeof name === "string" ? name : "",
+        home: typeof home === "string" ? home : null,
+        div: (Array.isArray(div) ? div : [0, 0, 0]) as Vec3,
+      });
+      out[id] = { pres: cand(pn, ph, pd), vp: cand(vn, vh, vd) };
+    } else if (v && typeof v === "object") out[id] = v as Ticket;
+  }
+  return out;
+}
+
+/** Turn a compact share object back into a settings patch `sanitize` understands. */
+export function unpackSettings(raw: unknown): Partial<Settings> {
+  if (!raw || typeof raw !== "object") return {};
+  const src = raw as Record<string, unknown>;
+  const o: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(src)) o[KEY_BACK[k] ?? k] = v;
+
+  const code = (table: Record<string, string>, v: unknown) => (typeof v === "string" ? (flip(table)[v] ?? v) : v);
+  if ("chamber" in o) o.chamber = code(CHAMBER, o.chamber);
+  if ("system" in o) o.system = code(SYSTEM, o.system);
+  if ("baseline" in o) o.baseline = code(BASELINE, o.baseline);
+  if ("prFormula" in o) o.prFormula = code(FORMULA, o.prFormula);
+  if (o.expanded === 0 || o.expanded === 1) o.expanded = o.expanded === 1;
+  if (o.splitMeNe === 0 || o.splitMeNe === 1) o.splitMeNe = o.splitMeNe === 1;
+
+  const template = typeof o.template === "string" ? o.template : undefined;
+  const base = slateFor(template);
+  if (Array.isArray(o.parties)) {
+    o.parties = (o.parties as unknown[]).map((row) => (Array.isArray(row) ? unpackParty(row) : row));
+  } else if (o.parties && typeof o.parties === "object") {
+    const patch = o.parties as Record<string, unknown>;
+    const extras = Array.isArray(patch["+"]) ? (patch["+"] as unknown[]).filter(Array.isArray).map((row) => unpackParty(row as unknown[])) : [];
+    o.parties = base.map((p) => {
+      const d = patch[p.id];
+      return d && typeof d === "object" && !Array.isArray(d) ? applyDelta(p, d as Record<string, unknown>) : p;
+    }).concat(extras);
+  } else if (template) o.parties = base;
+
+  if (template && template !== "us") {
+    const tpl = TEMPLATES.find((t) => t.id === template);
+    if (!("removed" in o)) o.removed = DEFAULT_SETTINGS.parties.map((p) => p.id);
+    if (!("heirs" in o) && tpl) o.heirs = { ...tpl.heirs };
+    if (!("baseline" in o)) o.baseline = "ideology";
+  }
+  if ("tickets" in o) o.tickets = expandTickets(o.tickets);
+  return o as Partial<Settings>;
+}
+
+export function encodeShare(s: Settings): string {
+  const body = packSettings(s);
+  if (!Object.keys(body).length) return "";
+  return "c-" + toB32(new TextEncoder().encode(JSON.stringify(body)));
+}

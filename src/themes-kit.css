@@ -1,0 +1,171 @@
+/* THE KIT — the parts every page shares but no theme block lists one by one: state and district
+   pages, results tables, district lists, editors, coalition lists, ticket cards, the race picker.
+   Each kit theme (data-kit on the root: Liquid Glass, Material You, Libadwaita, New Generation,
+   Aero, Metro) supplies design tokens; these rules build the parts from them, so nothing falls
+   back to the plain ballot look. */
+
+/* ---------- tokens ---------- */
+:root[data-family="glass"] {
+  --k-card-bg: var(--mat); --k-card-bd: 0; --k-card-r: 26px; --k-card-sh: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 8px 30px -14px rgba(16, 24, 64, 0.18); --k-card-pad: 18px 20px; --k-card-blur: blur(30px) saturate(160%);
+  --k-btn-bg: var(--fill-quiet); --k-btn-fg: var(--accent); --k-btn-bd: 0; --k-btn-r: 999px; --k-btn-sh: none; --k-btn-font: 590 15px/1.1 var(--font); --k-btn-h: 36px; --k-btn-pad: 0 16px; --k-btn-hover: rgba(120, 120, 128, 0.24); --k-btn-tt: none; --k-btn-ls: normal; --k-btn-clip: none;
+  --k-field-bg: var(--fill-quiet); --k-field-fg: var(--ink); --k-field-bd: 0; --k-field-r: 12px;
+  --k-sep: var(--sep); --k-head-fg: var(--ink-2); --k-head-bd: 0.5px solid var(--sep); --k-head-bg: transparent; --k-head-tt: none; --k-head-ls: normal;
+  --k-row-hover: var(--fill-quiet); --k-sel: color-mix(in srgb, var(--accent) 12%, transparent); --k-sel-ring: none; --k-ok: var(--green); --k-link: var(--accent); --k-accent: var(--accent); --k-danger: #ff3b30;
+  --k-h-font: 700 22px/1.2 var(--font-head); --k-h-fg: var(--ink); --k-h-tt: none; --k-h-ls: -0.02em; --k-bar-r: 999px;
+}
+:root[data-family="material"] {
+  --k-card-bg: var(--md-s-low); --k-card-bd: 0; --k-card-r: 16px; --k-card-sh: 0 0 #0000; --k-card-pad: 16px 20px; --k-card-blur: none;
+  --k-btn-bg: transparent; --k-btn-fg: var(--md-primary); --k-btn-bd: 1px solid var(--md-outline); --k-btn-r: 999px; --k-btn-sh: none; --k-btn-font: 500 14px/20px var(--font); --k-btn-h: 40px; --k-btn-pad: 0 24px; --k-btn-hover: color-mix(in srgb, var(--md-primary) 8%, transparent); --k-btn-tt: none; --k-btn-ls: 0.007em; --k-btn-clip: none;
+  --k-field-bg: var(--md-s-highest); --k-field-fg: var(--md-on-surface); --k-field-bd: 0; --k-field-r: 4px 4px 0 0;
+  --k-sep: var(--md-outline-variant); --k-head-fg: var(--md-on-variant); --k-head-bd: 1px solid var(--md-outline-variant); --k-head-bg: transparent; --k-head-tt: none; --k-head-ls: 0.007em;
+  --k-row-hover: color-mix(in srgb, var(--md-on-surface) 8%, transparent); --k-sel: var(--md-secondary-container); --k-sel-ring: none; --k-ok: var(--md-primary); --k-link: var(--md-primary); --k-accent: var(--md-primary); --k-danger: var(--danger);
+  --k-h-font: 400 22px/28px var(--font-head); --k-h-fg: var(--md-on-surface); --k-h-tt: none; --k-h-ls: 0; --k-bar-r: 999px;
+}
+:root[data-family="adwaita"] {
+  --k-card-bg: var(--adw-card); --k-card-bd: 0; --k-card-r: 12px; --k-card-sh: var(--adw-card-ring); --k-card-pad: 14px 18px; --k-card-blur: none;
+  --k-btn-bg: var(--adw-btn); --k-btn-fg: var(--adw-fg); --k-btn-bd: 0; --k-btn-r: 6px; --k-btn-sh: none; --k-btn-font: 700 15px/1.1 var(--font); --k-btn-h: 34px; --k-btn-pad: 0 14px; --k-btn-hover: var(--adw-btn-hover); --k-btn-tt: none; --k-btn-ls: normal; --k-btn-clip: none;
+  --k-field-bg: var(--adw-btn); --k-field-fg: var(--adw-fg); --k-field-bd: 0; --k-field-r: 6px;
+  --k-sep: var(--adw-border); --k-head-fg: var(--adw-dim); --k-head-bd: 1px solid var(--adw-border); --k-head-bg: transparent; --k-head-tt: none; --k-head-ls: normal;
+  --k-row-hover: var(--adw-row-hover); --k-sel: color-mix(in srgb, var(--adw-accent-bg) 14%, transparent); --k-sel-ring: none; --k-ok: #2ec27e; --k-link: var(--adw-accent); --k-accent: var(--adw-accent-bg); --k-danger: #e01b24;
+  --k-h-font: 800 20px/1.25 var(--font-head); --k-h-fg: var(--adw-fg); --k-h-tt: none; --k-h-ls: 0; --k-bar-r: 999px;
+}
+:root[data-theme="newgen"] {
+  --k-card-bg:
+    linear-gradient(var(--ng-amber), var(--ng-amber)) top left / 22px 2px no-repeat, linear-gradient(var(--ng-amber), var(--ng-amber)) top left / 2px 22px no-repeat,
+    linear-gradient(var(--ng-amber), var(--ng-amber)) top right / 22px 2px no-repeat, linear-gradient(var(--ng-amber), var(--ng-amber)) top right / 2px 22px no-repeat,
+    linear-gradient(var(--ng-amber), var(--ng-amber)) bottom left / 22px 2px no-repeat, linear-gradient(var(--ng-amber), var(--ng-amber)) bottom left / 2px 22px no-repeat,
+    linear-gradient(var(--ng-amber), var(--ng-amber)) bottom right / 22px 2px no-repeat, linear-gradient(var(--ng-amber), var(--ng-amber)) bottom right / 2px 22px no-repeat,
+    rgba(8, 5, 0, 0.82);
+  --k-card-bd: 1px solid var(--ng-dim); --k-card-r: 0; --k-card-sh: 0 0 #0000; --k-card-pad: 16px 18px; --k-card-blur: none;
+  --k-btn-bg: var(--ng-faint); --k-btn-fg: var(--ng-amber); --k-btn-bd: 0; --k-btn-r: 0; --k-btn-sh: inset 0 0 0 1px var(--ng-amber); --k-btn-font: 600 14px/1 var(--font); --k-btn-h: 34px; --k-btn-pad: 0 14px; --k-btn-hover: rgba(255, 138, 0, 0.25); --k-btn-tt: uppercase; --k-btn-ls: 0.08em; --k-btn-clip: var(--ng-cut);
+  --k-field-bg: #000; --k-field-fg: var(--ng-amber-hi); --k-field-bd: 1px solid var(--ng-amber); --k-field-r: 0;
+  --k-sep: var(--ng-dim); --k-head-fg: var(--ng-amber); --k-head-bd: 1px solid var(--ng-amber); --k-head-bg: transparent; --k-head-tt: uppercase; --k-head-ls: 0.1em;
+  --k-row-hover: var(--ng-faint); --k-sel: rgba(255, 138, 0, 0.16); --k-sel-ring: inset 3px 0 0 var(--ng-amber); --k-ok: var(--ng-green); --k-link: var(--ng-amber); --k-accent: var(--ng-amber); --k-danger: var(--ng-red);
+  --k-h-font: 700 19px/1.15 var(--font); --k-h-fg: var(--ng-amber); --k-h-tt: uppercase; --k-h-ls: 0.12em; --k-bar-r: 0;
+}
+:root[data-theme="aero"] {
+  --k-card-bg: linear-gradient(#fff, #fff) padding-box, var(--aero-frame) border-box; --k-card-bd: 7px solid transparent; --k-card-r: 8px;
+  --k-card-sh: 0 0 0 1px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(80, 104, 128, 0.55), 0 10px 30px rgba(0, 0, 0, 0.45); --k-card-pad: 12px 14px; --k-card-blur: blur(10px);
+  --k-btn-bg: var(--aero-btn); --k-btn-fg: #000; --k-btn-bd: 1px solid #707070; --k-btn-r: 3px; --k-btn-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.75); --k-btn-font: 400 13.5px/1.2 var(--font); --k-btn-h: 26px; --k-btn-pad: 3px 14px; --k-btn-hover: var(--aero-btn-hover); --k-btn-tt: none; --k-btn-ls: normal; --k-btn-clip: none;
+  --k-field-bg: #fff; --k-field-fg: #1e1e1e; --k-field-bd: 1px solid #abadb3; --k-field-r: 2px;
+  --k-sep: #e3e8ec; --k-head-fg: #4c607a; --k-head-bd: 1px solid #d5d5d5; --k-head-bg: linear-gradient(#ffffff, #f7f8f9 50%, #eef0f2 50%, #e6e9ec); --k-head-tt: none; --k-head-ls: normal;
+  --k-row-hover: linear-gradient(#f5fbfe, #e3f2fb); --k-sel: linear-gradient(#eaf5fd, #d3eafb); --k-sel-ring: inset 0 0 0 1px #84acdd; --k-ok: #2a9a2a; --k-link: #0066cc; --k-accent: #3c7fb1; --k-danger: #c42b1c;
+  --k-h-font: 400 17px/1.3 var(--font-head); --k-h-fg: var(--aero-blue); --k-h-tt: none; --k-h-ls: 0; --k-bar-r: 3px;
+}
+:root[data-theme="metro"] {
+  --k-card-bg: transparent; --k-card-bd: 0; --k-card-r: 0; --k-card-sh: 0 0 #0000; --k-card-pad: 0; --k-card-blur: none;
+  --k-btn-bg: transparent; --k-btn-fg: #fff; --k-btn-bd: 2px solid #fff; --k-btn-r: 0; --k-btn-sh: none; --k-btn-font: 600 15px/1.1 var(--font); --k-btn-h: 36px; --k-btn-pad: 4px 14px; --k-btn-hover: rgba(255, 255, 255, 0.13); --k-btn-tt: none; --k-btn-ls: normal; --k-btn-clip: none;
+  --k-field-bg: rgba(255, 255, 255, 0.8); --k-field-fg: #000; --k-field-bd: 2px solid transparent; --k-field-r: 0;
+  --k-sep: #3d3d3d; --k-head-fg: #a8a8a8; --k-head-bd: 0; --k-head-bg: transparent; --k-head-tt: none; --k-head-ls: normal;
+  --k-row-hover: rgba(255, 255, 255, 0.07); --k-sel: rgba(27, 161, 226, 0.22); --k-sel-ring: none; --k-ok: #00a300; --k-link: var(--mt-accent); --k-accent: var(--mt-accent); --k-danger: #e51400;
+  --k-h-font: 300 26.67px/1.2 var(--font-head); --k-h-fg: #fff; --k-h-tt: none; --k-h-ls: 0; --k-bar-r: 0;
+}
+/* inside Metro's white settings flyout the kit parts turn dark-on-light */
+:root[data-theme="metro"] .ballot { --k-btn-fg: #000; --k-btn-bd: 2px solid #000; --k-btn-hover: rgba(0, 0, 0, 0.1); --k-field-bg: #fff; --k-field-bd: 2px solid rgba(0, 0, 0, 0.4); --k-sep: #e5e5e5; --k-head-fg: #555; --k-row-hover: rgba(0, 0, 0, 0.05); }
+
+/* ---------- pages ---------- */
+:root[data-kit] .page-card { gap: 10px; border: var(--k-card-bd); border-radius: var(--k-card-r); background: var(--k-card-bg); box-shadow: var(--k-card-sh); padding: var(--k-card-pad); -webkit-backdrop-filter: var(--k-card-blur); backdrop-filter: var(--k-card-blur); }
+:root[data-kit] :is(.page-card h3, .statepanel .sp-sub) { font: var(--k-h-font); color: var(--k-h-fg); text-transform: var(--k-h-tt); letter-spacing: var(--k-h-ls); }
+:root[data-kit] .page-head h2 { color: var(--k-h-fg); }
+:root[data-family="glass"] .page-head h2 { font-weight: 700; letter-spacing: -0.025em; }
+:root[data-family="material"] .page-head h2 { font-weight: 400; }
+:root[data-theme="newgen"] .page-head h2 { font: 800 clamp(30px, 3.6vw, 52px)/1 var(--font-head); color: #fff; text-transform: uppercase; transform: scaleX(0.84); transform-origin: 0 0; width: calc(100% / 0.84); }
+:root[data-theme="aero"] .page-head h2 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); font-weight: 400; }
+:root[data-theme="aero"] .page-crumbs { color: #d8ecff; }
+:root[data-theme="aero"] .page-crumbs button { color: #fff; }
+:root[data-theme="metro"] .page-head h2 { font: 300 42px/1.1 var(--font-head); }
+:root[data-kit] .page-crumbs button { color: var(--k-link); text-decoration-color: color-mix(in srgb, var(--k-link) 45%, transparent); }
+:root[data-theme="aero"] .page-crumbs button { color: #fff; }
+:root[data-kit] .page-loader { font: 500 15px/1.4 var(--font); }
+
+/* ---------- buttons the theme blocks don't list ---------- */
+:root[data-kit] :is(.page-back, .race-pill, .map-failed button, .ed-actions .danger, .linkish, .co-list + button, .coalition > button) {
+  min-height: var(--k-btn-h); padding: var(--k-btn-pad); border: var(--k-btn-bd); border-radius: var(--k-btn-r); background: var(--k-btn-bg); color: var(--k-btn-fg);
+  box-shadow: var(--k-btn-sh); font: var(--k-btn-font); text-transform: var(--k-btn-tt); letter-spacing: var(--k-btn-ls); clip-path: var(--k-btn-clip); text-decoration: none;
+}
+:root[data-kit] :is(.page-back, .race-pill, .map-failed button, .linkish, .co-list + button, .coalition > button):hover { background: var(--k-btn-hover); }
+:root[data-kit] .ed-actions .danger { color: var(--k-danger); }
+:root[data-kit] .race-pill[aria-pressed="true"], :root[data-kit] .race-pill.on { background: var(--k-sel); box-shadow: var(--k-sel-ring); }
+:root[data-theme="metro"] :is(.page-back, .race-pill, .map-failed button, .co-list + button, .coalition > button):active { background: #fff; color: #000; }
+:root[data-family="glass"] .page-back { color: var(--accent); }
+:root[data-family="glass"] .page-back::before { content: ""; }
+:root[data-theme="aero"] :is(.page-back, .race-pill, .map-failed button, .co-list + button, .coalition > button):hover { border-color: #3c7fb1; }
+
+/* ---------- results tables (state page, state panel, counties) ---------- */
+:root[data-kit] :is(.rtable thead th, .sp-table thead th, .county-table thead th) { color: var(--k-head-fg); border-bottom: var(--k-head-bd); background: var(--k-head-bg); text-transform: var(--k-head-tt); letter-spacing: var(--k-head-ls); font-weight: 600; }
+:root[data-kit] :is(.rtable tbody th, .rtable tbody td, .sp-table td, .sp-table tbody th, .county-table td, .county-table tbody th) { border-bottom: 1px solid var(--k-sep); }
+:root[data-family="glass"] :is(.rtable tbody th, .rtable tbody td, .sp-table td, .sp-table tbody th, .county-table td, .county-table tbody th) { border-bottom-width: 0.5px; }
+:root[data-theme="metro"] :is(.rtable tbody th, .rtable tbody td, .sp-table td, .sp-table tbody th, .county-table td, .county-table tbody th) { border-bottom: 0; }
+:root[data-kit] .rtable tbody th { box-shadow: none; }
+:root[data-kit] .rtable tbody tr:hover :is(th, td) { background: var(--k-row-hover); }
+:root[data-kit] .rtable tr.win :is(th, td) { background: var(--k-sel); font-weight: 700; }
+:root[data-kit] .rtable tr.win th { box-shadow: var(--k-sel-ring); }
+:root[data-kit] .ct-lead { box-shadow: none; }
+:root[data-kit] .ct-lead::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border-radius: 50%; background: var(--pc); vertical-align: 0; }
+:root:is([data-theme="newgen"], [data-theme="metro"]) .ct-lead::before { border-radius: 0; }
+:root[data-kit] .rt-check { background: var(--k-ok); color: #fff; }
+:root[data-theme="newgen"] .rt-check { color: #000; border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+:root[data-theme="metro"] .rt-check { border-radius: 0; }
+:root[data-kit] .rt-foot { color: var(--k-head-fg); }
+:root[data-kit] :is(.rt-bar, .dl-bar, .rp-bar) { border-radius: var(--k-bar-r); }
+:root[data-family="adwaita"] .page-card .rtable { margin-inline: -18px; }
+:root[data-family="adwaita"] .page-card .rtable :is(th, td):first-child { padding-inline-start: 18px; }
+:root[data-family="adwaita"] .page-card .rtable :is(th, td):last-child { padding-inline-end: 18px; }
+:root[data-family="glass"] .page-card .rtable { margin-inline: -20px; }
+:root[data-family="glass"] .page-card .rtable :is(th, td):first-child { padding-inline-start: 20px; }
+:root[data-family="glass"] .page-card .rtable :is(th, td):last-child { padding-inline-end: 20px; }
+:root[data-family="material"] .page-card .rtable { margin-inline: -20px; }
+:root[data-family="material"] .page-card .rtable :is(th, td):first-child { padding-inline-start: 20px; }
+:root[data-family="material"] .page-card .rtable :is(th, td):last-child { padding-inline-end: 20px; }
+:root[data-theme="aero"] :is(.rtable tbody tr, .county-table tbody tr):hover :is(th, td) { background: transparent; }
+:root[data-theme="aero"] :is(.rtable tbody tr, .county-table tbody tr):hover { background: var(--k-row-hover); box-shadow: inset 0 0 0 1px #b8d6fb; }
+
+/* ---------- district list ---------- */
+:root[data-kit] .dlist ol { border-top: var(--k-head-bd); border-bottom: 1px solid var(--k-sep); border-radius: 0; }
+:root[data-theme="metro"] .dlist ol { border: 0; }
+:root[data-kit] .dlist li button { border-bottom-color: var(--k-sep); }
+:root[data-kit] :is(.dlist li.hot button, .dlist li button:hover) { background: var(--k-row-hover); }
+:root[data-kit] .dlist li.on button { background: var(--k-sel); box-shadow: var(--k-sel-ring); }
+:root[data-kit] .dlist-head { color: var(--k-head-fg); }
+
+/* ---------- coalition ---------- */
+:root[data-kit] .co-chip[aria-pressed="true"] { background: var(--k-sel); box-shadow: var(--k-sel-ring); color: inherit; }
+:root[data-family="material"] .co-chip[aria-pressed="true"] { border-color: transparent; color: var(--md-on-secondary-container); }
+:root[data-theme="metro"] .co-chip[aria-pressed="true"] { background: #fff; color: #000; }
+:root[data-theme="newgen"] .co-chip[aria-pressed="true"] { background: var(--ng-amber); color: #000; }
+:root[data-theme="aero"] .co-chip[aria-pressed="true"] { border-color: #2c628b; background: var(--aero-btn-down); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25); }
+:root[data-kit] .co-list button { border-bottom-color: var(--k-sep); }
+:root[data-kit] .co-list button:hover { background: var(--k-row-hover); }
+:root[data-kit] .co-rest { background: var(--tile-empty); }
+:root[data-kit] .co-swatches i { border-radius: var(--k-bar-r); }
+
+/* ---------- ticket cards: the winner ---------- */
+:root[data-kit]:not([data-theme="aero"]) .tcard.won { box-shadow: 0 0 0 2px var(--k-accent), var(--k-card-sh); }
+:root[data-theme="metro"] .tcard.won { box-shadow: none; }
+:root[data-family="material"] .tcard.won { background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: none; }
+:root[data-family="material"] .tcard.won :is(.tcard-who span, .tcard-num span) { color: var(--md-on-primary-container); }
+:root[data-kit]:not([data-theme="aero"]) .tcard-win { border-radius: var(--k-btn-r); background: var(--k-accent); color: #fff; }
+:root[data-theme="newgen"] .tcard-win { color: #000; border-radius: 0; }
+:root[data-theme="metro"] .tcard-win { background: #fff; color: #000; }
+
+/* ---------- editors (party and candidate) ---------- */
+:root[data-kit] .editor { border-color: var(--k-sep); }
+:root[data-kit] :is(.ed-row input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), .ed-row select, .cand select, .cand input[type="text"], .editor textarea) {
+  min-height: var(--k-btn-h); padding: 4px 10px; border: var(--k-field-bd); border-radius: var(--k-field-r); background: var(--k-field-bg); color: var(--k-field-fg); font: 400 15px/1.3 var(--font);
+}
+:root[data-family="material"] :is(.ed-row input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), .ed-row select, .cand select, .cand input[type="text"]) { border-bottom: 1px solid var(--md-on-variant); min-height: 48px; }
+:root[data-theme="aero"] :is(.ed-row input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]), .ed-row select, .cand select, .cand input[type="text"]) { border-top-color: #828790; }
+:root[data-kit] .ed-label { color: var(--k-head-fg); }
+:root[data-kit] .sym-preview { border: 1px solid var(--k-sep); border-radius: var(--k-field-r); }
+:root[data-kit] .cand { border-bottom-color: var(--k-sep); }
+:root[data-kit] .ticket { border-bottom-color: var(--k-sep); }
+:root[data-kit] .file-chip:focus-within { outline-color: var(--k-accent); }
+:root[data-kit] .swatch { border-radius: var(--k-btn-r); }
+:root[data-theme="newgen"] .swatch { clip-path: var(--ng-cut); }
+
+/* ---------- map states and the hemicycle in full screen ---------- */
+:root[data-kit] .map-failed, :root[data-kit] .map-loading { color: var(--k-head-fg); }
+:root[data-family="glass"] .hemi.full { background: var(--bg); }
+:root[data-kit] .hemi-tools { gap: 8px; }
+:root[data-family="adwaita"] .page-card .rtable .rt-foot { padding-inline: 18px; }
+:root:is([data-family="glass"], [data-family="material"]) .page-card .rtable .rt-foot { padding-inline: 20px; }

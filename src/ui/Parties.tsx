@@ -1,0 +1,250 @@
+import { useContext, useState } from "react";
+import type { PartyDef, Vec3 } from "../engine/types.ts";
+import { update, useApp } from "../state/store.ts";
+import { RunCtx } from "./context.ts";
+import { Contest } from "./Ballot.tsx";
+import { fmt, num, pct } from "./util.ts";
+import { lang, localParty, plainParty, t, type Key } from "../i18n/core.ts";
+import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { commonsUrl, defaultLogo, LOGO_SOURCES } from "../data/logos.ts";
+import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
+import { Symbol, useSymbol } from "./Symbol.tsx";
+import { picKey, setPicture, symbolMask } from "../state/pictures.ts";
+
+const CUSTOM_COLORS = ["#e0610e", "#5c6b78", "#7a8a00", "#22307a", "#b0157f", "#6b4a2b", "#0a6e4f", "#d14d72"];
+const AXES = [
+  { k: 0, name: "axis.economy", lo: "axis.left", hi: "axis.right" },
+  { k: 1, name: "axis.foreign", lo: "axis.global", hi: "axis.national" },
+  { k: 2, name: "axis.culture", lo: "axis.progressive", hi: "axis.traditional" },
+] as const;
+
+function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
+  const shown = plainParty(p);
+  const sym = useSymbol(p.id);
+  const [symErr, setSymErr] = useState(false);
+  const patch = (q: Partial<PartyDef>) => update((s) => ({ parties: s.parties.map((x) => (x.id === p.id ? { ...x, ...q } : x)) }), `party:${p.id}:${Object.keys(q).join(",")}`);
+  const setAxis = (k: number, v: number) => {
+    const pos = [...p.pos] as Vec3;
+    pos[k] = v;
+    patch({ pos });
+  };
+  const del = () => {
+    update((s) => {
+      const tweaks = { ...s.tweaks };
+      delete tweaks[p.id];
+      const tickets = { ...s.tickets };
+      delete tickets[p.id];
+      return { parties: s.parties.filter((x) => x.id !== p.id), removed: s.removed.filter((x) => x !== p.id), majors: s.majors.filter((x) => x !== p.id), tweaks, tickets };
+    });
+    onDone();
+  };
+  return (
+    <div className="editor">
+      <div className="ed-row">
+        <label htmlFor={`n-${p.id}`}>{t("ed.name")}</label>
+        <input id={`n-${p.id}`} value={shown.name} maxLength={40} onChange={(e) => patch({ name: e.target.value, plural: undefined })} />
+      </div>
+      <div className="ed-row">
+        <label htmlFor={`s-${p.id}`}>{t("ed.short")}</label>
+        <input id={`s-${p.id}`} value={shown.short} maxLength={8} onChange={(e) => patch({ short: e.target.value })} />
+      </div>
+      <div className="ed-row">
+        <span className="ed-label">{t("ed.colour")}</span>
+        <div className="swatches">
+          {[p.color, ...CUSTOM_COLORS.filter((c) => c !== p.color)].slice(0, 9).map((c) => (
+            <button key={c} type="button" className="swatch" style={{ background: c }} aria-label={t("ed.colourN", { c })} aria-pressed={p.color === c} onClick={() => patch({ color: c, colorDark: undefined })} />
+          ))}
+          <input type="color" aria-label={t("ed.custom")} value={p.color.startsWith("#") ? p.color : "#888888"} onChange={(e) => patch({ color: e.target.value, colorDark: undefined })} />
+        </div>
+      </div>
+      <div className="ed-row">
+        <span className="ed-label">{t("ed.symbol")}</span>
+        <div className="sym-row">
+          <span className="sym-preview">
+            <Symbol party={p} className="" />
+          </span>
+          <label className="chip file-chip">
+            {t("ed.symbolUpload")}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (ev) => {
+                const f = ev.target.files?.[0];
+                ev.target.value = "";
+                if (!f) return;
+                try {
+                  setPicture(picKey(p.id, "sym"), await symbolMask(f));
+                  setSymErr(false);
+                } catch {
+                  setSymErr(true);
+                }
+              }}
+            />
+          </label>
+          {sym && (
+            <button type="button" className="chip" onClick={() => setPicture(picKey(p.id, "sym"), null)}>
+              {t("ed.symbolRemove")}
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="sub-note">{symErr ? t("tk.badPic") : t("ed.symbolNote")}</p>
+      {AXES.map((a) => (
+        <div className="ed-row" key={a.k}>
+          <label htmlFor={`a${a.k}-${p.id}`}>{t(a.name)}</label>
+          <div className="axis">
+            <input id={`a${a.k}-${p.id}`} type="range" min={-3} max={3} step={0.25} value={p.pos[a.k]} aria-valuetext={t("axis.valuetext", { v: num(p.pos[a.k], 2), lo: t(a.lo), hi: t(a.hi) })} onChange={(e) => setAxis(a.k, Number(e.target.value))} />
+            <span className="axis-ends" aria-hidden="true">
+              <span>{t(a.lo)}</span>
+              <span>{t(a.hi)}</span>
+            </span>
+          </div>
+        </div>
+      ))}
+      <p className="sub-note">{t("ed.note")}</p>
+      <div className="ed-actions">
+        {p.custom && <button type="button" className="danger" onClick={del}>{t("ed.delete")}</button>}
+        <button type="button" onClick={onDone}>{t("ed.done")}</button>
+      </div>
+    </div>
+  );
+}
+
+export default function Parties() {
+  const s = useApp((st) => st.settings);
+  const { run } = useContext(RunCtx);
+  const [editing, setEditing] = useState<string | null>(null);
+  const removed = new Set(s.removed);
+  const majors = new Set(s.majors);
+
+  const toggleBallot = (id: string) => update((st) => ({ removed: st.removed.includes(id) ? st.removed.filter((x) => x !== id) : [...st.removed, id] }));
+  const toggleMajor = (id: string) => update((st) => ({ majors: st.majors.includes(id) ? st.majors.filter((x) => x !== id) : [...st.majors, id] }));
+  const setSwing = (id: string, v: number) => update((st) => ({ tweaks: { ...st.tweaks, [id]: Math.max(-15, Math.min(15, Math.round(v * 10) / 10)) } }), `swing:${id}`);
+  /** swap in another country's slate; the American parties stay in the list, off the ballot, so the
+   *  template's two big parties can take over their places in each state (Undo brings back the old slate) */
+  /** in the slate's own language, its parties go by their own names */
+  const localName = (p: PartyDef, id: string): PartyDef => {
+    const nat = NATIVE[id];
+    const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
+    if (!n) return p;
+    const { plural: _plural, ...rest } = p;
+    return { ...rest, name: n[0], short: n[1] };
+  };
+  const applyTemplate = (id: string) => {
+    const tpl = TEMPLATES.find((x) => x.id === id);
+    if (!tpl) return;
+    const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
+    if (id === "us") update(() => ({ parties: us, removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" }));
+    else
+      update(() => ({
+        parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }, id))],
+        removed: us.map((p) => p.id),
+        majors: ["D", "R"],
+        heirs: { ...tpl.heirs },
+        template: id,
+        tweaks: {},
+        // each state's own American party strengths only fit American parties: a foreign slate runs on
+        // ideology, with each state placed between its two big parties by its 2024 vote
+        baseline: "ideology",
+      }));
+    setEditing(null);
+  };
+  const add = () => {
+    const used = new Set(s.parties.map((p) => p.color));
+    const id = `U${Date.now().toString(36)}`;
+    const color = CUSTOM_COLORS.find((c) => !used.has(c)) ?? CUSTOM_COLORS[0];
+    const p: PartyDef = { id, name: t("parties.newName"), short: t("parties.newShort"), color, pos: [0, 0, 0], imp: [2, 2, 2], custom: true };
+    update((st) => ({ parties: [...st.parties, p] }));
+    setEditing(id);
+  };
+
+  return (
+    <Contest id="parties" title={t("parties.q")} note={t("parties.note")}>
+      <div className="tpl-row">
+        <label htmlFor="party-template">{t("tpl.label")}</label>
+        <select id="party-template" value={s.template ?? "us"} onChange={(e) => applyTemplate(e.target.value)}>
+          {TEMPLATES.map((x) => (
+            <option key={x.id} value={x.id}>
+              {t(`tpl.${x.id}` as Key)}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="sub-note">{t("tpl.note")}</p>
+      <LogoCredits ids={s.parties.filter((x) => !(s.template && !x.custom && removed.has(x.id))).map((x) => x.id)} />
+      <ul className="parties">
+        {s.parties.map((raw, j) => {
+          // with a template on, the American parties it replaced stay hidden
+          if (s.template && !raw.custom && removed.has(raw.id)) return null;
+          const p = localParty(raw);
+          const on = !removed.has(p.id);
+          const swing = s.tweaks[p.id] ?? 0;
+          return (
+            <li key={p.id} className={on ? "party" : "party off"}>
+              <div className="party-line">
+                <label className="opt party-on">
+                  <input type="checkbox" checked={on} onChange={() => toggleBallot(p.id)} />
+                  <span className="oval" aria-hidden="true" />
+                  <Symbol party={p} />
+                  <span className="party-name">{p.name}</span>
+                </label>
+                <span className="party-fig">{on ? pct(run.votes[j] ?? 0) : t("parties.off")}</span>
+                <span className="party-fig seats">{on ? fmt(run.totals[j] ?? 0) : ""}</span>
+              </div>
+              {on && (
+                <div className="party-ctl">
+                  <button type="button" className="step" aria-label={t("parties.down", { name: p.name })} onClick={() => setSwing(p.id, swing - 0.5)}>−</button>
+                  <input type="range" min={-15} max={15} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setSwing(p.id, Number(e.target.value))} />
+                  <button type="button" className="step" aria-label={t("parties.up", { name: p.name })} onClick={() => setSwing(p.id, swing + 0.5)}>+</button>
+                  <output className="swing">{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</output>
+                  <button type="button" className="chip" aria-pressed={majors.has(p.id)} onClick={() => toggleMajor(p.id)} title={t("parties.majorTitle")}>
+                    {t("parties.major")}
+                  </button>
+                  <button type="button" className="chip" aria-expanded={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>
+                    {t("parties.edit")}
+                  </button>
+                </div>
+              )}
+              {editing === p.id && <Editor p={raw} onDone={() => setEditing(null)} />}
+            </li>
+          );
+        })}
+      </ul>
+      {s.parties.length < 27 && (
+        <button type="button" className="add-party" onClick={add}>
+          {t("parties.add")}
+        </button>
+      )}
+      <p className="sub-note">{t("parties.seatsTotal", { n: run.totalSeats })}</p>
+    </Contest>
+  );
+}
+
+/** where the default logos on show come from (Wikimedia Commons), with their licences */
+function LogoCredits({ ids }: { ids: string[] }) {
+  const shown = ids.filter((id) => defaultLogo(id) && LOGO_SOURCES[id]);
+  if (!shown.length) return null;
+  return (
+    <details className="logo-credits">
+      <summary>{t("tpl.credits")}</summary>
+      <ul>
+        {shown.map((id) => {
+          const c = LOGO_SOURCES[id];
+          const named = /\.(svg|png|jpe?g)$/i.test(c.file);
+          return (
+            <li key={id}>
+              {named ? (
+                <a href={commonsUrl(c.file)} target="_blank" rel="noreferrer">
+                  {c.file}
+                </a>
+              ) : (
+                c.file
+              )}
+              {c.author ? ` · ${c.author}` : ""} · {c.license}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}

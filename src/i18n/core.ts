@@ -1,0 +1,232 @@
+// Translation: the current language, t() with {placeholders} and plural forms, locale-aware
+// numbers (Roman numerals in Latin), place and party names, and right-to-left for Hebrew.
+import { en } from "./en.ts";
+import { es } from "./es.ts";
+import { de } from "./de.ts";
+import { fr } from "./fr.ts";
+import { it } from "./it.ts";
+import { ru } from "./ru.ts";
+import { he } from "./he.ts";
+import { la } from "./la.ts";
+import { oe } from "./oe.ts";
+import { ko } from "./ko.ts";
+import { ja } from "./ja.ts";
+import { tl } from "./tl.ts";
+import { haw } from "./haw.ts";
+import { PLACE_NAMES } from "./places.ts";
+import type { PartyDef, RunResult } from "../engine/types.ts";
+import { BUILTIN_PARTIES } from "../data/base.ts";
+
+export type Key = keyof typeof en;
+export type Plural = { zero?: string; one?: string; two?: string; few?: string; many?: string; other: string };
+export type Msg = string | Plural;
+/** A language's catalog: every English key, a string where English has a string, plural forms where it has them. */
+export type Catalog = { [K in Key]: (typeof en)[K] extends string ? string : Plural };
+export type Vars = Record<string, string | number>;
+
+export type Lang = "en" | "es" | "de" | "fr" | "it" | "ru" | "he" | "la" | "oe" | "ko" | "ja" | "tl" | "haw";
+export interface LangInfo {
+  id: Lang;
+  /** the language's own name */
+  name: string;
+  /** used for numbers, plural rules and sorting */
+  locale: string;
+  rtl?: boolean;
+}
+export const LANGS: LangInfo[] = [
+  { id: "en", name: "English", locale: "en-US" },
+  { id: "es", name: "Español", locale: "es-US" },
+  { id: "de", name: "Deutsch", locale: "de-DE" },
+  { id: "fr", name: "Français", locale: "fr-FR" },
+  { id: "it", name: "Italiano", locale: "it-IT" },
+  { id: "ru", name: "Русский", locale: "ru-RU" },
+  { id: "he", name: "עברית", locale: "he-IL", rtl: true },
+  { id: "la", name: "Latina", locale: "en-US" },
+  { id: "oe", name: "Ænglisc", locale: "en-US" },
+  { id: "ko", name: "한국어", locale: "ko-KR" },
+  { id: "ja", name: "日本語", locale: "ja-JP" },
+  { id: "tl", name: "Tagalog", locale: "fil-PH" },
+  { id: "haw", name: "ʻŌlelo Hawaiʻi", locale: "haw-US" },
+];
+export const CATALOGS: Record<Lang, Catalog> = { en: en as Catalog, es, de, fr, it, ru, he, la, oe, ko, ja, tl, haw };
+
+let L: LangInfo = LANGS[0];
+let cat: Catalog = CATALOGS.en;
+let plurals = new Intl.PluralRules("en-US");
+const numFmts = new Map<string, Intl.NumberFormat>();
+
+export function setLang(id: Lang) {
+  L = LANGS.find((x) => x.id === id) ?? LANGS[0];
+  cat = CATALOGS[L.id];
+  plurals = new Intl.PluralRules(L.id === "la" || L.id === "oe" ? "en-US" : L.locale);
+  numFmts.clear();
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = L.id === "oe" ? "ang" : L.id;
+    document.documentElement.dir = L.rtl ? "rtl" : "ltr";
+    document.title = t("app.title");
+  }
+}
+export const lang = () => L;
+export const isLatin = () => L.id === "la";
+/** Compare two names in the current language's alphabetical order. */
+export const compareNames = (a: string, b: string) => a.localeCompare(b, L.locale);
+
+/** Translate a key. Numbers in vars are formatted for the language; {n} also picks the plural form. */
+export function t(key: Key, vars?: Vars): string {
+  const m = (cat[key] ?? en[key]) as Msg;
+  let s: string;
+  if (typeof m === "string") s = m;
+  else {
+    const n = Number(vars?.n ?? 0);
+    const form = plurals.select(n) as keyof Plural;
+    s = (n === 0 && m.zero) || m[form] || m.other;
+  }
+  if (vars) s = s.replace(/\{(\w+)\}/g, (all, k: string) => (vars[k] === undefined ? all : typeof vars[k] === "number" ? fmt(vars[k] as number) : String(vars[k])));
+  return L.id === "la" ? latinStyle(s) : s;
+}
+/** A translation without the Latin inscription style, for text people edit (a party's name in its field). */
+export function tPlain(key: Key): string {
+  const m = (cat[key] ?? en[key]) as Msg;
+  return typeof m === "string" ? m : m.other;
+}
+
+/** Capitalise the first letter (sentences that start with a lower-case party name). */
+export const ucfirst = (s: string) => (s ? s[0].toLocaleUpperCase(L.locale) + s.slice(1) : s);
+
+// ---------- Latin: inscription style for short text, Roman numerals everywhere ----------
+
+/** Classical inscription style: capitals, interpuncts between words, V for U, I for J. */
+export function romanise(s: string): string {
+  // line by line, so multi-line text (help screens) keeps its lines
+  if (s.includes("\n")) return s.split("\n").map(romanise).join("\n");
+  return s
+    .replace(/^[\s·\u200b]+/, "")
+    .replace(/[ \t\u00a0·\u200b]+/g, "·\u200b") // an invisible break after each interpunct lets lines wrap
+    .replace(/·\u200b$/, "")
+    .toUpperCase()
+    .replace(/Æ/g, "AE")
+    .replace(/Œ/g, "OE")
+    .replace(/U/g, "V")
+    .replace(/J/g, "I");
+}
+/** Every Latin string gets the inscription style, running text included. */
+const latinStyle = (s: string) => romanise(s);
+/** A name shown as text (a county, a candidate, a party someone typed): inscription style in Latin. */
+export const shownName = (s: string) => (L.id === "la" && s ? romanise(s) : s);
+
+function romanIntBase(n: number): string {
+  const map: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+  let r = "";
+  let x = n;
+  for (const [v, sym] of map) while (x >= v) { r += sym; x -= v; }
+  return r;
+}
+/** Whole numbers: N for nothing; above 3,999 a bar (vinculum) multiplies by a thousand; millions as MILL. */
+export function romanInt(n: number): string {
+  n = Math.round(n);
+  if (n < 0) return "−" + romanInt(-n);
+  if (n === 0) return "N";
+  if (n < 4000) return romanIntBase(n);
+  if (n >= 4_000_000) return `${romanNum(n / 1e6)}·MILL.`;
+  const th = Math.floor(n / 1000);
+  const rest = n % 1000;
+  return romanIntBase(th).split("").map((c) => c + "̅").join("") + (rest ? romanIntBase(rest) : "");
+}
+/** Fractions to the nearest half, written with S (semis): 2.5 → II·S. */
+export function romanNum(n: number): string {
+  const sign = n < 0 ? "−" : "";
+  const half = Math.round(Math.abs(n) * 2) / 2;
+  const whole = Math.floor(half);
+  const s = half - whole >= 0.25;
+  if (whole === 0 && s) return sign + "S";
+  return sign + romanInt(whole) + (s ? "·S" : "");
+}
+
+// ---------- numbers ----------
+
+function nf(d: number, style: "decimal" | "percent" = "decimal"): Intl.NumberFormat {
+  const k = `${style}${d}`;
+  let f = numFmts.get(k);
+  if (!f) {
+    f = new Intl.NumberFormat(L.locale, { style, minimumFractionDigits: d, maximumFractionDigits: d });
+    numFmts.set(k, f);
+  }
+  return f;
+}
+/** A whole number with the language's grouping. */
+export const fmt = (n: number) => (L.id === "la" ? romanInt(n) : nf(0).format(Math.round(n)));
+/** A number with d decimals. */
+export const num = (n: number, d = 1) => (L.id === "la" ? romanNum(n) : nf(d).format(n));
+/** n is already in percent (49.3 → "49.3%", "49,3 %"…). */
+export const pct = (n: number, d = 1) => (L.id === "la" ? `${romanNum(n)}%` : nf(d, "percent").format(n / 100));
+/** A change with its sign: +3.5, −1.0, and ± (or a dash) when it rounds to nothing. */
+export function signed(n: number, d = 1, zero = "±"): string {
+  const r = Math.round(n * 10 ** d) / 10 ** d;
+  return (r > 0 ? "+" : r < 0 ? "−" : zero) + num(Math.abs(r), d);
+}
+
+// ---------- names ----------
+
+export function placeName(id: string, english: string): string {
+  const n = PLACE_NAMES[L.id]?.[id];
+  return n ? (L.id === "la" ? romanise(n) : n) : L.id === "la" ? romanise(english) : english;
+}
+
+const BUILTIN = new Map(BUILTIN_PARTIES.map((p) => [p.id, p]));
+const PARTY_IDS = new Set(["D", "R", "L", "G", "C", "F", "P"]);
+/** Built-in party names follow the language until the user renames them. */
+export function localParty(p: PartyDef): PartyDef {
+  const b = BUILTIN.get(p.id);
+  if (L.id === "la" && (!b || !PARTY_IDS.has(p.id) || p.name !== b.name)) {
+    // a party someone named: still written like the rest of the page
+    return { ...p, name: romanise(p.name), short: romanise(p.short), plural: p.plural ? romanise(p.plural) : p.plural };
+  }
+  if (!b || !PARTY_IDS.has(p.id) || L.id === "en") return p;
+  const id = p.id as "D";
+  const sameName = p.name === b.name;
+  return {
+    ...p,
+    name: sameName ? t(`party.${id}`) : p.name,
+    short: p.short === b.short ? t(`party.${id}.short`) : p.short,
+    plural: sameName && p.plural === b.plural ? t(`party.${id}.plural`) : p.plural,
+  };
+}
+
+/** A party's names as they should appear in its edit fields: the translation without the Latin capitals. */
+export function plainParty(p: PartyDef): PartyDef {
+  const b = BUILTIN.get(p.id);
+  if (!b || !PARTY_IDS.has(p.id) || L.id === "en") return p;
+  const id = p.id as "D";
+  return { ...p, name: p.name === b.name ? tPlain(`party.${id}`) : p.name, short: p.short === b.short ? tPlain(`party.${id}.short`) : p.short };
+}
+
+const BASIS: Record<string, Key> = {
+  "R trifecta": "basis.Rtri",
+  "D trifecta": "basis.Dtri",
+  "Divided government": "basis.div",
+  "D veto-proof legislature": "basis.Dveto",
+  "R legislature (no governor veto on maps)": "basis.Rleg",
+  "R legislature overrode the governor's veto": "basis.Rover",
+  "D legislature overrode the governor's veto": "basis.Dover",
+};
+
+/** Names in a finished run, in the current language. */
+export function localizeRun(run: RunResult): RunResult {
+  if (L.id === "en") return run;
+  return {
+    ...run,
+    parties: run.parties.map(localParty),
+    entities: run.entities.map((e) => ({ ...e, name: placeName(e.id, e.name), drawerBasis: e.drawerBasis && BASIS[e.drawerBasis] ? t(BASIS[e.drawerBasis]) : e.drawerBasis })),
+  };
+}
+
+/** The first supported language in the browser's list. */
+export function detectLang(): Lang {
+  const prefs = typeof navigator !== "undefined" ? (navigator.languages ?? [navigator.language]) : [];
+  for (const p of prefs) {
+    const code = (p || "").toLowerCase().split("-")[0];
+    if (code === "iw") return "he";
+    if (LANGS.some((x) => x.id === code)) return code as Lang;
+  }
+  return "en";
+}

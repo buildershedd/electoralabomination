@@ -1,0 +1,243 @@
+import { useEffect, useMemo, useState } from "react";
+import { beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
+import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
+import { resimulate, useApp } from "../state/store.ts";
+import { setUi, useUi } from "../state/hover.ts";
+import { loadGeo } from "../state/geostore.ts";
+import { RunCtx, sim } from "./context.ts";
+import Ballot from "./Ballot.tsx";
+import Tally, { Headline, SeatBar } from "./Summary.tsx";
+import StatePanel from "./StatePanel.tsx";
+import Hemicycle from "./Hemicycle.tsx";
+import Canvass from "./Canvass.tsx";
+import { chamberName, colorOf } from "./util.ts";
+import { withTickets } from "../engine/tickets.ts";
+import TicketCards from "./Tickets.tsx";
+import Coalition from "./Coalition.tsx";
+import StatePage from "./StatePage.tsx";
+import RacePicker from "./RacePicker.tsx";
+import TtyBar from "./TtyBar.tsx";
+import { NightButton, NightLayer } from "./night/Night.tsx";
+import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
+import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
+import { getPrefs, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
+import { THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+
+/** Text with *italic* spans. */
+function rich(s: string) {
+  return s.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <i key={i}>{part}</i> : part));
+}
+
+/** Show or hide the settings panel. */
+export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
+
+/** Language and theme pickers in the masthead, with the panel switch and Resimulate. */
+function Display() {
+  const prefs = usePrefs();
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setDone(false), 1800);
+    return () => clearTimeout(id);
+  }, [done]);
+  return (
+    <div className="display">
+      <div className="view-btns">
+        <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={prefs.panel} onClick={togglePanel}>
+          {t(prefs.panel ? "view.hide" : "view.show")}
+        </button>
+        <button
+          type="button"
+          className="resim-btn"
+          title={t("view.resimTitle")}
+          onClick={() => {
+            resimulate();
+            setDone(true);
+          }}
+        >
+          {t(done ? "view.resimDone" : "view.resim")}
+        </button>
+        <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
+      </div>
+      <label>
+        <span>{t("disp.language")}</span>
+        <select value={prefs.lang} onChange={(e) => setPrefs({ lang: e.target.value as Lang })}>
+          {LANGS.map((l) => (
+            <option key={l.id} value={l.id} lang={l.id === "oe" ? "ang" : l.id}>
+              {l.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>{t("disp.theme")}</span>
+        <select value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value as ThemePick })}>
+          {THEME_PICKS.map((x) => (
+            <option key={x.id} value={x.id}>
+              {t(x.label)}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+let lastNonce = 0;
+
+export default function App() {
+  const settings = useApp((s) => s.settings);
+  const nonce = useApp((s) => s.nonce);
+  const g = useGeo();
+  const info = useMemo(() => {
+    if (nonce !== lastNonce) {
+      lastNonce = nonce;
+      sim.reset();
+    }
+    if (g.status === "ready" && geo && !sim.geo) {
+      sim.geo = geo;
+      sim.plans = provider;
+    }
+    beginRun();
+    const eff = withTickets(settings);
+    const run = sim.run(eff);
+    const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }) : run;
+    endRun();
+    return { run: localizeRun(run), base, settings };
+  }, [settings, g.status, g.version, nonce]);
+  const [layer, setLayer] = useState<Layer>("states");
+  const selected = useApp((s) => s.selected);
+  const stateView = useUi((u) => u.view);
+  const selHasDistricts = !!info.run.entities.find((e) => e.id === selected)?.districts;
+  const geoOk = g.status === "ready";
+  const canDistricts = districtsAvailable(info.run);
+  const hasDistricts = info.run.entities.some((e) => e.districts);
+  const effLayer: Layer = layer === "districts" && !canDistricts ? "states" : layer;
+  // the winning party's colour, for themes that tint the page with it (--win)
+  const th = useTheme();
+  useEffect(() => {
+    const r = info.run;
+    let j = -1;
+    r.totals.forEach((v, k) => (j < 0 || v > r.totals[j] ? (j = k) : 0));
+    const root = document.documentElement.style;
+    if (j >= 0 && r.totals[j] >= r.majority && r.totals[j] > 0) root.setProperty("--win", colorOf(r.parties[j], th.dark));
+    else root.removeProperty("--win");
+  }, [info.run, th]);
+  const paged = !!selected && th.open !== "zoom";
+  const panel = usePrefs().panel;
+  const racePills = !!th.moved?.includes("chamber");
+  // a new state starts unzoomed, coloured by district
+  useEffect(() => setUi({ zoomed: null, hover: null }), [selected]);
+
+  return (
+    <RunCtx.Provider value={info}>
+      <header className="masthead">
+        <div className="mast-text">
+          <h1>{t("app.title")}</h1>
+          <p>{t("app.tagline")}</p>
+        </div>
+        <Display />
+      </header>
+      <div className="sticky-bar" aria-hidden="true">
+        <span>{chamberName(settings)}</span>
+        <SeatBar compact />
+        <span>{t("app.needed", { n: info.run.majority })}</span>
+      </div>
+      <main className={`layout${paged ? " paged" : ""}${panel ? "" : " no-ballot"}`}>
+        {paged ? (
+          <div className="results top">
+            {racePills && <RacePicker />}
+            <StatePage />
+          </div>
+        ) : (
+        <div className="results top">
+          {racePills && <RacePicker />}
+          <Headline />
+          {settings.chamber === "president" && <TicketCards />}
+          {settings.chamber === "president" && (
+            <div className="extras-row">
+              <NightButton />
+            </div>
+          )}
+          <section className="mapsec" aria-label={t("map.region")}>
+            <div className="map-col">
+              <div className="map-tools">
+                {!selected && geoOk && (
+                  <div className="seg" role="radiogroup" aria-label={t("map.layer")}>
+                    <button type="button" role="radio" aria-checked={effLayer === "states"} onClick={() => setLayer("states")}>{t("map.states")}</button>
+                    <button type="button" role="radio" aria-checked={effLayer === "counties"} onClick={() => setLayer("counties")}>{t("map.counties")}</button>
+                    <button type="button" role="radio" aria-checked={effLayer === "districts"} onClick={() => setLayer("districts")} disabled={!canDistricts}>{t("map.districts")}</button>
+                  </div>
+                )}
+                {info.run.pending > 0 ? (
+                  <span className="drawing">{t("map.loadingPlans", { n: info.run.pending })}</span>
+                ) : geoOk && g.precinctStates < TOTAL_STATES ? (
+                  <span className="drawing">{t("map.loadingPrecincts", { a: g.precinctStates, b: TOTAL_STATES })}</span>
+                ) : g.busy > 0 && hasDistricts ? (
+                  <span className="drawing">{t("map.loadingPlansShort")}</span>
+                ) : null}
+              </div>
+              {geoOk ? (
+                <GeoMap layer={effLayer} />
+              ) : g.status === "failed" ? (
+                <div className="map-failed" role="alert">
+                  <p>
+                    <b>{t("map.failedTitle")}</b> ({g.error ?? t("map.failedNoReason")}). {t("map.failedBody")}
+                  </p>
+                  <button type="button" onClick={() => loadGeo()}>{t("map.tryAgain")}</button>
+                </div>
+              ) : (
+                <div className="map-loading" aria-live="polite">{t("map.loadingCounties")}</div>
+              )}
+              <p className="map-key">
+                {selected
+                  ? `${t(selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`
+                  : effLayer === "states"
+                    ? t(settings.expanded ? "key.places" : "key.states")
+                    : effLayer === "counties"
+                      ? t("key.counties")
+                      : t("key.districts")}
+                {!selected && layer === "districts" && !canDistricts && " " + (hasDistricts ? t("key.noNational", { n: 5000 }) : t("key.noDistricts"))}
+              </p>
+            </div>
+            <StatePanel />
+          </section>
+        </div>
+        )}
+        {panel ? (
+          <Ballot />
+        ) : (
+          <button type="button" className="ballot-reopen" aria-controls="ballot" aria-expanded={false} onClick={togglePanel}>
+            <span>{t("view.show")}</span>
+          </button>
+        )}
+        {!paged && (
+        <div className="results bottom">
+          <section className="chamber">
+            <Tally />
+            <Hemicycle />
+          </section>
+          {settings.chamber === "house" && <Coalition />}
+          <Canvass />
+          <div className="extras-row ib-row">
+            <InfoboxButton />
+          </div>
+          <section className="about">
+            <h2>{t("about.title")}</h2>
+            <div className="about-cols">
+              {(["votes", "districts", "expanded", "seats"] as const).map((k) => (
+                <p key={k}>
+                  <b>{t(`about.${k}Head`)}</b> {rich(t(`about.${k}`))}
+                </p>
+              ))}
+            </div>
+          </section>
+        </div>
+        )}
+      </main>
+      {th.vga && <TtyBar />}
+      <NightLayer />
+      <InfoboxLayer />
+    </RunCtx.Provider>
+  );
+}

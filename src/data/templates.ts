@@ -1,0 +1,165 @@
+// Party templates: another country's slate of parties on the same three axes as the American ones
+// (economy: left −3 … right +3; foreign policy: global −3 … national +3; culture: progressive −3 …
+// traditional +3), so a German or Japanese party sits where it would among the American parties.
+// Positions follow expert placements of each party (the Chapel Hill Expert Survey's economic
+// left–right, its GAL–TAN culture scale, and positions on the EU, alliances and nationalism for
+// foreign policy), mapped onto the −3…+3 scale. "imp" is how much each axis matters to the party's
+// voters. Weimar Germany is placed for the 1928–1932 Reichstag.
+//
+// In each state the two parties named as heirs take over the Democrats' and the Republicans' place
+// (their 2024 strength there), so the map keeps its shape: the left-of-centre major party wins where
+// the Democrats are strong, the right-of-centre one where the Republicans are.
+import type { PartyDef, Vec3 } from "../engine/types.ts";
+
+export interface PartyTemplate {
+  id: string;
+  /** the country, in English (shown through the catalog key tpl.<id>) */
+  parties: PartyDef[];
+  /** which template parties take over the Democrats' and Republicans' places */
+  heirs: { D: string; R: string };
+}
+
+const P = (id: string, name: string, short: string, color: string, pos: Vec3, imp: Vec3 = [2.5, 2.5, 2.5], extra: Partial<PartyDef> = {}): PartyDef => ({ id, name, short, color, pos, imp, custom: true, ...extra });
+
+export const TEMPLATES: PartyTemplate[] = [
+  { id: "us", parties: [], heirs: { D: "D", R: "R" } },
+  {
+    id: "de",
+    heirs: { D: "de-spd", R: "de-cdu" },
+    parties: [
+      P("de-cdu", "CDU/CSU", "Union", "#2b2b2b", [1.25, -0.5, 1], [2.5, 2, 2.5], { colorDark: "#a7a7a7", plural: "the Union" }),
+      P("de-spd", "Social Democratic Party", "SPD", "#e3000f", [-1.25, -1.25, -0.75], [3, 2, 2], { plural: "the Social Democrats" }),
+      P("de-afd", "Alternative for Germany", "AfD", "#009ee0", [1, 2.75, 2.5], [2, 3, 3]),
+      P("de-gru", "Alliance 90/The Greens", "Grüne", "#46962b", [-1, -2, -2.5], [2, 2.5, 3], { plural: "the Greens" }),
+      P("de-lin", "The Left", "Linke", "#be3075", [-2.75, -0.75, -2], [3, 2, 2.5]),
+      P("de-bsw", "Sahra Wagenknecht Alliance", "BSW", "#792351", [-1.75, 1.75, 1.25], [3, 3, 2]),
+      P("de-fdp", "Free Democratic Party", "FDP", "#d8b400", [2.25, -1.25, -0.75], [3, 2, 2], { colorDark: "#ffd500", plural: "the Free Democrats" }),
+      P("de-fw", "Free Voters", "FW", "#f29200", [0.75, 0.5, 0.75], [2, 2, 2]),
+    ],
+  },
+  {
+    id: "uk",
+    heirs: { D: "uk-lab", R: "uk-con" },
+    parties: [
+      P("uk-lab", "Labour", "Lab", "#e4003b", [-1, -0.75, -1], [3, 2, 2], { plural: "Labour" }),
+      P("uk-con", "Conservative", "Con", "#0087dc", [1.5, 1.25, 1.25], [3, 2.5, 2], { plural: "the Conservatives" }),
+      P("uk-ref", "Reform UK", "Reform", "#12b6cf", [1.75, 2.75, 2.25], [2, 3, 3]),
+      P("uk-ld", "Liberal Democrats", "LD", "#e99a00", [-0.25, -2.25, -1.75], [2, 3, 2.5], { colorDark: "#faa61a", plural: "the Liberal Democrats" }),
+      P("uk-grn", "Green Party", "Green", "#02a95b", [-2.5, -2, -2.5], [2.5, 2, 3], { plural: "the Greens" }),
+      P("uk-snp", "Scottish National Party", "SNP", "#c9b800", [-1.25, -1.5, -1.5], [2, 3, 2], { colorDark: "#fdf38e" }),
+      P("uk-pc", "Plaid Cymru", "PC", "#005b54", [-1.75, -1.5, -1.5], [2, 3, 2], { colorDark: "#3fa797" }),
+      P("uk-dup", "Democratic Unionist Party", "DUP", "#d46a4c", [0.25, 1.75, 2.75], [2, 3, 3]),
+    ],
+  },
+  {
+    id: "kr",
+    heirs: { D: "kr-dpk", R: "kr-ppp" },
+    parties: [
+      P("kr-dpk", "Democratic Party of Korea", "DPK", "#152484", [-0.75, -0.5, -0.5], [2.5, 2.5, 2], { colorDark: "#4c63d6", plural: "the Democrats" }),
+      P("kr-ppp", "People Power Party", "PPP", "#e61e2b", [1.25, 1, 1.75], [2.5, 2.5, 2.5]),
+      P("kr-rkp", "Rebuilding Korea Party", "RKP", "#0073cf", [-1.5, -0.75, -1], [2.5, 2, 2]),
+      P("kr-ref", "Reform Party", "Reform", "#ff7210", [1.75, 0.75, 1], [3, 2, 2.5]),
+      P("kr-prog", "Progressive Party", "Prog", "#d6001c", [-2.75, 0.5, -1.25], [3, 3, 2]),
+      P("kr-jus", "Justice Party", "Justice", "#e5c100", [-2.25, -1.25, -2.5], [3, 2, 3], { colorDark: "#ffcc00" }),
+    ],
+  },
+  {
+    id: "jp",
+    heirs: { D: "jp-cdp", R: "jp-ldp" },
+    parties: [
+      P("jp-ldp", "Liberal Democratic Party", "LDP", "#3ca324", [1, 1, 1.5], [2.5, 2.5, 2.5], { plural: "the Liberal Democrats" }),
+      P("jp-cdp", "Constitutional Democratic Party", "CDP", "#184589", [-1, -1, -1.25], [2.5, 2.5, 2.5], { colorDark: "#4a7fd0" }),
+      P("jp-ishin", "Japan Innovation Party", "Ishin", "#97a800", [2, 0.75, 0.5], [3, 2, 2]),
+      P("jp-dpfp", "Democratic Party for the People", "DPFP", "#f0a800", [0.5, 0.5, 0.25], [3, 2, 2]),
+      P("jp-kom", "Komeito", "Komeito", "#f55881", [-0.25, -0.75, 1], [2, 2, 2.5]),
+      P("jp-jcp", "Japanese Communist Party", "JCP", "#db001c", [-2.75, -0.5, -1.75], [3, 2.5, 2]),
+      P("jp-reiwa", "Reiwa Shinsengumi", "Reiwa", "#9b2c8f", [-2.5, 0.75, -0.75], [3, 2, 2]),
+      P("jp-sansei", "Sanseitō", "Sanseitō", "#ff6f00", [0.5, 2.75, 2.75], [2, 3, 3]),
+    ],
+  },
+  {
+    id: "ru",
+    heirs: { D: "ru-kprf", R: "ru-ur" },
+    parties: [
+      P("ru-ur", "United Russia", "UR", "#2862b3", [0.25, 2.5, 2.5], [2, 3, 2.5], { colorDark: "#5a8de0" }),
+      P("ru-kprf", "Communist Party", "CPRF", "#cc0000", [-2.75, 2.5, 2], [3, 2.5, 2], { plural: "the Communists" }),
+      P("ru-ldpr", "Liberal Democratic Party of Russia", "LDPR", "#d4a500", [0.5, 3, 2.5], [2, 3, 2.5], { colorDark: "#ffc400" }),
+      P("ru-sr", "A Just Russia – For Truth", "SRZP", "#ff8c00", [-1.75, 2.25, 1.75], [3, 2.5, 2]),
+      P("ru-np", "New People", "NP", "#00a5a5", [1.5, 0.5, -0.25], [3, 2, 2]),
+      P("ru-yab", "Yabloko", "Yabloko", "#009900", [0.25, -2.25, -1.75], [2, 3, 2.5]),
+    ],
+  },
+  {
+    id: "il",
+    heirs: { D: "il-ya", R: "il-likud" },
+    parties: [
+      P("il-likud", "Likud", "Likud", "#1e5aa0", [1.25, 2.5, 1.5], [2.5, 3, 2.5], { colorDark: "#4f86cf" }),
+      P("il-ya", "Yesh Atid", "Yesh Atid", "#1ca9e5", [0.5, 0.25, -1.75], [2.5, 2.5, 3]),
+      P("il-nu", "National Unity", "NU", "#5b6fc4", [0.5, 1.25, -0.5], [2, 3, 2]),
+      P("il-shas", "Shas", "Shas", "#3b3b3b", [-1, 1.75, 3], [2.5, 2, 3], { colorDark: "#b5b5b5" }),
+      P("il-utj", "United Torah Judaism", "UTJ", "#4a3f8a", [-0.5, 1.25, 3], [2, 2, 3], { colorDark: "#8e84d1" }),
+      P("il-rz", "Religious Zionism / Otzma Yehudit", "RZ", "#8b5a2b", [1, 3, 2.75], [2, 3, 3], { colorDark: "#c08a55" }),
+      P("il-yb", "Yisrael Beiteinu", "YB", "#2a9db1", [1.25, 2.5, -1.75], [2.5, 3, 2.5]),
+      P("il-dem", "The Democrats", "Dems", "#e31b23", [-1.75, -1.75, -2.25], [2.5, 3, 2.5]),
+      P("il-raam", "United Arab List (Ra'am)", "Ra'am", "#0f7b3f", [-0.5, -1.5, 2.25], [2, 3, 2.5]),
+      P("il-hadash", "Hadash–Ta'al", "Hadash", "#a3125a", [-2.5, -2.5, -0.75], [2.5, 3, 2]),
+    ],
+  },
+  {
+    id: "weimar",
+    heirs: { D: "wm-spd", R: "wm-dnvp" },
+    parties: [
+      P("wm-spd", "Social Democratic Party", "SPD", "#e3000f", [-2, -0.75, -1.5], [3, 2, 2], { plural: "the Social Democrats" }),
+      P("wm-nsdap", "National Socialist German Workers' Party", "NSDAP", "#8b4513", [0.75, 3, 3], [2, 3, 3]),
+      P("wm-kpd", "Communist Party", "KPD", "#8b0000", [-3, -1.5, -2], [3, 2.5, 2], { colorDark: "#d43a3a", plural: "the Communists" }),
+      P("wm-z", "Centre Party", "Zentrum", "#3a3a3a", [0, -0.5, 2.25], [2, 2, 3], { colorDark: "#b0b0b0" }),
+      P("wm-dnvp", "German National People's Party", "DNVP", "#3f7bc1", [1.75, 2.75, 2.5], [2.5, 3, 2.5], { plural: "the German Nationals" }),
+      P("wm-dvp", "German People's Party", "DVP", "#c78f00", [2, 0.75, 0.5], [3, 2, 2]),
+      P("wm-ddp", "German Democratic Party", "DDP", "#d9c43c", [0.75, -1.5, -1.25], [2, 2.5, 2.5], { colorDark: "#ecd95a" }),
+      P("wm-bvp", "Bavarian People's Party", "BVP", "#6aa0dc", [0.5, 0.75, 2.5], [2, 2, 3]),
+    ],
+  },
+];
+
+/** Each slate's parties under their own names, used when the app is in that country's language. */
+export const NATIVE: Record<string, { lang: string; names: Record<string, [name: string, short: string]> }> = {
+  de: {
+    lang: "de",
+    names: {
+      "de-cdu": ["CDU/CSU", "Union"], "de-spd": ["Sozialdemokratische Partei Deutschlands", "SPD"], "de-afd": ["Alternative für Deutschland", "AfD"],
+      "de-gru": ["Bündnis 90/Die Grünen", "Grüne"], "de-lin": ["Die Linke", "Linke"], "de-bsw": ["Bündnis Sahra Wagenknecht", "BSW"],
+      "de-fdp": ["Freie Demokratische Partei", "FDP"], "de-fw": ["Freie Wähler", "FW"],
+    },
+  },
+  weimar: {
+    lang: "de",
+    names: {
+      "wm-spd": ["Sozialdemokratische Partei Deutschlands", "SPD"], "wm-nsdap": ["Nationalsozialistische Deutsche Arbeiterpartei", "NSDAP"],
+      "wm-kpd": ["Kommunistische Partei Deutschlands", "KPD"], "wm-z": ["Deutsche Zentrumspartei", "Zentrum"], "wm-dnvp": ["Deutschnationale Volkspartei", "DNVP"],
+      "wm-dvp": ["Deutsche Volkspartei", "DVP"], "wm-ddp": ["Deutsche Demokratische Partei", "DDP"], "wm-bvp": ["Bayerische Volkspartei", "BVP"],
+    },
+  },
+  kr: {
+    lang: "ko",
+    names: { "kr-dpk": ["더불어민주당", "민주"], "kr-ppp": ["국민의힘", "국힘"], "kr-rkp": ["조국혁신당", "혁신"], "kr-ref": ["개혁신당", "개혁"], "kr-prog": ["진보당", "진보"], "kr-jus": ["정의당", "정의"] },
+  },
+  jp: {
+    lang: "ja",
+    names: {
+      "jp-ldp": ["自由民主党", "自民"], "jp-cdp": ["立憲民主党", "立憲"], "jp-ishin": ["日本維新の会", "維新"], "jp-dpfp": ["国民民主党", "国民"],
+      "jp-kom": ["公明党", "公明"], "jp-jcp": ["日本共産党", "共産"], "jp-reiwa": ["れいわ新選組", "れいわ"], "jp-sansei": ["参政党", "参政"],
+    },
+  },
+  ru: {
+    lang: "ru",
+    names: { "ru-ur": ["Единая Россия", "ЕР"], "ru-kprf": ["КПРФ", "КПРФ"], "ru-ldpr": ["ЛДПР", "ЛДПР"], "ru-sr": ["Справедливая Россия — За правду", "СРЗП"], "ru-np": ["Новые люди", "НЛ"], "ru-yab": ["Яблоко", "Яблоко"] },
+  },
+  il: {
+    lang: "he",
+    names: {
+      "il-likud": ["הליכוד", "ליכוד"], "il-ya": ["יש עתיד", "יש עתיד"], "il-nu": ["המחנה הממלכתי", "המחנה"], "il-shas": ["ש״ס", "ש״ס"],
+      "il-utj": ["יהדות התורה", "יהדות התורה"], "il-rz": ["הציונות הדתית / עוצמה יהודית", "הציונות הדתית"], "il-yb": ["ישראל ביתנו", "ישראל ביתנו"],
+      "il-dem": ["הדמוקרטים", "הדמוקרטים"], "il-raam": ["רע״ם", "רע״ם"], "il-hadash": ["חד״ש–תע״ל", "חד״ש"],
+    },
+  },
+};

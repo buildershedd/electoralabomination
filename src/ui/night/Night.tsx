@@ -1,0 +1,590 @@
+// Election night: a simulated broadcast of the count for the Electoral College, in a strict 16:9
+// picture: a 3D studio with a magic wall, an anchor desk, reactions to the results, and an optional
+// built-in voice reading the captions. Everything on screen is a function of the minute of the night,
+// so it can be played, paused, scrubbed and replayed exactly.
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { buildNight, NIGHT_END, type Contest } from "../../engine/night.ts";
+import { withTickets } from "../../engine/tickets.ts";
+import type { PartyDef, Settings } from "../../engine/types.ts";
+import { ENTITIES } from "../../data/base.ts";
+import { useTheme } from "../../state/prefs.ts";
+import { fmt, isLatin, lang, num, pct, romanInt, shownName, t } from "../../i18n/core.ts";
+import { RunCtx } from "../context.ts";
+import { buildScript, events, type Namer } from "../nightScript.ts";
+import { unlockAudio } from "../../tts/synth.ts";
+import { onVoices } from "../../tts/device.ts";
+import { sayLine, stopAll, voiceFor, type VoicePref } from "../../tts/voice.ts";
+import type { TtsLang } from "../../tts/words.ts";
+import { cardText, lineString, listText } from "./hud.tsx";
+import { useCounties } from "./maps.ts";
+import { CAST, member } from "./cast.tsx";
+import { planAt, type Scene } from "./plan.ts";
+import { LivePicture, VideoPicture } from "./Picture.tsx";
+import { frameAt, prerender, QUALITY, type Quality, type Rendered } from "./cv/prerender.ts";
+import { loadPictures } from "./cv/draw.ts";
+import { NB_LOGO, nbMode, nbPic, picKey, setPicture, shrinkFigure, usePictures } from "../../state/pictures.ts";
+import { LOOK_BY_ID, LOOKS, resolveLook, type LookId } from "./looks.ts";
+
+const SPEEDS = [0.5, 1, 2, 4, 8, 16];
+
+// ── open/closed, randomizer, night number and voice, kept in this browser ─────
+interface Ui {
+  open: boolean;
+  random: number;
+  seed: number;
+  voice: boolean;
+  /** natural device voices when there are any, or always the built-in one */
+  voicePref: VoicePref;
+  /** lighter effects: null until chosen (then it switches on by itself if the picture can't keep up) */
+  lite: boolean | null;
+  quality: Quality;
+  /** how the broadcast is dressed (looks.ts) */
+  look: LookId;
+}
+const KEY = "ea-night";
+const DEFAULT_NIGHT: Ui = { open: false, random: 25, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio" };
+let ui: Ui = DEFAULT_NIGHT;
+const subs = new Set<() => void>();
+/** Read saved night settings after the page is in the browser. */
+export function loadNightPrefs() {
+  if (typeof localStorage === "undefined") return;
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    ui = {
+      open: false,
+      random: Number.isFinite(s.random) ? Math.max(0, Math.min(100, s.random)) : 25,
+      seed: Number.isFinite(s.seed) ? s.seed : 1,
+      voice: !!s.voice,
+      voicePref: s.voicePref === "builtin" ? "builtin" : "auto",
+      lite: typeof s.lite === "boolean" ? s.lite : null,
+      quality: s.quality in QUALITY ? s.quality : "standard",
+      look: LOOK_BY_ID.has(s.look) ? s.look : "studio",
+    };
+  } catch {
+    ui = DEFAULT_NIGHT;
+  }
+  subs.forEach((f) => f());
+}
+function setNight(p: Partial<Ui>) {
+  ui = { ...ui, ...p };
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ random: ui.random, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look }));
+  } catch {
+    /* storage unavailable */
+  }
+  subs.forEach((f) => f());
+}
+const useNightUi = () =>
+  useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    () => ui,
+    () => ui,
+  );
+
+/** The button in President mode that opens the broadcast. */
+export function NightButton() {
+  return (
+    <div className="night-entry">
+      <button type="button" className="night-btn" onClick={() => setNight({ open: true })}>
+        <span className="night-dot" aria-hidden="true" />
+        {t("nb.watch")}
+      </button>
+      <span className="night-note">{t("nb.watchNote")}</span>
+    </div>
+  );
+}
+
+/** Rendered once at the root: the broadcast, when it's open. */
+export function NightLayer() {
+  const u = useNightUi();
+  const { settings } = useContext(RunCtx);
+  if (!u.open || settings.chamber !== "president") return null;
+  return <NightView />;
+}
+
+function clockText(tm: number): string {
+  const h24 = (18 + Math.floor(tm / 60)) % 24;
+  const m = Math.floor(tm % 60);
+  if (isLatin()) return `${romanInt(((h24 + 11) % 12) + 1)}:${m ? romanInt(m) : "N"} ${h24 >= 12 ? "P.M." : "A.M."}`;
+  return new Intl.DateTimeFormat(lang().locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h24, m)));
+}
+
+function useNames(settings: Settings, parties: PartyDef[]) {
+  return useMemo(() => {
+    const pres = (j: number) => settings.tickets[parties[j]?.id]?.pres.name.trim() ?? "";
+    return {
+      screen: (j: number) => shownName(pres(j)) || t("tk.unnamed", { party: parties[j]?.name ?? "" }),
+      spoken: (j: number) => shownName(pres(j)) || t("nd.who", { party: parties[j]?.name ?? "" }),
+    };
+  }, [settings, parties]);
+}
+
+const ACCENT: Record<string, string> = { encyclopedia: "#ffcc33", ddhq: "#f5c400", night: "#7fd3ff", nyt: "#ffffff", terminal: "#55ffff", broadsheet: "#efe2b8", charter: "#e0bd73", civics: "#ffe066", blueprint: "#9fd3ff", contrast: "#ffff00" };
+const WALL: Record<string, string> = { encyclopedia: "#132a5c", blueprint: "#0d2f63", terminal: "#00006e", night: "#08112e", ddhq: "#0b0b0e", charter: "#2a1b0c", broadsheet: "#16130e", civics: "#13203a", contrast: "#000000" };
+
+/** the last pre-rendered night, kept while the page is open (it's big: one at a time) */
+let kept: Rendered | null = null;
+
+function NightView() {
+  const { run, settings } = useContext(RunCtx);
+  const u = useNightUi();
+  const th = useTheme();
+  const pics = usePictures();
+  const eff = useMemo(() => withTickets(settings), [settings]);
+  const night = useMemo(() => buildNight({ run, settings: eff, entities: ENTITIES, seed: u.seed, random: u.random / 100 }), [run, eff, u.seed, u.random]);
+  const names = useNames(settings, run.parties);
+  const placeName = useMemo(() => {
+    const byId = new Map(run.entities.map((e) => [e.id, e.name]));
+    return (c: Contest) => (c.district === null ? (byId.get(c.place) ?? c.place) : t("nb.district", { state: byId.get(c.place) ?? c.place, n: c.district + 1 }));
+  }, [run]);
+  const prior = useMemo(() => {
+    const iD = run.parties.findIndex((p) => p.id === "D");
+    const iR = run.parties.findIndex((p) => p.id === "R");
+    return (c: Contest) => {
+      const e = ENTITIES.find((x) => x.id === c.place);
+      if (!e?.r2024 || c.district !== null) return -1;
+      return e.r2024[0] > e.r2024[1] ? iD : iR;
+    };
+  }, [run]);
+  const flipped = useMemo(() => (c: Contest) => {
+    const p = prior(c);
+    return p >= 0 && p !== c.winner;
+  }, [prior]);
+  const namer: Namer = useMemo(
+    () => ({ place: placeName, who: names.spoken, anchor: shownName(member(u.look, 0).name), clock: clockText, pct: (f: number) => pct(f * 100, 0), pts: (f: number) => num(f * 100, 1), list: listText, prior, look: u.look }),
+    [placeName, names, prior, u.look],
+  );
+  const script = useMemo(() => buildScript(night, namer), [night, namer]);
+  const marks = useMemo(() => events(script), [script]);
+  const counties = useCounties(night);
+  const look = useMemo(() => resolveLook(u.look, ACCENT[th.id] ?? "#ffd23f", WALL[th.id] ?? "#0a1430"), [u.look, th.id]);
+  const accent = look.accent;
+  const wall = look.wall;
+  const scene: Scene = useMemo(
+    () => ({ night, script, marks, names, placeName, flipped, settings, counties, clockText, accent, wall, look }),
+    [night, script, marks, names, placeName, flipped, settings, counties, accent, wall, look],
+  );
+  const reduced = useMemo(() => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+  const langId = lang().id;
+  const painterOpts = useMemo(
+    () => ({
+      fonts: { head: look.head ? `${look.head}, ${th.head}` : th.head, body: look.body ? `${look.body}, ${th.font}` : th.font, locale: lang().locale, rtl: langId === "he" },
+      pics: {
+        pic: (j: number) => pics[picKey(night.parties[j]?.id ?? "", "pres")],
+        name: (j: number) => settings.tickets[night.parties[j]?.id]?.pres.name ?? "",
+        logo: pics[NB_LOGO],
+        person: (who: number) => (look.id === "studio" && pics[nbPic(who)] ? { src: pics[nbPic(who)], mode: pics[nbMode(who)] === "figure" ? ("figure" as const) : ("head" as const) } : null),
+      },
+      lite: !!u.lite,
+      reduced,
+    }),
+    [th.head, th.font, look, langId, pics, night, settings, u.lite, reduced],
+  );
+
+  // ── the voice ──────────────────────────────────────────────────────────────
+  const [, setVoicesTick] = useState(0);
+  useEffect(() => {
+    const stop = onVoices(() => setVoicesTick((n) => n + 1));
+    return () => {
+      stop();
+    };
+  }, []);
+  const voiceKind = voiceFor(langId, u.voicePref);
+
+  // ── pre-rendered video ─────────────────────────────────────────────────────
+  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.random, langId, th.id, u.look, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.random, langId, th.id, u.look, u.quality, u.voice, voiceKind, u.lite, pics]);
+  const [rendered, setRendered] = useState<Rendered | null>(kept);
+  const [mode, setMode] = useState<"live" | "video">(kept && kept.key === renderKey ? "video" : "live");
+  const [job, setJob] = useState<{ done: number; total: number; started: number; ctl: AbortController } | null>(null);
+  const [renderError, setRenderError] = useState("");
+  const stale = !!rendered && rendered.key !== renderKey;
+  const useVideo = mode === "video" && !!rendered;
+  const video = useRef<HTMLVideoElement | null>(null);
+
+  const [minute, setMinute] = useState(0);
+  const [playing, setPlaying] = useState(!reduced);
+  const [speed, setSpeed] = useState(1);
+  const clock = useRef(0);
+  const hold = useRef(false);
+  const holdSince = useRef(0);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
+  const [slow, setSlow] = useState(false);
+  const [custom, setCustom] = useState(false);
+
+  // the live clock: a minute of night per second, waiting while a line is read
+  useEffect(() => {
+    if (!playing || useVideo) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.25, (now - last) / 1000);
+      last = now;
+      const waiting = hold.current && speedRef.current <= 2 && now - holdSince.current < 12000;
+      if (!waiting) clock.current = Math.min(NIGHT_END, clock.current + dt * speedRef.current);
+      const m = Math.floor(clock.current);
+      setMinute((old) => (old === m ? old : m));
+      if (clock.current >= NIGHT_END) {
+        setPlaying(false);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, useVideo]);
+
+  // the video plays, pauses and changes speed with the controls
+  useEffect(() => {
+    const v = video.current;
+    if (!useVideo || !v || !rendered) return;
+    v.playbackRate = speed * rendered.rate;
+    if (playing) void v.play().catch(() => setPlaying(false));
+    else v.pause();
+  }, [useVideo, playing, speed, rendered]);
+  const lastVideoT = useRef(0);
+  const onVideoTime = (m: number, secs: number) => {
+    clock.current = m;
+    const mm = Math.floor(m);
+    setMinute((old) => (old === mm ? old : mm));
+    // lines are read at their times (not when skipping around, nor fast)
+    const r = rendered!;
+    if (u.voice && voiceKind && playing && speedRef.current <= 2 && secs > lastVideoT.current && secs - lastVideoT.current < 0.5) {
+      const line = r.lines.find((l) => l.t > lastVideoT.current && l.t <= secs);
+      if (line) void sayLine(line.text, langId as TtsLang, line.who, r.voice ?? voiceKind, line.buffer);
+    }
+    lastVideoT.current = secs;
+  };
+
+  const seek = (m: number) => {
+    const x = Math.max(0, Math.min(NIGHT_END, Math.round(m)));
+    clock.current = x;
+    stopAll();
+    setMinute(x);
+    if (useVideo && video.current && rendered) {
+      const secs = frameAt(rendered, x) / rendered.fps;
+      video.current.currentTime = secs;
+      lastVideoT.current = secs;
+    }
+  };
+  const next = () => seek(marks.find((m) => m > minute) ?? NIGHT_END);
+  const prev = () => seek([...marks].reverse().find((m) => m < minute) ?? 0);
+
+  // the plan for this minute (captions for the voice in live mode, and the screen reader's text)
+  const plan = useMemo(() => planAt(scene, minute, playing), [scene, minute, playing]);
+  const capText = plan.cap ? lineString(plan.cap.line) : "";
+  useEffect(() => {
+    if (useVideo || !u.voice || !voiceKind || !playing || speed > 4 || !plan.cap) return;
+    hold.current = true;
+    holdSince.current = performance.now();
+    let live = true;
+    sayLine(capText, langId as TtsLang, member(u.look, plan.cap.line.who).voice, voiceKind).then(() => {
+      if (live) hold.current = false;
+    });
+    return () => {
+      live = false;
+      hold.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [plan.capKey, u.voice, playing, useVideo]);
+  useEffect(() => {
+    if (!playing || !u.voice) stopAll();
+  }, [playing, u.voice]);
+  useEffect(() => () => stopAll(), []);
+
+  const startRender = async () => {
+    stopAll();
+    setPlaying(false);
+    setRenderError("");
+    const ctl = new AbortController();
+    setJob({ done: 0, total: 1, started: performance.now(), ctl });
+    try {
+      await loadPictures([...night.parties.map((p) => pics[picKey(p.id, "pres")]), pics[NB_LOGO], pics[nbPic(0)], pics[nbPic(1)], pics[nbPic(2)]]);
+      const r = await prerender(scene, {
+        quality: u.quality,
+        painter: painterOpts,
+        voice: u.voice && voiceKind ? { kind: voiceKind, lang: langId as TtsLang } : null,
+        key: renderKey,
+        signal: ctl.signal,
+        onProgress: (done, total) => setJob((j) => (j && j.ctl === ctl ? { ...j, done, total } : j)),
+      });
+      if (kept) URL.revokeObjectURL(kept.url);
+      kept = r;
+      setRendered(r);
+      setMode("video");
+      lastVideoT.current = 0;
+      clock.current = 0;
+      setMinute(0);
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setRenderError((e as Error).message || String(e));
+    }
+    setJob(null);
+  };
+
+  // full screen and keys
+  const root = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const f = () => setFull(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", f);
+    return () => document.removeEventListener("fullscreenchange", f);
+  }, []);
+  const toggleFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else root.current?.requestFullscreen?.().catch(() => {});
+  };
+  const close = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    job?.ctl.abort();
+    stopAll();
+    setNight({ open: false });
+  };
+  const playBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    playBtn.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+  const onKey = (e: { key: string; shiftKey: boolean; target: EventTarget; preventDefault: () => void }) => {
+    const tag = (e.target as HTMLElement).tagName;
+    const typing = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+    if (e.key === "Escape" && !document.fullscreenElement) {
+      e.preventDefault();
+      close();
+    } else if (!typing && e.key === " " && tag !== "BUTTON") {
+      e.preventDefault();
+      setPlaying((p) => !p);
+    } else if (!typing && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+      e.preventDefault();
+      seek(minute + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 1));
+    } else if (!typing && e.key === "n") next();
+    else if (!typing && e.key === "p") prev();
+  };
+  // the live picture reports how smoothly it runs: lighter effects first, then a hint to pre-render
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
+  const onFps = (fps: number) => {
+    if (!playingRef.current) return;
+    if (fps < 24 && ui.lite === null) setNight({ lite: true });
+    else if (fps < 20) setSlow(true);
+  };
+
+  const eta = job && job.done > 30 ? ((performance.now() - job.started) / job.done) * (job.total - job.done) : 0;
+  return (
+    <div className={`nb-root${full ? " full" : ""}${u.lite ? " lite" : ""}`} ref={root} role="dialog" aria-modal="true" aria-label={t("nb.dialog")} onKeyDown={onKey} style={{ ["--nb-accent" as string]: accent, ["--nb-wall" as string]: wall }}>
+      {useVideo ? (
+        <VideoPicture r={rendered!} video={video} onTime={onVideoTime} onEnd={() => setPlaying(false)} />
+      ) : (
+        <LivePicture scene={scene} painter={painterOpts} clock={clock} playing={playing} onFps={onFps} />
+      )}
+      <span className="sr-only" aria-live="polite">
+        {plan.card ? cardText(plan.card, night, names, placeName) : capText}
+      </span>
+      <div className="nb-controls">
+        <div className="nb-row">
+          <button
+            type="button"
+            ref={playBtn}
+            className="nb-play"
+            disabled={!!job}
+            onClick={() => {
+              unlockAudio();
+              if (minute >= NIGHT_END) {
+                seek(0);
+                setPlaying(true);
+              } else setPlaying((p) => !p);
+            }}
+            aria-pressed={playing}
+          >
+            {t(playing ? "nb.pause" : "nb.play")}
+          </button>
+          <button type="button" onClick={prev} aria-label={t("nb.prev")} title={t("nb.prev")}>
+            ⏮
+          </button>
+          <button type="button" onClick={next} aria-label={t("nb.next")} title={t("nb.next")}>
+            ⏭
+          </button>
+          <button type="button" onClick={() => (seek(0), setPlaying(!reduced))}>{t("nb.restart")}</button>
+          <label className="nb-time">
+            <span className="sr-only">{t("nb.time")}</span>
+            <input type="range" min={0} max={NIGHT_END} step={1} value={minute} aria-valuetext={t("nb.clock", { time: clockText(minute) })} onChange={(e) => seek(Number(e.target.value))} />
+            <output>{t("nb.clock", { time: clockText(minute) })}</output>
+          </label>
+          <label className="nb-speed">
+            <span>{t("nb.speed")}</span>
+            <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
+              {SPEEDS.map((s) => (
+                <option key={s} value={s}>
+                  {isLatin() ? `×${s === 0.5 ? "S" : romanInt(s)}` : `${num(s, s % 1 ? 1 : 0)}×`}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" onClick={toggleFull}>{t(full ? "nb.exitFull" : "nb.full")}</button>
+          <button type="button" className="nb-close" onClick={close}>{t("nb.close")}</button>
+        </div>
+        <div className="nb-row nb-row2">
+          <label className="nb-random">
+            <span>{t("nb.random")}</span>
+            <input type="range" min={0} max={100} step={5} value={u.random} disabled={!!job} onChange={(e) => setNight({ random: Number(e.target.value) })} />
+            <output>{pct(u.random, 0)}</output>
+          </label>
+          <span className="nb-seed">
+            {t("nb.seed")} <b>{fmt(u.seed)}</b>
+          </span>
+          <button type="button" disabled={!!job} onClick={() => setNight({ seed: 1 + Math.floor(Math.random() * 9998) })}>{t("nb.reroll")}</button>
+          <label className="nb-voice">
+            <input type="checkbox" checked={!!u.lite} onChange={(e) => setNight({ lite: e.target.checked })} />
+            <span>{t("nb.lite")}</span>
+          </label>
+          {voiceKind ? (
+            <>
+              <label className="nb-voice">
+                <input
+                  type="checkbox"
+                  checked={u.voice}
+                  onChange={(e) => {
+                    unlockAudio();
+                    setNight({ voice: e.target.checked });
+                  }}
+                />
+                <span>{t("nb.voice")}</span>
+              </label>
+              <label className="nb-speed">
+                <span className="sr-only">{t("nb.voiceKind")}</span>
+                <select value={u.voicePref} onChange={(e) => setNight({ voicePref: e.target.value as VoicePref })} aria-label={t("nb.voiceKind")}>
+                  <option value="auto">{voiceFor(langId, "auto") === "device" ? t("nb.voiceDevice") : t("nb.voiceBuiltin")}</option>
+                  <option value="builtin">{t("nb.voiceBuiltin")}</option>
+                </select>
+              </label>
+            </>
+          ) : (
+            <span className="nb-voice-off">{t("nb.voiceOff")}</span>
+          )}
+        </div>
+        <div className="nb-row nb-row3">
+          {job ? (
+            <>
+              <progress className="nb-progress" max={job.total} value={job.done} />
+              <span className="nb-render-status">
+                {t("nb.rendering", { p: pct((job.done / Math.max(1, job.total)) * 100, 0) })}
+                {eta > 0 ? ` · ${t("nb.eta", { n: Math.max(1, Math.round(eta / 60000)) })}` : ""}
+              </span>
+              <button type="button" onClick={() => job.ctl.abort()}>{t("nb.cancel")}</button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="nb-prerender" onClick={startRender}>
+                {t("nb.prerender")}
+              </button>
+              <label className="nb-speed nb-look">
+                <span>{t("nb.look")}</span>
+                <select value={u.look} onChange={(e) => setNight({ look: e.target.value as LookId })}>
+                  {LOOKS.map((l) => (
+                    <option key={l.id} value={l.id}>{t(l.label)}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="nb-speed">
+                <span>{t("nb.quality")}</span>
+                <select value={u.quality} onChange={(e) => setNight({ quality: e.target.value as Quality })}>
+                  <option value="fast">{t("nb.qFast")}</option>
+                  <option value="standard">{t("nb.qStandard")}</option>
+                  <option value="sharp">{t("nb.qSharp")}</option>
+                </select>
+              </label>
+              {rendered && (
+                <span className="nb-mode" role="group" aria-label={t("nb.picture")}>
+                  <button type="button" aria-pressed={mode === "live"} onClick={() => (stopAll(), setMode("live"))}>
+                    {t("nb.modeLive")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={mode === "video"}
+                    onClick={() => {
+                      stopAll();
+                      setMode("video");
+                      lastVideoT.current = 0;
+                      requestAnimationFrame(() => seek(minute));
+                    }}
+                  >
+                    {t("nb.modeVideo")}
+                  </button>
+                </span>
+              )}
+              <button type="button" aria-expanded={custom} aria-controls="nb-custom" onClick={() => setCustom((c) => !c)}>
+                {t("nb.customize")}
+              </button>
+              {rendered && (
+                <a className="nb-save" href={rendered.url} download={`electoral-abomination-night.${rendered.ext}`}>
+                  {t("nb.saveVideo")}
+                </a>
+              )}
+              {stale && <span className="nb-note-inline">{t("nb.renderStale")}</span>}
+              {renderError && <span className="nb-note-inline err">{t("nb.renderFail", { why: renderError })}</span>}
+              {slow && !rendered && <span className="nb-note-inline">{t("nb.slowHint")}</span>}
+            </>
+          )}
+        </div>
+        {custom && <Customize pics={pics} />}
+        <p className="nb-note">
+          {t("nb.randomNote")} {reduced ? t("nb.reduced") : ""} {t("nb.prerenderNote")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** the broadcast's own pictures: a network logo, and a picture for each presenter (head or whole figure) */
+function Customize({ pics }: { pics: Record<string, string> }) {
+  const [bad, setBad] = useState("");
+  const upload = (key: string, max: number) => async (ev: { target: HTMLInputElement }) => {
+    const f = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!f) return;
+    try {
+      setPicture(key, await shrinkFigure(f, max));
+      setBad("");
+    } catch {
+      setBad(key);
+    }
+  };
+  const row = (key: string, label: string, sub: string, max: number, mode?: string) => (
+    <div className="nb-custom-row" key={key}>
+      <span className="nb-custom-pic" aria-hidden="true">{pics[key] ? <img src={pics[key]} alt="" /> : null}</span>
+      <span className="nb-custom-name">
+        <b>{label}</b>
+        {sub && <small>{sub}</small>}
+      </span>
+      <label className="chip file-chip">
+        {t("tk.upload")}
+        <input type="file" accept="image/*" onChange={upload(key, max)} aria-label={`${t("tk.upload")}: ${label}`} />
+      </label>
+      {mode && pics[key] && (
+        <select value={pics[mode] === "figure" ? "figure" : "head"} onChange={(e) => setPicture(mode, e.target.value)} aria-label={`${label}: ${t("nb.useAs")}`}>
+          <option value="head">{t("nb.head")}</option>
+          <option value="figure">{t("nb.figure")}</option>
+        </select>
+      )}
+      {pics[key] && (
+        <button type="button" className="chip" onClick={() => (setPicture(key, null), mode && setPicture(mode, null))}>
+          {t("tk.removePic")}
+        </button>
+      )}
+      {bad === key && <span className="nb-note-inline err">{t("tk.badPic")}</span>}
+    </div>
+  );
+  return (
+    <div className="nb-custom" id="nb-custom">
+      {row(NB_LOGO, t("nb.logo"), "", 400)}
+      {[0, 1, 2].map((who) => row(nbPic(who), shownName(CAST[who].name), t(CAST[who].role), 320, nbMode(who)))}
+      <p className="nb-note">{t("nb.customNote")}</p>
+    </div>
+  );
+}

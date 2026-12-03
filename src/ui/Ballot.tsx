@@ -1,0 +1,257 @@
+import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
+import type { Chamber, Settings, System } from "../engine/types.ts";
+import { sizePresets } from "../engine/defaults.ts";
+import { update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
+import { whenPicturesReady } from "../state/pictures.ts";
+import { fmt, pct } from "./util.ts";
+import { t, type Key } from "../i18n/core.ts";
+import Parties from "./Parties.tsx";
+import { TicketEditor } from "./Tickets.tsx";
+import { useTheme } from "../state/prefs.ts";
+
+/** How the settings are laid out: all contests stacked, one tab at a time, or folding sections. */
+export type BallotMode = "stack" | "tabs" | "accordion";
+const BallotCtx = createContext<{ mode: BallotMode; active: string }>({ mode: "stack", active: "" });
+
+// open tab and folded sections survive re-renders and language changes
+const ui = { tab: "chamber", open: new Set(["chamber", "system"]), v: 0 };
+const uiSubs = new Set<() => void>();
+const bump = () => {
+  ui.v++;
+  uiSubs.forEach((f) => f());
+};
+const useBallotUi = () =>
+  useSyncExternalStore(
+    (f) => {
+      uiSubs.add(f);
+      return () => uiSubs.delete(f);
+    },
+    () => ui.v,
+    () => ui.v,
+  );
+
+export function Contest({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
+  const { mode, active } = useContext(BallotCtx);
+  useBallotUi();
+  if (mode === "tabs" && active !== id) return null;
+  if (mode === "accordion")
+    return (
+      <details
+        className="contest acc"
+        open={ui.open.has(id)}
+        onToggle={(e: { currentTarget: HTMLDetailsElement }) => {
+          const o = e.currentTarget.open;
+          if (o !== ui.open.has(id)) {
+            if (o) ui.open.add(id);
+            else ui.open.delete(id);
+            bump();
+          }
+        }}
+      >
+        <summary className="contest-head">{title}</summary>
+        <div className="acc-body" role="group" aria-label={title}>
+          {note && <p className="contest-note">{note}</p>}
+          {children}
+        </div>
+      </details>
+    );
+  return (
+    <fieldset className="contest" id={`c-${id}`} role={mode === "tabs" ? "tabpanel" : undefined} aria-labelledby={mode === "tabs" ? `tab-${id}` : undefined}>
+      <legend className="contest-head">{title}</legend>
+      {note && <p className="contest-note">{note}</p>}
+      {children}
+    </fieldset>
+  );
+}
+
+export function Oval({ name, checked, onChange, label, desc, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: ReactNode; type?: "radio" | "checkbox" }) {
+  return (
+    <label className="opt">
+      <input type={type} name={name} checked={checked} onChange={onChange} />
+      <span className="oval" aria-hidden="true" />
+      <span className="opt-text">
+        <span className="opt-label">{label}</span>
+        {desc && <span className="opt-desc">{desc}</span>}
+      </span>
+    </label>
+  );
+}
+
+export const SYSTEMS: Record<Chamber, System[]> = {
+  house: ["fptp", "pr", "mmp", "parallel", "wta"],
+  senate: ["fptp", "pr", "mmp", "parallel"],
+  president: ["wta", "fptp", "pr"],
+};
+
+/** Switch chamber, keeping the voting system when the new chamber offers it. */
+export function chooseChamber(c: Chamber) {
+  update((s) => ({ chamber: c, system: SYSTEMS[c].includes(s.system) ? s.system : SYSTEMS[c][0] }));
+}
+
+function SeatSize({ s }: { s: Settings }) {
+  const presets = sizePresets(s.expanded);
+  return (
+    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t("size.noteElectors", { n: s.houseSize + (s.expanded ? 142 : 100) + 3 }) : t("size.note")}>
+      <div className="opts two">
+        {presets.map((p) => (
+          <Oval key={p.desc} name="size" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
+        ))}
+      </div>
+    </Contest>
+  );
+}
+
+export default function Ballot() {
+  const s = useApp((st) => st.settings);
+  const theme = useTheme();
+  const mode = theme.ballot;
+  const moved = new Set(theme.moved ?? []);
+  useBallotUi();
+  const canUndo = useApp((st) => st.past.length > 0);
+  const tabs: { id: string; label: Key }[] = [
+    ...(moved.has("chamber") ? [] : [{ id: "chamber", label: "tab.chamber" as Key }]),
+    ...(s.chamber !== "senate" ? [{ id: "size", label: "tab.size" as Key }] : []),
+    { id: "system", label: "tab.system" },
+    { id: "baseline", label: "tab.baseline" },
+    { id: "places", label: "tab.places" },
+    { id: "parties", label: "tab.parties" },
+    ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key }] : []),
+  ];
+  const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
+  const pick = (id: string) => {
+    ui.tab = id;
+    bump();
+  };
+  const [copied, setCopied] = useState<"" | "ok" | "fail">("");
+  const systems = SYSTEMS[s.chamber];
+  const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
+  const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
+
+  const setChamber = chooseChamber;
+  const link = () => {
+    void whenPicturesReady().then(() => {
+      const hash = shareHash();
+      const url = location.href.split("#")[0] + (hash ? "#" + hash : "");
+      navigator.clipboard?.writeText(url).then(() => setCopied("ok"), () => setCopied("fail")) ?? setCopied("fail");
+      setTimeout(() => setCopied(""), 2500);
+    });
+  };
+
+  return (
+    <form id="ballot" className={`ballot mode-${mode}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
+      <BallotCtx.Provider value={{ mode, active }}>
+      <div className="ballot-top">
+        <span>{t("ballot.top")}</span>
+        <span className="ballot-hint">{t("ballot.hint")}</span>
+      </div>
+      {mode === "tabs" && (
+        <div
+          className="ballot-tabs"
+          role="tablist"
+          aria-label={t("ballot.label")}
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            const rtl = document.documentElement.dir === "rtl";
+            const step = (e.key === "ArrowRight") !== rtl ? 1 : -1;
+            const i = tabs.findIndex((x) => x.id === active);
+            const next = tabs[(i + step + tabs.length) % tabs.length].id;
+            pick(next);
+            requestAnimationFrame(() => document.getElementById(`tab-${next}`)?.focus());
+          }}
+        >
+          {tabs.map((x) => (
+            <button key={x.id} id={`tab-${x.id}`} type="button" role="tab" aria-selected={active === x.id} aria-controls={`c-${x.id}`} tabIndex={active === x.id ? 0 : -1} onClick={() => pick(x.id)}>
+              {t(x.label)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!moved.has("chamber") && <Contest id="chamber" title={t("chamber.q")}>
+        <div className="opts">
+          <Oval name="chamber" checked={s.chamber === "house"} onChange={() => setChamber("house")} label={t("chamber.house")} />
+          <Oval name="chamber" checked={s.chamber === "senate"} onChange={() => setChamber("senate")} label={t("chamber.senate")} desc={t("chamber.senateDesc", { n: s.expanded ? 142 : 100 })} />
+          <Oval name="chamber" checked={s.chamber === "president"} onChange={() => setChamber("president")} label={t("chamber.president")} />
+        </div>
+      </Contest>}
+
+      {s.chamber !== "senate" && <SeatSize s={s} />}
+
+      <Contest id="system" title={t("sys.q")}>
+        <div className="opts">
+          {systems.map((x) => (
+            <Oval key={x} name="system" checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
+          ))}
+        </div>
+        {s.chamber === "president" && s.system === "wta" && (
+          <div className="sub">
+            <Oval type="checkbox" name="mene" checked={s.splitMeNe} onChange={() => update({ splitMeNe: !s.splitMeNe })} label={t("sys.mene")} desc={t("sys.mene.d")} />
+          </div>
+        )}
+        {usesList && (
+          <div className="sub">
+            <div className="sub-row">
+              <span className="sub-label">{t("sys.formula")}</span>
+              <div className="seg" role="radiogroup" aria-label={t("sys.formulaAria")}>
+                {(["dhondt", "sainte-lague", "hare"] as const).map((f) => (
+                  <button key={f} type="button" role="radio" aria-checked={s.prFormula === f} onClick={() => update({ prFormula: f })}>
+                    {t(f === "dhondt" ? "sys.dhondt" : f === "sainte-lague" ? "sys.sl" : "sys.hare")}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="sub-row">
+              <label className="sub-label" htmlFor="threshold">{t("sys.threshold")}</label>
+              <input id="threshold" type="range" min={0} max={10} step={0.5} value={s.threshold} onChange={(e) => update({ threshold: Number(e.target.value) })} />
+              <output htmlFor="threshold">{s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : t("sys.none")}</output>
+            </div>
+          </div>
+        )}
+        {usesDistricts && (
+          <div className="sub">
+            <p className="sub-note">
+              {s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president")
+                ? t("sys.noteReal")
+                : t("sys.noteMaps")}
+            </p>
+          </div>
+        )}
+      </Contest>
+
+      <Contest id="baseline" title={t("base.q")}>
+        <div className="opts">
+          <Oval name="baseline" checked={s.baseline === "2024"} onChange={() => update({ baseline: "2024" })} label={t("base.2024")} desc={t("base.2024.d")} />
+          <Oval name="baseline" checked={s.baseline === "2026"} onChange={() => update({ baseline: "2026" })} label={t("base.2026")} desc={t("base.2026.d")} />
+          <Oval name="baseline" checked={s.baseline === "ideology"} onChange={() => update({ baseline: "ideology" })} label={t("base.ideology")} desc={t("base.ideology.d")} />
+        </div>
+        <div className="sub">
+          <div className="sub-row">
+            <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
+            <input id="squeeze" type="range" min={0} max={2} step={0.05} value={s.majorEffect} onChange={(e) => update({ majorEffect: Number(e.target.value) })} />
+            <output htmlFor="squeeze">{pct(s.majorEffect * 100, 0)}</output>
+          </div>
+          <p className="sub-note">{t("base.squeezeNote")}</p>
+        </div>
+      </Contest>
+
+      <Contest id="places" title={t("places.q")}>
+        <Oval type="checkbox" name="expanded" checked={s.expanded} onChange={() => {
+            // keep the same kind of size (Wyoming rule stays the Wyoming rule) when the place list changes
+            const i = Math.max(0, sizePresets(s.expanded).findIndex((p) => p.n === s.houseSize));
+            update({ expanded: !s.expanded, houseSize: sizePresets(!s.expanded)[i].n });
+          }} label={t("places.expanded")} desc={t("places.expanded.d")} />
+      </Contest>
+
+      <Parties />
+      {s.chamber === "president" && <TicketEditor />}
+
+      <div className="ballot-foot">
+        <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>
+        <button type="button" onClick={resetAll}>{t("foot.reset")}</button>
+        <button type="button" className="primary" onClick={link}>{t(copied === "ok" ? "foot.copied" : copied === "fail" ? "foot.copyFail" : "foot.copy")}</button>
+      </div>
+      <div className="timing" aria-hidden="true" />
+      </BallotCtx.Provider>
+    </form>
+  );
+}

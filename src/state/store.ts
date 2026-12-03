@@ -1,0 +1,215 @@
+import { useSyncExternalStore } from "react";
+import { sanitizeTickets } from "../engine/tickets.ts";
+import type { Settings } from "../engine/types.ts";
+import { DEFAULT_SETTINGS, nearestPreset } from "../engine/defaults.ts";
+import { encodeShare, fromB32, unpackSettings } from "./share.ts";
+
+export interface AppState {
+  settings: Settings;
+  selected: string | null;
+  past: Settings[];
+  /** bumped by "Resimulate": the run is recomputed from scratch */
+  nonce: number;
+}
+
+const STORAGE_KEY = "electoral-abomination:v2";
+
+let state: AppState = { settings: DEFAULT_SETTINGS, selected: null, past: [], nonce: 0 };
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+export function getState() {
+  return state;
+}
+
+export function useApp<T>(pick: (s: AppState) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => pick(state),
+    () => pick(state),
+  );
+}
+
+let lastPush = 0;
+let lastKeys = "";
+/** Update settings. Repeated changes to the same control within 0.7 s (a slider
+ *  drag, a run of +/− taps) collapse into one undo step. */
+export function update(patch: Partial<Settings> | ((s: Settings) => Partial<Settings>), group?: string) {
+  const p = typeof patch === "function" ? patch(state.settings) : patch;
+  const now = Date.now();
+  const keys = group ?? Object.keys(p).sort().join(",");
+  const merge = now - lastPush < 700 && keys === lastKeys;
+  const past = merge ? state.past : [...state.past, state.settings].slice(-50);
+  lastPush = now;
+  lastKeys = keys;
+  state = { ...state, settings: { ...state.settings, ...p }, past };
+  persist();
+  emit();
+}
+
+export function undo() {
+  if (!state.past.length) return;
+  const prev = state.past[state.past.length - 1];
+  state = { ...state, settings: prev, past: state.past.slice(0, -1) };
+  lastPush = 0;
+  lastKeys = "";
+  persist();
+  emit();
+}
+
+export function resetAll() {
+  update(() => DEFAULT_SETTINGS);
+  select(null);
+}
+
+/** Recompute everything from the current settings (cleaned up), forgetting anything derived. */
+export function resimulate() {
+  state = { ...state, settings: sanitize(JSON.parse(JSON.stringify(state.settings))) ?? state.settings, nonce: state.nonce + 1 };
+  persist();
+  emit();
+}
+
+export function select(id: string | null) {
+  state = { ...state, selected: id };
+  emit();
+}
+
+// ── Persistence: localStorage (this viewer) and share codes (anyone) ─────────
+
+/** Only the fields that differ from the defaults. */
+function diff(s: Settings): Partial<Settings> {
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(s) as (keyof Settings)[]) {
+    if (JSON.stringify(s[k]) !== JSON.stringify(DEFAULT_SETTINGS[k])) out[k] = s[k];
+  }
+  return out as Partial<Settings>;
+}
+
+function sanitize(raw: unknown): Settings | null {
+  if (!raw || typeof raw !== "object") return null;
+  const merged = { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) };
+  if (!Array.isArray(merged.parties) || !merged.parties.length) merged.parties = DEFAULT_SETTINGS.parties;
+  const axis = (v: unknown, lo: number, hi: number, dflt: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dflt);
+  const vec = (v: unknown, lo: number, hi: number, dflt: number) => [0, 1, 2].map((k) => axis(Array.isArray(v) ? v[k] : undefined, lo, hi, dflt)) as [number, number, number];
+  const seen = new Set<string>();
+  merged.parties = merged.parties
+    .filter((p) => p && typeof p.id === "string" && Array.isArray(p.pos) && !seen.has(p.id) && (seen.add(p.id), true))
+    .slice(0, 27)
+    .map((p) => {
+      const builtin = DEFAULT_SETTINGS.parties.find((b) => b.id === p.id);
+      return {
+        ...p,
+        name: typeof p.name === "string" ? p.name : (builtin?.name ?? p.id),
+        short: typeof p.short === "string" ? p.short : (builtin?.short ?? p.id),
+        color: typeof p.color === "string" && p.color ? p.color : (builtin?.color ?? "#888888"),
+        pos: vec(p.pos, -3, 3, 0),
+        imp: vec(p.imp, -3, 3, 2),
+      };
+    });
+  const ids = new Set(merged.parties.map((p) => p.id));
+  merged.removed = Array.isArray(merged.removed) ? merged.removed.filter((id) => ids.has(id)) : [];
+  merged.majors = Array.isArray(merged.majors) ? merged.majors.filter((id) => ids.has(id)) : ["D", "R"];
+  if (merged.heirs && typeof merged.heirs === "object") {
+    const h = Object.fromEntries(Object.entries(merged.heirs).filter(([a, b]) => ids.has(a) && typeof b === "string" && ids.has(b)));
+    merged.heirs = Object.keys(h).length ? h : undefined;
+  } else merged.heirs = undefined;
+  if (typeof merged.template !== "string" || !merged.template) merged.template = undefined;
+  merged.tweaks = Object.fromEntries(Object.entries(merged.tweaks && typeof merged.tweaks === "object" ? merged.tweaks : {}).filter(([id, v]) => ids.has(id) && typeof v === "number" && Number.isFinite(v)).map(([id, v]) => [id, Math.max(-15, Math.min(15, v as number))]));
+  if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
+  if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
+  if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";
+  merged.tickets = sanitizeTickets(merged.tickets);
+  delete merged.homeSwing;
+  // custom sizes and the map controls are gone: old links snap to the nearest offered size
+  merged.houseSize = nearestPreset(Math.round(merged.houseSize), !!merged.expanded);
+  const loose = merged as Record<string, unknown>;
+  delete loose.gerrymander;
+  delete loose.commissionsNeutral;
+  return merged;
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(diff(state.settings)));
+  } catch {
+    /* storage unavailable: fine */
+  }
+}
+
+// Base32 share codes: `c-` is the short form (only what changed), `s-` is an older link.
+export function shareCode(s: Settings = state.settings): string {
+  return encodeShare(s);
+}
+
+/** The picture pack riding on the share link (`#…-p-<id>`), empty when there are no pictures. */
+let picturePack = "";
+
+/** Hash-safe picture suffix. Older links used `~p~` and still open. */
+function packSuffix(id: string): string {
+  return /^[a-z2-7]{8,32}$/.test(id) ? "-p-" + id : "~p~" + id;
+}
+
+/** Everything the address bar should carry: the settings, then the pictures. */
+export function shareHash(s: Settings = state.settings): string {
+  return shareCode(s) + (picturePack ? packSuffix(picturePack) : "");
+}
+
+function writeHash() {
+  const hash = shareHash();
+  const want = hash ? "#" + hash : "";
+  if (location.hash !== want) {
+    try {
+      history.replaceState(null, "", want || location.pathname + location.search);
+    } catch {
+      /* sandboxed frame may refuse */
+    }
+  }
+}
+
+export function setPicturePack(id: string) {
+  if (picturePack === id) return;
+  picturePack = id;
+  if (typeof location === "undefined") return;
+  writeHash();
+}
+
+export function loadInitial() {
+  let loaded: Settings | null = null;
+  // (links made while pictures rode along end "-p-…" or the older "~p~…": the settings part still reads)
+  const h = location.hash.slice(1).split("~")[0].replace(/-p-[a-z2-7]{8,32}$/, "");
+  if (h.startsWith("c-")) {
+    try {
+      loaded = sanitize(unpackSettings(JSON.parse(new TextDecoder().decode(fromB32(h.slice(2))))));
+    } catch {
+      loaded = null;
+    }
+  } else if (h.startsWith("s-")) {
+    try {
+      loaded = sanitize(JSON.parse(new TextDecoder().decode(fromB32(h.slice(2)))));
+    } catch {
+      loaded = null;
+    }
+  }
+  if (!loaded) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) loaded = sanitize(JSON.parse(raw));
+    } catch {
+      loaded = null;
+    }
+  }
+  if (loaded) state = { ...state, settings: loaded };
+}
+
+/** Keep the address bar's hash in step (debounced) so the URL is always shareable. */
+let hashTimer: ReturnType<typeof setTimeout> | undefined;
+listeners.add(() => {
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => {
+    if (typeof location === "undefined") return;
+    writeHash();
+  }, 400);
+});

@@ -1,0 +1,213 @@
+// Presidential tickets: the editor in the settings, and the candidate cards above the map.
+import { useContext, useMemo, useState } from "react";
+import type { Candidate, PartyDef, Settings } from "../engine/types.ts";
+import { emptyTicket, HOME_PRES, HOME_VP, MAX_DIV, ticketLabel } from "../engine/tickets.ts";
+export { ticketLabel };
+import { update, useApp } from "../state/store.ts";
+import { picKey, setPicture, shrinkImage, usePictures } from "../state/pictures.ts";
+import { ENTITIES } from "../data/base.ts";
+import { compareNames, localParty, placeName, shownName, t } from "../i18n/core.ts";
+import { RunCtx } from "./context.ts";
+import { Contest } from "./Ballot.tsx";
+import { Symbol } from "./Symbol.tsx";
+import { cssColor, fmt, pct, signed } from "./util.ts";
+
+type Role = "pres" | "vp";
+
+const initials = (name: string, fallback: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return fallback.slice(0, 3);
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+};
+
+export function Avatar({ party, role, name, size = 44 }: { party: PartyDef; role: Role; name: string; size?: number }) {
+  const pics = usePictures();
+  const src = pics[picKey(party.id, role)];
+  return (
+    <span className={`avatar ${role}`} style={{ width: size, height: size, background: src ? undefined : cssColor(party), fontSize: size * 0.36 }} aria-hidden="true">
+      {src ? <img src={src} alt="" /> : initials(name, party.short)}
+    </span>
+  );
+}
+
+const AXES = [
+  { k: 0, name: "axis.economy", lo: "axis.left", hi: "axis.right" },
+  { k: 1, name: "axis.foreign", lo: "axis.global", hi: "axis.national" },
+  { k: 2, name: "axis.culture", lo: "axis.progressive", hi: "axis.traditional" },
+] as const;
+
+function places(s: Settings) {
+  return ENTITIES.filter((e) => e.kind !== "expanded" || s.expanded)
+    .map((e) => ({ id: e.id, name: placeName(e.id, e.name) }))
+    .sort((a, b) => compareNames(a.name, b.name));
+}
+
+function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; role: Role; c: Candidate; onChange: (c: Candidate) => void; list: { id: string; name: string }[] }) {
+  const pics = usePictures();
+  const key = picKey(party.id, role);
+  const [err, setErr] = useState(false);
+  const id = `${party.id}-${role}`;
+  return (
+    <div className="cand">
+      <div className="cand-head">
+        <Avatar party={party} role={role} name={c.name} size={56} />
+        <div className="cand-pic">
+          <span className="ed-label">{t(role === "pres" ? "tk.pres" : "tk.vp")}</span>
+          <label className="chip file-chip">
+            {t("tk.upload")}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (ev) => {
+                const f = ev.target.files?.[0];
+                ev.target.value = "";
+                if (!f) return;
+                try {
+                  setPicture(key, await shrinkImage(f));
+                  setErr(false);
+                } catch {
+                  setErr(true);
+                }
+              }}
+            />
+          </label>
+          {pics[key] && (
+            <button type="button" className="chip" onClick={() => setPicture(key, null)}>
+              {t("tk.removePic")}
+            </button>
+          )}
+          {err && <span className="sub-note">{t("tk.badPic")}</span>}
+        </div>
+      </div>
+      <div className="ed-row">
+        <label htmlFor={`${id}-n`}>{t("ed.name")}</label>
+        <input id={`${id}-n`} type="text" value={c.name} maxLength={40} placeholder={t(role === "pres" ? "tk.presPh" : "tk.vpPh")} onChange={(e) => onChange({ ...c, name: e.target.value })} />
+      </div>
+      <div className="ed-row">
+        <label htmlFor={`${id}-h`}>{t("tk.home")}</label>
+        <select id={`${id}-h`} value={c.home ?? ""} onChange={(e) => onChange({ ...c, home: e.target.value || null })}>
+          <option value="">{t("tk.noHome")}</option>
+          {list.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <p className="ed-label cand-div">{t("tk.div")}</p>
+      {AXES.map((a) => (
+        <div className="ed-row" key={a.k}>
+          <label htmlFor={`${id}-a${a.k}`}>{t(a.name)}</label>
+          <div className="axis">
+            <div className="axis-line">
+              <input id={`${id}-a${a.k}`} type="range" min={-MAX_DIV} max={MAX_DIV} step={0.05} value={c.div[a.k]} onChange={(e) => onChange({ ...c, div: c.div.map((v, k) => (k === a.k ? Number(e.target.value) : v)) as Candidate["div"] })} />
+              <output htmlFor={`${id}-a${a.k}`}>{signed(c.div[a.k], 2)}</output>
+            </div>
+            <span className="axis-ends" aria-hidden="true">
+              <span>{t(a.lo)}</span>
+              <span>{t(a.hi)}</span>
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Settings: one ticket per party on the ballot. */
+export function TicketEditor() {
+  const s = useApp((st) => st.settings);
+  const [open, setOpen] = useState<string | null>(null);
+  const list = useMemo(() => places(s), [s.expanded]);
+  const removed = new Set(s.removed);
+  const set = (pid: string, role: Role, c: Candidate, field: string) =>
+    update((st) => {
+      const cur = st.tickets[pid] ?? emptyTicket();
+      return { tickets: { ...st.tickets, [pid]: { ...cur, [role]: c } } };
+    }, `ticket:${pid}:${role}:${field}`);
+  return (
+    <Contest id="tickets" title={t("tk.q")} note={t("tk.note", { p: HOME_PRES, v: HOME_VP })}>
+      <ul className="tickets">
+        {s.parties
+          .filter((p) => !removed.has(p.id))
+          .map((raw) => {
+            const p = localParty(raw);
+            const tk = s.tickets[p.id] ?? emptyTicket();
+            const label = shownName(ticketLabel(tk) ?? "") || t("tk.unnamed", { party: p.name });
+            return (
+              <li key={p.id} className="ticket">
+                <div className="ticket-line">
+                  <span className="ticket-faces">
+                    <Avatar party={p} role="pres" name={tk.pres.name} size={34} />
+                    {(tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={34} />}
+                  </span>
+                  <span className="ticket-names">
+                    <b>{label}</b>
+                    <span>{p.name}</span>
+                  </span>
+                  <button type="button" className="chip" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
+                    {t("parties.edit")}
+                  </button>
+                </div>
+                {open === p.id && (
+                  <div className="editor ticket-ed">
+                    <CandidateEditor party={p} role="pres" c={tk.pres} list={list} onChange={(c) => set(p.id, "pres", c, diffField(tk.pres, c))} />
+                    <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />
+                    <p className="sub-note">{t("tk.picNote")}</p>
+                    <div className="ed-actions">
+                      <button type="button" onClick={() => setOpen(null)}>
+                        {t("ed.done")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+      </ul>
+    </Contest>
+  );
+}
+const diffField = (a: Candidate, b: Candidate) => (a.name !== b.name ? "name" : a.home !== b.home ? "home" : `div${b.div.findIndex((v, k) => v !== a.div[k])}`);
+
+/** Results: a card per ticket that won electoral votes (at least the top two). */
+export default function TicketCards() {
+  const { run, settings } = useContext(RunCtx);
+  const shown = run.parties
+    .map((p, j) => ({ p, j }))
+    .filter(({ p, j }) => !settings.removed.includes(p.id) && (run.totals[j] > 0 || run.votes[j] >= 1))
+    .sort((a, b) => run.totals[b.j] - run.totals[a.j] || run.votes[b.j] - run.votes[a.j])
+    .slice(0, 4);
+  return (
+    <section className="tcards" aria-label={t("tk.cards")}>
+      {shown.map(({ p, j }) => {
+        const tk = settings.tickets[p.id];
+        const won = run.totals[j] >= run.majority;
+        return (
+          <article key={p.id} className={won ? "tcard won" : "tcard"} style={{ ["--party" as string]: cssColor(p) }}>
+            <div className="tcard-in">
+              <span className="tcard-faces">
+                <Avatar party={p} role="pres" name={tk?.pres.name ?? ""} size={64} />
+                {tk?.vp.name && <Avatar party={p} role="vp" name={tk.vp.name} size={34} />}
+              </span>
+              <span className="tcard-who">
+                <b title={tk?.pres.name.trim() || undefined}>{shownName(tk?.pres.name.trim() ?? "") || t("tk.unnamed", { party: p.name })}</b>
+                {tk?.vp.name.trim() && <span>{t("tk.with", { vp: tk.vp.name.trim() })}</span>}
+                <span className="tcard-party" title={p.name}>
+                  <Symbol party={p} />
+                  <span>{p.name}</span>
+                </span>
+              </span>
+              <span className="tcard-num">
+                <b>{fmt(run.totals[j])}</b>
+                <span>{t("tk.evLabel")}</span>
+                <span>{t("hemi.ofVote", { p: pct(run.votes[j]) })}</span>
+              </span>
+            </div>
+            {won && <span className="tcard-win">✓ {t("tk.winner")}</span>}
+          </article>
+        );
+      })}
+    </section>
+  );
+}

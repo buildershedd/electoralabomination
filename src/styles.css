@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+button,
+[role="button"] {
+  cursor: pointer;
+}

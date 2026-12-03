@@ -1,0 +1,451 @@
+// An encyclopedia-style election infobox made from the current results: the candidates (or parties)
+// side by side with their pictures, electoral and popular votes, swing against the 2024 baseline, a
+// results map, and who held the office before and after. It can be copied as {{Infobox election}}
+// wikitext to paste into a wiki.
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
+import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
+import { ENTITIES } from "../data/base.ts";
+import { geo, useGeo, getPlan } from "../state/geostore.ts";
+import { fmt, lang, localParty, num, pct, placeName, shownName, t } from "../i18n/core.ts";
+import { RunCtx, sim } from "./context.ts";
+import { Avatar } from "./Tickets.tsx";
+import { Symbol } from "./Symbol.tsx";
+import { colorOf } from "./util.ts";
+import { planPieces } from "./mapdraw.ts";
+import { akMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
+import { fitFrame, ID_TO_FIPS, placeBox, stateOutline, statePath } from "./night/maps.ts";
+
+/** share of the population that votes (as on election night) */
+const TURNOUT = 0.465;
+
+// ── open / closed ──────────────────────────────────────────────────────────────
+let open = false;
+const subs = new Set<() => void>();
+const setOpen = (v: boolean) => {
+  open = v;
+  subs.forEach((f) => f());
+};
+const useOpen = () =>
+  useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    () => open,
+    () => open,
+  );
+
+export function InfoboxButton() {
+  return (
+    <button type="button" className="ib-btn" onClick={() => setOpen(true)}>
+      {t("ib.button")}
+    </button>
+  );
+}
+
+export function InfoboxLayer() {
+  const o = useOpen();
+  return o ? <InfoboxDialog /> : null;
+}
+
+/** election day: the Tuesday after the first Monday of November */
+function electionDay(year: number): Date {
+  const d = new Date(Date.UTC(year, 10, 1));
+  const toMonday = (8 - d.getUTCDay()) % 7;
+  return new Date(Date.UTC(year, 10, 1 + toMonday + 1));
+}
+/** a swing or change with its arrow, or a dash when there's none */
+const delta = (v: number, digits: number, f: (x: number) => string) => (Math.abs(v) < 0.5 * 10 ** -digits ? "—" : `${v > 0 ? "▲" : "▼"} ${f(Math.abs(v))}`);
+const dateText = (d: Date, locale: string) => new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(d);
+
+interface Column {
+  j: number;
+  party: PartyDef;
+  nominee: string;
+  mate: string;
+  home: string;
+  seats: number;
+  seatsBefore: number | null;
+  states: number;
+  /** "31 + ME-02", once split districts are counted apart from whole states */
+  carried: string;
+  votes: number;
+  share: number;
+  swing: number | null;
+}
+
+/** "31 + ME-02": whole states, then districts won where the state itself went the other way. DC is named, not counted as a state. */
+function carriedLine(entities: RunResult["entities"], j: number): string {
+  let states = 0;
+  const extra: string[] = [];
+  for (const e of entities) {
+    const ds = e.districts;
+    const split = !!ds && ds.length > 1 && ds.some((d) => d.winner !== ds[0].winner);
+    let statewide = e.plurality;
+    if (split) {
+      let top = -1;
+      let tie = false;
+      e.shares.forEach((v, i) => {
+        if (v > top) {
+          top = v;
+          statewide = i;
+          tie = false;
+        } else if (v === top) tie = true;
+      });
+      if (tie) statewide = -1;
+    }
+    const wonState = statewide === j && (e.seats[j] ?? 0) > 0;
+    if (wonState) {
+      if (e.id === "DC") extra.push("DC");
+      else states++;
+    }
+    if (!split || !ds) continue;
+    ds.forEach((d, i) => {
+      if (d.winner === j && d.winner !== statewide) extra.push(`${e.id}-${String(i + 1).padStart(2, "0")}`);
+    });
+  }
+  const districts = extra.filter((x) => x.includes("-"));
+  const named = extra.filter((x) => !x.includes("-"));
+  // A couple of split districts (Maine, Nebraska) are named. A whole map of them is the map's job.
+  const shown = districts.length <= 8 ? districts : [];
+  return [states ? String(states) : "", ...named, ...shown].filter(Boolean).join(" + ") || "0";
+}
+
+function useInfobox(run: RunResult, s: Settings) {
+  return useMemo(() => {
+    const pres = s.chamber === "president";
+    // the "before" picture: the same race on the unchanged 2024 baseline
+    const before = sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe });
+    const popByPlace = new Map(ENTITIES.map((e) => [e.id, e.pop]));
+    const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + ((e.shares[j] ?? 0) / 100) * (popByPlace.get(e.id) ?? 0) * TURNOUT, 0));
+    const total = votes.reduce((a, b) => a + b, 0) || 1;
+    const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id));
+    order.sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);
+    const shown = order.filter((j, i) => i < 2 || (i < 3 && (run.totals[j] > 0 || votes[j] / total >= 0.05)));
+    const cols: Column[] = shown.map((j) => {
+      const party = run.parties[j];
+      const tk = s.tickets[party.id];
+      const bj = before.parties.findIndex((p) => p.id === party.id);
+      const homeId = tk?.pres.home ?? null;
+      const homeName = homeId ? (ENTITIES.find((e) => e.id === homeId)?.name ?? homeId) : "";
+      return {
+        j,
+        party: localParty(party),
+        nominee: shownName(tk?.pres.name.trim() ?? "") || t("tk.unnamed", { party: localParty(party).name }),
+        mate: shownName(tk?.vp.name.trim() ?? ""),
+        home: homeId ? placeName(homeId, homeName) : "",
+        seats: run.totals[j],
+        seatsBefore: bj >= 0 ? before.totals[bj] : null,
+        states: run.entities.filter((e) => e.plurality === j && (e.seats[j] ?? 0) > 0).length,
+        carried: carriedLine(run.entities, j),
+        votes: votes[j],
+        share: votes[j] / total,
+        swing: bj >= 0 ? (run.votes[j] - before.votes[bj]) / 100 : null,
+      };
+    });
+    const winnerJ = run.totals.findIndex((v) => v >= run.majority);
+    const beforeJ = before.totals.findIndex((v) => v >= before.majority);
+    return { pres, cols, total, winnerJ, before, beforeJ };
+  }, [run, s]);
+}
+
+function InfoboxDialog() {
+  const { run, settings } = useContext(RunCtx);
+  const ib = useInfobox(run, settings);
+  const locale = lang().locale;
+  const defaultTitle = t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: "2028" });
+  const [title, setTitle] = useState(defaultTitle);
+  const [copied, setCopied] = useState(false);
+  const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? 2028);
+  const step = ib.pres ? 4 : 2;
+  const close = () => setOpen(false);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeBtn.current?.focus();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+  const winner = ib.winnerJ >= 0 ? ib.cols.find((c) => c.j === ib.winnerJ) : undefined;
+  const beforeName = ib.pres ? "Donald Trump" : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]).name : t("ib.none");
+  const beforeParty = ib.pres ? localParty(run.parties.find((p) => p.id === "R") ?? ib.before.parties[1]) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;
+
+  const wikitext = () => {
+    const L = ["{{Infobox election", `| election_name = ${title}`, "| country = United States", `| type = ${ib.pres ? "presidential" : "legislative"}`, "| ongoing = no"];
+    L.push(`| previous_election = ${year - step}`, `| next_election = ${year + step}`, `| election_date = ${dateText(electionDay(year), "en-US")}`);
+    if (ib.pres) L.push(`| votes_for_election = ${run.totalSeats} members of the Electoral College`, `| needed_votes = ${run.majority} electoral`);
+    else L.push(`| seats_for_election = All ${run.totalSeats} seats`, `| majority_seats = ${run.majority}`);
+    ib.cols.forEach((c, i) => {
+      const n = i + 1;
+      const en = (x: number) => Math.round(x).toLocaleString("en-US");
+      if (ib.pres) {
+        L.push(`| nominee${n} = ${c.nominee}`, `| party${n} = ${c.party.name}`, `| home_state${n} = ${c.home}`, `| running_mate${n} = ${c.mate}`, `| electoral_vote${n} = ${c.seats}`, `| states_carried${n} = ${c.carried}`);
+      } else {
+        L.push(`| party${n} = ${c.party.name}`, `| last_election${n} = ${c.seatsBefore ?? ""}`, `| seats${n} = ${c.seats}`, `| seat_change${n} = ${c.seatsBefore === null ? "" : (c.seats - c.seatsBefore >= 0 ? "{{increase}} " : "{{decrease}} ") + Math.abs(c.seats - c.seatsBefore)}`);
+      }
+      L.push(`| popular_vote${n} = ${en(c.votes)}`, `| percentage${n} = ${(c.share * 100).toFixed(1)}%`);
+      if (c.swing !== null) L.push(`| swing${n} = ${c.swing >= 0 ? "{{increase}}" : "{{decrease}}"} ${Math.abs(c.swing * 100).toFixed(1)} [[percentage point|pp]]`);
+    });
+    L.push(`| map_caption = ${t("ib.mapCap")}`);
+    L.push(`| title = ${ib.pres ? "President" : "Majority"}`, `| before_election = ${beforeName}`, `| before_party = ${beforeParty?.name ?? ""}`);
+    L.push(`| after_election = ${winner ? (ib.pres ? winner.nominee : winner.party.name) : ""}`, `| after_party = ${winner?.party.name ?? ""}`, "}}");
+    return L.join("\n");
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(wikitext());
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const rows: { label: string; cell: (c: Column) => string; cls?: string }[] = ib.pres
+    ? [
+        { label: t("ib.nominee"), cell: (c) => c.nominee, cls: "link" },
+        { label: t("ib.party"), cell: (c) => c.party.name, cls: "link" },
+        { label: t("ib.home"), cell: (c) => c.home, cls: "link" },
+        { label: t("ib.mate"), cell: (c) => c.mate, cls: "link" },
+        { label: t("ib.ev"), cell: (c) => fmt(c.seats), cls: "ev" },
+        { label: t("ib.states"), cell: (c) => c.carried },
+        { label: t("ib.popular"), cell: (c) => fmt(Math.round(c.votes)) },
+        { label: t("ib.pct"), cell: (c) => pct(c.share * 100, 1) },
+        { label: t("ib.swing"), cell: (c) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
+      ]
+    : [
+        { label: t("ib.party"), cell: (c) => c.party.name, cls: "link" },
+        { label: t("ib.seatsBefore"), cell: (c) => (c.seatsBefore === null ? "" : fmt(c.seatsBefore)) },
+        { label: t("ib.seatsWon"), cell: (c) => fmt(c.seats), cls: "ev" },
+        { label: t("ib.change"), cell: (c) => (c.seatsBefore === null ? "" : delta(c.seats - c.seatsBefore, 0, (x) => fmt(x))) },
+        { label: t("ib.popular"), cell: (c) => fmt(Math.round(c.votes)) },
+        { label: t("ib.pct"), cell: (c) => pct(c.share * 100, 1) },
+        { label: t("ib.swing"), cell: (c) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
+      ];
+
+  const pop = run.entities.reduce((a, e) => a + (ENTITIES.find((d) => d.id === e.id)?.pop ?? 0), 0);
+  const turnout = pop ? ib.total / pop : 0;
+  const legend = (c: Column) => (ib.pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.party.short) : c.party.short);
+
+  return (
+    <div className="ib-root" role="dialog" aria-modal="true" aria-label={t("ib.dialog")} onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className="ib-panel">
+        <div className="ib-tools">
+          <label className="ib-title-edit">
+            <span>{t("ib.titleLabel")}</span>
+            <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+          </label>
+          <button type="button" onClick={copy}>{copied ? t("ib.copied") : t("ib.copy")}</button>
+          <button type="button" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
+        </div>
+        <p className="ib-note">{t("ib.note")}</p>
+        <table className="wikibox">
+          <caption>{title}</caption>
+          <colgroup>
+            <col className="wb-lab" />
+            {ib.cols.map((c) => (
+              <col key={c.j} />
+            ))}
+          </colgroup>
+          <tbody>
+            <tr className="wb-flag">
+              <td colSpan={ib.cols.length + 1}>
+                <img src="/us-flag.svg" alt="" />
+              </td>
+            </tr>
+            <tr className="wb-nav">
+              <td colSpan={ib.cols.length + 1}>
+                <div>
+                  <span>← {year - step}</span>
+                  <span>{dateText(electionDay(year), locale)}</span>
+                  <span>{year + step} →</span>
+                </div>
+              </td>
+            </tr>
+            <tr className="wb-sum">
+              <td colSpan={ib.cols.length + 1}>
+                {ib.pres ? t("ib.ecLine", { n: run.totalSeats }) : t("ib.seatsLine", { n: run.totalSeats })}
+                <br />
+                {ib.pres ? t("ib.needEv", { m: run.majority }) : t("ib.needSeats", { m: run.majority })}
+              </td>
+            </tr>
+            <tr className="wb-turn">
+              <th scope="row">{t("ib.turnout")}</th>
+              <td colSpan={ib.cols.length}>{pct(turnout * 100, 1)}</td>
+            </tr>
+            <tr className="wb-pics">
+              <td />
+              {ib.cols.map((c) => (
+                <td key={c.j}>
+                  <span className="wb-pic">{ib.pres ? <Avatar party={c.party} role="pres" name={c.nominee} size={160} /> : <span className="wb-symframe"><Symbol party={c.party} className="wb-sym" /></span>}</span>
+                  <i className="wb-bar" style={{ background: colorOf(c.party, false) }} />
+                </td>
+              ))}
+            </tr>
+            {rows.map((r) => (
+              <tr key={r.label} className={r.cls}>
+                <th scope="row">{r.label}</th>
+                {ib.cols.map((c) => (
+                  <td key={c.j}>{r.cell(c)}</td>
+                ))}
+              </tr>
+            ))}
+            <tr className="wb-map">
+              <td colSpan={ib.cols.length + 1}>
+                <InfoboxMap run={run} expanded={!!settings.expanded} />
+                <div className="wb-legend">
+                  {ib.cols.map((c) => (
+                    <span key={c.j}>
+                      <i style={{ background: colorOf(c.party, false) }} />
+                      {legend(c)}
+                    </span>
+                  ))}
+                </div>
+                <p>{t("ib.mapCap")}</p>
+              </td>
+            </tr>
+            <tr className="wb-after">
+              <td colSpan={ib.cols.length + 1}>
+                <div className="wb-ba">
+                  <div>
+                    <span>{t("ib.before")}</span>
+                    <b>{beforeName}</b>
+                    {beforeParty && <small>{beforeParty.name}</small>}
+                  </div>
+                  <div>
+                    <span>{t("ib.after")}</span>
+                    <b>{winner ? (ib.pres ? winner.nominee : winner.party.name) : t(ib.pres ? "ib.toHouse" : "ib.none")}</b>
+                    {winner && <small>{winner.party.name}</small>}
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** The results as a real map: each place filled with the colour of whoever carried it. */
+function InfoboxMap({ run, expanded }: { run: RunResult; expanded: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const g = useGeo();
+  useEffect(() => {
+    const c = ref.current;
+    const data = geo;
+    if (!c || !data) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = 340;
+    const H = expanded ? 230 : 210;
+    const padR = 26;
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    const x = c.getContext("2d");
+    if (!x) return;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, W, H);
+    const { s, ox, oy } = fitFrame(W - padR, H, expanded);
+    x.setTransform(s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr);
+    const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
+    const ak = expanded ? akMove(data) : null;
+    const placed = (fips: string | undefined, p: Path2D) => (ak && fips === "02" ? movePath(p, ak) : p);
+    const shape = (id: string) => {
+      const ex = expanded ? EXP_BY_ID.get(id) : undefined;
+      if (ex) return ex.path;
+      const fips = ID_TO_FIPS.get(id);
+      const p = fips ? statePath(fips) : null;
+      return p ? placed(fips, p) : null;
+    };
+    const edgeOf = (id: string) => {
+      const ex = expanded ? EXP_BY_ID.get(id) : undefined;
+      if (ex) return ex.path;
+      const fips = ID_TO_FIPS.get(id);
+      const p = fips ? stateOutline(fips) : null;
+      return p ? placed(fips, p) : null;
+    };
+    for (const e of run.entities) {
+      const fips = ID_TO_FIPS.get(e.id);
+      const plan = e.districts && e.drawn ? getPlan(e.planKey) : undefined;
+      const j = e.plurality;
+      const fill = j < 0 ? "#d5d5d5" : colorOf(run.parties[j], false);
+      if (plan && e.districts && fips) {
+        for (const pc of planPieces(data, plan)) {
+          const dr = e.districts[pc.district];
+          const wj = dr && dr.winner >= 0 ? dr.winner : -1;
+          x.fillStyle = wj < 0 ? "#d5d5d5" : colorOf(run.parties[wj], false);
+          x.fill(placed(fips, pc.path));
+        }
+        x.strokeStyle = "rgba(255,255,255,0.9)";
+        x.lineWidth = 0.55 / s;
+        for (const pc of planPieces(data, plan)) x.stroke(placed(fips, pc.path));
+      } else {
+        const path = shape(e.id);
+        if (!path) continue;
+        x.fillStyle = fill;
+        x.fill(path);
+      }
+      const edge = edgeOf(e.id);
+      if (edge) {
+        x.strokeStyle = "#ffffff";
+        x.lineWidth = 1.2 / s;
+        x.stroke(edge);
+      }
+      const box = placeBox(e.id, expanded);
+      if (box && e.total > 0) {
+        const bw = (box[2] - box[0]) * s;
+        const bh = (box[3] - box[1]) * s;
+        labels.push({
+          n: e.total,
+          cx: ox + ((box[0] + box[2]) / 2) * s,
+          cy: oy + ((box[1] + box[3]) / 2) * s,
+          room: Math.min(bw, bh),
+          fill,
+        });
+      }
+    }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    const ink = (hex: string) => {
+      const h = hex.replace("#", "");
+      const full = h.length === 3 ? [...h].map((ch) => ch + ch).join("") : h.slice(0, 6);
+      const n = Number.parseInt(full, 16);
+      if (!Number.isFinite(n)) return "#202122";
+      const r = (n >> 16) & 255;
+      const gg = (n >> 8) & 255;
+      const b = n & 255;
+      return 0.2126 * r + 0.7152 * gg + 0.0722 * b > 160 ? "#202122" : "#ffffff";
+    };
+    const callouts: typeof labels = [];
+    for (const L of labels) {
+      const size = Math.min(12, Math.floor(L.room * 0.38));
+      if (size < 8) {
+        callouts.push(L);
+        continue;
+      }
+      x.font = `700 ${size}px Helvetica, Arial, sans-serif`;
+      x.fillStyle = ink(L.fill);
+      x.textAlign = "center";
+      x.fillText(String(L.n), L.cx, L.cy);
+    }
+    callouts.sort((a, b) => a.cy - b.cy);
+    let stack = 8;
+    x.lineWidth = 1;
+    x.font = "700 9px Helvetica, Arial, sans-serif";
+    x.textAlign = "left";
+    for (const L of callouts) {
+      const ly = Math.max(stack, Math.min(H - 6, L.cy));
+      stack = ly + 11;
+      x.strokeStyle = "#202122";
+      x.beginPath();
+      x.moveTo(L.cx, L.cy);
+      x.lineTo(W - 22, ly);
+      x.stroke();
+      x.fillStyle = "#202122";
+      x.fillText(String(L.n), W - 20, ly);
+    }
+  }, [run, expanded, g]);
+  return <canvas ref={ref} className="wb-canvas" aria-hidden="true" />;
+}

@@ -1,0 +1,181 @@
+import { Delaunay } from "d3-delaunay";
+import type { GeoData, Polygon, Ring } from "../engine/geo.ts";
+import type { Plan } from "../engine/redistrict.ts";
+import { mesh } from "../engine/topojson.ts";
+
+export function polysPath(polys: Polygon[], into?: Path2D): Path2D {
+  const p = into ?? new Path2D();
+  for (const poly of polys)
+    for (const r of poly) {
+      if (r.length < 3) continue;
+      p.moveTo(r[0][0], r[0][1]);
+      for (let i = 1; i < r.length; i++) p.lineTo(r[i][0], r[i][1]);
+      p.closePath();
+    }
+  return p;
+}
+
+const countyPathCache = new WeakMap<GeoData, Path2D[]>();
+export function countyPaths(geo: GeoData): Path2D[] {
+  let c = countyPathCache.get(geo);
+  if (!c) {
+    c = geo.counties.map((k) => polysPath(k.polys));
+    countyPathCache.set(geo, c);
+  }
+  return c;
+}
+
+function linesPath(ml: { coordinates: number[][][] }): Path2D {
+  const p = new Path2D();
+  for (const line of ml.coordinates) {
+    if (line.length < 2) continue;
+    p.moveTo(line[0][0], line[0][1]);
+    for (let i = 1; i < line.length; i++) p.lineTo(line[i][0], line[i][1]);
+  }
+  return p;
+}
+const meshCache = new WeakMap<GeoData, { states: Path2D; nation: Path2D }>();
+export function meshes(geo: GeoData) {
+  let m = meshCache.get(geo);
+  if (!m) {
+    const topo = geo.topo as { objects: { counties: unknown } };
+    const st = (a: { id: string }, b: { id: string }) => a.id.slice(0, 2) !== b.id.slice(0, 2);
+    m = {
+      states: linesPath(mesh(topo, topo.objects.counties, st) as { coordinates: number[][][] }),
+      nation: linesPath(mesh(topo, topo.objects.counties, (a, b) => a === b) as { coordinates: number[][][] }),
+    };
+    meshCache.set(geo, m);
+  }
+  return m;
+}
+
+const meshNoAkCache = new WeakMap<GeoData, { states: Path2D; nation: Path2D }>();
+/** The same borders without Alaska (the Expanded map moves Alaska into a box of its own). */
+export function meshesWithoutAlaska(geo: GeoData) {
+  let m = meshNoAkCache.get(geo);
+  if (!m) {
+    const topo = geo.topo as { objects: { counties: unknown } };
+    const ak = (a: { id: string }) => a.id.startsWith("02");
+    m = {
+      states: linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a.id.slice(0, 2) !== b.id.slice(0, 2) && !ak(a) && !ak(b)) as { coordinates: number[][][] }),
+      nation: linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a === b && !ak(a)) as { coordinates: number[][][] }),
+    };
+    meshNoAkCache.set(geo, m);
+  }
+  return m;
+}
+
+/** Clip polygons to a convex cell (Sutherland–Hodgman against each cell edge). */
+export function clipRing(ring: Ring, cell: [number, number][]): Ring {
+  let out = ring;
+  // orientation of the cell
+  let area = 0;
+  for (let i = 0, j = cell.length - 1; i < cell.length; j = i++) area += (cell[j][0] - cell[i][0]) * (cell[j][1] + cell[i][1]);
+  const sgn = area > 0 ? 1 : -1;
+  for (let e = 0; e < cell.length - 1 && out.length; e++) {
+    const [ax, ay] = cell[e];
+    const [bx, by] = cell[e + 1];
+    const inside = (p: [number, number]) => sgn * ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) >= 0;
+    const input = out;
+    out = [];
+    for (let i = 0; i < input.length; i++) {
+      const cur = input[i];
+      const prev = input[(i + input.length - 1) % input.length];
+      const ci = inside(cur);
+      const pi = inside(prev);
+      if (ci !== pi) {
+        const dx = cur[0] - prev[0];
+        const dy = cur[1] - prev[1];
+        const den = (bx - ax) * dy - (by - ay) * dx;
+        const t = den === 0 ? 0 : ((bx - ax) * (ay - prev[1]) - (by - ay) * (ax - prev[0])) / den;
+        out.push([prev[0] + t * dx, prev[1] + t * dy]);
+      }
+      if (ci) out.push(cur);
+    }
+  }
+  return out;
+}
+
+export interface Piece {
+  path: Path2D;
+  district: number;
+  county: number;
+}
+
+const pieceCache = new WeakMap<Plan, Piece[]>();
+/** Shapes for a plan: whole counties where a county sits in one district, Voronoi slices of the county otherwise. */
+export function planPieces(geo: GeoData, plan: Plan): Piece[] {
+  const hit = pieceCache.get(plan);
+  if (hit) return hit;
+  const byCounty = new Map<number, number[]>();
+  for (let i = 0; i < plan.county.length; i++) {
+    const c = plan.county[i];
+    if (!byCounty.has(c)) byCounty.set(c, []);
+    byCounty.get(c)!.push(i);
+  }
+  const pieces: Piece[] = [];
+  const paths = countyPaths(geo);
+  for (const [c, idx] of byCounty) {
+    const d0 = plan.district[idx[0]];
+    if (idx.every((i) => plan.district[i] === d0)) {
+      pieces.push({ path: paths[c], district: d0, county: c });
+      continue;
+    }
+    const k = geo.counties[c];
+    const [x0, y0, x1, y1] = k.bbox;
+    const vor = Delaunay.from(idx.map((i) => [plan.x[i], plan.y[i]] as [number, number])).voronoi([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+    // merge cells of the same district within the county into one path
+    const merged = new Map<number, Path2D>();
+    idx.forEach((pi, j) => {
+      const cell = vor.cellPolygon(j) as [number, number][] | null;
+      if (!cell) return;
+      const polys: Polygon[] = k.polys.map((poly) => poly.map((r) => clipRing(r, cell)).filter((r) => r.length >= 3)).filter((p) => p.length);
+      const d = plan.district[pi];
+      merged.set(d, polysPath(polys, merged.get(d)));
+    });
+    for (const [d, path] of merged) pieces.push({ path, district: d, county: c });
+  }
+  pieceCache.set(plan, pieces);
+  return pieces;
+}
+
+// Ids are coded in coarse colour steps (5 bits per channel, centred in each
+// step) so the ±2 drift from 8-bit blending at shape seams decodes to the same
+// id. Up to 32,767 ids.
+export const encodeId = (id: number) => {
+  const v = id + 1;
+  return `rgb(${(v & 31) * 8 + 4},${((v >> 5) & 31) * 8 + 4},${((v >> 10) & 31) * 8 + 4})`;
+};
+const q5 = (c: number) => Math.min(31, Math.max(0, Math.round((c - 4) / 8)));
+export const decodeId = (r: number, g: number, b: number) => (q5(r) | (q5(g) << 5) | (q5(b) << 10)) - 1;
+
+/** Blend a hex colour toward a background hex by t (1 = full colour). */
+export function mix(hex: string, bg: string, t: number): string {
+  const p = (h: string) => {
+    const s = h.replace("#", "");
+    const f = s.length === 3 ? s.split("").map((c) => c + c).join("") : s;
+    return [parseInt(f.slice(0, 2), 16), parseInt(f.slice(2, 4), 16), parseInt(f.slice(4, 6), 16)];
+  };
+  const a = p(hex);
+  const b = p(bg);
+  const c = a.map((v, i) => Math.round(b[i] + (v - b[i]) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+export function stripes(ctx: CanvasRenderingContext2D, colors: string[], band = 4): CanvasPattern | string {
+  const size = band * colors.length;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d")!;
+  for (let x = -size; x < size * 2; x += band) {
+    g.fillStyle = colors[(((x / band) % colors.length) + colors.length) % colors.length];
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x + band, 0);
+    g.lineTo(x + band - size, size);
+    g.lineTo(x - size, size);
+    g.fill();
+  }
+  return ctx.createPattern(c, "repeat") ?? colors[0];
+}

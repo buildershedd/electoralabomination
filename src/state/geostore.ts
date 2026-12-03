@@ -1,0 +1,278 @@
+/**
+ * Geography for the browser: county shapes (loaded first), then precinct
+ * voting units for every state (loaded in the background), the Expanded-US
+ * places' units when they are in play, precinct shapes for a place when it is
+ * opened, and the premade district plans as they are needed: one bundle per House
+ * setting (mb/<group>.json, plan key → the plan's bytes as base64; see planGroup).
+ * Nothing is drawn in the browser: every map was drawn ahead of time.
+ */
+import { useSyncExternalStore } from "react";
+import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../engine/geo.ts";
+import type { Plan } from "../engine/redistrict.ts";
+import { decodePlan, wholePlan } from "../engine/premade.ts";
+import { planKey, type PlanProvider } from "../engine/simulate.ts";
+import { feature } from "../engine/topojson.ts";
+import { ENTITIES } from "../data/base.ts";
+
+type Status = "loading" | "ready" | "failed";
+interface Snapshot {
+  status: Status;
+  version: number;
+  busy: number;
+  precinctStates: number;
+  /** why the map data didn't load */
+  error: string | null;
+}
+let snap: Snapshot = { status: "loading", version: 0, busy: 0, precinctStates: 0, error: null };
+const subs = new Set<() => void>();
+const emit = (patch: Partial<Snapshot>) => {
+  snap = { ...snap, ...patch };
+  subs.forEach((f) => f());
+};
+export const useGeo = () =>
+  useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    () => snap,
+    () => snap,
+  );
+
+export let geo: GeoData | null = null;
+const STATES = ENTITIES.filter((e) => e.kind === "state" || e.kind === "district").map((e) => ({ fips: e.fips!, id: e.id }));
+export const TOTAL_STATES = STATES.length;
+/** Expanded-US places with precinct-equivalent data */
+export const MAPPED_PLACES = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
+const units = new Map<string, Units>();
+const plans = new Map<string, Plan>();
+const loadingUnits = new Set<string>();
+const failedUnits = new Set<string>();
+/** loaded premade-map bundles (most recently used last): group → plan key → base64 */
+const bundles = new Map<string, Map<string, string>>();
+const bundleState = new Map<string, "loading" | "failed">();
+const inFlight = new Set<string>();
+// The page's own files load by path relative to the page (artifact hosting
+// serves them beside index.html); the script's own URL is a fallback.
+const pageBase = typeof document !== "undefined" ? new URL(".", document.baseURI).href : "";
+let base = pageBase;
+const altBase = (() => {
+  try {
+    return new URL("../", import.meta.url).href;
+  } catch {
+    return pageBase;
+  }
+})();
+
+/** Units of a state or Expanded-US place, by its id (e.g. "TX", "ON"). */
+export function getUnits(id: string): Units | undefined {
+  return units.get(id);
+}
+
+let bumpTimer: ReturnType<typeof setTimeout> | undefined;
+function bump() {
+  if (bumpTimer) return;
+  bumpTimer = setTimeout(
+    () => {
+      bumpTimer = undefined;
+      emit({ version: snap.version + 1, busy: inFlight.size + loadingUnits.size });
+    },
+    inFlight.size + loadingUnits.size === 0 ? 0 : 250,
+  );
+}
+
+async function fetchUnits(id: string, fips: string) {
+  const r = await fetch(`${base}p/${id}.json`);
+  if (!r.ok || !geo) throw new Error(String(r.status));
+  const u = decodeUnits(geo, fips, await r.json());
+  if (u.n) units.set(id, u);
+}
+
+function ensureUnits(id: string) {
+  if (units.has(id) || loadingUnits.has(id) || failedUnits.has(id) || !geo) return;
+  const e = ENTITIES.find((x) => x.id === id);
+  if (!e) return;
+  loadingUnits.add(id);
+  fetchUnits(id, e.fips ?? `X${id}`)
+    .catch(() => failedUnits.add(id))
+    .finally(() => {
+      loadingUnits.delete(id);
+      bump();
+    });
+}
+
+function loadBundle(group: string) {
+  if (bundles.has(group) || bundleState.has(group)) return;
+  bundleState.set(group, "loading");
+  inFlight.add(group);
+  fetch(`${base}mb/${group}.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((obj: Record<string, string>) => {
+      bundles.set(group, new Map(Object.entries(obj)));
+      bundleState.delete(group);
+      while (bundles.size > 4) bundles.delete(bundles.keys().next().value!);
+    })
+    .catch(() => bundleState.set(group, "failed"))
+    .finally(() => {
+      inFlight.delete(group);
+      bump();
+    });
+}
+
+/** the plan's bytes from any loaded bundle (the same plan can sit in several) */
+function rawPlan(key: string): string | undefined {
+  for (const [g, b] of bundles) {
+    const v = b.get(key);
+    if (v) {
+      bundles.delete(g);
+      bundles.set(g, b);
+      return v;
+    }
+  }
+  return undefined;
+}
+
+/** true once it is known that no plan exists for this key in its bundle */
+function missing(key: string, group: string | null | undefined): boolean {
+  if (plans.has(key)) return false;
+  if (!group) return true;
+  if (bundleState.get(group) === "failed") return true;
+  const b = bundles.get(group);
+  return !!b && !b.has(key);
+}
+
+export const provider: PlanProvider = {
+  get(place, n, real, group) {
+    if (!geo) return undefined;
+    const u = units.get(place);
+    if (!u) {
+      ensureUnits(place);
+      return undefined;
+    }
+    const key = planKey(place, n, real);
+    const hit = plans.get(key);
+    if (hit) return { plan: hit, units: u };
+    if (n <= 1) {
+      const p = wholePlan(u, key);
+      plans.set(key, p);
+      return { plan: p, units: u };
+    }
+    const b64 = rawPlan(key);
+    if (b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const p = decodePlan(bytes.buffer, u, key);
+      plans.set(key, p);
+      if (plans.size > 400) plans.delete(plans.keys().next().value!);
+      return { plan: p, units: u };
+    }
+    if (missing(key, group)) return real ? provider.get(place, n, false, group) : undefined;
+    if (group) loadBundle(group);
+    return undefined;
+  },
+  has(place, n, real, group) {
+    if (failedUnits.has(place)) return false;
+    if (n > 1 && missing(planKey(place, n, real), group) && (!real || missing(planKey(place, n, false), group))) return false;
+    return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
+  },
+};
+
+export function beginRun() {}
+export function endRun() {}
+
+export function getPlan(key: string | null): Plan | undefined {
+  return key ? plans.get(key) : undefined;
+}
+
+// ── loading ───────────────────────────────────────────────────────────────────
+async function loadPrecinctUnits() {
+  let done = 0;
+  const list = STATES.slice();
+  const next = async (): Promise<void> => {
+    const s = list.shift();
+    if (!s) return;
+    loadingUnits.add(s.id);
+    try {
+      await fetchUnits(s.id, s.fips);
+    } catch {
+      failedUnits.add(s.id);
+    }
+    loadingUnits.delete(s.id);
+    done++;
+    snap = { ...snap, precinctStates: done };
+    bump();
+    return next();
+  };
+  await Promise.all([next(), next(), next(), next()]);
+}
+
+export async function loadGeo() {
+  emit({ status: "loading", error: null });
+  try {
+    let res: Response | null = null;
+    let why = "";
+    for (const b of [...new Set([pageBase, altBase])]) {
+      try {
+        const r = await fetch(`${b}geo.json`);
+        if (r.ok) {
+          res = r;
+          base = b;
+          break;
+        }
+        why = `the server answered ${r.status}`;
+      } catch (err) {
+        why = err instanceof Error ? err.message : String(err);
+      }
+    }
+    if (!res) throw new Error(why || "no response");
+    geo = decodeGeo(await res.json());
+    emit({ status: "ready", version: snap.version + 1 });
+    loadPrecinctUnits();
+  } catch (err) {
+    emit({ status: "failed", error: err instanceof Error ? err.message : String(err) });
+  }
+}
+
+// ── precinct shapes (one state at a time, on demand) ─────────────────────────
+const shapes = new Map<string, Path2D[] | "loading" | "failed">();
+const shapePolys = new Map<string, Polygon[][]>();
+/** Precinct polygons (map units) for a state whose shapes are loaded. */
+export function getShapePolys(abbr: string): Polygon[][] | null {
+  return shapePolys.get(abbr) ?? null;
+}
+export function getShapes(abbr: string): Path2D[] | null {
+  const s = shapes.get(abbr);
+  if (Array.isArray(s)) return s;
+  if (!s) {
+    shapes.set(abbr, "loading");
+    fetch(`${base}g/${abbr}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((topo) => {
+        const fc = feature(topo, topo.objects.p) as { features: { geometry: { type: string; coordinates: unknown } | null }[] };
+        const all: Polygon[][] = [];
+        const paths = fc.features.map((f) => {
+          const p = new Path2D();
+          if (!f.geometry) {
+            all.push([]);
+            return p;
+          }
+          const polys = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) as Polygon[];
+          all.push(polys);
+          for (const poly of polys)
+            for (const r of poly) {
+              if (r.length < 3) continue;
+              p.moveTo(r[0][0], r[0][1]);
+              for (let i = 1; i < r.length; i++) p.lineTo(r[i][0], r[i][1]);
+              p.closePath();
+            }
+          return p;
+        });
+        shapes.set(abbr, paths);
+        shapePolys.set(abbr, all);
+        emit({ version: snap.version + 1 });
+      })
+      .catch(() => shapes.set(abbr, "failed"));
+  }
+  return null;
+}
