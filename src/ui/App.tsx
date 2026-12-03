@@ -18,6 +18,7 @@ import StatePage from "./StatePage.tsx";
 import RacePicker from "./RacePicker.tsx";
 import TtyBar from "./TtyBar.tsx";
 import TerminalApp from "./tty/TerminalApp.tsx";
+import RedmondApp from "./redmond/RedmondApp.tsx";
 import { NightButton, NightLayer, useNightPick } from "./night/Night.tsx";
 import { claimLive, liveHeadline, liveNight, liveRun, useLive, useLiveNow } from "./live/live.ts";
 import { LiveBar, LiveButton } from "./live/LiveBar.tsx";
@@ -177,54 +178,8 @@ export default function App() {
   // a new state starts unzoomed, coloured by district
   useEffect(() => setUi({ zoomed: null, hover: null }), [selected]);
 
-  // the Terminal theme is a text console of its own: a command line and an ASCII map
-  if (th.id === "terminal")
-    return (
-      <RunCtx.Provider value={info}>
-        <TerminalApp />
-        <RunCtx.Provider value={base}>
-          <NightLayer />
-        </RunCtx.Provider>
-        <InfoboxLayer />
-      </RunCtx.Provider>
-    );
 
-  return (
-    <RunCtx.Provider value={info}>
-      <header className="masthead">
-        <div className="mast-text">
-          <h1>{t("app.title")}</h1>
-          <p>{t("app.tagline")}</p>
-        </div>
-        <Display />
-      </header>
-      <div className={info.live ? "top-stack" : "top-plain"}>
-        {info.live && <LiveBar />}
-        <div className="sticky-bar" aria-hidden="true">
-          <span>{chamberName(settings)}</span>
-          {!hidden && <SeatBar compact />}
-          <span>{t("app.needed", { n: info.run.majority })}</span>
-        </div>
-      </div>
-      <main className={`layout${paged ? " paged" : ""}${panel ? "" : " no-ballot"}`}>
-        {paged ? (
-          <div className="results top">
-            {racePills && <RacePicker />}
-            <StatePage />
-          </div>
-        ) : (
-        <div className="results top">
-          {racePills && <RacePicker />}
-          {!hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : undefined} />}
-          {!hidden && settings.chamber === "president" && <TicketCards />}
-          {settings.chamber === "president" && (
-            <div className="extras-row">
-              <NightButton />
-              <LiveButton />
-              <MysteryToggle />
-            </div>
-          )}
-          {hidden ? <Veil /> : (
+  const mapJsx = (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
               <div className="map-tools">
@@ -268,7 +223,94 @@ export default function App() {
             </div>
             <StatePanel />
           </section>
-          )}
+  );
+  const chamberJsx = (
+    <>
+          <section className="chamber">
+            <Tally />
+            <Hemicycle />
+          </section>
+          {settings.chamber === "house" && <Coalition />}
+          <Canvass />
+    </>
+  );
+  const aboutJsx = (
+          <section className="about">
+            <h2>{t("about.title")}</h2>
+            <div className="about-cols">
+              {(["votes", "districts", "expanded", "seats"] as const).map((k) => (
+                <p key={k}>
+                  <b>{t(`about.${k}Head`)}</b> {rich(t(`about.${k}`))}
+                </p>
+              ))}
+            </div>
+          </section>
+  );
+  const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : undefined} />;
+  const extrasJsx = settings.chamber === "president" && (
+    <div className="extras-row">
+      <NightButton />
+      <LiveButton />
+      <MysteryToggle />
+    </div>
+  );
+
+  // Redmond: a management console window (console tree, results pane, actions pane)
+  if (th.id === "redmond")
+    return (
+      <RunCtx.Provider value={info}>
+        <RedmondApp
+          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: aboutJsx, live: info.live ? <LiveBar /> : null }}
+        />
+        <RunCtx.Provider value={base}>
+          <NightLayer />
+        </RunCtx.Provider>
+        <InfoboxLayer />
+      </RunCtx.Provider>
+    );
+
+  // the Terminal theme is a text console of its own: a command line and an ASCII map
+  if (th.id === "terminal")
+    return (
+      <RunCtx.Provider value={info}>
+        <TerminalApp />
+        <RunCtx.Provider value={base}>
+          <NightLayer />
+        </RunCtx.Provider>
+        <InfoboxLayer />
+      </RunCtx.Provider>
+    );
+
+  return (
+    <RunCtx.Provider value={info}>
+      <header className="masthead">
+        <div className="mast-text">
+          <h1>{t("app.title")}</h1>
+          <p>{t("app.tagline")}</p>
+        </div>
+        <Display />
+      </header>
+      <div className={info.live ? "top-stack" : "top-plain"}>
+        {info.live && <LiveBar />}
+        <div className="sticky-bar" aria-hidden="true">
+          <span>{chamberName(settings)}</span>
+          {!hidden && <SeatBar compact />}
+          <span>{t("app.needed", { n: info.run.majority })}</span>
+        </div>
+      </div>
+      <main className={`layout${paged ? " paged" : ""}${panel ? "" : " no-ballot"}`}>
+        {paged ? (
+          <div className="results top">
+            {racePills && <RacePicker />}
+            <StatePage />
+          </div>
+        ) : (
+        <div className="results top">
+          {racePills && <RacePicker />}
+          {headJsx}
+          {!hidden && settings.chamber === "president" && <TicketCards />}
+          {extrasJsx}
+          {hidden ? <Veil /> : mapJsx}
         </div>
         )}
         {panel ? (
@@ -280,25 +322,11 @@ export default function App() {
         )}
         {!paged && !hidden && (
         <div className="results bottom">
-          <section className="chamber">
-            <Tally />
-            <Hemicycle />
-          </section>
-          {settings.chamber === "house" && <Coalition />}
-          <Canvass />
+          {chamberJsx}
           <div className="extras-row ib-row">
             <InfoboxButton />
           </div>
-          <section className="about">
-            <h2>{t("about.title")}</h2>
-            <div className="about-cols">
-              {(["votes", "districts", "expanded", "seats"] as const).map((k) => (
-                <p key={k}>
-                  <b>{t(`about.${k}Head`)}</b> {rich(t(`about.${k}`))}
-                </p>
-              ))}
-            </div>
-          </section>
+          {aboutJsx}
         </div>
         )}
       </main>

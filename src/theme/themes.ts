@@ -3,7 +3,7 @@
 // Layout, backgrounds and finishing details live in src/themes.css under :root[data-theme=…].
 import type { Key } from "../i18n/core.ts";
 
-export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "metro" | "contrast";
+export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast";
 export type ThemePick = ThemeId | "auto";
 
 export interface Theme {
@@ -198,6 +198,40 @@ export const THEMES: Theme[] = [
     font: '"Segoe UI", "Segoe UI Web (West European)", Selawik, "Open Sans", "Helvetica Neue", sans-serif', head: '"Segoe UI Light", "Segoe UI", Selawik, "Open Sans", "Helvetica Neue", sans-serif', fig: '"Segoe UI Light", "Segoe UI", Selawik, "Open Sans", sans-serif', cond: "100%", size: 15, ballot: "stack", open: "page",
     c: { bg: "#1d1d1d", ink: "#ffffff", ink2: "#a8a8a8", rule: "#ffffff", line: "#3d3d3d", panel: "#262626", ballot: "#ffffff", tile: "#3a3a3a", tie: "#5a5a5a", focus: "#1ba1e2", hover: "#333333", selected: "#1ba1e2", danger: "#e51400" },
     map: { gap: "#1d1d1d", soft: "rgba(255,255,255,0.3)", grid: "rgba(255,255,255,0.14)", halo: "#1d1d1d", fadeTo: [29, 29, 29], fade: 0.6, fadedTile: "#2a2a2a" },
+  },
+  {
+    // Redmond: Windows 2000. The page is a management console window (title bar, menus,
+    // toolbar, console tree, results pane, Actions pane, status bar) in the 3D grey of the era
+    id: "redmond", label: "theme.redmond", dark: false, kit: true,
+    fonts: [],
+    font: 'Tahoma, "Microsoft Sans Serif", Verdana, "DejaVu Sans", Geneva, sans-serif', head: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', fig: 'Tahoma, Verdana, "DejaVu Sans", sans-serif', cond: "100%", size: 13, ballot: "tabs", open: "zoom",
+    c: { bg: "#d4d0c8", ink: "#000000", ink2: "#404040", rule: "#808080", line: "#a0a0a0", panel: "#ffffff", ballot: "#d4d0c8", tile: "#e0ded8", tie: "#b0aca4", focus: "#0a246a", hover: "#e8e6e1", selected: "#0a246a", danger: "#c00000" },
+    map: { gap: "#ffffff", soft: "rgba(0,0,0,0.3)", grid: "rgba(0,0,0,0.14)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#eeece8" },
+  },
+  {
+    // Aqua: Mac OS X 10.0. Pinstriped window backgrounds, gel buttons (the default one blue),
+    // the red, yellow and green window buttons, brushed tab panes, Lucida Grande
+    id: "aqua", label: "theme.aqua", dark: false, kit: true,
+    fonts: [],
+    font: '"Lucida Grande", "Lucida Sans Unicode", "Lucida Sans", "DejaVu Sans", Geneva, Verdana, sans-serif', head: '"Lucida Grande", "Lucida Sans Unicode", "DejaVu Sans", Geneva, sans-serif', fig: '"Lucida Grande", "Lucida Sans Unicode", "DejaVu Sans", Geneva, sans-serif', cond: "100%", size: 13, ballot: "stack", open: "page",
+    c: { bg: "#ececec", ink: "#000000", ink2: "#4c4c4c", rule: "#7a7a7a", line: "#c3c3c3", panel: "#ffffff", ballot: "#f2f2f2", tile: "#e3e3e3", tie: "#bdbdbd", focus: "#3875d7", hover: "#e8eef9", selected: "#b5d5ff", danger: "#c4161c" },
+    map: { gap: "#ffffff", soft: "rgba(0,0,0,0.26)", grid: "rgba(0,0,0,0.12)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#efefef" },
+  },
+  {
+    // Fluent: Windows 11. Mica base layer, Segoe UI Variable on the Windows type ramp, 4px controls
+    // and 8px containers, an accent colour used sparingly, acrylic only on transient surfaces
+    id: "fluent", label: "theme.fluent", dark: false, kit: true, night: "fluent-dark",
+    fonts: ["Noto Sans:wght@400;600"],
+    font: '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Selawik, "Noto Sans", system-ui, sans-serif', head: '"Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Selawik, "Noto Sans", system-ui, sans-serif', fig: '"Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Selawik, "Noto Sans", sans-serif', cond: "100%", size: 14, ballot: "stack", open: "page",
+    c: { bg: "#f3f3f3", ink: "#1a1a1a", ink2: "#5d5d5d", rule: "#e5e5e5", line: "#e5e5e5", panel: "#fbfbfb", ballot: "#fbfbfb", tile: "#ececec", tie: "#c8c8c8", focus: "#005fb8", hover: "#f0f0f0", selected: "#e8f0fa", danger: "#c42b1c" },
+    map: { gap: "#fbfbfb", soft: "rgba(0,0,0,0.26)", grid: "rgba(0,0,0,0.1)", halo: "#fbfbfb", fadeTo: [251, 251, 251], fade: 0.6, fadedTile: "#f0f0f0" },
+  },
+  {
+    id: "fluent-dark", label: "theme.fluent", dark: true, kit: true, hidden: true,
+    fonts: ["Noto Sans:wght@400;600"],
+    font: '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Selawik, "Noto Sans", system-ui, sans-serif', head: '"Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Selawik, "Noto Sans", system-ui, sans-serif', fig: '"Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Selawik, "Noto Sans", sans-serif', cond: "100%", size: 14, ballot: "stack", open: "page",
+    c: { bg: "#202020", ink: "#ffffff", ink2: "#c5c5c5", rule: "#3a3a3a", line: "#3a3a3a", panel: "#2b2b2b", ballot: "#2b2b2b", tile: "#3a3a3a", tie: "#5a5a5a", focus: "#60cdff", hover: "#323232", selected: "#2d3b4a", danger: "#ff99a4" },
+    map: { gap: "#2b2b2b", soft: "rgba(255,255,255,0.28)", grid: "rgba(255,255,255,0.12)", halo: "#2b2b2b", fadeTo: [43, 43, 43], fade: 0.6, fadedTile: "#333333" },
   },
   {
     id: "contrast", label: "theme.contrast", dark: true,

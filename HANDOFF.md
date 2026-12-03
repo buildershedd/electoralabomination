@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (evening) · Claude
+- **Three new themes** in `src/theme/themes.ts` with their CSS in `src/themes-win.css` (registered in `__root.tsx` and the build): **Redmond** (Windows 2000), **Aqua** (Mac OS X 10.0) and **Fluent** (Windows 11, with a dark variant `fluent-dark` that follows the device).
+- **Redmond is a different layout**, `src/ui/redmond/RedmondApp.tsx`: a management console with a title bar, menus (File, Action, View, Help), a toolbar, a console tree (Scenario settings, Results, every state, Election night, About), the selected node in the centre pane and an Actions pane. To share pieces with it, `App.tsx` now builds `headJsx`, `extrasJsx`, `mapJsx`, `chamberJsx` and `aboutJsx` once. Scenario nodes open one ballot tab through the new `openBallotTab(id)` in `Ballot.tsx`; the ballot's own tabs are hidden inside the console.
+- **Aero reworked to the Windows 7 UX Guide** (bottom of `themes-win.css`): glass only on the frame and the command bar, a white client area with group boxes instead of glass panels, the blue main instruction, links #0066CC/#3399FF, 75x23 command buttons with commit buttons on the right, command links for the night buttons, 11/7 px spacing and prose capped at 65 characters.
+- **Infobox looks like an encyclopedia infobox now** (`Infobox.tsx`, styles in `ballot.css`): the title above the box, the date between previous/next election links, opinion polls line, winner's column in bold, map with its caption, and "President before election / Elected President". A **Match the theme** checkbox (`ea-ib-themed`) switches it to the theme's colours and fonts.
+- All 13 languages. Not checked against a real Windows 2000 or Mac OS X machine, only the screenshots and guidelines.
+
 ## 2026-12-03 (afternoon) · Claude
 Started the user's "massive update", in phases (they allowed one every 5 hours). **Phase 1, decades, is done:**
 - **Decade setting** (`src/data/decades.ts`, Settings `decade`, absent = 2020s): 1930s, 40s, 50s, 60s, 90s, 2010s, 2020s and 2030s. Each decade sets the seats per state (exact census apportionment at 435; Huntington-Hill on that census's populations at other sizes), which places are states (48 before 1959, no DC electors before 1964), the Senate size and the starting point. That starting point is the decade's presidential election, by state and by county: 1932, 1940, 1952, 1960, 1992, 2016, 2024 and 2024.

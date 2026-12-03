@@ -8,6 +8,7 @@ import themesPlatformCss from "../themes-platform.css?url";
 import themesRetroCss from "../themes-retro.css?url";
 import themesKitCss from "../themes-kit.css?url";
 import themesHigCss from "../themes-hig.css?url";
+import themesWinCss from "../themes-win.css?url";
 
 const APP_NAME = "Electoral Abomination";
 
@@ -39,6 +40,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesRetroCss },
       { rel: "stylesheet", href: themesKitCss },
       { rel: "stylesheet", href: themesHigCss },
+      { rel: "stylesheet", href: themesWinCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],

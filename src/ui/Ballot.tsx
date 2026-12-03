@@ -11,6 +11,12 @@ import Parties from "./Parties.tsx";
 import { TicketEditor } from "./Tickets.tsx";
 import { useTheme } from "../state/prefs.ts";
 
+/** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
+export function openBallotTab(id: string) {
+  ui.tab = id;
+  bump();
+}
+
 /** How the settings are laid out: all contests stacked, one tab at a time, or folding sections. */
 export type BallotMode = "stack" | "tabs" | "accordion" | "cli";
 const BallotCtx = createContext<{ mode: BallotMode; active: string }>({ mode: "stack", active: "" });
