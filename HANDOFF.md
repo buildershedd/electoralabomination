@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-03 (later) · Grok
+- Neon Stream can say "Giga." when the news is good: a big state, an upset, a nail-biter, a lead change, a flip, or a win for its side. It is one of the lines for that call, never the line for bad news, and never a routine safe state. All 13 languages.
+
+## 2026-12-03 (later) · Grok
 - Neon Stream no longer laughs at a routine call (a safe state, the first call, or a batch). Laughs stay on big calls, upsets, nail-biters and a win for its side. An upset against it is still just a nervous chuckle.
 
 ## 2026-12-03 · Grok

@@ -45,6 +45,23 @@ test("the stream's meters stay between 0 and 100 and their outbursts are scripte
   assert.ok(tiers > 0, "some night fills a meter");
 });
 
+test("giga is a quip for good news, never for bad", async () => {
+  const { buildScript, leadPair } = await import("../src/ui/nightScript.ts");
+  const giga = new Set(["nv.neon.r.mega.5", "nv.neon.r.shock.4", "nv.neon.r.nail.4", "nv.neon.r.win.4", "nv.neon.r.leadflip.3", "nv.neon.r.flip24.2"]);
+  let said = 0;
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 17, 19, 23]) {
+    const n = night(seed, 6);
+    const fav = leadPair(n)[1];
+    const s = buildScript(n, namer("neon") as never);
+    for (const m of s.moments) {
+      if (!m.line || !giga.has(m.line.key as string)) continue;
+      said++;
+      assert.equal(m.party, fav, `seed ${seed}: giga on party ${m.party}, not ${fav}`);
+    }
+  }
+  assert.ok(said > 0, "some good call is greeted with giga");
+});
+
 test("renamed hosts are called by their new names", async () => {
   const { buildScript } = await import("../src/ui/nightScript.ts");
   const { t } = await import("../src/i18n/core.ts");
