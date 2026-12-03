@@ -10,6 +10,7 @@ import { chamberName } from "../util.ts";
 import AsciiMap, { ascii } from "./AsciiMap.tsx";
 import Frame from "./Frame.tsx";
 import { ttyRun, useZoom } from "./ttyState.ts";
+import { warmKeys } from "./keys.ts";
 import { vgaPair } from "../../theme/themes.ts";
 
 // every key types its command out, so you see (and hear) what it does
@@ -29,6 +30,9 @@ export default function TerminalApp() {
   const s = useApp((st) => st.settings);
   const zoom = useZoom();
   const r = info.run;
+  useEffect(() => {
+    void warmKeys();
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const key = KEYS.find((x) => x.k === e.key || (x.k === "Esc" && e.key === "Escape"));

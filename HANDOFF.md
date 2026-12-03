@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 · Grok
+- Terminal keyboard sound is a real IBM 5150 buckling-spring click (press, then release), public domain, in `public/tty/{key,space,enter,back}.ogg`. The old synthesized click is gone. `sound on|off` still works.
+- `onTtyRun`'s cleanup now returns nothing, so `npm run typecheck` passes again.
+
 ## 2026-12-02 (late) · Claude
 - Terminal theme font is **BigBlue Terminal Plus** (VileR, CC BY-SA 4.0), served from `public/fonts/` and loaded by `applyTheme` via `localFonts`. Use it at multiples of 12px.
 - Typing sounds in the terminal (`src/ui/tty/keys.ts`, Web Audio, `sound on|off`); clicks and function keys type their command out before running it (`ttyRun`).

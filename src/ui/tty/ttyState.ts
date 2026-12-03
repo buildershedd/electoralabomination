@@ -13,4 +13,9 @@ export function setZoom(z: string | null) {
 export const useZoom = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => zoom, () => zoom);
 /** type a command into the command line, as if the person had */
 export const ttyRun = (cmd: string) => runners.forEach((f) => f(cmd));
-export const onTtyRun = (f: (cmd: string) => void) => (runners.add(f), () => runners.delete(f));
+export const onTtyRun = (f: (cmd: string) => void) => {
+  runners.add(f);
+  return () => {
+    runners.delete(f);
+  };
+};
