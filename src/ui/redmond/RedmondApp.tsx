@@ -1,8 +1,9 @@
-// Redmond: the whole page as a Windows 2000 management console. A title bar, a menu bar and a
-// toolbar over three panes: the console tree on the left (the scenario's settings, the results and
-// every place), the results pane in the middle (whatever node is selected) and the Actions pane on
-// the right, with a status bar along the bottom.
-import { useContext, useEffect, useState, type ReactNode } from "react";
+// Redmond: the whole page as a Windows 2000 management console (MMC 1.2). The frame's title bar
+// and menu bar (Console, Window, Help), then the console's rebar with the Action and View menus and
+// the toolbar on one line, then two panes: the console tree (with its Tree and Favorites tabs and
+// dotted lines) and the results pane. Actions live in the Action menu and on a right-click menu, as
+// they did before the Actions pane existed. A status bar runs along the bottom.
+import { useContext, useEffect, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { RunCtx } from "../context.ts";
 import Ballot, { openBallotTab } from "../Ballot.tsx";
 import { select, resimulate, undo, resetAll, shareHash, useApp } from "../../state/store.ts";
@@ -88,6 +89,52 @@ function Icon({ kind }: { kind: Node["icon"] }) {
   );
 }
 
+/** the toolbar's 16-pixel buttons */
+function Tool({ kind }: { kind: "back" | "forward" | "up" | "tree" | "refresh" | "export" | "help" }) {
+  const d = {
+    back: <path d="M2 8l6-5v3h6v4H8v3z" fill="currentColor" />,
+    forward: <path d="M14 8L8 3v3H2v4h6v3z" fill="currentColor" />,
+    up: (
+      <>
+        <path d="M1.5 5.5h5l1 1.5h7v6.5h-13z" fill="#ffe08a" stroke="#806000" />
+        <path d="M8 13V7.5M5.5 10L8 7.5l2.5 2.5" fill="none" stroke="#000" strokeWidth="1.4" />
+      </>
+    ),
+    tree: (
+      <>
+        <rect x="1.5" y="2.5" width="13" height="11" fill="#fff" stroke="#000" />
+        <rect x="2" y="3" width="12" height="2" fill="#0a246a" />
+        <rect x="2" y="5" width="4.5" height="8" fill="#d4d0c8" />
+        <path d="M6.5 5v8.5" stroke="#000" />
+      </>
+    ),
+    refresh: (
+      <>
+        <path d="M12.5 8A4.5 4.5 0 1 1 10.7 4.4" fill="none" stroke="#008000" strokeWidth="2" />
+        <path d="M9 1.5l4.5 2-3 3.5z" fill="#008000" />
+      </>
+    ),
+    export: (
+      <>
+        <path d="M2.5 1.5h7l3 3v10h-10z" fill="#fff" stroke="#404040" />
+        <path d="M4.5 6h6M4.5 8.5h6M4.5 11h4" stroke="#808080" />
+        <path d="M9.5 1.5v3h3" fill="none" stroke="#404040" />
+      </>
+    ),
+    help: (
+      <>
+        <rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#404040" />
+        <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0a246a" fontFamily="Tahoma, sans-serif">?</text>
+      </>
+    ),
+  }[kind];
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      {d}
+    </svg>
+  );
+}
+
 export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   const { run, settings } = useContext(RunCtx);
   const selected = useApp((s) => s.selected);
@@ -99,6 +146,8 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   const [menu, setMenu] = useState<string | null>(null);
   const [treeOn, setTreeOn] = useState(true);
   const [status, setStatus] = useState("");
+  const [tab, setTab] = useState<"tree" | "fav">("tree");
+  const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const pres = settings.chamber === "president";
 
   const places: Node[] = [...run.entities]
@@ -169,7 +218,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
   useEffect(() => {
-    const f = () => setMenu(null);
+    const f = () => (setMenu(null), setCtx(null));
     window.addEventListener("click", f);
     return () => window.removeEventListener("click", f);
   }, []);
@@ -200,8 +249,9 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     { label: t("foot.undo"), run: undo },
     { label: t("foot.copy"), run: link },
   ];
+  if (node.startsWith("place:")) actions.push({ label: t("rd.closePlace"), run: () => select(null) });
   const menus: Record<string, { label: string; run: () => void }[]> = {
-    file: [
+    console: [
       { label: t("foot.copy"), run: link },
       { label: t("foot.reset"), run: resetAll },
       { label: t("rd.exit"), run: () => setPrefs({ theme: "ballot" }) },
@@ -211,6 +261,10 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
       { label: t(treeOn ? "rd.hideTree" : "rd.showTree"), run: () => setTreeOn(!treeOn) },
       { label: t("rd.map"), run: () => go("map") },
       { label: t("rd.seats"), run: () => go("seats") },
+    ],
+    window: [
+      { label: t(treeOn ? "rd.hideTree" : "rd.showTree"), run: () => setTreeOn(!treeOn) },
+      { label: `1 ${t("rd.root")}`, run: () => go("root") },
     ],
     help: [{ label: t("rd.about"), run: () => go("about") }],
   };
@@ -267,12 +321,50 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     }
   })();
 
+  const openCtx = (e: ReactMouseEvent, id?: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (id && id !== node) go(id);
+    setMenu(null);
+    setCtx({ x: e.clientX, y: e.clientY });
+  };
+  const drop = (items: { label: string; run: () => void }[]) =>
+    items.map((x) => (
+      <button
+        key={x.label}
+        type="button"
+        role="menuitem"
+        onClick={(e) => {
+          e.stopPropagation();
+          setMenu(null);
+          setCtx(null);
+          x.run();
+        }}
+      >
+        {x.label}
+      </button>
+    ));
+  const menuBar = (names: string[]) =>
+    names.map((m) => (
+      <div key={m} className="mmc-menu-item">
+        <button type="button" role="menuitem" aria-haspopup="true" aria-expanded={menu === m} onClick={(e) => (e.stopPropagation(), setCtx(null), setMenu(menu === m ? null : m))} onMouseEnter={() => menu && setMenu(m)}>
+          {t(`rd.m.${m}` as Key)}
+        </button>
+        {menu === m && (
+          <div className="mmc-drop" role="menu">
+            {drop(menus[m])}
+          </div>
+        )}
+      </div>
+    ));
+  const favs: Node[] = (tree.kids ?? []).find((k) => k.id === "results")?.kids ?? [];
+
   const row = (n: Node, depth: number): ReactNode => {
     const kids = n.kids ?? [];
     const isOpen = open.has(n.id);
     return (
-      <li key={n.id} role="treeitem" aria-expanded={kids.length ? isOpen : undefined} aria-selected={node === n.id}>
-        <div className="mmc-row" style={{ paddingInlineStart: depth * 19 }}>
+      <li key={n.id} className={kids.length ? undefined : "leaf"} role="treeitem" aria-expanded={kids.length ? isOpen : undefined} aria-selected={node === n.id} data-depth={depth}>
+        <div className="mmc-row">
           {kids.length ? (
             <button type="button" className="mmc-pm" aria-label={n.label} onClick={() => toggle(n.id)}>
               {isOpen ? "−" : "+"}
@@ -280,7 +372,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
           ) : (
             <span className="mmc-pm none" />
           )}
-          <button type="button" className={`mmc-node${node === n.id ? " on" : ""}`} onClick={() => go(n.id)} onDoubleClick={() => kids.length && toggle(n.id)}>
+          <button type="button" className={`mmc-node${node === n.id ? " on" : ""}`} onClick={() => go(n.id)} onDoubleClick={() => kids.length && toggle(n.id)} onContextMenu={(e: ReactMouseEvent) => openCtx(e, n.id)}>
             <Icon kind={n.icon} />
             <span>{n.label}</span>
           </button>
@@ -303,91 +395,69 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
           <i>×</i>
         </span>
       </div>
-      <div className="mmc-menu" role="menubar" onClick={(e) => e.stopPropagation()}>
-        {(["file", "action", "view", "help"] as const).map((m) => (
-          <div key={m} className="mmc-menu-item">
-            <button type="button" role="menuitem" aria-haspopup="true" aria-expanded={menu === m} onClick={() => setMenu(menu === m ? null : m)} onMouseEnter={() => menu && setMenu(m)}>
-              {t(`rd.m.${m}` as Key)}
-            </button>
-            {menu === m && (
-              <div className="mmc-drop" role="menu">
-                {menus[m].map((x) => (
-                  <button
-                    key={x.label}
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenu(null);
-                      x.run();
-                    }}
-                  >
-                    {x.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        ))}
+      <div className="mmc-menu" role="menubar">
+        {menuBar(["console", "window", "help"])}
       </div>
-      <div className="mmc-tools" role="toolbar">
-        <button type="button" title={t("rd.back")} disabled={!past.length} onClick={back}>
-          ◀
-        </button>
-        <button type="button" title={t("rd.forward")} disabled={!ahead.length} onClick={forward}>
-          ▶
-        </button>
-        <span className="mmc-sep" />
-        <button type="button" title={t("rd.up")} disabled={path.length < 2} onClick={up}>
-          ⇧
-        </button>
-        <button type="button" title={t(treeOn ? "rd.hideTree" : "rd.showTree")} aria-pressed={treeOn} onClick={() => setTreeOn(!treeOn)}>
-          ▤
-        </button>
-        <span className="mmc-sep" />
-        <button type="button" title={t("view.resim")} onClick={() => (resimulate(), setStatus(t("view.resimDone")))}>
-          ⟳
-        </button>
-        <button type="button" title={t("foot.copy")} onClick={link}>
-          ⎘
-        </button>
-        <button type="button" title={t("rd.about")} onClick={() => go("about")}>
-          ?
-        </button>
+      <div className="mmc-rebar">
+        <div className="mmc-menu inner" role="menubar">
+          {menuBar(["action", "view"])}
+        </div>
+        <span className="mmc-grip" />
+        <div className="mmc-tools" role="toolbar">
+          <button type="button" title={t("rd.back")} disabled={!past.length} onClick={back}>
+            <Tool kind="back" />
+          </button>
+          <button type="button" title={t("rd.forward")} disabled={!ahead.length} onClick={forward}>
+            <Tool kind="forward" />
+          </button>
+          <span className="mmc-sep" />
+          <button type="button" title={t("rd.up")} disabled={path.length < 2} onClick={up}>
+            <Tool kind="up" />
+          </button>
+          <button type="button" title={t(treeOn ? "rd.hideTree" : "rd.showTree")} aria-pressed={treeOn} onClick={() => setTreeOn(!treeOn)}>
+            <Tool kind="tree" />
+          </button>
+          <span className="mmc-sep" />
+          <button type="button" title={t("view.resim")} onClick={() => (resimulate(), setStatus(t("view.resimDone")))}>
+            <Tool kind="refresh" />
+          </button>
+          <button type="button" title={t("foot.copy")} onClick={link}>
+            <Tool kind="export" />
+          </button>
+          <span className="mmc-sep" />
+          <button type="button" title={t("rd.about")} onClick={() => go("about")}>
+            <Tool kind="help" />
+          </button>
+        </div>
       </div>
       {parts.live}
       <div className={`mmc-body${treeOn ? "" : " no-tree"}`}>
         {treeOn && (
           <nav className="mmc-tree" aria-label={t("rd.tree")}>
-            <ul role="tree">{row(tree, 0)}</ul>
+            <div className="mmc-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={tab === "tree"} onClick={() => setTab("tree")}>
+                {t("rd.tabTree")}
+              </button>
+              <button type="button" role="tab" aria-selected={tab === "fav"} onClick={() => setTab("fav")}>
+                {t("rd.tabFav")}
+              </button>
+            </div>
+            <div className="mmc-tree-in">
+              <ul role="tree">{tab === "tree" ? row(tree, 0) : favs.map((f) => row(f, 0))}</ul>
+            </div>
           </nav>
         )}
-        <main className={`mmc-pane node-${node.split(":")[0]}`}>{content}</main>
-        <aside className="mmc-actions" aria-label={t("rd.actions")}>
-          <h2>{t("rd.actions")}</h2>
-          <h3>{cur.label}</h3>
-          <ul>
-            {actions.map((a) => (
-              <li key={a.label}>
-                <button type="button" onClick={a.run}>
-                  {a.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-          {node.startsWith("place:") && (
-            <>
-              <h3>{placeName(node.slice(6), cur.label)}</h3>
-              <ul>
-                <li>
-                  <button type="button" onClick={() => select(null)}>
-                    {t("rd.closePlace")}
-                  </button>
-                </li>
-              </ul>
-            </>
-          )}
-        </aside>
+        <main className={`mmc-pane node-${node.split(":")[0]}`} onContextMenu={(e: ReactMouseEvent) => (e.target as HTMLElement).closest("a, input, select, textarea, svg") ? undefined : openCtx(e)}>
+          {content}
+        </main>
       </div>
+      {ctx && (
+        <div className="mmc-drop mmc-ctx" role="menu" style={{ left: ctx.x, top: ctx.y }} onClick={(e) => e.stopPropagation()}>
+          {drop(actions)}
+          <hr />
+          {drop([{ label: t(treeOn ? "rd.hideTree" : "rd.showTree"), run: () => setTreeOn(!treeOn) }])}
+        </div>
+      )}
       <div className="mmc-status" role="status">
         <span>{status || `${chamberName(settings)}: ${t("app.needed", { n: run.majority })}`}</span>
         <span>{run.pending > 0 ? t("map.loadingPlansShort") : ""}</span>

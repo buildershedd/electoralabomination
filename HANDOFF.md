@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (late evening) · Claude
+- **View** is the first Aero look, back as its own theme: the old Aero rules in `themes-retro.css`, `themes-kit.css` and `themes-hig.css` now match `:is([data-theme="aero"], [data-theme="view"])`, and `fx.ts` gives it Aero's effects. Aero keeps the UX Guide rework in `themes-win.css`.
+- **Redmond is closer to Windows 2000's MMC 1.2**: the frame's Console/Window/Help menus, then a rebar with the Action and View menus and drawn toolbar icons on one line; the tree pane has Tree and Favorites tabs and dotted lines; the selection goes grey when the tree loses focus; group-box captions sit on the etched line; settings pages are grey property pages with right-aligned 75 px buttons; everything is 8 pt Tahoma (theme size 11). **The Actions pane is gone** (it came with MMC 3.0); its actions are in the Action menu and a right-click menu.
+- **Aqua is closer to Mac OS X 10.0**: a blue desktop, a 22 px pinstriped menu bar (bold app name, then the commands as menu titles), one pinstriped document window with gel window buttons and a centred title, recessed group boxes inside, centred gel tab segments, pop-up menus with the blue double-arrow cap.
+- **Fluent is closer to Windows 11**: a 48 px title bar on Mica (app mark, caption-size title, subtle commands, caption glyphs), the content layer with its rounded top corner, a Segmented control and SelectorBar tabs with the accent pill, ComboBox chevrons, 4 px settings cards.
+- Gotcha: when copying ea3 back to the repo, skip `routes/__root.tsx` too (ea3's copy lacks the repo's stylesheet links).
+
 ## 2026-12-03 (evening) · Claude
 - **Three new themes** in `src/theme/themes.ts` with their CSS in `src/themes-win.css` (registered in `__root.tsx` and the build): **Redmond** (Windows 2000), **Aqua** (Mac OS X 10.0) and **Fluent** (Windows 11, with a dark variant `fluent-dark` that follows the device).
 - **Redmond is a different layout**, `src/ui/redmond/RedmondApp.tsx`: a management console with a title bar, menus (File, Action, View, Help), a toolbar, a console tree (Scenario settings, Results, every state, Election night, About), the selected node in the centre pane and an Actions pane. To share pieces with it, `App.tsx` now builds `headJsx`, `extrasJsx`, `mapJsx`, `chamberJsx` and `aboutJsx` once. Scenario nodes open one ballot tab through the new `openBallotTab(id)` in `Ballot.tsx`; the ballot's own tabs are hidden inside the console.
