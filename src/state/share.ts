@@ -40,6 +40,7 @@ export function fromB32(str: string): Uint8Array {
 }
 
 const KEY: Record<string, string> = {
+  decade: "e",
   chamber: "c",
   houseSize: "z",
   system: "y",
@@ -160,6 +161,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
     out[KEY[key]] = value;
   };
 
+  if (s.decade && s.decade !== "2020") put("decade", s.decade);
   if (s.chamber !== DEFAULT_SETTINGS.chamber) put("chamber", CHAMBER[s.chamber] ?? s.chamber);
   if (s.houseSize !== DEFAULT_SETTINGS.houseSize) put("houseSize", s.houseSize);
   if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);

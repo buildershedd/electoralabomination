@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { sizePresets } from "../engine/defaults.ts";
+import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import Cli from "./Cli.tsx";
 import { update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
@@ -89,10 +90,34 @@ export function chooseChamber(c: Chamber) {
   update((s) => ({ chamber: c, system: SYSTEMS[c].includes(s.system) ? s.system : SYSTEMS[c][0] }));
 }
 
-function SeatSize({ s }: { s: Settings }) {
-  const presets = sizePresets(s.expanded);
+/** Switch decade: the same preset House size (its count differs by census), and no 2026 starting point before the 2020s. */
+export function chooseDecade(d: DecadeId) {
+  update((s) => {
+    const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
+    return { decade: d === "2020" ? undefined : d, houseSize: sizePresets(s.expanded, d)[i].n, baseline: d !== "2020" && s.baseline === "2026" ? "2024" : s.baseline };
+  });
+}
+
+function DecadePick({ s }: { s: Settings }) {
+  const cur = decadeOf(s.decade).id;
   return (
-    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t("size.noteElectors", { n: s.houseSize + (s.expanded ? 142 : 100) + 3 }) : t("size.note")}>
+    <Contest id="decade" title={t("dec.q")} note={t("dec.note")}>
+      <div className="opts two">
+        {DECADE_IDS.map((d) => {
+          const x = DECADES[d];
+          return (
+            <Oval key={d} name="decade" checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
+          );
+        })}
+      </div>
+    </Contest>
+  );
+}
+
+function SeatSize({ s }: { s: Settings }) {
+  const presets = sizePresets(s.expanded, s.decade);
+  return (
+    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(decadeOf(s.decade).dcVotes ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : t("size.note")}>
       <div className="opts two">
         {presets.map((p) => (
           <Oval key={p.desc} name="size" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
@@ -110,6 +135,7 @@ export default function Ballot() {
   useBallotUi();
   const canUndo = useApp((st) => st.past.length > 0);
   const tabs: { id: string; label: Key }[] = [
+    { id: "decade", label: "tab.decade" },
     ...(moved.has("chamber") ? [] : [{ id: "chamber", label: "tab.chamber" as Key }]),
     ...(s.chamber !== "senate" ? [{ id: "size", label: "tab.size" as Key }] : []),
     { id: "system", label: "tab.system" },
@@ -171,10 +197,12 @@ export default function Ballot() {
         </div>
       )}
 
+      <DecadePick s={s} />
+
       {!moved.has("chamber") && <Contest id="chamber" title={t("chamber.q")}>
         <div className="opts">
           <Oval name="chamber" checked={s.chamber === "house"} onChange={() => setChamber("house")} label={t("chamber.house")} />
-          <Oval name="chamber" checked={s.chamber === "senate"} onChange={() => setChamber("senate")} label={t("chamber.senate")} desc={t("chamber.senateDesc", { n: s.expanded ? 142 : 100 })} />
+          <Oval name="chamber" checked={s.chamber === "senate"} onChange={() => setChamber("senate")} label={t("chamber.senate")} desc={t("chamber.senateDesc", { n: senateSize(s) })} />
           <Oval name="chamber" checked={s.chamber === "president"} onChange={() => setChamber("president")} label={t("chamber.president")} />
         </div>
       </Contest>}
@@ -241,8 +269,8 @@ export default function Ballot() {
       <Contest id="places" title={t("places.q")}>
         <Oval type="checkbox" name="expanded" checked={s.expanded} onChange={() => {
             // keep the same kind of size (Wyoming rule stays the Wyoming rule) when the place list changes
-            const i = Math.max(0, sizePresets(s.expanded).findIndex((p) => p.n === s.houseSize));
-            update({ expanded: !s.expanded, houseSize: sizePresets(!s.expanded)[i].n });
+            const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
+            update({ expanded: !s.expanded, houseSize: sizePresets(!s.expanded, s.decade)[i].n });
           }} label={t("places.expanded")} desc={t("places.expanded.d")} />
       </Contest>
 

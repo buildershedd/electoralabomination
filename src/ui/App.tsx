@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
+import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
 import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { resimulate, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
@@ -128,6 +128,7 @@ export default function App() {
     if (g.status === "ready" && geo && !sim.geo) {
       sim.geo = geo;
       sim.plans = provider;
+      sim.history = history;
     }
     beginRun();
     const eff = withTickets(settings);

@@ -1,0 +1,25 @@
+# Decades: data and how it is built
+
+Everything the decade setting (1930s-2030s) uses, and the scripts that build it.
+
+## Sources
+- `data/seats.csv`: House seats per state after the 1930-2020 censuses (Wikipedia, "United States congressional apportionment").
+- `data/pops.csv`: census populations 1930-2010 (Wikipedia, "List of U.S. states and territories by historical population").
+- `data/est2025.csv`: Census Bureau July 2025 estimates and the 2020 census (Wikipedia, "List of U.S. states and territories by population").
+- `data/proj2030.json`: the 2030s. Each state's 2020 census grown at its April 2020 - July 2025 pace to April 2030, then Huntington-Hill at 435. The result matches the published forecasts (Brennan Center, January 2026) except for four one-seat differences.
+- `data/s1932.csv`, `s1940.csv`, `s1952.csv`: presidential votes by state (Wikipedia election articles, "Results by state").
+- `data/extra.csv`: Alaska, Hawaii and DC for 1960-1992, which the county file lacks (Wikipedia).
+- County results: 1960, 1968 and 1992 from `jrnold/qss-data` (`data-raw/csv/elections.csv`); 2016 and 2020 from `tonmcg/US_County_Level_Election_Results_08-20`. Both are on GitHub.
+- County results for 1932, 1940 and 1952 are **estimates**. Each state's real result is laid over its 1960 county pattern. Real pre-1960 county data is only in paid or login-only sets (Dave Leip, ICPSR). If such data is added later, `counties.py` is the place to swap it in.
+- Historic district maps: Lewis, DeVine, Pitcher and Martis, "Digital Boundary Definitions of United States Congressional Districts, 1789-2012" (UCLA), GeoJSON at `github.com/JeffreyBLewis/congressional-district-boundaries`. The Congresses used are the 74th (1935), 78th (1943), 83rd (1953), 88th (1963), 103rd (1993) and 113th (2013). `data/real_districts.json` holds the numbered districts per state; a state's other seats were elected at large.
+
+## Build
+    python3 tools/decades/counties.py <hist dir> public          # public/h/<year>.json
+    python3 tools/decades/gen-decades.py <hist dir> .              # src/data/decadeTables.ts
+    node --experimental-strip-types tools/decades/hist-cd.ts <Lewis GeoJson dir> <congress> public   # m/<ID>/r<n>-c<congress>.bin
+    node --experimental-strip-types tools/decades/premake-decades.ts <shard> <shards>                 # computer-drawn maps the decades need
+    node --experimental-strip-types tools/bundle-plans.ts          # mb/d<decade>-<group>.json
+
+`<hist dir>` holds `res/` (this folder's `data/` plus `counties.json`, which is dumped from `public/geo.json`) and the two GitHub checkouts.
+
+Computer-drawn maps for older decades are drawn on today's precincts and population. Past county populations exist only in login-only sets, so these maps balance today's population, not the decade's. The 435-seat House in the 1930s-2010s uses the real maps.

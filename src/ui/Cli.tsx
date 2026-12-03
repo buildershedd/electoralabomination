@@ -5,6 +5,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import type { Baseline, Chamber, PrFormula, Settings, System } from "../engine/types.ts";
 import { sizePresets } from "../engine/defaults.ts";
+import { DECADE_IDS, decadeOf, type DecadeId } from "../data/decades.ts";
 import { emptyTicket } from "../engine/tickets.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
 import { resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
@@ -20,7 +21,7 @@ import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setL
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
-import { chooseChamber, SYSTEMS } from "./Ballot.tsx";
+import { chooseChamber, chooseDecade, SYSTEMS } from "./Ballot.tsx";
 import { fmt, pct } from "./util.ts";
 
 type Kind = "in" | "out" | "ok" | "err" | "head";
@@ -30,7 +31,7 @@ interface Row {
 }
 
 const onOff = (v: boolean) => (v ? "on" : "off");
-const SETTINGS = ["chamber", "size", "system", "mene", "formula", "threshold", "baseline", "squeeze", "expanded"] as const;
+const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "threshold", "baseline", "squeeze", "expanded"] as const;
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
@@ -45,15 +46,16 @@ const CHAMBERS: Chamber[] = ["house", "senate", "president"];
 
 /** what each setting is called on the ballot (reusing the ballot's own questions) */
 const LABEL: Record<SettingKey, Key> = {
-  chamber: "chamber.q", size: "size.q", system: "sys.q", mene: "sys.mene", formula: "sys.formula", threshold: "sys.threshold",
+  decade: "dec.q", chamber: "chamber.q", size: "size.q", system: "sys.q", mene: "sys.mene", formula: "sys.formula", threshold: "sys.threshold",
   baseline: "base.q", squeeze: "base.squeeze", expanded: "places.expanded",
 };
 
 /** the choices a setting takes right now (empty: a number) */
 function choices(k: SettingKey, s: Settings): string[] {
   switch (k) {
+    case "decade": return [...DECADE_IDS];
     case "chamber": return CHAMBERS;
-    case "size": return sizePresets(s.expanded).map((p) => String(p.n));
+    case "size": return sizePresets(s.expanded, s.decade).map((p) => String(p.n));
     case "system": return SYSTEMS[s.chamber];
     case "formula": return FORMULAS;
     case "baseline": return BASELINES;
@@ -66,6 +68,10 @@ function choices(k: SettingKey, s: Settings): string[] {
 /** a setting's value as typed, and as the ballot says it */
 function value(k: SettingKey, s: Settings): [string, string] {
   switch (k) {
+    case "decade": {
+      const d = decadeOf(s.decade);
+      return [d.id, t("dec.label", { y: d.id })];
+    }
     case "chamber": return [s.chamber, t(`chamber.${s.chamber}` as Key)];
     case "size": return [String(s.houseSize), fmt(s.houseSize)];
     case "system": return [s.system, t(`sys.${s.chamber}.${s.system}` as Key)];
@@ -206,6 +212,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (c.length && !c.includes(v)) return [err(t("cli.badValue", { name: k, list: c.join(" | ") }))];
         const num = Number(v.replace("%", ""));
         switch (k) {
+          case "decade": chooseDecade(v as DecadeId); break;
           case "chamber": chooseChamber(v as Chamber); break;
           case "size": update({ houseSize: Number(v) }); break;
           case "system": update({ system: v as System }); break;
@@ -213,8 +220,8 @@ export default function Cli({ app = false }: { app?: boolean }) {
           case "formula": update({ prFormula: v as PrFormula }); break;
           case "baseline": update({ baseline: v as Baseline }); break;
           case "expanded": {
-            const i = Math.max(0, sizePresets(s.expanded).findIndex((p) => p.n === s.houseSize));
-            update({ expanded: v === "on", houseSize: sizePresets(v === "on")[i].n });
+            const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
+            update({ expanded: v === "on", houseSize: sizePresets(v === "on", s.decade)[i].n });
             break;
           }
           case "threshold":

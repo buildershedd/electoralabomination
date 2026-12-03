@@ -1,6 +1,7 @@
 import type { Settings } from "./types.ts";
 import { BUILTIN_PARTIES, ENTITIES } from "../data/base.ts";
 import { sizeRules } from "./apportion.ts";
+import { entitiesFor, decadeOf } from "../data/decades.ts";
 
 export const DEFAULT_SETTINGS: Settings = {
   chamber: "house",
@@ -26,9 +27,13 @@ export const US_RESIDENT_POP_2020 = 331449281;
 export const MAP_LEAN = 0.3;
 
 /** The House sizes on offer (district maps are premade for exactly these); desc is a translation key. */
-export function sizePresets(expanded: boolean): { n: number; label: string; desc: string }[] {
-  const pops = Object.fromEntries(ENTITIES.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]));
-  const resident = expanded ? Object.values(pops).reduce((a, b) => a + b, 0) - 331108434 + US_RESIDENT_POP_2020 : US_RESIDENT_POP_2020;
+export function sizePresets(expanded: boolean, decade?: string): { n: number; label: string; desc: string }[] {
+  const d = decadeOf(decade).id;
+  const list = d === "2020" ? ENTITIES : entitiesFor(d);
+  const pops = Object.fromEntries(list.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]));
+  const states = list.reduce((a, e) => (e.kind === "state" ? a + e.pop : a), 0);
+  const usResident = d === "2020" ? US_RESIDENT_POP_2020 : states;
+  const resident = expanded ? Object.values(pops).reduce((a, b) => a + b, 0) - states + usResident : usResident;
   const r = sizeRules(pops, resident);
   const min = Object.keys(pops).length;
   const f = (n: number) => n.toLocaleString("en-US");
@@ -45,10 +50,10 @@ export function sizePresets(expanded: boolean): { n: number; label: string; desc
 }
 
 /** The nearest offered size (old links with a custom size land here). */
-export function nearestPreset(n: number, expanded: boolean): number {
+export function nearestPreset(n: number, expanded: boolean, decade?: string): number {
   let best = 435;
   let bd = Infinity;
-  for (const p of sizePresets(expanded)) {
+  for (const p of sizePresets(expanded, decade)) {
     const d = Math.abs(Math.log(Math.max(1, n) / p.n));
     if (d < bd) [best, bd] = [p.n, d];
   }
@@ -61,7 +66,9 @@ export function nearestPreset(n: number, expanded: boolean): number {
  * House seat is a district, h = half are, for the mixed systems).
  * Null when the House size is not a preset.
  */
-export function planGroup(expanded: boolean, houseSize: number, full: boolean): string | null {
-  const i = sizePresets(expanded).findIndex((p) => p.n === Math.round(houseSize));
-  return i < 0 ? null : `${expanded ? "x" : "s"}${i}${full ? "f" : "h"}`;
+export function planGroup(expanded: boolean, houseSize: number, full: boolean, decade?: string): string | null {
+  const d = decadeOf(decade).id;
+  const i = sizePresets(expanded, d).findIndex((p) => p.n === Math.round(houseSize));
+  if (i < 0) return null;
+  return `${d === "2020" ? "" : `d${d}-`}${expanded ? "x" : "s"}${i}${full ? "f" : "h"}`;
 }

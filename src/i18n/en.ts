@@ -92,6 +92,7 @@ export const en = {
   "chamber.president": "President (Electoral College)",
   "size.q": "How many House seats?",
   "size.noteElectors": "Electors = House seats + 2 per state + 3 for DC: {n} now.",
+  "size.noteElectorsNoDc": "Electors = House seats + 2 per state (DC had no electors until 1964): {n}.",
   "size.note": "Shared out by Huntington–Hill, the method in use since 1941. Every size has its own premade district maps.",
   "size.onePerState": "One per state",
   "size.onePerPlace": "One per place",
@@ -260,6 +261,12 @@ export const en = {
 
   // settings tabs (themes that show one contest at a time)
   "tab.chamber": "Body",
+  "tab.decade": "Decade",
+  "dec.q": "Which decade?",
+  "dec.note": "The decade's census sets how many seats and electoral votes each state has, and which places are states at all. The starting point is that decade's presidential election, and the 435-seat House uses that decade's real congressional map, members elected at large included.",
+  "dec.label": "{y}s",
+  "dec.desc": "{census} census; starts from {year}",
+  "dec.projected": "Projected seats; starts from {year}",
   "tab.size": "Size",
   "tab.system": "System",
   "tab.baseline": "Votes",

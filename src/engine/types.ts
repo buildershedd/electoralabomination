@@ -54,6 +54,8 @@ export type PrFormula = "dhondt" | "sainte-lague" | "hare";
 export type Baseline = "2024" | "2026" | "ideology";
 
 export interface Settings {
+  /** the decade (census) the election is set in, e.g. "1930"; absent = the 2020s */
+  decade?: string;
   chamber: Chamber;
   houseSize: number;
   system: System;

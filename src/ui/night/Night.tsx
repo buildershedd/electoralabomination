@@ -7,6 +7,7 @@ import { buildNight, NIGHT_END, type Contest } from "../../engine/night.ts";
 import { withTickets } from "../../engine/tickets.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { ENTITIES } from "../../data/base.ts";
+import { decadeOf, entitiesFor } from "../../data/decades.ts";
 import { useTheme } from "../../state/prefs.ts";
 import { fmt, isLatin, lang, num, pct, romanInt, shownName, t } from "../../i18n/core.ts";
 import { RunCtx } from "../context.ts";
@@ -171,7 +172,7 @@ function NightView() {
   const th = useTheme();
   const pics = usePictures();
   const eff = useMemo(() => withTickets(settings), [settings]);
-  const night = useMemo(() => buildNight({ run, settings: eff, entities: ENTITIES, seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
+  const night = useMemo(() => buildNight({ run, settings: eff, entities: entitiesFor(decadeOf(settings.decade).id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
   const names = useNames(settings, run.parties);
   const placeName = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e.name]));

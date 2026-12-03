@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
 import type { Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS, nearestPreset } from "../engine/defaults.ts";
@@ -121,10 +122,13 @@ function sanitize(raw: unknown): Settings | null {
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
   if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";
+  if (typeof merged.decade !== "string" || !DECADE_IDS.includes(merged.decade as DecadeId) || merged.decade === "2020") merged.decade = undefined;
+  // the 2026 House vote only exists in the 2020s
+  if (merged.decade && merged.baseline === "2026") merged.baseline = "2024";
   merged.tickets = sanitizeTickets(merged.tickets);
   delete merged.homeSwing;
   // custom sizes and the map controls are gone: old links snap to the nearest offered size
-  merged.houseSize = nearestPreset(Math.round(merged.houseSize), !!merged.expanded);
+  merged.houseSize = nearestPreset(Math.round(merged.houseSize), !!merged.expanded, merged.decade);
   const loose = merged as Record<string, unknown>;
   delete loose.gerrymander;
   delete loose.commissionsNeutral;

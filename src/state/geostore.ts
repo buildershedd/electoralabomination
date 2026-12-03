@@ -10,7 +10,7 @@ import { useSyncExternalStore } from "react";
 import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../engine/premade.ts";
-import { planKey, type PlanProvider } from "../engine/simulate.ts";
+import { planKey, type HistoryProvider, type PlanProvider } from "../engine/simulate.ts";
 import { feature } from "../engine/topojson.ts";
 import { ENTITIES } from "../data/base.ts";
 
@@ -175,6 +175,32 @@ export const provider: PlanProvider = {
     if (failedUnits.has(place)) return false;
     if (n > 1 && missing(planKey(place, n, real), group) && (!real || missing(planKey(place, n, false), group))) return false;
     return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
+  },
+};
+
+// ── past elections' county votes (h/<year>.json), for the older decades ─────────
+const pastVotes = new Map<number, Map<string, [number, number, number]>>();
+const pastState = new Map<number, "loading" | "failed">();
+export const history: HistoryProvider = {
+  county(year) {
+    const hit = pastVotes.get(year);
+    if (hit) return hit;
+    if (!pastState.has(year)) {
+      pastState.set(year, "loading");
+      inFlight.add(`h${year}`);
+      fetch(`${base}h/${year}.json`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((obj: Record<string, [number, number, number]>) => {
+          pastVotes.set(year, new Map(Object.entries(obj)));
+          pastState.delete(year);
+        })
+        .catch(() => pastState.set(year, "failed"))
+        .finally(() => {
+          inFlight.delete(`h${year}`);
+          bump();
+        });
+    }
+    return undefined;
   },
 };
 

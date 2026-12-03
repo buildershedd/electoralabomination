@@ -33,7 +33,7 @@ export function useCounties(night: Night): Counties {
     for (const c of night.contests) {
       if (!c.major) continue;
       const fips = ID_TO_FIPS.get(c.place);
-      const def = ENTITIES.find((e) => e.id === c.place);
+      const def = sim.entities.find((e) => e.id === c.place) ?? ENTITIES.find((e) => e.id === c.place);
       if (!fips || !def || !geo.byState.has(fips)) continue;
       const ids = geo.byState.get(fips)!;
       const order = [...ids].sort((a, b) => geo!.counties[a].pop - geo!.counties[b].pop);

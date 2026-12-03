@@ -7,20 +7,28 @@ import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
 import type { GeoData, Units } from "./geo.ts";
 import type { Plan } from "./redistrict.ts";
+import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 
 export interface PlanProvider {
   /**
    * The premade plan for a place with n districts (and the units it is built
    * on), if loaded; otherwise starts loading it and returns undefined.
-   * real: the actual 2024 congressional districts (435-seat House only).
+   * real: the actual 2024 congressional districts (435-seat House only), or the tag of a
+   * decade's real map ("c74" = the 74th Congress's districts).
    * group: the premade-map bundle this count belongs to (planGroup), when known.
    */
-  get(place: string, n: number, real: boolean, group?: string | null): { plan: Plan; units: Units } | undefined;
+  get(place: string, n: number, real: boolean | string, group?: string | null): { plan: Plan; units: Units } | undefined;
   /** whether a premade plan exists at all (else the statistical districts are final) */
-  has?(place: string, n: number, real: boolean, group?: string | null): boolean;
+  has?(place: string, n: number, real: boolean | string, group?: string | null): boolean;
 }
 
-export const planKey = (place: string, n: number, real: boolean) => `${place}|${n}${real ? "|real" : ""}`;
+/** Past elections' votes by county, for decades that start from them (loaded on demand). */
+export interface HistoryProvider {
+  /** county FIPS → [Dem, Rep, total] votes in that year's presidential election; undefined while loading */
+  county(year: number): Map<string, [number, number, number]> | undefined;
+}
+
+export const planKey = (place: string, n: number, real: boolean | string) => `${place}|${n}${real === true ? "|real" : real ? `|real-${real}` : ""}`;
 
 /** Keep per-district vote shares only when the whole run has at most this many districts. */
 const KEEP_SHARES_LIMIT = 20000;
@@ -44,10 +52,22 @@ function atLarge(sharesPct: number[], keep: boolean): DistrictResult {
 /** Areas inside a place (districts, counties, precincts) placed by ideology; see Simulator.areaIdeology. */
 type Ideo = { pos: Float32Array; off: Float32Array; w: Float64Array; ok: Uint8Array };
 
+/** one decade's places, vote model and 435-seat apportionment */
+interface World {
+  entities: EntityDef[];
+  model: VoteModel;
+  seatsAt435: Record<string, number>;
+}
+
 export class Simulator {
-  readonly model: VoteModel;
-  readonly entities: EntityDef[];
+  model: VoteModel;
+  entities: EntityDef[];
   private seatsAt435: Record<string, number>;
+  private readonly builtins: PartyDef[];
+  private readonly worlds = new Map<string, World>();
+  /** the decade the last call was for */
+  private decade: DecadeId = "2020";
+  history: HistoryProvider | null = null;
   private offsetCache = new Map<string, number[]>();
   geo: GeoData | null = null;
   plans: PlanProvider | null = null;
@@ -71,7 +91,8 @@ export class Simulator {
   private areaIdeology(key: object, e: EntityDef, baseline: Settings["baseline"], d: ArrayLike<number>, r: ArrayLike<number>, t: ArrayLike<number>, pop: ArrayLike<number>, area: ArrayLike<number>): Ideo {
     let byMode = this.ideoCache.get(key);
     if (!byMode) this.ideoCache.set(key, (byMode = new Map()));
-    const hit = byMode.get(baseline);
+    const mode = `${baseline}@${this.decade}`;
+    const hit = byMode.get(mode);
     if (hit) return hit;
     const n = d.length;
     const ok = new Uint8Array(n);
@@ -103,14 +124,15 @@ export class Simulator {
       pos.set(p, q * 3);
     }
     const out = { pos, off, w, ok };
-    byMode.set(baseline, out);
+    byMode.set(mode, out);
     return out;
   }
 
   /** A plan's districts, as areas (see areaIdeology). */
-  districtIdeology(plan: Plan, u: Units, e: EntityDef, baseline: Settings["baseline"]): Ideo {
-    const cached = this.ideoCache.get(plan)?.get(baseline);
+  districtIdeology(plan: Plan, u0: Units, e: EntityDef, baseline: Settings["baseline"]): Ideo {
+    const cached = this.ideoCache.get(plan)?.get(`${baseline}@${this.decade}`);
     if (cached) return cached;
+    const u = this.unitsIn(u0);
     const n = plan.n;
     const d = new Float64Array(n);
     const r = new Float64Array(n);
@@ -199,14 +221,17 @@ export class Simulator {
     const out = new Map<number, { s: number[]; w: number }>();
     const ids = e.fips && geo ? geo.byState.get(e.fips) : undefined;
     if (!geo || !ids?.length) return out;
+    this.use(s);
     const cs = ids.map((ci) => geo.counties[ci]);
+    const past = this.pastVotes();
+    const v = (c: (typeof cs)[number]) => past?.get(c.fips) ?? [c.d, c.r, c.t];
     const ideo = this.areaIdeology(
-      ids,
+      past ? this.keyFor(ids, past) : ids,
       e,
       s.baseline,
-      cs.map((c) => c.d),
-      cs.map((c) => c.r),
-      cs.map((c) => c.t),
+      cs.map((c) => v(c)[0]),
+      cs.map((c) => v(c)[1]),
+      cs.map((c) => v(c)[2]),
       cs.map((c) => c.pop),
       cs.map((c) => c.area),
     );
@@ -217,18 +242,100 @@ export class Simulator {
   }
 
   /** Current-scenario shares (fractions, [unit * P + party]) for each precinct of place e, by ideology. */
-  unitShares(e: EntityDef, u: Units, s: Settings, stateShares: number[]): { s: Float64Array; w: Float64Array } {
+  unitShares(e: EntityDef, u0: Units, s: Settings, stateShares: number[]): { s: Float64Array; w: Float64Array } {
+    this.use(s);
+    const u = this.unitsIn(u0);
     const ideo = this.areaIdeology(u, e, s.baseline, u.d, u.r, u.t, u.pop, u.area);
     return { s: this.fitAreas(e, ideo, s, stateShares), w: ideo.w };
   }
 
   constructor(entities: EntityDef[], builtins: PartyDef[]) {
-    this.entities = entities;
-    this.model = new VoteModel(entities, builtins);
+    this.builtins = builtins;
+    const w = this.makeWorld(entities, null);
+    this.worlds.set("2020", w);
+    this.entities = w.entities;
+    this.model = w.model;
+    this.seatsAt435 = w.seatsAt435;
+  }
+
+  private makeWorld(entities: EntityDef[], seats: Record<string, number> | null): World {
+    const model = new VoteModel(entities, this.builtins);
     const usPops = Object.fromEntries(entities.filter((e) => e.kind === "state").map((e) => [e.id, e.pop]));
-    this.seatsAt435 = huntingtonHill(usPops, 435);
-    const perSeat = 331108434 / 435;
-    for (const e of entities) if (e.kind === "expanded") this.seatsAt435[e.id] = Math.max(1, Math.round(e.pop / perSeat));
+    const seatsAt435 = seats ? { ...seats } : huntingtonHill(usPops, 435);
+    const usTotal = entities.reduce((a, e) => (e.kind === "state" ? a + e.pop : a), 0);
+    const perSeat = usTotal / 435;
+    for (const e of entities) if (e.kind === "expanded") seatsAt435[e.id] = Math.max(1, Math.round(e.pop / perSeat));
+    return { entities, model, seatsAt435 };
+  }
+
+  /** switch to the decade these settings are set in (each decade's model is built once) */
+  use(s: Settings) {
+    const d = decadeOf(s.decade).id;
+    if (d === this.decade) return;
+    let w = this.worlds.get(d);
+    if (!w) {
+      w = this.makeWorld(entitiesFor(d), decadeSeats(d));
+      this.worlds.set(d, w);
+    }
+    this.entities = w.entities;
+    this.model = w.model;
+    this.seatsAt435 = w.seatsAt435;
+    this.decade = d;
+  }
+
+  /** the year the current decade starts from, when its county votes differ from the 2024 map's */
+  private pastYear(): number | null {
+    const y = DECADES[this.decade].year;
+    return y === 2024 ? null : y;
+  }
+  /** the current decade's county votes (undefined: 2024's, or still loading) */
+  private pastVotes(): Map<string, [number, number, number]> | undefined {
+    const y = this.pastYear();
+    return y === null ? undefined : this.history?.county(y);
+  }
+  private keys = new WeakMap<object, WeakMap<object, object>>();
+  /** a cache key for an area set under one year's votes */
+  private keyFor(base: object, votes: object): object {
+    let m = this.keys.get(base);
+    if (!m) this.keys.set(base, (m = new WeakMap()));
+    let k = m.get(votes);
+    if (!k) m.set(votes, (k = {}));
+    return k;
+  }
+  private derived = new WeakMap<Units, WeakMap<object, Units>>();
+  /**
+   * A place's units with the current decade's votes: each county's votes that year shared
+   * among its units by population (the precinct pattern of 2024 says nothing about 1932).
+   */
+  unitsIn(u: Units): Units {
+    const past = this.pastVotes();
+    if (!past || !this.geo || u.regions) return u;
+    let m = this.derived.get(u);
+    if (!m) this.derived.set(u, (m = new WeakMap()));
+    const hit = m.get(past);
+    if (hit) return hit;
+    const popBy = new Map<number, number>();
+    for (let i = 0; i < u.n; i++) popBy.set(u.county[i], (popBy.get(u.county[i]) ?? 0) + Math.max(u.pop[i], 1));
+    const d = new Float64Array(u.n);
+    const r = new Float64Array(u.n);
+    const t = new Float64Array(u.n);
+    for (let i = 0; i < u.n; i++) {
+      const c = this.geo.counties[u.county[i]];
+      const v = c ? past.get(c.fips) : undefined;
+      if (!v) {
+        d[i] = u.d[i];
+        r[i] = u.r[i];
+        t[i] = u.t[i];
+        continue;
+      }
+      const f = Math.max(u.pop[i], 1) / (popBy.get(u.county[i]) ?? 1);
+      d[i] = v[0] * f;
+      r[i] = v[1] * f;
+      t[i] = v[2] * f;
+    }
+    const out: Units = { ...u, d, r, t };
+    m.set(past, out);
+    return out;
   }
 
   inPlay(s: Settings): EntityDef[] {
@@ -240,6 +347,10 @@ export class Simulator {
   }
 
   apportion(s: Settings): Record<string, number> {
+    this.use(s);
+    // the 435-seat House of a past (or projected) decade is the real apportionment
+    const exact = decadeSeats(this.decade);
+    if (exact && Math.round(s.houseSize) === 435 && !s.expanded) return { ...exact };
     const pops = Object.fromEntries(
       this.entities.filter((e) => e.kind === "state" || (s.expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]),
     );
@@ -286,8 +397,10 @@ export class Simulator {
   private districts(e: EntityDef, n: number, shares: number[], s: Settings, drawer: "R" | "D" | null, keep: boolean): { list: DistrictResult[]; drawn: boolean; key: string | null; pending: boolean } {
     const { a, b, sign } = this.axis(shares, s, drawer);
     if (a === b) return { list: Array.from({ length: n }, () => ({ shares: [], winner: a, margin: 1 })), drawn: true, key: null, pending: false };
-    const real = !s.expanded && s.houseSize === 435 && n === (this.seatsAt435[e.id] ?? -1);
-    const group = planGroup(s.expanded, s.houseSize, n === this.curHouse[e.id]);
+    const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
+    const congress = DECADES[this.decade].congress;
+    const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
+    const group = planGroup(s.expanded, s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
     const mappable = ((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has);
     if (this.geo && this.plans && mappable) {
       const got = this.plans.get(e.id, n, real, group);
@@ -305,6 +418,7 @@ export class Simulator {
   }
 
   run(s: Settings): RunResult {
+    this.use(s);
     const P = s.parties.length;
     const entities = this.inPlay(s);
     const house = this.apportion(s);
@@ -338,7 +452,20 @@ export class Simulator {
         const w = pluralityIndex(shares, seed);
         if (w >= 0) seats[w] += n;
       };
-      const fromDistricts = (n: number) => {
+      const fromDistricts = (n0: number) => {
+        // a past decade's real map: some states elected members statewide, the rest by district
+        const real = !s.expanded && Math.round(s.houseSize) === 435 && n0 === house[e.id] && e.kind === "state";
+        const big = real ? atLargeSeats(this.decade, e.id) : 0;
+        const n = real ? realDistricts(this.decade, e.id, n0) : n0;
+        if (big > 0) winnerAll(big);
+        if (n <= 0) {
+          // the whole delegation elected statewide: shown as one statewide district (its seats are counted above)
+          const one = this.geo && this.plans?.get(e.id, 1, false, null);
+          districts = [atLarge(shares, keep)];
+          drawn = !!one;
+          pKey = one ? one.plan.key : null;
+          return;
+        }
         const r = this.districts(e, n, shares, s, drawer, keep);
         districts = r.list;
         drawn = r.drawn;
