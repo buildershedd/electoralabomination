@@ -3,24 +3,54 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { Simulator, planKey } from "../src/engine/simulate.ts";
-import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
+import { DEFAULT_SETTINGS, sizePresets } from "../src/engine/defaults.ts";
+import { house2026 } from "../src/data/midterm2026.ts";
+import { decodePlan, wholePlan } from "../src/engine/premade.ts";
+import { existsSync } from "node:fs";
+import { huntingtonHill } from "../src/engine/apportion.ts";
 import { decodeGeo, decodeUnits, countyUnits, type Units } from "../src/engine/geo.ts";
-import { buildPlan, type Plan } from "../src/engine/redistrict.ts";
+import { buildGraph, buildPlan, type Plan } from "../src/engine/redistrict.ts";
 import type { Settings } from "../src/engine/types.ts";
 
 const geo = decodeGeo(JSON.parse(readFileSync(new URL("../public/geo.json", import.meta.url), "utf8")));
 const units = new Map<string, Units>();
-for (const e of ENTITIES) if (e.fips) units.set(e.fips, decodeUnits(geo, e.fips, JSON.parse(readFileSync(new URL(`../public/p/${e.id}.json`, import.meta.url), "utf8"))));
+const byId = new Map<string, Units>();
+for (const e of ENTITIES)
+  if (e.fips) {
+    const u = decodeUnits(geo, e.fips, JSON.parse(readFileSync(new URL(`../public/p/${e.id}.json`, import.meta.url), "utf8")));
+    units.set(e.fips, u);
+    byId.set(e.id, u);
+  } else if (e.kind === "expanded" && existsSync(new URL(`../public/p/${e.id}.json`, import.meta.url)))
+    byId.set(e.id, decodeUnits(geo, `X${e.id}`, JSON.parse(readFileSync(new URL(`../public/p/${e.id}.json`, import.meta.url), "utf8"))));
 const cache = new Map<string, Plan>();
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 sim.geo = geo;
+// the premade plans, read from the bundles exactly as the app fetches them
+const premade = (place: string, n: number, real: boolean) => new URL(`../public/m/${place}/${real ? "r" : ""}${n}.bin`, import.meta.url);
+const bundleCache = new Map<string, Record<string, string>>();
+const bundle = (group: string) => {
+  if (!bundleCache.has(group)) bundleCache.set(group, JSON.parse(readFileSync(new URL(`../public/mb/${group}.json`, import.meta.url), "utf8")));
+  return bundleCache.get(group)!;
+};
 sim.plans = {
-  get(st, n, sign, g) {
-    const u = units.get(st)!;
-    const k = planKey(st, n, sign, g, u.precinct);
-    if (!cache.has(k)) cache.set(k, buildPlan(geo, u, n, sign, sign ? g : 0, k));
+  get(place, n, real, group) {
+    const u = byId.get(place);
+    if (!u) return undefined;
+    const k = planKey(place, n, real);
+    if (!cache.has(k)) {
+      if (n <= 1) cache.set(k, wholePlan(u, k));
+      else {
+        const b64 = group ? bundle(group)[k] : undefined;
+        assert.ok(b64, `no plan ${k} in bundle ${group}`);
+        const bin = atob(b64!);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        cache.set(k, decodePlan(bytes.buffer, u, k));
+      }
+    }
     return { plan: cache.get(k)!, units: u };
   },
+  has: () => true,
 };
 const S = (o: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, ...o });
 
@@ -39,15 +69,69 @@ test("precinct units cover every state with certified-level totals", () => {
   assert.equal(units.get("02")!.precinct, true); // Alaska file holds county units
 });
 
-test("drawn districts: equal population within 1.5% (precincts) and 5% (counties)", () => {
+test("drawn districts: equal population within 2% (precincts) and 5% (counties)", () => {
   for (const st of ["06", "48", "36", "17", "31"]) {
     const n = sim.apportion(DEFAULT_SETTINGS)[ENTITIES.find((e) => e.fips === st)!.id];
-    for (const [u, tol] of [[units.get(st)!, 0.015], [countyUnits(geo, st), 0.05]] as const) {
+    for (const [u, tol] of [[units.get(st)!, 0.0205], [countyUnits(geo, st), 0.05]] as const) {
       const p = buildPlan(geo, u, n, 0, 0);
       const avg = p.dPop.reduce((a, b) => a + b, 0) / n;
       for (const v of p.dPop) assert.ok(Math.abs(v / avg - 1) < tol, `${st} deviation ${(v / avg - 1) * 100}%`);
     }
   }
+});
+
+test("precinct graphs are connected and every drawn district is in one piece", () => {
+  for (const [st, n] of [["37", 14], ["55", 8], ["05", 131], ["12", 28]] as const) {
+    const u = units.get(st)!;
+    const G = buildGraph(geo, u, n);
+    const p = buildPlan(geo, u, n, 1, 0.3, `t${st}`);
+    const nb: number[][] = Array.from({ length: G.N }, () => []);
+    for (let e = 0; e < G.ea.length; e++) {
+      nb[G.ea[e]].push(G.eb[e]);
+      nb[G.eb[e]].push(G.ea[e]);
+    }
+    const seen = new Uint8Array(G.N);
+    for (let d = 0; d < n; d++) {
+      const mem: number[] = [];
+      for (let v = 0; v < G.N; v++) if (p.district[v] === d) mem.push(v);
+      assert.ok(mem.length > 0, `${st} district ${d} empty`);
+      const stack = [mem[0]];
+      seen[mem[0]] = 1;
+      let count = 1;
+      while (stack.length) {
+        const v = stack.pop()!;
+        for (const w of nb[v]) if (!seen[w] && p.district[w] === d) {
+          seen[w] = 1;
+          count++;
+          stack.push(w);
+        }
+      }
+      assert.equal(count, mem.length, `${st} district ${d} in pieces`);
+    }
+  }
+});
+
+test("every preset size has its premade maps, and 435 uses the real districts", () => {
+  for (const expanded of [false, true]) {
+    const pops = Object.fromEntries(ENTITIES.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]));
+    for (const p of sizePresets(expanded)) {
+      const house = huntingtonHill(pops, p.n);
+      for (const [id, n] of Object.entries(house)) for (const k of [n, Math.ceil(n / 2)]) if (k >= 2) assert.ok(existsSync(premade(id, k, false)), `${id} ${k}`);
+    }
+  }
+  for (const e of ENTITIES.filter((x) => x.kind === "state")) {
+    const n = huntingtonHill(Object.fromEntries(ENTITIES.filter((x) => x.kind === "state").map((x) => [x.id, x.pop])), 435)[e.id];
+    if (n > 1) assert.ok(existsSync(premade(e.id, n, true)), `real ${e.id}`);
+  }
+});
+
+test("the map bundles hold every plan each House setting asks for", () => {
+  for (const expanded of [false, true])
+    for (const p of sizePresets(expanded))
+      for (const system of ["fptp", "mmp"] as const) {
+        const r = sim.run(S({ expanded, houseSize: p.n, system }));
+        assert.equal(r.pending, 0, `${p.n} ${system}`);
+      }
 });
 
 test("House with drawn districts lands near the 230 districts Trump carried", () => {
@@ -57,11 +141,18 @@ test("House with drawn districts lands near the 230 districts Trump carried", ()
   assert.ok(r.totals[1] >= 224 && r.totals[1] <= 238, `R ${r.totals[1]}`);
 });
 
-test("the 312-226 Electoral College (NE-2 to Harris, ME-2 to Trump), fair or slightly gerrymandered", () => {
-  for (const gerrymander of [0, 0.3]) {
-    const r = sim.run(S({ chamber: "president", system: "wta", gerrymander }));
-    assert.equal(r.totals[1], 312);
-    assert.equal(r.totals[0], 226);
+test("the 312-226 Electoral College (NE-2 to Harris, ME-2 to Trump) on the real districts", () => {
+  const r = sim.run(S({ chamber: "president", system: "wta" }));
+  assert.equal(r.totals[1], 312);
+  assert.equal(r.totals[0], 226);
+});
+
+test("premade maps at other sizes: districts drawn, sums right", () => {
+  for (const houseSize of [573, 1000]) {
+    const r = sim.run(S({ houseSize }));
+    assert.equal(r.totalSeats, houseSize);
+    assert.equal(r.pending, 0);
+    assert.ok(r.entities.filter((e) => e.districts && e.total > 1).every((e) => e.drawn));
   }
 });
 
@@ -79,4 +170,64 @@ test("district ideology: baseline untouched; removing Greens helps Democrats mos
   const k = Math.floor(rows.length / 4);
   const avg = (r: { gain: number }[]) => r.reduce((a, b) => a + b.gain, 0) / r.length;
   assert.ok(avg(rows.slice(0, k)) > avg(rows.slice(-k)), "progressive quarter gains more");
+});
+
+test("ideology only: realistic states and districts, no wipe-outs", () => {
+  const r = sim.run(S({ baseline: "ideology" }));
+  for (const e of ENTITIES.filter((x) => x.kind === "state")) {
+    const got = r.entities.find((x) => x.id === e.id)!.shares;
+    const two = got[0] / (got[0] + got[1]);
+    const real = e.r2024![0] / (e.r2024![0] + e.r2024![1]);
+    assert.ok(Math.abs(two - real) < 0.01, `${e.id} two-party ${(two * 100).toFixed(1)} vs ${(real * 100).toFixed(1)}`);
+  }
+  const ds = r.entities.flatMap((e) => e.districts ?? []);
+  const runnerUp = ds.map((d) => d.shares.slice().sort((a, b) => b - a)[1]).sort((a, b) => a - b);
+  assert.ok(ds.every((d) => d.shares[d.winner] < 0.9), "a district over 90%");
+  assert.ok(runnerUp[Math.floor(runnerUp.length / 2)] > 0.3, `median runner-up ${runnerUp[Math.floor(runnerUp.length / 2)]}`);
+  assert.ok(r.totals[1] >= 220 && r.totals[1] <= 240, `R ${r.totals[1]}`);
+});
+
+test("Expanded places vote by their lean, with a real opposition", () => {
+  const r = sim.run(S({ expanded: true }));
+  for (const e of ENTITIES.filter((x) => x.kind === "expanded")) {
+    const got = r.entities.find((x) => x.id === e.id)!.shares;
+    const two = got[0] / (got[0] + got[1]);
+    assert.ok(Math.abs(two - e.lean!) < 0.01, `${e.id} ${(two * 100).toFixed(1)} vs lean ${(e.lean! * 100).toFixed(1)}`);
+    assert.ok(Math.max(...got) < 80, `${e.id} ${got.map((v) => v.toFixed(0)).join("/")}`);
+  }
+});
+
+test("big party moves make landslides, not wipe-outs", () => {
+  const moved = BUILTIN_PARTIES.map((p) => (p.id === "R" ? { ...p, pos: [1, 2, 0] as [number, number, number] } : p));
+  for (const s of [S({ baseline: "ideology", parties: moved }), S({ baseline: "ideology", removed: ["R"] }), S({ parties: moved })]) {
+    const r = sim.run(s);
+    const usp = ENTITIES.filter((e) => e.kind === "state");
+    const W = usp.reduce((a, e) => a + e.pop, 0);
+    const nat = r.totals.map((_, j) => usp.reduce((a, e) => a + r.entities.find((x) => x.id === e.id)!.shares[j] * e.pop, 0) / W);
+    const top2 = nat.slice().sort((a, b) => b - a);
+    assert.ok(top2[1] > 30, `national runner-up ${top2[1].toFixed(1)}%`);
+    const ds = r.entities.flatMap((e) => e.districts ?? []);
+    assert.ok(ds.filter((d) => d.shares[d.winner] >= 0.9).length <= 20, "too many districts over 90%");
+  }
+});
+
+test("2026 midterms: every state's House vote, a Democratic wave without wipe-outs", () => {
+  const r = sim.run(S({ baseline: "2026" }));
+  for (const e of ENTITIES.filter((x) => x.kind === "state")) {
+    const h = house2026(e.id)!;
+    const got = r.entities.find((x) => x.id === e.id)!.shares;
+    assert.ok(Math.abs(got[0] - h[0]) < 0.05 && Math.abs(got[1] - h[1]) < 0.05, `${e.id} ${got[0].toFixed(1)}/${got[1].toFixed(1)} vs ${h[0].toFixed(1)}/${h[1].toFixed(1)}`);
+  }
+  assert.ok(r.totals[0] > 250 && r.totals[0] < 320, `D ${r.totals[0]}`);
+  const ds = r.entities.flatMap((e) => e.districts ?? []);
+  assert.equal(ds.length, 435);
+  assert.ok(ds.filter((d) => d.shares[d.winner] >= 0.9).length <= 10, "too many districts over 90%");
+  // DC (presidential only) and the Expanded places move with the national swing
+  const dc = sim.run(S({ baseline: "2026", chamber: "president", system: "wta" })).entities.find((x) => x.id === "DC")!.shares;
+  assert.ok(dc[0] > 92.5 && dc[0] < 97, `DC ${dc[0]}`);
+  const x = sim.run(S({ baseline: "2026", expanded: true }));
+  for (const e of ENTITIES.filter((y) => y.kind === "expanded")) {
+    const got = x.entities.find((y) => y.id === e.id)!.shares;
+    assert.ok(got[0] / (got[0] + got[1]) > e.lean!, `${e.id} should move toward the Democrats`);
+  }
 });

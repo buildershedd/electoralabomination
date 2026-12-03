@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { huntingtonHill, sizeRules } from "../src/engine/apportion.ts";
 import { Simulator } from "../src/engine/simulate.ts";
-import { DEFAULT_SETTINGS, US_RESIDENT_POP_2020 } from "../src/engine/defaults.ts";
+import { DEFAULT_SETTINGS, US_RESIDENT_POP_2020, sizePresets, nearestPreset } from "../src/engine/defaults.ts";
 import { proportional } from "../src/engine/allocate.ts";
 import { naturalOffsets, gerrymander } from "../src/engine/districts.ts";
 import type { Settings } from "../src/engine/types.ts";
@@ -63,11 +63,12 @@ test("FPTP House at 435 is plausible and sums to 435", () => {
   assert.ok(R >= 225 && R <= 235, `R ${R} (calibrated to the 230 districts Trump carried)`);
 });
 
-test("fair maps vs slight gerrymander change the result modestly", () => {
-  const fair = sim.run(S({ gerrymander: 0 })).totals[idx("R")];
-  const slight = sim.run(DEFAULT_SETTINGS).totals[idx("R")];
-  console.log(`  R seats fair ${fair} vs slight ${slight}`);
-  assert.ok(Math.abs(slight - fair) <= 15);
+test("only preset House sizes: custom sizes snap to the nearest one", () => {
+  assert.deepEqual(sizePresets(false).map((p) => p.n), [50, 100, 435, 573, 692, 1000, 11048, 100000]);
+  assert.equal(nearestPreset(440, false), 435);
+  assert.equal(nearestPreset(3000, false), 1000);
+  assert.equal(nearestPreset(60000, false), 100000);
+  assert.equal(nearestPreset(80, true), 71);
 });
 
 test("PR, parallel and WTA sum to house size; MMP may add overhang", () => {

@@ -590,7 +590,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .nb-custom select { min-height: 34px; }
 .nb-hosts { display: grid; gap: 8px; margin: 6px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid #2a3350; }
 .nb-hosts legend { padding: 0; font-weight: 700; }
-.nb-host-field input { min-height: 34px; width: 14em; max-width: 100%; }
+.nb-host-field input { min-height: 34px; width: 14em; max-width: 100%; color: #111; background: #fff; border: 1px solid #98a3be; border-radius: 4px; padding: 0 8px; font: inherit; }
+.nb-host-field input::placeholder { color: #6b7488; }
 .nb-hosts .chip { justify-self: start; }
 .nb-voice-off { font-size: 13px; color: #98a3be; }
 /* controls under the picture */

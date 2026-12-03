@@ -540,7 +540,7 @@ export class HudPainter {
     const f = this.f;
     const hold = holding(p.minute);
     if (p.card) this.card(g, p.card, now);
-    (this.crew ??= new Streamers(this.sc, f, this.lite, this.reduced)).draw(g, p);
+    (this.crew ??= new Streamers(this.sc, f, this.lite, this.reduced)).draw(g, p, now);
     // live badge and the channel's corner mark
     const lw = measure(g, f, t("nb.live"), { size: 18, weight: 800, upper: true, track: 0.06 }) + 34;
     rr(g, 36, 1010, lw, 30, 4);

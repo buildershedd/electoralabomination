@@ -4,6 +4,7 @@
 import { NIGHT_END, nightAt, rng, type Contest, type Night, type NightNow } from "../engine/night.ts";
 import type { Key } from "../i18n/core.ts";
 import { en } from "../i18n/en.ts";
+import { meters } from "./night/meters.ts";
 
 export type Vars = Record<string, string | number>;
 export interface Line {
@@ -65,7 +66,7 @@ export interface Namer {
  *  announcer, who says everything. */
 const LEANS = new Set(["alert", "neon"]);
 /** small talk per team: how many pairs, and who answers */
-const TEAM_BANTER: Record<string, { n: number; who: 0 | 1 | 2 }> = { board: { n: 1, who: 1 }, alert: { n: 1, who: 2 }, public: { n: 1, who: 2 }, central: { n: 2, who: 0 }, neon: { n: 2, who: 1 } };
+const TEAM_BANTER: Record<string, { n: number; who: 0 | 1 | 2 }> = { board: { n: 2, who: 1 }, alert: { n: 2, who: 2 }, public: { n: 2, who: 2 }, central: { n: 3, who: 0 }, neon: { n: 6, who: 1 } };
 const has = (k: string) => (en as Record<string, unknown>)[k] !== undefined;
 function voiced(look: string | undefined, key: Key, party: number, fav: number, seen: Map<string, number>): Key {
   if (!look || look === "studio") return key;
@@ -269,6 +270,16 @@ export function buildScript(night: Night, name: Namer): Script {
   }
   plans.push(seg(NIGHT_END - 2 * LINE, [{ who: 0, key: "nd.wrap", vars: {} }], 2, true));
 
+  // the stream's hosts react out loud as the crashout and excitement meters climb (night/meters.ts)
+  if (name.look === "neon") {
+    const flip = (c: Contest) => {
+      const p = name.prior?.(c) ?? -1;
+      return p >= 0 && p !== c.winner;
+    };
+    const WHO: Record<number, 0 | 1 | 2> = { 1: 1, 2: 2, 3: 0, 4: 0 };
+    for (const x of meters(night, flip).tiers) plans.push(seg(x.at, [{ who: WHO[x.level], key: `nv.neon.${x.side}.${x.level}` as Key, vars: {} }], 3 + (x.level >= 3 ? 2 : 0)));
+  }
+
   // keep the important segments; slide or drop the rest so none overlap
   plans.sort((a, b) => b.prio - a.prio || a.start - b.start);
   const kept: Plan[] = [];
@@ -317,10 +328,12 @@ export function buildScript(night: Night, name: Namer): Script {
   const say = sayer(night.seed);
   const fav = B;
   const partyOf = (l: Line) => (l.key === "nd.win" ? night.winner : typeof l.vars.who === "string" && l.vars.who ? (l.vars.who === name.who(fav) ? fav : A) : -1);
-  const all = [...desks.flatMap((d) => d.lines.map((l) => ({ at: l.at, line: l.line, party: partyOf(l.line) }))), ...ms.filter((m) => m.line).map((m) => ({ at: m.start, line: m.line!, party: m.party }))];
+  const all = [...desks.flatMap((d) => d.lines.map((l) => ({ at: l.at, line: l.line, party: partyOf(l.line), ids: [] as string[] }))), ...ms.filter((m) => m.line).map((m) => ({ at: m.start, line: m.line!, party: m.party, ids: m.ids }))];
   const seen = new Map<string, number>();
   for (const x of all.sort((a, b) => a.at - b.at)) {
-    x.line.key = say(voiced(name.look, x.line.key, x.party, fav, seen));
+    // the stream never lets North Carolina go by without a word for Ray Coper
+    const nc = name.look === "neon" && x.party === fav && x.ids.includes("NC") && (x.line.key as string).startsWith("nr.");
+    x.line.key = nc ? ("nv.neon.r.raycoper" as Key) : say(voiced(name.look, x.line.key, x.party, fav, seen));
     if (name.hosts) x.line.vars = { ...name.hosts, ...x.line.vars };
     if (name.look === "central") x.line.who = 0;
   }
