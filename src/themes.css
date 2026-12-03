@@ -842,7 +842,7 @@
 :root[data-theme="terminal"] body .tty-app .tty-cli .cli-line { border-top: 0; }
 :root[data-theme="terminal"] body .tty-app .tty-mapbox { position: relative; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0 0.5ch; }
 :root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-family: var(--font) !important; font-size: 24px !important; line-height: 1 !important; letter-spacing: 0 !important; }
-:root[data-theme="terminal"] body .tty-app .tty-map-text { margin: 0; flex: 1; min-height: 0; overflow: hidden; white-space: pre; cursor: crosshair; color: #555; }
+:root[data-theme="terminal"] body .tty-app .tty-map-text { margin: 0; flex: 1; min-height: 0; overflow: hidden; white-space: pre; cursor: default; color: #555; }
 :root[data-theme="terminal"] body .tty-app .tty-map-row { height: 1em; }
 :root[data-theme="terminal"] body .tty-app .tty-probe { position: absolute; visibility: hidden; display: inline-block; white-space: pre; flex: none; }
 :root[data-theme="terminal"] body .tty-app :is(.tty-map-status, .tty-legend) { color: var(--tty-gray); padding: 0 0.5ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -860,3 +860,9 @@
   :root[data-theme="terminal"] body *:not(.nb-stage, .nb-stage *) { font-size: 16px !important; }
   :root[data-theme="terminal"] body .tty-app :is(.tty-map-text, .tty-map-text *) { font-size: 12px !important; }
 }
+/* no highlight effects anywhere in the console: nothing lights up on hover, focus or selection */
+:root[data-theme="terminal"] body .tty-app :is(*, *:hover, *:focus, *:focus-visible, *:focus-within, *:active) { outline: none !important; box-shadow: none !important; }
+:root[data-theme="terminal"] body .tty-app .tty-keys button:is(:hover, :focus, :focus-visible, :active) { background: var(--tty-cyan) !important; color: #000 !important; }
+:root[data-theme="terminal"] body .tty-app .cli-line:focus-within .cli-ps { color: #ffff55; background: none; }
+:root[data-theme="terminal"] body .tty-app :is(.cli-out, .cli-line, .tty-map-text):focus-visible { background: none !important; color: inherit !important; }
+:root[data-theme="terminal"] body .tty-app ::selection { background: transparent; color: inherit; }

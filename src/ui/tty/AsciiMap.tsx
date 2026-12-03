@@ -179,7 +179,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick }: { run: RunResu
         >
           {grid.map((line, r) => (
             <div key={r} className="tty-map-row">
-              {runs(line, hover).map((s, k) => (
+              {runs(line).map((s, k) => (
                 <span key={k} style={{ color: s.fg || undefined, background: s.bg }}>{s.text}</span>
               ))}
             </div>
@@ -193,12 +193,11 @@ export default function AsciiMap({ run, expanded, zoom, onPick }: { run: RunResu
   );
 }
 
-/** neighbouring cells printed alike, merged into one span; the place under the pointer lights up */
-function runs(line: Cell[], hover: number) {
+/** neighbouring cells printed alike, merged into one span (nothing lights up under the pointer) */
+function runs(line: Cell[]) {
   const out: { text: string; fg: string; bg?: string }[] = [];
   for (const c of line) {
-    const lit = hover >= 0 && c.i === hover && !c.bg;
-    const fg = lit ? "#ffffff" : c.fg;
+    const fg = c.fg;
     const last = out[out.length - 1];
     if (last && last.fg === fg && last.bg === c.bg) last.text += c.ch;
     else out.push({ text: c.ch, fg, bg: c.bg });
