@@ -600,6 +600,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .nb-time output { min-width: 7.5em; font-variant-numeric: tabular-nums; }
 .nb-speed, .nb-random, .nb-voice { display: inline-flex; align-items: center; gap: 8px; }
 .nb-random input { width: 160px; accent-color: var(--nb-accent); }
+.nb-miss { font-size: 0.85em; opacity: 0.75; }
 .nb-seed b { font-variant-numeric: tabular-nums; }
 .nb-row3 { min-height: 38px; }
 .nb-progress { flex: 1 1 200px; height: 14px; accent-color: var(--nb-accent); }

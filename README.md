@@ -166,11 +166,14 @@ consonants and starts high after voiceless ones, a slow irregular wander in pitc
 room (a short reverb and gentle EQ) instead of a dry signal. While a line is
 spoken at 2× or slower, the clock waits for it.
 
-The **randomizer** (0–100%) sets how far the night can wander: at 0 the count is smooth and
-every state ends exactly on your scenario; higher means lumpier batches, bigger early/late
-shifts and final results that drift from the scenario (a national error plus regional and
-state ones), so the winner can change. Each night has a number: the same number and
-randomizer give the same night; **Re-roll** picks another. Play, pause, restart, speed
+The **polling miss** (0–10 points, 3 by default) treats your scenario as the polls and sets
+how far the real result lands from them, the way polls actually miss: together. One national
+error moves every state the same way; a "lopsided" error makes the polls under- or overstate
+how one-sided each state is; each region shares an error; and each state adds a smaller one.
+At 0 every state ends exactly on your scenario; about 3 points is a typical presidential miss,
+enough to flip a close race. The controls show which way tonight's national miss went. The
+count itself always comes in in uneven batches with early and late shifts. Each night has a
+number: the same number and miss give the same night; **Re-roll** picks another. Play, pause, restart, speed
 (½× to 16×), a scrubbable timeline, previous/next moment and full screen are under the
 picture; with reduced motion on, the night doesn't start by itself. It plays live in the page
 or as a pre-rendered video. `test/night.test.ts` checks that the count only

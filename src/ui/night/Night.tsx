@@ -27,10 +27,11 @@ import { LOOK_BY_ID, LOOKS, resolveLook, type LookId } from "./looks.ts";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
-// ── open/closed, randomizer, night number and voice, kept in this browser ─────
+// ── open/closed, polling miss, night number and voice, kept in this browser ─────
 interface Ui {
   open: boolean;
-  random: number;
+  /** the typical polling miss, in points of margin */
+  miss: number;
   seed: number;
   voice: boolean;
   /** natural device voices when there are any, or always the built-in one */
@@ -42,7 +43,7 @@ interface Ui {
   look: LookId;
 }
 const KEY = "ea-night";
-const DEFAULT_NIGHT: Ui = { open: false, random: 25, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio" };
+const DEFAULT_NIGHT: Ui = { open: false, miss: 3, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio" };
 let ui: Ui = DEFAULT_NIGHT;
 const subs = new Set<() => void>();
 /** Read saved night settings after the page is in the browser. */
@@ -52,7 +53,7 @@ export function loadNightPrefs() {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     ui = {
       open: false,
-      random: Number.isFinite(s.random) ? Math.max(0, Math.min(100, s.random)) : 25,
+      miss: Number.isFinite(s.miss) ? Math.max(0, Math.min(10, s.miss)) : 3,
       seed: Number.isFinite(s.seed) ? s.seed : 1,
       voice: !!s.voice,
       voicePref: s.voicePref === "builtin" ? "builtin" : "auto",
@@ -68,7 +69,7 @@ export function loadNightPrefs() {
 function setNight(p: Partial<Ui>) {
   ui = { ...ui, ...p };
   try {
-    localStorage.setItem(KEY, JSON.stringify({ random: ui.random, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look }));
+    localStorage.setItem(KEY, JSON.stringify({ miss: ui.miss, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look }));
   } catch {
     /* storage unavailable */
   }
@@ -134,7 +135,7 @@ function NightView() {
   const th = useTheme();
   const pics = usePictures();
   const eff = useMemo(() => withTickets(settings), [settings]);
-  const night = useMemo(() => buildNight({ run, settings: eff, entities: ENTITIES, seed: u.seed, random: u.random / 100 }), [run, eff, u.seed, u.random]);
+  const night = useMemo(() => buildNight({ run, settings: eff, entities: ENTITIES, seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
   const names = useNames(settings, run.parties);
   const placeName = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e.name]));
@@ -195,7 +196,7 @@ function NightView() {
   const voiceKind = voiceFor(langId, u.voicePref);
 
   // ── pre-rendered video ─────────────────────────────────────────────────────
-  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.random, langId, th.id, u.look, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.random, langId, th.id, u.look, u.quality, u.voice, voiceKind, u.lite, pics]);
+  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, th.id, u.look, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, th.id, u.look, u.quality, u.voice, voiceKind, u.lite, pics]);
   const [rendered, setRendered] = useState<Rendered | null>(kept);
   const [mode, setMode] = useState<"live" | "video">(kept && kept.key === renderKey ? "video" : "live");
   const [job, setJob] = useState<{ done: number; total: number; started: number; ctl: AbortController } | null>(null);
@@ -432,9 +433,12 @@ function NightView() {
         <div className="nb-row nb-row2">
           <label className="nb-random">
             <span>{t("nb.random")}</span>
-            <input type="range" min={0} max={100} step={5} value={u.random} disabled={!!job} onChange={(e) => setNight({ random: Number(e.target.value) })} />
-            <output>{pct(u.random, 0)}</output>
+            <input type="range" min={0} max={10} step={0.5} value={u.miss} disabled={!!job} onChange={(e) => setNight({ miss: Number(e.target.value) })} />
+            <output>{t("nb.missPts", { n: num(u.miss, 1) })}</output>
           </label>
+          {u.miss > 0 && Math.abs(night.natMiss) >= 0.05 && (
+            <span className="nb-miss">{t("nb.missThis", { n: num(Math.abs(night.natMiss), 1), p: night.parties[night.natMiss > 0 ? night.pair[0] : night.pair[1]].short })}</span>
+          )}
           <span className="nb-seed">
             {t("nb.seed")} <b>{fmt(u.seed)}</b>
           </span>

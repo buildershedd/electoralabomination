@@ -7,10 +7,16 @@
  * vote then climbs in batches to 100% by the end of the night. While it climbs,
  * the counted vote leans the way early votes, election-day votes and late mail
  * lean (a "mirage" that shrinks to nothing as the count finishes), plus some
- * noise. With the randomizer at 0 the count is smooth and every contest ends
- * exactly on the scenario's result; turned up, the batches get lumpier, the
- * shifts bigger, and the final results themselves drift from the scenario (a
- * nationwide error, a regional one and a state one), so the winner can change.
+ * noise, so the count always comes in in uneven batches.
+ *
+ * The scenario plays the part of the polls, and the polling miss says how far the
+ * real result lands from them, as polls really miss: together, not state by state.
+ * One national error moves every state the same way; a "lopsided" error makes the
+ * polls under- or overstate how one-sided each state is (as when they missed the
+ * deepest red and blue states most); each region shares an error of its own; and
+ * each state adds a smaller one. With the miss at 0 every contest ends exactly on
+ * the scenario's result; a typical presidential miss (about 3 points) is enough to
+ * swing a close election.
  *
  * A contest is projected only once its outcome can no longer change (the count
  * is known in advance, so a projection is never wrong): safe states at poll
@@ -93,7 +99,10 @@ export interface Contest {
 }
 export interface Night {
   seed: number;
-  random: number;
+  /** the typical polling miss this night was built with (margin points) */
+  miss: number;
+  /** the national part of this night's miss, in margin points toward the left-hand party of `pair` (negative: toward the right-hand one) */
+  natMiss: number;
   parties: PartyDef[];
   contests: Contest[];
   total: number;
@@ -210,13 +219,17 @@ export interface NightInput {
   settings: Settings;
   entities: EntityDef[];
   seed: number;
-  /** 0 to 1 */
-  random: number;
+  /** the typical polling miss, in points of margin between the two leading parties (0: the result is the scenario) */
+  miss: number;
 }
 
-export function buildNight({ run, settings, entities, seed, random }: NightInput): Night {
+/** how uneven the count is: batches, the mirage's size and the noise on the way (not the result) */
+const LUMP = 0.35;
+
+export function buildNight({ run, settings, entities, seed, miss }: NightInput): Night {
   const P = run.parties.length;
-  const rand = clamp(random, 0, 1);
+  const M = clamp(miss, 0, 15);
+  const rand = LUMP;
   const byId = new Map(entities.map((e) => [e.id, e]));
   // the two leading parties nationally: the count's shifts and the final drift move votes between them
   const order = run.votes.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
@@ -224,9 +237,13 @@ export function buildNight({ run, settings, entities, seed, random }: NightInput
   let B = order[1]?.[1] ?? A;
   if (run.parties[A].pos[0] > run.parties[B].pos[0]) [A, B] = [B, A];
   const nightR = rng(hash(`night:${seed}`));
-  const natErr = gauss(nightR) * 3.5 * rand;
+  // the polling miss, in margin points (positive: toward the left-hand party A)
+  const natErr = gauss(nightR) * M;
+  const lopsided = gauss(nightR) * 0.5 * M;
   const regErr: Record<string, number> = {};
-  for (const r of ["ne", "ma", "enc", "wnc", "sa", "esc", "wsc", "mtn", "pac", "x"]) regErr[r] = gauss(nightR) * 2 * rand;
+  for (const r of ["ne", "ma", "enc", "wnc", "sa", "esc", "wsc", "mtn", "pac", "x"]) regErr[r] = gauss(nightR) * 0.45 * M;
+  const vt = run.votes.reduce((a, b) => a + b, 0) || 1;
+  const natLean = (run.votes[A] - run.votes[B]) / vt;
 
   const contests: Contest[] = [];
   const tooMany = run.entities.reduce((a, e) => a + (e.districts?.length ?? 0), 0) > 1500;
@@ -237,11 +254,15 @@ export function buildNight({ run, settings, entities, seed, random }: NightInput
     const [close, all] = CLOSE[e.id] ?? [120];
     const callAfter = Math.max(close, all ?? close);
     const turnout = Math.max(1000, def.pop * TURNOUT);
-    const stateErr = rand ? natErr + (regErr[REGION[e.id] ?? "x"] ?? 0) + gauss(R) * 2.5 * rand : 0;
+    const st = normalise(e.shares.map((v) => v / 100));
+    // how one-sided this state is compared with the country, in units of 20 points of margin
+    const z = clamp(((st[A] ?? 0) - (st[B] ?? 0) - natLean) / 0.2, -2, 2);
+    const stateErr = M ? natErr + lopsided * z + (regErr[REGION[e.id] ?? "x"] ?? 0) + gauss(R) * 0.35 * M : 0;
     const drift = (base: number[], extra: number) => {
-      if (!rand) return base;
+      if (!M) return base;
       let s = transfer(base, A, B, (stateErr + extra) / 200);
-      s = s.map((v, j) => (j === A || j === B ? v : v * Math.exp(gauss(R) * 0.3 * rand)));
+      // polls tend to miss the smaller parties too
+      s = s.map((v, j) => (j === A || j === B ? v : v * Math.exp(gauss(R) * 0.04 * M)));
       return normalise(s);
     };
     const shape = (id: string) => {
@@ -282,7 +303,7 @@ export function buildNight({ run, settings, entities, seed, random }: NightInput
         add(e.id, null, 2, "wta", shares, turnout, 0);
         ds.forEach((d, k) => {
           const s = d.shares.length === P ? normalise(d.shares.slice()) : shares;
-          add(`${e.id}-${k + 1}`, k, 1, "wta", s, turnout / ds.length, gauss(R) * 1.5 * rand);
+          add(`${e.id}-${k + 1}`, k, 1, "wta", s, turnout / ds.length, gauss(R) * 0.3 * M);
         });
       }
     } else add(e.id, null, e.total, "wta", shares, turnout, 0);
@@ -342,7 +363,7 @@ export function buildNight({ run, settings, entities, seed, random }: NightInput
       }
     }
   }
-  return { seed, random: rand, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B] };
+  return { seed, miss: M, natMiss: natErr, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B] };
 }
 
 export type Status = "open" | "early" | "close" | "called";
