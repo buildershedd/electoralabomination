@@ -15,6 +15,34 @@ import { colorOf } from "./util.ts";
 import { planPieces } from "./mapdraw.ts";
 import { akMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
 import { fitFrame, ID_TO_FIPS, placeBox, stateOutline, statePath } from "./night/maps.ts";
+import { decadeOf } from "../data/decades.ts";
+
+/** who held the presidency going into each decade's election (the 2030s' isn't known) */
+const INCUMBENT: Record<string, [string, string] | null> = {
+  "1930": ["Herbert Hoover", "R"],
+  "1940": ["Franklin D. Roosevelt", "D"],
+  "1950": ["Harry S. Truman", "D"],
+  "1960": ["Dwight D. Eisenhower", "R"],
+  "1990": ["George H. W. Bush", "R"],
+  "2010": ["Barack Obama", "D"],
+  "2020": ["Donald Trump", "R"],
+  "2030": null,
+};
+/** the election year an infobox starts with: the decade's own, or the next one for the 2020s and 2030s */
+const startYear = (decade: string | undefined) => {
+  const d = decadeOf(decade);
+  return d.id === "2020" ? 2028 : d.id === "2030" ? 2032 : d.year;
+};
+
+// the infobox in the plain encyclopedia look, or in the page's theme
+const THEMED_KEY = "ea-ib-themed";
+let themed = (() => {
+  try {
+    return localStorage.getItem(THEMED_KEY) === "1";
+  } catch {
+    return false;
+  }
+})();
 
 /** share of the population that votes (as on election night) */
 const TURNOUT = 0.465;
@@ -157,10 +185,20 @@ function InfoboxDialog() {
   const { run, settings } = useContext(RunCtx);
   const ib = useInfobox(run, settings);
   const locale = lang().locale;
-  const defaultTitle = t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: "2028" });
+  const defaultTitle = t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(settings.decade)) });
+  const [isThemed, setThemed] = useState(themed);
+  const flipThemed = () => {
+    themed = !isThemed;
+    setThemed(themed);
+    try {
+      localStorage.setItem(THEMED_KEY, themed ? "1" : "0");
+    } catch {
+      /* storage unavailable */
+    }
+  };
   const [title, setTitle] = useState(defaultTitle);
   const [copied, setCopied] = useState(false);
-  const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? 2028);
+  const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? startYear(settings.decade));
   const step = ib.pres ? 4 : 2;
   const close = () => setOpen(false);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -171,8 +209,10 @@ function InfoboxDialog() {
     return () => window.removeEventListener("keydown", k);
   }, []);
   const winner = ib.winnerJ >= 0 ? ib.cols.find((c) => c.j === ib.winnerJ) : undefined;
-  const beforeName = ib.pres ? "Donald Trump" : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]).name : t("ib.none");
-  const beforeParty = ib.pres ? localParty(run.parties.find((p) => p.id === "R") ?? ib.before.parties[1]) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;
+  const inc = INCUMBENT[decadeOf(settings.decade).id];
+  const beforeName = ib.pres ? (inc ? inc[0] : "—") : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]).name : t("ib.none");
+  const incParty = inc ? run.parties.find((p) => p.id === inc[1]) : undefined;
+  const beforeParty = ib.pres ? (incParty ? localParty(incParty) : null) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;
 
   const wikitext = () => {
     const L = ["{{Infobox election", `| election_name = ${title}`, "| country = United States", `| type = ${ib.pres ? "presidential" : "legislative"}`, "| ongoing = no"];
@@ -205,16 +245,16 @@ function InfoboxDialog() {
     }
   };
 
-  const rows: { label: string; cell: (c: Column) => string; cls?: string }[] = ib.pres
+  const rows: { label: string; cell: (c: Column) => string; cls?: string; bold?: boolean }[] = ib.pres
     ? [
-        { label: t("ib.nominee"), cell: (c) => c.nominee, cls: "link" },
+        { label: t("ib.nominee"), cell: (c) => c.nominee, cls: "link", bold: true },
         { label: t("ib.party"), cell: (c) => c.party.name, cls: "link" },
         { label: t("ib.home"), cell: (c) => c.home, cls: "link" },
-        { label: t("ib.mate"), cell: (c) => c.mate, cls: "link" },
-        { label: t("ib.ev"), cell: (c) => fmt(c.seats), cls: "ev" },
+        { label: t("ib.mate"), cell: (c) => c.mate, cls: "link", bold: true },
+        { label: t("ib.ev"), cell: (c) => fmt(c.seats), cls: "ev", bold: true },
         { label: t("ib.states"), cell: (c) => c.carried },
-        { label: t("ib.popular"), cell: (c) => fmt(Math.round(c.votes)) },
-        { label: t("ib.pct"), cell: (c) => pct(c.share * 100, 1) },
+        { label: t("ib.popular"), cell: (c) => fmt(Math.round(c.votes)), bold: true },
+        { label: t("ib.pct"), cell: (c) => pct(c.share * 100, 1), bold: true },
         { label: t("ib.swing"), cell: (c) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
       ]
     : [
@@ -239,12 +279,18 @@ function InfoboxDialog() {
             <span>{t("ib.titleLabel")}</span>
             <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
           </label>
+          <label className="ib-themed">
+            <input type="checkbox" checked={isThemed} onChange={flipThemed} />
+            <span>{t("ib.themed")}</span>
+          </label>
           <button type="button" onClick={copy}>{copied ? t("ib.copied") : t("ib.copy")}</button>
           <button type="button" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
         </div>
         <p className="ib-note">{t("ib.note")}</p>
+        <div className={`wb-wrap${isThemed ? " themed" : ""}`}>
+        <div className="wb-title" aria-hidden="true">{title}</div>
         <table className="wikibox">
-          <caption>{title}</caption>
+          <caption className="wb-sr">{title}</caption>
           <colgroup>
             <col className="wb-lab" />
             {ib.cols.map((c) => (
@@ -262,7 +308,7 @@ function InfoboxDialog() {
                 <div>
                   <span>← {year - step}</span>
                   <span>{dateText(electionDay(year), locale)}</span>
-                  <span>{year + step} →</span>
+                  <i>{year + step} →</i>
                 </div>
               </td>
             </tr>
@@ -271,6 +317,7 @@ function InfoboxDialog() {
                 {ib.pres ? t("ib.ecLine", { n: run.totalSeats }) : t("ib.seatsLine", { n: run.totalSeats })}
                 <br />
                 {ib.pres ? t("ib.needEv", { m: run.majority }) : t("ib.needSeats", { m: run.majority })}
+                <span className="wb-polls">{t("ib.polls")}</span>
               </td>
             </tr>
             <tr className="wb-turn">
@@ -290,34 +337,40 @@ function InfoboxDialog() {
               <tr key={r.label} className={r.cls}>
                 <th scope="row">{r.label}</th>
                 {ib.cols.map((c) => (
-                  <td key={c.j}>{r.cell(c)}</td>
+                  <td key={c.j} className={r.bold && c.j === ib.winnerJ ? "win" : undefined}>{r.cell(c)}</td>
                 ))}
               </tr>
             ))}
             <tr className="wb-map">
               <td colSpan={ib.cols.length + 1}>
-                <InfoboxMap run={run} expanded={!!settings.expanded} />
-                <div className="wb-legend">
-                  {ib.cols.map((c) => (
-                    <span key={c.j}>
-                      <i style={{ background: colorOf(c.party, false) }} />
-                      {legend(c)}
-                    </span>
-                  ))}
+                <div className="wb-mapbox">
+                  <InfoboxMap run={run} expanded={!!settings.expanded} />
+                  <div className="wb-legend">
+                    {ib.cols.map((c) => (
+                      <span key={c.j}>
+                        <i style={{ background: colorOf(c.party, false) }} />
+                        {legend(c)}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <p>{t("ib.mapCap")}</p>
+                <p>
+                  {ib.pres
+                    ? t("ib.mapCapPres", { list: ib.cols.map((c) => (c.mate ? `${legend(c)}/${c.mate.trim().split(/\s+/).pop()}` : legend(c))).join(", ") })
+                    : t("ib.mapCap")}
+                </p>
               </td>
             </tr>
             <tr className="wb-after">
               <td colSpan={ib.cols.length + 1}>
                 <div className="wb-ba">
                   <div>
-                    <span>{t("ib.before")}</span>
+                    <span>{t(ib.pres ? "ib.beforePres" : "ib.before")}</span>
                     <b>{beforeName}</b>
                     {beforeParty && <small>{beforeParty.name}</small>}
                   </div>
                   <div>
-                    <span>{t("ib.after")}</span>
+                    <span>{t(ib.pres ? "ib.afterPres" : "ib.after")}</span>
                     <b>{winner ? (ib.pres ? winner.nominee : winner.party.name) : t(ib.pres ? "ib.toHouse" : "ib.none")}</b>
                     {winner && <small>{winner.party.name}</small>}
                   </div>
@@ -326,6 +379,7 @@ function InfoboxDialog() {
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

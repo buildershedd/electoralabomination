@@ -538,40 +538,62 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .ib-title-edit { display: grid; gap: 4px; flex: 1 1 18em; font-weight: 700; font-size: 14px; }
 .ib-title-edit input { min-height: 38px; padding: 4px 8px; font: inherit; font-weight: 400; }
 .ib-note { margin: 0; max-width: 46em; font-size: 13px; opacity: 0.8; }
-.wikibox { width: 23em; max-width: 100%; border: 1px solid #a2a9b1; border-collapse: separate; border-spacing: 0; background: #f8f9fa; color: #202122; font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; font-size: 13.5px; line-height: 1.4; text-align: center; table-layout: fixed; }
-.wikibox :is(th, td, caption) { color: #202122; font-family: inherit; background: transparent; border: 0; text-align: center; }
-.wikibox caption { padding: 0.4em 0.5em 0.05em; font-size: 118%; font-weight: 700; line-height: 1.25; caption-side: top; }
-.wikibox col.wb-lab { width: 32%; }
-.wikibox td, .wikibox th { padding: 0.08em 0.35em; vertical-align: baseline; }
+/* the infobox: an encyclopedia election infobox (title over the box, flag, election navigation,
+   candidate pictures over party-colour bars, the winner's column in bold, a results map with its
+   key inside, the office before and after) */
+.wb-wrap { width: 25em; max-width: 100%; color: #202122; font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; font-size: 14px; line-height: 1.45; }
+.wb-title { padding: 0 0.4em 0.35em; text-align: center; font-size: 125%; font-weight: 700; line-height: 1.25; }
+.wb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wikibox { width: 100%; border: 1px solid #a2a9b1; border-collapse: separate; border-spacing: 0; padding: 0.2em; background: #f8f9fa; color: #202122; font: inherit; text-align: center; table-layout: fixed; }
+.wikibox :is(th, td) { color: inherit; font-family: inherit; background: transparent; border: 0; text-align: center; }
+.wikibox col.wb-lab { width: 30%; }
+.wikibox td, .wikibox th { padding: 0.12em 0.4em; vertical-align: baseline; }
 .wikibox th[scope="row"] { text-align: start; font-weight: 700; white-space: normal; }
 .wikibox tr.link td { color: #3366cc; }
-.wikibox tr.ev td { font-weight: 700; font-size: 108%; color: #202122; }
-.wb-flag td { padding: 0.1em 0 0.2em; }
-.wb-flag img { display: block; width: 23px; height: auto; margin: 0 auto; }
-.wb-nav td { padding-top: 0.15em; }
-.wb-nav td > div { display: flex; justify-content: space-between; gap: 6px; color: #3366cc; font-size: 92%; white-space: nowrap; }
+.wikibox td.win { font-weight: 700; }
+.wikibox tr.ev td { font-size: 100%; }
+.wb-flag td { padding: 0.35em 0 0.3em; }
+.wb-flag img { display: block; width: 50px; height: auto; margin: 0 auto; border: 1px solid #c8ccd1; }
+.wb-nav td { padding-top: 0.25em; }
+.wb-nav td > div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 0 0.2em; color: #3366cc; white-space: nowrap; }
 .wb-nav td span:nth-child(2) { color: #202122; font-weight: 700; }
-.wb-sum td { padding: 0.35em 0.6em; border-top: 1px solid #c8ccd1; border-bottom: 1px solid #c8ccd1; line-height: 1.35; }
-.wb-turn th, .wb-turn td { padding-top: 0.3em; padding-bottom: 0.15em; }
-.wb-pics td { padding: 0.4em 0 0; vertical-align: bottom; }
-.wb-pics td + td { border-left: 2px solid #f8f9fa; }
+.wb-nav i { color: #6b4ba1; }
+.wb-sum td { padding: 0.45em 0.6em 0.35em; line-height: 1.5; }
+.wb-polls { display: block; margin-top: 0.15em; color: #3366cc; }
+.wb-turn th, .wb-turn td { padding-top: 0.2em; padding-bottom: 0.3em; }
+.wb-pics td { padding: 0.3em 0.1em 0; vertical-align: bottom; }
 .wb-pic { display: block; line-height: 0; }
-.wb-pic .avatar { display: grid !important; width: 100% !important; height: auto !important; aspect-ratio: 5 / 6; border-radius: 0 !important; font-size: 20px !important; }
-.wb-symframe { display: grid; place-items: center; aspect-ratio: 5 / 6; background: #e6e8eb; }
+.wb-pic .avatar { display: grid !important; width: 100% !important; height: auto !important; aspect-ratio: 4 / 5; border-radius: 0 !important; font-size: 20px !important; }
+.wb-symframe { display: grid; place-items: center; aspect-ratio: 4 / 5; background: #e6e8eb; }
 .wb-symframe .wb-sym { width: 46%; height: 46%; margin: 0; }
-.wb-bar { display: block; height: 7px; margin: 0; width: 100%; }
-.wb-map td { padding: 0.45em 0.35em 0.4em; border-top: 1px solid #c8ccd1; }
-.wb-canvas { display: block; width: 100%; margin: 0 auto; height: auto !important; background: #f8f9fa; }
-.wb-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 12px; margin-top: 0.3em; font-size: 92%; color: #202122; }
-.wb-legend i { display: inline-block; width: 12px; height: 12px; margin-inline-end: 4px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, 0.15); }
-.wb-map p { margin: 0.3em 0 0; font-size: 85%; line-height: 1.35; text-align: start; color: #202122; }
-.wb-ba { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #a2a9b1; }
-.wb-ba > div { display: grid; gap: 0; justify-items: center; align-content: start; padding: 0 0 0.4em; }
-.wb-ba > div + div { border-inline-start: 1px solid #a2a9b1; }
+.wb-bar { display: block; height: 6px; margin: 0; width: 100%; }
+.wb-map td { padding: 0.5em 0.3em 0.4em; border-top: 1px solid #c8ccd1; }
+.wb-mapbox { position: relative; }
+.wb-canvas { display: block; width: 100%; margin: 0 auto; height: auto !important; }
+.wb-legend { position: absolute; inset-inline-end: 4px; bottom: 2px; display: grid; gap: 1px; justify-items: start; padding: 2px 4px; background: rgba(248, 249, 250, 0.85); font-size: 85%; font-weight: 700; line-height: 1.3; color: #202122; }
+.wb-legend i { display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; vertical-align: -1px; }
+.wb-map p { margin: 0.35em 0.4em 0; font-size: 92%; line-height: 1.4; text-align: center; color: #202122; }
+.wb-ba { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #c8ccd1; padding-top: 0.25em; }
+.wb-ba > div { display: grid; gap: 0.1em; justify-items: start; align-content: start; padding: 0.15em 0.4em 0.4em; text-align: start; }
+.wb-ba > div + div { justify-items: end; text-align: end; }
 .wb-after td { padding: 0; }
-.wb-after span { display: block; width: 100%; box-sizing: border-box; padding: 0.25em 0.35em; background: #eaecf0; color: #202122; font-weight: 700; font-size: 88%; line-height: 1.25; }
+.wb-after span { display: block; font-weight: 700; line-height: 1.3; }
 .wb-after b { color: #3366cc; font-weight: 400; margin-top: 0.3em; }
-.wb-after small { color: #202122; font-size: 92%; }
+.wb-after small { color: #3366cc; font-size: 100%; }
+.ib-themed { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; cursor: pointer; }
+.ib-themed input { width: 18px; height: 18px; margin: 0; }
+/* themed: the same box drawn in the page's own colours and type */
+.wb-wrap.themed { color: var(--ink); font-family: var(--font); }
+.wb-wrap.themed .wb-title { font-family: var(--font-head); }
+.wb-wrap.themed .wikibox { border-color: var(--line); background: var(--panel); border-radius: var(--k-card-r, 0); }
+.wb-wrap.themed :is(.wikibox tr.link td, .wb-nav td > div, .wb-polls, .wb-after b, .wb-after small) { color: var(--k-link, var(--focus)); }
+.wb-wrap.themed .wb-nav td span:nth-child(2) { color: var(--ink); }
+.wb-wrap.themed .wb-nav i { color: var(--ink-2); }
+.wb-wrap.themed :is(.wb-map td, .wb-ba) { border-color: var(--line); }
+.wb-wrap.themed :is(.wb-legend, .wb-map p) { color: var(--ink); }
+.wb-wrap.themed .wb-legend { background: color-mix(in srgb, var(--panel) 85%, transparent); }
+.wb-wrap.themed .wb-symframe { background: var(--tile-empty); }
+.wb-wrap.themed .wb-flag img { border-color: var(--line); }
 .night-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .night-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 18px; border: 2px solid var(--rule); background: var(--ink); color: var(--bg); font: 700 15px/1.1 var(--font); cursor: pointer; }
 .night-dot { width: 10px; height: 10px; border-radius: 50%; background: #e5252a; box-shadow: 0 0 0 3px rgba(229, 37, 42, 0.3); animation: nb-pulse 1.6s ease-in-out infinite; }
