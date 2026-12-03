@@ -460,8 +460,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
 
   const m = akM ? meshesWithoutAlaska(geo) : meshes(geo);
   const lines = useMemo(() => {
-    const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? 1.2 : 0.7 };
-    const coast = { color: inkA(th, 0.45), width: 0.7 };
+    const look = th.map.look;
+    const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? (look?.border ?? 1.2) : 0.7 };
+    const coast = look?.coast ?? { color: inkA(th, 0.45), width: 0.7 };
     const l = [
       { path: m.states, ...border },
       { path: m.nation, ...coast },
@@ -680,6 +681,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       label={selected ? t("gm.mapOf", { name: sel?.name ?? selected }) : t("gm.mapAll")}
       note={note}
       controls={controls}
+      look={th.map.look}
     />
   );
 }

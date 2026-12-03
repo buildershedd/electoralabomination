@@ -1,3 +1,4 @@
+import type { MapLook } from "../theme/themes.ts";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { t as tr } from "../i18n/core.ts";
 import { rgbOf } from "../theme/themes.ts";
@@ -41,6 +42,67 @@ interface Props {
   /** shown over the map (loading notes) */
   note?: ReactNode;
   controls?: ReactNode;
+  /** how the theme dresses the map: shadow, sheen, texture, pixels */
+  look?: MapLook;
+}
+
+/** canvas pixels per screen pixel: one for themes drawn like an old screen */
+const ratio = (look?: MapLook) => (look?.pixel ? 1 : Math.min(2, window.devicePixelRatio || 1));
+
+const unionCache = new WeakMap<MapItem[], Path2D>();
+/** all the shapes of a layer as one path, for the shadow and the overlays */
+function unionOf(items: MapItem[]): Path2D {
+  let u = unionCache.get(items);
+  if (!u) {
+    u = new Path2D();
+    for (const it of items) u.addPath(it.path);
+    unionCache.set(items, u);
+  }
+  return u;
+}
+
+const textureCache = new Map<string, HTMLCanvasElement>();
+/** a small repeating tile for a texture */
+function textureTile(t: NonNullable<MapLook["texture"]>, dpr: number): HTMLCanvasElement {
+  const key = `${t.kind}|${t.color}|${t.size}|${dpr}`;
+  const hit = textureCache.get(key);
+  if (hit) return hit;
+  const n = Math.max(2, Math.round((t.size ?? (t.kind === "paper" ? 64 : 4)) * dpr));
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  const g = c.getContext("2d")!;
+  g.fillStyle = t.color;
+  g.strokeStyle = t.color;
+  if (t.kind === "halftone") {
+    // a print screen: a dot in each cell, offset on alternate rows
+    const r = n * 0.28;
+    for (const [x, y] of [[n / 4, n / 4], [(3 * n) / 4, (3 * n) / 4]]) {
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+  } else if (t.kind === "scanlines") {
+    g.fillRect(0, n - Math.max(1, Math.round(dpr)), n, Math.max(1, Math.round(dpr)));
+  } else if (t.kind === "grid") {
+    g.fillRect(0, 0, n, Math.max(1, Math.round(dpr * 0.75)));
+    g.fillRect(0, 0, Math.max(1, Math.round(dpr * 0.75)), n);
+  } else if (t.kind === "hatch") {
+    // crayon strokes: diagonal lines of uneven weight
+    g.lineWidth = Math.max(1, dpr * 0.9);
+    for (const o of [-n, 0, n]) {
+      g.beginPath();
+      g.moveTo(o, n);
+      g.lineTo(o + n, 0);
+      g.stroke();
+    }
+  } else {
+    // paper grain: scattered specks (a fixed seed, so it doesn't crawl between paints)
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < n * n * 0.18; i++) g.fillRect(Math.floor(rnd() * n), Math.floor(rnd() * n), 1, 1);
+  }
+  textureCache.set(key, c);
+  return c;
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -162,13 +224,15 @@ export default function MapView(props: Props) {
       if (!c) return;
       const p = props$.current;
       const { W, H } = size;
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const look = p.look;
+      const dpr = ratio(look);
       if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
         c.width = Math.round(W * dpr);
         c.height = Math.round(H * dpr);
         c.style.width = `${W}px`;
         c.style.height = `${H}px`;
       }
+      c.style.imageRendering = look?.pixel ? "pixelated" : "";
       const g = c.getContext("2d")!;
       const { s, tx, ty } = xform(rect.current);
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -185,7 +249,18 @@ export default function MapView(props: Props) {
         return;
       }
       g.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
-      g.lineJoin = "round";
+      g.lineJoin = look?.pixel ? "miter" : "round";
+      // the land's shadow or glow, cast once by all its shapes together
+      if (look?.shadow && p.base.length) {
+        g.save();
+        g.shadowColor = look.shadow.color;
+        g.shadowBlur = look.shadow.blur * dpr;
+        g.shadowOffsetX = (look.shadow.dx ?? 0) * dpr;
+        g.shadowOffsetY = (look.shadow.dy ?? 0) * dpr;
+        g.fillStyle = "#808080";
+        g.fill(unionOf(p.base));
+        g.restore();
+      }
       const drawItems = (items: MapItem[]) => {
         for (const it of items) {
           const f = typeof it.fill === "function" ? it.fill(g) : it.fill;
@@ -230,6 +305,32 @@ export default function MapView(props: Props) {
         }
         drawItems(p.detail!);
         if (p.detailClip) g.restore();
+      }
+      // over the land: a colour multiplied in, a printed texture, a sheen from the top of the frame
+      if (look && (look.tint || look.texture || look.gloss) && p.base.length) {
+        g.save();
+        g.clip(unionOf(p.base));
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        if (look.tint) {
+          g.globalCompositeOperation = "multiply";
+          g.fillStyle = look.tint;
+          g.fillRect(0, 0, c.width, c.height);
+          g.globalCompositeOperation = "source-over";
+        }
+        if (look.texture) {
+          const pat = g.createPattern(textureTile(look.texture, dpr), "repeat");
+          if (pat) {
+            g.fillStyle = pat;
+            g.fillRect(0, 0, c.width, c.height);
+          }
+        }
+        if (look.gloss) {
+          const gr = g.createLinearGradient(0, 0, 0, c.height);
+          for (const [at, col] of look.gloss) gr.addColorStop(at, col);
+          g.fillStyle = gr;
+          g.fillRect(0, 0, c.width, c.height);
+        }
+        g.restore();
       }
       if (!full || !c.width || !c.height) return;
       // id canvas: picking and borders
@@ -330,7 +431,8 @@ export default function MapView(props: Props) {
     if (!c) return;
     const g = c.getContext("2d")!;
     const { W, H } = size;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = ratio(props$.current.look);
+    c.style.imageRendering = props$.current.look?.pixel ? "pixelated" : "";
     if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
       c.width = Math.round(W * dpr);
       c.height = Math.round(H * dpr);

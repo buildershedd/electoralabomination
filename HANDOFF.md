@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (night) · Claude
+- **Redmond's text is aliased.** `public/fonts/EAPixelSans-{Regular,Bold}.woff` is DejaVu Sans Condensed rasterized at 11 px with anti-aliasing off and traced into whole-pixel outlines (`tools/fonts/make-pixel-font.py`, licence beside the fonts). At exactly 11 px its edges sit on pixel boundaries, so it draws crisp everywhere (CSS can't turn ClearType off). Redmond forces 11 px on everything in the console (`themes-win.css`, end of file), so a new element with its own font size will look blurry there. Theme `localFonts` entries can now carry a weight. The tree's +/- boxes and the caption buttons are drawn in CSS pixels, not glyphs.
+- **The map is dressed per theme**: `Theme.map.look` (`MapLook` in `themes.ts`) with an optional shadow or glow, a sheen (gradient stops), a texture (halftone, scanlines, grid, paper, hatch), a multiplied tint, the state border width, the coast line and `pixel` (drawn at 1 canvas px per screen px, shown pixelated). `MapView.tsx` paints them; every theme has one (e.g. broadsheet halftone on newsprint, blueprint grid, charter ink on parchment, civics crayon hatch, Aqua gel sheen and shadow, View glow, Redmond and Terminal pixels).
+- Not checked: the hidden dark variants with a dark device (my test browser is light).
+
 ## 2026-12-03 (late evening) · Claude
 - **View** is the first Aero look, back as its own theme: the old Aero rules in `themes-retro.css`, `themes-kit.css` and `themes-hig.css` now match `:is([data-theme="aero"], [data-theme="view"])`, and `fx.ts` gives it Aero's effects. Aero keeps the UX Guide rework in `themes-win.css`.
 - **Redmond is closer to Windows 2000's MMC 1.2**: the frame's Console/Window/Help menus, then a rebar with the Action and View menus and drawn toolbar icons on one line; the tree pane has Tree and Favorites tabs and dotted lines; the selection goes grey when the tree loses focus; group-box captions sit on the etched line; settings pages are grey property pages with right-aligned 75 px buttons; everything is 8 pt Tahoma (theme size 11). **The Actions pane is gone** (it came with MMC 3.0); its actions are in the Action menu and a right-click menu.
