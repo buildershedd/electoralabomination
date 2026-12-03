@@ -588,6 +588,10 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .nb-custom-name { display: grid; min-width: 150px; line-height: 1.2; }
 .nb-custom-name small { color: #98a3be; }
 .nb-custom select { min-height: 34px; }
+.nb-hosts { display: grid; gap: 8px; margin: 6px 0 0; padding: 10px 0 0; border: 0; border-top: 1px solid #2a3350; }
+.nb-hosts legend { padding: 0; font-weight: 700; }
+.nb-host-field input { min-height: 34px; width: 14em; max-width: 100%; }
+.nb-hosts .chip { justify-self: start; }
 .nb-voice-off { font-size: 13px; color: #98a3be; }
 /* controls under the picture */
 .nb-controls { display: grid; gap: 6px; padding: 10px max(12px, 2vw) 12px; background: #0b101d; border-top: 1px solid #222b40; font: 14px/1.3 var(--font); }

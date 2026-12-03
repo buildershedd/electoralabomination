@@ -55,6 +55,8 @@ export interface Namer {
   prior?: (c: Contest) => number;
   /** whose broadcast it is (a look in night/looks.ts): each team has its own way of saying things */
   look?: string;
+  /** the hosts' names for lines that mention them: {h0} anchor, {h1} wall, {h2} analyst */
+  hosts?: Record<string, string>;
 }
 
 /** Each team's own lines, `nv.<look>.d.<line>` for the desk and `nv.<look>.r.<reaction>`, used in place
@@ -142,7 +144,7 @@ export function buildScript(night: Night, name: Namer): Script {
   const seg = (start: number, lines: Line[], prio: number, fixedEnd = false): Plan => ({
     start,
     end: start + lines.length * LINE,
-    lines: lines.map((line, i) => ({ at: start + i * LINE, line })),
+    lines: lines.map((line, i) => ({ at: start + i * LINE, line: name.hosts ? { ...line, vars: { ...name.hosts, ...line.vars } } : line })),
     prio,
     fixedEnd,
   });
@@ -319,6 +321,7 @@ export function buildScript(night: Night, name: Namer): Script {
   const seen = new Map<string, number>();
   for (const x of all.sort((a, b) => a.at - b.at)) {
     x.line.key = say(voiced(name.look, x.line.key, x.party, fav, seen));
+    if (name.hosts) x.line.vars = { ...name.hosts, ...x.line.vars };
     if (name.look === "central") x.line.who = 0;
   }
   if (name.look === "central") for (const m of ms) m.who = 0;

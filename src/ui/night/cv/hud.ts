@@ -3,7 +3,7 @@
 import { fmt, isLatin, num, pct, shownName, t, type Key } from "../../../i18n/core.ts";
 import type { Contest } from "../../../engine/night.ts";
 import { keyRace, leadPair, type Card, type Moment } from "../../nightScript.ts";
-import { member } from "../cast.tsx";
+import { member, roleOf } from "../cast.tsx";
 import { silhouette } from "../maps.ts";
 import { lineString, listText } from "../hud.tsx";
 import type { Plan, Scene } from "../plan.ts";
@@ -673,7 +673,7 @@ export class HudPainter {
     const c = member(this.L.id, line.who);
     const s = lineString(line);
     const name = shownName(c.name);
-    const role = t(c.role);
+    const role = roleOf(c);
     const tw = Math.max(300, Math.min(420, Math.max(measure(g, this.f, name, { size: 30, weight: 800, head: true, upper: true }), measure(g, this.f, role, { size: 18, weight: 600 })) + 48));
     const lines = wrap(g, this.f, s, 1848 - tw - 56, { size: 29, color: this.L.barText });
     const h = Math.max(112, lines.length * 37.7 + 28);
@@ -868,7 +868,7 @@ export class HudPainter {
     g.fillRect(4, 4, W - 8, H - 8);
     g.fillStyle = this.sc.accent;
     g.fillRect(4, 4, W - 8, 40);
-    text(g, f, `★  ${this.L.id === "studio" ? t("nb.cam") : t("nv.cam", { name: shownName(member(this.L.id, 1).name.split(" ")[0]) })}  ★`, W / 2, 34, { size: 26, weight: 900, head: true, upper: true, track: 0.06, align: "center", color: "#0b0f1a", max: W - 30 });
+    text(g, f, `★  ${t("nv.cam", { name: shownName(member(this.L.id, 1).name.split(" ")[0]) })}  ★`, W / 2, 34, { size: 26, weight: 900, head: true, upper: true, track: 0.06, align: "center", color: "#0b0f1a", max: W - 30 });
     // the view: Theo's face, hand-held
     g.save();
     g.beginPath();

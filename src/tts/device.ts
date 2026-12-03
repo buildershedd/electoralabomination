@@ -2,6 +2,7 @@
 // the language. The broadcast prefers them, and falls back to the built-in synthesiser for
 // languages the device can't read (Latin, Old English, Hawaiian, often Tagalog).
 import type { TtsLang } from "./words.ts";
+import type { Speaker } from "./voice.ts";
 
 const synthApi = (): SpeechSynthesis | null => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
 
@@ -42,21 +43,40 @@ export function deviceVoices(lang: TtsLang): SpeechSynthesisVoice[] {
 }
 export const hasDeviceVoice = (lang: TtsLang) => deviceVoices(lang).length > 0;
 
-/** pick a voice for each of the three presenters: a woman, a man, a woman, all different if possible */
-function castVoices(lang: TtsLang): { v: SpeechSynthesisVoice; pitch: number }[] {
+/** a device voice's gender, as far as its name tells (null: can't tell) */
+const genderOf = (v: SpeechSynthesisVoice): "f" | "m" | null => (MALE.test(v.name) && !FEMALE.test(v.name.replace(/\bmale\b/i, "")) ? "m" : FEMALE.test(v.name) && !MALE.test(v.name) ? "f" : MALE.test(v.name) ? "m" : null);
+const isGB = (v: SpeechSynthesisVoice) => /en[-_]gb/i.test(v.lang) || /\b(uk|british)\b/i.test(v.name);
+
+const casts = new Map<string, { v: SpeechSynthesisVoice; pitch: number }[]>();
+/** Cast a different voice for every host on a team: the right gender and accent where the device has
+ *  one, the best-sounding first. When hosts must share a voice, pitch tells them apart. */
+function castTeam(lang: TtsLang, team: Speaker[]): { v: SpeechSynthesisVoice; pitch: number }[] {
+  const key = `${lang}|${voices.length}|${team.map((s) => s.team).join(";")}|${team.map((s) => s.gender + s.dialect).join(",")}`;
+  const hit = casts.get(key);
+  if (hit) return hit;
   const all = deviceVoices(lang);
   if (!all.length) return [];
-  const f = all.filter((v) => FEMALE.test(v.name) && !MALE.test(v.name));
-  const m = all.filter((v) => MALE.test(v.name));
-  const anchor = f[0] ?? all[0];
-  const theo = m[0] ?? all.find((v) => v !== anchor) ?? all[0];
-  const rosa = f.find((v) => v !== anchor) ?? all.find((v) => v !== anchor && v !== theo) ?? anchor;
-  // when two presenters must share a voice, pitch tells them apart
-  return [
-    { v: anchor, pitch: 1 },
-    { v: theo, pitch: theo === anchor ? 0.78 : 1 },
-    { v: rosa, pitch: rosa === anchor ? 1.18 : 1 },
-  ];
+  const used = new Map<SpeechSynthesisVoice, number>();
+  const out = team.map((sp) => {
+    const score = (v: SpeechSynthesisVoice) => {
+      const g = genderOf(v);
+      let s = quality(v) * 2;
+      if (g === sp.gender) s += 20;
+      else if (g) s -= 30;
+      if (lang === "en") s += (sp.dialect === "gb") === isGB(v) ? 6 : 0;
+      s -= (used.get(v) ?? 0) * 25;
+      return s;
+    };
+    const v = all.slice().sort((a, b) => score(b) - score(a))[0];
+    const n = used.get(v) ?? 0;
+    used.set(v, n + 1);
+    // a shared voice is pitched apart, and a voice of the wrong gender pitched towards the right one
+    const g = genderOf(v);
+    const wrong = g && g !== sp.gender ? (sp.gender === "m" ? 0.72 : 1.3) : 1;
+    return { v, pitch: wrong * (n === 0 ? 1 : n === 1 ? 0.86 : 1.14) };
+  });
+  casts.set(key, out);
+  return out;
 }
 
 let current: SpeechSynthesisUtterance | null = null;
@@ -71,17 +91,17 @@ export function stopDevice() {
 }
 
 /** Say a line with a device voice; resolves when it ends or is cut off (or at once if it can't). */
-export function speakDevice(text: string, lang: TtsLang, who: number, rate = 1): Promise<void> {
+export function speakDevice(text: string, lang: TtsLang, sp: Speaker, team: Speaker[]): Promise<void> {
   const s = synthApi();
-  const cast = castVoices(lang);
+  const cast = castTeam(lang, team.length ? team : [sp]);
   if (!s || !cast.length) return Promise.resolve();
   stopDevice();
-  const pick = cast[Math.max(0, Math.min(2, who))];
+  const pick = cast[Math.max(0, Math.min(cast.length - 1, team.length ? sp.slot : 0))];
   const u = new SpeechSynthesisUtterance(text);
   u.voice = pick.v;
   u.lang = pick.v.lang;
-  u.pitch = pick.pitch;
-  u.rate = Math.max(0.6, Math.min(1.6, (who === 1 ? 1.06 : 1) * rate));
+  u.pitch = Math.max(0.1, Math.min(2, pick.pitch));
+  u.rate = Math.max(0.6, Math.min(1.6, sp.rate));
   current = u;
   return new Promise((resolve) => {
     // a safety net: some browsers never fire onend

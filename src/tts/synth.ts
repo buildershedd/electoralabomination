@@ -340,6 +340,10 @@ let ctx: AudioContext | null = null;
 let playing: AudioBufferSourceNode | null = null;
 let done: (() => void) | null = null;
 
+/** the page's one audio context (made on first use) */
+export function audioContext(): AudioContext | null {
+  return audio();
+}
 function audio(): AudioContext | null {
   if (ctx) return ctx;
   const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

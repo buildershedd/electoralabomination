@@ -13,11 +13,12 @@ import { RunCtx } from "../context.ts";
 import { buildScript, events, type Namer } from "../nightScript.ts";
 import { unlockAudio } from "../../tts/synth.ts";
 import { onVoices } from "../../tts/device.ts";
-import { sayLine, stopAll, voiceFor, type VoicePref } from "../../tts/voice.ts";
+import { neuralProgress, neuralState, onNeural } from "../../tts/neural.ts";
+import { neuralLangs, sayLine, stopAll, voiceFor, type VoicePref } from "../../tts/voice.ts";
 import type { TtsLang } from "../../tts/words.ts";
 import { cardText, lineString, listText } from "./hud.tsx";
 import { useCounties } from "./maps.ts";
-import { CAST, member } from "./cast.tsx";
+import { CAST, CREWS, crew, hostVars, member, roleOf, setHostEdits, speakerOf, speakersOf, type Gender, type HostEdits } from "./cast.tsx";
 import { planAt, type Scene } from "./plan.ts";
 import { LivePicture, VideoPicture } from "./Picture.tsx";
 import { frameAt, prerender, QUALITY, type Quality, type Rendered } from "./cv/prerender.ts";
@@ -41,9 +42,24 @@ interface Ui {
   quality: Quality;
   /** how the broadcast is dressed (looks.ts) */
   look: LookId;
+  /** the owner's names and genders for each look's hosts */
+  hosts: HostEdits;
 }
 const KEY = "ea-night";
-const DEFAULT_NIGHT: Ui = { open: false, miss: 3, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio" };
+/** saved host edits, kept only where they make sense */
+function cleanHosts(raw: unknown): HostEdits {
+  const out: HostEdits = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [look, list] of Object.entries(raw as Record<string, unknown>)) {
+    if (!LOOK_BY_ID.has(look as LookId) || !Array.isArray(list)) continue;
+    out[look as LookId] = list.slice(0, 3).map((x) => ({
+      name: typeof x?.name === "string" ? x.name.slice(0, 40) : undefined,
+      gender: x?.gender === "f" || x?.gender === "m" ? x.gender : undefined,
+    }));
+  }
+  return out;
+}
+const DEFAULT_NIGHT: Ui = { open: false, miss: 3, seed: 1, voice: false, voicePref: "auto", lite: null, quality: "standard", look: "studio", hosts: {} };
 let ui: Ui = DEFAULT_NIGHT;
 const subs = new Set<() => void>();
 /** Read saved night settings after the page is in the browser. */
@@ -56,11 +72,13 @@ export function loadNightPrefs() {
       miss: Number.isFinite(s.miss) ? Math.max(0, Math.min(10, s.miss)) : 3,
       seed: Number.isFinite(s.seed) ? s.seed : 1,
       voice: !!s.voice,
-      voicePref: s.voicePref === "builtin" ? "builtin" : "auto",
+      voicePref: s.voicePref === "builtin" || s.voicePref === "neural" ? s.voicePref : "auto",
       lite: typeof s.lite === "boolean" ? s.lite : null,
       quality: s.quality in QUALITY ? s.quality : "standard",
       look: LOOK_BY_ID.has(s.look) ? s.look : "studio",
+      hosts: cleanHosts(s.hosts),
     };
+    setHostEdits(ui.hosts);
   } catch {
     ui = DEFAULT_NIGHT;
   }
@@ -68,8 +86,9 @@ export function loadNightPrefs() {
 }
 function setNight(p: Partial<Ui>) {
   ui = { ...ui, ...p };
+  setHostEdits(ui.hosts);
   try {
-    localStorage.setItem(KEY, JSON.stringify({ miss: ui.miss, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look }));
+    localStorage.setItem(KEY, JSON.stringify({ miss: ui.miss, seed: ui.seed, voice: ui.voice, voicePref: ui.voicePref, lite: ui.lite, quality: ui.quality, look: ui.look, hosts: ui.hosts }));
   } catch {
     /* storage unavailable */
   }
@@ -155,8 +174,8 @@ function NightView() {
     return p >= 0 && p !== c.winner;
   }, [prior]);
   const namer: Namer = useMemo(
-    () => ({ place: placeName, who: names.spoken, anchor: shownName(member(u.look, 0).name), clock: clockText, pct: (f: number) => pct(f * 100, 0), pts: (f: number) => num(f * 100, 1), list: listText, prior, look: u.look }),
-    [placeName, names, prior, u.look],
+    () => ({ place: placeName, who: names.spoken, anchor: shownName(member(u.look, 0).name), clock: clockText, pct: (f: number) => pct(f * 100, 0), pts: (f: number) => num(f * 100, 1), list: listText, prior, look: u.look, hosts: hostVars(u.look, shownName) }),
+    [placeName, names, prior, u.look, u.hosts],
   );
   const script = useMemo(() => buildScript(night, namer), [night, namer]);
   const marks = useMemo(() => events(script), [script]);
@@ -181,22 +200,25 @@ function NightView() {
       },
       lite: !!u.lite,
       reduced,
+      hosts: u.hosts,
     }),
-    [th.head, th.font, look, langId, pics, night, settings, u.lite, reduced],
+    [th.head, th.font, look, langId, pics, night, settings, u.lite, reduced, u.hosts],
   );
 
   // ── the voice ──────────────────────────────────────────────────────────────
   const [, setVoicesTick] = useState(0);
   useEffect(() => {
     const stop = onVoices(() => setVoicesTick((n) => n + 1));
+    const stopN = onNeural(() => setVoicesTick((n) => n + 1));
     return () => {
       stop();
+      stopN();
     };
   }, []);
   const voiceKind = voiceFor(langId, u.voicePref);
 
   // ── pre-rendered video ─────────────────────────────────────────────────────
-  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, th.id, u.look, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, th.id, u.look, u.quality, u.voice, voiceKind, u.lite, pics]);
+  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
   const [rendered, setRendered] = useState<Rendered | null>(kept);
   const [mode, setMode] = useState<"live" | "video">(kept && kept.key === renderKey ? "video" : "live");
   const [job, setJob] = useState<{ done: number; total: number; started: number; ctl: AbortController } | null>(null);
@@ -255,7 +277,7 @@ function NightView() {
     const r = rendered!;
     if (u.voice && voiceKind && playing && speedRef.current <= 2 && secs > lastVideoT.current && secs - lastVideoT.current < 0.5) {
       const line = r.lines.find((l) => l.t > lastVideoT.current && l.t <= secs);
-      if (line) void sayLine(line.text, langId as TtsLang, line.who, r.voice ?? voiceKind, line.buffer);
+      if (line) void sayLine(line.text, langId as TtsLang, speakerOf(u.look, line.who), speakersOf(u.look), r.voice ?? voiceKind, line.buffer);
     }
     lastVideoT.current = secs;
   };
@@ -282,7 +304,7 @@ function NightView() {
     hold.current = true;
     holdSince.current = performance.now();
     let live = true;
-    sayLine(capText, langId as TtsLang, member(u.look, plan.cap.line.who).voice, voiceKind).then(() => {
+    sayLine(capText, langId as TtsLang, speakerOf(u.look, plan.cap.line.who), speakersOf(u.look), voiceKind).then(() => {
       if (live) hold.current = false;
     });
     return () => {
@@ -465,8 +487,11 @@ function NightView() {
                 <select value={u.voicePref} onChange={(e) => setNight({ voicePref: e.target.value as VoicePref })} aria-label={t("nb.voiceKind")}>
                   <option value="auto">{voiceFor(langId, "auto") === "device" ? t("nb.voiceDevice") : t("nb.voiceBuiltin")}</option>
                   <option value="builtin">{t("nb.voiceBuiltin")}</option>
+                  {neuralLangs(langId) && <option value="neural">{t("nb.voiceNeural")}</option>}
                 </select>
               </label>
+              {u.voicePref === "neural" && neuralLangs(langId) && neuralState() === "loading" && <span className="nb-miss">{t("nb.neuralLoading", { p: pct(neuralProgress() * 100, 0) })}</span>}
+              {u.voicePref === "neural" && neuralLangs(langId) && neuralState() === "failed" && <span className="nb-miss">{t("nb.neuralFail")}</span>}
             </>
           ) : (
             <span className="nb-voice-off">{t("nb.voiceOff")}</span>
@@ -536,7 +561,7 @@ function NightView() {
             </>
           )}
         </div>
-        {custom && <Customize pics={pics} />}
+        {custom && <Customize pics={pics} look={u.look} hosts={u.hosts} />}
         <p className="nb-note">
           {t("nb.randomNote")} {reduced ? t("nb.reduced") : ""} {t("nb.prerenderNote")}
         </p>
@@ -546,7 +571,7 @@ function NightView() {
 }
 
 /** the broadcast's own pictures: a network logo, and a picture for each presenter (head or whole figure) */
-function Customize({ pics }: { pics: Record<string, string> }) {
+function Customize({ pics, look, hosts }: { pics: Record<string, string>; look: LookId; hosts: HostEdits }) {
   const [bad, setBad] = useState("");
   const upload = (key: string, max: number) => async (ev: { target: HTMLInputElement }) => {
     const f = ev.target.files?.[0];
@@ -587,8 +612,51 @@ function Customize({ pics }: { pics: Record<string, string> }) {
   return (
     <div className="nb-custom" id="nb-custom">
       {row(NB_LOGO, t("nb.logo"), "", 400)}
-      {[0, 1, 2].map((who) => row(nbPic(who), shownName(CAST[who].name), t(CAST[who].role), 320, nbMode(who)))}
+      {[0, 1, 2].map((who) => row(nbPic(who), shownName(member("studio", who).name), roleOf(member("studio", who)), 320, nbMode(who)))}
       <p className="nb-note">{t("nb.customNote")}</p>
+      <Hosts look={look} hosts={hosts} />
     </div>
+  );
+}
+
+/** the hosts of the look on air: a name and a gender for each, saved in this browser */
+function Hosts({ look, hosts }: { look: LookId; hosts: HostEdits }) {
+  const base = CREWS[look] ?? CAST;
+  const now = crew(look);
+  const edit = (i: number, p: { name?: string; gender?: Gender }) => {
+    const list = base.map((_, j) => ({ ...(hosts[look]?.[j] ?? {}) }));
+    list[i] = { ...list[i], ...p };
+    setNight({ hosts: { ...hosts, [look]: list } });
+  };
+  const changed = (hosts[look] ?? []).some((x) => x && (x.name || x.gender));
+  return (
+    <fieldset className="nb-hosts">
+      <legend>{t("nv.hosts")}</legend>
+      {base.map((m, i) => (
+        <div className="nb-custom-row" key={`${look}${i}`}>
+          <span className="nb-custom-name">
+            <b>{shownName(now[i].name)}</b>
+            <small>{roleOf(now[i])}</small>
+          </span>
+          <label className="nb-host-field">
+            <span className="sr-only">{t("nv.hostName")}</span>
+            <input type="text" maxLength={40} value={hosts[look]?.[i]?.name ?? ""} placeholder={m.name} onChange={(e) => edit(i, { name: e.target.value })} aria-label={`${t("nv.hostName")}: ${m.name}`} />
+          </label>
+          <label className="nb-host-field">
+            <span className="sr-only">{t("nv.gender")}</span>
+            <select value={now[i].gender} onChange={(e) => edit(i, { gender: e.target.value === m.gender ? undefined : (e.target.value as Gender) })} aria-label={`${t("nv.gender")}: ${m.name}`}>
+              <option value="f">{t("nv.woman")}</option>
+              <option value="m">{t("nv.man")}</option>
+            </select>
+          </label>
+        </div>
+      ))}
+      {changed && (
+        <button type="button" className="chip" onClick={() => setNight({ hosts: { ...hosts, [look]: [] } })}>
+          {t("nv.hostsReset")}
+        </button>
+      )}
+      <p className="nb-note">{t("nv.hostsNote")}</p>
+    </fieldset>
   );
 }

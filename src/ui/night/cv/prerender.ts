@@ -1,7 +1,7 @@
 // Pre-rendering: the whole night drawn frame by frame ahead of time and encoded into a video, so it
 // plays back perfectly smoothly however slow the device is at drawing. The voice isn't in the video:
 // its lines are made ahead too and played at their times during playback.
-import { member } from "../cast.tsx";
+import { speakerOf } from "../cast.tsx";
 import { NIGHT_END } from "../../../engine/night.ts";
 import { lineString } from "../hud.tsx";
 import { planAt, type Plan, type Scene } from "../plan.ts";
@@ -14,6 +14,7 @@ export interface SpokenLine {
   /** video time it starts, seconds */
   t: number;
   text: string;
+  /** which host says it (their slot on the team) */
   who: number;
   seconds: number;
   buffer: AudioBuffer | null;
@@ -39,7 +40,7 @@ export const QUALITY = { fast: [960, 540, 24, 1_000_000], standard: [1280, 720, 
 export type Quality = keyof typeof QUALITY;
 
 /** The playback clock frame by frame: a minute of night per second, holding while a line is read. */
-export function timeline(sc: Scene, fps: number, voice: { kind: VoiceKind; lang: TtsLang } | null) {
+export async function timeline(sc: Scene, fps: number, voice: { kind: VoiceKind; lang: TtsLang } | null) {
   const minutes: number[] = [];
   const lines: SpokenLine[] = [];
   const plans = new Map<number, Plan>();
@@ -57,8 +58,8 @@ export function timeline(sc: Scene, fps: number, voice: { kind: VoiceKind; lang:
       lastCap = p.capKey;
       if (voice && p.cap) {
         const text = lineString(p.cap.line);
-        const who = member(sc.look.id, p.cap.line.who).voice;
-        const made = prepareLine(text, voice.lang, who, voice.kind);
+        const who = p.cap.line.who;
+        const made = await prepareLine(text, voice.lang, speakerOf(sc.look.id, who), voice.kind);
         lines.push({ t: minutes.length / fps, text, who, seconds: made.seconds, buffer: made.buffer });
         hold = Math.ceil(Math.min(12, made.seconds + 0.3) * fps);
       }
@@ -105,7 +106,7 @@ export interface PrerenderOpts {
 export async function prerender(sc: Scene, o: PrerenderOpts): Promise<Rendered> {
   const [w, h, fps, bitrate] = QUALITY[o.quality];
   await document.fonts?.ready;
-  const { minutes, lines } = timeline(sc, fps, o.voice);
+  const { minutes, lines } = await timeline(sc, fps, o.voice);
   const total = minutes.length;
   const canvas = document.createElement("canvas");
   canvas.width = w;
