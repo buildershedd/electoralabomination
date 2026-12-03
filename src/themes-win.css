@@ -360,3 +360,19 @@
 .mmc-pane .ballot-foot button { flex: none; width: auto; min-width: 75px; }
 /* menu-bar pop-ups are as wide as their text */
 :root[data-theme="aqua"] .masthead .display select { width: auto; min-width: 0; field-sizing: content; }
+/* Redmond's text is aliased: EA Pixel Sans (whole-pixel glyphs) at exactly 11 px, smoothing off,
+   so every line of text is crisp black pixels as on a Windows 2000 screen without ClearType */
+:root[data-theme="redmond"] body, .mmc, .mmc :not(svg, svg *) { font-size: 11px !important; line-height: 13px; -webkit-font-smoothing: none; -moz-osx-font-smoothing: unset; font-smooth: never; text-rendering: optimizeSpeed; font-synthesis: none; letter-spacing: 0 !important; }
+.mmc :is(h1, h2, h3, h4, .finding, strong, b, th) { font-weight: 700; }
+.mmc .finding { line-height: 15px; margin-bottom: 4px; }
+.mmc svg text { -webkit-font-smoothing: none; }
+/* the tree's expand box: a pixel plus or minus, not a glyph */
+.mmc-pm { font-size: 0 !important; background: linear-gradient(#000, #000) center / 5px 1px no-repeat, #fff; }
+.mmc-li-open > .mmc-row > .mmc-pm, .mmc-pm[aria-expanded="true"] { background: linear-gradient(#000, #000) center / 5px 1px no-repeat, #fff; }
+.mmc-pm.plus { background: linear-gradient(#000, #000) center / 5px 1px no-repeat, linear-gradient(#000, #000) center / 1px 5px no-repeat, #fff; }
+.mmc-pm.none { background: none; }
+/* caption buttons drawn in pixels */
+.mmc-caps i { font-size: 0 !important; background-repeat: no-repeat; background-position: center; }
+.mmc-caps i:nth-child(1) { background-image: linear-gradient(#000, #000); background-size: 6px 2px; background-position: 4px 9px; background-color: var(--rd-face); }
+.mmc-caps i:nth-child(2) { background-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000); background-size: 9px 2px, 9px 1px, 1px 8px, 1px 8px; background-position: 3px 2px, 3px 9px, 3px 2px, 11px 2px; background-color: var(--rd-face); }
+.mmc-caps i:nth-child(3) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z'/%3E%3C/svg%3E"); background-size: 8px 7px; background-color: var(--rd-face); }

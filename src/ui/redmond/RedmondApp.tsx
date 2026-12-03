@@ -366,7 +366,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
       <li key={n.id} className={kids.length ? undefined : "leaf"} role="treeitem" aria-expanded={kids.length ? isOpen : undefined} aria-selected={node === n.id} data-depth={depth}>
         <div className="mmc-row">
           {kids.length ? (
-            <button type="button" className="mmc-pm" aria-label={n.label} onClick={() => toggle(n.id)}>
+            <button type="button" className={`mmc-pm${isOpen ? "" : " plus"}`} aria-label={n.label} aria-expanded={isOpen} onClick={() => toggle(n.id)}>
               {isOpen ? "−" : "+"}
             </button>
           ) : (
