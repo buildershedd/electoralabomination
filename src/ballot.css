@@ -636,3 +636,16 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 /* Korean wraps between words, not inside them */
 html[lang="ko"] { word-break: keep-all; overflow-wrap: anywhere; }
 html[lang="ja"] { line-break: strict; }
+
+/* the command-line settings (the Terminal theme's ballot) */
+.cli { display: flex; flex-direction: column; font-family: var(--fig, ui-monospace, monospace); cursor: text; }
+.cli-out { height: min(60vh, 560px); overflow-y: auto; scroll-behavior: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 1ch 4px; }
+.cli-row { min-height: 1.2em; }
+.cli-ps { color: #ffff55; flex: none; }
+.cli-k-in { color: #ffffff; }
+.cli-k-ok { color: #55ff55; }
+.cli-k-err { color: #ff5555; }
+.cli-k-head { color: #ffff55; }
+.cli-line { display: flex; align-items: baseline; gap: 1ch; padding: 4px 1ch 2px; border-top: 1px solid currentColor; }
+.cli-line input { flex: 1; min-width: 0; background: transparent; border: 0; color: inherit; caret-color: #ffff55; font: inherit; padding: 0; min-height: 0; outline: none; }
+.cli-line:focus-within .cli-ps { color: #ffffff; background: #00aaaa; }

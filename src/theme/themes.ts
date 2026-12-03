@@ -21,7 +21,7 @@ export interface Theme {
   /** base text size in px */
   size: number;
   /** how the settings are laid out */
-  ballot: "stack" | "tabs" | "accordion";
+  ballot: "stack" | "tabs" | "accordion" | "cli";
   /** what clicking a state or district does: zoom the map in place, or open its own page with an entrance */
   open: "zoom" | "page" | "turn" | "unroll" | "flip" | "load" | "wipe";
   /** settings shown somewhere other than the settings panel (e.g. the race picker at the top) */
@@ -95,7 +95,7 @@ export const THEMES: Theme[] = [
   {
     id: "terminal", label: "theme.terminal", dark: true, vga: true,
     fonts: ["VT323"],
-    font: 'VT323, "Courier New", ui-monospace, monospace', head: 'VT323, "Courier New", ui-monospace, monospace', fig: 'VT323, "Courier New", ui-monospace, monospace', cond: "100%", size: 20, ballot: "accordion", open: "load",
+    font: 'VT323, "Courier New", ui-monospace, monospace', head: 'VT323, "Courier New", ui-monospace, monospace', fig: 'VT323, "Courier New", ui-monospace, monospace', cond: "100%", size: 20, ballot: "cli", open: "load",
     c: { bg: "#0000aa", ink: "#ffffff", ink2: "#aaaaaa", rule: "#aaaaaa", line: "#5555ff", panel: "#0000aa", ballot: "#0000aa", tile: "#555555", tie: "#aaaaaa", focus: "#ffff55", hover: "#00aaaa", selected: "#00aaaa", danger: "#ff5555" },
     map: { gap: "#000000", soft: "rgba(170,170,170,0.55)", grid: "rgba(170,170,170,0.35)", halo: "#000000", fadeTo: [0, 0, 0], fade: 0.6, fadedTile: "#202020" },
   },

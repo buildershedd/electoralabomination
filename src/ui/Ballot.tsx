@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { sizePresets } from "../engine/defaults.ts";
+import Cli from "./Cli.tsx";
 import { update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { fmt, pct } from "./util.ts";
@@ -10,7 +11,7 @@ import { TicketEditor } from "./Tickets.tsx";
 import { useTheme } from "../state/prefs.ts";
 
 /** How the settings are laid out: all contests stacked, one tab at a time, or folding sections. */
-export type BallotMode = "stack" | "tabs" | "accordion";
+export type BallotMode = "stack" | "tabs" | "accordion" | "cli";
 const BallotCtx = createContext<{ mode: BallotMode; active: string }>({ mode: "stack", active: "" });
 
 // open tab and folded sections survive re-renders and language changes
@@ -136,6 +137,9 @@ export default function Ballot() {
       setTimeout(() => setCopied(""), 2500);
     });
   };
+
+  // the Terminal theme takes its settings as typed commands
+  if (mode === "cli") return <Cli />;
 
   return (
     <form id="ballot" className={`ballot mode-${mode}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>

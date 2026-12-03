@@ -2,6 +2,7 @@ import { useContext, useState } from "react";
 import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
+import { PasteImage } from "./PasteImage.tsx";
 import { Contest } from "./Ballot.tsx";
 import { fmt, num, pct } from "./util.ts";
 import { lang, localParty, plainParty, t, type Key } from "../i18n/core.ts";
@@ -23,6 +24,14 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
   const sym = useSymbol(p.id);
   const [symErr, setSymErr] = useState(false);
   const patch = (q: Partial<PartyDef>) => update((s) => ({ parties: s.parties.map((x) => (x.id === p.id ? { ...x, ...q } : x)) }), `party:${p.id}:${Object.keys(q).join(",")}`);
+  const takeSym = async (f: File) => {
+    try {
+      setPicture(picKey(p.id, "sym"), await symbolMask(f));
+      setSymErr(false);
+    } catch {
+      setSymErr(true);
+    }
+  };
   const setAxis = (k: number, v: number) => {
     const pos = [...p.pos] as Vec3;
     pos[k] = v;
@@ -68,19 +77,14 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
             <input
               type="file"
               accept="image/*"
-              onChange={async (ev) => {
+              onChange={(ev) => {
                 const f = ev.target.files?.[0];
                 ev.target.value = "";
-                if (!f) return;
-                try {
-                  setPicture(picKey(p.id, "sym"), await symbolMask(f));
-                  setSymErr(false);
-                } catch {
-                  setSymErr(true);
-                }
+                if (f) void takeSym(f);
               }}
             />
           </label>
+          <PasteImage onFile={(f) => void takeSym(f)} label={t("ed.symbol")} />
           {sym && (
             <button type="button" className="chip" onClick={() => setPicture(picKey(p.id, "sym"), null)}>
               {t("ed.symbolRemove")}

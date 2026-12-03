@@ -8,6 +8,7 @@ import { picKey, setPicture, shrinkImage, usePictures } from "../state/pictures.
 import { ENTITIES } from "../data/base.ts";
 import { compareNames, localParty, placeName, shownName, t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
+import { PasteImage } from "./PasteImage.tsx";
 import { Contest } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { cssColor, fmt, pct, signed } from "./util.ts";
@@ -47,6 +48,14 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
   const key = picKey(party.id, role);
   const [err, setErr] = useState(false);
   const id = `${party.id}-${role}`;
+  const take = async (f: File) => {
+    try {
+      setPicture(key, await shrinkImage(f));
+      setErr(false);
+    } catch {
+      setErr(true);
+    }
+  };
   return (
     <div className="cand">
       <div className="cand-head">
@@ -58,19 +67,14 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
             <input
               type="file"
               accept="image/*"
-              onChange={async (ev) => {
+              onChange={(ev) => {
                 const f = ev.target.files?.[0];
                 ev.target.value = "";
-                if (!f) return;
-                try {
-                  setPicture(key, await shrinkImage(f));
-                  setErr(false);
-                } catch {
-                  setErr(true);
-                }
+                if (f) void take(f);
               }}
             />
           </label>
+          <PasteImage onFile={(f) => void take(f)} label={t(role === "pres" ? "tk.pres" : "tk.vp")} />
           {pics[key] && (
             <button type="button" className="chip" onClick={() => setPicture(key, null)}>
               {t("tk.removePic")}

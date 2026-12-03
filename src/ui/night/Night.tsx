@@ -25,6 +25,7 @@ import { frameAt, prerender, QUALITY, type Quality, type Rendered } from "./cv/p
 import { loadPictures } from "./cv/draw.ts";
 import { NB_LOGO, nbMode, nbPic, picKey, setPicture, shrinkFigure, usePictures } from "../../state/pictures.ts";
 import { LOOK_BY_ID, LOOKS, resolveLook, type LookId } from "./looks.ts";
+import { PasteImage } from "../PasteImage.tsx";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -575,7 +576,9 @@ function Customize({ pics, look, hosts }: { pics: Record<string, string>; look: 
   const upload = (key: string, max: number) => async (ev: { target: HTMLInputElement }) => {
     const f = ev.target.files?.[0];
     ev.target.value = "";
-    if (!f) return;
+    if (f) await take(key, max, f);
+  };
+  const take = async (key: string, max: number, f: File) => {
     try {
       setPicture(key, await shrinkFigure(f, max));
       setBad("");
@@ -594,6 +597,7 @@ function Customize({ pics, look, hosts }: { pics: Record<string, string>; look: 
         {t("tk.upload")}
         <input type="file" accept="image/*" onChange={upload(key, max)} aria-label={`${t("tk.upload")}: ${label}`} />
       </label>
+      <PasteImage onFile={(f) => void take(key, max, f)} label={label} />
       {mode && pics[key] && (
         <select value={pics[mode] === "figure" ? "figure" : "head"} onChange={(e) => setPicture(mode, e.target.value)} aria-label={`${label}: ${t("nb.useAs")}`}>
           <option value="head">{t("nb.head")}</option>
