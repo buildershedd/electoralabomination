@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (night, later) · Claude
+- **Dark mode switch** beside the theme picker (`DarkToggle` in `App.tsx`) and `dark on|off|auto` in the terminal. Prefs gain `dark: "auto" | "on" | "off"`; `resolveTheme(pick, osDark, mode)` picks the half of a pair: `night` variants (Glass, Material, Adwaita, Fluent) and the new `pair` field (Ballot <-> Ballot dark, used only when switched by hand, so picking Ballot on a dark device still shows Ballot). Switching back to what the device shows returns to "auto". Themes with one shade disable the switch (`hasDarkMode`). Tests in `test-ea/dark.test.ts`.
+- **Scheduled**: once Phase 4 is done, the Android app (all themes reworked for phones). The note is carried in the phase chain's scheduled messages.
+
 ## 2026-12-03 (night) · Claude
 - **Redmond's text is aliased.** `public/fonts/EAPixelSans-{Regular,Bold}.woff` is DejaVu Sans Condensed rasterized at 11 px with anti-aliasing off and traced into whole-pixel outlines (`tools/fonts/make-pixel-font.py`, licence beside the fonts). At exactly 11 px its edges sit on pixel boundaries, so it draws crisp everywhere (CSS can't turn ClearType off). Redmond forces 11 px on everything in the console (`themes-win.css`, end of file), so a new element with its own font size will look blurry there. Theme `localFonts` entries can now carry a weight. The tree's +/- boxes and the caption buttons are drawn in CSS pixels, not glyphs.
 - **The map is dressed per theme**: `Theme.map.look` (`MapLook` in `themes.ts`) with an optional shadow or glow, a sheen (gradient stops), a texture (halftone, scanlines, grid, paper, hatch), a multiplied tint, the state border width, the coast line and `pixel` (drawn at 1 canvas px per screen px, shown pixelated). `MapView.tsx` paints them; every theme has one (e.g. broadsheet halftone on newsprint, blueprint grid, charter ink on parchment, civics crayon hatch, Aqua gel sheen and shadow, View glow, Redmond and Terminal pixels).

@@ -10,7 +10,7 @@ import { emptyTicket } from "../engine/tickets.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
 import { resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
 import { getPrefs, setPrefs } from "../state/prefs.ts";
-import { THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { RunCtx } from "./context.ts";
 import { chamberName } from "./util.ts";
 import { ascii, lead } from "./tty/AsciiMap.tsx";
@@ -35,7 +35,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "thr
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -182,6 +182,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["zoom <id> / zoom out", t("tty.hZoom")],
               ["resim", t("tty.hResim")],
               ["theme <id>", t("tty.hTheme")],
+              ["dark on|off|auto", t("tty.hDark")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
               ["live [off|pause|skip|restart|speed <n>]", t("tty.hLive")],
@@ -409,6 +410,13 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!pick) return [out(t("tty.themes"), "head"), ...THEME_PICKS.map((x) => out(`  ${pad(x.id, 16)}${t(x.label)}${x.id === getPrefs().theme ? "  *" : ""}`))];
         setPrefs({ theme: v as ThemePick });
         return [out(t("cli.set", { name: "theme", value: v }), "ok")];
+      }
+      case "dark": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (v !== "on" && v !== "off" && v !== "auto") return [out(`dark: ${getPrefs().dark}`)];
+        setPrefs({ dark: v });
+        return [out(t("cli.set", { name: "dark", value: v }), "ok"), ...(hasDarkMode(getPrefs().theme) ? [] : [out(t("disp.darkNone"))])];
       }
       case "lang": {
         if (!app) break;

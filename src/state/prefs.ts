@@ -1,13 +1,15 @@
 // Display preferences: language and theme, kept in this browser.
 import { useSyncExternalStore } from "react";
 import { detectLang, LANGS, setLang, type Lang } from "../i18n/core.ts";
-import { applyTheme, followsDevice, resolveTheme, THEME_PICKS, type Theme, type ThemePick } from "../theme/themes.ts";
+import { applyTheme, followsDevice, resolveTheme, THEME_PICKS, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
 
 export interface Prefs {
   lang: Lang;
   theme: ThemePick;
   /** the settings (ballot) panel is shown */
   panel: boolean;
+  /** dark mode: follow the device, or switched on or off by hand */
+  dark: DarkMode;
 }
 const KEY = "ea-prefs";
 
@@ -30,10 +32,11 @@ function read(): Prefs {
     lang: okLang(urlLang) ? urlLang : okLang(saved.lang) ? saved.lang : detectLang(),
     theme: THEME_PICKS.some((x) => x.id === saved.theme) ? (saved.theme as ThemePick) : "auto",
     panel: saved.panel !== false,
+    dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
   };
 }
 
-let prefs: Prefs = { lang: "en", theme: "auto", panel: true };
+let prefs: Prefs = { lang: "en", theme: "auto", panel: true, dark: "auto" };
 let osDark = false;
 let theme: Theme = resolveTheme("auto", false);
 const subs = new Set<() => void>();
@@ -47,7 +50,7 @@ function save() {
   }
 }
 function refreshTheme() {
-  theme = resolveTheme(prefs.theme, osDark);
+  theme = resolveTheme(prefs.theme, osDark, prefs.dark);
   applyTheme(theme);
 }
 
@@ -58,7 +61,7 @@ export function initPrefs() {
   osDark = mq?.matches ?? false;
   mq?.addEventListener?.("change", () => {
     osDark = mq.matches;
-    if (followsDevice(prefs.theme)) {
+    if (prefs.dark === "auto" && followsDevice(prefs.theme)) {
       refreshTheme();
       emit();
     }
@@ -75,7 +78,7 @@ export function initPrefs() {
 export function setPrefs(patch: Partial<Prefs>) {
   prefs = { ...prefs, ...patch };
   if (patch.lang) setLang(prefs.lang);
-  if (patch.theme) refreshTheme();
+  if (patch.theme || patch.dark) refreshTheme();
   save();
   emit();
 }
@@ -91,3 +94,7 @@ export const usePrefs = () => useSyncExternalStore(subscribe, prefsSnap, prefsSn
 export const useTheme = () => useSyncExternalStore(subscribe, themeSnap, themeSnap);
 export const currentTheme = () => theme;
 export const getPrefs = () => prefs;
+/** Switch dark mode on or off. Landing back where the device is hands it back to the device. */
+export function setDark(on: boolean) {
+  setPrefs({ dark: on === osDark ? "auto" : on ? "on" : "off" });
+}

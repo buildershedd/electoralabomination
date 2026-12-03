@@ -26,8 +26,8 @@ import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
-import { getPrefs, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
-import { THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
+import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 
 /** Text with *italic* spans. */
 function rich(s: string) {
@@ -85,7 +85,21 @@ function Display() {
           ))}
         </select>
       </label>
+      <DarkToggle />
     </div>
+  );
+}
+
+/** Dark mode: on or off by hand, for themes that come in both */
+function DarkToggle() {
+  const prefs = usePrefs();
+  const th = useTheme();
+  const can = hasDarkMode(prefs.theme);
+  return (
+    <label className={`dark-toggle${can ? "" : " off"}`} title={can ? undefined : t("disp.darkNone")}>
+      <input type="checkbox" role="switch" checked={th.dark} disabled={!can} onChange={(e) => setDark(e.target.checked)} />
+      <span>{t("disp.dark")}</span>
+    </label>
   );
 }
 

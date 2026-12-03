@@ -28,6 +28,8 @@ export interface Theme {
   moved?: string[];
   /** the dark version used when the device is in dark mode (the theme follows the device) */
   night?: ThemeId;
+  /** the other half of a light/dark pair, used only when dark mode is switched on or off by hand */
+  pair?: ThemeId;
   /** a dark version: reached through its light theme, not listed in the picker */
   hidden?: boolean;
   /** styles the shared parts (state pages, tables, editors…) from its design tokens (themes-kit.css) */
@@ -69,11 +71,11 @@ const archivo = { fonts: ["Archivo:wdth,wght@62..125,400..800"], font: 'Archivo,
 
 export const THEMES: Theme[] = [
   {
-    id: "ballot", label: "theme.ballot", dark: false, ...archivo, c: ballotC,
+    id: "ballot", label: "theme.ballot", dark: false, pair: "ballot-dark", ...archivo, c: ballotC,
     map: { gap: "#ffffff", soft: "rgba(0,0,0,0.28)", grid: "rgba(0,0,0,0.14)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#f3f4f6", look: { texture: { kind: "paper", color: "rgba(0,0,0,0.05)" }, coast: { color: "#000000", width: 1 } } },
   },
   {
-    id: "ballot-dark", label: "theme.ballotDark", dark: true, ...archivo, c: ballotDarkC,
+    id: "ballot-dark", label: "theme.ballotDark", dark: true, pair: "ballot", ...archivo, c: ballotDarkC,
     map: { gap: "#111418", soft: "rgba(242,243,245,0.32)", grid: "rgba(242,243,245,0.18)", halo: "#111418", fadeTo: [17, 20, 24], fade: 0.62, fadedTile: "#262b33", look: { coast: { color: "rgba(242,243,245,0.55)", width: 0.9 } } },
   },
   {
@@ -272,13 +274,24 @@ export const THEME_BY_ID = new Map(THEMES.map((x) => [x.id, x]));
 /** Picker order (Match device first). */
 export const THEME_PICKS: { id: ThemePick; label: Key }[] = [{ id: "auto", label: "theme.auto" }, ...THEMES.filter((x) => !x.hidden).map((x) => ({ id: x.id, label: x.label }))];
 
-export function resolveTheme(pick: ThemePick, osDark: boolean): Theme {
-  if (pick === "auto") return THEME_BY_ID.get(osDark ? "ballot-dark" : "ballot")!;
+export type DarkMode = "auto" | "on" | "off";
+
+/**
+ * The theme to draw. Dark mode "auto" follows the device for themes that have a dark version
+ * (`night`) and leaves the rest as they are; "on" and "off" pick the dark or light half of a pair.
+ */
+export function resolveTheme(pick: ThemePick, osDark: boolean, mode: DarkMode = "auto"): Theme {
+  if (pick === "auto") pick = (mode === "auto" ? osDark : mode === "on") ? "ballot-dark" : "ballot";
   const th = THEME_BY_ID.get(pick) ?? THEMES[0];
-  return osDark && th.night ? THEME_BY_ID.get(th.night) ?? th : th;
+  const wantDark = mode === "auto" ? (th.night ? osDark : th.dark) : mode === "on";
+  if (wantDark && !th.dark) return THEME_BY_ID.get(th.night ?? th.pair ?? th.id) ?? th;
+  if (!wantDark && th.dark) return THEME_BY_ID.get(th.pair ?? th.id) ?? th;
+  return th;
 }
 /** Whether a picked theme changes with the device's light or dark mode. */
 export const followsDevice = (pick: ThemePick) => pick === "auto" || !!THEME_BY_ID.get(pick)?.night;
+/** Whether a picked theme has both a light and a dark version, so the dark mode switch can change it. */
+export const hasDarkMode = (pick: ThemePick) => pick === "auto" || !!(THEME_BY_ID.get(pick)?.night || THEME_BY_ID.get(pick)?.pair);
 
 const loadedFonts = new Set<string>();
 /** Put the theme's colours, fonts and data-theme on the page. */

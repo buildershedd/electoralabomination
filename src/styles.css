@@ -5,3 +5,8 @@ button,
 [role="button"] {
   cursor: pointer;
 }
+
+/* the dark mode switch in the display bar */
+.dark-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.dark-toggle.off { opacity: 0.55; cursor: not-allowed; }
+.dark-toggle input { margin: 0; }
