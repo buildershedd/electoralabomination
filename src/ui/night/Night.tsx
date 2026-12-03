@@ -28,6 +28,8 @@ import { LOOK_BY_ID, LOOKS, resolveLook, type LookId } from "./looks.ts";
 import { PasteImage } from "../PasteImage.tsx";
 import { isRight } from "./meters.ts";
 import { laugh, laughFor, warmLaughs } from "./laugh.ts";
+import { loadMystery, revealMystery } from "../../state/mystery.ts";
+import { loadLive } from "../live/Live.tsx";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -87,6 +89,8 @@ export function loadNightPrefs() {
     ui = DEFAULT_NIGHT;
   }
   subs.forEach((f) => f());
+  loadMystery();
+  loadLive();
 }
 function setNight(p: Partial<Ui>) {
   ui = { ...ui, ...p };
@@ -107,6 +111,12 @@ const useNightUi = () =>
     () => ui,
     () => ui,
   );
+
+/** the night's seed and polling miss (the real-time results page counts the same night) */
+export function useNightPick() {
+  const u = useNightUi();
+  return { seed: u.seed, miss: u.miss };
+}
 
 /** The button in President mode that opens the broadcast. */
 /** open the election-night broadcast (the Terminal theme's `night` command) */
@@ -139,7 +149,7 @@ function clockText(tm: number): string {
   return new Intl.DateTimeFormat(lang().locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h24, m)));
 }
 
-function useNames(settings: Settings, parties: PartyDef[]) {
+export function useNames(settings: Settings, parties: PartyDef[]) {
   return useMemo(() => {
     const pres = (j: number) => settings.tickets[parties[j]?.id]?.pres.name.trim() ?? "";
     return {
@@ -156,7 +166,7 @@ const WALL: Record<string, string> = { encyclopedia: "#132a5c", blueprint: "#0d2
 let kept: Rendered | null = null;
 
 function NightView() {
-  const { run, settings } = useContext(RunCtx);
+  const { run, settings, key: resultKey } = useContext(RunCtx);
   const u = useNightUi();
   const th = useTheme();
   const pics = usePictures();
@@ -301,6 +311,10 @@ function NightView() {
       lastVideoT.current = secs;
     }
   };
+  // Mystery: the results show once the night is over
+  useEffect(() => {
+    if (minute >= NIGHT_END) revealMystery(resultKey);
+  }, [minute, resultKey]);
   const next = () => seek(marks.find((m) => m > minute) ?? NIGHT_END);
   const prev = () => seek([...marks].reverse().find((m) => m < minute) ?? 0);
 

@@ -10,6 +10,8 @@ export interface RunInfo {
   /** same scenario without party swings, for "change" figures */
   base: RunResult;
   settings: Settings;
+  /** identifies this result (the settings and the resimulation count), for Mystery */
+  key: string;
 }
 
 export const RunCtx = createContext<RunInfo>(null as unknown as RunInfo);

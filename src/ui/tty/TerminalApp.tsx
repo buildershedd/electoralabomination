@@ -12,6 +12,7 @@ import Frame from "./Frame.tsx";
 import { ttyRun, useZoom } from "./ttyState.ts";
 import { warmKeys } from "./keys.ts";
 import { vgaPair } from "../../theme/themes.ts";
+import { hiddenFor, useMystery } from "../../state/mystery.ts";
 
 // every key types its command out, so you see (and hear) what it does
 const KEYS: { k: string; label: Parameters<typeof t>[0]; cmd: string }[] = [
@@ -30,6 +31,7 @@ export default function TerminalApp() {
   const s = useApp((st) => st.settings);
   const zoom = useZoom();
   const r = info.run;
+  const hidden = s.chamber === "president" && hiddenFor(useMystery(), info.key);
   useEffect(() => {
     void warmKeys();
   }, []);
@@ -49,7 +51,8 @@ export default function TerminalApp() {
       <header className="tty-status">
         <span className="tty-title">{ascii(t("app.title"))}</span>
         <span>{ascii(chamberName(s))}</span>
-        {order.slice(0, 6).map((j) => (
+        {hidden && <span>{ascii(t("mys.hiddenTitle"))}</span>}
+        {!hidden && order.slice(0, 6).map((j) => (
           <span key={j} style={{ color: vgaPair(r.parties[j].color)[0] }}>
             {localParty(r.parties[j]).short} {r.totals[j]}
             {r.totals[j] >= r.majority ? " *" : ""}
@@ -62,7 +65,7 @@ export default function TerminalApp() {
           <Cli app />
         </Frame>
         <Frame title={ascii(zoom ? (r.entities.find((e) => e.id === zoom)?.name ?? zoom) : t("map.region"))} className="tty-map" label={t("map.region")}>
-          <AsciiMap run={r} expanded={s.expanded} zoom={zoom} onPick={(id) => ttyRun(`state ${id}`)} />
+          <AsciiMap run={r} expanded={s.expanded} zoom={zoom} hidden={hidden} onPick={(id) => ttyRun(`state ${id}`)} />
           <div className="tty-legend">{`# >=20  % >=10  + >=5  : <5 ${ascii(t("tty.marginPts"))}`}</div>
         </Frame>
       </main>

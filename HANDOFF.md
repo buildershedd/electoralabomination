@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 · Claude
+- **Neural voices are faster** (`src/tts/neural.ts`): Kokoro runs in a module worker built from a string (`WORKER`), on WebGPU (fp32) where there is a graphics adapter, otherwise WebAssembly (q8). Lines are made a sentence at a time (`sentences()`), queued with wanted-now lines first, and the night prefetches its next three captions (`prefetchLine` in `Night.tsx`). Falls back to the old on-page loader if the worker can't load. Tested with a stand-in model; the real model still can't be reached from my sandbox. WebGPU downloads the larger fp32 model (about 330 MB, once).
+- **Mystery** (`src/state/mystery.ts`): a checkbox beside the night buttons (and `mystery on|off` in the terminal) hides the headline, ticket cards, map and tallies behind a notice until the broadcast or the real-time page reaches the end of the night. A reveal belongs to one result (`RunInfo.key` = settings + resimulation count), so new settings or Resimulate hide it again.
+- **Real-time election night** (`src/ui/live/Live.tsx`): the same night as the broadcast (same seed and polling miss) as a live results website: a minute of night per real minute, speeds up to 120x, skip to the next update, start over. The clock is kept against real time in `localStorage` (`ea-live`), so the count carries on while the page is closed. In the Terminal theme it is plain ASCII text (`live` command).
+
 ## 2026-12-03 (later) · Grok
 - Neon Stream can say "Giga." when the news is good: a big state, an upset, a nail-biter, a lead change, a flip, or a win for its side. It is one of the lines for that call, never the line for bad news, and never a routine safe state. All 13 languages.
 

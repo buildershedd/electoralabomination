@@ -48,7 +48,7 @@ export function lead(e: EntityResult): { j: number; margin: number } {
   return { j, margin: ((sorted[0] ?? 0) - (sorted[1] ?? 0)) / 100 };
 }
 
-function raster(run: RunResult, cols: number, rows: number, expanded: boolean, zoom: string | null, aspect: number): Cell[][] {
+function raster(run: RunResult, cols: number, rows: number, expanded: boolean, zoom: string | null, aspect: number, hidden = false): Cell[][] {
   // a cell is as tall, for its width, as the font's characters are
   const CW = 4;
   const CH = Math.max(4, Math.round(4 * aspect));
@@ -108,11 +108,12 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
         line.push({ i: -1, ch: " ", fg: "" });
         continue;
       }
-      const { j, margin } = info[i];
+      // Mystery: the shapes without the results
+      const { j, margin } = hidden ? { j: -1, margin: 0 } : info[i];
       // the bright console colour always (the dim blue would vanish into the blue screen); the
       // block character carries the margin
       const fg = j >= 0 ? vgaPair(run.parties[j].color)[0] : "#aaaaaa";
-      line.push({ i, ch: BLOCK(margin), fg });
+      line.push({ i, ch: hidden ? "?" : BLOCK(margin), fg });
       (cellsOf.get(i) ?? cellsOf.set(i, []).get(i)!).push([r, c]);
     }
     grid.push(line);
@@ -131,7 +132,7 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
   return grid;
 }
 
-export default function AsciiMap({ run, expanded, zoom, onPick }: { run: RunResult; expanded: boolean; zoom: string | null; onPick: (id: string) => void }) {
+export default function AsciiMap({ run, expanded, zoom, onPick, hidden = false }: { run: RunResult; expanded: boolean; zoom: string | null; onPick: (id: string) => void; hidden?: boolean }) {
   const g = useGeo();
   const box = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
@@ -151,7 +152,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick }: { run: RunResu
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const grid = useMemo(() => (g.status === "ready" ? raster(run, size.cols, size.rows, expanded, zoom, size.ch / size.cw) : []), [run, size.cols, size.rows, size.ch, size.cw, expanded, zoom, g.status, g.version]);
+  const grid = useMemo(() => (g.status === "ready" ? raster(run, size.cols, size.rows, expanded, zoom, size.ch / size.cw, hidden) : []), [hidden, run, size.cols, size.rows, size.ch, size.cw, expanded, zoom, g.status, g.version]);
   const cellAt = (ev: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
     const r = ev.currentTarget.getBoundingClientRect();
     const c = Math.floor((ev.clientX - r.left) / size.cw);
@@ -159,7 +160,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick }: { run: RunResu
     return grid[w]?.[c]?.i ?? -1;
   };
   const hov = hover >= 0 ? run.entities[hover] : null;
-  const hl = hov ? lead(hov) : null;
+  const hl = hov && !hidden ? lead(hov) : null;
   return (
     <div className="tty-mapbox" ref={box}>
       <span className="tty-map-text tty-probe" ref={probe} aria-hidden="true">MMMMMMMMMM</span>
@@ -187,7 +188,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick }: { run: RunResu
         </pre>
       )}
       <div className="tty-map-status">
-        {ascii(hov && hl ? `${hov.id} ${hov.name}: ${hl.j >= 0 ? run.parties[hl.j].short : "-"} +${(hl.margin * 100).toFixed(1)}  (${hov.total})` : t("tty.mapHint"))}
+        {ascii(hov && hl ? `${hov.id} ${hov.name}: ${hl.j >= 0 ? run.parties[hl.j].short : "-"} +${(hl.margin * 100).toFixed(1)}  (${hov.total})` : hov && hidden ? `${hov.id} ${hov.name}: ?` : t("tty.mapHint"))}
       </div>
     </div>
   );

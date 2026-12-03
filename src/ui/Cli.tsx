@@ -16,6 +16,8 @@ import { ascii, lead } from "./tty/AsciiMap.tsx";
 import { onTtyRun, setZoom } from "./tty/ttyState.ts";
 import { keyClick, kindOf, setSound, soundOn } from "./tty/keys.ts";
 import { openNight } from "./night/Night.tsx";
+import { openLive } from "./live/Live.tsx";
+import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { chooseChamber, SYSTEMS } from "./Ballot.tsx";
@@ -32,7 +34,7 @@ const SETTINGS = ["chamber", "size", "system", "mene", "formula", "threshold", "
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "lang", "night", "infobox", "about", "sound"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -89,6 +91,8 @@ const pad = (s: string, n: number) => (s.length >= n ? s + " " : s + " ".repeat(
 export default function Cli({ app = false }: { app?: boolean }) {
   const s = useApp((st) => st.settings);
   const info = useContext(RunCtx);
+  const mys = useMystery();
+  const hidden = !!info && info.settings.chamber === "president" && hiddenFor(mys, info.key);
   const [rows, setRows] = useState<Row[]>(() => [
     { kind: "head", text: app ? "ELECTORAL ABOMINATION - tty1" : "ELECTORAL ABOMINATION - settings shell" },
     { kind: "out", text: t(app ? "tty.welcome" : "cli.welcome") },
@@ -174,6 +178,8 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["theme <id>", t("tty.hTheme")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
+              ["live", t("tty.hLive")],
+              ["mystery on|off", t("tty.hMystery")],
               ["about", t("tty.hAbout")],
               ["sound on|off", t("tty.hSound")],
             ]
@@ -331,6 +337,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
       case "results":
       case "tally": {
         if (!app || !info) break;
+        if (hidden) return [err(t("mys.hiddenTitle"))];
         const r = info.run;
         const order = r.parties.map((_, j) => j).filter((j) => r.totals[j] > 0 || (r.votes[j] ?? 0) >= 0.5).sort((a, b) => r.totals[b] - r.totals[a]);
         return [
@@ -345,6 +352,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
       case "state":
       case "place": {
         if (!app || !info) break;
+        if (hidden) return [err(t("mys.hiddenTitle"))];
         const q = args.join(" ").toLowerCase();
         const e = info.run.entities.find((x) => x.id.toLowerCase() === q || x.name.toLowerCase() === q) ?? info.run.entities.find((x) => x.name.toLowerCase().startsWith(q));
         if (!q || !e) return [err(t("tty.noState", { id: args.join(" ") }))];
@@ -360,6 +368,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
       }
       case "canvass": {
         if (!app || !info) break;
+        if (hidden) return [err(t("mys.hiddenTitle"))];
         const r = info.run;
         const by = (args[0] ?? "").toLowerCase();
         const list = r.entities.map((e) => ({ e, l: lead(e) }));
@@ -407,6 +416,18 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (s.chamber !== "president") return [err(t("cli.notHere", { name: "night" }))];
         openNight();
         return [out(t("tty.opened"), "ok")];
+      case "live":
+        if (!app) break;
+        if (s.chamber !== "president") return [err(t("cli.notHere", { name: "live" }))];
+        openLive();
+        return [out(t("tty.opened"), "ok")];
+      case "mystery": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (v !== "on" && v !== "off") return [out(`mystery = ${mysteryOn() ? "on" : "off"}`), out(`  ${t("mys.note")}`), out(`  ${t("cli.choices", { list: "on | off" })}`)];
+        setMystery(v === "on");
+        return [out(t("cli.set", { name: "mystery", value: v }), "ok")];
+      }
       case "infobox":
         if (!app) break;
         openInfobox();
@@ -447,7 +468,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     else if (["state", "zoom"].includes(w[0])) opts = idx === 1 ? (info?.run.entities.map((e) => e.id) ?? []) : [];
     else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
     else if (w[0] === "lang") opts = idx === 1 ? LANGS.map((x) => x.id) : [];
-    else if (w[0] === "sound") opts = idx === 1 ? ["on", "off"] : [];
+    else if (w[0] === "sound" || w[0] === "mystery") opts = idx === 1 ? ["on", "off"] : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];
     else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];
     else if (w[0] === "show") opts = idx === 1 ? ["parties", "tickets"] : [];

@@ -19,6 +19,8 @@ import RacePicker from "./RacePicker.tsx";
 import TtyBar from "./TtyBar.tsx";
 import TerminalApp from "./tty/TerminalApp.tsx";
 import { NightButton, NightLayer } from "./night/Night.tsx";
+import { LiveButton, LiveLayer } from "./live/Live.tsx";
+import { hiddenFor, resultKey, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
@@ -84,6 +86,32 @@ function Display() {
   );
 }
 
+/** Mystery: keep the results hidden until election night is over */
+function MysteryToggle() {
+  const m = useMystery();
+  return (
+    <label className="mystery-toggle">
+      <input type="checkbox" checked={m.on} onChange={(e) => setMystery(e.target.checked)} />
+      <span>
+        <b>{t("mys.label")}</b> <span className="night-note">{t("mys.note")}</span>
+      </span>
+    </label>
+  );
+}
+
+/** what stands where the results would be while they're a mystery */
+function Veil() {
+  return (
+    <section className="mystery-veil" aria-live="polite">
+      <h2>{t("mys.hiddenTitle")}</h2>
+      <p>{t("mys.hiddenBody")}</p>
+      <button type="button" className="ib-btn" onClick={() => setMystery(false)}>
+        {t("mys.show")}
+      </button>
+    </section>
+  );
+}
+
 let lastNonce = 0;
 
 export default function App() {
@@ -104,7 +132,7 @@ export default function App() {
     const run = sim.run(eff);
     const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }) : run;
     endRun();
-    return { run: localizeRun(run), base, settings };
+    return { run: localizeRun(run), base, settings, key: resultKey(settings, nonce) };
   }, [settings, g.status, g.version, nonce]);
   const [layer, setLayer] = useState<Layer>("states");
   const selected = useApp((s) => s.selected);
@@ -114,6 +142,8 @@ export default function App() {
   const canDistricts = districtsAvailable(info.run);
   const hasDistricts = info.run.entities.some((e) => e.districts);
   const effLayer: Layer = layer === "districts" && !canDistricts ? "states" : layer;
+  const mystery = useMystery();
+  const hidden = settings.chamber === "president" && hiddenFor(mystery, info.key);
   // the winning party's colour, for themes that tint the page with it (--win)
   const th = useTheme();
   useEffect(() => {
@@ -121,10 +151,10 @@ export default function App() {
     let j = -1;
     r.totals.forEach((v, k) => (j < 0 || v > r.totals[j] ? (j = k) : 0));
     const root = document.documentElement.style;
-    if (j >= 0 && r.totals[j] >= r.majority && r.totals[j] > 0) root.setProperty("--win", colorOf(r.parties[j], th.dark));
+    if (!hidden && j >= 0 && r.totals[j] >= r.majority && r.totals[j] > 0) root.setProperty("--win", colorOf(r.parties[j], th.dark));
     else root.removeProperty("--win");
-  }, [info.run, th]);
-  const paged = !!selected && th.open !== "zoom";
+  }, [info.run, th, hidden]);
+  const paged = !!selected && th.open !== "zoom" && !hidden;
   const panel = usePrefs().panel;
   const racePills = !!th.moved?.includes("chamber");
   // a new state starts unzoomed, coloured by district
@@ -136,6 +166,7 @@ export default function App() {
       <RunCtx.Provider value={info}>
         <TerminalApp />
         <NightLayer />
+        <LiveLayer />
         <InfoboxLayer />
       </RunCtx.Provider>
     );
@@ -151,7 +182,7 @@ export default function App() {
       </header>
       <div className="sticky-bar" aria-hidden="true">
         <span>{chamberName(settings)}</span>
-        <SeatBar compact />
+        {!hidden && <SeatBar compact />}
         <span>{t("app.needed", { n: info.run.majority })}</span>
       </div>
       <main className={`layout${paged ? " paged" : ""}${panel ? "" : " no-ballot"}`}>
@@ -163,13 +194,16 @@ export default function App() {
         ) : (
         <div className="results top">
           {racePills && <RacePicker />}
-          <Headline />
-          {settings.chamber === "president" && <TicketCards />}
+          {!hidden && <Headline />}
+          {!hidden && settings.chamber === "president" && <TicketCards />}
           {settings.chamber === "president" && (
             <div className="extras-row">
               <NightButton />
+              <LiveButton />
+              <MysteryToggle />
             </div>
           )}
+          {hidden ? <Veil /> : (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
               <div className="map-tools">
@@ -213,6 +247,7 @@ export default function App() {
             </div>
             <StatePanel />
           </section>
+          )}
         </div>
         )}
         {panel ? (
@@ -222,7 +257,7 @@ export default function App() {
             <span>{t("view.show")}</span>
           </button>
         )}
-        {!paged && (
+        {!paged && !hidden && (
         <div className="results bottom">
           <section className="chamber">
             <Tally />
@@ -248,6 +283,7 @@ export default function App() {
       </main>
       {th.vga && <TtyBar />}
       <NightLayer />
+      <LiveLayer />
       <InfoboxLayer />
     </RunCtx.Provider>
   );
