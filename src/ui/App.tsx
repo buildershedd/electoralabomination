@@ -18,9 +18,11 @@ import StatePage from "./StatePage.tsx";
 import RacePicker from "./RacePicker.tsx";
 import TtyBar from "./TtyBar.tsx";
 import TerminalApp from "./tty/TerminalApp.tsx";
-import { NightButton, NightLayer } from "./night/Night.tsx";
-import { LiveButton, LiveLayer } from "./live/Live.tsx";
-import { hiddenFor, resultKey, setMystery, useMystery } from "../state/mystery.ts";
+import { NightButton, NightLayer, useNightPick } from "./night/Night.tsx";
+import { claimLive, liveHeadline, liveNight, liveRun, useLive, useLiveNow } from "./live/live.ts";
+import { LiveBar, LiveButton } from "./live/LiveBar.tsx";
+import { NIGHT_END } from "../engine/night.ts";
+import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
@@ -118,7 +120,7 @@ export default function App() {
   const settings = useApp((s) => s.settings);
   const nonce = useApp((s) => s.nonce);
   const g = useGeo();
-  const info = useMemo(() => {
+  const base = useMemo(() => {
     if (nonce !== lastNonce) {
       lastNonce = nonce;
       sim.reset();
@@ -132,8 +134,22 @@ export default function App() {
     const run = sim.run(eff);
     const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }) : run;
     endRun();
-    return { run: localizeRun(run), base, settings, key: resultKey(settings, nonce) };
+    return { run: localizeRun(run), base, settings, key: resultKey(settings, nonce), live: null };
   }, [settings, g.status, g.version, nonce]);
+  // real-time election night: the same page, showing the count so far
+  const liveState = useLive();
+  const pick = useNightPick();
+  const isPres = settings.chamber === "president";
+  const night = useMemo(() => (liveState.on && isPres ? liveNight(base.run, settings, pick.seed, pick.miss) : null), [liveState.on, isPres, base, settings, pick.seed, pick.miss]);
+  const nightKey = `${base.key}|${pick.seed}|${pick.miss}`;
+  useEffect(() => {
+    if (night) claimLive(nightKey);
+  }, [night, nightKey]);
+  const liveNow = useLiveNow(night && liveState.key === nightKey ? night : null);
+  const info = useMemo(() => (night && liveNow ? { ...base, run: liveRun(base.run, liveNow), live: { night, now: liveNow } } : base), [base, night, liveNow]);
+  useEffect(() => {
+    if (liveNow && liveNow.t >= NIGHT_END) revealMystery(base.key);
+  }, [liveNow, base.key]);
   const [layer, setLayer] = useState<Layer>("states");
   const selected = useApp((s) => s.selected);
   const stateView = useUi((u) => u.view);
@@ -143,7 +159,7 @@ export default function App() {
   const hasDistricts = info.run.entities.some((e) => e.districts);
   const effLayer: Layer = layer === "districts" && !canDistricts ? "states" : layer;
   const mystery = useMystery();
-  const hidden = settings.chamber === "president" && hiddenFor(mystery, info.key);
+  const hidden = settings.chamber === "president" && !info.live && hiddenFor(mystery, info.key);
   // the winning party's colour, for themes that tint the page with it (--win)
   const th = useTheme();
   useEffect(() => {
@@ -165,8 +181,9 @@ export default function App() {
     return (
       <RunCtx.Provider value={info}>
         <TerminalApp />
-        <NightLayer />
-        <LiveLayer />
+        <RunCtx.Provider value={base}>
+          <NightLayer />
+        </RunCtx.Provider>
         <InfoboxLayer />
       </RunCtx.Provider>
     );
@@ -180,10 +197,13 @@ export default function App() {
         </div>
         <Display />
       </header>
-      <div className="sticky-bar" aria-hidden="true">
-        <span>{chamberName(settings)}</span>
-        {!hidden && <SeatBar compact />}
-        <span>{t("app.needed", { n: info.run.majority })}</span>
+      <div className={info.live ? "top-stack" : "top-plain"}>
+        {info.live && <LiveBar />}
+        <div className="sticky-bar" aria-hidden="true">
+          <span>{chamberName(settings)}</span>
+          {!hidden && <SeatBar compact />}
+          <span>{t("app.needed", { n: info.run.majority })}</span>
+        </div>
       </div>
       <main className={`layout${paged ? " paged" : ""}${panel ? "" : " no-ballot"}`}>
         {paged ? (
@@ -194,7 +214,7 @@ export default function App() {
         ) : (
         <div className="results top">
           {racePills && <RacePicker />}
-          {!hidden && <Headline />}
+          {!hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : undefined} />}
           {!hidden && settings.chamber === "president" && <TicketCards />}
           {settings.chamber === "president" && (
             <div className="extras-row">
@@ -282,8 +302,9 @@ export default function App() {
         )}
       </main>
       {th.vga && <TtyBar />}
-      <NightLayer />
-      <LiveLayer />
+      <RunCtx.Provider value={base}>
+        <NightLayer />
+      </RunCtx.Provider>
       <InfoboxLayer />
     </RunCtx.Provider>
   );

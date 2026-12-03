@@ -142,6 +142,8 @@ function Closest() {
   const { run } = useContext(RunCtx);
   const races: { id: string; name: string; label: string; m: number; w: number }[] = [];
   for (const e of run.entities) {
+    // real-time election night: nothing to compare until votes are counted
+    if (e.live && !e.liveIn) continue;
     if (e.districts) {
       const n = e.districts.length;
       e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner }));
@@ -310,6 +312,12 @@ export default function StatePanel() {
         {t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total })}
         {e.overhang > 0 && `, ${t("sp.overhang", { n: e.overhang })}`}
       </p>
+      {e.live && (
+        <p className={`sp-live ${e.live}`}>
+          <b>{t(e.live === "called" ? "live.stCalled" : e.live === "open" ? "live.stOpen" : "live.stCounting")}</b>
+          {e.live !== "open" && <span> · {t("live.counted", { p: pct((e.liveIn ?? 0) * 100, 0) })}</span>}
+        </p>
+      )}
       <div className="seatbar compact" dir="ltr">
         <div className="seatbar-track">
           {order.filter((j) => e.seats[j] > 0).map((j) => (

@@ -16,7 +16,7 @@ import { ascii, lead } from "./tty/AsciiMap.tsx";
 import { onTtyRun, setZoom } from "./tty/ttyState.ts";
 import { keyClick, kindOf, setSound, soundOn } from "./tty/keys.ts";
 import { openNight } from "./night/Night.tsx";
-import { openLive } from "./live/Live.tsx";
+import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
@@ -92,7 +92,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
   const s = useApp((st) => st.settings);
   const info = useContext(RunCtx);
   const mys = useMystery();
-  const hidden = !!info && info.settings.chamber === "president" && hiddenFor(mys, info.key);
+  const hidden = !!info && info.settings.chamber === "president" && !info.live && hiddenFor(mys, info.key);
   const [rows, setRows] = useState<Row[]>(() => [
     { kind: "head", text: app ? "ELECTORAL ABOMINATION - tty1" : "ELECTORAL ABOMINATION - settings shell" },
     { kind: "out", text: t(app ? "tty.welcome" : "cli.welcome") },
@@ -178,7 +178,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["theme <id>", t("tty.hTheme")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
-              ["live", t("tty.hLive")],
+              ["live [off|pause|skip|restart|speed <n>]", t("tty.hLive")],
               ["mystery on|off", t("tty.hMystery")],
               ["about", t("tty.hAbout")],
               ["sound on|off", t("tty.hSound")],
@@ -416,11 +416,31 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (s.chamber !== "president") return [err(t("cli.notHere", { name: "night" }))];
         openNight();
         return [out(t("tty.opened"), "ok")];
-      case "live":
+      case "live": {
         if (!app) break;
         if (s.chamber !== "president") return [err(t("cli.notHere", { name: "live" }))];
-        openLive();
-        return [out(t("tty.opened"), "ok")];
+        const v = (args[0] ?? "").toLowerCase();
+        const night = info?.live?.night;
+        if (!v || v === "on") {
+          startLive();
+          return [out(t("live.title"), "ok")];
+        }
+        if (v === "off") {
+          stopLive();
+          return [out(t("cli.set", { name: "live", value: "off" }), "ok")];
+        }
+        if (!liveOn() || !night) return [err(t("cli.choices", { list: "live on" }))];
+        if (v === "pause") toggleLivePause();
+        else if (v === "skip") skipLive(night);
+        else if (v === "restart") restartLive();
+        else if (v === "end") jumpLive(10000);
+        else if (v === "speed") {
+          const n = Number(args[1]);
+          if (!LIVE_SPEEDS.includes(n)) return [err(t("cli.badValue", { name: "speed", list: LIVE_SPEEDS.join(" | ") }))];
+          setLiveSpeed(n);
+        } else return [err(t("cli.choices", { list: "on | off | pause | skip | restart | end | speed <n>" }))];
+        return [out(t("live.updated", { time: liveClock(liveMinute()) }), "ok")];
+      }
       case "mystery": {
         if (!app) break;
         const v = (args[0] ?? "").toLowerCase();
@@ -469,6 +489,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
     else if (w[0] === "lang") opts = idx === 1 ? LANGS.map((x) => x.id) : [];
     else if (w[0] === "sound" || w[0] === "mystery") opts = idx === 1 ? ["on", "off"] : [];
+    else if (w[0] === "live") opts = idx === 1 ? ["on", "off", "pause", "skip", "restart", "end", "speed"] : idx === 2 && w[1] === "speed" ? LIVE_SPEEDS.map(String) : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];
     else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];
     else if (w[0] === "show") opts = idx === 1 ? ["parties", "tickets"] : [];

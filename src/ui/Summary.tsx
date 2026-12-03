@@ -32,6 +32,8 @@ export function SeatBar({ compact = false }: { compact?: boolean }) {
         {order.map((j) => (
           <span key={j} className="seg" style={{ flexGrow: run.totals[j], background: cssColor(run.parties[j]) }} title={`${run.parties[j].name}: ${fmt(run.totals[j])}`} />
         ))}
+        {/* electors not yet projected (real-time election night) */}
+        {run.totals.reduce((a, v) => a + v, 0) < total && <span className="seg rest" style={{ flexGrow: total - run.totals.reduce((a, v) => a + v, 0) }} />}
         <span className="majline" style={{ left: `${majPos}%` }} />
       </div>
       {!compact && (
@@ -106,9 +108,10 @@ function Emblem({ p, settings, className }: { p: PartyDef; settings: Settings; c
   );
 }
 
-export function Headline() {
+/** the headline; real-time election night passes its own words while the count goes on */
+export function Headline({ live }: { live?: { title: string; sub: string } } = {}) {
   const { run, settings } = useContext(RunCtx);
-  const f = finding(run, settings);
+  const f = live ?? finding(run, settings);
   let w = -1;
   run.totals.forEach((v, k) => (w < 0 || v > run.totals[w] ? (w = k) : 0));
   const winner = w >= 0 && run.totals[w] >= run.majority && run.totals[w] > 0 ? run.parties[w] : null;

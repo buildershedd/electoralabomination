@@ -57,7 +57,7 @@ export function marginShade(p: PartyDef, margin: number, th: Theme) {
 }
 
 export function entityFill(r: EntityResult | undefined, parties: PartyDef[], th: Theme) {
-  if (!r || r.total === 0) return bgTile(th);
+  if (!r || r.total === 0 || r.live === "open") return bgTile(th);
   if (r.plurality < 0) {
     const cols = r.tiedParties.map((j) => colorOf(parties[j], th.dark));
     return (g: CanvasRenderingContext2D) => stripes(g, cols.length ? cols : ["#999"], 3);
@@ -79,7 +79,7 @@ export function allCountyResults(geo: GeoData, run: RunResult, s: Settings) {
   for (const e of run.entities) {
     const fips = ID_TO_FIPS.get(e.id);
     const def = sim.entities.find((x) => x.id === e.id);
-    if (!fips || !def || !geo.byState.has(fips)) continue;
+    if (!fips || !def || !geo.byState.has(fips) || e.live === "open") continue;
     const cs = sim.countyShares(def, eff, e.shares, geo);
     for (const [ci, v] of cs) {
       let win = 0;

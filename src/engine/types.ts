@@ -111,6 +111,10 @@ export interface EntityResult {
   drawn: boolean;
   /** key of the county-drawn plan, when there is one */
   planKey: string | null;
+  /** real-time election night: polls still open, counting, or called (absent outside it) */
+  live?: "open" | "counting" | "called";
+  /** real-time election night: share of the expected vote counted, 0 to 1 */
+  liveIn?: number;
 }
 
 export interface RunResult {

@@ -109,11 +109,13 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
         continue;
       }
       // Mystery: the shapes without the results
-      const { j, margin } = hidden ? { j: -1, margin: 0 } : info[i];
+      // real-time election night: a place whose polls are still open has no result yet
+      const open = ents[i].live === "open";
+      const { j, margin } = hidden || open ? { j: -1, margin: 0 } : info[i];
       // the bright console colour always (the dim blue would vanish into the blue screen); the
       // block character carries the margin
       const fg = j >= 0 ? vgaPair(run.parties[j].color)[0] : "#aaaaaa";
-      line.push({ i, ch: hidden ? "?" : BLOCK(margin), fg });
+      line.push({ i, ch: hidden ? "?" : open ? "." : BLOCK(margin), fg });
       (cellsOf.get(i) ?? cellsOf.set(i, []).get(i)!).push([r, c]);
     }
     grid.push(line);
@@ -160,7 +162,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick, hidden = false }
     return grid[w]?.[c]?.i ?? -1;
   };
   const hov = hover >= 0 ? run.entities[hover] : null;
-  const hl = hov && !hidden ? lead(hov) : null;
+  const hl = hov && !hidden && hov.live !== "open" ? lead(hov) : null;
   return (
     <div className="tty-mapbox" ref={box}>
       <span className="tty-map-text tty-probe" ref={probe} aria-hidden="true">MMMMMMMMMM</span>
@@ -188,7 +190,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick, hidden = false }
         </pre>
       )}
       <div className="tty-map-status">
-        {ascii(hov && hl ? `${hov.id} ${hov.name}: ${hl.j >= 0 ? run.parties[hl.j].short : "-"} +${(hl.margin * 100).toFixed(1)}  (${hov.total})` : hov && hidden ? `${hov.id} ${hov.name}: ?` : t("tty.mapHint"))}
+        {ascii(hov && hl ? `${hov.id} ${hov.name}: ${hl.j >= 0 ? run.parties[hl.j].short : "-"} +${(hl.margin * 100).toFixed(1)}  (${hov.total})` : hov && hidden ? `${hov.id} ${hov.name}: ?` : hov ? `${hov.id} ${hov.name}: -` : t("tty.mapHint"))}
       </div>
     </div>
   );

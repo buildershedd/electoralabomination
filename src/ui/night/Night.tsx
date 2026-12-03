@@ -29,7 +29,7 @@ import { PasteImage } from "../PasteImage.tsx";
 import { isRight } from "./meters.ts";
 import { laugh, laughFor, warmLaughs } from "./laugh.ts";
 import { loadMystery, revealMystery } from "../../state/mystery.ts";
-import { loadLive } from "../live/Live.tsx";
+import { loadLive } from "../live/live.ts";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 

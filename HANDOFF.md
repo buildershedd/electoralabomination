@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (later) · Claude
+- **Real-time election night is now the normal page with results coming in**, not a separate overlay. `src/ui/live/live.ts` holds the clock (same `ea-live` storage, now with `on`) and `liveRun(run, now)`, which turns the night's count at the current minute into an ordinary `RunResult`: electors only from called places, vote shares as counted, `EntityResult.live` = `open | counting | called` and `liveIn` = share counted. `App.tsx` swaps that run into `RunCtx` (with `RunInfo.live = { night, now }`), so the map (pan, zoom, click a state, counties, districts), state pages, tallies and the Terminal theme all follow the count. The broadcast still gets the projected run (it's wrapped in its own provider).
+- `useLiveNow` only re-renders the page when a batch arrives or a call is made, not every second. `LiveBar.tsx` is the strip at the top (clock, latest news, pause/speed/skip/start over/leave). Open-poll places are blank on the map (`entityFill`), skipped in Closest races and the county layer; the seat bar shows unprojected electors as a grey remainder.
+- Terminal: `live`, `live off|pause|skip|restart|end|speed <n>`; the status line shows `[Live] clock speed`.
+- Gotcha I hit: never call a hook after `&&` (`hiddenFor(useMystery(), ...)` crashed once a condition went in front of it).
+
 ## 2026-12-03 (night) · Grok
 - Anchors are redrawn in `src/ui/night/cv/people.ts`: a skull under a key light (jaw, lids, a mouth that opens), hair that sits on the head, and a tailored jacket. Women at the desk wear a necklace instead of a tie. Poses, outfits and uploaded photos are unchanged.
 

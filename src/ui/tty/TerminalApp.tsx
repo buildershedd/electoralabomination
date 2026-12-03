@@ -13,6 +13,7 @@ import { ttyRun, useZoom } from "./ttyState.ts";
 import { warmKeys } from "./keys.ts";
 import { vgaPair } from "../../theme/themes.ts";
 import { hiddenFor, useMystery } from "../../state/mystery.ts";
+import { TtyLiveClock } from "../live/LiveBar.tsx";
 
 // every key types its command out, so you see (and hear) what it does
 const KEYS: { k: string; label: Parameters<typeof t>[0]; cmd: string }[] = [
@@ -31,7 +32,8 @@ export default function TerminalApp() {
   const s = useApp((st) => st.settings);
   const zoom = useZoom();
   const r = info.run;
-  const hidden = s.chamber === "president" && hiddenFor(useMystery(), info.key);
+  const mystery = useMystery();
+  const hidden = s.chamber === "president" && !info.live && hiddenFor(mystery, info.key);
   useEffect(() => {
     void warmKeys();
   }, []);
@@ -51,6 +53,7 @@ export default function TerminalApp() {
       <header className="tty-status">
         <span className="tty-title">{ascii(t("app.title"))}</span>
         <span>{ascii(chamberName(s))}</span>
+        <TtyLiveClock />
         {hidden && <span>{ascii(t("mys.hiddenTitle"))}</span>}
         {!hidden && order.slice(0, 6).map((j) => (
           <span key={j} style={{ color: vgaPair(r.parties[j].color)[0] }}>
