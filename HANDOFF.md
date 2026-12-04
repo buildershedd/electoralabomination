@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (late night) · Claude
+- **Scroll bars per theme** (end of `ballot.css`): standard `scrollbar-color/width` for most themes; full `::-webkit-scrollbar` bars for Aero/View, Redmond, Metro (and Aqua's existing one). Those themes reset the standard properties to `auto`, because Chrome ignores `::-webkit-scrollbar` when they're set. Playwright hides scrollbars by default; pass `ignore_default_args=["--hide-scrollbars"]` to see them.
+- **Aero parties**: the ribbon shows each party as a large button (`.rib-party-btn`, separate branch in `Parties.tsx` when `aero`); its window holds On the ballot, Major party (new keys `win.onBallot`, `win.major`), swing and the editor. Hemicycle: `gloss` beads for Aero/View in `Hemicycle.tsx`. Icons redrawn (`--ico-*`). Ribbon scrolls sideways.
+
 ## 2026-12-04 (night) · Claude
 - **Themed drop-downs everywhere** (`ui/selectPopup.ts`, installed from `startThemeFx`): a click, tap, Enter/Space/F4/Alt+Down on any `<select>` opens a page-drawn `.ea-listbox` instead of the system list; the select stays the real control (value set through the native setter, `input`+`change` dispatched so React sees it). Per-theme styles at the end of `ballot.css`. If you add a theme, give `.ea-listbox` / `.ea-option.active` a look there.
 - **Aero**: sliders moved into windows (`WinSection` in `ui/PopWindow.tsx` for threshold, squeeze, issue weights, party stances; party swing inside the party window). Ribbon choices are large icon buttons in one row (icons are CSS variables `--ico-*` in `themes-win.css`, assigned per contest by `nth-child`, so a reordered option list needs its icon line moved too). Parties/tickets are tiles. Win7 combo boxes, text boxes, checkboxes, radios (dot centred, also fixes View), trackbars, Paint swatches, glossy party logos. The select/textbox rules use `:is(#root, body)` to outrank older Aero rules.
