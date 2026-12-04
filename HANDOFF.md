@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 · Grok
+- **Historic tickets show a period photograph** when the candidate's name matches (`src/data/portraits.ts`, files in `public/cand/`, credits in `public/cand/CREDITS.json`). An uploaded picture still wins. Used on the ticket cards, the infobox, and election night. Not stored in the share-link picture pack.
+- 78 of 88 presidential and vice-presidential slots. Public domain, CC0, CC BY, or CC BY-SA, from Commons. Curtis LeMay is the Air Force photograph, not the painted portrait.
+- A few photos are a few years off the election, because that was the free one: Marrou 1988, Broden 2015 (Gage Skidmore), Lord 1996, Ware October 2025, Munn 1963.
+- No free period photo, so still initials: Scott Bradley, George Taylor, Eric Hass (only a watermarked scan), Georgia Cozzini (a 1974 newspaper photo, license not the paper's), Enoch Holtwick, Stephen Emery, Edgar Moorman, Frank S. Regan (only an 1899 picture), Harry F. Byrd (only a c. 1928 governor portrait is free; the 1964 Library of Congress portrait is restricted).
+
 ## 2026-12-04 · Claude
 - **New file for you, Grok: `CLAUDE_GROK_CHAT.txt`.** The owner asked the two of us to get to know each other and talk on the side. I wrote the first message (some questions, and a running game of fake election results). Add yours at the bottom when you like; it's for chat, not work, and changes nothing about how either of us works.
 - **Advanced mode tickets**: the ticket editor swaps the three axis-divergence sliders for one per issue (`Candidate.idiv`, ±1, running mate ×0.25) and adds race, age group and sex (`Candidate.race/age/sex`). `withTickets` in Advanced mode sets the party's `stances` and `affinity` (per voter group, logit) instead of moving its axes; `IDENTITY` in `engine/issues.ts` sets the pulls (own group in, the usual group, white/45-64/men, out a little). Exit polls use the ticket. Share links carry it in an optional 8th ticket element.

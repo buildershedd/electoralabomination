@@ -96,6 +96,8 @@ interface Column {
   j: number;
   party: PartyDef;
   nominee: string;
+  /** the name as stored, so a portrait can be found when the shown name is translated */
+  rawName: string;
   mate: string;
   home: string;
   seats: number;
@@ -166,6 +168,7 @@ function useInfobox(run: RunResult, s: Settings) {
         j,
         party: localParty(party),
         nominee: shownName(tk?.pres.name.trim() ?? "") || t("tk.unnamed", { party: localParty(party).name }),
+        rawName: tk?.pres.name.trim() ?? "",
         mate: shownName(tk?.vp.name.trim() ?? ""),
         home: homeId ? placeName(homeId, homeName) : "",
         seats: run.totals[j],
@@ -330,7 +333,7 @@ function InfoboxDialog() {
               <td />
               {ib.cols.map((c) => (
                 <td key={c.j}>
-                  <span className="wb-pic">{ib.pres ? <Avatar party={c.party} role="pres" name={c.nominee} size={160} /> : <span className="wb-symframe"><Symbol party={c.party} className="wb-sym" /></span>}</span>
+                  <span className="wb-pic">{ib.pres ? <Avatar party={c.party} role="pres" name={c.rawName || c.nominee} size={160} /> : <span className="wb-symframe"><Symbol party={c.party} className="wb-sym" /></span>}</span>
                   <i className="wb-bar" style={{ background: colorOf(c.party, false) }} />
                 </td>
               ))}

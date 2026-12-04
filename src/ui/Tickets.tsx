@@ -7,6 +7,7 @@ import type { Key } from "../i18n/core.ts";
 export { ticketLabel };
 import { update, useApp } from "../state/store.ts";
 import { picKey, setPicture, shrinkImage, usePictures } from "../state/pictures.ts";
+import { candidatePortrait } from "../data/portraits.ts";
 import { ENTITIES } from "../data/base.ts";
 import { compareNames, localParty, placeName, shownName, t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
@@ -25,7 +26,8 @@ const initials = (name: string, fallback: string) => {
 
 export function Avatar({ party, role, name, size = 44 }: { party: PartyDef; role: Role; name: string; size?: number }) {
   const pics = usePictures();
-  const src = pics[picKey(party.id, role)];
+  const year = useApp((s) => s.settings.year);
+  const src = pics[picKey(party.id, role)] || candidatePortrait(name, year);
   return (
     <span className={`avatar ${role}`} style={{ width: size, height: size, background: src ? undefined : cssColor(party), fontSize: size * 0.36 }} aria-hidden="true">
       {src ? <img src={src} alt="" /> : initials(name, party.short)}

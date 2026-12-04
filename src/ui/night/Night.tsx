@@ -25,6 +25,7 @@ import { LivePicture, VideoPicture } from "./Picture.tsx";
 import { frameAt, prerender, QUALITY, type Quality, type Rendered } from "./cv/prerender.ts";
 import { loadPictures } from "./cv/draw.ts";
 import { NB_LOGO, nbMode, nbPic, picKey, setPicture, shrinkFigure, usePictures } from "../../state/pictures.ts";
+import { candidatePortrait } from "../../data/portraits.ts";
 import { LOOK_BY_ID, LOOKS, resolveLook, type LookId } from "./looks.ts";
 import { PasteImage } from "../PasteImage.tsx";
 import { isRight } from "./meters.ts";
@@ -236,7 +237,10 @@ function NightView() {
     () => ({
       fonts: { head: look.head ? `${look.head}, ${th.head}` : th.head, body: look.body ? `${look.body}, ${th.font}` : th.font, locale: lang().locale, rtl: langId === "he" },
       pics: {
-        pic: (j: number) => pics[picKey(night.parties[j]?.id ?? "", "pres")],
+        pic: (j: number) => {
+          const id = night.parties[j]?.id ?? "";
+          return pics[picKey(id, "pres")] || candidatePortrait(settings.tickets[id]?.pres.name ?? "", settings.year);
+        },
         name: (j: number) => settings.tickets[night.parties[j]?.id]?.pres.name ?? "",
         logo: pics[NB_LOGO],
         person: (who: number) => (look.id === "studio" && pics[nbPic(who)] ? { src: pics[nbPic(who)], mode: pics[nbMode(who)] === "figure" ? ("figure" as const) : ("head" as const) } : null),
@@ -408,7 +412,7 @@ function NightView() {
     const ctl = new AbortController();
     setJob({ done: 0, total: 1, started: performance.now(), ctl });
     try {
-      await loadPictures([...night.parties.map((p) => pics[picKey(p.id, "pres")]), pics[NB_LOGO], pics[nbPic(0)], pics[nbPic(1)], pics[nbPic(2)]]);
+      await loadPictures([...night.parties.map((p) => pics[picKey(p.id, "pres")] || candidatePortrait(settings.tickets[p.id]?.pres.name ?? "", settings.year)), pics[NB_LOGO], pics[nbPic(0)], pics[nbPic(1)], pics[nbPic(2)]]);
       const r = await prerender(scene, {
         quality: u.quality,
         painter: painterOpts,
