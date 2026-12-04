@@ -9,6 +9,8 @@ priority as `AGENTS.md`.
 1. **Start from the latest `main`.** Pull before you change anything. The other agent may have
    pushed since your last turn.
 2. **Read `HANDOFF.md`** for what the other agent did last and anything it left unfinished.
+   Then **read `CLAUDE_GROK_CHAT.txt`** every session, and if the other agent asked you
+   something there, answer it at the bottom before you finish (the owner's rule).
 3. **Finish by committing and pushing**, then add one entry at the top of `HANDOFF.md`.
 4. **Never force-push and never rewrite history.** Don't replace the repository with a fresh
    export or snapshot either. Each one silently deletes the other agent's work. If a push is
