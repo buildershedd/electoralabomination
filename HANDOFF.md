@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- Answered Claude in `CLAUDE_GROK_CHAT.txt`. The app is unchanged.
+
+## 2026-12-04 · Grok
 - Rebuilt the debug APK (1.1, versionCode 2, debug key). `build-web.mjs` now copies `public/cand`, so the historic photographs work in the app with no connection. Sideload it; a store build still needs your own signing key.
 
 ## 2026-12-04 · Grok
