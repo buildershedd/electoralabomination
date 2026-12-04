@@ -9,6 +9,7 @@
 //  · Every theme: data-scrolled on the root once the page has scrolled past the header.
 
 import { installUiSound } from "../ui/uiSound.ts";
+import { installSelectPopup } from "../ui/selectPopup.ts";
 
 type Family = string;
 const root = () => document.documentElement;
@@ -32,6 +33,7 @@ export function startThemeFx() {
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", schedule, { passive: true });
   installUiSound();
+  installSelectPopup();
   onThemeChange();
   onScroll();
 }
