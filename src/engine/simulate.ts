@@ -1,4 +1,4 @@
-import type { DistrictResult, EntityDef, EntityResult, PartyDef, RunResult, Settings } from "./types.ts";
+import type { DistrictResult, EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
 import { huntingtonHill } from "./apportion.ts";
 import { VoteModel } from "./votes.ts";
 import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./districts.ts";
@@ -9,7 +9,7 @@ import type { GeoData, Units } from "./geo.ts";
 import type { Plan } from "./redistrict.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
-import { categoryDeltas, issuesTouched, placeShift } from "./issues.ts";
+import { advancedDeltas, placeShift } from "./issues.ts";
 import { countyComposition, stateComposition } from "../data/demography.ts";
 import { NCAT } from "../data/issues.ts";
 
@@ -167,10 +167,22 @@ export class Simulator {
    * A party's strength therefore follows where its kind of voter lives, not
    * where some other minor party happened to do well in 2024.
    */
+  /** the scenario with every party's axes back at its default (a new party at the place's centre) */
+  private frozenAxes(e: EntityDef, s: Settings): Settings {
+    const parties = s.parties.map((p) => {
+      const b = this.model.builtins.find((x) => x.id === p.id);
+      return { ...p, pos: (b ? b.pos : e.pos) as Vec3, imp: b ? b.imp : p.imp };
+    });
+    return { ...s, parties, advanced: false };
+  }
+
   private fitAreas(e: EntityDef, ideo: Ideo, s: Settings, stateShares: number[], comps?: Float64Array | null): Float64Array {
     const n = ideo.w.length;
     const P = s.parties.length;
-    const prep = this.model.prepare(e, s);
+    // Advanced mode: where in the state each party is strong comes from the default parties' map
+    // (axes held at the defaults; a new party sits at the state's centre), moved by each area's makeup
+    const adv = !!s.advanced;
+    const prep = adv ? this.model.prepare(e, this.frozenAxes(e, s), true) : this.model.prepare(e, s);
     const S = stateShares.map((v) => v / 100);
     const sh = new Float64Array(n * P);
     for (let q = 0; q < n; q++) {
@@ -182,9 +194,10 @@ export class Simulator {
       for (let j = 0; j < P; j++) sh[q * P + j] = v[j] / 100;
     }
     // Advanced mode: each area moves by its own makeup against the state's (the fitting below keeps the state total)
-    const stComp = comps && s.advanced && issuesTouched(s) ? stateComposition(e.id, this.decade) : null;
+    const stComp = comps && adv ? stateComposition(e.id, this.decade) : null;
     if (comps && stComp) {
-      const deltas = categoryDeltas(s, slateKey(this.decade, s.year));
+      const slate = slateKey(this.decade, s.year);
+      const deltas = advancedDeltas(s, this.model.builtins, slate, this.model.era(this.decade, slate).scale);
       const base = placeShift(stComp, deltas, P);
       for (let q = 0; q < n; q++) {
         if (!ideo.ok[q]) continue;

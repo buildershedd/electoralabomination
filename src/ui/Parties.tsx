@@ -24,6 +24,7 @@ const AXES = [
 function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
   const shown = plainParty(p);
   const sym = useSymbol(p.id);
+  const advanced = useApp((st) => !!st.settings.advanced);
   const [symErr, setSymErr] = useState(false);
   const patch = (q: Partial<PartyDef>) => update((s) => ({ parties: s.parties.map((x) => (x.id === p.id ? { ...x, ...q } : x)) }), `party:${p.id}:${Object.keys(q).join(",")}`);
   const takeSym = async (f: File) => {
@@ -95,7 +96,8 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
         </div>
       </div>
       <p className="sub-note">{symErr ? t("tk.badPic") : t("ed.symbolNote")}</p>
-      {AXES.map((a) => (
+      {advanced && <p className="sub-note">{t("ed.advNote")}</p>}
+      {!advanced && AXES.map((a) => (
         <div className="ed-row" key={a.k}>
           <label htmlFor={`a${a.k}-${p.id}`}>{t(a.name)}</label>
           <div className="axis">
@@ -107,7 +109,7 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
           </div>
         </div>
       ))}
-      <p className="sub-note">{t("ed.note")}</p>
+      {!advanced && <p className="sub-note">{t("ed.note")}</p>}
       <div className="ed-actions">
         {p.custom && <button type="button" className="danger" onClick={del}>{t("ed.delete")}</button>}
         <button type="button" onClick={onDone}>{t("ed.done")}</button>

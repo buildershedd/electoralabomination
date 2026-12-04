@@ -5,9 +5,9 @@ import assert from "node:assert/strict";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { Simulator } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
-import { exitPoll } from "../src/engine/issues.ts";
+import { exitPoll, stancesOf } from "../src/engine/issues.ts";
 import { countyComposition, stateComposition } from "../src/data/demography.ts";
-import { CATEGORIES, DIMENSIONS, NCAT } from "../src/data/issues.ts";
+import { CATEGORIES, DIMENSIONS, ISSUES, NCAT } from "../src/data/issues.ts";
 import { DECADE_IDS } from "../src/data/decades.ts";
 import type { Settings } from "../src/engine/types.ts";
 
@@ -19,9 +19,27 @@ const totals = (s: Settings) => {
 };
 
 test("Advanced mode with nothing changed gives the Simple result", () => {
-  assert.deepEqual(totals({ ...pres, advanced: true }), totals(pres));
+  const a = totals({ ...pres, advanced: true });
+  const b = totals(pres);
+  assert.deepEqual(a.ev, b.ev);
+  a.vote.forEach((v, j) => assert.ok(Math.abs(v - b.vote[j]) < 0.01, `${v} vs ${b.vote[j]}`));
   const house = sim.run({ ...DEFAULT_SETTINGS, advanced: true });
   assert.deepEqual(house.totals, sim.run(DEFAULT_SETTINGS).totals);
+});
+
+test("in Advanced mode the issue stances replace the axes", () => {
+  // pin the Republicans' stances, then move their axes: Simple mode moves, Advanced mode doesn't
+  const pinned = pres.parties.map((p) => (p.id === "R" ? { ...p, stances: Object.fromEntries(ISSUES.map((iss, i) => [iss, stancesOf(p)[i]])) } : p));
+  const moved = pinned.map((p) => (p.id === "R" ? { ...p, pos: [3, 3, 3] as [number, number, number] } : p));
+  const adv = totals({ ...pres, advanced: true, parties: pinned }).vote;
+  const advMoved = totals({ ...pres, advanced: true, parties: moved }).vote;
+  adv.forEach((v, j) => assert.ok(Math.abs(v - advMoved[j]) < 1e-9, `axes moved the Advanced vote: ${v} -> ${advMoved[j]}`));
+  const simple = totals({ ...pres, parties: pinned }).vote;
+  const simpleMoved = totals({ ...pres, parties: moved }).vote;
+  assert.ok(simpleMoved[1] < simple[1] - 1, "Simple mode still follows the axes");
+  // a removed party's voters go by issue appeal: the Greens' vote mostly goes to the Democrats
+  const noGreens = totals({ ...pres, advanced: true, removed: [...pres.removed, "G"] }).vote;
+  assert.ok(noGreens[0] - adv[0] > noGreens[1] - adv[1]);
 });
 
 test("a stance or an issue weight moves the vote", () => {

@@ -1,10 +1,10 @@
 // Advanced mode's issue model. Each voter group (data/issues.ts) has a preferred stance and an
 // importance for each issue; a party's appeal to a group falls with the squared distance between
 // its stances and the group's preferences, weighted by how much the issue matters in the era (and
-// by the user's own weights). Advanced mode adds to each place's fitted party constants only the
-// CHANGE in that appeal from the default (stances from the party's axes, every issue at its era's
-// weight), averaged over the place's voter makeup, so an untouched scenario votes exactly as in
-// Simple mode and every edit moves the vote from there.
+// by the user's own weights). In Advanced mode this REPLACES the three ideology axes: each place
+// votes as a mix of its voter groups, each group choosing by issue appeal plus the place's party
+// constants (fitted so the era's default parties, at their default stances, reproduce the place's
+// result). The axes then only matter as the starting point for a stance nobody has set.
 import type { PartyDef, Settings } from "./types.ts";
 import { CATEGORIES, DIMENSIONS, ISSUES, NCAT, eraIssues, stanceFromAxes, type CategoryId, type DimensionId, type IssueId } from "../data/issues.ts";
 
@@ -14,6 +14,8 @@ const NDIM = DIMENSIONS.length;
 /** how far apart groups vote in the exit polls: the spread of the lead between the top two parties, in logit points */
 const EXIT_GAP = 0.85;
 const I = ISSUES.length;
+/** the most an era's scale may be, so one stance can't swing a whole election in a low-polarisation year */
+const MAX_SCALE = 1;
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 /** a party's default stance on an issue: its era's real stance where given, else from its axes */
@@ -35,7 +37,7 @@ export const issueWeight = (s: Pick<Settings, "issueWeight">, iss: IssueId) => {
 };
 
 /** appeal of each party to each category: [category * P + party] */
-function appeal(parties: PartyDef[], slate: string, weights: number[], useStances: boolean): Float64Array {
+export function appeal(parties: PartyDef[], slate: string, weights: number[], useStances: boolean): Float64Array {
   const era = eraIssues(slate);
   const P = parties.length;
   const out = new Float64Array(NCAT * P);
@@ -75,6 +77,77 @@ export function placeShift(comp: ArrayLike<number>, deltas: Float64Array, P: num
     for (let j = 0; j < P; j++) out[j] += w * deltas[c * P + j];
   }
   return out;
+}
+
+/**
+ * How strongly issue appeal drives the vote in an era (logit points per unit of appeal): set so the
+ * gap between the two big parties' appeal across the nation's voter groups has a realistic spread
+ * (the same size the exit polls use), and never weaker than ISSUE_PULL.
+ */
+export function issueScale(builtins: PartyDef[], slate: string, natComp: ArrayLike<number>): number {
+  const P = builtins.length;
+  const iD = builtins.findIndex((p) => p.id === "D");
+  const iR = builtins.findIndex((p) => p.id === "R");
+  if (iD < 0 || iR < 0) return ISSUE_PULL * 4;
+  const u = appeal(builtins, slate, ISSUES.map(() => 1), false);
+  let m = 0;
+  let ms = 0;
+  for (let c = 0; c < NCAT; c++) m += (natComp[c] / NDIM) * (u[c * P + iD] - u[c * P + iR]);
+  for (let c = 0; c < NCAT; c++) ms += (natComp[c] / NDIM) * (u[c * P + iD] - u[c * P + iR] - m) ** 2;
+  return Math.max(ISSUE_PULL, Math.min(MAX_SCALE, EXIT_GAP / Math.max(Math.sqrt(ms), 1e-6)));
+}
+
+/**
+ * Share of the vote for each party in a place of makeup `comp`: every voter group picks by its own
+ * utility (party constant + scale x appeal), and the groups are added up by their share of the vote
+ * (each of the five dimensions is a full split, so each counts a fifth).
+ */
+export function groupShares(comp: ArrayLike<number>, alpha: ArrayLike<number>, u: Float64Array, scale: number): number[] {
+  const P = alpha.length;
+  const out = new Array(P).fill(0);
+  const e = new Float64Array(P);
+  for (let c = 0; c < NCAT; c++) {
+    const w = comp[c] / NDIM;
+    if (!w) continue;
+    let max = -Infinity;
+    for (let j = 0; j < P; j++) {
+      e[j] = alpha[j] + scale * u[c * P + j];
+      if (e[j] > max) max = e[j];
+    }
+    let t = 0;
+    for (let j = 0; j < P; j++) t += e[j] = Math.exp(e[j] - max);
+    for (let j = 0; j < P; j++) out[j] += (w * e[j]) / t;
+  }
+  const tot = out.reduce((a, b) => a + b, 0) || 1;
+  return out.map((v) => v / tot);
+}
+
+/** distance between two parties on the issues (Advanced mode's stand-in for distance on the axes) */
+export function stanceDistance(a: PartyDef, b: PartyDef): number {
+  const x = stancesOf(a);
+  const y = stancesOf(b);
+  return x.reduce((acc, v, i) => acc + (v - y[i]) ** 2, 0) / 3;
+}
+
+/**
+ * Per-category change in utility for the scenario's parties against the era's default parties at
+ * their default stances (a party that isn't one of those counts from its own stances), times the
+ * era's scale. Used to move districts and counties by their own makeup against their state's.
+ */
+export function advancedDeltas(s: Pick<Settings, "parties" | "issueWeight">, builtins: PartyDef[], slate: string, scale: number): Float64Array {
+  const w = ISSUES.map((iss) => issueWeight(s, iss));
+  const cur = appeal(s.parties, slate, w, true);
+  const ref = s.parties.map((p) => builtins.find((b) => b.id === p.id) ?? p);
+  const def = appeal(ref, slate, ISSUES.map(() => 1), false);
+  const P = s.parties.length;
+  const d = new Float64Array(cur.length);
+  for (let c = 0; c < NCAT; c++)
+    for (let j = 0; j < P; j++) {
+      const k = c * P + j;
+      // a new party has no default to move from: its geography comes from its own appeal against the average party
+      d[k] = scale * (ref[j] === s.parties[j] && !builtins.includes(ref[j]) ? cur[k] : cur[k] - def[k]);
+    }
+  return d;
 }
 
 /** whether Advanced mode changes anything (any stance set or weight moved) */
