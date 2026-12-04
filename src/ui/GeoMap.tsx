@@ -2,6 +2,7 @@ import { Makeup } from "./Issues.tsx";
 import { countyComposition } from "../data/demography.ts";
 import { NCAT } from "../data/issues.ts";
 import { decadeOf } from "../data/decades.ts";
+import { statusOf } from "../data/expandedDecades.ts";
 import { useContext, useMemo } from "react";
 import { Delaunay } from "d3-delaunay";
 import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
@@ -17,7 +18,7 @@ import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type Rect } from "./MapView.tsx";
 import { clipRing, countyPaths, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
-import { shownName, t } from "../i18n/core.ts";
+import { shownName, t, type Key } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
 import { ResultTable } from "./ResultTable.tsx";
 import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
@@ -544,6 +545,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             {run.parties[j].short} {fmt(v)} <em>{pct(e.shares[j])}</em>
           </span>
         ))}
+      {(() => {
+        const st = settings.expanded ? statusOf(e.id, decadeOf(settings.decade).id) : null;
+        return st ? <span className="tip-status">{t("exp.then", { status: t(`exp.st.${st}` as Key) })}</span> : null;
+      })()}
       {!selected && <span className="tip-hint">{t("gm.clickOpen")}</span>}
     </>
   );

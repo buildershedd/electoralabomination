@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (night, last) · Claude
+**Phase 4 of the massive update is done: the Expanded map per decade.**
+- `src/data/expandedDecades.ts`: every Expanded place's population at each decade's census (`EXP_POP`: Canada's provinces from the 1931-2011 censuses, the US territories from the US census, the other countries from their censuses or UN estimates, rounded; the 2030s projected) and what it really was then (`statusOf`: US territory, the Commonwealth of the Philippines until 1946, Puerto Rico a commonwealth from 1952, the Dominion of Newfoundland before 1949, Korea under Japanese rule before 1945, Japan under occupation 1945-52, Guam with the Northern Marianas under Japanese mandate then UN trusteeship, Greenland a Danish colony before 1953...). Shown as "At the time: ..." in the state panel and map tooltip when the Expanded map is on.
+- `entitiesFor`: Expanded places take the decade's population (so their seats follow it); before 1959 Alaska and Hawaii are Expanded places with territory populations and a lean from their 1960 results (`TERRITORY_STATES`), so they appear only with the Expanded map on.
+- Checked every decade x House/Senate/President with the Expanded map (`test-ea/expanded-decades.test.ts`) and themes in the browser.
+- **All four phases are done.** The Android app is scheduled 5 hours after this (a message to this session).
+
 ## 2026-12-03 (late night) · Claude
 **Phase 3 of the massive update is done: Advanced mode** (issues weighed by voter group).
 - **Data** (`tools/demog/build.py` -> `src/data/demogTables.ts`): who makes up each state's vote in 20 categories over five dimensions (race 5, age 3, gender 2, education 2, religion 8) for every decade, plus each county's census profile. Sources: Census ACS 2015-19 by county (via `OpenIntroStat/usdata`), Black share by state 1930-2020, Hispanic share 1970-2020 (Wikipedia), Pew Religious Landscape Study 2023-24 by state. The 2020s are census figures; other decades are estimates (each state's own Black/Hispanic history, national trends for the rest), weighted to the *vote*: Jim Crow disenfranchisement before 1965, voting age 21 before 1971, citizenship and turnout gaps. No county data by sex, so gender is the national split. `src/data/demography.ts`: `stateComposition(id, decade)`, `countyComposition(fips, decade)` (the state's makeup moved by the county's census profile).

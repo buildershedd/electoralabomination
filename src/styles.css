@@ -10,3 +10,7 @@ button,
 .dark-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 .dark-toggle.off { opacity: 0.55; cursor: not-allowed; }
 .dark-toggle input { margin: 0; }
+
+/* Expanded places: what a place really was in the decade shown */
+.sp-status { margin: 2px 0 8px; color: var(--ink-2); font-size: 0.9em; }
+.tip-status { display: block; color: var(--ink-2); font-size: 0.86em; }

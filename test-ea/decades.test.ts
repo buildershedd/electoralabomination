@@ -31,7 +31,7 @@ test("every decade apportions exactly 435 seats", () => {
 test("the 1930s-50s have 48 states, no electors for DC, and the Electoral College to match", () => {
   const e30 = entitiesFor("1930");
   assert.equal(e30.filter((e) => e.kind === "state").length, 48);
-  assert.ok(!e30.some((e) => e.id === "AK" || e.id === "HI" || e.id === "DC"));
+  assert.ok(!e30.some((e) => ((e.id === "AK" || e.id === "HI") && e.kind === "state") || e.id === "DC"));
   assert.equal(senateSize({ decade: "1930", expanded: false }), 96);
   const t = sim.run(pres("1930"));
   assert.equal(t.totalSeats, 531);

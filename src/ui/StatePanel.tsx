@@ -1,4 +1,6 @@
 import { ExitPoll } from "./Issues.tsx";
+import { statusOf } from "../data/expandedDecades.ts";
+import { decadeOf } from "../data/decades.ts";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { DistrictResult, EntityResult, PartyDef } from "../engine/types.ts";
 import { select, useApp } from "../state/store.ts";
@@ -313,6 +315,10 @@ export default function StatePanel() {
         {t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total })}
         {e.overhang > 0 && `, ${t("sp.overhang", { n: e.overhang })}`}
       </p>
+      {(() => {
+        const st = statusOf(e.id, decadeOf(settings.decade).id);
+        return st && settings.expanded ? <p className="sp-status">{t("exp.then", { status: t(`exp.st.${st}` as Key) })}</p> : null;
+      })()}
       {e.live && (
         <p className={`sp-live ${e.live}`}>
           <b>{t(e.live === "called" ? "live.stCalled" : e.live === "open" ? "live.stOpen" : "live.stCounting")}</b>

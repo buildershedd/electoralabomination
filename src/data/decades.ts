@@ -2,6 +2,7 @@
 // (and electoral votes) every state has, which places are states at all, which real
 // congressional map the 435-seat House uses, and which presidential election the
 // starting point is built from. Tables: decadeTables.ts (tools/decades/gen-decades.py).
+import { EXP_POP, TERRITORY_STATES } from "./expandedDecades.ts";
 import type { EntityDef, Vec3 } from "../engine/types.ts";
 import { ENTITIES } from "./base.ts";
 import { DECADE_POP, DECADE_SEATS, PRES_RESULTS } from "./decadeTables.ts";
@@ -115,11 +116,18 @@ export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
   const out: EntityDef[] = [];
   for (const e of ENTITIES) {
     if (e.kind === "expanded") {
-      out.push(e);
+      // the Expanded places at that decade's census
+      out.push({ ...e, pop: EXP_POP[e.id]?.[decade] ?? e.pop });
       continue;
     }
     if (e.kind === "district" && !d.dcVotes) continue;
-    if (e.kind === "state" && !seats[e.id]) continue;
+    if (e.kind === "state" && !seats[e.id]) {
+      // Alaska and Hawaii before statehood: territories, on the map only as Expanded places
+      const terr = TERRITORY_STATES[e.id];
+      const pop = terr?.pop[decade];
+      if (terr && pop) out.push({ ...e, kind: "expanded", pop, r2024: null, lean: terr.lean });
+      continue;
+    }
     // DC's first vote was 1964: in the 1960s it starts from that result
     const r = res[e.id] ?? (e.id === "DC" ? ([85.5, 14.5, 0, 198597] as const) : res24[e.id]);
     const two = r ? r[0] / Math.max(1e-9, r[0] + r[1]) : 0.5;
