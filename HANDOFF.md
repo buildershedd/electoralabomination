@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- Some themes click, and a back button steps back. New Generation is a sci-fi beep, each OS theme has its own, the papers rustle, Blueprint is a pencil, Civics pops, election night inspects, the Decision Desk is a softer click. The Terminal theme keeps the IBM keyboard. Ballot, Encyclopedia and High contrast stay quiet. `sound off` and the Sounds switch (next to Dark mode) mute all of it. Clips are CC0, in `public/sfx/` with credits. Not in the 1.1.1 APK until the next build (`build-web.mjs` already copies `sfx`).
+
+## 2026-12-04 · Grok
 - The debug APK opened to a white screen. The static bundle had two copies of React (the repo's 19.3 and mobile's 19.2), so `useSyncExternalStore` ran with no dispatcher and the root was cleared. `build-web.mjs` now forces one React. New debug APK is 1.1.1, versionCode 3. The 1.1 file is the broken one; don't install that.
 
 ## 2026-12-04 · Grok

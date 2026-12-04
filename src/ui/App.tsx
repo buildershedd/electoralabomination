@@ -30,6 +30,8 @@ import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
+import { setSound } from "./tty/keys.ts";
+import { uiSound, useUiSound } from "./uiSound.ts";
 
 /** Text with *italic* spans. */
 function rich(s: string) {
@@ -88,7 +90,27 @@ function Display() {
         </select>
       </label>
       <DarkToggle />
+      <SoundToggle />
     </div>
+  );
+}
+
+/** Sounds: the theme's clicks, and the Terminal keyboard. Off stays off. */
+function SoundToggle() {
+  const on = useUiSound();
+  return (
+    <label className="dark-toggle" data-nosound>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={on}
+        onChange={(e) => {
+          setSound(e.target.checked);
+          if (e.target.checked) uiSound("click");
+        }}
+      />
+      <span>{t("disp.sound")}</span>
+    </label>
   );
 }
 

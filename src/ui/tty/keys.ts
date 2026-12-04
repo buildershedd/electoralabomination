@@ -1,7 +1,7 @@
 // The Terminal theme's keyboard. Each key plays a real IBM 5150 buckling-spring click (press, then the
 // release), recorded with a KM184 and released to the public domain:
 // https://archive.org/details/ibm-5150-sounds
-// `sound off` switches it off, remembered in this browser.
+// `sound off` switches every theme's sounds off, remembered in this browser.
 
 export type KeyKind = "key" | "space" | "enter" | "back";
 
@@ -18,6 +18,11 @@ let on = (() => {
     return true;
   }
 })();
+const soundSubs = new Set<() => void>();
+export function onSound(fn: () => void) {
+  soundSubs.add(fn);
+  return () => soundSubs.delete(fn);
+}
 export const soundOn = () => on;
 export function setSound(v: boolean) {
   on = v;
@@ -26,6 +31,7 @@ export function setSound(v: boolean) {
   } catch {
     /* storage unavailable */
   }
+  soundSubs.forEach((f) => f());
   if (v) void warmKeys();
 }
 

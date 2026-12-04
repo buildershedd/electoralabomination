@@ -412,7 +412,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
         </div>
         <span className="mmc-grip" />
         <div className="mmc-tools" role="toolbar">
-          <button type="button" title={t("rd.back")} disabled={!past.length} onClick={back}>
+          <button type="button" className="back" title={t("rd.back")} disabled={!past.length} onClick={back}>
             <Tool kind="back" />
           </button>
           <button type="button" title={t("rd.forward")} disabled={!ahead.length} onClick={forward}>

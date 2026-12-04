@@ -20,6 +20,7 @@ import { clipRing, countyPaths, meshes, meshesWithoutAlaska, planPieces, mix, po
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { shownName, t, type Key } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
+import { uiSound } from "./uiSound.ts";
 import { ResultTable } from "./ResultTable.tsx";
 import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
 import { mesh } from "../engine/topojson.ts";
@@ -639,7 +640,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
 
   const onPick = (id: number) => {
     if (id >= DETAIL0) {
-      if (detailLayer?.kind === "districts") setUi({ zoomed: id - DETAIL0 === zoomed ? null : id - DETAIL0 });
+      if (detailLayer?.kind === "districts") {
+        uiSound(id - DETAIL0 === zoomed ? "back" : "click");
+        setUi({ zoomed: id - DETAIL0 === zoomed ? null : id - DETAIL0 });
+      }
       return;
     }
     let st: string | undefined;
@@ -648,6 +652,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     else if (!selected && layer === "districts" && districtsAvailable(run)) st = baseLayer.index[id]?.e.id;
     else st = FIPS_TO_ID.get(geo.counties[id]?.state ?? "");
     if (st && byId.has(st)) {
+      uiSound(st === selected ? "back" : "click");
       setUi({ zoomed: null, hover: null });
       select(st === selected ? null : st);
     }

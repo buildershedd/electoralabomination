@@ -8,6 +8,8 @@
 //    (the leading party's), as Android builds it from the wallpaper.
 //  · Every theme: data-scrolled on the root once the page has scrolled past the header.
 
+import { installUiSound } from "../ui/uiSound.ts";
+
 type Family = string;
 const root = () => document.documentElement;
 let family: Family = "";
@@ -29,6 +31,7 @@ export function startThemeFx() {
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", schedule, { passive: true });
+  installUiSound();
   onThemeChange();
   onScroll();
 }

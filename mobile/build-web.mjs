@@ -52,7 +52,7 @@ const res = await build({
 });
 copyFileSync(join(PUB, "geo.json"), join(DIST, "geo.json"));
 // the data the app fetches (not m/: an old copy of the plan bundles in mb/)
-for (const d of ["p", "g", "mb", "h", "fonts", "night", "tty", "logos", "cand"]) if (existsSync(join(PUB, d))) cpSync(join(PUB, d), join(DIST, d), { recursive: true });
+for (const d of ["p", "g", "mb", "h", "fonts", "night", "tty", "logos", "cand", "sfx"]) if (existsSync(join(PUB, d))) cpSync(join(PUB, d), join(DIST, d), { recursive: true });
 const CSS = ["ballot.css", "styles.css", "themes.css", "themes-platform.css", "themes-retro.css", "themes-kit.css", "themes-hig.css", "themes-win.css", "themes-mobile.css"];
 const css = await transform(CSS.map((f) => readFileSync(join(SRC, f), "utf8").replace(/^@import[^;]*;\s*$/gm, "")).join("\n"), { loader: "css", minify: true, target: ["chrome123", "safari17.5", "firefox120"] });
 writeFileSync(join(DIST, "assets/app.css"), css.code);
