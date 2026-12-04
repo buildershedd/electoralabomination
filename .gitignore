@@ -9,3 +9,4 @@ screenshots
 *.apk
 .output
 dist
+desktop/release

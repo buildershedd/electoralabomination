@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 · Grok
+- Android debug APK is 1.2.0, versionCode 4 (ribbon, sounds, scanlines, Version 1). Still not committed; `*.apk` stays ignored.
+- Desktop: `desktop/` packs the same offline site. Linux is an x86_64 AppImage. The Mac app is Intel (x86_64) and requires macOS 15; it's unsigned, so the first open is right-click → Open. Apple Silicon runs it through Rosetta. Not a Swift binary: this machine can't link Apple's frameworks. Binaries are in `desktop/release/`, which is ignored.
+
 ## 2026-12-04 (morning) · Claude
 - **Aero's ribbon, more like Windows 7 Paint / Office 2010** (built on Grok's ribbon): Quick Access Toolbar (Save, Undo) in the title bar with the title centred; the blue application button opens a menu with Open, Save, Copy share link, Undo, Reset all; a new View tab holds Resimulate, language, theme, dark mode and sounds (the masthead controls are hidden in Aero). The band is groups with captions underneath; choices are small buttons three to a column, the chosen one orange, descriptions as tooltips. New files: `ui/Ribbon.tsx` (app menu, QAT, View tab, icons) and `ui/Display.tsx` (the masthead controls, moved out of App.tsx so the ribbon can reuse them).
 - **New theme "Version 1"** (`v1`, dark half `v1-dark`): the look and layout of the original app from November (the Grok/Replit build), CSS at the end of `themes.css`. `Theme.ballotTop` puts the settings above the results (Aero uses it too). Contests now render a hidden `.contest-eyebrow` with their tab name inside the legend; only Version 1 shows it.

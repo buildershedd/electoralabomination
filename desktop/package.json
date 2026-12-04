@@ -1,0 +1,44 @@
+{
+  "name": "electoral-abomination",
+  "productName": "Electoral Abomination",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Electoral Abomination on the desktop, offline.",
+  "author": "Electoral Abomination",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --linux AppImage --x64 --mac zip --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.electoralabomination",
+    "productName": "Electoral Abomination",
+    "executableName": "electoral-abomination",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": { "output": "release" },
+    "files": ["main.cjs", "package.json", "build/icon.png"],
+    "extraResources": [{ "from": "../mobile/www", "to": "www" }],
+    "mac": {
+      "target": [{ "target": "zip", "arch": ["x64"] }],
+      "category": "public.app-category.education",
+      "icon": "build/icon.png",
+      "minimumSystemVersion": "15.0",
+      "identity": null,
+      "gatekeeperAssess": false
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Education",
+      "icon": "build/icon.png",
+      "synopsis": "A US election simulator",
+      "desktopName": "electoral-abomination",
+      "syncDesktopName": true
+    },
+    "artifactName": "electoral-abomination-${version}-${os}-${arch}.${ext}"
+  }
+}
