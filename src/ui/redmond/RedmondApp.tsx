@@ -145,7 +145,9 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   const [past, setPast] = useState<string[]>([]);
   const [ahead, setAhead] = useState<string[]>([]);
   const [menu, setMenu] = useState<string | null>(null);
-  const [treeOn, setTreeOn] = useState(true);
+  // on a phone the tree is a drawer, closed until the toolbar opens it
+  const narrow = () => typeof matchMedia !== "undefined" && matchMedia("(max-width: 760px)").matches;
+  const [treeOn, setTreeOn] = useState(() => !narrow());
   const [status, setStatus] = useState("");
   const [tab, setTab] = useState<"tree" | "fav">("tree");
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
@@ -193,6 +195,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
       setAhead([]);
     }
     setNode(id);
+    if (narrow() && id !== node) setTreeOn(false);
     if (id.startsWith("set:")) openBallotTab(id.slice(4));
     if (id.startsWith("place:")) select(id.slice(6));
     else if (selected && id !== "map") select(null);

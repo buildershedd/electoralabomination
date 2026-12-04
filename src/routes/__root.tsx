@@ -9,6 +9,7 @@ import themesRetroCss from "../themes-retro.css?url";
 import themesKitCss from "../themes-kit.css?url";
 import themesHigCss from "../themes-hig.css?url";
 import themesWinCss from "../themes-win.css?url";
+import themesMobileCss from "../themes-mobile.css?url";
 
 const APP_NAME = "Electoral Abomination";
 
@@ -16,7 +17,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: APP_NAME },
       { name: "theme-color", content: "#111111" },
       {
@@ -41,6 +42,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesKitCss },
       { rel: "stylesheet", href: themesHigCss },
       { rel: "stylesheet", href: themesWinCss },
+      { rel: "stylesheet", href: themesMobileCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
     ],

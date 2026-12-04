@@ -1,0 +1,55 @@
+/* PHONES AND THE ANDROID APP
+   Touch targets of at least 40 px on touch screens, safe areas in the app, and the themes whose
+   desktop chrome doesn't fit a phone: New Generation's title card, Aqua's menu bar and window,
+   Fluent's title bar and Redmond's console (its tree becomes a drawer). */
+
+/* the Android app (and any browser that draws under the system bars) */
+:root.native-app body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+:root.native-app { -webkit-tap-highlight-color: transparent; }
+:root.native-app .mmc { height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+
+@media (pointer: coarse) {
+  .zoom-btns button, .map-mode .back { min-width: 40px; min-height: 40px; }
+  :is(.ballot-tabs, .view-btns, .seg[role="radiogroup"], .exit-dims) button { min-height: 40px; }
+  :is(.chip, .ballot-foot button, .ed-actions button, .close, .more, .night-btn, .live-btn) { min-height: 40px; }
+  .opt { min-height: 40px; }
+  input[type="range"] { min-height: 32px; }
+  select { min-height: 40px; }
+  .mmc-tools button { width: 36px; height: 36px; }
+  .mmc-node { min-height: 30px; }
+  .mmc-drop button { padding-block: 9px; }
+}
+
+@media (max-width: 600px) {
+  /* New Generation: a title card that fits */
+  :root[data-theme="newgen"] .masthead h1 { width: auto; margin-inline-end: 0; font-size: clamp(30px, 11vw, 44px); transform: none; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  :root[data-theme="newgen"] .masthead p { letter-spacing: 0.08em; }
+
+  /* Aqua: the menu bar wraps into two short rows; the window fills the screen */
+  :root[data-theme="aqua"] body { padding: 0 6px 24px; }
+  :root[data-theme="aqua"] .masthead { flex-wrap: wrap; height: auto; min-height: 22px; margin: 0 -6px 10px; padding: 2px 6px; row-gap: 0; }
+  :root[data-theme="aqua"] .masthead .display { flex-wrap: wrap; row-gap: 0; }
+  :root[data-theme="aqua"] .masthead :is(.display button, .display select, .view-btns button) { padding: 0 7px; font-size: 13px; }
+  :root[data-theme="aqua"] .masthead .display label > span { display: none; }
+  :root[data-theme="aqua"] .layout { padding: 30px 8px 12px; border-radius: 6px 6px 0 0; }
+
+  /* Fluent: the title bar keeps the app name; the commands wrap under it */
+  :root[data-family="fluent"] .masthead .display { margin-inline-start: 0; flex-wrap: wrap; }
+
+  /* Aero (Windows 7 rework): the frame and command bar wrap */
+  :root[data-theme="aero"] body { padding: 4px 4px 20px; }
+  :root[data-theme="aero"] .display { flex-wrap: wrap; margin-inline: -12px; }
+  :root[data-theme="aero"] .layout { border-width: 4px; padding: 8px; }
+}
+
+/* Redmond on a phone: one pane at a time; the console tree slides over it */
+@media (max-width: 760px) {
+  .mmc { height: 100dvh; min-height: 0; }
+  .mmc-title > span:first-of-type { font-size: 11px; }
+  .mmc-rebar { flex-wrap: wrap; }
+  .mmc-body, .mmc-body.no-tree { position: relative; grid-template-columns: minmax(0, 1fr); }
+  .mmc-tree { position: absolute; z-index: 40; inset: 3px auto 0 0; width: min(84vw, 300px); background: var(--rd-face, #d4d0c8); box-shadow: var(--rd-raised), 4px 0 0 rgba(0, 0, 0, 0.25); }
+  .mmc-tree-in { max-height: none; }
+  .mmc-pane { min-height: 0; }
+  .mmc-status span:last-child { flex-basis: 90px; }
+}
