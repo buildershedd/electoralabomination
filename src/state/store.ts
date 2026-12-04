@@ -3,6 +3,7 @@ import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
 import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
 import { EMBLEMS } from "../data/emblems.ts";
+import { ISSUES } from "../data/issues.ts";
 import type { PartyDef, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS, nearestPreset } from "../engine/defaults.ts";
 import { encodeShare, fromB32, unpackSettings } from "./share.ts";
@@ -106,6 +107,14 @@ function sanitize(raw: unknown): Settings | null {
       const extra: Partial<PartyDef> = {};
       if (typeof p.seed === "number" && Number.isFinite(p.seed) && p.seed >= 0 && p.seed <= 100) extra.seed = p.seed;
       if (typeof p.emblem === "string" && p.emblem in EMBLEMS) extra.emblem = p.emblem;
+      const issueMap = (o: unknown) => {
+        const m = Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([k, v]) => (ISSUES as readonly string[]).includes(k) && typeof v === "number" && Number.isFinite(v)).map(([k, v]) => [k, Math.max(-3, Math.min(3, v as number))]));
+        return Object.keys(m).length ? m : undefined;
+      };
+      const stances = issueMap(p.stances);
+      if (stances) extra.stances = stances;
+      const base = issueMap(p.issueBase);
+      if (base) extra.issueBase = base;
       return {
         ...p,
         name: typeof p.name === "string" ? p.name : (builtin?.name ?? p.id),
@@ -115,6 +124,8 @@ function sanitize(raw: unknown): Settings | null {
         imp: vec(p.imp, -3, 3, 2),
         seed: undefined,
         emblem: undefined,
+        stances: undefined,
+        issueBase: undefined,
         ...extra,
       };
     });
@@ -131,6 +142,11 @@ function sanitize(raw: unknown): Settings | null {
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
   if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";
   if (typeof merged.decade !== "string" || !DECADE_IDS.includes(merged.decade as DecadeId) || merged.decade === "2020") merged.decade = undefined;
+  merged.advanced = merged.advanced === true ? true : undefined;
+  {
+    const w = Object.fromEntries(Object.entries(merged.issueWeight && typeof merged.issueWeight === "object" ? merged.issueWeight : {}).filter(([k, v]) => (ISSUES as readonly string[]).includes(k) && typeof v === "number" && Number.isFinite(v) && v !== 1).map(([k, v]) => [k, Math.max(0, Math.min(3, v as number))]));
+    merged.issueWeight = Object.keys(w).length ? w : undefined;
+  }
   // a past election's starting year must be one with results, on the census of its own template
   const tpl = PRES_TEMPLATES.find((x) => x.year === merged.year);
   if (!tpl || (tpl.decade === "2020" ? merged.decade !== undefined : merged.decade !== tpl.decade)) merged.year = undefined;

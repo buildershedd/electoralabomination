@@ -12,6 +12,7 @@ import { getState, resetAll, resimulate, shareHash, undo, update, useApp } from 
 import { getPrefs, setPrefs } from "../state/prefs.ts";
 import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { PRES_TEMPLATES } from "../data/eras.ts";
+import { chooseAdvanced } from "./Issues.tsx";
 import { RunCtx } from "./context.ts";
 import { chamberName } from "./util.ts";
 import { ascii, lead } from "./tty/AsciiMap.tsx";
@@ -36,7 +37,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "thr
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -185,6 +186,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["theme <id>", t("tty.hTheme")],
               ["dark on|off|auto", t("tty.hDark")],
               ["election <year>|off", t("pe.label")],
+              ["advanced on|off", t("iss.advanced")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
               ["live [off|pause|skip|restart|speed <n>]", t("tty.hLive")],
@@ -412,6 +414,13 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!pick) return [out(t("tty.themes"), "head"), ...THEME_PICKS.map((x) => out(`  ${pad(x.id, 16)}${t(x.label)}${x.id === getPrefs().theme ? "  *" : ""}`))];
         setPrefs({ theme: v as ThemePick });
         return [out(t("cli.set", { name: "theme", value: v }), "ok")];
+      }
+      case "advanced": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (v !== "on" && v !== "off") return [out(`advanced: ${getState().settings.advanced ? "on" : "off"}`)];
+        chooseAdvanced(v === "on");
+        return [out(t("cli.set", { name: "advanced", value: v }), "ok")];
       }
       case "election": {
         if (!app) break;

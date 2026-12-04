@@ -9,6 +9,9 @@ import type { GeoData, Units } from "./geo.ts";
 import type { Plan } from "./redistrict.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
+import { categoryDeltas, issuesTouched, placeShift } from "./issues.ts";
+import { countyComposition, stateComposition } from "../data/demography.ts";
+import { NCAT } from "../data/issues.ts";
 
 export interface PlanProvider {
   /**
@@ -164,7 +167,7 @@ export class Simulator {
    * A party's strength therefore follows where its kind of voter lives, not
    * where some other minor party happened to do well in 2024.
    */
-  private fitAreas(e: EntityDef, ideo: Ideo, s: Settings, stateShares: number[]): Float64Array {
+  private fitAreas(e: EntityDef, ideo: Ideo, s: Settings, stateShares: number[], comps?: Float64Array | null): Float64Array {
     const n = ideo.w.length;
     const P = s.parties.length;
     const prep = this.model.prepare(e, s);
@@ -177,6 +180,17 @@ export class Simulator {
       }
       const v = this.model.evaluate(prep, [ideo.pos[q * 3], ideo.pos[q * 3 + 1], ideo.pos[q * 3 + 2]], true, [ideo.off[q * 3], ideo.off[q * 3 + 1], ideo.off[q * 3 + 2]]);
       for (let j = 0; j < P; j++) sh[q * P + j] = v[j] / 100;
+    }
+    // Advanced mode: each area moves by its own makeup against the state's (the fitting below keeps the state total)
+    const stComp = comps && s.advanced && issuesTouched(s) ? stateComposition(e.id, this.decade) : null;
+    if (comps && stComp) {
+      const deltas = categoryDeltas(s, slateKey(this.decade, s.year));
+      const base = placeShift(stComp, deltas, P);
+      for (let q = 0; q < n; q++) {
+        if (!ideo.ok[q]) continue;
+        const own = placeShift(comps.subarray(q * NCAT, q * NCAT + NCAT), deltas, P);
+        for (let j = 0; j < P; j++) sh[q * P + j] *= Math.exp(own[j] - base[j]);
+      }
     }
     // proportional fitting: keep each area's pattern, match the statewide shares
     let W = 0;
@@ -199,10 +213,10 @@ export class Simulator {
   }
 
   /** District results from each district's own ideology, re-balanced to the state's current totals. */
-  private districtsByIdeology(e: EntityDef, ideo: Ideo, s: Settings, stateShares: number[], keep: boolean): DistrictResult[] {
+  private districtsByIdeology(e: EntityDef, ideo: Ideo, s: Settings, stateShares: number[], keep: boolean, comps?: Float64Array | null): DistrictResult[] {
     const n = ideo.w.length;
     const P = s.parties.length;
-    const sh = this.fitAreas(e, ideo, s, stateShares);
+    const sh = this.fitAreas(e, ideo, s, stateShares, comps);
     const out: DistrictResult[] = new Array(n);
     for (let q = 0; q < n; q++) {
       let w = -1;
@@ -241,9 +255,64 @@ export class Simulator {
       cs.map((c) => c.area),
     );
     const P = s.parties.length;
-    const sh = this.fitAreas(e, ideo, s, stateShares);
+    const sh = this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.countyComps(ids, geo) : null);
     ids.forEach((ci, q) => out.set(ci, { s: Array.from(sh.subarray(q * P, q * P + P)), w: ideo.w[q] }));
     return out;
+  }
+
+  // ── Advanced mode: who makes up each area's vote, from its counties ──────────────
+  private compCache = new WeakMap<object, Map<string, Float64Array>>();
+  private cachedComps(key: object, build: () => Float64Array): Float64Array {
+    let m = this.compCache.get(key);
+    if (!m) this.compCache.set(key, (m = new Map()));
+    let v = m.get(this.decade);
+    if (!v) m.set(this.decade, (v = build()));
+    return v;
+  }
+  /** a county's makeup in the current decade (its state's, or the national middle, when it has no census profile) */
+  private compOfCounty(ci: number, geo: GeoData | null = this.geo): Float64Array | null {
+    const c = geo?.counties[ci];
+    return c ? countyComposition(c.fips, this.decade) : null;
+  }
+  /** each county's makeup, [county * NCAT + category] */
+  countyComps(ids: number[], geo: GeoData | null = this.geo): Float64Array {
+    return this.cachedComps(ids, () => {
+      const out = new Float64Array(ids.length * NCAT);
+      ids.forEach((ci, q) => {
+        const c = this.compOfCounty(ci, geo);
+        if (c) out.set(c, q * NCAT);
+      });
+      return out;
+    });
+  }
+  /** each precinct's makeup: its county's */
+  unitComps(u: Units): Float64Array {
+    return this.cachedComps(u, () => {
+      const out = new Float64Array(u.n * NCAT);
+      for (let i = 0; i < u.n; i++) {
+        const c = this.compOfCounty(u.county[i]);
+        if (c) out.set(c, i * NCAT);
+      }
+      return out;
+    });
+  }
+  /** each district's makeup: its precincts' counties, by population */
+  planComps(plan: Plan, u: Units): Float64Array {
+    return this.cachedComps(plan, () => {
+      const out = new Float64Array(plan.n * NCAT);
+      const w = new Float64Array(plan.n);
+      for (let j = 0; j < plan.pDist.length; j++) {
+        const k = plan.pUnit[j];
+        const q = plan.pDist[j];
+        const c = this.compOfCounty(u.county[k]);
+        if (!c) continue;
+        const f = plan.pFrac[j] * Math.max(u.pop[k], 1);
+        w[q] += f;
+        for (let x = 0; x < NCAT; x++) out[q * NCAT + x] += c[x] * f;
+      }
+      for (let q = 0; q < plan.n; q++) if (w[q] > 0) for (let x = 0; x < NCAT; x++) out[q * NCAT + x] /= w[q];
+      return out;
+    });
   }
 
   /** Current-scenario shares (fractions, [unit * P + party]) for each precinct of place e, by ideology. */
@@ -251,7 +320,7 @@ export class Simulator {
     this.use(s);
     const u = this.unitsIn(u0);
     const ideo = this.areaIdeology(u, e, s.baseline, u.d, u.r, u.t, u.pop, u.area);
-    return { s: this.fitAreas(e, ideo, s, stateShares), w: ideo.w };
+    return { s: this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.unitComps(u0) : null), w: ideo.w };
   }
 
   constructor(entities: EntityDef[], builtins: PartyDef[]) {
@@ -417,7 +486,8 @@ export class Simulator {
       if (got) {
         if (got.plan.n > 1) {
           const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
-          return { list: this.districtsByIdeology(e, ideo, s, shares, keep), drawn: true, key: got.plan.key, pending: false };
+          const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
+          return { list: this.districtsByIdeology(e, ideo, s, shares, keep, comps), drawn: true, key: got.plan.key, pending: false };
         }
         // one district for the whole place: its vote is the statewide vote
         return { list: [atLarge(shares, keep)], drawn: true, key: got.plan.key, pending: false };

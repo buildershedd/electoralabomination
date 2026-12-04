@@ -23,15 +23,18 @@ const P = (
   colorDark: string,
   pos: Vec3,
   imp: Vec3,
-  extra: { seed?: number; emblem?: string } = {},
+  extra: { seed?: number; emblem?: string; issueBase?: Record<string, number> } = {},
 ): PartyDef => ({ id, name, short, plural, color, colorDark, pos, imp, ...extra });
 
 const builtin = (id: string, extra: { seed?: number; pos?: Vec3 } = {}): PartyDef => {
   const b = BUILTIN_PARTIES.find((p) => p.id === id)!;
   return { ...b, pos: [...(extra.pos ?? b.pos)] as Vec3, imp: [...b.imp] as Vec3, ...(extra.seed !== undefined ? { seed: extra.seed } : {}) };
 };
-const D = (pos: Vec3, imp: Vec3 = [3, 2, 2.5], emblem?: string) => ({ ...builtin("D", { pos }), imp, ...(emblem ? { emblem } : {}) });
-const R = (pos: Vec3, imp: Vec3 = [3, 2, 2.5], emblem?: string) => ({ ...builtin("R", { pos }), imp, ...(emblem ? { emblem } : {}) });
+const D = (pos: Vec3, imp: Vec3 = [3, 2, 2.5], emblem?: string, issueBase?: Record<string, number>) => ({ ...builtin("D", { pos }), imp, ...(emblem ? { emblem } : {}), ...(issueBase ? { issueBase } : {}) });
+const R = (pos: Vec3, imp: Vec3 = [3, 2, 2.5], emblem?: string, issueBase?: Record<string, number>) => ({ ...builtin("R", { pos }), imp, ...(emblem ? { emblem } : {}), ...(issueBase ? { issueBase } : {}) });
+// civil rights before the realignment: the Democrats were the party of the Solid South, the Republicans the party of Lincoln
+const SOLID_SOUTH = { civilRights: 1.8 };
+const LINCOLN = { civilRights: -0.8 };
 
 // minor parties of the twentieth century
 const socialist = (seed: number) => P("SP", "Socialist", "Soc", "Socialists", "#b0186f", "#e0559f", [-3, -1, -1.2], [3, 2, 1.5], { seed, emblem: "torch" });
@@ -41,46 +44,46 @@ const prohibition = (seed: number, camel: boolean) => P("PRO", "Prohibition", "P
 
 export const SLATES: Record<string, PartyDef[]> = {
   "1932": [
-    D([-1.5, 0.5, 1], [3, 1.5, 2], "rooster"),
-    R([1.5, 1, 0.5], [3, 1.5, 1.5], "eagle"),
+    D([-1.5, 0.5, 1], [3, 1.5, 2], "rooster", SOLID_SOUTH),
+    R([1.5, 1, 0.5], [3, 1.5, 1.5], "eagle", LINCOLN),
     socialist(2.23),
     communist(0.26),
     prohibition(0.31, false),
   ],
   "1940": [
-    D([-1.5, -0.8, 1], [3, 2.5, 2], "rooster"),
-    R([1, 0.8, 0.3], [3, 2.5, 1.5], "eagle"),
+    D([-1.5, -0.8, 1], [3, 2.5, 2], "rooster", SOLID_SOUTH),
+    R([1, 0.8, 0.3], [3, 2.5, 1.5], "eagle", LINCOLN),
     socialist(0.23),
     prohibition(0.15, false),
     communist(0.1),
   ],
   // the 1940s as a decade: the parties that split the Democrats in 1948
   "1948": [
-    D([-1.5, -1, 0.6], [3, 2.5, 2], "rooster"),
-    R([1.2, 0, 0.3], [3, 2.5, 1.5], "eagle"),
-    P("SRD", "States' Rights Democratic", "SRD", "Dixiecrats", "#c46a17", "#f0a050", [0.5, 0.5, 3], [2, 1.5, 3], { seed: 2.41, emblem: "rooster" }),
-    P("PROG", "Progressive", "Prog", "Progressives", "#2e8b57", "#5fc48a", [-2.5, -2.5, -1.2], [3, 3, 2], { seed: 2.37 }),
+    D([-1.5, -1, 0.6], [3, 2.5, 2], "rooster", { civilRights: 0.5 }),
+    R([1.2, 0, 0.3], [3, 2.5, 1.5], "eagle", { civilRights: -0.5 }),
+    P("SRD", "States' Rights Democratic", "SRD", "Dixiecrats", "#c46a17", "#f0a050", [0.5, 0.5, 3], [2, 1.5, 3], { seed: 2.41, emblem: "rooster", issueBase: { civilRights: 3 } }),
+    P("PROG", "Progressive", "Prog", "Progressives", "#2e8b57", "#5fc48a", [-2.5, -2.5, -1.2], [3, 3, 2], { seed: 2.37, issueBase: { civilRights: -2.5 } }),
     socialist(0.29),
     prohibition(0.21, false),
   ],
   "1952": [
-    D([-1.2, -1, 0.3], [3, 2.5, 2], "rooster"),
-    R([0.8, -0.5, 0.3], [3, 2.5, 1.5], "eagle"),
+    D([-1.2, -1, 0.3], [3, 2.5, 2], "rooster", { civilRights: 0.6 }),
+    R([0.8, -0.5, 0.3], [3, 2.5, 1.5], "eagle", { civilRights: -0.4 }),
     P("PROG", "Progressive", "Prog", "Progressives", "#2e8b57", "#5fc48a", [-2.5, -2.5, -1.2], [3, 3, 2], { seed: 0.23 }),
     prohibition(0.12, true),
     socialistLabor(0.05),
   ],
   "1960": [
-    D([-1, -1, 0], [3, 2.5, 2], "rooster"),
-    R([0.8, -1, 0.3], [3, 2.5, 1.5], "eagle"),
-    P("UD", "Unpledged Democrats", "Unpl", "Unpledged Democrats", "#9a6b2f", "#d4a868", [0.5, 0.3, 3], [2, 1.5, 3], { seed: 0.42 }),
+    D([-1, -1, 0], [3, 2.5, 2], "rooster", { civilRights: 0 }),
+    R([0.8, -1, 0.3], [3, 2.5, 1.5], "eagle", { civilRights: -0.2 }),
+    P("UD", "Unpledged Democrats", "Unpl", "Unpledged Democrats", "#9a6b2f", "#d4a868", [0.5, 0.3, 3], [2, 1.5, 3], { seed: 0.42, issueBase: { civilRights: 3 } }),
     socialistLabor(0.07),
     prohibition(0.07, true),
   ],
   "1968": [
-    D([-1.2, -1, -0.5], [3, 2.5, 2.5], "rooster"),
-    R([0.8, -0.3, 0.8], [3, 2.5, 2.5], "eagle"),
-    P("AI", "American Independent", "AIP", "American Independents", "#a0522d", "#e08a5a", [0, 0.8, 3], [2, 2, 3], { seed: 13.53 }),
+    D([-1.2, -1, -0.5], [3, 2.5, 2.5], "rooster", { civilRights: -1.2 }),
+    R([0.8, -0.3, 0.8], [3, 2.5, 2.5], "eagle", { civilRights: 0.3 }),
+    P("AI", "American Independent", "AIP", "American Independents", "#a0522d", "#e08a5a", [0, 0.8, 3], [2, 2, 3], { seed: 13.53, issueBase: { civilRights: 3, crime: 3 } }),
     socialistLabor(0.05),
   ],
   "1992": [

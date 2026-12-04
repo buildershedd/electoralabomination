@@ -1,3 +1,7 @@
+import { Makeup } from "./Issues.tsx";
+import { countyComposition } from "../data/demography.ts";
+import { NCAT } from "../data/issues.ts";
+import { decadeOf } from "../data/decades.ts";
 import { useContext, useMemo } from "react";
 import { Delaunay } from "d3-delaunay";
 import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
@@ -560,7 +564,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       const k = id - DETAIL0;
       if (detailLayer.kind === "districts") {
         const dr = sel.districts?.[k];
-        return dr ? <DistrictTip name={`${sel.name} ${fmt(k + 1)}`} dr={dr} parties={run.parties} pop={plan?.dPop[k]} /> : null;
+        const comps = settings.advanced && plan && units ? sim.planComps(plan, units) : null;
+        return dr ? (
+          <>
+            <DistrictTip name={`${sel.name} ${fmt(k + 1)}`} dr={dr} parties={run.parties} pop={plan?.dPop[k]} />
+            {comps && <Makeup comp={comps.subarray(k * NCAT, k * NCAT + NCAT)} />}
+          </>
+        ) : null;
       }
       if (detailLayer.kind === "precincts" && units) {
         const c = geo.counties[units.county[k]];
@@ -572,6 +582,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
               {t("gm.votesIn", { n: units.t[k], year: fmt(units.names ? 2021 : 2024) })}
             </span>
             {rows(detailLayer.us.s, k * detailLayer.P, detailLayer.P)}
+            {c && <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />}
           </>
         );
       }
@@ -583,6 +594,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             <b>{shownName(c.name)}</b>
             <span>{t("gm.people2020", { n: c.pop })}</span>
             {rows(r.s, 0, r.s.length)}
+            <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />
           </>
         ) : null;
       }
@@ -613,6 +625,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           </b>
           <span>{t("gm.people2020", { n: c.pop })}</span>
           {rows(r.s, 0, r.s.length)}
+          <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />
         </>
       ) : null;
     }

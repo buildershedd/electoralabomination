@@ -1,0 +1,131 @@
+// Advanced mode's issue model. Each voter group (data/issues.ts) has a preferred stance and an
+// importance for each issue; a party's appeal to a group falls with the squared distance between
+// its stances and the group's preferences, weighted by how much the issue matters in the era (and
+// by the user's own weights). Advanced mode adds to each place's fitted party constants only the
+// CHANGE in that appeal from the default (stances from the party's axes, every issue at its era's
+// weight), averaged over the place's voter makeup, so an untouched scenario votes exactly as in
+// Simple mode and every edit moves the vote from there.
+import type { PartyDef, Settings } from "./types.ts";
+import { CATEGORIES, DIMENSIONS, ISSUES, NCAT, eraIssues, stanceFromAxes, type CategoryId, type DimensionId, type IssueId } from "../data/issues.ts";
+
+/** logit points per unit of appeal: how strongly an issue change moves the vote */
+export const ISSUE_PULL = 0.4;
+const NDIM = DIMENSIONS.length;
+/** how far apart groups vote in the exit polls: the spread of the lead between the top two parties, in logit points */
+const EXIT_GAP = 0.85;
+const I = ISSUES.length;
+
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+/** a party's default stance on an issue: its era's real stance where given, else from its axes */
+export const defaultStance = (p: PartyDef, iss: IssueId) => {
+  const b = p.issueBase?.[iss];
+  return num(b) ? b : stanceFromAxes(p.pos, iss);
+};
+/** a party's stance on every issue: set by hand, or its default */
+export function stancesOf(p: PartyDef): number[] {
+  return ISSUES.map((iss) => {
+    const v = p.stances?.[iss];
+    return num(v) ? Math.max(-3, Math.min(3, v)) : defaultStance(p, iss);
+  });
+}
+/** the user's weight for an issue (1 = as much as it mattered that year) */
+export const issueWeight = (s: Pick<Settings, "issueWeight">, iss: IssueId) => {
+  const v = s.issueWeight?.[iss];
+  return typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 1;
+};
+
+/** appeal of each party to each category: [category * P + party] */
+function appeal(parties: PartyDef[], slate: string, weights: number[], useStances: boolean): Float64Array {
+  const era = eraIssues(slate);
+  const P = parties.length;
+  const out = new Float64Array(NCAT * P);
+  const st = parties.map((p) => (useStances ? stancesOf(p) : ISSUES.map((iss) => defaultStance(p, iss))));
+  for (let c = 0; c < NCAT; c++)
+    for (let j = 0; j < P; j++) {
+      let u = 0;
+      for (let i = 0; i < I; i++) {
+        const d = st[j][i] - era.pref[c * I + i];
+        u -= era.salience[ISSUES[i]] * weights[i] * era.imp[c * I + i] * d * d;
+      }
+      out[c * P + j] = u / 9;
+    }
+  return out;
+}
+
+let memo: { parties: PartyDef[]; w: string; slate: string; d: Float64Array } | null = null;
+/** the change in appeal from the default, per category and party, times ISSUE_PULL */
+export function categoryDeltas(s: Pick<Settings, "parties" | "issueWeight">, slate: string): Float64Array {
+  const w = ISSUES.map((iss) => issueWeight(s, iss));
+  const wk = w.join(",");
+  if (memo && memo.parties === s.parties && memo.w === wk && memo.slate === slate) return memo.d;
+  const cur = appeal(s.parties, slate, w, true);
+  const def = appeal(s.parties, slate, ISSUES.map(() => 1), false);
+  const d = new Float64Array(cur.length);
+  for (let k = 0; k < d.length; k++) d[k] = ISSUE_PULL * (cur[k] - def[k]);
+  memo = { parties: s.parties, w: wk, slate, d };
+  return d;
+}
+
+/** a place's shift per party (logit), from its makeup: each dimension is a full split of the vote */
+export function placeShift(comp: ArrayLike<number>, deltas: Float64Array, P: number): Float64Array {
+  const out = new Float64Array(P);
+  for (let c = 0; c < NCAT; c++) {
+    const w = comp[c] / NDIM;
+    if (!w) continue;
+    for (let j = 0; j < P; j++) out[j] += w * deltas[c * P + j];
+  }
+  return out;
+}
+
+/** whether Advanced mode changes anything (any stance set or weight moved) */
+export const issuesTouched = (s: Pick<Settings, "parties" | "issueWeight">) =>
+  s.parties.some((p) => p.stances && Object.keys(p.stances).length) || ISSUES.some((iss) => issueWeight(s, iss) !== 1);
+
+export interface ExitRow {
+  cat: CategoryId;
+  /** the category's share of the vote */
+  weight: number;
+  /** % for each party (aligned with the parties) */
+  shares: number[];
+}
+/** How each category voted in a place: its appeal for each party, calibrated to the place's result. */
+export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Settings, "parties" | "issueWeight">, slate: string): Record<DimensionId, ExitRow[]> {
+  const P = s.parties.length;
+  const w = ISSUES.map((iss) => issueWeight(s, iss));
+  const u = appeal(s.parties, slate, w, true);
+  const target = shares.map((v) => Math.max(v, 0) / 100);
+  // scale the group gaps to the era: the spread between the two leading parties' appeal across the
+  // electorate is set to a fixed size, so a year that turned on one issue still shows real gaps
+  const order = target.map((v, j) => [v, j]).sort((x, y) => y[0] - x[0]);
+  const [j1, j2] = [order[0]?.[1] ?? 0, order[1]?.[1] ?? 0];
+  let m = 0;
+  let ms = 0;
+  for (let c = 0; c < NCAT; c++) m += (comp[c] / NDIM) * (u[c * P + j1] - u[c * P + j2]);
+  for (let c = 0; c < NCAT; c++) ms += (comp[c] / NDIM) * (u[c * P + j1] - u[c * P + j2] - m) ** 2;
+  const spread = j1 === j2 ? 0 : Math.min(3, EXIT_GAP / Math.max(Math.sqrt(ms), 1e-6));
+  const out = {} as Record<DimensionId, ExitRow[]>;
+  for (const dim of DIMENSIONS) {
+    const cats = CATEGORIES.map(([cat, d], c) => ({ cat, d, c })).filter((x) => x.d === dim);
+    const tot = cats.reduce((a, x) => a + comp[x.c], 0) || 1;
+    const wts = cats.map((x) => comp[x.c] / tot);
+    // group gaps from appeal, scaled so they read like real gaps; a per-party constant matches the place
+    const a = new Float64Array(P);
+    let rows = cats.map(() => new Float64Array(P));
+    for (let it = 0; it < 40; it++) {
+      rows = cats.map((x) => {
+        const r = new Float64Array(P);
+        let t = 0;
+        for (let j = 0; j < P; j++) t += r[j] = target[j] > 0 ? Math.exp(a[j] + spread * u[x.c * P + j]) : 0;
+        for (let j = 0; j < P; j++) r[j] /= t || 1;
+        return r;
+      });
+      for (let j = 0; j < P; j++) {
+        if (target[j] <= 0) continue;
+        const avg = rows.reduce((acc, r, k) => acc + r[j] * wts[k], 0);
+        a[j] += Math.log(target[j] / Math.max(avg, 1e-9));
+      }
+    }
+    out[dim] = cats.map((x, k) => ({ cat: x.cat, weight: wts[k], shares: Array.from(rows[k], (v) => v * 100) }));
+  }
+  return out;
+}

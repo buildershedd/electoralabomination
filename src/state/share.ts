@@ -44,6 +44,8 @@ export function fromB32(str: string): Uint8Array {
 const KEY: Record<string, string> = {
   decade: "e",
   year: "v",
+  advanced: "a",
+  issueWeight: "s",
   chamber: "c",
   houseSize: "z",
   system: "y",
@@ -96,6 +98,7 @@ function sameParty(p: PartyDef, base: PartyDef, template?: string): boolean {
     sameVec(p.pos, base.pos) &&
     sameVec(p.imp, base.imp) &&
     !!p.custom === !!base.custom &&
+    JSON.stringify(p.stances ?? {}) === JSON.stringify(base.stances ?? {}) &&
     namesMatch(p, base, template)
   );
 }
@@ -110,6 +113,7 @@ function partyDelta(p: PartyDef, base: PartyDef): Record<string, unknown> | null
   if (!sameVec(p.pos, base.pos)) d.o = p.pos;
   if (!sameVec(p.imp, base.imp)) d.i = p.imp;
   if (!!p.custom !== !!base.custom) d.u = p.custom ? 1 : 0;
+  if (JSON.stringify(p.stances ?? {}) !== JSON.stringify(base.stances ?? {})) d.a = p.stances ?? {};
   return Object.keys(d).length ? d : null;
 }
 
@@ -117,12 +121,13 @@ function packParty(p: PartyDef): unknown[] {
   const row: unknown[] = [p.id, p.name, p.short, p.color, p.pos, p.imp];
   if (p.plural || p.colorDark || p.custom) row.push(p.plural ?? "");
   if (p.colorDark || p.custom) row.push(p.colorDark ?? "");
-  if (p.custom) row.push(1);
+  if (p.custom || p.stances) row.push(p.custom ? 1 : 0);
+  if (p.stances) row.push(p.stances);
   return row;
 }
 
 function unpackParty(row: unknown[]): PartyDef {
-  const [id, name, short, color, pos, imp, plural, colorDark, custom] = row;
+  const [id, name, short, color, pos, imp, plural, colorDark, custom, stances] = row;
   const p: PartyDef = {
     id: String(id),
     name: typeof name === "string" ? name : String(id),
@@ -134,6 +139,7 @@ function unpackParty(row: unknown[]): PartyDef {
   if (typeof plural === "string" && plural) p.plural = plural;
   if (typeof colorDark === "string" && colorDark) p.colorDark = colorDark;
   if (custom === 1) p.custom = true;
+  if (stances && typeof stances === "object") p.stances = stances as Record<string, number>;
   return p;
 }
 
@@ -148,6 +154,7 @@ function applyDelta(base: PartyDef, d: Record<string, unknown>): PartyDef {
   if (Array.isArray(d.i)) p.imp = d.i as Vec3;
   if (d.u === 1) p.custom = true;
   if (d.u === 0) delete p.custom;
+  if (d.a && typeof d.a === "object") p.stances = d.a as Record<string, number>;
   return p;
 }
 
@@ -167,6 +174,8 @@ export function packSettings(s: Settings): Record<string, unknown> {
 
   if (s.decade && s.decade !== "2020") put("decade", s.decade);
   if (s.year) put("year", s.year);
+  if (s.advanced) put("advanced", 1);
+  if (s.issueWeight && Object.keys(s.issueWeight).length) put("issueWeight", s.issueWeight);
   if (s.chamber !== DEFAULT_SETTINGS.chamber) put("chamber", CHAMBER[s.chamber] ?? s.chamber);
   if (s.houseSize !== DEFAULT_SETTINGS.houseSize) put("houseSize", s.houseSize);
   if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);
@@ -248,6 +257,7 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
   if ("baseline" in o) o.baseline = code(BASELINE, o.baseline);
   if ("prFormula" in o) o.prFormula = code(FORMULA, o.prFormula);
   if (o.expanded === 0 || o.expanded === 1) o.expanded = o.expanded === 1;
+  if (o.advanced === 1) o.advanced = true;
   if (o.splitMeNe === 0 || o.splitMeNe === 1) o.splitMeNe = o.splitMeNe === 1;
 
   const template = typeof o.template === "string" ? o.template : undefined;

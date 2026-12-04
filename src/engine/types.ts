@@ -37,6 +37,10 @@ export interface PartyDef {
   seed?: number;
   /** a historic ballot emblem (data/emblems.ts), shown instead of the bundled symbol */
   emblem?: string;
+  /** Advanced mode: stances set by hand (-3 to +3); unset issues follow issueBase, then the party's axes */
+  stances?: Partial<Record<string, number>>;
+  /** Advanced mode: the era's real stance where the axes don't capture it (e.g. civil rights in the Solid South) */
+  issueBase?: Partial<Record<string, number>>;
 }
 
 /** A presidential or vice-presidential candidate. */
@@ -65,6 +69,10 @@ export interface Settings {
   /** the presidential election the starting point is built from, when not the decade's own (a past election template) */
   year?: number;
   chamber: Chamber;
+  /** Advanced mode: votes weigh issues by voter group (race, age, gender, education, religion) */
+  advanced?: boolean;
+  /** Advanced mode: how much each issue matters against its era's weight (1 = as it was) */
+  issueWeight?: Partial<Record<string, number>>;
   houseSize: number;
   system: System;
   prFormula: PrFormula;

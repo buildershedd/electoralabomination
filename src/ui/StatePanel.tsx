@@ -1,3 +1,4 @@
+import { ExitPoll } from "./Issues.tsx";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { DistrictResult, EntityResult, PartyDef } from "../engine/types.ts";
 import { select, useApp } from "../state/store.ts";
@@ -349,6 +350,7 @@ export default function StatePanel() {
           ))}
         </tbody>
       </table>
+      <ExitPoll place={e.id} />
       {e.districts && (
         <>
           <h4>{t("sp.howDistricts", { n: dCount })}</h4>

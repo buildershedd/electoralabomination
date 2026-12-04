@@ -1,3 +1,4 @@
+import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
 import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
@@ -246,6 +247,7 @@ export default function App() {
           </section>
           {settings.chamber === "house" && <Coalition />}
           <Canvass />
+          <ExitPoll />
     </>
   );
   const aboutJsx = (

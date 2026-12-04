@@ -1,3 +1,7 @@
+import { categoryDeltas, issuesTouched, placeShift } from "./issues.ts";
+import { stateComposition } from "../data/demography.ts";
+import { decadeOf } from "../data/decades.ts";
+import { slateKey } from "../data/eras.ts";
 /**
  * Vote-share model: a spatial (ideology) mixed-logit model anchored to real
  * results.
@@ -283,6 +287,15 @@ export class VoteModel {
       const v0 = DEFAULT_MAJORS.has(p.id) || heir ? 1 : -1;
       return a0 + MAJOR_DELTA * (s.majorEffect * v - v0);
     });
+    // Advanced mode: the state's shift from issue stances and weights, by who makes up its vote
+    if (s.advanced && issuesTouched(s)) {
+      const decade = decadeOf(s.decade).id;
+      const comp = stateComposition(e.id, decade);
+      if (comp) {
+        const shift = placeShift(comp, categoryDeltas(s, slateKey(decade, s.year)), s.parties.length);
+        for (let k = 0; k < active.length; k++) alpha[k] += shift[s.parties.indexOf(active[k])];
+      }
+    }
     const index = s.parties.map((p) => active.findIndex((a) => a.id === p.id));
     // which active party carries the Democratic / Republican district constant
     const heirOf = (id: string) => (removed.has(id) ? [...inherits.entries()].find(([, gone]) => gone === id)?.[0] : id);

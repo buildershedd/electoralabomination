@@ -36,6 +36,7 @@ const SETTINGS: { id: string; label: Key }[] = [
   { id: "places", label: "tab.places" },
   { id: "parties", label: "tab.parties" },
   { id: "tickets", label: "tab.tickets" },
+  { id: "issues", label: "tab.issues" },
 ];
 
 /** a 16-pixel console icon, drawn in the Windows 2000 palette */

@@ -10,6 +10,7 @@ import { fmt, pct } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
 import Parties from "./Parties.tsx";
 import { TicketEditor } from "./Tickets.tsx";
+import { IssuesContest } from "./Issues.tsx";
 import { useTheme } from "../state/prefs.ts";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
@@ -186,6 +187,7 @@ export default function Ballot() {
     { id: "baseline", label: "tab.baseline" },
     { id: "places", label: "tab.places" },
     { id: "parties", label: "tab.parties" },
+    { id: "issues", label: "tab.issues" },
     ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key }] : []),
   ];
   const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
@@ -319,6 +321,8 @@ export default function Ballot() {
       </Contest>
 
       <Parties />
+
+      <IssuesContest />
       {s.chamber === "president" && <TicketEditor />}
 
       <div className="ballot-foot">
