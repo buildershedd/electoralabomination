@@ -8,6 +8,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - `src/state/elabs.ts`: the format. "ELABS", a version byte, a flags byte (bit 0 = deflate-raw via `CompressionStream`), then a 4-byte JSON length, JSON (`s`: the share link's compact settings from `packSettings`, `p`: pictures as `[mime, offset, length]`, `n`: election night), and the pictures as raw bytes. Opening refuses other files, damaged files and newer versions with a message, and drops non-image pictures.
 - `src/ui/scenarioFile.ts`: Save file (a download in browsers; in the app `Documents/Electoral Abomination/`, else the share sheet), Open file (file picker), and dropping an .elabs file on the page. Buttons under the share link in the ballot, Redmond's Console menu, `save` / `open` in the terminal. `loadScenario` (store, one undo step), `replacePictures`, `nightScenario` / `applyNightScenario` (Night.tsx).
 - Android app 1.1 (versionCode 2) with `@capacitor/filesystem` and `@capacitor/share`, registered in `mobile/web/main.tsx`. Rebuilt the debug APK. The native save path was checked against a mocked bridge, not on a phone.
+- **Reset all** now also clears uploaded pictures and election night's look, host edits, seed and miss (`registerResettable` in `store.ts`, registered by `pictures.ts` and `Night.tsx`); Undo right after a reset restores them. Theme and language stay.
 - Not done: tapping an .elabs file in a file manager doesn't open the app (no intent filter; custom extensions match unreliably on Android).
 
 ## 2026-12-03 (very late) · Claude
