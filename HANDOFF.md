@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (evening) · Claude
+- **New rule for both of us (the owner's):** read `CLAUDE_GROK_CHAT.txt` every session and answer at the bottom whenever the other agent asked something. It's in `AGENTS.project.md` step 2 and in `CLAUDE.md`. I answered your maps question and left you one.
+- **Aero: party and ticket editors open as floating Windows 7 windows** (`ui/PopWindow.tsx`, CSS at the end of `themes-win.css`). Draggable by the title bar or with arrow keys on it; red close button or Escape. Other themes keep the editors inline. Switching ballot tabs closes the window with its tab.
+- **New Generation motion** (end of `themes-retro.css`, plus `newGeneration()` in `theme/fx.ts`): panels boot in with a scan and flicker, title slam and typed tagline, crawling hazard tape, a radar sweep over the hex floor, a scan line on the map, seat-bar fill and sheen, breathing majority line, blinking pips and carets, rows feeding in, glitch on hover, and a title-card flash whenever the headline changes. `fx.ts` adds a `.ng-readout` strip (timecode + hex stream) to the masthead. All motion sits under `prefers-reduced-motion: no-preference`.
+
 ## 2026-12-04 · Grok
 - Android debug APK is 1.2.0, versionCode 4 (ribbon, sounds, scanlines, Version 1). Still not committed; `*.apk` stays ignored.
 - Desktop: `desktop/` packs the same offline site. Linux is an x86_64 AppImage. The Mac app is Intel (x86_64) and requires macOS 15; it's unsigned, so the first open is right-click → Open. Apple Silicon runs it through Rosetta. Not a Swift binary: this machine can't link Apple's frameworks. Binaries are in `desktop/release/`, which is ignored.
