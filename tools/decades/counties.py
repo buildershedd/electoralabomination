@@ -85,6 +85,16 @@ for y in ("1960", "1968", "1992"):
         res[c[0]] = [prev[0] + d, prev[1] + rp, prev[2] + d + rp + o]
     years[y] = (res, miss)
 
+# Baltimore City's row in the qss file is broken for these years (Nixon "carries" Maryland in 1960
+# and 1968). The state's other counties match the official returns, so the city is set to the
+# official state result (Maryland State Archives / Wikipedia) minus the other counties.
+MD_OFFICIAL = {"1960": (565808, 489538, 1055349), "1968": (538310, 517995, 1235039), "1992": (988571, 707094, 1985046)}
+for y, (D, R, T) in MD_OFFICIAL.items():
+    res = years[y][0]
+    rest = [sum(v[k] for f, v in res.items() if f.startswith("24") and f != "24510") for k in range(3)]
+    res["24510"] = [D - rest[0], R - rest[1], T - rest[2]]
+    raw_tot.setdefault(y, {})["24"] = [D, R, T]
+
 # 2016, 2020 from tonmcg
 for y in ("2016", "2020"):
     res = {}
@@ -114,7 +124,28 @@ def finish(y, res):
             res.update(shift_state(base2024, sf, D, R, T))
     for sf, (D, R, T) in extra.get(y, {}).items():
         res.update(shift_state(base2024, sf, D, R, T))
-    return fill(res)
+    return official(y, fill(res))
+
+POSTAL = {"AL": "01", "AK": "02", "AZ": "04", "AR": "05", "CA": "06", "CO": "08", "CT": "09", "DE": "10", "DC": "11", "FL": "12", "GA": "13", "HI": "15", "ID": "16", "IL": "17", "IN": "18", "IA": "19", "KS": "20", "KY": "21", "LA": "22", "ME": "23", "MD": "24", "MA": "25", "MI": "26", "MN": "27", "MS": "28", "MO": "29", "MT": "30", "NE": "31", "NV": "32", "NH": "33", "NJ": "34", "NM": "35", "NY": "36", "NC": "37", "ND": "38", "OH": "39", "OK": "40", "OR": "41", "PA": "42", "RI": "44", "SC": "45", "SD": "46", "TN": "47", "TX": "48", "UT": "49", "VT": "50", "VA": "51", "WA": "53", "WV": "54", "WI": "55", "WY": "56"}
+
+def official(y, res):
+    """Where a state's counties don't add up to its official return (rows lost or misnamed in the
+    source: Dade County 1960, St. Louis City, Virginia's independent cities), scale each column
+    (D, R, other) across its counties to the official totals in res/s<year>-official.csv."""
+    path = f"{H}/res/s{y}-official.csv"
+    if not os.path.exists(path): return res
+    res = dict(res)
+    for line in open(path):
+        st, D, R, T = line.strip().split(","); D, R, T = int(D), int(R), int(T)
+        cs = [k for k in res if k.startswith(POSTAL[st]) and len(k) == 5]
+        d = sum(res[k][0] for k in cs); r = sum(res[k][1] for k in cs); t = sum(res[k][2] for k in cs)
+        if not t or (abs(d / t - D / T) <= 0.005 and abs(r / t - R / T) <= 0.005): continue
+        o, O = t - d - r, T - D - R
+        for k in cs:
+            v = res[k]; nd, nr = v[0] * D / max(d, 1), v[1] * R / max(r, 1)
+            no = (v[2] - v[0] - v[1]) * O / o if o > 0 else O * v[2] / t
+            res[k] = [nd, nr, nd + nr + no]
+    return res
 
 os.makedirs(f"{OUT}/h", exist_ok=True)
 state_res = {}
