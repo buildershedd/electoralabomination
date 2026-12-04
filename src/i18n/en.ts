@@ -156,6 +156,16 @@ export const en = {
   "foot.copy": "Copy share link",
   "foot.copied": "Link copied",
   "foot.copyFail": "Copy from the address bar",
+  "file.save": "Save file",
+  "file.open": "Open file",
+  "file.saved": "File saved",
+  "file.savedTo": "Saved to {where}",
+  "file.saveFail": "Couldn't save the file",
+  "file.opened": "Scenario opened",
+  "file.notElabs": "That isn't an Electoral Abomination file (.elabs)",
+  "file.newer": "This file comes from a newer version of the app",
+  "file.broken": "This file is damaged and can't be opened",
+  "file.drop": "Drop an .elabs file to open it",
 
   // parties
   "parties.q": "Parties on the ballot",

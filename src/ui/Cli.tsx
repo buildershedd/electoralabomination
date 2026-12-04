@@ -9,6 +9,7 @@ import { DECADE_IDS, decadeOf, type DecadeId } from "../data/decades.ts";
 import { emptyTicket } from "../engine/tickets.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
 import { getState, resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
+import { pickScenarioFile, saveScenarioFile } from "./scenarioFile.ts";
 import { getPrefs, setPrefs } from "../state/prefs.ts";
 import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { PRES_TEMPLATES } from "../data/eras.ts";
@@ -35,7 +36,7 @@ interface Row {
 const onOff = (v: boolean) => (v ? "on" : "off");
 const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "threshold", "baseline", "squeeze", "expanded"] as const;
 type SettingKey = (typeof SETTINGS)[number];
-const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
+const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
 const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
 const bar = (n: number, of: number, w = 24) => {
@@ -174,6 +175,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           ["tickets", t("cli.hTickets")],
           ["ticket <id> pres|vp \"...\"", t("cli.hTicket")],
           ["undo / reset / link", `${t("foot.undo")} / ${t("foot.reset")} / ${t("foot.copy")}`],
+          ["save / open", `${t("file.save")} / ${t("file.open")} (.elabs)`],
           ["clear / history", t("cli.hClear")],
         ];
         const appLines: [string, string][] = app
@@ -343,6 +345,12 @@ export default function Cli({ app = false }: { app?: boolean }) {
             () => setRows((r) => [...r, err(t("foot.copyFail")), out(url)]),
           );
         });
+        return [];
+      case "save":
+        void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then((r) => setRows((rows) => [...rows, r.ok ? out(r.msg, "ok") : err(r.msg)]));
+        return [];
+      case "open":
+        void pickScenarioFile().then((r) => r && setRows((rows) => [...rows, r.ok ? out(r.msg, "ok") : err(r.msg)]));
         return [];
       case "history":
         return past.map((p, i) => out(`  ${String(i + 1).padStart(3)}  ${p}`));

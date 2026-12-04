@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
@@ -12,6 +12,7 @@ import Parties from "./Parties.tsx";
 import { TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme } from "../state/prefs.ts";
+import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
 export function openBallotTab(id: string) {
@@ -196,6 +197,13 @@ export default function Ballot() {
     bump();
   };
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
+  const [fileMsg, setFileMsg] = useState<FileResult | null>(null);
+  const showFile = (r: FileResult | null) => {
+    if (!r) return;
+    setFileMsg(r);
+    setTimeout(() => setFileMsg((m) => (m === r ? null : m)), 4000);
+  };
+  useEffect(() => onScenarioFile(showFile), []);
   const systems = SYSTEMS[s.chamber];
   const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
   const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
@@ -329,6 +337,11 @@ export default function Ballot() {
         <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>
         <button type="button" onClick={resetAll}>{t("foot.reset")}</button>
         <button type="button" className="primary" onClick={link}>{t(copied === "ok" ? "foot.copied" : copied === "fail" ? "foot.copyFail" : "foot.copy")}</button>
+      </div>
+      <div className="ballot-foot ballot-file">
+        <button type="button" onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then(showFile)}>{t("file.save")}</button>
+        <button type="button" title={t("file.drop")} onClick={() => void pickScenarioFile().then(showFile)}>{t("file.open")}</button>
+        <span className={`file-msg${fileMsg && !fileMsg.ok ? " bad" : ""}`} role="status" aria-live="polite">{fileMsg?.msg ?? ""}</span>
       </div>
       <div className="timing" aria-hidden="true" />
       </BallotCtx.Provider>

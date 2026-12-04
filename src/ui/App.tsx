@@ -29,6 +29,7 @@ import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { installScenarioDrop } from "./scenarioFile.ts";
 
 /** Text with *italic* spans. */
 function rich(s: string) {
@@ -167,6 +168,7 @@ export default function App() {
   useEffect(() => {
     if (liveNow && liveNow.t >= NIGHT_END) revealMystery(base.key);
   }, [liveNow, base.key]);
+  useEffect(installScenarioDrop, []);
   const [layer, setLayer] = useState<Layer>("states");
   const selected = useApp((s) => s.selected);
   const stateView = useUi((u) => u.view);

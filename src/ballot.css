@@ -286,6 +286,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .ballot-foot button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .ballot-foot .primary { background: var(--rule); color: var(--bg); flex: 1; }
 .ballot-foot button:disabled { opacity: 0.4; cursor: default; }
+.ballot-foot.ballot-file { padding-top: 0; }
+.ballot-file button { flex: 1; }
+.file-msg { flex-basis: 100%; font-size: 13px; line-height: 1.35; }
+.file-msg:empty { display: none; }
+.file-msg.bad { font-weight: 700; text-decoration: underline wavy; text-underline-offset: 3px; }
 
 @media (max-width: 600px) {
   .map-mode .back, .map-mode .seg button { min-height: 34px; font-size: 13px; padding: 4px 9px; }

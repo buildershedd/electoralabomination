@@ -6,7 +6,7 @@ import { EMBLEMS } from "../data/emblems.ts";
 import { ISSUES } from "../data/issues.ts";
 import type { PartyDef, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS, nearestPreset } from "../engine/defaults.ts";
-import { encodeShare, fromB32, unpackSettings } from "./share.ts";
+import { encodeShare, fromB32, packSettings, unpackSettings } from "./share.ts";
 
 export interface AppState {
   settings: Settings;
@@ -179,6 +179,11 @@ function persist() {
 }
 
 // Base32 share codes: `c-` is the short form (only what changed), `s-` is an older link.
+/** The compact settings object (what a share link or scenario file stores). */
+export function packedSettings(s: Settings = state.settings): Record<string, unknown> {
+  return packSettings(s);
+}
+
 export function shareCode(s: Settings = state.settings): string {
   return encodeShare(s);
 }
@@ -206,6 +211,22 @@ function writeHash() {
       /* sandboxed frame may refuse */
     }
   }
+}
+
+/** Replace the scenario with one read from a file or link (one undo step). False if it can't be read. */
+export function loadScenario(packed: unknown): boolean {
+  let next: Settings | null = null;
+  try {
+    next = sanitize(unpackSettings(packed));
+  } catch {
+    next = null;
+  }
+  if (!next) return false;
+  const loaded = next;
+  update(() => loaded, "scenario-file");
+  lastPush = 0;
+  select(null);
+  return true;
 }
 
 export function setPicturePack(id: string) {

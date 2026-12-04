@@ -7,6 +7,7 @@ import { useContext, useEffect, useState, type MouseEvent as ReactMouseEvent, ty
 import { RunCtx } from "../context.ts";
 import Ballot, { openBallotTab } from "../Ballot.tsx";
 import { select, resimulate, undo, resetAll, shareHash, useApp } from "../../state/store.ts";
+import { onScenarioFile, pickScenarioFile, saveScenarioFile } from "../scenarioFile.ts";
 import { whenPicturesReady } from "../../state/pictures.ts";
 import { openNight } from "../night/Night.tsx";
 import { openInfobox } from "../Infobox.tsx";
@@ -227,6 +228,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     return () => window.removeEventListener("click", f);
   }, []);
 
+  useEffect(() => onScenarioFile((r) => setStatus(r.msg)), []);
   const link = () => {
     void whenPicturesReady().then(() => {
       const hash = shareHash();
@@ -256,6 +258,8 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   if (node.startsWith("place:")) actions.push({ label: t("rd.closePlace"), run: () => select(null) });
   const menus: Record<string, { label: string; run: () => void }[]> = {
     console: [
+      { label: t("file.open"), run: () => void pickScenarioFile().then((r) => r && setStatus(r.msg)) },
+      { label: t("file.save"), run: () => void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then((r) => setStatus(r.msg)) },
       { label: t("foot.copy"), run: link },
       { label: t("foot.reset"), run: resetAll },
       { label: t("rd.exit"), run: () => setPrefs({ theme: "ballot" }) },

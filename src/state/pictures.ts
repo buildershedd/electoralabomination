@@ -43,6 +43,13 @@ export const usePictures = () =>
     () => pics,
   );
 
+export const getPictures = () => pics;
+/** Swap in a whole set of pictures (opening a scenario file). */
+export function replacePictures(next: Record<string, string>) {
+  pics = { ...next };
+  save();
+}
+
 export function setPicture(key: string, url: string | null) {
   pics = { ...pics };
   if (url) pics[key] = url;

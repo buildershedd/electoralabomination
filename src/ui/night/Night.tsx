@@ -103,6 +103,25 @@ function setNight(p: Partial<Ui>) {
   }
   subs.forEach((f) => f());
 }
+/** What a scenario file keeps of election night: the look, host edits, seed and polling miss, when changed. */
+export function nightScenario(): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (ui.look !== DEFAULT_NIGHT.look) out.look = ui.look;
+  if (Object.keys(ui.hosts).length) out.hosts = ui.hosts;
+  if (ui.seed !== DEFAULT_NIGHT.seed) out.seed = ui.seed;
+  if (ui.miss !== DEFAULT_NIGHT.miss) out.pmiss = ui.miss;
+  return out;
+}
+/** Take election night's setup from a scenario file (anything missing goes back to the default). */
+export function applyNightScenario(raw: Record<string, unknown> | undefined) {
+  const s = raw ?? {};
+  setNight({
+    look: LOOK_BY_ID.has(s.look as LookId) ? (s.look as LookId) : DEFAULT_NIGHT.look,
+    hosts: cleanHosts(s.hosts),
+    seed: typeof s.seed === "number" && Number.isFinite(s.seed) ? s.seed : DEFAULT_NIGHT.seed,
+    miss: typeof s.pmiss === "number" && Number.isFinite(s.pmiss) ? Math.max(-20, Math.min(20, s.pmiss)) : DEFAULT_NIGHT.miss,
+  });
+}
 const useNightUi = () =>
   useSyncExternalStore(
     (f) => {
