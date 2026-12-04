@@ -6,5 +6,6 @@ attachments
 artifacts
 screenshots
 *.zip
+*.apk
 .output
 dist

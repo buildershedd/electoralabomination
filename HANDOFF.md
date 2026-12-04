@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- Publishing was failing on the 103 MB debug APK left in the project root. A single file over 100 MB is rejected before the build. `*.apk` is ignored now. The app is unchanged. The phone build still lives only in the Android build folder, which was already ignored.
+
+## 2026-12-04 · Grok
 - Aero's ballot editor is a Windows 7 ribbon under the title bar, not a side column. Tabs pick a section; Undo, Reset, the link, Save and Open stay in a group on the right. The chevron (or the open tab) collapses it to the tabs. View is unchanged.
 
 ## 2026-12-04 · Grok
