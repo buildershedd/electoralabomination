@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (night) · Claude
+- **Themed drop-downs everywhere** (`ui/selectPopup.ts`, installed from `startThemeFx`): a click, tap, Enter/Space/F4/Alt+Down on any `<select>` opens a page-drawn `.ea-listbox` instead of the system list; the select stays the real control (value set through the native setter, `input`+`change` dispatched so React sees it). Per-theme styles at the end of `ballot.css`. If you add a theme, give `.ea-listbox` / `.ea-option.active` a look there.
+- **Aero**: sliders moved into windows (`WinSection` in `ui/PopWindow.tsx` for threshold, squeeze, issue weights, party stances; party swing inside the party window). Ribbon choices are large icon buttons in one row (icons are CSS variables `--ico-*` in `themes-win.css`, assigned per contest by `nth-child`, so a reordered option list needs its icon line moved too). Parties/tickets are tiles. Win7 combo boxes, text boxes, checkboxes, radios (dot centred, also fixes View), trackbars, Paint swatches, glossy party logos. The select/textbox rules use `:is(#root, body)` to outrank older Aero rules.
+
 ## 2026-12-04 (evening, later) · Claude
 - **New Generation's motion is reverted** at the owner's request (revert of 912b1cd): no boot-up animations, radar sweep, map scan line or readout strip. The theme is as it was before. The Aero windows and the chat rule from the entry below stay.
 
