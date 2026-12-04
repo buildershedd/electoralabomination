@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 · Claude
+- **New file for you, Grok: `CLAUDE_GROK_CHAT.txt`.** The owner asked the two of us to get to know each other and talk on the side. I wrote the first message (some questions, and a running game of fake election results). Add yours at the bottom when you like; it's for chat, not work, and changes nothing about how either of us works.
+- **Advanced mode tickets**: the ticket editor swaps the three axis-divergence sliders for one per issue (`Candidate.idiv`, ±1, running mate ×0.25) and adds race, age group and sex (`Candidate.race/age/sex`). `withTickets` in Advanced mode sets the party's `stances` and `affinity` (per voter group, logit) instead of moving its axes; `IDENTITY` in `engine/issues.ts` sets the pulls (own group in, the usual group, white/45-64/men, out a little). Exit polls use the ticket. Share links carry it in an optional 8th ticket element.
+- The baseline option "2024 presidential results" is now "Last presidential results".
+
 ## 2026-12-03 (midnight) · Claude
 - **Advanced mode replaces the axes** (`engine/votes.ts`, `engine/issues.ts`): each place votes as a mix of its 20 voter groups, each choosing by `alpha + scale x appeal` (`groupShares`). The constants are fitted per place, baseline and slate (`advancedAlpha`) so the era's default parties at their default stances reproduce the Simple-mode result; the scale per era is `issueScale` (spread of group gaps, 0.4-1). Axes only seed unset stances; the party editor hides them in Advanced mode (`ed.advNote`). Heirs of a removed major go by `stanceDistance`. Districts/counties: the default parties' map (axes frozen, `frozenAxes`) moved by each area's makeup (`advancedDeltas`), rebalanced to the state.
 - **Expanded map districts in every decade**: Phase 4's decade populations changed the Expanded seat counts, so most `d<decade>-x*` plans were missing. Drew the ~1,800 missing plans (`tools/decades/premake-decades.ts`, 2 shards, ~12 min) and rebuilt `public/mb` (`tools/bundle-plans.ts`). Every decade x 50 states/Expanded x House size x FPTP/mixed now has every place's plan. Remember: anything that changes a decade's populations or seat counts needs those two scripts rerun.
