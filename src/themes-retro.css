@@ -465,3 +465,129 @@
 :root:is([data-theme="aero"], [data-theme="view"]) .night-note { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
 :root[data-theme="newgen"] .night-note { color: var(--ng-text); text-transform: uppercase; letter-spacing: 0.06em; }
 :root[data-theme="metro"] .night-note { color: #a8a8a8; }
+
+/* ═══ NEW GENERATION: motion ═══════════════════════════════════════════════════════════════
+   A command centre coming online: panels boot in one after another with a scan and a flicker,
+   the hazard tape crawls, a radar sweep passes over the hex floor, the map gets a scanning line,
+   the seat bar a moving sheen, status pips blink beside each heading, a readout strip under the
+   title counts time and streams hex, and every new result flashes in like a title card.
+   All of it stops for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* the floor: hexes drift, a sweep turns slowly over them */
+  :root[data-theme="newgen"] body { animation: ng-drift 90s linear infinite; }
+  @keyframes ng-drift { to { background-position: 0 0, 56px 97px; } }
+  :root[data-theme="newgen"] body::before {
+    content: ""; position: fixed; inset: -50vmax; z-index: -1; pointer-events: none;
+    background: conic-gradient(from 0deg at 50% 50%, rgba(255, 138, 0, 0.13), rgba(255, 138, 0, 0) 12%, rgba(255, 138, 0, 0) 100%);
+    animation: ng-sweep 14s linear infinite;
+  }
+  @keyframes ng-sweep { to { transform: rotate(1turn); } }
+
+  /* the title card: slams in squeezed, flickers, settles; the tagline types out */
+  :root[data-theme="newgen"] .masthead h1 { animation: ng-slam 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both, ng-cut 0.45s 0.15s steps(5, end) both; }
+  @keyframes ng-slam { from { letter-spacing: 0.4em; opacity: 0; filter: blur(6px); } to { letter-spacing: -0.01em; opacity: 1; filter: none; } }
+  :root[data-theme="newgen"] .masthead p { animation: ng-type 1.4s 0.4s steps(48, end) both; white-space: nowrap; overflow: hidden; }
+  @keyframes ng-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  :root[data-theme="newgen"] .masthead::after { animation: ng-tape 1.2s linear infinite; background-size: 28.28px 28.28px; }
+  @keyframes ng-tape { to { background-position: 28.28px 0; } }
+
+  /* panels boot one after another: a bright scan line runs down, then the panel flickers on */
+  :root[data-theme="newgen"] :is(.ballot, .seatbar, .mapsec, .statepanel, .tallysec, .hemi, .coalition, .canvass, .about, .tcard) { animation: ng-boot 0.6s steps(6, end) backwards; }
+  :root[data-theme="newgen"] .ballot { animation-delay: 0.1s; }
+  :root[data-theme="newgen"] .seatbar { animation-delay: 0.25s; }
+  :root[data-theme="newgen"] .mapsec { animation-delay: 0.4s; }
+  :root[data-theme="newgen"] .statepanel { animation-delay: 0.55s; }
+  :root[data-theme="newgen"] .tallysec { animation-delay: 0.7s; }
+  :root[data-theme="newgen"] .hemi { animation-delay: 0.85s; }
+  :root[data-theme="newgen"] :is(.coalition, .canvass, .about) { animation-delay: 1s; }
+  @keyframes ng-boot {
+    0% { opacity: 0; clip-path: inset(0 0 100% 0); }
+    40% { opacity: 1; clip-path: inset(0 0 40% 0); }
+    55% { opacity: 0.3; }
+    70% { opacity: 1; clip-path: inset(0 0 0 0); }
+    85% { opacity: 0.6; }
+    100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  }
+
+  /* a new result: the headline flashes in like a title card */
+  :root[data-theme="newgen"] .finding.ng-retitle { animation: ng-retitle 0.55s steps(6, end); }
+  @keyframes ng-retitle {
+    0% { opacity: 0; text-shadow: 0 0 0 transparent; }
+    25% { opacity: 1; text-shadow: -3px 0 var(--ng-red), 3px 0 var(--ng-green); }
+    45% { opacity: 0.25; }
+    65% { opacity: 1; text-shadow: 2px 0 var(--ng-red), -2px 0 var(--ng-amber); }
+    100% { opacity: 1; text-shadow: none; }
+  }
+
+  /* the map: a scanning line runs down it every few seconds */
+  :root[data-theme="newgen"] .mapview::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 60px; pointer-events: none; z-index: 2;
+    background: linear-gradient(rgba(255, 138, 0, 0), rgba(255, 138, 0, 0.12) 80%, rgba(255, 182, 72, 0.6) 98%, rgba(255, 138, 0, 0));
+    mix-blend-mode: screen; animation: ng-scan 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+  @keyframes ng-scan { 0% { top: -60px; opacity: 0; } 8% { opacity: 1; } 60% { opacity: 1; } 70%, 100% { top: 100%; opacity: 0; } }
+
+  /* the seat bar: a sheen crosses it; the majority line breathes red */
+  :root[data-theme="newgen"] .seatbar-track { overflow: hidden; }
+  :root[data-theme="newgen"] .seatbar-track::before {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 18%; z-index: 2; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    animation: ng-sheen 4.5s ease-in-out infinite;
+  }
+  @keyframes ng-sheen { 0% { left: -20%; } 55%, 100% { left: 110%; } }
+  :root[data-theme="newgen"] .majline { animation: ng-breathe 1.6s ease-in-out infinite; }
+  @keyframes ng-breathe { 50% { box-shadow: 0 0 2px var(--ng-red); opacity: 0.6; } }
+  :root[data-theme="newgen"] .seatbar .seg { animation: ng-fill 0.9s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 0 50%; }
+  :root[data-theme="newgen"] .seatbar .seg:dir(rtl) { transform-origin: 100% 50%; }
+  @keyframes ng-fill { from { transform: scaleX(0); } }
+
+  /* status pips blink beside each panel heading */
+  :root[data-theme="newgen"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3)::before { animation: ng-pip 1.1s steps(2, jump-none) infinite; }
+  @keyframes ng-pip { 50% { background: var(--ng-green); box-shadow: 0 0 8px var(--ng-green); } }
+  :root[data-theme="newgen"] .contest-head::after { content: ""; display: inline-block; width: 7px; height: 12px; margin-inline-start: 8px; vertical-align: -1px; background: #000; animation: ng-caret 1s steps(2, jump-none) infinite; }
+  @keyframes ng-caret { 50% { opacity: 0; } }
+
+  /* a chosen tab or option flickers on; buttons glitch for a moment on hover */
+  :root[data-theme="newgen"] .ballot-tabs button[aria-selected="true"] { animation: ng-cut 0.32s steps(4, end); }
+  :root[data-theme="newgen"] .opts .opt input:checked + .oval { animation: ng-lock 0.4s steps(4, end); }
+  @keyframes ng-lock { 0% { transform: scale(1.6) rotate(30deg); opacity: 0; } 50% { opacity: 1; } 100% { transform: none; } }
+  :root[data-theme="newgen"] :is(.chip, .ballot-foot button, .ballot-tabs button, .seg[role="radiogroup"] button, .view-btns button):hover { animation: ng-glitch 0.28s steps(3, end); }
+  @keyframes ng-glitch {
+    0% { transform: translate(0); text-shadow: none; }
+    33% { transform: translate(-2px, 1px); text-shadow: 2px 0 var(--ng-red), -2px 0 var(--ng-green); }
+    66% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--ng-red), 2px 0 var(--ng-green); }
+    100% { transform: translate(0); text-shadow: none; }
+  }
+
+  /* closest races and canvass rows feed in one by one */
+  :root[data-theme="newgen"] :is(.closest li, .tally tbody tr) { animation: ng-feed 0.35s steps(4, end) both; }
+  :root[data-theme="newgen"] :is(.closest li, .tally tbody tr):nth-child(2) { animation-delay: 0.06s; }
+  :root[data-theme="newgen"] :is(.closest li, .tally tbody tr):nth-child(3) { animation-delay: 0.12s; }
+  :root[data-theme="newgen"] :is(.closest li, .tally tbody tr):nth-child(4) { animation-delay: 0.18s; }
+  :root[data-theme="newgen"] :is(.closest li, .tally tbody tr):nth-child(5) { animation-delay: 0.24s; }
+  :root[data-theme="newgen"] :is(.closest li, .tally tbody tr):nth-child(n + 6) { animation-delay: 0.3s; }
+  @keyframes ng-feed { from { opacity: 0; transform: translateX(-12px); } }
+  :root[data-theme="newgen"] .closest li:dir(rtl) { animation-name: ng-feed-rtl; }
+  @keyframes ng-feed-rtl { from { opacity: 0; transform: translateX(12px); } }
+
+  /* the readout strip */
+  :root[data-theme="newgen"] .ng-stream > span { animation: ng-stream 40s linear infinite; }
+  @keyframes ng-stream { to { transform: translateX(-50%); } }
+  :root[data-theme="newgen"] .ng-pips i { animation: ng-caret 0.9s steps(2, jump-none) infinite; }
+  :root[data-theme="newgen"] .ng-pips i:nth-child(2) { animation-duration: 1.3s; }
+  :root[data-theme="newgen"] .ng-pips i:nth-child(3) { animation-duration: 0.6s; }
+}
+/* the readout strip under the title: a timecode, a stream of hex words, three status lights */
+:root[data-theme="newgen"] .ng-readout {
+  position: absolute; inset-inline: max(16px, 3vw); bottom: -36px; display: flex; align-items: center; gap: 14px; height: 18px; z-index: 1;
+  color: var(--ng-amber); font: 400 12px/18px "Share Tech Mono", ui-monospace, monospace; letter-spacing: 0.12em; pointer-events: none; direction: ltr;
+}
+:root[data-theme="newgen"] .ng-tc { flex: none; padding: 0 6px; background: var(--ng-amber); color: #000; }
+:root[data-theme="newgen"] .ng-stream { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; opacity: 0.55; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+:root[data-theme="newgen"] .ng-stream > span { display: inline-block; }
+:root[data-theme="newgen"] .ng-pips { display: flex; gap: 5px; flex: none; }
+:root[data-theme="newgen"] .ng-pips i { width: 8px; height: 8px; background: var(--ng-green); box-shadow: 0 0 6px var(--ng-green); }
+:root[data-theme="newgen"] .ng-pips i:nth-child(2) { background: var(--ng-amber); box-shadow: 0 0 6px var(--ng-amber); }
+:root[data-theme="newgen"] .ng-pips i:nth-child(3) { background: var(--ng-red); box-shadow: 0 0 6px var(--ng-red); }
+:root[data-theme="newgen"] .layout { padding-top: 58px; }
+@media (max-width: 760px) { :root[data-theme="newgen"] .ng-stream { display: none; } }

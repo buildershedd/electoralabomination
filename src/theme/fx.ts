@@ -59,6 +59,7 @@ function onThemeChange() {
 
 function tick() {
   document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach(setFill);
+  newGeneration();
   if (family === "glass") {
     placeThumbs();
     refract();
@@ -447,4 +448,54 @@ export function toast(text: string) {
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// ---------- New Generation: the readout strip, and title cards that re-flash on a new result ----------
+let ngClock = 0;
+let ngLast = "";
+function newGeneration() {
+  const on = root().dataset.theme === "newgen";
+  const strip = document.querySelector<HTMLElement>(".ng-readout");
+  if (!on) {
+    if (strip) strip.remove();
+    if (ngClock) clearInterval(ngClock);
+    ngClock = 0;
+    ngLast = "";
+    return;
+  }
+  const mast = document.querySelector<HTMLElement>(".masthead");
+  if (mast && !strip) {
+    // a timecode since the page opened, and a stream of hex words: decoration, numbers only, so it reads the same in every language
+    const el = document.createElement("div");
+    el.className = "ng-readout";
+    el.setAttribute("aria-hidden", "true");
+    const words: string[] = [];
+    let seed = 0x5eed;
+    for (let i = 0; i < 48; i++) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      words.push((seed >>> 8).toString(16).toUpperCase().padStart(6, "0").slice(0, 4));
+    }
+    const line = words.join(" ");
+    el.innerHTML = `<span class="ng-tc">T+00:00:00</span><span class="ng-stream"><span>${line} ${line}</span></span><span class="ng-pips"><i></i><i></i><i></i></span>`;
+    mast.appendChild(el);
+    const t0 = performance.now();
+    const tc = el.querySelector<HTMLElement>(".ng-tc")!;
+    if (ngClock) clearInterval(ngClock);
+    ngClock = window.setInterval(() => {
+      const sec = Math.floor((performance.now() - t0) / 1000);
+      const p = (n: number) => String(n).padStart(2, "0");
+      tc.textContent = `T+${p(Math.floor(sec / 3600))}:${p(Math.floor(sec / 60) % 60)}:${p(sec % 60)}`;
+    }, 1000);
+  }
+  // a new headline gets the title-card flash again
+  const f = document.querySelector<HTMLElement>(".finding");
+  const text = f?.textContent ?? "";
+  if (f && text !== ngLast) {
+    if (ngLast) {
+      f.classList.remove("ng-retitle");
+      void f.offsetWidth;
+      f.classList.add("ng-retitle");
+    }
+    ngLast = text;
+  }
 }
