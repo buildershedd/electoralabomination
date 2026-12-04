@@ -19,6 +19,7 @@ export const haw: Catalog = {
   "theme.charter": "Palapala hoʻohui",
   "theme.civics": "Papa kīwila",
   "theme.contrast": "ʻOkoʻa nui",
+  "theme.v1": "Mana 1",
   "map.region": "Palapala ʻāina",
   "map.layer": "Papa o ka palapala ʻāina",
   "map.states": "Nā mokuʻāina",

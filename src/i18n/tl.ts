@@ -19,6 +19,7 @@ export const tl: Catalog = {
   "theme.charter": "Karta",
   "theme.civics": "Klase sa sibika",
   "theme.contrast": "Mataas na contrast",
+  "theme.v1": "Bersyon 1",
   "map.region": "Mapa",
   "map.layer": "Patong ng mapa",
   "map.states": "Mga estado",

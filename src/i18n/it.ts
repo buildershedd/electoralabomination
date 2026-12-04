@@ -17,6 +17,7 @@ export const it: Catalog = {
   "theme.charter": "Pergamena",
   "theme.civics": "Lezione di educazione civica",
   "theme.contrast": "Contrasto elevato",
+  "theme.v1": "Versione 1",
 
   "map.region": "Mappa",
   "map.layer": "Livello della mappa",

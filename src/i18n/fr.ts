@@ -17,6 +17,7 @@ export const fr: Catalog = {
   "theme.charter": "Charte",
   "theme.civics": "Cours d'éducation civique",
   "theme.contrast": "Contraste élevé",
+  "theme.v1": "Version 1",
 
   "map.region": "Carte",
   "map.layer": "Calque de la carte",

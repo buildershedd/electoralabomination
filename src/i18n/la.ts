@@ -19,6 +19,7 @@ export const la: Catalog = {
   "theme.charter": "Charta",
   "theme.civics": "Schola civilis",
   "theme.contrast": "Discrimen magnum",
+  "theme.v1": "Editio I",
 
   "map.region": "Tabula",
   "map.layer": "Stratum tabulae",

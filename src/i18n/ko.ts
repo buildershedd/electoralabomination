@@ -19,6 +19,7 @@ export const ko: Catalog = {
   "theme.charter": "헌장",
   "theme.civics": "사회 수업",
   "theme.contrast": "고대비",
+  "theme.v1": "버전 1",
   "map.region": "지도",
   "map.layer": "지도 계층",
   "map.states": "주",

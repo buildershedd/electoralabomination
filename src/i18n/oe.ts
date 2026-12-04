@@ -18,6 +18,7 @@ export const oe: Catalog = {
   "theme.charter": "Frēolsbōc",
   "theme.civics": "Folclār",
   "theme.contrast": "Swīþe Scīr",
+  "theme.v1": "Ǣrest ġearwung",
 
   "map.region": "Landmearc",
   "map.layer": "Lǣg þæs landmearces",

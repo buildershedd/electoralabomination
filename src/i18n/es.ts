@@ -17,6 +17,7 @@ export const es: Catalog = {
   "theme.charter": "Carta magna",
   "theme.civics": "Clase de cívica",
   "theme.contrast": "Alto contraste",
+  "theme.v1": "Versión 1",
 
   "map.region": "Mapa",
   "map.layer": "Capa del mapa",

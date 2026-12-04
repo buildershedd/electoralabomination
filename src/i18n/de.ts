@@ -17,6 +17,7 @@ export const de: Catalog = {
   "theme.charter": "Urkunde",
   "theme.civics": "Gemeinschaftskunde",
   "theme.contrast": "Hoher Kontrast",
+  "theme.v1": "Version 1",
 
   "map.region": "Karte",
   "map.layer": "Kartenebene",

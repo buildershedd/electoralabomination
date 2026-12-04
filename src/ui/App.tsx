@@ -124,7 +124,9 @@ export default function App() {
   }, [info.run, th, hidden]);
   const paged = !!selected && th.open !== "zoom" && !hidden;
   const panel = usePrefs().panel;
-  const ribbon = th.id === "aero";
+  const ribbon = th.ballot === "ribbon";
+  // the settings above the results, full width (Aero's ribbon, Version 1's cards)
+  const top = ribbon || !!th.ballotTop;
   const racePills = !!th.moved?.includes("chamber");
   // a new state starts unzoomed, coloured by district
   useEffect(() => setUi({ zoomed: null, hover: null }), [selected]);
@@ -243,7 +245,7 @@ export default function App() {
         </div>
         <Display />
       </header>
-      {ribbon && <Ballot />}
+      {top && (ribbon || panel) && <Ballot />}
       <div className={info.live ? "top-stack" : "top-plain"}>
         {info.live && <LiveBar />}
         <div className="sticky-bar" aria-hidden="true">
@@ -252,7 +254,7 @@ export default function App() {
           <span>{t("app.needed", { n: info.run.majority })}</span>
         </div>
       </div>
-      <main className={`layout${paged ? " paged" : ""}${panel && !ribbon ? "" : " no-ballot"}`}>
+      <main className={`layout${paged ? " paged" : ""}${panel && !top ? "" : " no-ballot"}`}>
         {paged ? (
           <div className="results top">
             {racePills && <RacePicker />}
@@ -267,7 +269,7 @@ export default function App() {
           {hidden ? <Veil /> : mapJsx}
         </div>
         )}
-        {!ribbon && (panel ? (
+        {!top && (panel ? (
           <Ballot />
         ) : (
           <button type="button" className="ballot-reopen" aria-controls="ballot" aria-expanded={false} onClick={togglePanel}>

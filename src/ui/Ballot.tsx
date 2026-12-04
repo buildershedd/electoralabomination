@@ -81,7 +81,14 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
     );
   return (
     <fieldset className="contest" id={`c-${id}`} role={tabbed ? "tabpanel" : undefined} aria-labelledby={tabbed ? `tab-${id}` : undefined}>
-      <legend className="contest-head">{title}</legend>
+      <legend className="contest-head">
+        {captions?.[id] && (
+          <span className="contest-eyebrow" aria-hidden="true">
+            {captions[id]}
+          </span>
+        )}
+        {title}
+      </legend>
       {note && <p className="contest-note">{note}</p>}
       {children}
     </fieldset>

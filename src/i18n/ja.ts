@@ -19,6 +19,7 @@ export const ja: Catalog = {
   "theme.charter": "憲章",
   "theme.civics": "公民の授業",
   "theme.contrast": "ハイコントラスト",
+  "theme.v1": "バージョン 1",
   "map.region": "地図",
   "map.layer": "地図の階層",
   "map.states": "州",

@@ -17,6 +17,7 @@ export const he: Catalog = {
   "theme.charter": "מגילה",
   "theme.civics": "שיעור אזרחות",
   "theme.contrast": "ניגודיות גבוהה",
+  "theme.v1": "גרסה 1",
 
   "map.region": "מפה",
   "map.layer": "שכבת המפה",

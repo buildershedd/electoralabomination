@@ -17,6 +17,7 @@ export const ru: Catalog = {
   "theme.charter": "Хартия",
   "theme.civics": "Урок обществознания",
   "theme.contrast": "Высокий контраст",
+  "theme.v1": "Версия 1",
 
   "map.region": "Карта",
   "map.layer": "Слой карты",

@@ -3,7 +3,7 @@
 // Layout, backgrounds and finishing details live in src/themes.css under :root[data-theme=…].
 import type { Key } from "../i18n/core.ts";
 
-export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast";
+export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
 export type ThemePick = ThemeId | "auto";
 
 export interface Theme {
@@ -24,6 +24,8 @@ export interface Theme {
   ballot: "stack" | "tabs" | "accordion" | "cli" | "ribbon";
   /** what clicking a state or district does: zoom the map in place, or open its own page with an entrance */
   open: "zoom" | "page" | "turn" | "unroll" | "flip" | "load" | "wipe";
+  /** the settings sit above the results, full width (Aero's ribbon, Version 1's cards) */
+  ballotTop?: boolean;
   /** settings shown somewhere other than the settings panel (e.g. the race picker at the top) */
   moved?: string[];
   /** the dark version used when the device is in dark mode (the theme follows the device) */
@@ -84,6 +86,19 @@ export const THEMES: Theme[] = [
     font: 'Rubik, "Segoe UI", system-ui, sans-serif', head: 'Oswald, Rubik, "Arial Narrow", sans-serif', fig: 'Oswald, Rubik, "Arial Narrow", sans-serif', cond: "100%", size: 16, ballot: "tabs", open: "wipe",
     c: { bg: "#0b1433", ink: "#f3f6ff", ink2: "#a9b8dd", rule: "#f3f6ff", line: "#2a3a68", panel: "#121e47", ballot: "#0f1a40", tile: "#25335f", tie: "#4c5a88", focus: "#7dd3fc", hover: "#172659", selected: "#1e2f6c", danger: "#ff9b9b" },
     map: { gap: "#0b1433", soft: "rgba(243,246,255,0.32)", grid: "rgba(243,246,255,0.16)", halo: "#0b1433", fadeTo: [11, 20, 51], fade: 0.62, fadedTile: "#18244c", look: { shadow: { color: "rgba(70,140,255,0.55)", blur: 22 }, gloss: [[0, "rgba(255,255,255,0.16)"], [0.5, "rgba(255,255,255,0)"], [1, "rgba(0,0,30,0.18)"]], coast: { color: "rgba(180,210,255,0.8)", width: 1 } } },
+  },
+  {
+    // the app as it was first handed over (Grok, November 2026): cards on warm paper, serif questions, segmented choices
+    id: "v1", label: "theme.v1", dark: false, pair: "v1-dark", ballotTop: true, fonts: [],
+    font: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif', head: '"Source Serif Pro", Georgia, serif', fig: '"Source Serif Pro", Georgia, serif', cond: "100%", size: 14, ballot: "stack", open: "zoom",
+    c: { bg: "#f7f5f1", ink: "#151c28", ink2: "#5f6777", rule: "#151c28", line: "#dcdfe5", panel: "#ffffff", ballot: "#ffffff", tile: "#eef0f3", tie: "#9ca3af", focus: "#2d3a53", hover: "#f1eee7", selected: "#ece8df", danger: "#cf2a30" },
+    map: { gap: "#ffffff", soft: "rgba(21,28,40,0.24)", grid: "rgba(21,28,40,0.12)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#f1f2f4", look: { border: 1 } },
+  },
+  {
+    id: "v1-dark", label: "theme.v1", dark: true, pair: "v1", hidden: true, ballotTop: true, fonts: [],
+    font: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif', head: '"Source Serif Pro", Georgia, serif', fig: '"Source Serif Pro", Georgia, serif', cond: "100%", size: 14, ballot: "stack", open: "zoom",
+    c: { bg: "#0e131b", ink: "#f7f5f1", ink2: "#9aa3b2", rule: "#f7f5f1", line: "#2b3240", panel: "#141a24", ballot: "#141a24", tile: "#222a37", tie: "#6b7280", focus: "#d6cdb8", hover: "#1c2330", selected: "#232b39", danger: "#e5484d" },
+    map: { gap: "#141a24", soft: "rgba(247,245,241,0.28)", grid: "rgba(247,245,241,0.14)", halo: "#141a24", fadeTo: [20, 26, 36], fade: 0.6, fadedTile: "#1f2633", look: { border: 1 } },
   },
   {
     id: "nyt", label: "theme.nyt", dark: false,

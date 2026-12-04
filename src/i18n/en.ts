@@ -23,6 +23,7 @@ export const en = {
   "theme.charter": "Charter",
   "theme.civics": "Civics class",
   "theme.contrast": "High contrast",
+  "theme.v1": "Version 1",
 
   // map section
   "map.region": "Map",

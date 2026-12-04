@@ -870,3 +870,113 @@
 :root[data-theme="terminal"] body .tty-app .cli-line:focus-within .cli-ps { color: #ffff55; background: none; }
 :root[data-theme="terminal"] body .tty-app :is(.cli-out, .cli-line, .tty-map-text):focus-visible { background: none !important; color: inherit !important; }
 :root[data-theme="terminal"] body .tty-app ::selection { background: transparent; color: inherit; }
+
+/* ---------- Version 1: the app as it was first handed over (November 2026) ----------
+   Warm paper, white cards with soft shadows and 14 px corners, small capitals over serif questions,
+   choices as segmented pills with the chosen one in dark ink. Settings sit in a two-column grid of
+   cards above the results; everything is centred at 1280 px. */
+:root[data-family="v1"] {
+  --v1-card: var(--panel); --v1-border: var(--line); --v1-muted: var(--ink-2);
+  --v1-shadow: 0 1px 2px -1px rgba(21, 28, 40, 0.08), 0 1px 0 rgba(21, 28, 40, 0.04);
+  --v1-seg: color-mix(in srgb, var(--selected) 40%, var(--panel));
+  --head-weight: 600;
+}
+:root[data-family="v1"] body { background: var(--bg); }
+/* the header: a white bar, the star tile, the serif title */
+:root[data-family="v1"] .masthead {
+  max-width: none; margin: 0; padding: 20px max(24px, calc((100vw - 1280px) / 2 + 24px)); gap: 14px 24px;
+  border-bottom: 1px solid var(--v1-border); background: var(--v1-card); justify-content: space-between;
+}
+:root[data-family="v1"] .mast-text { display: grid; grid-template-columns: 36px auto; grid-template-rows: auto auto; column-gap: 12px; align-items: center; }
+:root[data-family="v1"] .mast-text::before {
+  content: "☆"; grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px;
+  background: linear-gradient(135deg, hsl(212, 75%, 42%), hsl(358, 70%, 48%)); color: #fff; font: 700 18px/1 var(--font-head);
+}
+:root[data-family="v1"] .masthead h1 { font: 600 20px/1.25 var(--font-head); letter-spacing: 0; }
+:root[data-family="v1"] .masthead p { font-size: 12px; color: var(--v1-muted); }
+:root[data-family="v1"] .display { gap: 8px 12px; }
+:root[data-family="v1"] .display label > span { font-size: 12px; color: var(--v1-muted); }
+:root[data-family="v1"] :is(.display .view-btns button, .display select, .ballot-foot button, .chip, .add-party, .tpl-row select, .past-row select, .close, .more) {
+  min-height: 32px; padding: 4px 12px; border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card);
+  color: var(--ink); box-shadow: 0 1px 0 rgba(21, 28, 40, 0.06); font: 500 14px/1.2 var(--font);
+}
+:root[data-family="v1"] :is(.display .view-btns button, .ballot-foot button, .chip, .add-party, .close, .more):hover { background: var(--hover); }
+:root[data-family="v1"] .dark-toggle input { accent-color: var(--ink); }
+/* the settings: a grid of cards */
+:root[data-family="v1"] .ballot.mode-stack {
+  position: static; max-height: none; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  max-width: 1280px; margin: 0 auto; padding: 24px 24px 0; border: 0; background: transparent; box-shadow: none;
+}
+:root[data-family="v1"] .ballot.mode-stack :is(.ballot-top, .timing) { display: none; }
+:root[data-family="v1"] .ballot .contest {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; margin: 0; padding: 16px;
+  border: 1px solid var(--v1-border); border-radius: 14px; background: var(--v1-card); box-shadow: var(--v1-shadow);
+}
+:root[data-family="v1"] .ballot :is(#c-parties, #c-tickets, #c-issues) { grid-column: 1 / -1; }
+:root[data-family="v1"] .ballot .contest-head {
+  float: left; width: 100%; margin: 0; padding: 0; border: 0; background: none; color: var(--ink);
+  font: 600 16px/1.35 var(--font-head); letter-spacing: 0; text-transform: none;
+}
+:root[data-family="v1"] .ballot .contest-head + * { clear: both; }
+:root[data-family="v1"] .contest-eyebrow { display: block; margin-bottom: 2px; color: var(--v1-muted); font: 400 12px/1.4 var(--font); letter-spacing: 0.05em; text-transform: uppercase; }
+:root[data-family="v1"] .ballot :is(.contest-note, .sub-note) { margin: -6px 0 0; padding: 0; color: var(--v1-muted); font-size: 12px; line-height: 1.5; }
+/* choices: segmented pills */
+:root[data-family="v1"] .ballot .opts, :root[data-family="v1"] .ballot .opts.two {
+  display: inline-flex; flex-wrap: wrap; align-self: flex-start; gap: 4px; max-width: 100%; padding: 4px;
+  border: 1px solid var(--v1-border); border-radius: 10px; background: var(--v1-seg); grid-template-columns: none;
+}
+:root[data-family="v1"] .ballot .opts > .opt {
+  display: block; min-width: 0; min-height: 0; margin: 0; padding: 6px 12px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink); text-align: center; cursor: pointer; box-shadow: none;
+}
+:root[data-family="v1"] .ballot .opts > .opt:hover { background: var(--hover); }
+:root[data-family="v1"] .ballot .opts > .opt .oval { display: none; }
+:root[data-family="v1"] .ballot .opts > .opt .opt-label { display: block; font: 500 14px/1.25 var(--font); }
+:root[data-family="v1"] .ballot .opts > .opt .opt-desc { display: block; margin-top: 2px; color: var(--v1-muted); font: 400 10px/1.3 var(--font); letter-spacing: 0.05em; text-transform: uppercase; }
+:root[data-family="v1"] .ballot .opts > .opt:has(input:checked) { background: var(--ink); color: var(--bg); box-shadow: 0 1px 2px rgba(21, 28, 40, 0.18); }
+:root[data-family="v1"] .ballot .opts > .opt:has(input:checked) .opt-desc { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+:root[data-family="v1"] .ballot .opts > .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* a yes/no setting: a switch */
+:root[data-family="v1"] .ballot .opt:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; text-align: start; }
+:root[data-family="v1"] .ballot .opts > .opt:has(> input[type="checkbox"]) { background: transparent; color: var(--ink); box-shadow: none; }
+:root[data-family="v1"] .ballot .opts > .opt:has(> input[type="checkbox"]) .opt-desc { color: var(--v1-muted); text-transform: none; letter-spacing: 0; font-size: 12px; }
+:root[data-family="v1"] .ballot .opt > input[type="checkbox"] {
+  position: static; order: 2; flex: none; width: 44px; height: 24px; margin: 0 0 0 auto; opacity: 1; pointer-events: auto; appearance: none;
+  border-radius: 999px; background: var(--v1-border); transition: background 0.15s; cursor: pointer;
+}
+:root[data-family="v1"] .ballot .opt > input[type="checkbox"]::before { content: ""; display: block; width: 20px; height: 20px; margin: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform 0.15s; }
+:root[data-family="v1"] .ballot .opt > input[type="checkbox"]:checked { background: var(--ink); }
+:root[data-family="v1"] .ballot .opt > input[type="checkbox"]:checked::before { transform: translateX(20px); }
+:root[data-family="v1"] .ballot .opt:has(> input[type="checkbox"]) .oval { display: none; }
+:root[data-family="v1"] .ballot .sub { margin: 0; padding: 12px 0 0; border: 0; border-top: 1px solid var(--v1-border); }
+:root[data-family="v1"] .ballot input[type="range"] { accent-color: var(--ink); }
+/* the commands: one card across the grid */
+:root[data-family="v1"] .ballot .ribbon-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; padding: 12px 16px; border: 1px solid var(--v1-border); border-radius: 14px; background: var(--v1-card); box-shadow: var(--v1-shadow); }
+:root[data-family="v1"] .ballot .ballot-foot { padding: 0; gap: 8px; }
+:root[data-family="v1"] .ballot .ballot-foot .primary { flex: none; background: var(--ink); border-color: var(--ink); color: var(--bg); }
+:root[data-family="v1"] .ballot .ballot-file button { flex: none; }
+/* the results: cards in one centred column */
+:root[data-family="v1"] .layout { max-width: 1280px; padding: 24px 24px 48px; gap: 24px; }
+:root[data-family="v1"] .layout :is(.summary, .mapsec, .chamber, .coalition, .canvass, .about, .state-panel) {
+  margin: 0; padding: 20px; border: 1px solid var(--v1-border); border-radius: 14px; background: var(--v1-card); box-shadow: var(--v1-shadow);
+}
+:root[data-family="v1"] .layout :is(h2, h3) { font-family: var(--font-head); font-weight: 600; letter-spacing: 0; border: 0; }
+:root[data-family="v1"] .layout .results { gap: 24px; }
+:root[data-family="v1"] .seatbar .bar { border-radius: 999px; overflow: hidden; }
+:root[data-family="v1"] .sticky-bar { background: var(--v1-card); border-bottom: 1px solid var(--v1-border); }
+@media (max-width: 760px) {
+  :root[data-family="v1"] .ballot.mode-stack { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 0; }
+  :root[data-family="v1"] .layout { padding: 16px 16px 40px; }
+  :root[data-family="v1"] .masthead { padding: 16px; }
+}
+:root[data-family="v1"] .summary h2 { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; }
+:root[data-family="v1"] .ballot .parties :is(.step, .stepper button, button.minus, button.plus) { border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card); }
+:root[data-family="v1"] .statepanel { border-top: 0; padding-top: 0; }
+:root[data-family="v1"] .closest h3 { font-size: 20px; }
+:root[data-family="v1"] .mapview { border-radius: 10px; background: var(--v1-card); }
+:root[data-family="v1"] .layout .seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--v1-border); border-radius: 10px; background: var(--v1-seg); }
+:root[data-family="v1"] .layout .seg button { min-height: 0; padding: 5px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 13px/1.2 var(--font); box-shadow: none; }
+:root[data-family="v1"] .layout .seg button[aria-pressed="true"], :root[data-family="v1"] .layout .seg button[aria-checked="true"], :root[data-family="v1"] .layout .seg button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+:root[data-family="v1"] .layout :is(.hemi-tools button, .ib-btn, .map-tools .tool, .back, .live-btn, .night-btn) { min-height: 32px; padding: 4px 12px; border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card); color: var(--ink); box-shadow: 0 1px 0 rgba(21,28,40,.06); font: 500 13px/1.2 var(--font); }
+:root[data-family="v1"] .layout .canvass summary { padding: 0; border: 0; }
+:root[data-family="v1"] .ballot .opts > .opt { flex: 1 1 auto; }
