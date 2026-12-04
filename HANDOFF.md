@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- Rebuilt the debug APK (1.1, versionCode 2, debug key). `build-web.mjs` now copies `public/cand`, so the historic photographs work in the app with no connection. Sideload it; a store build still needs your own signing key.
+
+## 2026-12-04 · Grok
 - **Historic tickets show a period photograph** when the candidate's name matches (`src/data/portraits.ts`, files in `public/cand/`, credits in `public/cand/CREDITS.json`). An uploaded picture still wins. Used on the ticket cards, the infobox, and election night. Not stored in the share-link picture pack.
 - 78 of 88 presidential and vice-presidential slots. Public domain, CC0, CC BY, or CC BY-SA, from Commons. Curtis LeMay is the Air Force photograph, not the painted portrait.
 - A few photos are a few years off the election, because that was the free one: Marrou 1988, Broden 2015 (Gage Skidmore), Lord 1996, Ware October 2025, Munn 1963.
