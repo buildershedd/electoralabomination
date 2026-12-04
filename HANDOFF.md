@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (morning) · Claude
+- **Aero's ribbon, more like Windows 7 Paint / Office 2010** (built on Grok's ribbon): Quick Access Toolbar (Save, Undo) in the title bar with the title centred; the blue application button opens a menu with Open, Save, Copy share link, Undo, Reset all; a new View tab holds Resimulate, language, theme, dark mode and sounds (the masthead controls are hidden in Aero). The band is groups with captions underneath; choices are small buttons three to a column, the chosen one orange, descriptions as tooltips. New files: `ui/Ribbon.tsx` (app menu, QAT, View tab, icons) and `ui/Display.tsx` (the masthead controls, moved out of App.tsx so the ribbon can reuse them).
+- **New theme "Version 1"** (`v1`, dark half `v1-dark`): the look and layout of the original app from November (the Grok/Replit build), CSS at the end of `themes.css`. `Theme.ballotTop` puts the settings above the results (Aero uses it too). Contests now render a hidden `.contest-eyebrow` with their tab name inside the legend; only Version 1 shows it.
+
 ## 2026-12-04 · Grok
 - Publishing was failing on the 103 MB debug APK left in the project root. A single file over 100 MB is rejected before the build. `*.apk` is ignored now. The app is unchanged. The phone build still lives only in the Android build folder, which was already ignored.
 
