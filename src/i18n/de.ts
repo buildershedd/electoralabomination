@@ -161,6 +161,10 @@ export const de: Catalog = {
   "rib.view": "Ansicht",
   "rib.qat": "Symbolleiste für den Schnellzugriff",
   "rib.results": "Ergebnisse",
+  "win.party": "Partei bearbeiten: {name}",
+  "win.ticket": "Ticket bearbeiten: {name}",
+  "win.close": "Schließen",
+  "win.move": "{title}. Ziehen oder Pfeiltasten verwenden, um das Fenster zu verschieben",
 
   "parties.q": "Parteien auf dem Stimmzettel",
   "parties.note": "Leere ein Oval, um eine Partei vom Stimmzettel zu nehmen. Der Schwung gibt einer Partei in jedem Staat Punkte dazu.",

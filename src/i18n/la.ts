@@ -163,6 +163,10 @@ export const la: Catalog = {
   "rib.view": "Aspectus",
   "rib.qat": "Instrumenta prompta",
   "rib.results": "Eventus",
+  "win.party": "Factionem muta: {name}",
+  "win.ticket": "Tesseram muta: {name}",
+  "win.close": "Claude",
+  "win.move": "{title}. Trahe vel sagittis utere ut fenestram moveas",
 
   "parties.q": "Factiones in tabella",
   "parties.note": "Ellipsim exinani ut factionem e tabella removeas. Inclinatio puncta factioni in omni civitate addit.",

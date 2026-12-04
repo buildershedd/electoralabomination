@@ -1,4 +1,5 @@
 import { useContext, useState } from "react";
+import { PopWindow } from "./PopWindow.tsx";
 import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
@@ -214,7 +215,11 @@ export default function Parties() {
                   </button>
                 </div>
               )}
-              {editing === p.id && <Editor p={raw} onDone={() => setEditing(null)} />}
+              {editing === p.id && (
+                <PopWindow title={t("win.party", { name: p.name })} onClose={() => setEditing(null)}>
+                  <Editor p={raw} onDone={() => setEditing(null)} />
+                </PopWindow>
+              )}
             </li>
           );
         })}

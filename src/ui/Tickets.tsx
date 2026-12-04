@@ -1,5 +1,6 @@
 // Presidential tickets: the editor in the settings, and the candidate cards above the map.
 import { useContext, useMemo, useState } from "react";
+import { PopWindow } from "./PopWindow.tsx";
 import type { Candidate, PartyDef, Settings } from "../engine/types.ts";
 import { emptyTicket, HOME_PRES, HOME_VP, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV, ticketLabel } from "../engine/tickets.ts";
 import { ISSUES } from "../data/issues.ts";
@@ -219,6 +220,7 @@ export function TicketEditor() {
                   </button>
                 </div>
                 {open === p.id && (
+                  <PopWindow title={t("win.ticket", { name: p.name })} onClose={() => setOpen(null)}>
                   <div className="editor ticket-ed">
                     <CandidateEditor party={p} role="pres" c={tk.pres} list={list} onChange={(c) => set(p.id, "pres", c, diffField(tk.pres, c))} />
                     <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />
@@ -229,6 +231,7 @@ export function TicketEditor() {
                       </button>
                     </div>
                   </div>
+                  </PopWindow>
                 )}
               </li>
             );

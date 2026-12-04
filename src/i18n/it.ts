@@ -161,6 +161,10 @@ export const it: Catalog = {
   "rib.view": "Visualizza",
   "rib.qat": "Barra di accesso rapido",
   "rib.results": "Risultati",
+  "win.party": "Modifica partito: {name}",
+  "win.ticket": "Modifica ticket: {name}",
+  "win.close": "Chiudi",
+  "win.move": "{title}. Trascina o usa le frecce per spostare la finestra",
 
   "parties.q": "Partiti sulla scheda",
   "parties.note": "Svuota un ovale per togliere un partito dalla scheda. Lo spostamento aggiunge punti a un partito in ogni stato.",

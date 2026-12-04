@@ -161,6 +161,10 @@ export const es: Catalog = {
   "rib.view": "Vista",
   "rib.qat": "Barra de herramientas de acceso rápido",
   "rib.results": "Resultados",
+  "win.party": "Editar partido: {name}",
+  "win.ticket": "Editar fórmula: {name}",
+  "win.close": "Cerrar",
+  "win.move": "{title}. Arrastra o usa las flechas para mover la ventana",
 
   "parties.q": "Partidos en la papeleta",
   "parties.note": "Vacía un óvalo para sacar a un partido de la papeleta. El desplazamiento suma puntos a un partido en todos los estados.",

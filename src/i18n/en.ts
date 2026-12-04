@@ -171,6 +171,10 @@ export const en = {
   "rib.view": "View",
   "rib.qat": "Quick Access Toolbar",
   "rib.results": "Results",
+  "win.party": "Edit party: {name}",
+  "win.ticket": "Edit ticket: {name}",
+  "win.close": "Close",
+  "win.move": "{title}. Drag, or use the arrow keys, to move the window",
 
   // parties
   "parties.q": "Parties on the ballot",

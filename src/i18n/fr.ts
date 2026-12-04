@@ -161,6 +161,10 @@ export const fr: Catalog = {
   "rib.view": "Affichage",
   "rib.qat": "Barre d'outils Accès rapide",
   "rib.results": "Résultats",
+  "win.party": "Modifier le parti : {name}",
+  "win.ticket": "Modifier le ticket : {name}",
+  "win.close": "Fermer",
+  "win.move": "{title}. Faites glisser ou utilisez les flèches pour déplacer la fenêtre",
 
   "parties.q": "Partis sur le bulletin",
   "parties.note": "Videz un ovale pour retirer un parti du bulletin. Le glissement ajoute des points à un parti dans chaque État.",
