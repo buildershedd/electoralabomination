@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (very late, later) · Claude
+**Scenario files (.elabs)** alongside share links.
+- `src/state/elabs.ts`: the format. "ELABS", a version byte, a flags byte (bit 0 = deflate-raw via `CompressionStream`), then a 4-byte JSON length, JSON (`s`: the share link's compact settings from `packSettings`, `p`: pictures as `[mime, offset, length]`, `n`: election night), and the pictures as raw bytes. Opening refuses other files, damaged files and newer versions with a message, and drops non-image pictures.
+- `src/ui/scenarioFile.ts`: Save file (a download in browsers; in the app `Documents/Electoral Abomination/`, else the share sheet), Open file (file picker), and dropping an .elabs file on the page. Buttons under the share link in the ballot, Redmond's Console menu, `save` / `open` in the terminal. `loadScenario` (store, one undo step), `replacePictures`, `nightScenario` / `applyNightScenario` (Night.tsx).
+- Android app 1.1 (versionCode 2) with `@capacitor/filesystem` and `@capacitor/share`, registered in `mobile/web/main.tsx`. Rebuilt the debug APK. The native save path was checked against a mocked bridge, not on a phone.
+- Not done: tapping an .elabs file in a file manager doesn't open the app (no intent filter; custom extensions match unreliably on Android).
+
 ## 2026-12-03 (very late) · Claude
 **The Android app** (the step after the four phases).
 - `mobile/`: a Capacitor 8 app (`app.electoralabomination`, min SDK 24, target 36) around the static site. `build-web.mjs` bundles `src/` with a static entry (`mobile/web/main.tsx`, `mobile/web/index.html`) and a stand-in for the picture-pack server functions; it produces the same files the artifact serves. `build-app.mjs` fills `www/` and bundles every theme's Google Fonts into `www/gf/` (the app loads `gf/<fontFile>.css`; `fontFile`/`googleFontsUrl` in `themes.ts`). `npm run apk` does it all; see `mobile/README.md`. Original launcher icon and splash (`mobile/tools/make-icons.py`). Built and checked here: a 101 MB debug APK; the site inside runs fully offline (tested with every outside request blocked).
