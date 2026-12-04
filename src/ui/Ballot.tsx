@@ -11,7 +11,7 @@ import { t, type Key } from "../i18n/core.ts";
 import Parties from "./Parties.tsx";
 import { TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
-import { useTheme } from "../state/prefs.ts";
+import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
@@ -20,8 +20,8 @@ export function openBallotTab(id: string) {
   bump();
 }
 
-/** How the settings are laid out: all contests stacked, one tab at a time, or folding sections. */
-export type BallotMode = "stack" | "tabs" | "accordion" | "cli";
+/** How the settings are laid out: all contests stacked, one tab at a time, folding sections, or a ribbon. */
+export type BallotMode = "stack" | "tabs" | "accordion" | "cli" | "ribbon";
 const BallotCtx = createContext<{ mode: BallotMode; active: string }>({ mode: "stack", active: "" });
 
 // open tab and folded sections survive re-renders and language changes
@@ -44,7 +44,8 @@ const useBallotUi = () =>
 export function Contest({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
   const { mode, active } = useContext(BallotCtx);
   useBallotUi();
-  if (mode === "tabs" && active !== id) return null;
+  const tabbed = mode === "tabs" || mode === "ribbon";
+  if (tabbed && active !== id) return null;
   if (mode === "accordion")
     return (
       <details
@@ -67,7 +68,7 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
       </details>
     );
   return (
-    <fieldset className="contest" id={`c-${id}`} role={mode === "tabs" ? "tabpanel" : undefined} aria-labelledby={mode === "tabs" ? `tab-${id}` : undefined}>
+    <fieldset className="contest" id={`c-${id}`} role={tabbed ? "tabpanel" : undefined} aria-labelledby={tabbed ? `tab-${id}` : undefined}>
       <legend className="contest-head">{title}</legend>
       {note && <p className="contest-note">{note}</p>}
       {children}
@@ -178,6 +179,7 @@ export default function Ballot() {
   const theme = useTheme();
   const mode = theme.ballot;
   const moved = new Set(theme.moved ?? []);
+  const panelOpen = usePrefs().panel;
   useBallotUi();
   const canUndo = useApp((st) => st.past.length > 0);
   const tabs: { id: string; label: Key }[] = [
@@ -193,6 +195,14 @@ export default function Ballot() {
   ];
   const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
   const pick = (id: string) => {
+    // a Windows ribbon: the open tab collapses it, a closed one opens on that tab
+    if (mode === "ribbon") {
+      if (getPrefs().panel && id === active) {
+        setPrefs({ panel: false });
+        return;
+      }
+      if (!getPrefs().panel) setPrefs({ panel: true });
+    }
     ui.tab = id;
     bump();
   };
@@ -222,13 +232,13 @@ export default function Ballot() {
   if (mode === "cli") return <Cli />;
 
   return (
-    <form id="ballot" className={`ballot mode-${mode}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
+    <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
       <BallotCtx.Provider value={{ mode, active }}>
       <div className="ballot-top">
         <span>{t("ballot.top")}</span>
         <span className="ballot-hint">{t("ballot.hint")}</span>
       </div>
-      {mode === "tabs" && (
+      {(mode === "tabs" || mode === "ribbon") && (
         <div
           className="ballot-tabs"
           role="tablist"
@@ -249,6 +259,9 @@ export default function Ballot() {
             </button>
           ))}
         </div>
+      )}
+      {mode === "ribbon" && (
+        <button type="button" className="ribbon-collapse" aria-expanded={panelOpen} aria-label={t(panelOpen ? "view.hide" : "view.show")} onClick={() => setPrefs({ panel: !panelOpen })} />
       )}
 
       <DecadePick s={s} />
@@ -333,6 +346,7 @@ export default function Ballot() {
       <IssuesContest />
       {s.chamber === "president" && <TicketEditor />}
 
+      <div className="ribbon-tools">
       <div className="ballot-foot">
         <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>
         <button type="button" onClick={resetAll}>{t("foot.reset")}</button>
@@ -342,6 +356,7 @@ export default function Ballot() {
         <button type="button" onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then(showFile)}>{t("file.save")}</button>
         <button type="button" title={t("file.drop")} onClick={() => void pickScenarioFile().then(showFile)}>{t("file.open")}</button>
         <span className={`file-msg${fileMsg && !fileMsg.ok ? " bad" : ""}`} role="status" aria-live="polite">{fileMsg?.msg ?? ""}</span>
+      </div>
       </div>
       <div className="timing" aria-hidden="true" />
       </BallotCtx.Provider>

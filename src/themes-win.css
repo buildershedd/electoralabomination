@@ -344,6 +344,91 @@
 /* command buttons: 75 x 23, commit buttons on the right */
 :root[data-theme="aero"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn, .ib-tools button, .live-btn, .live-ctl button) { min-width: 75px; min-height: 23px; padding: 2px 12px; font-size: 12px; }
 :root[data-theme="aero"] .ballot-foot { justify-content: flex-end; gap: 7px; padding: 11px; }
+/* the ballot is a Windows 7 ribbon: tabs on the frame, one band of commands, the map below */
+:root[data-theme="aero"] .ballot.mode-ribbon {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr);
+  position: relative; top: auto; max-height: none; overflow: visible;
+  margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: linear-gradient(#f5f8fc, #e6eef8 42%, #d7e2f0);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  z-index: 2;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .timing,
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-top,
+:root[data-theme="aero"] .ballot.mode-ribbon.collapsed :is(.contest, .ribbon-tools) { display: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-tabs {
+  grid-column: 1 / -1; grid-row: 1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1px;
+  margin: 0; padding: 3px 26px 0 8px; border: 0; background: transparent; min-height: 25px;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-tabs button {
+  border: 1px solid transparent; border-bottom: 0; border-radius: 3px 3px 0 0; background: transparent;
+  color: #1e395b; min-height: 22px; padding: 3px 11px 4px; margin: 0; font: 400 12px/1 var(--font);
+  box-shadow: none; text-shadow: none;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-tabs button:hover {
+  border-color: rgba(255, 255, 255, 0.85); background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12)); color: #1e395b;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-tabs button[aria-selected="true"] {
+  background: linear-gradient(#fbfcfe, #e8eef7); border-color: #8ea4be; color: #1a1a1a; position: relative; z-index: 1; margin-bottom: -1px;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon.collapsed .ballot-tabs button[aria-selected="true"] {
+  background: transparent; border-color: transparent; color: #1e395b; margin-bottom: 0;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .ribbon-collapse {
+  position: absolute; top: 3px; inset-inline-end: 4px; width: 18px; height: 18px; min-height: 0; min-width: 0;
+  padding: 0; border: 1px solid transparent; border-radius: 2px; background: transparent; color: #1e395b; box-shadow: none;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .ribbon-collapse:hover { border-color: #f1c43d; background: linear-gradient(#fffef8, #ffe7a2); }
+:root[data-theme="aero"] .ballot.mode-ribbon .ribbon-collapse::before {
+  content: ""; display: block; width: 6px; height: 6px; margin: 3px auto 0;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+}
+:root[data-theme="aero"] .ballot.mode-ribbon:not(.collapsed) .ribbon-collapse::before { transform: rotate(225deg); margin-top: 6px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .contest {
+  grid-column: 1; grid-row: 2; display: flex; flex-direction: column; align-content: flex-start;
+  margin: 0; padding: 4px 8px 0; min-height: 86px; max-height: 232px; overflow: auto;
+  border: 0; border-radius: 0; box-shadow: none; background: transparent;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .contest-head {
+  order: 2; float: none; display: block; width: auto; flex: none; margin: 4px 8px 0; padding: 1px 0 2px;
+  background: #dce6f2; color: #5d6d82; font: 400 11px/1.3 var(--font); text-align: center;
+  border-top: 1px solid #c5d0de; position: sticky; bottom: 0;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .contest > :not(.contest-head) { order: 1; }
+:root[data-theme="aero"] .ballot.mode-ribbon .contest-note { padding: 2px 6px 0; font-size: 11px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .opts,
+:root[data-theme="aero"] .ballot.mode-ribbon .opts.two { display: flex; flex-wrap: wrap; gap: 2px 4px; padding: 2px 2px 0; }
+:root[data-theme="aero"] .ballot.mode-ribbon .opt {
+  flex: 0 1 168px; max-width: 200px; min-height: 0; align-items: center; gap: 6px; padding: 3px 6px;
+  border: 1px solid transparent; border-radius: 2px;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .opt:hover { border-color: #f1c43d; background: linear-gradient(#fffef8, #fff1c6); }
+:root[data-theme="aero"] .ballot.mode-ribbon .opt:has(input:checked) { border-color: #c28a30; background: linear-gradient(#ffe9b0, #f7cb6b); }
+:root[data-theme="aero"] .ballot.mode-ribbon .opt-label { font-size: 12px; font-weight: 400; }
+:root[data-theme="aero"] .ballot.mode-ribbon .opt-desc { font-size: 11px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:root[data-theme="aero"] .ballot.mode-ribbon .ribbon-tools {
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 4px;
+  grid-column: 2; grid-row: 2; align-self: stretch; min-width: 112px; max-width: 160px;
+  padding: 6px 8px 4px; border-inline-start: 1px solid #c5d0de;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-foot { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 0; }
+:root[data-theme="aero"] .ballot.mode-ribbon .ballot-foot button { min-width: 0; width: 100%; min-height: 22px; padding: 1px 8px; font-size: 12px; animation: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon .file-msg { flex-basis: auto; }
+@media (min-width: 1000px) {
+  :root[data-theme="aero"] .layout.no-ballot { grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr) !important; }
+  :root[data-theme="aero"] .layout.no-ballot > .results.top { grid-column: 1 !important; grid-row: 1 !important; }
+  :root[data-theme="aero"] .layout.no-ballot > .results.bottom { grid-column: 2 !important; grid-row: 1 !important; }
+  :root[data-theme="aero"] .layout.no-ballot.paged > .results.top { grid-column: 1 / -1 !important; }
+}
+@media (max-width: 760px) {
+  :root[data-theme="aero"] .ballot.mode-ribbon { grid-template-columns: minmax(0, 1fr); }
+  :root[data-theme="aero"] .ballot.mode-ribbon .ribbon-tools { grid-column: 1; grid-row: 3; max-width: none; flex-direction: row; flex-wrap: wrap; border-inline-start: 0; border-top: 1px solid #c5d0de; padding-top: 6px; }
+  :root[data-theme="aero"] .ballot.mode-ribbon .ballot-foot { flex-direction: row; flex-wrap: wrap; }
+  :root[data-theme="aero"] .ballot.mode-ribbon .ballot-foot button { width: auto; }
+  :root[data-theme="aero"] .layout.no-ballot { grid-template-columns: minmax(0, 1fr) !important; }
+  :root[data-theme="aero"] .layout.no-ballot > .results.top,
+  :root[data-theme="aero"] .layout.no-ballot > .results.bottom { grid-column: 1 !important; grid-row: auto !important; }
+}
 /* command links for the big choices: a green arrow, a blue line of text */
 :root[data-theme="aero"] :is(.night-btn, .live-btn) { display: inline-flex; align-items: center; gap: 8px; min-height: 41px; padding: 6px 12px 6px 34px; border: 1px solid transparent; border-radius: 3px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.2' fill='%2336a52d' stroke='%23277a20'/%3E%3Cpath d='M5 8h5.2M8 5l3 3-3 3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 10px 50% / 16px no-repeat; color: #003399; box-shadow: none; font: 400 14px/1.3 var(--font); animation: none; }
 :root[data-theme="aero"] :is(.night-btn, .live-btn):hover { border-color: #c6e1f6; background-color: #f0f7fd; color: #0066cc; }

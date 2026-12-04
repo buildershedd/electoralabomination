@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- Aero's ballot editor is a Windows 7 ribbon under the title bar, not a side column. Tabs pick a section; Undo, Reset, the link, Save and Open stay in a group on the right. The chevron (or the open tab) collapses it to the tabs. View is unchanged.
+
+## 2026-12-04 · Grok
 - Sounds only on New Generation (sci-fi click and back), Aero and View (the supplied navigation clip, `public/sfx/aero.ogg`), and the Terminal (the IBM keyboard). Every other theme is quiet again.
 - Scanlines are off New Generation, including the map. The Terminal has a Scanlines switch on the key row, and `scanlines on|off`. Off until turned on.
 

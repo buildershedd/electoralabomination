@@ -21,7 +21,7 @@ export interface Theme {
   /** base text size in px */
   size: number;
   /** how the settings are laid out */
-  ballot: "stack" | "tabs" | "accordion" | "cli";
+  ballot: "stack" | "tabs" | "accordion" | "cli" | "ribbon";
   /** what clicking a state or district does: zoom the map in place, or open its own page with an entrance */
   open: "zoom" | "page" | "turn" | "unroll" | "flip" | "load" | "wipe";
   /** settings shown somewhere other than the settings panel (e.g. the race picker at the top) */
@@ -206,7 +206,7 @@ export const THEMES: Theme[] = [
     // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI
     id: "aero", label: "theme.aero", dark: false, kit: true,
     fonts: ["Noto Sans:wght@400;600;700"],
-    font: '"Segoe UI", Selawik, "Noto Sans", Tahoma, Geneva, Verdana, sans-serif', head: '"Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif', fig: '"Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif', cond: "100%", size: 14.5, ballot: "stack", open: "page",
+    font: '"Segoe UI", Selawik, "Noto Sans", Tahoma, Geneva, Verdana, sans-serif', head: '"Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif', fig: '"Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif', cond: "100%", size: 14.5, ballot: "ribbon", open: "page",
     c: { bg: "#ffffff", ink: "#1e1e1e", ink2: "#5a6270", rule: "#3c7fb1", line: "#d5dfe5", panel: "#ffffff", ballot: "#ffffff", tile: "#e8ecf0", tie: "#c2c8d0", focus: "#3399ff", hover: "#e5f3fb", selected: "#cce8ff", danger: "#c42b1c" },
     map: { gap: "#ffffff", soft: "rgba(30,30,30,0.26)", grid: "rgba(30,30,30,0.12)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#f1f4f7", look: { shadow: { color: "rgba(0,40,90,0.28)", blur: 12, dy: 4 }, gloss: [[0, "rgba(255,255,255,0.28)"], [0.4, "rgba(255,255,255,0.06)"], [0.6, "rgba(255,255,255,0)"], [1, "rgba(255,255,255,0.06)"]] } },
   },

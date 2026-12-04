@@ -282,6 +282,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .ed-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .ed-actions button, .ballot-foot button { min-height: 40px; padding: 6px 14px; border: 2px solid var(--rule); background: transparent; font-weight: 700; }
 .danger { color: var(--danger); border-color: currentColor !important; }
+.ribbon-tools { display: contents; }
 .ballot-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 14px; }
 .ballot-foot button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .ballot-foot .primary { background: var(--rule); color: var(--bg); flex: 1; }
