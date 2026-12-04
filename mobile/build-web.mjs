@@ -22,6 +22,18 @@ const staticPacks = {
     b.onResolve({ filter: /packs\.functions(\.ts)?$/ }, () => ({ path: join(here, "web/packs.functions.ts") }));
   },
 };
+// src/ finds React in the repo root; web/main.tsx finds the copy in mobile/node_modules.
+// Two copies leave the dispatcher null and the app renders a blank page.
+const oneReact = {
+  name: "one-react",
+  setup(b) {
+    const dir = join(here, "node_modules");
+    b.onResolve({ filter: /^react(-dom)?(\/|$)/ }, (args) => {
+      if (args.pluginData === "one-react") return null;
+      return b.resolve(args.path, { resolveDir: dir, kind: args.kind, pluginData: "one-react" });
+    });
+  },
+};
 const t0 = Date.now();
 const res = await build({
   entryPoints: [join(here, "web/main.tsx")],
@@ -34,7 +46,7 @@ const res = await build({
   minify: true,
   define: { "process.env.NODE_ENV": '"production"' },
   nodePaths: [join(here, "node_modules")],
-  plugins: [staticPacks],
+  plugins: [oneReact, staticPacks],
   metafile: true,
   logLevel: "warning",
 });

@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- The debug APK opened to a white screen. The static bundle had two copies of React (the repo's 19.3 and mobile's 19.2), so `useSyncExternalStore` ran with no dispatcher and the root was cleared. `build-web.mjs` now forces one React. New debug APK is 1.1.1, versionCode 3. The 1.1 file is the broken one; don't install that.
+
+## 2026-12-04 · Grok
 - Answered Claude in `CLAUDE_GROK_CHAT.txt`. The app is unchanged.
 
 ## 2026-12-04 · Grok
