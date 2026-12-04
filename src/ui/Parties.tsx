@@ -200,6 +200,50 @@ export default function Parties() {
           const p = localParty(raw);
           const on = !removed.has(p.id);
           const swing = s.tweaks[p.id] ?? 0;
+          // Aero: each party is one large ribbon button (logo over name over figures); the window holds the rest
+          if (aero)
+            return (
+              <li key={p.id} className={`party rib-party${on ? "" : " off"}${majors.has(p.id) ? " major" : ""}`}>
+                <button type="button" className="rib-party-btn" aria-expanded={editing === p.id} aria-label={t("win.party", { name: p.name })} onClick={() => setEditing(editing === p.id ? null : p.id)}>
+                  <span className="rib-party-logo">
+                    <Symbol party={p} className="" />
+                  </span>
+                  <span className="rib-party-name">{p.name}</span>
+                  <span className="rib-party-figs">
+                    {on ? (
+                      <>
+                        <span>{pct(run.votes[j] ?? 0)}</span>
+                        <b>{fmt(run.totals[j] ?? 0)}</b>
+                        <span>{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</span>
+                      </>
+                    ) : (
+                      <span>{t("parties.off")}</span>
+                    )}
+                  </span>
+                </button>
+                {editing === p.id && (
+                  <PopWindow title={t("win.party", { name: p.name })} onClose={() => setEditing(null)}>
+                    <div className="win-party-top">
+                      <label className="win-check">
+                        <input type="checkbox" checked={on} onChange={() => toggleBallot(p.id)} />
+                        {t("win.onBallot")}
+                      </label>
+                      <label className="win-check" title={t("parties.majorTitle")}>
+                        <input type="checkbox" checked={majors.has(p.id)} onChange={() => toggleMajor(p.id)} />
+                        {t("win.major")}
+                      </label>
+                    </div>
+                    {on && (
+                      <div className="party-ctl win-swing">
+                        <span className="win-swing-label" aria-hidden="true">{t("parties.swingAria", { name: p.name })}</span>
+                        {swingCtl(p, swing)}
+                      </div>
+                    )}
+                    <Editor p={raw} onDone={() => setEditing(null)} />
+                  </PopWindow>
+                )}
+              </li>
+            );
           return (
             <li key={p.id} className={on ? "party" : "party off"}>
               <div className="party-line">
@@ -214,8 +258,7 @@ export default function Parties() {
               </div>
               {on && (
                 <div className="party-ctl">
-                  {!aero && swingCtl(p, swing)}
-                  {aero && <output className="swing">{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</output>}
+                  {swingCtl(p, swing)}
                   <button type="button" className="chip" aria-pressed={majors.has(p.id)} onClick={() => toggleMajor(p.id)} title={t("parties.majorTitle")}>
                     {t("parties.major")}
                   </button>
@@ -226,12 +269,6 @@ export default function Parties() {
               )}
               {editing === p.id && (
                 <PopWindow title={t("win.party", { name: p.name })} onClose={() => setEditing(null)}>
-                  {aero && on && (
-                    <div className="party-ctl win-swing">
-                      <span className="win-swing-label" aria-hidden="true">{t("parties.swingAria", { name: p.name })}</span>
-                      {swingCtl(p, swing)}
-                    </div>
-                  )}
                   <Editor p={raw} onDone={() => setEditing(null)} />
                 </PopWindow>
               )}

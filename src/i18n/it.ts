@@ -165,6 +165,8 @@ export const it: Catalog = {
   "win.ticket": "Modifica ticket: {name}",
   "win.close": "Chiudi",
   "win.move": "{title}. Trascina o usa le frecce per spostare la finestra",
+  "win.onBallot": "Sulla scheda",
+  "win.major": "Partito maggiore",
 
   "parties.q": "Partiti sulla scheda",
   "parties.note": "Svuota un ovale per togliere un partito dalla scheda. Lo spostamento aggiunge punti a un partito in ogni stato.",

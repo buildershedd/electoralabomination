@@ -163,6 +163,8 @@ export const tl: Catalog = {
   "win.ticket": "I-edit ang tiket: {name}",
   "win.close": "Isara",
   "win.move": "{title}. I-drag, o gamitin ang mga arrow key, para ilipat ang window",
+  "win.onBallot": "Nasa balota",
+  "win.major": "Pangunahing partido",
   "parties.q": "Mga partido sa balota",
   "parties.note": "Alisan ng laman ang hugis-itlog para tanggalin ang partido. Nagdadagdag ang swing ng puntos sa partido sa bawat estado.",
   "parties.off": "tanggal",

@@ -165,6 +165,8 @@ export const de: Catalog = {
   "win.ticket": "Ticket bearbeiten: {name}",
   "win.close": "Schließen",
   "win.move": "{title}. Ziehen oder Pfeiltasten verwenden, um das Fenster zu verschieben",
+  "win.onBallot": "Auf dem Stimmzettel",
+  "win.major": "Große Partei",
 
   "parties.q": "Parteien auf dem Stimmzettel",
   "parties.note": "Leere ein Oval, um eine Partei vom Stimmzettel zu nehmen. Der Schwung gibt einer Partei in jedem Staat Punkte dazu.",

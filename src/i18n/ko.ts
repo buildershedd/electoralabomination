@@ -163,6 +163,8 @@ export const ko: Catalog = {
   "win.ticket": "티켓 편집: {name}",
   "win.close": "닫기",
   "win.move": "{title}. 끌거나 화살표 키로 창을 옮깁니다",
+  "win.onBallot": "투표용지에 표시",
+  "win.major": "주요 정당",
   "parties.q": "투표용지의 정당",
   "parties.note": "타원을 비우면 그 정당이 투표용지에서 빠집니다. 스윙은 모든 주에서 그 정당에 점수를 더합니다.",
   "parties.off": "제외",

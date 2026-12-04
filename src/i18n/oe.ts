@@ -166,6 +166,8 @@ export const oe: Catalog = {
   "win.ticket": "Ġetæl ādihtan: {name}",
   "win.close": "Belūcan",
   "win.move": "{title}. Tēoh, oþþe brūc þǣra strǣla, þæt ēagþyrel tō styrianne",
+  "win.onBallot": "On þǣm cyrġewrite",
+  "win.major": "Miċel dǣl",
 
   "parties.q": "Geferrǣdena on þǣm cyrbrēfe",
   "parties.note": "Ǣmtiga ymbtrymnesse tō āweorpenne geferrǣdene of þǣm cyrbrēfe. Se hwyrft ēceþ prica geferrǣdene on ǣlcre scīre.",

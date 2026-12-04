@@ -84,6 +84,8 @@ export default function Hemicycle() {
     const cx = W / 2;
     const cy = H - 4 - dotFrac * R;
     const order = ideologicalOrder(run.parties).filter((j) => run.totals[j] > 0);
+    // Aero and View draw each seat as a glass bead: the party colour, a bright highlight, a darker rim
+    const gloss = th.id === "aero" || th.id === "view";
     const ink = getComputedStyle(c).color;
     const G: Geom = { cx, cy, R, dots: null, dotR: 0, wedges: [] };
     geom.current = G;
@@ -105,6 +107,18 @@ export default function Hemicycle() {
           g.beginPath();
           g.arc(x, y, r, 0, Math.PI * 2);
           g.fill();
+          if (gloss && r >= 2.5) {
+            const hl = g.createRadialGradient(x - r * 0.3, y - r * 0.45, r * 0.05, x, y, r);
+            hl.addColorStop(0, "rgba(255,255,255,0.85)");
+            hl.addColorStop(0.45, "rgba(255,255,255,0.18)");
+            hl.addColorStop(1, "rgba(0,0,0,0.22)");
+            g.fillStyle = hl;
+            g.fill();
+            g.lineWidth = Math.max(0.6, r * 0.12);
+            g.strokeStyle = "rgba(0,0,0,0.28)";
+            g.stroke();
+            g.fillStyle = colorOf(run.parties[j], dark);
+          }
         }
       }
       majAngle = seats[Math.min(N - 1, run.majority - 1)].a;
@@ -120,12 +134,23 @@ export default function Hemicycle() {
         g.arc(cx, cy, R * 0.38, -a1, -a0, true);
         g.closePath();
         g.fill();
+        if (gloss) {
+          const sh = g.createRadialGradient(cx, cy, R * 0.38, cx, cy, R);
+          sh.addColorStop(0, "rgba(0,0,0,0.12)");
+          sh.addColorStop(0.55, "rgba(255,255,255,0.32)");
+          sh.addColorStop(1, "rgba(255,255,255,0.05)");
+          g.fillStyle = sh;
+          g.fill();
+          g.strokeStyle = "rgba(0,0,0,0.25)";
+          g.lineWidth = 1;
+          g.stroke();
+        }
         a0 = a1 - 0.004;
       }
       majAngle = Math.PI - (Math.PI * run.majority) / N;
     }
     // majority marker with its label kept inside the canvas
-    g.strokeStyle = ink;
+    g.strokeStyle = gloss ? "#1e5fb4" : ink;
     g.lineWidth = 1.5;
     g.setLineDash([3, 3]);
     g.beginPath();
@@ -141,8 +166,15 @@ export default function Hemicycle() {
     g.textAlign = lx < cx - 20 ? "right" : lx > cx + 20 ? "left" : "center";
     g.fillText(t(settings.chamber === "president" ? "hemi.toWin" : "hemi.forMajority", { n: run.majority }), lx, ly);
     g.textAlign = "center";
-    g.font = `${th.id === "ballot" || th.id === "ballot-dark" ? 800 : 700} ${full ? 40 : 26}px ${th.fig}`;
+    g.font = `${th.id === "ballot" || th.id === "ballot-dark" ? 800 : gloss ? 300 : 700} ${full ? 40 : 26}px ${th.fig}`;
+    if (gloss) {
+      // the count glows like a Windows 7 title
+      g.shadowColor = "rgba(255,255,255,0.95)";
+      g.shadowBlur = 10;
+      g.fillStyle = "#1e395b";
+    }
     g.fillText(fmt(N), cx, cy - 12);
+    g.shadowBlur = 0;
   }, [run, th, settings.chamber, full]);
 
   useEffect(() => {

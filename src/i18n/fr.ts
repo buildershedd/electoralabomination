@@ -165,6 +165,8 @@ export const fr: Catalog = {
   "win.ticket": "Modifier le ticket : {name}",
   "win.close": "Fermer",
   "win.move": "{title}. Faites glisser ou utilisez les flèches pour déplacer la fenêtre",
+  "win.onBallot": "Sur le bulletin",
+  "win.major": "Grand parti",
 
   "parties.q": "Partis sur le bulletin",
   "parties.note": "Videz un ovale pour retirer un parti du bulletin. Le glissement ajoute des points à un parti dans chaque État.",

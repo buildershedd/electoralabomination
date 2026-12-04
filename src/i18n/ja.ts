@@ -163,6 +163,8 @@ export const ja: Catalog = {
   "win.ticket": "候補者の編集: {name}",
   "win.close": "閉じる",
   "win.move": "{title}。ドラッグするか矢印キーでウィンドウを移動します",
+  "win.onBallot": "投票用紙に載せる",
+  "win.major": "主要政党",
   "parties.q": "投票用紙の政党",
   "parties.note": "楕円を空けるとその政党は投票用紙から外れます。スイングは全州でその政党にポイントを足します。",
   "parties.off": "外す",

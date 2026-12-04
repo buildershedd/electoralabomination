@@ -163,6 +163,8 @@ export const haw: Catalog = {
   "win.ticket": "Hoʻoponopono moho: {name}",
   "win.close": "Pani",
   "win.move": "{title}. E kauo, a i ʻole e hoʻohana i nā pihi pua, e neʻe i ka puka aniani",
+  "win.onBallot": "Ma ka pepa balota",
+  "win.major": "ʻAoʻao nui",
   "parties.q": "Nā ʻaoʻao ma ka pāloka",
   "parties.note": "E hoʻoneoneo i ka pōʻai e wehe i ka ʻaoʻao mai ka pāloka. Hoʻohui ka loli i nā kiko i ka ʻaoʻao ma nā mokuʻāina a pau.",
   "parties.off": "wehe ʻia",

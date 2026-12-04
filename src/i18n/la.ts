@@ -167,6 +167,8 @@ export const la: Catalog = {
   "win.ticket": "Tesseram muta: {name}",
   "win.close": "Claude",
   "win.move": "{title}. Trahe vel sagittis utere ut fenestram moveas",
+  "win.onBallot": "In tabella suffragii",
+  "win.major": "Factio maior",
 
   "parties.q": "Factiones in tabella",
   "parties.note": "Ellipsim exinani ut factionem e tabella removeas. Inclinatio puncta factioni in omni civitate addit.",
