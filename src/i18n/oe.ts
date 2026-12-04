@@ -622,6 +622,8 @@ export const oe: Catalog = {
   "tty.hNight": "cyreniht openian · infobox-wyrhtan openian",
   "tty.hAbout": "hū sēo bysen weorceþ",
   "tty.hSound": "swēgas",
+  "tty.scanlines": "Līnan",
+  "tty.hScanlines": "līnan ofer þǣm terminale",
   "tty.noState": "{id}: nān swelc stōw",
   "tty.seats": "setl",
   "tty.districts": "{n} scīra",

@@ -19,6 +19,7 @@ import { chamberName } from "./util.ts";
 import { ascii, lead } from "./tty/AsciiMap.tsx";
 import { onTtyRun, setZoom } from "./tty/ttyState.ts";
 import { keyClick, kindOf, setSound, soundOn } from "./tty/keys.ts";
+import { scanlinesOn, setScanlines } from "./tty/scanlines.ts";
 import { openNight } from "./night/Night.tsx";
 import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
@@ -38,7 +39,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "thr
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "about", "sound", "scanlines"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -195,6 +196,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["mystery on|off", t("tty.hMystery")],
               ["about", t("tty.hAbout")],
               ["sound on|off", t("tty.hSound")],
+              ["scanlines on|off", t("tty.hScanlines")],
             ]
           : [];
         return [out(t("cli.helpHead"), "head"), ...[...appLines, ...lines].map(([a, b]) => out(`  ${a}\n      ${b}`)), out(t("cli.helpSettings", { list: SETTINGS.join(", ") }))];
@@ -506,6 +508,13 @@ export default function Cli({ app = false }: { app?: boolean }) {
         setSound(v === "on");
         return [out(t("cli.set", { name: "sound", value: v }), "ok")];
       }
+      case "scanlines": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (v !== "on" && v !== "off") return [out(`scanlines = ${scanlinesOn() ? "on" : "off"}`), out(`  ${t("cli.choices", { list: "on | off" })}`)];
+        setScanlines(v === "on");
+        return [out(t("cli.set", { name: "scanlines", value: v }), "ok")];
+      }
       case "about":
         if (!app) break;
         return [out(t("about.title"), "head"), ...(["votes", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}`))];
@@ -535,7 +544,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     else if (["state", "zoom"].includes(w[0])) opts = idx === 1 ? (info?.run.entities.map((e) => e.id) ?? []) : [];
     else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
     else if (w[0] === "lang") opts = idx === 1 ? LANGS.map((x) => x.id) : [];
-    else if (w[0] === "sound" || w[0] === "mystery") opts = idx === 1 ? ["on", "off"] : [];
+    else if (w[0] === "sound" || w[0] === "mystery" || w[0] === "scanlines") opts = idx === 1 ? ["on", "off"] : [];
     else if (w[0] === "live") opts = idx === 1 ? ["on", "off", "pause", "skip", "restart", "end", "speed"] : idx === 2 && w[1] === "speed" ? LIVE_SPEEDS.map(String) : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];
     else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];

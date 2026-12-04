@@ -644,6 +644,8 @@ export const en = {
   "tty.hNight": "open election night · open the infobox maker",
   "tty.hAbout": "how the model works",
   "tty.hSound": "sounds",
+  "tty.scanlines": "Scanlines",
+  "tty.hScanlines": "scanlines over the terminal",
   "tty.noState": "{id}: no such place",
   "tty.seats": "seats",
   "tty.districts": "{n} districts",

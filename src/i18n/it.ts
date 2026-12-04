@@ -621,6 +621,8 @@ export const it: Catalog = {
   "tty.hNight": "apri la notte elettorale · apri il creatore di infobox",
   "tty.hAbout": "come funziona il modello",
   "tty.hSound": "suoni",
+  "tty.scanlines": "Righe",
+  "tty.hScanlines": "linee di scansione sul terminale",
   "tty.noState": "{id}: luogo inesistente",
   "tty.seats": "seggi",
   "tty.districts": "{n} collegi",

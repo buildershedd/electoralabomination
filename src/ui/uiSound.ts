@@ -1,6 +1,5 @@
-// Clicks and backs, one set per kind of theme. The recordings are CC0 (public/sfx/CREDITS.json).
-// Ballot, Encyclopedia and High contrast stay quiet. `sound off` (and the Sounds switch) mutes everything,
-// including the Terminal keyboard.
+// Clicks and backs for three themes. The recordings are named in public/sfx/CREDITS.json.
+// Every other theme is silent. `sound off` (and the Sounds switch) mutes these and the Terminal keyboard.
 import { useSyncExternalStore } from "react";
 import type { ThemeId } from "../theme/themes.ts";
 import { keyClick, onSound, soundOn } from "./tty/keys.ts";
@@ -10,34 +9,16 @@ export type UiSound = "click" | "back";
 /** which recording set a theme uses; absent means that theme is silent */
 export const THEME_KIT: Partial<Record<ThemeId, string>> = {
   newgen: "newgen",
-  redmond: "retro",
-  aqua: "aqua",
   aero: "aero",
   view: "aero",
-  metro: "metro",
-  fluent: "fluent",
-  "fluent-dark": "fluent",
-  glass: "glass",
-  "glass-dark": "glass",
-  material: "material",
-  "material-dark": "material",
-  adwaita: "gnome",
-  "adwaita-dark": "gnome",
-  night: "night",
-  ddhq: "desk",
-  broadsheet: "print",
-  charter: "print",
-  nyt: "print",
-  blueprint: "blueprint",
-  civics: "civics",
   terminal: "terminal",
 };
 
-const FILES = ["click", "back"] as const;
-let ctx: AudioContext | null = null;
 const buffers = new Map<string, AudioBuffer>();
+let ctx: AudioContext | null = null;
 let warming: Promise<void> | null = null;
 let last = 0;
+let current: AudioBufferSourceNode | null = null;
 
 function audio(): AudioContext | null {
   if (ctx) return ctx;
@@ -52,35 +33,57 @@ function kitNow(): string | undefined {
   return id ? THEME_KIT[id] : undefined;
 }
 
+/** New Generation has a click and a back. Aero and View share one navigation clip. */
+export function soundFile(kit: string, kind: UiSound): string | null {
+  if (kit === "terminal") return null;
+  if (kit === "aero") return "sfx/aero.ogg";
+  return `sfx/${kit}-${kind}.ogg`;
+}
+
+function bufKey(kit: string, kind: UiSound): string | null {
+  const file = soundFile(kit, kind);
+  return file ? file.slice(4, -4) : null;
+}
+
 function warm(): Promise<void> {
   if (warming) return warming;
   if (typeof document === "undefined") return Promise.resolve();
   const c = audio();
   if (!c) return Promise.resolve();
-  const kits = [...new Set(Object.values(THEME_KIT))].filter((k) => k !== "terminal");
+  const keys = [...new Set(Object.values(THEME_KIT))].flatMap((kit) =>
+    kit === "terminal" ? [] : (["click", "back"] as const).map((kind) => bufKey(kit, kind)).filter((k): k is string => !!k),
+  );
   warming = Promise.all(
-    kits.flatMap((kit) =>
-      FILES.map(async (kind) => {
-        const key = `${kit}-${kind}`;
-        if (buffers.has(key)) return;
-        const res = await fetch(new URL(`sfx/${key}.ogg`, document.baseURI).href);
-        if (!res.ok) return;
-        buffers.set(key, await c.decodeAudioData(await res.arrayBuffer()));
-      }),
-    ),
+    [...new Set(keys)].map(async (key) => {
+      if (buffers.has(key)) return;
+      const res = await fetch(new URL(`sfx/${key}.ogg`, document.baseURI).href);
+      if (!res.ok) return;
+      buffers.set(key, await c.decodeAudioData(await res.arrayBuffer()));
+    }),
   )
     .then(() => undefined)
     .catch(() => undefined);
   return warming;
 }
 
-function playBuf(c: AudioContext, buf: AudioBuffer, kind: UiSound) {
+function playBuf(c: AudioContext, buf: AudioBuffer, kind: UiSound, steady: boolean) {
+  if (current) {
+    try {
+      current.stop();
+    } catch {
+      /* already finished */
+    }
+  }
   const src = c.createBufferSource();
   src.buffer = buf;
-  src.playbackRate.value = 0.97 + Math.random() * 0.06;
+  src.playbackRate.value = steady ? 1 : 0.97 + Math.random() * 0.06;
   const g = c.createGain();
   g.gain.value = kind === "back" ? 0.5 : 0.42;
   src.connect(g).connect(c.destination);
+  current = src;
+  src.onended = () => {
+    if (current === src) current = null;
+  };
   src.start();
 }
 
@@ -96,16 +99,17 @@ export function uiSound(kind: UiSound = "click") {
   const c = audio();
   if (!c) return;
   if (c.state === "suspended") void c.resume();
-  const key = `${kit}-${kind}`;
+  const key = bufKey(kit, kind);
+  if (!key) return;
   const buf = buffers.get(key);
   if (!buf) {
     void warm().then(() => {
       const ready = buffers.get(key);
-      if (ready && soundOn()) playBuf(c, ready, kind);
+      if (ready && soundOn()) playBuf(c, ready, kind, kit === "aero");
     });
     return;
   }
-  playBuf(c, buf, kind);
+  playBuf(c, buf, kind, kit === "aero");
 }
 
 function pressed(e: Event): HTMLElement | null {

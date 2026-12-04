@@ -609,6 +609,8 @@ export const tl: Catalog = {
   "tty.hNight": "buksan ang gabi ng halalan · buksan ang gumagawa ng infobox",
   "tty.hAbout": "paano gumagana ang modelo",
   "tty.hSound": "tunog",
+  "tty.scanlines": "Guhit",
+  "tty.hScanlines": "mga guhit sa terminal",
   "tty.noState": "{id}: walang ganoong lugar",
   "tty.seats": "upuan",
   "tty.districts": "{n} distrito",

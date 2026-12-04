@@ -621,6 +621,8 @@ export const he: Catalog = {
   "tty.hNight": "לפתוח את ליל הבחירות · לפתוח את יוצר האינפובוקס",
   "tty.hAbout": "איך המודל עובד",
   "tty.hSound": "צלילים",
+  "tty.scanlines": "סריקה",
+  "tty.hScanlines": "קווי סריקה על המסוף",
   "tty.noState": "{id}: אין מקום כזה",
   "tty.seats": "מושבים",
   "tty.districts": "{n} מחוזות",

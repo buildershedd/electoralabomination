@@ -621,6 +621,8 @@ export const ru: Catalog = {
   "tty.hNight": "открыть ночь выборов · открыть конструктор инфобокса",
   "tty.hAbout": "как работает модель",
   "tty.hSound": "звуки",
+  "tty.scanlines": "Строки",
+  "tty.hScanlines": "строки развёртки в терминале",
   "tty.noState": "{id}: нет такого места",
   "tty.seats": "мест",
   "tty.districts": "округов: {n}",

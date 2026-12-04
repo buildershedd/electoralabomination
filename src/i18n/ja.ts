@@ -609,6 +609,8 @@ export const ja: Catalog = {
   "tty.hNight": "選挙の夜を開く · インフォボックス作成を開く",
   "tty.hAbout": "モデルの仕組み",
   "tty.hSound": "効果音",
+  "tty.scanlines": "走査線",
+  "tty.hScanlines": "ターミナルの走査線",
   "tty.noState": "{id}: その場所はありません",
   "tty.seats": "議席",
   "tty.districts": "選挙区 {n}",

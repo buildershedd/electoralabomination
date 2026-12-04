@@ -1,34 +1,8 @@
 {
-  "license": "CC0 1.0",
-  "note": "Short slices of CC0 recordings from Freesound, peak-normalized. These are not the full files.",
+  "note": "New Generation clicks are short CC0 slices from Freesound, peak-normalized, not the full files. Aero and View share aero.ogg, the navigation clip supplied for those themes.",
   "files": [
-    { "file": "newgen-click.ogg", "freesound": 876012, "title": "Starry_UI_Click_65", "author": "SignatureSoundsOrg", "slice": "0.00–0.24", "source": "https://freesound.org/s/876012/" },
-    { "file": "newgen-back.ogg", "freesound": 196979, "title": "Sci Fi button beep", "author": "peepholecircus", "slice": "0.00–0.18", "source": "https://freesound.org/s/196979/" },
-    { "file": "retro-click.ogg", "freesound": 881013, "title": "Retro_UI_Click_95", "author": "SignatureSoundsOrg", "slice": "0.00–0.16", "source": "https://freesound.org/s/881013/" },
-    { "file": "retro-back.ogg", "freesound": 881012, "title": "Retro_UI_Click_81", "author": "SignatureSoundsOrg", "slice": "0.00–0.14", "source": "https://freesound.org/s/881012/" },
-    { "file": "aqua-click.ogg", "freesound": 878245, "title": "UI Bubble Pop", "author": "Qvantor", "slice": "0.00–0.20", "source": "https://freesound.org/s/878245/" },
-    { "file": "aqua-back.ogg", "freesound": 879790, "title": "Message Pop", "author": "Qvantor", "slice": "0.00–0.16", "source": "https://freesound.org/s/879790/" },
-    { "file": "aero-click.ogg", "freesound": 584729, "title": "switch kick click", "author": "Ambiabstract", "slice": "0.01–0.15", "source": "https://freesound.org/s/584729/" },
-    { "file": "aero-back.ogg", "freesound": 789840, "title": "Whoosh Short", "author": "FartCTO", "slice": "0.06–0.36", "source": "https://freesound.org/s/789840/" },
-    { "file": "metro-click.ogg", "freesound": 878241, "title": "UI Keyboard Key Click", "author": "Qvantor", "slice": "0.00–0.11", "source": "https://freesound.org/s/878241/" },
-    { "file": "metro-back.ogg", "freesound": 859155, "title": "UI Interaction Error Beep", "author": "TommasoMotteran", "slice": "0.00–0.12", "source": "https://freesound.org/s/859155/" },
-    { "file": "fluent-click.ogg", "freesound": 881018, "title": "Low_Hum_UI_Click_11", "author": "SignatureSoundsOrg", "slice": "0.00–0.09", "source": "https://freesound.org/s/881018/" },
-    { "file": "fluent-back.ogg", "freesound": 582896, "title": "Short Woosh 03", "author": "ironcross32", "slice": "0.06–0.24", "source": "https://freesound.org/s/582896/" },
-    { "file": "glass-click.ogg", "freesound": 610392, "title": "Fingers nails on glass bottle", "author": "ValentinPetiteau", "slice": "0.25–0.42", "source": "https://freesound.org/s/610392/" },
-    { "file": "glass-back.ogg", "freesound": 877976, "title": "Swish Swipe Short", "author": "Qvantor", "slice": "0.06–0.22", "source": "https://freesound.org/s/877976/" },
-    { "file": "material-click.ogg", "freesound": 878606, "title": "Task Complete Pop", "author": "Qvantor", "slice": "0.00–0.16", "source": "https://freesound.org/s/878606/" },
-    { "file": "material-back.ogg", "freesound": 833628, "title": "UI Button Sound Cancel/Back/Exit", "author": "Nomagician", "slice": "0.10–0.36", "source": "https://freesound.org/s/833628/" },
-    { "file": "gnome-click.ogg", "freesound": 534104, "title": "mouse-click-double", "author": "pbimal", "slice": "0.03–0.12", "source": "https://freesound.org/s/534104/" },
-    { "file": "gnome-back.ogg", "freesound": 678248, "title": "Mouse Click Sound", "author": "Pixeliota", "slice": "0.38–0.50", "source": "https://freesound.org/s/678248/" },
-    { "file": "night-click.ogg", "freesound": 657945, "title": "SciFi Inspect Sound 01", "author": "LilMati", "slice": "0.00–0.20", "source": "https://freesound.org/s/657945/" },
-    { "file": "night-back.ogg", "freesound": 877976, "title": "Swish Swipe Short", "author": "Qvantor", "slice": "0.08–0.28", "source": "https://freesound.org/s/877976/" },
-    { "file": "desk-click.ogg", "freesound": 876009, "title": "Starry_UI_Click_62", "author": "SignatureSoundsOrg", "slice": "0.00–0.18", "source": "https://freesound.org/s/876009/" },
-    { "file": "desk-back.ogg", "freesound": 859155, "title": "UI Interaction Error Beep", "author": "TommasoMotteran", "slice": "0.00–0.12", "source": "https://freesound.org/s/859155/" },
-    { "file": "civics-click.ogg", "freesound": 879790, "title": "Message Pop", "author": "Qvantor", "slice": "0.00–0.14", "source": "https://freesound.org/s/879790/" },
-    { "file": "civics-back.ogg", "freesound": 878606, "title": "Task Complete Pop", "author": "Qvantor", "slice": "0.00–0.16", "source": "https://freesound.org/s/878606/" },
-    { "file": "print-click.ogg", "freesound": 382651, "title": "Paper Page Turn", "author": "bbrocer", "slice": "0.30–0.48", "source": "https://freesound.org/s/382651/" },
-    { "file": "print-back.ogg", "freesound": 856497, "title": "Turning page (heavy paper)", "author": "xkeril", "slice": "0.28–0.85", "source": "https://freesound.org/s/856497/" },
-    { "file": "blueprint-click.ogg", "freesound": 521592, "title": "clicking mechanical pencil", "author": "boyscontentclub", "slice": "0.08–0.22", "source": "https://freesound.org/s/521592/" },
-    { "file": "blueprint-back.ogg", "freesound": 382651, "title": "Paper Page Turn", "author": "bbrocer", "slice": "0.74–0.98", "source": "https://freesound.org/s/382651/" }
+    { "file": "newgen-click.ogg", "license": "CC0 1.0", "freesound": 876012, "title": "Starry_UI_Click_65", "author": "SignatureSoundsOrg", "slice": "0.00–0.24", "source": "https://freesound.org/s/876012/" },
+    { "file": "newgen-back.ogg", "license": "CC0 1.0", "freesound": 196979, "title": "Sci Fi button beep", "author": "peepholecircus", "slice": "0.00–0.18", "source": "https://freesound.org/s/196979/" },
+    { "file": "aero.ogg", "license": "supplied", "title": "Navigation start", "author": "supplied", "source": "supplied for Aero and View" }
   ]
 }

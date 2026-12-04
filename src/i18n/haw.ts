@@ -609,6 +609,8 @@ export const haw: Catalog = {
   "tty.hNight": "wehe i ka pō koho · wehe i ka mea hana infobox",
   "tty.hAbout": "ka hana ʻana o ke kumu hoʻohālike",
   "tty.hSound": "nā kani",
+  "tty.scanlines": "Laina",
+  "tty.hScanlines": "nā laina ma ka pahu",
   "tty.noState": "{id}: ʻaʻohe wahi pēlā",
   "tty.seats": "noho",
   "tty.districts": "{n} ʻāpana koho",

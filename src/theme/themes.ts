@@ -199,7 +199,7 @@ export const THEMES: Theme[] = [
     fonts: ["Shippori Mincho B1:wght@800", "Barlow Condensed:ital,wght@0,400;0,500;0,600;0,700;1,500", "Share Tech Mono"],
     font: '"Barlow Condensed", "Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif', head: '"Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "Times New Roman", Times, serif', fig: '"Barlow Condensed", "Roboto Condensed", "Arial Narrow", sans-serif', cond: "100%", size: 17, ballot: "tabs", open: "wipe",
     c: { bg: "#000000", ink: "#f4efe4", ink2: "#ff9d2e", rule: "#ff8a00", line: "#4d2c00", panel: "#060606", ballot: "#040404", tile: "#1a1a1a", tie: "#3c3c3c", focus: "#3dff6f", hover: "#1d1203", selected: "#2c1a03", danger: "#ff2d2d" },
-    map: { gap: "#000000", soft: "rgba(255,138,0,0.38)", grid: "rgba(255,138,0,0.22)", halo: "#000000", fadeTo: [0, 0, 0], fade: 0.62, fadedTile: "#141414", look: { texture: { kind: "scanlines", color: "rgba(0,0,0,0.35)", size: 3 }, shadow: { color: "rgba(255,138,0,0.55)", blur: 14 }, coast: { color: "#ff8a00", width: 1.2 } } },
+    map: { gap: "#000000", soft: "rgba(255,138,0,0.38)", grid: "rgba(255,138,0,0.22)", halo: "#000000", fadeTo: [0, 0, 0], fade: 0.62, fadedTile: "#141414", look: { shadow: { color: "rgba(255,138,0,0.55)", blur: 14 }, coast: { color: "#ff8a00", width: 1.2 } } },
   },
   {
     // Aero: Windows Vista. Translucent glass window frames over an aurora desktop, white client

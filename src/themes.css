@@ -825,6 +825,7 @@
 
 /* ── Terminal theme as a text console: status line, command line, ASCII map, function keys ── */
 :root[data-theme="terminal"] body .tty-app { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: #000; color: #fff; z-index: 1; }
+:root[data-scan="on"][data-theme="terminal"] body .tty-app::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0 1px, rgba(255, 255, 255, 0.06) 1px 2px, transparent 2px 3px); }
 :root[data-theme="terminal"] body .tty-app .tty-status { display: flex; flex-wrap: wrap; gap: 0 2ch; padding: 0 1ch; background: #000; color: #aaa; }
 :root[data-theme="terminal"] body .tty-app .tty-title { color: #fff; }
 :root[data-theme="terminal"] body .tty-app .cli-line input, :root[data-theme="terminal"] body .tty-app .cli-line input:focus { background: transparent !important; color: #fff !important; outline: none !important; box-shadow: none !important; border: 0 !important; }
@@ -854,6 +855,9 @@
 :root[data-theme="terminal"] body .tty-app .tty-keys button b { background: #000; padding: 0 0.5ch; margin-inline-start: -0.5ch; }
 :root[data-theme="terminal"] body .tty-app .tty-leave { margin-inline-start: auto; color: var(--tty-gray); }
 :root[data-theme="terminal"] body .tty-app .tty-keys button::before, :root[data-theme="terminal"] body .tty-app .tty-keys button::after { content: none; }
+:root[data-theme="terminal"] body .tty-app .tty-keys .tty-scan { margin-inline-start: 1ch; background: #000; color: var(--tty-gray); }
+:root[data-theme="terminal"] body .tty-app .tty-keys .tty-scan[aria-pressed="true"] { background: var(--tty-gray); color: #000; }
+:root[data-theme="terminal"] body .tty-app .tty-keys .tty-scan b { color: inherit; background: none; margin: 0; padding: 0; }
 @media (max-width: 800px) {
   :root[data-theme="terminal"] body .tty-app .tty-panes { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); }
   :root[data-theme="terminal"] body .tty-app .tty-map { order: -1; }

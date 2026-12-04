@@ -623,6 +623,8 @@ export const la: Catalog = {
   "tty.hNight": "noctem comitiorum aperire · artificem infoboxis aperire",
   "tty.hAbout": "quomodo exemplar operetur",
   "tty.hSound": "soni",
+  "tty.scanlines": "Lineae",
+  "tty.hScanlines": "lineae super terminale",
   "tty.noState": "{id}: nullus talis locus",
   "tty.seats": "sedes",
   "tty.districts": "{n} regiones",

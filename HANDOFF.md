@@ -4,6 +4,10 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-04 · Grok
+- Sounds only on New Generation (sci-fi click and back), Aero and View (the supplied navigation clip, `public/sfx/aero.ogg`), and the Terminal (the IBM keyboard). Every other theme is quiet again.
+- Scanlines are off New Generation, including the map. The Terminal has a Scanlines switch on the key row, and `scanlines on|off`. Off until turned on.
+
+## 2026-12-04 · Grok
 - Some themes click, and a back button steps back. New Generation is a sci-fi beep, each OS theme has its own, the papers rustle, Blueprint is a pencil, Civics pops, election night inspects, the Decision Desk is a softer click. The Terminal theme keeps the IBM keyboard. Ballot, Encyclopedia and High contrast stay quiet. `sound off` and the Sounds switch (next to Dark mode) mute all of it. Clips are CC0, in `public/sfx/` with credits. Not in the 1.1.1 APK until the next build (`build-web.mjs` already copies `sfx`).
 
 ## 2026-12-04 · Grok

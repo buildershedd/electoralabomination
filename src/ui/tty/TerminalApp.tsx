@@ -11,6 +11,7 @@ import AsciiMap, { ascii } from "./AsciiMap.tsx";
 import Frame from "./Frame.tsx";
 import { ttyRun, useZoom } from "./ttyState.ts";
 import { warmKeys } from "./keys.ts";
+import { setScanlines, useScanlines } from "./scanlines.ts";
 import { vgaPair } from "../../theme/themes.ts";
 import { hiddenFor, useMystery } from "../../state/mystery.ts";
 import { TtyLiveClock } from "../live/LiveBar.tsx";
@@ -48,6 +49,7 @@ export default function TerminalApp() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const order = r.parties.map((_, j) => j).filter((j) => r.totals[j] > 0).sort((a, b) => r.totals[b] - r.totals[a]);
+  const scan = useScanlines();
   return (
     <div className="tty-app">
       <header className="tty-status">
@@ -79,6 +81,10 @@ export default function TerminalApp() {
             {ascii(t(x.label))}
           </button>
         ))}
+        <button type="button" className="tty-scan" aria-pressed={scan} onClick={() => setScanlines(!scan)}>
+          <b>{scan ? "[x]" : "[ ]"}</b>
+          {ascii(t("tty.scanlines"))}
+        </button>
         <span className="tty-leave">{ascii(t("tty.leave"))}</span>
       </footer>
     </div>
