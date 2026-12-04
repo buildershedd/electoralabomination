@@ -6,6 +6,11 @@ import { initPrefs, usePrefs } from "../../src/state/prefs.ts";
 import { loadPictures, loadSharedPictures } from "../../src/state/pictures.ts";
 import { loadNightPrefs } from "../../src/ui/night/Night.tsx";
 import { startThemeFx } from "../../src/theme/fx.ts";
+import { registerPlugin } from "@capacitor/core";
+
+// the native plugins the site reaches through window.Capacitor.Plugins (saving .elabs files)
+registerPlugin("Filesystem");
+registerPlugin("Share");
 
 initPrefs();
 loadPictures();

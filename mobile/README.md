@@ -30,5 +30,13 @@ The steps one by one:
 - `npx cap sync android`: copies `www/` into the Android project.
 - `python3 tools/make-icons.py android/app/src/main/res`: redraws the launcher icons and splash screens.
 
+## Scenario files
+
+Save file / Open file (`.elabs`, `src/state/elabs.ts`, `src/ui/scenarioFile.ts`) use two native
+plugins, `@capacitor/filesystem` and `@capacitor/share`, registered in `web/main.tsx` so the site can
+reach them through `window.Capacitor.Plugins` without importing Capacitor itself. Saving writes to
+`Documents/Electoral Abomination/` (the storage permissions in the manifest are only for Android 9
+and 10); if that fails, the file goes to the share sheet. Opening uses the system file picker.
+
 `android/` is the Capacitor project (app id `app.electoralabomination`, min SDK 24, target 36).
 Build outputs and the copied site are git-ignored.
