@@ -129,10 +129,14 @@ export class VoteModel {
       // their relative ideological appeal in this state.
       const raw = rawShares(e, builtins, ids.map(() => 0));
       const minorRaw = minorIdx.reduce((a, j) => a + raw[j], 0);
+      // a slate with real shares (seed) weights each minor party by the square of its national
+      // result, so the year's third-party vote goes to the party that really won it
+      const w = builtins.map((p) => (p.seed !== undefined ? Math.max(p.seed, 0.01) ** 2 : 1));
+      const minorW = minorIdx.reduce((a, j) => a + raw[j] * w[j], 0);
       const target = ids.map((id, j) => {
         if (id === "D") return result[0] / 100;
         if (id === "R") return result[1] / 100;
-        return (result[2] / 100) * (raw[j] / minorRaw);
+        return minorIdx.length ? (result[2] / 100) * ((raw[j] * w[j]) / (minorW || minorRaw || 1)) : 0;
       });
       const alpha = ids.map(() => 0);
       for (let it = 0; it < 200; it++) {

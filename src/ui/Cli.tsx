@@ -8,9 +8,10 @@ import { sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, type DecadeId } from "../data/decades.ts";
 import { emptyTicket } from "../engine/tickets.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
-import { resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
+import { getState, resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
 import { getPrefs, setPrefs } from "../state/prefs.ts";
 import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { PRES_TEMPLATES } from "../data/eras.ts";
 import { RunCtx } from "./context.ts";
 import { chamberName } from "./util.ts";
 import { ascii, lead } from "./tty/AsciiMap.tsx";
@@ -21,7 +22,7 @@ import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setL
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
-import { chooseChamber, chooseDecade, SYSTEMS } from "./Ballot.tsx";
+import { chooseChamber, chooseDecade, chooseElection, SYSTEMS } from "./Ballot.tsx";
 import { fmt, pct } from "./util.ts";
 
 type Kind = "in" | "out" | "ok" | "err" | "head";
@@ -35,7 +36,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "thr
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "lang", "night", "live", "mystery", "infobox", "about", "sound"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -183,6 +184,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["resim", t("tty.hResim")],
               ["theme <id>", t("tty.hTheme")],
               ["dark on|off|auto", t("tty.hDark")],
+              ["election <year>|off", t("pe.label")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
               ["live [off|pause|skip|restart|speed <n>]", t("tty.hLive")],
@@ -410,6 +412,19 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!pick) return [out(t("tty.themes"), "head"), ...THEME_PICKS.map((x) => out(`  ${pad(x.id, 16)}${t(x.label)}${x.id === getPrefs().theme ? "  *" : ""}`))];
         setPrefs({ theme: v as ThemePick });
         return [out(t("cli.set", { name: "theme", value: v }), "ok")];
+      }
+      case "election": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (v === "off" || v === "none") {
+          chooseElection(null);
+          return [out(t("cli.set", { name: "election", value: "off" }), "ok")];
+        }
+        const y = Number(v);
+        if (!PRES_TEMPLATES.some((x) => x.year === y))
+          return [out(t("pe.label"), "head"), ...PRES_TEMPLATES.map((x) => out(`  ${x.year}  ${Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name).join(", ")}${getState().settings.year === x.year ? "  *" : ""}`))];
+        chooseElection(y);
+        return [out(t("cli.set", { name: "election", value: String(y) }), "ok")];
       }
       case "dark": {
         if (!app) break;

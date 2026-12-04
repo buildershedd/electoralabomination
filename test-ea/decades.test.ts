@@ -7,9 +7,11 @@ import { Simulator } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS, sizePresets } from "../src/engine/defaults.ts";
 import { DECADE_IDS, atLargeSeats, decadeSeats, entitiesFor, realDistricts, senateSize } from "../src/data/decades.ts";
 import type { Settings } from "../src/engine/types.ts";
+import { eraParties } from "../src/data/eras.ts";
+import type { DecadeId } from "../src/data/decades.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
-const pres = (decade: string): Settings => ({ ...DEFAULT_SETTINGS, decade, chamber: "president", system: "wta" });
+const pres = (decade: string): Settings => ({ ...DEFAULT_SETTINGS, decade, chamber: "president", system: "wta", parties: eraParties(decade as DecadeId) });
 const ev = (decade: string) => {
   const r = sim.run(pres(decade));
   return Object.fromEntries(r.parties.map((p, j) => [p.id, r.totals[j]]));

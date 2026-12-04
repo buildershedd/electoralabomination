@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
-import type { Settings } from "../engine/types.ts";
+import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
+import { EMBLEMS } from "../data/emblems.ts";
+import type { PartyDef, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS, nearestPreset } from "../engine/defaults.ts";
 import { encodeShare, fromB32, unpackSettings } from "./share.ts";
 
@@ -100,7 +102,10 @@ function sanitize(raw: unknown): Settings | null {
     .filter((p) => p && typeof p.id === "string" && Array.isArray(p.pos) && !seen.has(p.id) && (seen.add(p.id), true))
     .slice(0, 27)
     .map((p) => {
-      const builtin = DEFAULT_SETTINGS.parties.find((b) => b.id === p.id);
+      const builtin = DEFAULT_SETTINGS.parties.find((b) => b.id === p.id) ?? ERA_PARTIES.get(p.id);
+      const extra: Partial<PartyDef> = {};
+      if (typeof p.seed === "number" && Number.isFinite(p.seed) && p.seed >= 0 && p.seed <= 100) extra.seed = p.seed;
+      if (typeof p.emblem === "string" && p.emblem in EMBLEMS) extra.emblem = p.emblem;
       return {
         ...p,
         name: typeof p.name === "string" ? p.name : (builtin?.name ?? p.id),
@@ -108,6 +113,9 @@ function sanitize(raw: unknown): Settings | null {
         color: typeof p.color === "string" && p.color ? p.color : (builtin?.color ?? "#888888"),
         pos: vec(p.pos, -3, 3, 0),
         imp: vec(p.imp, -3, 3, 2),
+        seed: undefined,
+        emblem: undefined,
+        ...extra,
       };
     });
   const ids = new Set(merged.parties.map((p) => p.id));
@@ -123,6 +131,17 @@ function sanitize(raw: unknown): Settings | null {
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
   if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";
   if (typeof merged.decade !== "string" || !DECADE_IDS.includes(merged.decade as DecadeId) || merged.decade === "2020") merged.decade = undefined;
+  // a past election's starting year must be one with results, on the census of its own template
+  const tpl = PRES_TEMPLATES.find((x) => x.year === merged.year);
+  if (!tpl || (tpl.decade === "2020" ? merged.decade !== undefined : merged.decade !== tpl.decade)) merged.year = undefined;
+  // a past decade saved with today's untouched parties (links from before each era had its own): the era's parties
+  const era = slateKey((merged.decade ?? "2020") as DecadeId, merged.year);
+  const untouched = (ps: PartyDef[]) => ps.length === DEFAULT_SETTINGS.parties.length && ps.every((p, i) => { const b = DEFAULT_SETTINGS.parties[i]; return p.id === b.id && p.name === b.name && p.pos.every((v, k) => v === b.pos[k]); });
+  if (era !== "2024" && !merged.template && untouched(merged.parties)) {
+    merged.parties = eraParties((merged.decade ?? "2020") as DecadeId, merged.year);
+    merged.removed = [];
+    merged.tweaks = {};
+  }
   // the 2026 House vote only exists in the 2020s
   if (merged.decade && merged.baseline === "2026") merged.baseline = "2024";
   merged.tickets = sanitizeTickets(merged.tickets);

@@ -1,4 +1,4 @@
-// A party's symbol: an uploaded shape, or the bundled election symbol, filled with the party colour
+// A party's symbol: an uploaded shape, its era's ballot emblem, or the bundled election symbol, filled with the party colour
 // (or white on a party-coloured tile). A chosen symbol replaces the election symbol; clearing it
 // brings the election symbol back. With neither, a plain swatch.
 import type { CSSProperties } from "react";
@@ -6,6 +6,7 @@ import type { PartyDef } from "../engine/types.ts";
 import { picKey, usePictures } from "../state/pictures.ts";
 import { cssColor } from "./util.ts";
 import { defaultLogo, logoAspect } from "../data/logos.ts";
+import { EMBLEMS } from "../data/emblems.ts";
 
 export function useSymbol(id: string): string | undefined {
   return usePictures()[picKey(id, "sym")];
@@ -23,7 +24,8 @@ function symbolSize(id: string, className: string): CSSProperties {
 
 export function Symbol({ party, className = "sw", onTile = false }: { party: PartyDef; className?: string; onTile?: boolean }) {
   const chosen = useSymbol(party.id);
-  const src = chosen ?? defaultLogo(party.id);
+  const emblem = party.emblem ? EMBLEMS[party.emblem] : undefined;
+  const src = chosen ?? emblem ?? defaultLogo(party.id);
   if (!src) return <i className={className} style={{ background: cssColor(party) }} aria-hidden="true" />;
   const mask = `url("${src}")`;
   return (
@@ -33,7 +35,7 @@ export function Symbol({ party, className = "sw", onTile = false }: { party: Par
         background: onTile ? "#fff" : cssColor(party),
         WebkitMaskImage: mask,
         maskImage: mask,
-        ...(chosen ? {} : symbolSize(party.id, className)),
+        ...(chosen || emblem ? {} : symbolSize(party.id, className)),
       }}
       aria-hidden="true"
     />

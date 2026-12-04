@@ -3,6 +3,8 @@
 import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { eraParties } from "../data/eras.ts";
+import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 
 const B32 = "abcdefghijklmnopqrstuvwxyz234567";
 
@@ -41,6 +43,7 @@ export function fromB32(str: string): Uint8Array {
 
 const KEY: Record<string, string> = {
   decade: "e",
+  year: "v",
   chamber: "c",
   houseSize: "z",
   system: "y",
@@ -68,9 +71,10 @@ const flip = (m: Record<string, string>) => Object.fromEntries(Object.entries(m)
 
 const cloneParty = (p: PartyDef): PartyDef => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 });
 
-/** The slate a template produces: the American parties, plus that country's, unchanged. */
-export function slateFor(template?: string): PartyDef[] {
-  const us = DEFAULT_SETTINGS.parties.map(cloneParty);
+/** The slate a template produces: the era's American parties, plus that country's, unchanged. */
+export function slateFor(template?: string, decade?: string, year?: number): PartyDef[] {
+  const d = DECADE_IDS.includes(decade as DecadeId) ? (decade as DecadeId) : "2020";
+  const us = (template && template !== "us") || (d === "2020" && (year === undefined || year === 2024)) ? DEFAULT_SETTINGS.parties.map(cloneParty) : eraParties(d, year);
   const tpl = template ? TEMPLATES.find((t) => t.id === template) : undefined;
   if (!tpl || template === "us") return us;
   return [...us, ...tpl.parties.map(cloneParty)];
@@ -152,7 +156,7 @@ const bit = (v: boolean) => (v ? 1 : 0);
 /** The compact object a share link encodes. Empty when nothing differs from the defaults. */
 export function packSettings(s: Settings): Record<string, unknown> {
   const template = s.template;
-  const base = slateFor(template);
+  const base = slateFor(template, s.decade, s.year);
   const tpl = template ? TEMPLATES.find((t) => t.id === template) : undefined;
   const usIds = DEFAULT_SETTINGS.parties.map((p) => p.id);
   const out: Record<string, unknown> = {};
@@ -162,6 +166,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   };
 
   if (s.decade && s.decade !== "2020") put("decade", s.decade);
+  if (s.year) put("year", s.year);
   if (s.chamber !== DEFAULT_SETTINGS.chamber) put("chamber", CHAMBER[s.chamber] ?? s.chamber);
   if (s.houseSize !== DEFAULT_SETTINGS.houseSize) put("houseSize", s.houseSize);
   if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);
@@ -206,7 +211,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.tickets && Object.keys(s.tickets).length) {
     const tickets: Record<string, unknown[]> = {};
     for (const [id, tk] of Object.entries(s.tickets)) {
-      tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div];
+      tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div, ...(tk.baked ? [1] : [])];
     }
     put("tickets", tickets);
   }
@@ -218,13 +223,13 @@ function expandTickets(raw: unknown): Record<string, Ticket> {
   const out: Record<string, Ticket> = {};
   for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
     if (Array.isArray(v)) {
-      const [pn, ph, pd, vn, vh, vd] = v;
+      const [pn, ph, pd, vn, vh, vd, baked] = v;
       const cand = (name: unknown, home: unknown, div: unknown) => ({
         name: typeof name === "string" ? name : "",
         home: typeof home === "string" ? home : null,
         div: (Array.isArray(div) ? div : [0, 0, 0]) as Vec3,
       });
-      out[id] = { pres: cand(pn, ph, pd), vp: cand(vn, vh, vd) };
+      out[id] = { pres: cand(pn, ph, pd), vp: cand(vn, vh, vd), ...(baked === 1 ? { baked: true } : {}) };
     } else if (v && typeof v === "object") out[id] = v as Ticket;
   }
   return out;
@@ -246,7 +251,7 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
   if (o.splitMeNe === 0 || o.splitMeNe === 1) o.splitMeNe = o.splitMeNe === 1;
 
   const template = typeof o.template === "string" ? o.template : undefined;
-  const base = slateFor(template);
+  const base = slateFor(template, typeof o.decade === "string" ? o.decade : undefined, typeof o.year === "number" ? o.year : undefined);
   if (Array.isArray(o.parties)) {
     o.parties = (o.parties as unknown[]).map((row) => (Array.isArray(row) ? unpackParty(row) : row));
   } else if (o.parties && typeof o.parties === "object") {
@@ -256,7 +261,7 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
       const d = patch[p.id];
       return d && typeof d === "object" && !Array.isArray(d) ? applyDelta(p, d as Record<string, unknown>) : p;
     }).concat(extras);
-  } else if (template) o.parties = base;
+  } else o.parties = base;
 
   if (template && template !== "us") {
     const tpl = TEMPLATES.find((t) => t.id === template);

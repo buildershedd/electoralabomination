@@ -7,6 +7,8 @@ import { Contest } from "./Ballot.tsx";
 import { fmt, num, pct } from "./util.ts";
 import { lang, localParty, plainParty, t, type Key } from "../i18n/core.ts";
 import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { eraParties } from "../data/eras.ts";
+import { decadeOf } from "../data/decades.ts";
 import { commonsUrl, defaultLogo, LOGO_SOURCES } from "../data/logos.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { Symbol, useSymbol } from "./Symbol.tsx";
@@ -138,7 +140,8 @@ export default function Parties() {
     const tpl = TEMPLATES.find((x) => x.id === id);
     if (!tpl) return;
     const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
-    if (id === "us") update(() => ({ parties: us, removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" }));
+    // back to American parties: the ones of the scenario's own era
+    if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" }));
     else
       update(() => ({
         parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }, id))],
@@ -175,7 +178,7 @@ export default function Parties() {
         </select>
       </div>
       <p className="sub-note">{t("tpl.note")}</p>
-      <LogoCredits ids={s.parties.filter((x) => !(s.template && !x.custom && removed.has(x.id))).map((x) => x.id)} />
+      <LogoCredits ids={s.parties.filter((x) => !x.emblem && !(s.template && !x.custom && removed.has(x.id))).map((x) => x.id)} />
       <ul className="parties">
         {s.parties.map((raw, j) => {
           // with a template on, the American parties it replaced stay hidden

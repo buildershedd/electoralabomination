@@ -2,6 +2,7 @@
 // side by side with their pictures, electoral and popular votes, swing against the 2024 baseline, a
 // results map, and who held the office before and after. It can be copied as {{Infobox election}}
 // wikitext to paste into a wiki.
+import { INCUMBENT_BY_YEAR } from "../data/eras.ts";
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
@@ -29,8 +30,9 @@ const INCUMBENT: Record<string, [string, string] | null> = {
   "2030": null,
 };
 /** the election year an infobox starts with: the decade's own, or the next one for the 2020s and 2030s */
-const startYear = (decade: string | undefined) => {
-  const d = decadeOf(decade);
+const startYear = (s: { decade?: string; year?: number }) => {
+  if (s.year) return s.year;
+  const d = decadeOf(s.decade);
   return d.id === "2020" ? 2028 : d.id === "2030" ? 2032 : d.year;
 };
 
@@ -185,7 +187,7 @@ function InfoboxDialog() {
   const { run, settings } = useContext(RunCtx);
   const ib = useInfobox(run, settings);
   const locale = lang().locale;
-  const defaultTitle = t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(settings.decade)) });
+  const defaultTitle = t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(settings)) });
   const [isThemed, setThemed] = useState(themed);
   const flipThemed = () => {
     themed = !isThemed;
@@ -198,7 +200,7 @@ function InfoboxDialog() {
   };
   const [title, setTitle] = useState(defaultTitle);
   const [copied, setCopied] = useState(false);
-  const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? startYear(settings.decade));
+  const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? startYear(settings));
   const step = ib.pres ? 4 : 2;
   const close = () => setOpen(false);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -209,7 +211,7 @@ function InfoboxDialog() {
     return () => window.removeEventListener("keydown", k);
   }, []);
   const winner = ib.winnerJ >= 0 ? ib.cols.find((c) => c.j === ib.winnerJ) : undefined;
-  const inc = INCUMBENT[decadeOf(settings.decade).id];
+  const inc = settings.year ? INCUMBENT_BY_YEAR[settings.year] ?? null : INCUMBENT[decadeOf(settings.decade).id];
   const beforeName = ib.pres ? (inc ? inc[0] : "—") : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]).name : t("ib.none");
   const incParty = inc ? run.parties.find((p) => p.id === inc[1]) : undefined;
   const beforeParty = ib.pres ? (incParty ? localParty(incParty) : null) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;

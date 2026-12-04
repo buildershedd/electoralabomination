@@ -35,8 +35,11 @@ export function withTickets(s: Settings): Settings {
   const parties = s.parties.map((p) => {
     const t = tk[p.id];
     if (!t || removed.has(p.id)) return p;
-    bump(t.pres.home, p.id, HOME_PRES);
-    bump(t.vp.home, p.id, HOME_VP);
+    // a past election's ticket: its home-state lift is already in that year's results
+    if (!t.baked) {
+      bump(t.pres.home, p.id, HOME_PRES);
+      bump(t.vp.home, p.id, HOME_VP);
+    }
     const d = ticketShift(t);
     return d.some((v) => v !== 0) ? { ...p, pos: p.pos.map((v, k) => v + d[k]) as Vec3 } : p;
   });
@@ -54,7 +57,7 @@ export function sanitizeTickets(raw: unknown): Record<string, Ticket> {
   };
   for (const [id, t] of Object.entries(raw as Record<string, unknown>)) {
     const o = (t && typeof t === "object" ? t : {}) as Partial<Ticket>;
-    out[id] = { pres: cand(o.pres), vp: cand(o.vp) };
+    out[id] = { pres: cand(o.pres), vp: cand(o.vp), ...(o.baked === true ? { baked: true } : {}) };
   }
   return out;
 }

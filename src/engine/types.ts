@@ -33,6 +33,10 @@ export interface PartyDef {
   pos: Vec3;
   imp: Vec3;
   custom?: boolean;
+  /** its real national vote share (%) in its slate's year: shares each state's starting third-party vote among the minor parties */
+  seed?: number;
+  /** a historic ballot emblem (data/emblems.ts), shown instead of the bundled symbol */
+  emblem?: string;
 }
 
 /** A presidential or vice-presidential candidate. */
@@ -46,6 +50,8 @@ export interface Candidate {
 export interface Ticket {
   pres: Candidate;
   vp: Candidate;
+  /** the home-state bonuses are already in the starting results (a past election's ticket) */
+  baked?: boolean;
 }
 
 export type Chamber = "house" | "senate" | "president";
@@ -56,6 +62,8 @@ export type Baseline = "2024" | "2026" | "ideology";
 export interface Settings {
   /** the decade (census) the election is set in, e.g. "1930"; absent = the 2020s */
   decade?: string;
+  /** the presidential election the starting point is built from, when not the decade's own (a past election template) */
+  year?: number;
   chamber: Chamber;
   houseSize: number;
   system: System;

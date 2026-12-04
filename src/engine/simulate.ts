@@ -8,6 +8,7 @@ import { MAP_LEAN, planGroup } from "./defaults.ts";
 import type { GeoData, Units } from "./geo.ts";
 import type { Plan } from "./redistrict.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
+import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 
 export interface PlanProvider {
   /**
@@ -67,6 +68,10 @@ export class Simulator {
   private readonly worlds = new Map<string, World>();
   /** the decade the last call was for */
   private decade: DecadeId = "2020";
+  /** the election year its starting point comes from */
+  private year = 2024;
+  /** decade, year and slate of the world in use: what every per-world cache is keyed by */
+  private worldKey = "2020@2024@2024";
   history: HistoryProvider | null = null;
   private offsetCache = new Map<string, number[]>();
   geo: GeoData | null = null;
@@ -91,7 +96,7 @@ export class Simulator {
   private areaIdeology(key: object, e: EntityDef, baseline: Settings["baseline"], d: ArrayLike<number>, r: ArrayLike<number>, t: ArrayLike<number>, pop: ArrayLike<number>, area: ArrayLike<number>): Ideo {
     let byMode = this.ideoCache.get(key);
     if (!byMode) this.ideoCache.set(key, (byMode = new Map()));
-    const mode = `${baseline}@${this.decade}`;
+    const mode = `${baseline}@${this.worldKey}`;
     const hit = byMode.get(mode);
     if (hit) return hit;
     const n = d.length;
@@ -130,7 +135,7 @@ export class Simulator {
 
   /** A plan's districts, as areas (see areaIdeology). */
   districtIdeology(plan: Plan, u0: Units, e: EntityDef, baseline: Settings["baseline"]): Ideo {
-    const cached = this.ideoCache.get(plan)?.get(`${baseline}@${this.decade}`);
+    const cached = this.ideoCache.get(plan)?.get(`${baseline}@${this.worldKey}`);
     if (cached) return cached;
     const u = this.unitsIn(u0);
     const n = plan.n;
@@ -251,15 +256,15 @@ export class Simulator {
 
   constructor(entities: EntityDef[], builtins: PartyDef[]) {
     this.builtins = builtins;
-    const w = this.makeWorld(entities, null);
-    this.worlds.set("2020", w);
+    const w = this.makeWorld(entities, null, builtins);
+    this.worlds.set(this.worldKey, w);
     this.entities = w.entities;
     this.model = w.model;
     this.seatsAt435 = w.seatsAt435;
   }
 
-  private makeWorld(entities: EntityDef[], seats: Record<string, number> | null): World {
-    const model = new VoteModel(entities, this.builtins);
+  private makeWorld(entities: EntityDef[], seats: Record<string, number> | null, builtins: PartyDef[]): World {
+    const model = new VoteModel(entities, builtins);
     const usPops = Object.fromEntries(entities.filter((e) => e.kind === "state").map((e) => [e.id, e.pop]));
     const seatsAt435 = seats ? { ...seats } : huntingtonHill(usPops, 435);
     const usTotal = entities.reduce((a, e) => (e.kind === "state" ? a + e.pop : a), 0);
@@ -268,25 +273,30 @@ export class Simulator {
     return { entities, model, seatsAt435 };
   }
 
-  /** switch to the decade these settings are set in (each decade's model is built once) */
+  /** switch to the decade (and starting year) these settings are set in; each world is built once */
   use(s: Settings) {
     const d = decadeOf(s.decade).id;
-    if (d === this.decade) return;
-    let w = this.worlds.get(d);
+    const y = s.year !== undefined && START_YEARS.includes(s.year) ? s.year : DECADES[d].year;
+    const slate = slateKey(d, s.year);
+    const key = `${d}@${y}@${slate}`;
+    if (key === this.worldKey) return;
+    let w = this.worlds.get(key);
     if (!w) {
-      w = this.makeWorld(entitiesFor(d), decadeSeats(d));
-      this.worlds.set(d, w);
+      // the 2020s from 2024 with today's parties is the world built at start-up
+      w = this.makeWorld(entitiesFor(d, y), decadeSeats(d), slate === "2024" ? this.builtins : eraParties(d, s.year));
+      this.worlds.set(key, w);
     }
     this.entities = w.entities;
     this.model = w.model;
     this.seatsAt435 = w.seatsAt435;
     this.decade = d;
+    this.year = y;
+    this.worldKey = key;
   }
 
-  /** the year the current decade starts from, when its county votes differ from the 2024 map's */
+  /** the year the current world starts from, when its county votes differ from the 2024 map's */
   private pastYear(): number | null {
-    const y = DECADES[this.decade].year;
-    return y === 2024 ? null : y;
+    return this.year === 2024 ? null : this.year;
   }
   /** the current decade's county votes (undefined: 2024's, or still loading) */
   private pastVotes(): Map<string, [number, number, number]> | undefined {
@@ -367,7 +377,7 @@ export class Simulator {
   }
 
   private offsets(e: EntityDef, n: number, s: Settings, drawerSign: number): number[] {
-    const key = `${e.id}|${n}|${drawerSign}`;
+    const key = `${this.worldKey}|${e.id}|${n}|${drawerSign}`;
     let o = this.offsetCache.get(key);
     if (!o) {
       const nat = naturalOffsets(n, spreadFor(this.seatsAt435[e.id] ?? 1));

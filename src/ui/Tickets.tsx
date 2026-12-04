@@ -9,7 +9,7 @@ import { ENTITIES } from "../data/base.ts";
 import { compareNames, localParty, placeName, shownName, t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
-import { Contest } from "./Ballot.tsx";
+import { Contest, ElectionPick } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { cssColor, fmt, pct, signed } from "./util.ts";
 
@@ -127,10 +127,14 @@ export function TicketEditor() {
   const set = (pid: string, role: Role, c: Candidate, field: string) =>
     update((st) => {
       const cur = st.tickets[pid] ?? emptyTicket();
-      return { tickets: { ...st.tickets, [pid]: { ...cur, [role]: c } } };
+      // a new home state is a real change: its bonus counts from now on (the old one stays in the results)
+      const baked = cur.baked && field !== "home";
+      const { baked: _b, ...rest } = cur;
+      return { tickets: { ...st.tickets, [pid]: { ...rest, [role]: c, ...(baked ? { baked: true } : {}) } } };
     }, `ticket:${pid}:${role}:${field}`);
   return (
     <Contest id="tickets" title={t("tk.q")} note={t("tk.note", { p: HOME_PRES, v: HOME_VP })}>
+      <ElectionPick s={s} />
       <ul className="tickets">
         {s.parties
           .filter((p) => !removed.has(p.id))

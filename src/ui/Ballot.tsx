@@ -3,7 +3,8 @@ import type { Chamber, Settings, System } from "../engine/types.ts";
 import { sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import Cli from "./Cli.tsx";
-import { update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
+import { getState, update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
+import { eraParties, PRES_TEMPLATES, templateSettings } from "../data/eras.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { fmt, pct } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
@@ -100,8 +101,43 @@ export function chooseChamber(c: Chamber) {
 export function chooseDecade(d: DecadeId) {
   update((s) => {
     const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
-    return { decade: d === "2020" ? undefined : d, houseSize: sizePresets(s.expanded, d)[i].n, baseline: d !== "2020" && s.baseline === "2026" ? "2024" : s.baseline };
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize: sizePresets(s.expanded, d)[i].n, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
+    // another country's slate stays; otherwise the decade brings its own parties (custom ones stay too)
+    if (s.template) return base;
+    const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
+    const ids = new Set(parties.map((p) => p.id));
+    const keep = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).filter(([id]) => ids.has(id)));
+    return { ...base, parties, removed: s.removed.filter((id) => ids.has(id)), majors: ["D", "R"], heirs: undefined, tweaks: keep(s.tweaks), tickets: Object.fromEntries(Object.entries(s.tickets).filter(([id, tk]) => ids.has(id) && !tk.baked)) };
   });
+}
+
+/** Start from a past presidential election: its census, parties, tickets and state results. */
+export function chooseElection(year: number | null) {
+  if (year === null) {
+    const s = getState().settings;
+    return chooseDecade(decadeOf(s.decade).id);
+  }
+  const patch = templateSettings(year);
+  if (patch) update(() => patch);
+}
+
+/** the past election the settings are set at, if any */
+export const electionOf = (s: Settings) => s.year ?? null;
+
+export function ElectionPick({ s, id = "past-election" }: { s: Settings; id?: string }) {
+  return (
+    <div className="tpl-row past-row">
+      <label htmlFor={id}>{t("pe.label")}</label>
+      <select id={id} value={electionOf(s) ?? ""} onChange={(e) => chooseElection(e.target.value ? Number(e.target.value) : null)}>
+        <option value="">{t("pe.none")}</option>
+        {PRES_TEMPLATES.map((x) => (
+          <option key={x.year} value={x.year}>
+            {t("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") })}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 function DecadePick({ s }: { s: Settings }) {
@@ -116,6 +152,8 @@ function DecadePick({ s }: { s: Settings }) {
           );
         })}
       </div>
+      <ElectionPick s={s} id="past-election-dec" />
+      <p className="sub-note">{t("pe.note")}</p>
     </Contest>
   );
 }

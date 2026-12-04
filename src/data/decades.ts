@@ -91,16 +91,18 @@ function positionIn(e: EntityDef, decade: DecadeId, two: number, nat: number): V
   return [econ, dipl, cult];
 }
 
-const cache = new Map<DecadeId, EntityDef[]>();
+const cache = new Map<string, EntityDef[]>();
 /** The places in play in a decade, with that decade's populations, starting results and positions. */
-export function entitiesFor(decade: DecadeId): EntityDef[] {
-  if (decade === "2020") return ENTITIES;
-  const hit = cache.get(decade);
-  if (hit) return hit;
+export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
   const d = DECADES[decade];
-  const pops = DECADE_POP[String(d.census)] ?? {};
-  const seats = decadeSeats(decade) ?? {};
-  const res = PRES_RESULTS[String(d.year)] ?? {};
+  const y = year ?? d.year;
+  if (decade === "2020" && y === 2024) return ENTITIES;
+  const key = `${decade}@${y}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const pops = decade === "2020" ? {} : (DECADE_POP[String(d.census)] ?? {});
+  const seats = decadeSeats(decade) ?? Object.fromEntries(ENTITIES.filter((e) => e.kind === "state").map((e) => [e.id, 1]));
+  const res = PRES_RESULTS[String(y)] ?? {};
   const res24 = PRES_RESULTS["2024"] ?? {};
   let nd = 0;
   let nt = 0;
@@ -128,7 +130,7 @@ export function entitiesFor(decade: DecadeId): EntityDef[] {
       pos: positionIn(e, decade, two, nat),
     });
   }
-  cache.set(decade, out);
+  cache.set(key, out);
   return out;
 }
 

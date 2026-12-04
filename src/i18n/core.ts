@@ -16,6 +16,7 @@ import { haw } from "./haw.ts";
 import { PLACE_NAMES } from "./places.ts";
 import type { PartyDef, RunResult } from "../engine/types.ts";
 import { BUILTIN_PARTIES } from "../data/base.ts";
+import { ERA_PARTIES } from "../data/eras.ts";
 
 export type Key = keyof typeof en;
 export type Plural = { zero?: string; one?: string; two?: string; few?: string; many?: string; other: string };
@@ -172,8 +173,8 @@ export function placeName(id: string, english: string): string {
   return n ? (L.id === "la" ? romanise(n) : n) : L.id === "la" ? romanise(english) : english;
 }
 
-const BUILTIN = new Map(BUILTIN_PARTIES.map((p) => [p.id, p]));
-const PARTY_IDS = new Set(["D", "R", "L", "G", "C", "F", "P"]);
+const BUILTIN = new Map([...ERA_PARTIES, ...BUILTIN_PARTIES.map((p) => [p.id, p] as const)]);
+const PARTY_IDS = new Set(["D", "R", "L", "G", "C", "F", "P", "SP", "CP", "SLP", "PRO", "SRD", "PROG", "UD", "AI", "IND"]);
 /** Built-in party names follow the language until the user renames them. */
 export function localParty(p: PartyDef): PartyDef {
   const b = BUILTIN.get(p.id);
