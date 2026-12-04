@@ -14,6 +14,7 @@ import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 import { RIB_ICON, RibbonAppMenu, RibbonView } from "./Ribbon.tsx";
+import { WinSection } from "./PopWindow.tsx";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
 export function openBallotTab(id: string) {
@@ -334,11 +335,13 @@ export default function Ballot() {
                 ))}
               </div>
             </div>
-            <div className="sub-row">
-              <label className="sub-label" htmlFor="threshold">{t("sys.threshold")}</label>
-              <input id="threshold" type="range" min={0} max={10} step={0.5} value={s.threshold} onChange={(e) => update({ threshold: Number(e.target.value) })} />
-              <output htmlFor="threshold">{s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : t("sys.none")}</output>
-            </div>
+            <WinSection label={t("sys.threshold")} icon={RIB_ICON.sliders(32)}>
+              <div className="sub-row">
+                <label className="sub-label" htmlFor="threshold">{t("sys.threshold")}</label>
+                <input id="threshold" type="range" min={0} max={10} step={0.5} value={s.threshold} onChange={(e) => update({ threshold: Number(e.target.value) })} />
+                <output htmlFor="threshold">{s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : t("sys.none")}</output>
+              </div>
+            </WinSection>
           </div>
         )}
         {usesDistricts && (
@@ -359,12 +362,14 @@ export default function Ballot() {
           <Oval name="baseline" checked={s.baseline === "ideology"} onChange={() => update({ baseline: "ideology" })} label={t("base.ideology")} desc={t("base.ideology.d")} />
         </div>
         <div className="sub">
-          <div className="sub-row">
-            <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
-            <input id="squeeze" type="range" min={0} max={2} step={0.05} value={s.majorEffect} onChange={(e) => update({ majorEffect: Number(e.target.value) })} />
-            <output htmlFor="squeeze">{pct(s.majorEffect * 100, 0)}</output>
-          </div>
-          <p className="sub-note">{t("base.squeezeNote")}</p>
+          <WinSection label={t("base.squeeze")} icon={RIB_ICON.sliders(32)}>
+            <div className="sub-row">
+              <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
+              <input id="squeeze" type="range" min={0} max={2} step={0.05} value={s.majorEffect} onChange={(e) => update({ majorEffect: Number(e.target.value) })} />
+              <output htmlFor="squeeze">{pct(s.majorEffect * 100, 0)}</output>
+            </div>
+            <p className="sub-note">{t("base.squeezeNote")}</p>
+          </WinSection>
         </div>
       </Contest>
 

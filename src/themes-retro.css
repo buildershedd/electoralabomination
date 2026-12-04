@@ -230,7 +230,7 @@
 /* the radio button: a sunken disc, a blue glass bead when chosen */
 :root:is([data-theme="aero"], [data-theme="view"]) .opts .opt input[type="radio"] + .oval { width: 13px; height: 13px; margin-top: 3px; border: 1px solid #8e8f8f; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #ffffff, #e9e9e9 55%, #cfcfcf); }
 :root:is([data-theme="aero"], [data-theme="view"]) .opts .opt:hover input[type="radio"] + .oval { border-color: #3c7fb1; background: radial-gradient(circle at 50% 35%, #ffffff, #def3fd 55%, #b2dcf3); }
-:root:is([data-theme="aero"], [data-theme="view"]) .opts .opt input[type="radio"]:checked + .oval { background: radial-gradient(circle at 42% 38%, #d8f6ff 0 1px, #49b5ef 2.4px, #1b67b0 4.4px, transparent 4.8px), radial-gradient(circle at 50% 35%, #ffffff, #e9e9e9 55%, #cfcfcf); }
+:root:is([data-theme="aero"], [data-theme="view"]) .opts .opt input[type="radio"]:checked + .oval { background: radial-gradient(circle at 50% 50%, #d8f6ff 0 0.8px, #49b5ef 2.2px, #1b67b0 3.6px, rgba(27, 103, 176, 0) 4.2px), radial-gradient(circle at 50% 35%, #ffffff, #f1f1f1 55%, #d4d4d4); }
 /* the check box */
 :root:is([data-theme="aero"], [data-theme="view"]) .opt input[type="checkbox"] + .oval { width: 13px; height: 13px; margin-top: 3px; border: 1px solid #8e8f8f; border-radius: 0; background: linear-gradient(135deg, #d9d9d9, #ffffff); box-shadow: inset 0 0 0 1px #f4f4f4, inset 0 0 0 2px #cfcfcf; }
 :root:is([data-theme="aero"], [data-theme="view"]) .opt:hover input[type="checkbox"] + .oval { border-color: #3c7fb1; background: linear-gradient(135deg, #b2dcf3, #def3fd); }

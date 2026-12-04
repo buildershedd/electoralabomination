@@ -1,4 +1,5 @@
 import { useContext, useState } from "react";
+import { useTheme } from "../state/prefs.ts";
 import { PopWindow } from "./PopWindow.tsx";
 import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
@@ -123,6 +124,16 @@ export default function Parties() {
   const s = useApp((st) => st.settings);
   const { run } = useContext(RunCtx);
   const [editing, setEditing] = useState<string | null>(null);
+  // Aero keeps the ribbon to one line per party: the swing slider lives in the party's window
+  const aero = useTheme().id === "aero";
+  const swingCtl = (p: PartyDef, swing: number) => (
+    <>
+      <button type="button" className="step" aria-label={t("parties.down", { name: p.name })} onClick={() => setSwing(p.id, swing - 0.5)}>−</button>
+      <input type="range" min={-15} max={15} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setSwing(p.id, Number(e.target.value))} />
+      <button type="button" className="step" aria-label={t("parties.up", { name: p.name })} onClick={() => setSwing(p.id, swing + 0.5)}>+</button>
+      <output className="swing">{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</output>
+    </>
+  );
   const removed = new Set(s.removed);
   const majors = new Set(s.majors);
 
@@ -203,10 +214,8 @@ export default function Parties() {
               </div>
               {on && (
                 <div className="party-ctl">
-                  <button type="button" className="step" aria-label={t("parties.down", { name: p.name })} onClick={() => setSwing(p.id, swing - 0.5)}>−</button>
-                  <input type="range" min={-15} max={15} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setSwing(p.id, Number(e.target.value))} />
-                  <button type="button" className="step" aria-label={t("parties.up", { name: p.name })} onClick={() => setSwing(p.id, swing + 0.5)}>+</button>
-                  <output className="swing">{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</output>
+                  {!aero && swingCtl(p, swing)}
+                  {aero && <output className="swing">{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</output>}
                   <button type="button" className="chip" aria-pressed={majors.has(p.id)} onClick={() => toggleMajor(p.id)} title={t("parties.majorTitle")}>
                     {t("parties.major")}
                   </button>
@@ -217,6 +226,12 @@ export default function Parties() {
               )}
               {editing === p.id && (
                 <PopWindow title={t("win.party", { name: p.name })} onClose={() => setEditing(null)}>
+                  {aero && on && (
+                    <div className="party-ctl win-swing">
+                      <span className="win-swing-label" aria-hidden="true">{t("parties.swingAria", { name: p.name })}</span>
+                      {swingCtl(p, swing)}
+                    </div>
+                  )}
                   <Editor p={raw} onDone={() => setEditing(null)} />
                 </PopWindow>
               )}

@@ -422,22 +422,109 @@
 :root[data-theme="aero"] .rib-group-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; min-height: 70px; padding: 2px 1px; }
 :root[data-theme="aero"] .rib-caption { padding: 1px 6px 2px; color: #3e5f8a; font: 400 11px/14px var(--font); text-align: center; white-space: nowrap; }
 :root[data-theme="aero"] .rib-contest > .rib-group { flex: 0 1 auto; }
-/* choices: small toggle buttons, three to a column; the chosen one lit orange like Paint's Stroke */
+:root:is([data-theme="aero"], [data-theme="view"]) {
+  --ico-calendar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='22' rx='2' fill='%23fff' stroke='%235a7ba6' stroke-width='1.5'/%3E%3Cpath d='M4 8a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v4H4z' fill='%23d9473b'/%3E%3Cpath d='M10 3v6M22 3v6' stroke='%235a6b80' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M8 17h4M14 17h4M20 17h4M8 22h4M14 22h4' stroke='%238aa6c8' stroke-width='2.4'/%3E%3C/svg%3E");
+  --ico-house: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 14a10 10 0 0 1 20 0z' fill='%23e9eef5' stroke='%235a7ba6' stroke-width='1.5'/%3E%3Cpath d='M16 2v4' stroke='%235a7ba6' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='2.5' r='1.4' fill='%23d9a12b'/%3E%3Crect x='4' y='14' width='24' height='3' fill='%23cfd9e6' stroke='%235a7ba6' stroke-width='1.2'/%3E%3Cpath d='M7 17v8M11 17v8M15 17v8M19 17v8M23 17v8' stroke='%237b93b3' stroke-width='1.8'/%3E%3Crect x='3' y='25' width='26' height='4' fill='%23cfd9e6' stroke='%235a7ba6' stroke-width='1.2'/%3E%3C/svg%3E");
+  --ico-senate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 11L16 3l13 8z' fill='%23e9eef5' stroke='%235a7ba6' stroke-width='1.5' stroke-linejoin='round'/%3E%3Crect x='4' y='11' width='24' height='2.5' fill='%23cfd9e6' stroke='%235a7ba6'/%3E%3Cpath d='M7.5 14v10M12.5 14v10M19.5 14v10M24.5 14v10' stroke='%237b93b3' stroke-width='2.6'/%3E%3Crect x='3' y='24' width='26' height='4.5' fill='%23cfd9e6' stroke='%235a7ba6' stroke-width='1.2'/%3E%3C/svg%3E");
+  --ico-president: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%232f5fae' stroke='%231d3f7a' stroke-width='1.5'/%3E%3Cpath d='M16 6l2.9 6.6 7.1.6-5.4 4.7 1.6 7L16 21.2 9.8 24.9l1.6-7L6 13.2l7.1-.6z' fill='%23f4d35e' stroke='%23b8901e' stroke-width='.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ico-seats: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%232f6bc4'%3E%3Ccircle cx='6' cy='24' r='2.6'/%3E%3Ccircle cx='9' cy='16' r='2.6'/%3E%3Ccircle cx='14' cy='10' r='2.6'/%3E%3C/g%3E%3Cg fill='%23d9473b'%3E%3Ccircle cx='18' cy='10' r='2.6'/%3E%3Ccircle cx='23' cy='16' r='2.6'/%3E%3Ccircle cx='26' cy='24' r='2.6'/%3E%3C/g%3E%3Cg fill='%237b93b3'%3E%3Ccircle cx='13' cy='20' r='2.3'/%3E%3Ccircle cx='19' cy='20' r='2.3'/%3E%3Ccircle cx='16' cy='15' r='2.3'/%3E%3C/g%3E%3C/svg%3E");
+  --ico-fptp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='13' width='22' height='15' rx='1.5' fill='%237b93b3' stroke='%234a6285' stroke-width='1.4'/%3E%3Crect x='11' y='13' width='10' height='2' fill='%232d3e57'/%3E%3Cpath d='M10 4h12v12H10z' fill='%23fff' stroke='%235a7ba6' stroke-width='1.4'/%3E%3Cpath d='M12.5 9.5l2.5 2.5 4.5-5' fill='none' stroke='%232f8a3a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ico-pr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23d9473b' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M16 16V4a12 12 0 0 1 10.4 18z' fill='%232f6bc4' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M16 16l10.4 6A12 12 0 0 1 16 28z' fill='%23f4c542' stroke='%23fff' stroke-width='1'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%235a6b80' stroke-width='1.2'/%3E%3C/svg%3E");
+  --ico-mmp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M14 4a12 12 0 1 0 0 24z' fill='%232f6bc4' stroke='%235a6b80' stroke-width='1.2'/%3E%3Cpath d='M14 16L4 10' stroke='%23fff' stroke-width='1.2'/%3E%3Crect x='17' y='14' width='12' height='12' rx='1.2' fill='%237b93b3' stroke='%234a6285' stroke-width='1.2'/%3E%3Cpath d='M19 6h8v9h-8z' fill='%23fff' stroke='%235a7ba6' stroke-width='1.2'/%3E%3Cpath d='M20.5 10.5l1.8 1.8 3-3.4' fill='none' stroke='%232f8a3a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --ico-parallel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='14' width='5' height='14' fill='%232f6bc4'/%3E%3Crect x='10' y='8' width='5' height='20' fill='%23d9473b'/%3E%3Crect x='17' y='18' width='5' height='10' fill='%232f6bc4'/%3E%3Crect x='23' y='11' width='5' height='17' fill='%23d9473b'/%3E%3Cpath d='M2 28.5h28' stroke='%235a6b80' stroke-width='1.6'/%3E%3Cpath d='M16 4v24' stroke='%235a6b80' stroke-width='1' stroke-dasharray='2 2'/%3E%3C/svg%3E");
+  --ico-wta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 4h14v7a7 7 0 0 1-14 0z' fill='%23f4c542' stroke='%23b8901e' stroke-width='1.4'/%3E%3Cpath d='M9 7H5a4 4 0 0 0 4 6M23 7h4a4 4 0 0 1-4 6' fill='none' stroke='%23b8901e' stroke-width='1.6'/%3E%3Cpath d='M14 18h4v5h-4z' fill='%23e0b23a'/%3E%3Crect x='9' y='23' width='14' height='5' rx='1' fill='%238a6d2b'/%3E%3C/svg%3E");
+  --ico-ballot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 3h14l5 5v21H7z' fill='%23fff' stroke='%235a7ba6' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='12' r='2.5' fill='%231d2b3a'/%3E%3Ccircle cx='12' cy='19' r='2.5' fill='none' stroke='%235a6b80' stroke-width='1.2'/%3E%3Cpath d='M16 12h7M16 19h7M10 25h13' stroke='%238aa6c8' stroke-width='1.8'/%3E%3C/svg%3E");
+  --ico-midterm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='22' rx='2' fill='%23fff' stroke='%235a7ba6' stroke-width='1.5'/%3E%3Cpath d='M4 8a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v4H4z' fill='%232f6bc4'/%3E%3Cpath d='M10 3v6M22 3v6' stroke='%235a6b80' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10 20l4 4 8-8' fill='none' stroke='%232f8a3a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ico-compass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23fff' stroke='%235a7ba6' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23cfd9e6' stroke-width='1'/%3E%3Cpath d='M16 5l3.5 11H12.5z' fill='%23d9473b'/%3E%3Cpath d='M16 27l-3.5-11h7z' fill='%232f6bc4'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%231d2b3a'/%3E%3C/svg%3E");
+  --ico-axes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 16V4M16 16L5 23M16 16l11 7' stroke='%235a6b80' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='4' r='3' fill='%23d9473b'/%3E%3Ccircle cx='5' cy='23' r='3' fill='%232f6bc4'/%3E%3Ccircle cx='27' cy='23' r='3' fill='%232f8a3a'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%231d2b3a'/%3E%3C/svg%3E");
+  --ico-people: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='10' r='4.5' fill='%235b8fd6' stroke='%232c5aa0' stroke-width='1.2'/%3E%3Cpath d='M3 26c0-5 3.6-8 8-8s8 3 8 8z' fill='%235b8fd6' stroke='%232c5aa0' stroke-width='1.2'/%3E%3Ccircle cx='22' cy='11' r='4' fill='%23e07a5f' stroke='%23a54a32' stroke-width='1.2'/%3E%3Cpath d='M16 26c0-4.5 2.7-7.5 6-7.5s7 3 7 7.5z' fill='%23e07a5f' stroke='%23a54a32' stroke-width='1.2'/%3E%3C/svg%3E");
+  --ico-globe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.5' fill='%235aa0e6' stroke='%232c5aa0' stroke-width='1.4'/%3E%3Cpath d='M9 9c3 1 3 4 6 4s2 4 0 6-1 5 1 6M20 6c-1 3 2 4 4 5s3 4 1 7' fill='%236fbf5a' stroke='%233f8a33' stroke-width='1.2' stroke-linejoin='round'/%3E%3Cpath d='M8 12c2 0 3 2 2 4s-3 2-4 1' fill='%236fbf5a'/%3E%3Cellipse cx='12' cy='9' rx='5' ry='3' fill='%23fff' opacity='.35'/%3E%3C/svg%3E");
+}
+
+/* choices: large ribbon buttons in one row, an icon over the label; the chosen one lit orange like
+   Paint's Stroke button. The radio itself stays for screen readers and the keyboard. */
 :root[data-theme="aero"] .ballot.mode-ribbon .opts, :root[data-theme="aero"] .ballot.mode-ribbon .opts.two {
-  display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, 22px); grid-template-columns: none; grid-auto-columns: max-content; gap: 1px 3px; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px; grid-template-columns: none; padding: 0;
 }
-:root[data-theme="aero"] .ballot.mode-ribbon .opt:has(input[type="checkbox"]):not(.opts > .opt) { background: transparent; border-color: transparent; box-shadow: none; }
-:root[data-theme="aero"] .ballot.mode-ribbon .opt {
-  display: flex; align-items: center; gap: 5px; min-height: 0; height: 22px; max-width: 260px; padding: 0 6px 0 3px;
-  border: 1px solid transparent; border-radius: 2px; background: transparent; box-shadow: none;
+:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  width: auto; min-width: 54px; max-width: 96px; height: auto; min-height: 66px; padding: 3px 5px 2px;
+  border: 1px solid transparent; border-radius: 2px; background: transparent; box-shadow: none; text-align: center;
 }
+:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt::before {
+  content: ""; flex: none; width: 32px; height: 32px; background: var(--ico, var(--ico-ballot)) center / contain no-repeat;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt .oval { position: absolute; width: 1px; height: 1px; opacity: 0; }
 :root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt:hover { border-color: #e3c06b; background: linear-gradient(#fffbe6, #ffeab0 50%, #ffdd88 51%, #ffeab0); }
-:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt:has(input:checked) { border-color: #c28a30; background: linear-gradient(#fde7b0, #fbd582 50%, #f9c55a 51%, #fbdc94); box-shadow: inset 0 1px 2px rgba(150,95,20,.35); }
+:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt:has(input:checked) { border-color: #c28a30; background: linear-gradient(#fde7b0, #fbd582 50%, #f9c55a 51%, #fbdc94); box-shadow: inset 0 1px 2px rgba(150, 95, 20, 0.35); }
+:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt:has(input:focus-visible) { outline: 1px dotted #000; outline-offset: -3px; }
 :root[data-theme="aero"] .ballot.mode-ribbon .opt-text { display: block; min-width: 0; }
-:root[data-theme="aero"] .ballot.mode-ribbon .opt-label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/20px var(--font); color: #1a1a1a; }
+:root[data-theme="aero"] .ballot.mode-ribbon .opts > .opt .opt-label {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal;
+  font: 400 12px/14px var(--font); color: #1a1a1a;
+}
 :root[data-theme="aero"] .ballot.mode-ribbon .opt-desc { display: none; }
+/* which icon goes with which choice */
+:root[data-theme="aero"] #c-decade .opts > .opt { --ico: var(--ico-calendar); }
+:root[data-theme="aero"] #c-size .opts > .opt { --ico: var(--ico-seats); }
+:root[data-theme="aero"] #c-chamber .opts > .opt:nth-child(1) { --ico: var(--ico-house); }
+:root[data-theme="aero"] #c-chamber .opts > .opt:nth-child(2) { --ico: var(--ico-senate); }
+:root[data-theme="aero"] #c-chamber .opts > .opt:nth-child(3) { --ico: var(--ico-president); }
+:root[data-theme="aero"] #c-system .opts > .opt:nth-child(1) { --ico: var(--ico-fptp); }
+:root[data-theme="aero"] #c-system .opts > .opt:nth-child(2) { --ico: var(--ico-pr); }
+:root[data-theme="aero"] #c-system .opts > .opt:nth-child(3) { --ico: var(--ico-mmp); }
+:root[data-theme="aero"] #c-system .opts > .opt:nth-child(4) { --ico: var(--ico-parallel); }
+:root[data-theme="aero"] #c-system .opts > .opt:nth-child(5) { --ico: var(--ico-wta); }
+:root[data-theme="aero"] #c-baseline .opts > .opt:nth-child(1) { --ico: var(--ico-ballot); }
+:root[data-theme="aero"] #c-baseline .opts > .opt:nth-child(2) { --ico: var(--ico-midterm); }
+:root[data-theme="aero"] #c-baseline .opts > .opt:nth-child(3) { --ico: var(--ico-compass); }
+:root[data-theme="aero"] #c-issues .opts > .opt:nth-child(1) { --ico: var(--ico-axes); }
+:root[data-theme="aero"] #c-issues .opts > .opt:nth-child(2) { --ico: var(--ico-people); }
+/* a yes/no setting on the ribbon (Expanded US): a large toggle button with a globe */
+:root[data-theme="aero"] .ballot.mode-ribbon #c-places .rib-group-body > .opt {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: auto; max-width: 150px; min-height: 66px; padding: 3px 6px;
+  border: 1px solid transparent; border-radius: 2px; background: transparent; text-align: center;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon #c-places .rib-group-body > .opt::before { content: ""; width: 32px; height: 32px; background: var(--ico-globe) center / contain no-repeat; }
+:root[data-theme="aero"] .ballot.mode-ribbon #c-places .rib-group-body > .opt .oval { position: absolute; width: 1px; height: 1px; opacity: 0; }
+:root[data-theme="aero"] .ballot.mode-ribbon #c-places .rib-group-body > .opt:hover { border-color: #e3c06b; background: linear-gradient(#fffbe6, #ffeab0 50%, #ffdd88 51%, #ffeab0); }
+:root[data-theme="aero"] .ballot.mode-ribbon #c-places .rib-group-body > .opt:has(input:checked) { border-color: #c28a30; background: linear-gradient(#fde7b0, #fbd582 50%, #f9c55a 51%, #fbdc94); box-shadow: inset 0 1px 2px rgba(150, 95, 20, 0.35); }
+:root[data-theme="aero"] .ballot.mode-ribbon #c-places .opt-label { font: 400 12px/14px var(--font); white-space: normal; }
+/* notes are tooltips on a ribbon */
 :root[data-theme="aero"] .ballot.mode-ribbon :is(.contest-note, .sub-note) { display: none; }
-:root[data-theme="aero"] .ballot.mode-ribbon .sub { margin: 2px 0 0; padding: 2px 0 0; border: 0; border-top: 1px solid #d5dfec; }
+/* the band lays its blocks out side by side */
+:root[data-theme="aero"] .ballot.mode-ribbon .rib-group-body { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 4px 10px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .rib-group-body > :is(.sub, .tpl-row, .past-row, .ed-actions) { margin: 0; padding: 0 0 0 10px; border: 0; border-inline-start: 1px solid #d5dfec; }
+:root[data-theme="aero"] .ballot.mode-ribbon .rib-group-body > :is(.sub-note, .contest-note, .iss-sub, p) { display: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon .sub { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 8px; }
+:root[data-theme="aero"] .rib-large.win-launch { min-height: 66px; }
+:root[data-theme="aero"] .rib-large span { max-width: 90px; white-space: normal; text-align: center; }
+/* parties and tickets: one tile each, side by side */
+:root[data-theme="aero"] .ballot.mode-ribbon :is(.parties, .tickets) { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon :is(.parties, .tickets) > li {
+  display: flex; flex-direction: column; gap: 2px; width: 212px; margin: 0; padding: 3px 5px; border: 1px solid #d5dfec; border-radius: 2px;
+  background: linear-gradient(#ffffff, #f3f7fc); box-shadow: inset 0 1px 0 #fff;
+}
+:root[data-theme="aero"] .ballot.mode-ribbon :is(.parties, .tickets) > li:hover { border-color: #e3c06b; background: linear-gradient(#fffbe6, #fff3cf); }
+:root[data-theme="aero"] .ballot.mode-ribbon .party.off { opacity: 0.6; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-line { display: flex; align-items: center; gap: 4px; min-height: 22px; padding: 0; border: 0; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-line .opt { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; padding: 0; border: 0; background: none; height: auto; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-fig { font-size: 11px; color: #4d5d72; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-fig.seats { font-weight: 700; color: #1a1a1a; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-ctl { display: flex; flex-wrap: nowrap; align-items: center; gap: 3px; padding: 0; }
+:root[data-theme="aero"] .ballot.mode-ribbon .party-ctl .swing { flex: 1; font-size: 11px; color: #4d5d72; }
+:root[data-theme="aero"] .ballot.mode-ribbon :is(.party-ctl .chip, .ticket .chip) { min-height: 20px; padding: 0 8px; font-size: 11px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .add-party { align-self: stretch; min-height: 66px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .ticket-line { display: flex; align-items: center; gap: 5px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .ticket-names { flex: 1; min-width: 0; font-size: 12px; }
+:root[data-theme="aero"] .ballot.mode-ribbon .ticket-names :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-theme="aero"] .win-swing { display: flex; align-items: center; gap: 6px; padding: 10px 12px 0; }
+:root[data-theme="aero"] .win-swing input[type="range"] { flex: 1; }
+:root[data-theme="aero"] .win-section { display: flex; flex-direction: column; gap: 6px; }
+:root[data-theme="aero"] .win-section .sub-row { display: flex; align-items: center; gap: 8px; }
+:root[data-theme="aero"] .win-section .sub-row input[type="range"] { flex: 1; }
+:root[data-theme="aero"] .win-section .iss-sub { margin: 4px 0 0; color: #1e395b; font: 400 14px/1.3 var(--font); }
 /* the file menu took the command buttons; its messages show at the end of the tab row */
 :root[data-theme="aero"] .ballot.mode-ribbon .ribbon-tools { display: contents; }
 :root[data-theme="aero"] .ballot.mode-ribbon .ribbon-tools .ballot-foot { display: none; }
@@ -532,3 +619,75 @@
 :root[data-theme="aero"] .pw-body > .editor { margin: 0; padding: 10px 12px; border: 0; box-shadow: none; background: #fff; }
 :root[data-theme="aero"] .pw-body .ed-actions { position: sticky; bottom: -10px; margin: 10px -12px -10px; padding: 8px 12px; border-top: 1px solid #dfdfdf; background: #f0f0f0; justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="aero"] .popwin { animation: none; } }
+
+/* ---------- Aero: every control in the Windows 7 look ---------- */
+/* combo boxes (the closed drop-down; its list is .ea-listbox) */
+:root[data-theme="aero"] :is(#root, body) select {
+  appearance: none; -webkit-appearance: none; min-height: 23px; height: auto; padding: 2px 22px 2px 5px; border: 1px solid; border-color: #abadb3 #dbdfe6 #e3e9ef #e2e3ea; border-radius: 0;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E") no-repeat right 7px center;
+  color: #000; font: 400 12px/17px var(--font); box-shadow: none; cursor: default;
+}
+:root[data-theme="aero"] :is(#root, body) select:dir(rtl) { padding: 2px 5px 2px 22px; background-position: left 7px center; }
+:root[data-theme="aero"] :is(#root, body) select:hover { border-color: #3c7fb1 #b5cfe7 #b5cfe7 #b5cfe7; }
+:root[data-theme="aero"] :is(#root, body) select:is(:focus, .ea-open) { border-color: #3d7bad #a4c9e3 #b7d9ed #b5cfe7; outline: none; }
+:root[data-theme="aero"] :is(#root, body) select:disabled { background-color: #f4f4f4; color: #838383; border-color: #afafaf; }
+/* text boxes */
+:root[data-theme="aero"] :is(#root, body) :is(input[type="text"], input[type="number"], input[type="search"], input:not([type]), textarea) {
+  min-height: 23px; padding: 2px 5px; border: 1px solid; border-color: #abadb3 #dbdfe6 #e3e9ef #e2e3ea; border-radius: 0; background: #fff; color: #000; font: 400 12px/17px var(--font); box-shadow: none;
+}
+:root[data-theme="aero"] :is(#root, body) :is(input[type="text"], input[type="number"], input[type="search"], input:not([type]), textarea):hover { border-color: #5794bf #b7d5ea #c7e2f1 #c5daed; }
+:root[data-theme="aero"] :is(#root, body) :is(input[type="text"], input[type="number"], input[type="search"], input:not([type]), textarea):focus { border-color: #3d7bad #a4c9e3 #b7d9ed #b5cfe7; outline: none; }
+/* check boxes outside the choice lists (Dark mode, Sounds, Mystery, …) */
+:root[data-theme="aero"] input[type="checkbox"]:not(.opt > input) {
+  appearance: none; -webkit-appearance: none; flex: none; width: 13px; height: 13px; min-width: 0; min-height: 0; margin: 0 4px 0 0; padding: 0;
+  border: 1px solid #8e8f8f; border-radius: 0; background: linear-gradient(135deg, #dcdcdc, #ffffff); box-shadow: inset 0 0 0 1px #f4f4f4, inset 0 0 0 2px #cfcfcf; cursor: default; vertical-align: -2px;
+}
+:root[data-theme="aero"] input[type="checkbox"]:not(.opt > input):hover { border-color: #3c7fb1; background: linear-gradient(135deg, #b2dcf3, #def3fd); box-shadow: inset 0 0 0 1px #def9fa, inset 0 0 0 2px #79c6f9; }
+:root[data-theme="aero"] input[type="checkbox"]:not(.opt > input):checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M2.8 6.7l2.4 2.5 5-5.6' fill='none' stroke='%231c3c5e' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat, linear-gradient(135deg, #dcdcdc, #ffffff);
+}
+:root[data-theme="aero"] input[type="checkbox"]:not(.opt > input):disabled { border-color: #c5c5c5; background: #f4f4f4; box-shadow: none; }
+:root[data-theme="aero"] input[type="checkbox"]:not(.opt > input):focus-visible { outline: 1px dotted #000; outline-offset: 2px; }
+:root[data-theme="aero"] .mystery-toggle { display: inline-flex; align-items: baseline; gap: 4px; font-size: 12px; }
+:root[data-theme="aero"] .mystery-toggle input { transform: translateY(2px); }
+/* radios outside the lists */
+:root[data-theme="aero"] input[type="radio"]:not(.opt > input) {
+  appearance: none; -webkit-appearance: none; width: 13px; height: 13px; margin: 0 4px 0 0; border: 1px solid #8e8f8f; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffffff, #f1f1f1 55%, #d4d4d4);
+}
+:root[data-theme="aero"] input[type="radio"]:not(.opt > input):checked { background: radial-gradient(circle at 50% 50%, #d8f6ff 0 0.8px, #49b5ef 2.2px, #1b67b0 3.6px, rgba(27,103,176,0) 4.2px), radial-gradient(circle at 50% 35%, #ffffff, #f1f1f1 55%, #d4d4d4); }
+/* trackbars */
+:root[data-theme="aero"] input[type="range"] { appearance: none; -webkit-appearance: none; height: 22px; background: transparent; accent-color: auto; }
+:root[data-theme="aero"] input[type="range"]::-webkit-slider-runnable-track { height: 4px; border: 1px solid; border-color: #b0b0b0 #d6d6d6 #e7eaea #d6d6d6; border-radius: 0; background: #e7eaea; box-shadow: inset 0 1px 0 #d6d6d6; }
+:root[data-theme="aero"] input[type="range"]::-moz-range-track { height: 4px; border: 1px solid #b0b0b0; border-radius: 0; background: #e7eaea; }
+:root[data-theme="aero"] input[type="range"]::-moz-range-progress { height: 4px; background: #e7eaea; }
+:root[data-theme="aero"] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 11px; height: 19px; margin-top: -8px; border: 1px solid #707070; border-radius: 2px 2px 5px 5px / 2px 2px 7px 7px;
+  background: linear-gradient(#f3f3f3, #ebebeb 50%, #dddddd 51%, #cfcfcf); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75);
+}
+:root[data-theme="aero"] input[type="range"]::-moz-range-thumb { width: 9px; height: 17px; border: 1px solid #707070; border-radius: 2px 2px 5px 5px; background: linear-gradient(#f3f3f3, #ebebeb 50%, #dddddd 51%, #cfcfcf); }
+:root[data-theme="aero"] input[type="range"]:hover::-webkit-slider-thumb { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #d9f0fc 50%, #bee6fd 51%, #a7d9f5); }
+:root[data-theme="aero"] input[type="range"]:active::-webkit-slider-thumb { border-color: #2c628b; background: linear-gradient(#e5f4fc, #c4e5f6 50%, #98d1ef 51%, #68b3db); }
+/* colour choices: the Paint palette, small framed squares, the chosen one in an orange frame */
+:root[data-theme="aero"] .swatches { display: grid; grid-template-columns: repeat(10, 18px); gap: 2px; padding: 3px; border: 1px solid #c5d0de; background: #fff; width: max-content; }
+:root[data-theme="aero"] .swatch { width: 18px; height: 18px; min-width: 0; min-height: 0; padding: 0; border: 1px solid #a0a0a0; border-radius: 0; box-shadow: inset 0 0 0 1px #fff; cursor: default; }
+:root[data-theme="aero"] .swatch:hover { border-color: #e3a21a; box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #ffd88a; }
+:root[data-theme="aero"] .swatch[aria-pressed="true"] { border-color: #c28a30; box-shadow: inset 0 0 0 1px #fff, 0 0 0 2px #f9c55a; }
+:root[data-theme="aero"] .swatch::before { display: none; }
+/* party logos: glass, a bright top half over the party colour */
+:root[data-theme="aero"] :is(.sym, i.sw) {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0) 52%, rgba(0, 0, 0, 0.08) 85%, rgba(255, 255, 255, 0.25)) !important;
+}
+:root[data-theme="aero"] i.sw:not(.sym) { border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.3); }
+
+:root[data-theme="aero"] .win-swing .step { width: 23px; height: 23px; min-height: 0; padding: 0; }
+:root[data-theme="aero"] .win-swing-label { flex-basis: 100%; color: #1e395b; font-size: 12px; }
+:root[data-theme="aero"] .win-swing { flex-wrap: wrap; }
+:root[data-theme="aero"] .popwin :is(.ed-row label, .ed-label) { font-size: 12px; }
+/* small toggle groups on the ribbon (the PR formula): Paint-style buttons, the chosen one orange */
+:root[data-theme="aero"] .ballot.mode-ribbon .seg[role="radiogroup"] { display: inline-flex; gap: 1px; padding: 0; border: 0; background: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon .seg[role="radiogroup"] button { min-height: 22px; padding: 0 7px; border: 1px solid transparent; border-radius: 2px; background: transparent; box-shadow: none; color: #1a1a1a; font: 400 12px/20px var(--font); }
+:root[data-theme="aero"] .ballot.mode-ribbon .seg[role="radiogroup"] button::before { display: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon .seg[role="radiogroup"] button:hover { border-color: #e3c06b; background: linear-gradient(#fffbe6, #ffeab0 50%, #ffdd88 51%, #ffeab0); }
+:root[data-theme="aero"] .ballot.mode-ribbon .seg[role="radiogroup"] button[aria-checked="true"] { border-color: #c28a30; background: linear-gradient(#fde7b0, #fbd582 50%, #f9c55a 51%, #fbdc94); }
+:root[data-theme="aero"] .ballot.mode-ribbon .sub-label { font-size: 12px; font-weight: 400; color: #1e395b; }

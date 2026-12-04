@@ -5,6 +5,8 @@ import type { PartyDef, Settings } from "../engine/types.ts";
 import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type DimensionId, type IssueId } from "../data/issues.ts";
 import { defaultStance, exitPoll, issueWeight, stancesOf, type ExitRow } from "../engine/issues.ts";
 import { withTickets } from "../engine/tickets.ts";
+import { WinSection } from "./PopWindow.tsx";
+import { RIB_ICON } from "./Ribbon.tsx";
 import { stateComposition } from "../data/demography.ts";
 import { decadeOf } from "../data/decades.ts";
 import { slateKey } from "../data/eras.ts";
@@ -49,6 +51,7 @@ export function IssuesContest() {
       </div>
       {s.advanced && (
         <>
+          <WinSection label={t("iss.weightQ")} icon={RIB_ICON.scales(32)}>
           <h4 className="iss-sub">{t("iss.weightQ")}</h4>
           <p className="sub-note">{t("iss.weightNote")}</p>
           <ul className="iss-list">
@@ -69,8 +72,10 @@ export function IssuesContest() {
               );
             })}
           </ul>
+          </WinSection>
           {party && (
             <>
+              <WinSection label={t("iss.stanceQ")} icon={RIB_ICON.people(32)}>
               <h4 className="iss-sub">{t("iss.stanceQ")}</h4>
               <div className="tpl-row">
                 <label htmlFor="iss-party">{t("iss.party")}</label>
@@ -110,6 +115,7 @@ export function IssuesContest() {
                   {t("iss.reset")}
                 </button>
               </div>
+              </WinSection>
             </>
           )}
         </>
