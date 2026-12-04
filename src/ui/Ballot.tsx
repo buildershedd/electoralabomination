@@ -13,6 +13,7 @@ import { TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
+import { RIB_ICON, RibbonAppMenu, RibbonView } from "./Ribbon.tsx";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
 export function openBallotTab(id: string) {
@@ -22,7 +23,7 @@ export function openBallotTab(id: string) {
 
 /** How the settings are laid out: all contests stacked, one tab at a time, folding sections, or a ribbon. */
 export type BallotMode = "stack" | "tabs" | "accordion" | "cli" | "ribbon";
-const BallotCtx = createContext<{ mode: BallotMode; active: string }>({ mode: "stack", active: "" });
+const BallotCtx = createContext<{ mode: BallotMode; active: string; captions?: Record<string, string> }>({ mode: "stack", active: "" });
 
 // open tab and folded sections survive re-renders and language changes
 const ui = { tab: "chamber", open: new Set(["chamber", "system"]), v: 0 };
@@ -42,7 +43,7 @@ const useBallotUi = () =>
   );
 
 export function Contest({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
-  const { mode, active } = useContext(BallotCtx);
+  const { mode, active, captions } = useContext(BallotCtx);
   useBallotUi();
   const tabbed = mode === "tabs" || mode === "ribbon";
   if (tabbed && active !== id) return null;
@@ -67,6 +68,17 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
         </div>
       </details>
     );
+  // a ribbon group: the controls, the tab's name underneath, the question and note as its tooltip
+  if (mode === "ribbon")
+    return (
+      <fieldset className="contest rib-contest" id={`c-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`}>
+        <legend className="sr-only">{title}</legend>
+        <div className="rib-group" title={note ? `${title}\n${note}` : title}>
+          <div className="rib-group-body">{children}</div>
+          <div className="rib-caption">{captions?.[id] ?? title}</div>
+        </div>
+      </fieldset>
+    );
   return (
     <fieldset className="contest" id={`c-${id}`} role={tabbed ? "tabpanel" : undefined} aria-labelledby={tabbed ? `tab-${id}` : undefined}>
       <legend className="contest-head">{title}</legend>
@@ -77,8 +89,10 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
 }
 
 export function Oval({ name, checked, onChange, label, desc, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: ReactNode; type?: "radio" | "checkbox" }) {
+  // on a ribbon the description is the button's tooltip
+  const { mode } = useContext(BallotCtx);
   return (
-    <label className="opt">
+    <label className="opt" title={mode === "ribbon" && typeof desc === "string" ? desc : undefined}>
       <input type={type} name={name} checked={checked} onChange={onChange} />
       <span className="oval" aria-hidden="true" />
       <span className="opt-text">
@@ -192,6 +206,7 @@ export default function Ballot() {
     { id: "parties", label: "tab.parties" },
     { id: "issues", label: "tab.issues" },
     ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key }] : []),
+    ...(mode === "ribbon" ? [{ id: "view", label: "rib.view" as Key }] : []),
   ];
   const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
   const pick = (id: string) => {
@@ -233,11 +248,22 @@ export default function Ballot() {
 
   return (
     <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
-      <BallotCtx.Provider value={{ mode, active }}>
+      <BallotCtx.Provider value={{ mode, active, captions: Object.fromEntries(tabs.map((x) => [x.id, t(x.label)])) }}>
       <div className="ballot-top">
         <span>{t("ballot.top")}</span>
         <span className="ballot-hint">{t("ballot.hint")}</span>
       </div>
+      {mode === "ribbon" && (
+        <RibbonAppMenu
+          items={[
+            { id: "open", label: t("file.open"), icon: RIB_ICON.open(32), run: () => void pickScenarioFile().then(showFile) },
+            { id: "save", label: t("file.save"), icon: RIB_ICON.save(32), run: () => void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then(showFile) },
+            { id: "link", label: t(copied === "ok" ? "foot.copied" : copied === "fail" ? "foot.copyFail" : "foot.copy"), icon: RIB_ICON.link(32), run: link },
+            { id: "undo", label: t("foot.undo"), icon: RIB_ICON.undo(32), run: undo, disabled: !canUndo },
+            { id: "reset", label: t("foot.reset"), icon: RIB_ICON.reset(32), run: resetAll },
+          ]}
+        />
+      )}
       {(mode === "tabs" || mode === "ribbon") && (
         <div
           className="ballot-tabs"
@@ -263,6 +289,8 @@ export default function Ballot() {
       {mode === "ribbon" && (
         <button type="button" className="ribbon-collapse" aria-expanded={panelOpen} aria-label={t(panelOpen ? "view.hide" : "view.show")} onClick={() => setPrefs({ panel: !panelOpen })} />
       )}
+
+      {mode === "ribbon" && active === "view" && <RibbonView />}
 
       <DecadePick s={s} />
 

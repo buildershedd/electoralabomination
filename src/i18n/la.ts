@@ -158,6 +158,10 @@ export const la: Catalog = {
   "file.newer": "Haec tabula ex recentiore programmatis editione est",
   "file.broken": "Haec tabula corrupta est neque aperiri potest",
   "file.drop": "Tabulam .elabs huc demitte ut aperiatur",
+  "rib.file": "Tabula",
+  "rib.view": "Aspectus",
+  "rib.qat": "Instrumenta prompta",
+  "rib.results": "Eventus",
 
   "parties.q": "Factiones in tabella",
   "parties.note": "Ellipsim exinani ut factionem e tabella removeas. Inclinatio puncta factioni in omni civitate addit.",

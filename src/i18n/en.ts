@@ -166,6 +166,10 @@ export const en = {
   "file.newer": "This file comes from a newer version of the app",
   "file.broken": "This file is damaged and can't be opened",
   "file.drop": "Drop an .elabs file to open it",
+  "rib.file": "File",
+  "rib.view": "View",
+  "rib.qat": "Quick Access Toolbar",
+  "rib.results": "Results",
 
   // parties
   "parties.q": "Parties on the ballot",

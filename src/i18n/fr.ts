@@ -156,6 +156,10 @@ export const fr: Catalog = {
   "file.newer": "Ce fichier vient d'une version plus récente de l'application",
   "file.broken": "Ce fichier est endommagé et ne peut pas être ouvert",
   "file.drop": "Déposez un fichier .elabs pour l'ouvrir",
+  "rib.file": "Fichier",
+  "rib.view": "Affichage",
+  "rib.qat": "Barre d'outils Accès rapide",
+  "rib.results": "Résultats",
 
   "parties.q": "Partis sur le bulletin",
   "parties.note": "Videz un ovale pour retirer un parti du bulletin. Le glissement ajoute des points à un parti dans chaque État.",

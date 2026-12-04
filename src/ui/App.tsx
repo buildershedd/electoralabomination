@@ -2,7 +2,7 @@ import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
 import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
-import { resimulate, useApp } from "../state/store.ts";
+import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { loadGeo } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
@@ -26,105 +26,16 @@ import { LiveBar, LiveButton } from "./live/LiveBar.tsx";
 import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
-import { localizeRun, LANGS, t, type Lang } from "../i18n/core.ts";
-import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
-import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { localizeRun, t } from "../i18n/core.ts";
+import { usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
-import { setSound } from "./tty/keys.ts";
-import { uiSound, useUiSound } from "./uiSound.ts";
+import { Display, togglePanel } from "./Display.tsx";
+import { Qat } from "./Ribbon.tsx";
+export { togglePanel };
 
 /** Text with *italic* spans. */
 function rich(s: string) {
   return s.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <i key={i}>{part}</i> : part));
-}
-
-/** Show or hide the settings panel. */
-export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
-
-/** Language and theme pickers in the masthead, with the panel switch and Resimulate. */
-function Display() {
-  const prefs = usePrefs();
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (!done) return;
-    const id = setTimeout(() => setDone(false), 1800);
-    return () => clearTimeout(id);
-  }, [done]);
-  return (
-    <div className="display">
-      <div className="view-btns">
-        <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={prefs.panel} onClick={togglePanel}>
-          {t(prefs.panel ? "view.hide" : "view.show")}
-        </button>
-        <button
-          type="button"
-          className="resim-btn"
-          title={t("view.resimTitle")}
-          onClick={() => {
-            resimulate();
-            setDone(true);
-          }}
-        >
-          {t(done ? "view.resimDone" : "view.resim")}
-        </button>
-        <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
-      </div>
-      <label>
-        <span>{t("disp.language")}</span>
-        <select value={prefs.lang} onChange={(e) => setPrefs({ lang: e.target.value as Lang })}>
-          {LANGS.map((l) => (
-            <option key={l.id} value={l.id} lang={l.id === "oe" ? "ang" : l.id}>
-              {l.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        <span>{t("disp.theme")}</span>
-        <select value={prefs.theme} onChange={(e) => setPrefs({ theme: e.target.value as ThemePick })}>
-          {THEME_PICKS.map((x) => (
-            <option key={x.id} value={x.id}>
-              {t(x.label)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <DarkToggle />
-      <SoundToggle />
-    </div>
-  );
-}
-
-/** Sounds: the theme's clicks, and the Terminal keyboard. Off stays off. */
-function SoundToggle() {
-  const on = useUiSound();
-  return (
-    <label className="dark-toggle" data-nosound>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={on}
-        onChange={(e) => {
-          setSound(e.target.checked);
-          if (e.target.checked) uiSound("click");
-        }}
-      />
-      <span>{t("disp.sound")}</span>
-    </label>
-  );
-}
-
-/** Dark mode: on or off by hand, for themes that come in both */
-function DarkToggle() {
-  const prefs = usePrefs();
-  const th = useTheme();
-  const can = hasDarkMode(prefs.theme);
-  return (
-    <label className={`dark-toggle${can ? "" : " off"}`} title={can ? undefined : t("disp.darkNone")}>
-      <input type="checkbox" role="switch" checked={th.dark} disabled={!can} onChange={(e) => setDark(e.target.checked)} />
-      <span>{t("disp.dark")}</span>
-    </label>
-  );
 }
 
 /** Mystery: keep the results hidden until election night is over */
@@ -325,6 +236,7 @@ export default function App() {
   return (
     <RunCtx.Provider value={info}>
       <header className="masthead">
+        {ribbon && <Qat />}
         <div className="mast-text">
           <h1>{t("app.title")}</h1>
           <p>{t("app.tagline")}</p>

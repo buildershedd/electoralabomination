@@ -156,6 +156,10 @@ export const it: Catalog = {
   "file.newer": "Questo file viene da una versione più recente dell'app",
   "file.broken": "Questo file è danneggiato e non si può aprire",
   "file.drop": "Trascina qui un file .elabs per aprirlo",
+  "rib.file": "File",
+  "rib.view": "Visualizza",
+  "rib.qat": "Barra di accesso rapido",
+  "rib.results": "Risultati",
 
   "parties.q": "Partiti sulla scheda",
   "parties.note": "Svuota un ovale per togliere un partito dalla scheda. Lo spostamento aggiunge punti a un partito in ogni stato.",

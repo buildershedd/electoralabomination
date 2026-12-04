@@ -1,0 +1,121 @@
+// The masthead's display controls: the settings panel switch, Resimulate, language, theme,
+// dark mode and sounds. Aero shows them on its ribbon's View tab instead.
+import { useEffect, useState } from "react";
+import { resimulate } from "../state/store.ts";
+import { LANGS, t, type Lang } from "../i18n/core.ts";
+import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
+import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { setSound } from "./tty/keys.ts";
+import { uiSound, useUiSound } from "./uiSound.ts";
+
+/** Show or hide the settings panel. */
+export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
+
+/** Language and theme pickers in the masthead, with the panel switch and Resimulate. */
+export function Display() {
+  const prefs = usePrefs();
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setDone(false), 1800);
+    return () => clearTimeout(id);
+  }, [done]);
+  return (
+    <div className="display">
+      <div className="view-btns">
+        <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={prefs.panel} onClick={togglePanel}>
+          {t(prefs.panel ? "view.hide" : "view.show")}
+        </button>
+        <button
+          type="button"
+          className="resim-btn"
+          title={t("view.resimTitle")}
+          onClick={() => {
+            resimulate();
+            setDone(true);
+          }}
+        >
+          {t(done ? "view.resimDone" : "view.resim")}
+        </button>
+        <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
+      </div>
+      <LangPick />
+      <ThemePickSelect />
+      <DarkToggle />
+      <SoundToggle />
+    </div>
+  );
+}
+
+/** Sounds: the theme's clicks, and the Terminal keyboard. Off stays off. */
+export function SoundToggle() {
+  const on = useUiSound();
+  return (
+    <label className="dark-toggle" data-nosound>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={on}
+        onChange={(e) => {
+          setSound(e.target.checked);
+          if (e.target.checked) uiSound("click");
+        }}
+      />
+      <span>{t("disp.sound")}</span>
+    </label>
+  );
+}
+
+/** Dark mode: on or off by hand, for themes that come in both */
+export function DarkToggle() {
+  const prefs = usePrefs();
+  const th = useTheme();
+  const can = hasDarkMode(prefs.theme);
+  return (
+    <label className={`dark-toggle${can ? "" : " off"}`} title={can ? undefined : t("disp.darkNone")}>
+      <input type="checkbox" role="switch" checked={th.dark} disabled={!can} onChange={(e) => setDark(e.target.checked)} />
+      <span>{t("disp.dark")}</span>
+    </label>
+  );
+}
+
+
+/** the language picker; `bare` drops its visible label (a ribbon group names it) */
+export function LangPick({ bare = false }: { bare?: boolean }) {
+  const prefs = usePrefs();
+  const sel = (
+    <select value={prefs.lang} aria-label={bare ? t("disp.language") : undefined} onChange={(e) => setPrefs({ lang: e.target.value as Lang })}>
+      {LANGS.map((l) => (
+        <option key={l.id} value={l.id} lang={l.id === "oe" ? "ang" : l.id}>
+          {l.name}
+        </option>
+      ))}
+    </select>
+  );
+  return bare ? sel : (
+    <label>
+      <span>{t("disp.language")}</span>
+      {sel}
+    </label>
+  );
+}
+
+/** the theme picker; `bare` drops its visible label */
+export function ThemePickSelect({ bare = false }: { bare?: boolean }) {
+  const prefs = usePrefs();
+  const sel = (
+    <select value={prefs.theme} aria-label={bare ? t("disp.theme") : undefined} onChange={(e) => setPrefs({ theme: e.target.value as ThemePick })}>
+      {THEME_PICKS.map((x) => (
+        <option key={x.id} value={x.id}>
+          {t(x.label)}
+        </option>
+      ))}
+    </select>
+  );
+  return bare ? sel : (
+    <label>
+      <span>{t("disp.theme")}</span>
+      {sel}
+    </label>
+  );
+}

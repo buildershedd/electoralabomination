@@ -156,6 +156,10 @@ export const es: Catalog = {
   "file.newer": "Este archivo es de una versión más nueva de la app",
   "file.broken": "Este archivo está dañado y no se puede abrir",
   "file.drop": "Suelta un archivo .elabs para abrirlo",
+  "rib.file": "Archivo",
+  "rib.view": "Vista",
+  "rib.qat": "Barra de herramientas de acceso rápido",
+  "rib.results": "Resultados",
 
   "parties.q": "Partidos en la papeleta",
   "parties.note": "Vacía un óvalo para sacar a un partido de la papeleta. El desplazamiento suma puntos a un partido en todos los estados.",

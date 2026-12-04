@@ -157,6 +157,10 @@ export const oe: Catalog = {
   "file.newer": "Þis ġewrit cymþ of nīwran ġearwunge",
   "file.broken": "Þis ġewrit is āwyrded and ne mæġ bēon ġeopenod",
   "file.drop": "Lǣt .elabs ġewrit hēr feallan tō openianne",
+  "rib.file": "Ġewrit",
+  "rib.view": "Ansīen",
+  "rib.qat": "Hrædlic tōlbord",
+  "rib.results": "Ǣfterfylgendan",
 
   "parties.q": "Geferrǣdena on þǣm cyrbrēfe",
   "parties.note": "Ǣmtiga ymbtrymnesse tō āweorpenne geferrǣdene of þǣm cyrbrēfe. Se hwyrft ēceþ prica geferrǣdene on ǣlcre scīre.",

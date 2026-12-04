@@ -156,6 +156,10 @@ export const de: Catalog = {
   "file.newer": "Diese Datei stammt aus einer neueren Version der App",
   "file.broken": "Diese Datei ist beschädigt und lässt sich nicht öffnen",
   "file.drop": "Eine .elabs-Datei hier ablegen, um sie zu öffnen",
+  "rib.file": "Datei",
+  "rib.view": "Ansicht",
+  "rib.qat": "Symbolleiste für den Schnellzugriff",
+  "rib.results": "Ergebnisse",
 
   "parties.q": "Parteien auf dem Stimmzettel",
   "parties.note": "Leere ein Oval, um eine Partei vom Stimmzettel zu nehmen. Der Schwung gibt einer Partei in jedem Staat Punkte dazu.",
