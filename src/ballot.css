@@ -809,3 +809,76 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 :root[data-family="blueprint"] .ea-listbox { border: 1.5px dashed var(--rule); box-shadow: none; }
 :root[data-family="night"] .ea-listbox { border-color: var(--line); border-radius: 6px; }
+
+/* ---------- scroll bars in each theme's own look ----------
+   The standard properties (scrollbar-color/width) cover most themes and Firefox. The desktop-OS
+   themes draw the full bar with ::-webkit-scrollbar (Chrome, Edge, Safari, the Android app); those
+   reset the standard properties to auto, because Chrome ignores ::-webkit-scrollbar when they're set. */
+:root { scrollbar-color: color-mix(in srgb, var(--ink) 38%, transparent) transparent; }
+:root, :root * { scrollbar-width: thin; }
+:root:is([data-family="night"], [data-family="ddhq"]) { scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) var(--bg); }
+:root[data-family="v1"] { scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
+:root[data-family="material"] { scrollbar-color: color-mix(in srgb, var(--ink) 40%, transparent) transparent; }
+:root[data-family="glass"] { scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; }
+:root[data-family="fluent"] { scrollbar-color: color-mix(in srgb, var(--ink) 45%, transparent) transparent; }
+:root[data-family="terminal"] { scrollbar-color: var(--ink) var(--bg); }
+:root[data-family="terminal"], :root[data-family="terminal"] * { scrollbar-width: auto; }
+:root[data-family="contrast"] { scrollbar-color: var(--ink) var(--bg); }
+:root[data-family="contrast"], :root[data-family="contrast"] * { scrollbar-width: auto; }
+:root[data-family="blueprint"] { scrollbar-color: var(--rule) transparent; }
+:root[data-family="newgen"] { scrollbar-color: #ff8a00 #000; }
+
+/* the desktop systems: full bars with arrows */
+:root:is([data-theme="aero"], [data-theme="view"], [data-family="redmond"], [data-family="aqua"], [data-family="metro"]),
+:root:is([data-theme="aero"], [data-theme="view"], [data-family="redmond"], [data-family="aqua"], [data-family="metro"]) * { scrollbar-width: auto; scrollbar-color: auto; }
+@supports (-moz-appearance: none) {
+  :root:is([data-theme="aero"], [data-theme="view"]) { scrollbar-color: #c2c2c2 #f0f0f0; }
+  :root[data-family="redmond"] { scrollbar-color: #d4d0c8 #e9e7e3; }
+  :root[data-family="aqua"] { scrollbar-color: #5a95e8 #ececec; }
+  :root[data-family="metro"] { scrollbar-color: #cdcdcd #f0f0f0; }
+}
+
+/* Windows 7: a pale trough, a glossy grey thumb with grip lines that turns blue under the pointer */
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar { width: 17px; height: 17px; }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-track { background: linear-gradient(90deg, #e3e3e3, #f0f0f0 20%, #f0f0f0 80%, #e3e3e3); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-track:horizontal { background: linear-gradient(#e3e3e3, #f0f0f0 20%, #f0f0f0 80%, #e3e3e3); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-thumb {
+  min-height: 24px; border: 1px solid #979797; border-radius: 3px; background-clip: padding-box;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7'%3E%3Cpath d='M0 .5h8M0 3.5h8M0 6.5h8' stroke='%23828282'/%3E%3C/svg%3E") center no-repeat, linear-gradient(90deg, #f3f3f3, #e8e8e8 45%, #d6d6d6 55%, #cfcfcf);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-thumb:horizontal {
+  min-width: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='8'%3E%3Cpath d='M.5 0v8M3.5 0v8M6.5 0v8' stroke='%23828282'/%3E%3C/svg%3E") center no-repeat, linear-gradient(#f3f3f3, #e8e8e8 45%, #d6d6d6 55%, #cfcfcf);
+}
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-thumb:hover { border-color: #3c7fb1; background-color: #bfe3f8; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7'%3E%3Cpath d='M0 .5h8M0 3.5h8M0 6.5h8' stroke='%232c628b'/%3E%3C/svg%3E"), linear-gradient(90deg, #e3f4fc, #c4e6f8 45%, #a9d9f6 55%, #9cd1f2); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-thumb:horizontal:hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='8'%3E%3Cpath d='M.5 0v8M3.5 0v8M6.5 0v8' stroke='%232c628b'/%3E%3C/svg%3E"), linear-gradient(#e3f4fc, #c4e6f8 45%, #a9d9f6 55%, #9cd1f2); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-button:single-button { display: block; width: 17px; height: 17px; border: 1px solid transparent; background: no-repeat center; }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-button:single-button:hover { border-color: #979797; border-radius: 3px; background-color: #e8e8e8; }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 4L3.5 0 7 4z' fill='%23606060'/%3E%3C/svg%3E"); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23606060'/%3E%3C/svg%3E"); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0v7L0 3.5z' fill='%23606060'/%3E%3C/svg%3E"); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0l4 3.5L0 7z' fill='%23606060'/%3E%3C/svg%3E"); }
+:root:is([data-theme="aero"], [data-theme="view"]) ::-webkit-scrollbar-corner { background: #f0f0f0; }
+
+/* Windows 2000: a dithered trough, a raised grey thumb and raised arrow buttons */
+:root[data-family="redmond"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+:root[data-family="redmond"] ::-webkit-scrollbar-track { background: repeating-conic-gradient(#d4d0c8 0 25%, #ffffff 0 50%) 0 0 / 2px 2px; }
+:root[data-family="redmond"] ::-webkit-scrollbar-thumb { min-height: 16px; border: 1px solid; border-color: #d4d0c8 #404040 #404040 #d4d0c8; background: #d4d0c8; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
+:root[data-family="redmond"] ::-webkit-scrollbar-button:single-button { display: block; width: 16px; height: 16px; border: 1px solid; border-color: #d4d0c8 #404040 #404040 #d4d0c8; background: #d4d0c8 no-repeat center; box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #808080; }
+:root[data-family="redmond"] ::-webkit-scrollbar-button:single-button:active { border-color: #808080; box-shadow: none; background-position: calc(50% + 1px) calc(50% + 1px); }
+:root[data-family="redmond"] ::-webkit-scrollbar-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 4L3.5 0 7 4z' fill='%23000'/%3E%3C/svg%3E"); }
+:root[data-family="redmond"] ::-webkit-scrollbar-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"); }
+:root[data-family="redmond"] ::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0v7L0 3.5z' fill='%23000'/%3E%3C/svg%3E"); }
+:root[data-family="redmond"] ::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0l4 3.5L0 7z' fill='%23000'/%3E%3C/svg%3E"); }
+:root[data-family="redmond"] ::-webkit-scrollbar-corner { background: #d4d0c8; }
+
+/* Metro: flat grey slab, darker under the pointer, no arrows */
+:root[data-family="metro"] ::-webkit-scrollbar { width: 12px; height: 12px; }
+:root[data-family="metro"] ::-webkit-scrollbar-track { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+:root[data-family="metro"] ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 28%, transparent); }
+:root[data-family="metro"] ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink) 50%, transparent); }
+:root[data-family="metro"] ::-webkit-scrollbar-thumb:active { background: var(--focus); }
+
+/* Aqua: the blue gel thumb in a pinstriped trough, with paired arrows at the end */
+:root[data-family="aqua"] ::-webkit-scrollbar-button:single-button { display: block; width: 15px; height: 15px; background: linear-gradient(90deg, #d9d9d9, #fafafa 50%, #d9d9d9) no-repeat; border: 1px solid #a8a8a8; }
+:root[data-family="aqua"] ::-webkit-scrollbar-corner { background: #ececec; }
