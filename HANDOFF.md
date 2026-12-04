@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (very late) · Claude
+**The Android app** (the step after the four phases).
+- `mobile/`: a Capacitor 8 app (`app.electoralabomination`, min SDK 24, target 36) around the static site. `build-web.mjs` bundles `src/` with a static entry (`mobile/web/main.tsx`, `mobile/web/index.html`) and a stand-in for the picture-pack server functions; it produces the same files the artifact serves. `build-app.mjs` fills `www/` and bundles every theme's Google Fonts into `www/gf/` (the app loads `gf/<fontFile>.css`; `fontFile`/`googleFontsUrl` in `themes.ts`). `npm run apk` does it all; see `mobile/README.md`. Original launcher icon and splash (`mobile/tools/make-icons.py`). Built and checked here: a 101 MB debug APK; the site inside runs fully offline (tested with every outside request blocked).
+- **Phones**: `src/themes-mobile.css` (registered in `__root.tsx` and the static build): 40 px touch targets on touch screens, safe-area padding in the app (`:root.native-app`, set in `mobile/web/index.html`), New Generation's title card, Aqua's menu bar and window, Fluent's and Aero's bars, and Redmond as one pane with the console tree as a drawer (closed by default under 760 px, closes when a node is picked). All themes checked at 390 px.
+- Capacitor 9 needs Node 24; this uses 8.x on Node 22. Maven Central rate-limited the first Gradle build once (429); a retry worked.
+
 ## 2026-12-03 (night, last) · Claude
 **Phase 4 of the massive update is done: the Expanded map per decade.**
 - `src/data/expandedDecades.ts`: every Expanded place's population at each decade's census (`EXP_POP`: Canada's provinces from the 1931-2011 censuses, the US territories from the US census, the other countries from their censuses or UN estimates, rounded; the 2030s projected) and what it really was then (`statusOf`: US territory, the Commonwealth of the Philippines until 1946, Puerto Rico a commonwealth from 1952, the Dominion of Newfoundland before 1949, Korea under Japanese rule before 1945, Japan under occupation 1945-52, Guam with the Northern Marianas under Japanese mandate then UN trusteeship, Greenland a Danish colony before 1953...). Shown as "At the time: ..." in the state panel and map tooltip when the Expanded map is on.

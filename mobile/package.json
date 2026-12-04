@@ -1,0 +1,25 @@
+{
+  "name": "electoral-abomination-android",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Electoral Abomination as an Android app: a Capacitor wrapper around the static site, with its data and fonts bundled for offline use.",
+  "scripts": {
+    "web": "node build-web.mjs",
+    "app": "node build-web.mjs && node build-app.mjs dist ../src/theme/themes.ts && npx cap sync android",
+    "apk": "npm run app && cd android && ./gradlew assembleDebug",
+    "icons": "python3 tools/make-icons.py android/app/src/main/res"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "d3-delaunay": "6.0.4",
+    "d3-geo": "3.1.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

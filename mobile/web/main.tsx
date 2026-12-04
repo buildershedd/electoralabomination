@@ -1,0 +1,23 @@
+import { createRoot } from "react-dom/client";
+import App from "../../src/ui/App.tsx";
+import { loadInitial } from "../../src/state/store.ts";
+import { loadGeo } from "../../src/state/geostore.ts";
+import { initPrefs, usePrefs } from "../../src/state/prefs.ts";
+import { loadPictures, loadSharedPictures } from "../../src/state/pictures.ts";
+import { loadNightPrefs } from "../../src/ui/night/Night.tsx";
+import { startThemeFx } from "../../src/theme/fx.ts";
+
+initPrefs();
+loadPictures();
+loadSharedPictures();
+loadNightPrefs();
+loadInitial();
+void loadGeo();
+startThemeFx();
+
+/** A new language re-renders the whole page so every label and number follows it. */
+function Root() {
+  const { lang } = usePrefs();
+  return <App key={lang} />;
+}
+createRoot(document.getElementById("root")!).render(<Root />);

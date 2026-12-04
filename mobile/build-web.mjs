@@ -1,0 +1,49 @@
+// Build the static site the Android app carries (and the artifact page): esbuild bundles the repo's
+// src/ with a static entry (web/main.tsx) and a stand-in for the picture-pack server functions
+// (web/packs.functions.ts: a static page has no server), then copies the data from public/.
+//
+//   node build-web.mjs            -> mobile/dist
+import { build, transform } from "esbuild";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = resolve(here, "..");
+const SRC = join(root, "src");
+const PUB = join(root, "public");
+const DIST = join(here, "dist");
+rmSync(DIST, { recursive: true, force: true });
+mkdirSync(join(DIST, "assets"), { recursive: true });
+
+const staticPacks = {
+  name: "static-packs",
+  setup(b) {
+    b.onResolve({ filter: /packs\.functions(\.ts)?$/ }, () => ({ path: join(here, "web/packs.functions.ts") }));
+  },
+};
+const t0 = Date.now();
+const res = await build({
+  entryPoints: [join(here, "web/main.tsx")],
+  outfile: join(DIST, "assets/app.js"),
+  bundle: true,
+  format: "esm",
+  platform: "browser",
+  target: ["es2020", "safari15"],
+  jsx: "automatic",
+  minify: true,
+  define: { "process.env.NODE_ENV": '"production"' },
+  nodePaths: [join(here, "node_modules")],
+  plugins: [staticPacks],
+  metafile: true,
+  logLevel: "warning",
+});
+copyFileSync(join(PUB, "geo.json"), join(DIST, "geo.json"));
+// the data the app fetches (not m/: an old copy of the plan bundles in mb/)
+for (const d of ["p", "g", "mb", "h", "fonts", "night", "tty", "logos"]) if (existsSync(join(PUB, d))) cpSync(join(PUB, d), join(DIST, d), { recursive: true });
+const CSS = ["ballot.css", "styles.css", "themes.css", "themes-platform.css", "themes-retro.css", "themes-kit.css", "themes-hig.css", "themes-win.css", "themes-mobile.css"];
+const css = await transform(CSS.map((f) => readFileSync(join(SRC, f), "utf8").replace(/^@import[^;]*;\s*$/gm, "")).join("\n"), { loader: "css", minify: true, target: ["chrome123", "safari17.5", "firefox120"] });
+writeFileSync(join(DIST, "assets/app.css"), css.code);
+copyFileSync(join(here, "web/index.html"), join(DIST, "index.html"));
+const kb = (f) => (statSync(join(DIST, f)).size / 1024).toFixed(0) + " KB";
+console.log(`built in ${Date.now() - t0} ms: app.js ${kb("assets/app.js")}, app.css ${kb("assets/app.css")}, ${Object.keys(res.metafile.inputs).length} modules`);

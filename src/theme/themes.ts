@@ -326,11 +326,22 @@ export function applyTheme(th: Theme) {
     loadedFonts.add(key);
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = `https://fonts.googleapis.com/css2?${th.fonts.map((f) => "family=" + encodeURIComponent(f).replace(/%20/g, "+").replace(/%3A/g, ":").replace(/%2C/g, ",").replace(/%40/g, "@").replace(/%3B/g, ";")).join("&")}&display=swap`;
+    // the Android app carries its fonts (mobile/build-app.mjs); the web page asks Google Fonts
+    link.href = document.documentElement.classList.contains("native-app") ? `gf/${fontFile(th.fonts)}.css` : googleFontsUrl(th.fonts);
     document.head.appendChild(link);
   }
   // canvases draw text with these fonts: redraw once they arrive
   document.fonts?.ready.then(() => window.dispatchEvent(new Event("ea-fonts")));
+}
+
+/** The Google Fonts stylesheet for a theme's font list. */
+export const googleFontsUrl = (fonts: string[]) =>
+  `https://fonts.googleapis.com/css2?${fonts.map((f) => "family=" + encodeURIComponent(f).replace(/%20/g, "+").replace(/%3A/g, ":").replace(/%2C/g, ",").replace(/%40/g, "@").replace(/%3B/g, ";")).join("&")}&display=swap`;
+/** The bundled copy's file name for a font list (the Android app), stable across builds. */
+export function fontFile(fonts: string[]): string {
+  let h = 2166136261;
+  for (const ch of fonts.join("|")) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return "f" + (h >>> 0).toString(36);
 }
 
 /** A colour mixed toward the theme's page colour (for states that aren't open). */

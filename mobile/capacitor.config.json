@@ -1,0 +1,12 @@
+{
+  "appId": "app.electoralabomination",
+  "appName": "Electoral Abomination",
+  "webDir": "www",
+  "android": {
+    "appendUserAgent": "EAApp/1.0",
+    "backgroundColor": "#101c36"
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
