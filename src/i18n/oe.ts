@@ -131,7 +131,7 @@ export const oe: Catalog = {
   "sys.noteReal": "Mid 435 setlum brūcaþ wē þāra sōþra gemǣra þæs gēares 2024. Ealle ōþre micelnessa brūcaþ mearca of stefnstōwum ǣr getogenra, lȳtle onhylde tō þǣre geferrǣdene þe ǣlcre scīre gemǣru on 2021 wealde.",
   "sys.noteMaps": "Þā gemǣru sindon mearcas of stefnstōwum ǣr getogene, lȳtle onhylde tō þǣre geferrǣdene þe ǣlcre scīre gemǣru on 2021 wealde, and syþþan fæste healdene þā hwīle þe þā stefna hweorfaþ.",
   "base.q": "Hwanon onginnaþ þā stefna?",
-  "base.2024": "Foresittendes cyre 2024",
+  "base.2024": "Þæt nīehste foresittendes cyre",
   "base.2024.d": "Getrēowde scīra ǣfterfylgendas; hwyrftas cumaþ of þǣm þēawgemete",
   "base.2026": "Midcyre 2026",
   "base.2026.d": "Ǣlcre scīre stefna tō þǣm Hūse on Blōtmōnþe 2026; þā gemǣru healdaþ heora bisne of 2024 binnan þǣre scīre",

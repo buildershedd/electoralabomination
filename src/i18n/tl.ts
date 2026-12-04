@@ -128,7 +128,7 @@ export const tl: Catalog = {
   "sys.noteReal": "Sa 435 upuan, ginagamit ang totoong mga distritong kongresyonal ng 2024. Ang ibang laki ay gumagamit ng mga mapang iginuhit mula sa mga presinto, bahagyang pabor sa partidong may hawak ng pagguhit noong 2021.",
   "sys.noteMaps": "Ang mga distrito ay mga mapang iginuhit nang maaga mula sa mga presinto, bahagyang pabor sa partidong may hawak ng pagguhit noong 2021, at hindi gumagalaw kapag nagbago ang boto.",
   "base.q": "Saan nagsisimula ang boto?",
-  "base.2024": "Resulta ng pagkapangulo 2024",
+  "base.2024": "Huling resulta ng pagkapangulo",
   "base.2024.d": "Ang sertipikadong resulta bawat estado; ang mga pagbabago ay mula sa modelo ng ideolohiya",
   "base.2026": "Resulta ng midterm 2026",
   "base.2026.d": "Ang boto sa Kapulungan noong Nobyembre 2026 bawat estado; pinananatili ng mga distrito ang kiling nila noong 2024 sa loob ng estado",

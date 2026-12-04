@@ -132,7 +132,7 @@ export const la: Catalog = {
   "sys.noteReal": "CDXXXV sedibus veras regiones anni MMXXIV adhibemus. Ceterae magnitudines tabulis ex sectionibus iam ductis utuntur, leviter in eam factionem inclinatis quae anno MMXXI regiones cuiusque civitatis descripsit.",
   "sys.noteMaps": "Regiones sunt tabulae ex sectionibus iam ductae, leviter in eam factionem inclinatae quae anno MMXXI regiones cuiusque civitatis descripsit, deinde fixae dum suffragia moventur.",
   "base.q": "Unde suffragia incipiunt?",
-  "base.2024": "Comitia praesidis MMXXIV",
+  "base.2024": "Comitia praesidis proxima",
   "base.2024.d": "Eventus civitatum probati; mutationes ex exemplari sententiarum veniunt",
   "base.2026": "Comitia media MMXXVI",
   "base.2026.d": "Suffragia cuiusque civitatis ad Domum mense Novembri anni MMXXVI; regiones formam suam anni MMXXIV intra civitatem servant",

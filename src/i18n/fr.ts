@@ -130,7 +130,7 @@ export const fr: Catalog = {
   "sys.noteReal": "À 435 sièges, on utilise les vraies circonscriptions de 2024. Toutes les autres tailles utilisent des cartes tracées à partir des bureaux de vote, légèrement favorables au parti qui contrôlait le redécoupage de chaque État en 2021.",
   "sys.noteMaps": "Les circonscriptions sont des cartes déjà tracées à partir des bureaux de vote, légèrement favorables au parti qui contrôlait le redécoupage de chaque État en 2021, puis figées pendant que les voix bougent.",
   "base.q": "D'où partent les voix ?",
-  "base.2024": "Présidentielle 2024",
+  "base.2024": "Dernière présidentielle",
   "base.2024.d": "Résultats certifiés des États ; les déplacements viennent du modèle idéologique",
   "base.2026": "Élections de mi-mandat 2026",
   "base.2026.d": "Le vote de chaque État pour la Chambre en novembre 2026 ; les circonscriptions gardent leur profil de 2024 au sein de l'État",

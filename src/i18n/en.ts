@@ -140,7 +140,7 @@ export const en = {
   "sys.noteReal": "435 seats uses the real 2024 congressional districts. Every other size uses premade maps drawn from precincts with a slight lean toward whichever party controlled each state's redistricting in 2021.",
   "sys.noteMaps": "Districts are premade maps, drawn from precincts with a slight lean toward whichever party controlled each state's redistricting in 2021, then held fixed as votes swing.",
   "base.q": "Where do the votes start?",
-  "base.2024": "2024 presidential results",
+  "base.2024": "Last presidential results",
   "base.2024.d": "Certified state results; shifts come from the ideology model",
   "base.2026": "2026 midterm results",
   "base.2026.d": "Each state's House vote from November 2026; districts keep their 2024 pattern within the state",

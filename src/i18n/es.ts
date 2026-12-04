@@ -130,7 +130,7 @@ export const es: Catalog = {
   "sys.noteReal": "Con 435 escaños se usan los distritos reales de 2024. Los demás tamaños usan mapas ya trazados a partir de precintos, con una ligera inclinación hacia el partido que controló la redistribución de cada estado en 2021.",
   "sys.noteMaps": "Los distritos son mapas ya trazados a partir de precintos, con una ligera inclinación hacia el partido que controló la redistribución de cada estado en 2021, y se mantienen fijos mientras cambia el voto.",
   "base.q": "¿De dónde parten los votos?",
-  "base.2024": "Presidenciales de 2024",
+  "base.2024": "Últimas presidenciales",
   "base.2024.d": "Resultados estatales certificados; los cambios salen del modelo ideológico",
   "base.2026": "Elecciones de medio mandato de 2026",
   "base.2026.d": "El voto a la Cámara de cada estado en noviembre de 2026; los distritos conservan su patrón de 2024 dentro del estado",

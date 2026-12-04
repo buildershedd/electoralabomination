@@ -130,7 +130,7 @@ export const de: Catalog = {
   "sys.noteReal": "Bei 435 Sitzen gelten die echten Wahlkreise von 2024. Alle anderen Größen nutzen vorgefertigte Karten aus Wahlbezirken, leicht zugunsten der Partei, die 2021 die Neueinteilung im jeweiligen Staat kontrollierte.",
   "sys.noteMaps": "Die Wahlkreise sind vorgefertigte Karten aus Wahlbezirken, leicht zugunsten der Partei, die 2021 die Neueinteilung im jeweiligen Staat kontrollierte, und bleiben fest, während sich die Stimmen verschieben.",
   "base.q": "Wovon gehen die Stimmen aus?",
-  "base.2024": "Präsidentschaftswahl 2024",
+  "base.2024": "Letzte Präsidentschaftswahl",
   "base.2024.d": "Beglaubigte Ergebnisse der Staaten; Verschiebungen kommen aus dem Ideologiemodell",
   "base.2026": "Zwischenwahlen 2026",
   "base.2026.d": "Die Stimmen jedes Staates für das Repräsentantenhaus im November 2026; die Wahlkreise behalten ihr Muster von 2024 innerhalb des Staates",

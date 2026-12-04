@@ -128,7 +128,7 @@ export const haw: Catalog = {
   "sys.noteReal": "Ma nā noho 435, hoʻohana ʻia nā ʻāpana ʻAhaʻōlelo maoli o 2024. Hoʻohana nā nui ʻē aʻe i nā palapala ʻāina i kaha mua ʻia mai nā ʻāpana koho, me ka ʻaoʻao iki i ka ʻaoʻao nāna i kaha i 2021.",
   "sys.noteMaps": "He mau palapala ʻāina i kaha mua ʻia mai nā ʻāpana koho nā ʻāpana, me ka ʻaoʻao iki i ka ʻaoʻao nāna i kaha i 2021, a ʻaʻole lākou e neʻe ke loli nā pāloka.",
   "base.q": "Ma hea e hoʻomaka ai nā pāloka?",
-  "base.2024": "Nā hopena pelekikena 2024",
+  "base.2024": "Nā hopena pelekikena hope loa",
   "base.2024.d": "Nā hopena i hōʻoia ʻia no kēlā me kēia mokuʻāina; mai ke kumu hoʻohālike manaʻo nā loli",
   "base.2026": "Nā hopena koho waena 2026",
   "base.2026.d": "Nā pāloka Hale o Nowemapa 2026 no kēlā me kēia mokuʻāina; mālama nā ʻāpana i ko lākou ʻano 2024 i loko o ka mokuʻāina",

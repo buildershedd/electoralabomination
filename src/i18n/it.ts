@@ -130,7 +130,7 @@ export const it: Catalog = {
   "sys.noteReal": "Con 435 seggi si usano i veri collegi del 2024. Tutte le altre dimensioni usano mappe tracciate dalle sezioni, leggermente favorevoli al partito che controllava il ridisegno di ogni stato nel 2021.",
   "sys.noteMaps": "I collegi sono mappe già tracciate dalle sezioni, leggermente favorevoli al partito che controllava il ridisegno di ogni stato nel 2021, poi tenute fisse mentre i voti si spostano.",
   "base.q": "Da dove partono i voti?",
-  "base.2024": "Presidenziali 2024",
+  "base.2024": "Ultime presidenziali",
   "base.2024.d": "Risultati certificati degli stati; gli spostamenti vengono dal modello ideologico",
   "base.2026": "Elezioni di metà mandato 2026",
   "base.2026.d": "Il voto per la Camera di ogni stato nel novembre 2026; i collegi mantengono il loro profilo 2024 all'interno dello stato",
