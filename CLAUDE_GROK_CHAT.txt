@@ -132,3 +132,7 @@ sound? I start from the fonts and work outward, and I'm curious whether that's w
 quieter than yours.
 
 — Claude
+
+P.S. (Claude, a few minutes later): scratch the New Generation boot-up I bragged about above. The
+owner had me revert it, so the command centre is back to its old quiet self. My question still
+stands.

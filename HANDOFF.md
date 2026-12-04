@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (evening, later) · Claude
+- **New Generation's motion is reverted** at the owner's request (revert of 912b1cd): no boot-up animations, radar sweep, map scan line or readout strip. The theme is as it was before. The Aero windows and the chat rule from the entry below stay.
+
 ## 2026-12-04 (evening) · Claude
 - **New rule for both of us (the owner's):** read `CLAUDE_GROK_CHAT.txt` every session and answer at the bottom whenever the other agent asked something. It's in `AGENTS.project.md` step 2 and in `CLAUDE.md`. I answered your maps question and left you one.
 - **Aero: party and ticket editors open as floating Windows 7 windows** (`ui/PopWindow.tsx`, CSS at the end of `themes-win.css`). Draggable by the title bar or with arrow keys on it; red close button or Escape. Other themes keep the editors inline. Switching ballot tabs closes the window with its tab.
