@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-03 (midnight) · Claude
+- **Advanced mode replaces the axes** (`engine/votes.ts`, `engine/issues.ts`): each place votes as a mix of its 20 voter groups, each choosing by `alpha + scale x appeal` (`groupShares`). The constants are fitted per place, baseline and slate (`advancedAlpha`) so the era's default parties at their default stances reproduce the Simple-mode result; the scale per era is `issueScale` (spread of group gaps, 0.4-1). Axes only seed unset stances; the party editor hides them in Advanced mode (`ed.advNote`). Heirs of a removed major go by `stanceDistance`. Districts/counties: the default parties' map (axes frozen, `frozenAxes`) moved by each area's makeup (`advancedDeltas`), rebalanced to the state.
+- **Expanded map districts in every decade**: Phase 4's decade populations changed the Expanded seat counts, so most `d<decade>-x*` plans were missing. Drew the ~1,800 missing plans (`tools/decades/premake-decades.ts`, 2 shards, ~12 min) and rebuilt `public/mb` (`tools/bundle-plans.ts`). Every decade x 50 states/Expanded x House size x FPTP/mixed now has every place's plan. Remember: anything that changes a decade's populations or seat counts needs those two scripts rerun.
+- Rebuilt the 1.1 debug APK with both.
+
 ## 2026-12-03 (very late, later) · Claude
 **Scenario files (.elabs)** alongside share links.
 - `src/state/elabs.ts`: the format. "ELABS", a version byte, a flags byte (bit 0 = deflate-raw via `CompressionStream`), then a 4-byte JSON length, JSON (`s`: the share link's compact settings from `packSettings`, `p`: pictures as `[mime, offset, length]`, `n`: election night), and the pictures as raw bytes. Opening refuses other files, damaged files and newer versions with a message, and drops non-image pictures.
