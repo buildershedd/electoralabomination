@@ -31,6 +31,7 @@ import { isRight } from "./meters.ts";
 import { laugh, laughFor, warmLaughs } from "./laugh.ts";
 import { loadMystery, revealMystery } from "../../state/mystery.ts";
 import { loadLive } from "../live/live.ts";
+import { registerResettable } from "../../state/store.ts";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -122,6 +123,11 @@ export function applyNightScenario(raw: Record<string, unknown> | undefined) {
     miss: typeof s.pmiss === "number" && Number.isFinite(s.pmiss) ? Math.max(-20, Math.min(20, s.pmiss)) : DEFAULT_NIGHT.miss,
   });
 }
+registerResettable({
+  snapshot: () => nightScenario(),
+  clear: () => applyNightScenario(undefined),
+  restore: (snap) => applyNightScenario(snap as Record<string, unknown>),
+});
 const useNightUi = () =>
   useSyncExternalStore(
     (f) => {

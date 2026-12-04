@@ -54,8 +54,27 @@ export function update(patch: Partial<Settings> | ((s: Settings) => Partial<Sett
   emit();
 }
 
+/** Things outside the settings that "Reset all" also clears (pictures, election night), and that
+ *  undoing that reset brings back. Registered by their own modules. */
+export interface Resettable {
+  snapshot(): unknown;
+  clear(): void;
+  restore(snap: unknown): void;
+}
+const resettables: Resettable[] = [];
+export function registerResettable(r: Resettable) {
+  resettables.push(r);
+}
+/** the extras saved by the last reset, and how deep the undo stack was right after it */
+let lastReset: { depth: number; snaps: unknown[] } | null = null;
+
 export function undo() {
   if (!state.past.length) return;
+  if (lastReset && lastReset.depth === state.past.length) {
+    const snaps = lastReset.snaps;
+    lastReset = null;
+    resettables.forEach((r, i) => r.restore(snaps[i]));
+  }
   const prev = state.past[state.past.length - 1];
   state = { ...state, settings: prev, past: state.past.slice(0, -1) };
   lastPush = 0;
@@ -64,8 +83,14 @@ export function undo() {
   emit();
 }
 
+/** Everything back to the start: the settings, uploaded pictures and election night's setup. One undo step. */
 export function resetAll() {
-  update(() => DEFAULT_SETTINGS);
+  const snaps = resettables.map((r) => r.snapshot());
+  lastPush = 0;
+  update(() => DEFAULT_SETTINGS, "reset-all");
+  lastPush = 0;
+  resettables.forEach((r) => r.clear());
+  lastReset = { depth: state.past.length, snaps };
   select(null);
 }
 

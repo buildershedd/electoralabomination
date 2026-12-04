@@ -76,3 +76,16 @@ test("elabs: opening a scenario replaces the settings in one undo step", async (
   undo();
   assert.equal(getState().settings, before);
 });
+
+test("reset all clears the pictures too, and undo brings them back", async () => {
+  const { resetAll, undo, update, getState } = await import("../src/state/store.ts");
+  const { getPictures, setPicture } = await import("../src/state/pictures.ts");
+  update({ threshold: 9 });
+  setPicture("D:pres", PNG);
+  resetAll();
+  assert.deepEqual(getPictures(), {});
+  assert.equal(getState().settings.threshold, DEFAULT_SETTINGS.threshold);
+  undo();
+  assert.equal(getPictures()["D:pres"], PNG);
+  assert.equal(getState().settings.threshold, 9);
+});

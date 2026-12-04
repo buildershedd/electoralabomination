@@ -2,7 +2,7 @@
 // Kept in this browser, and also stored on the server under an id the share link carries,
 // so opening that link loads the same images.
 import { useSyncExternalStore } from "react";
-import { setPicturePack } from "./store.ts";
+import { registerResettable, setPicturePack } from "./store.ts";
 import { loadPicturePack, savePicturePack } from "./packs.functions.ts";
 
 const KEY = "ea-pictures";
@@ -49,6 +49,12 @@ export function replacePictures(next: Record<string, string>) {
   pics = { ...next };
   save();
 }
+
+registerResettable({
+  snapshot: () => pics,
+  clear: () => replacePictures({}),
+  restore: (snap) => replacePictures(snap as Record<string, string>),
+});
 
 export function setPicture(key: string, url: string | null) {
   pics = { ...pics };
