@@ -102,7 +102,7 @@ export function issueScale(builtins: PartyDef[], slate: string, natComp: ArrayLi
  * utility (party constant + scale x appeal), and the groups are added up by their share of the vote
  * (each of the five dimensions is a full split, so each counts a fifth).
  */
-export function groupShares(comp: ArrayLike<number>, alpha: ArrayLike<number>, u: Float64Array, scale: number): number[] {
+export function groupShares(comp: ArrayLike<number>, alpha: ArrayLike<number>, u: Float64Array, scale: number, aff?: Float64Array | null): number[] {
   const P = alpha.length;
   const out = new Array(P).fill(0);
   const e = new Float64Array(P);
@@ -111,7 +111,7 @@ export function groupShares(comp: ArrayLike<number>, alpha: ArrayLike<number>, u
     if (!w) continue;
     let max = -Infinity;
     for (let j = 0; j < P; j++) {
-      e[j] = alpha[j] + scale * u[c * P + j];
+      e[j] = alpha[j] + scale * u[c * P + j] + (aff ? aff[c * P + j] : 0);
       if (e[j] > max) max = e[j];
     }
     let t = 0;
@@ -141,13 +141,52 @@ export function advancedDeltas(s: Pick<Settings, "parties" | "issueWeight">, bui
   const def = appeal(ref, slate, ISSUES.map(() => 1), false);
   const P = s.parties.length;
   const d = new Float64Array(cur.length);
+  const aff = affinityMatrix(s.parties);
   for (let c = 0; c < NCAT; c++)
     for (let j = 0; j < P; j++) {
       const k = c * P + j;
+      if (aff) d[k] += aff[k];
       // a new party has no default to move from: its geography comes from its own appeal against the average party
-      d[k] = scale * (ref[j] === s.parties[j] && !builtins.includes(ref[j]) ? cur[k] : cur[k] - def[k]);
+      d[k] += scale * (ref[j] === s.parties[j] && !builtins.includes(ref[j]) ? cur[k] : cur[k] - def[k]);
     }
   return d;
+}
+
+/**
+ * Who a candidate is: a candidate from outside the usual mould (white, middle-aged, a man) pulls
+ * their own group toward the ticket and costs a little with the usual group. Logit points within
+ * that dimension's split of the vote (each dimension counts a fifth, hence the size).
+ */
+export const IDENTITY = {
+  race: { ref: "white", in: 1.5, out: 0.3 },
+  age: { ref: "middle", in: 0.5, out: 0.1 },
+  sex: { ref: "men", in: 0.6, out: 0.25 },
+} as const;
+export type IdentityKey = keyof typeof IDENTITY;
+/** a candidate's pull with each voter group (category id → logit), scaled by `w` (the running mate counts less) */
+export function candidateAffinity(c: Partial<Record<IdentityKey, string>>, w = 1, into: Record<string, number> = {}): Record<string, number> {
+  for (const k of Object.keys(IDENTITY) as IdentityKey[]) {
+    const g = c[k];
+    const id = IDENTITY[k];
+    if (!g || g === id.ref) continue;
+    into[g] = (into[g] ?? 0) + id.in * w;
+    into[id.ref] = (into[id.ref] ?? 0) - id.out * w;
+  }
+  return into;
+}
+/** each party's identity pull per category, logit: [category * P + party] */
+export function affinityMatrix(parties: PartyDef[]): Float64Array | null {
+  if (!parties.some((p) => p.affinity && Object.keys(p.affinity).length)) return null;
+  const P = parties.length;
+  const out = new Float64Array(NCAT * P);
+  parties.forEach((p, j) => {
+    if (!p.affinity) return;
+    CATEGORIES.forEach(([cat], c) => {
+      const v = p.affinity![cat];
+      if (num(v)) out[c * P + j] = v;
+    });
+  });
+  return out;
 }
 
 /** whether Advanced mode changes anything (any stance set or weight moved) */
@@ -166,6 +205,7 @@ export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Sett
   const P = s.parties.length;
   const w = ISSUES.map((iss) => issueWeight(s, iss));
   const u = appeal(s.parties, slate, w, true);
+  const aff = affinityMatrix(s.parties);
   const target = shares.map((v) => Math.max(v, 0) / 100);
   // scale the group gaps to the era: the spread between the two leading parties' appeal across the
   // electorate is set to a fixed size, so a year that turned on one issue still shows real gaps
@@ -188,7 +228,7 @@ export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Sett
       rows = cats.map((x) => {
         const r = new Float64Array(P);
         let t = 0;
-        for (let j = 0; j < P; j++) t += r[j] = target[j] > 0 ? Math.exp(a[j] + spread * u[x.c * P + j]) : 0;
+        for (let j = 0; j < P; j++) t += r[j] = target[j] > 0 ? Math.exp(a[j] + spread * u[x.c * P + j] + (aff ? aff[x.c * P + j] : 0)) : 0;
         for (let j = 0; j < P; j++) r[j] /= t || 1;
         return r;
       });

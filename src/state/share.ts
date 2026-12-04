@@ -220,7 +220,17 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.tickets && Object.keys(s.tickets).length) {
     const tickets: Record<string, unknown[]> = {};
     for (const [id, tk] of Object.entries(s.tickets)) {
-      tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div, ...(tk.baked ? [1] : [])];
+      const extra = (c: Ticket["pres"]) => {
+        const o: Record<string, unknown> = {};
+        if (c.idiv && Object.keys(c.idiv).length) o.i = c.idiv;
+        if (c.race) o.r = c.race;
+        if (c.age) o.a = c.age;
+        if (c.sex) o.x = c.sex;
+        return Object.keys(o).length ? o : null;
+      };
+      const ex = { p: extra(tk.pres), v: extra(tk.vp) };
+      const more = ex.p || ex.v ? [{ ...(ex.p ? { p: ex.p } : {}), ...(ex.v ? { v: ex.v } : {}) }] : [];
+      tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div, ...(tk.baked || more.length ? [tk.baked ? 1 : 0] : []), ...more];
     }
     put("tickets", tickets);
   }
@@ -232,13 +242,18 @@ function expandTickets(raw: unknown): Record<string, Ticket> {
   const out: Record<string, Ticket> = {};
   for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
     if (Array.isArray(v)) {
-      const [pn, ph, pd, vn, vh, vd, baked] = v;
-      const cand = (name: unknown, home: unknown, div: unknown) => ({
+      const [pn, ph, pd, vn, vh, vd, baked, more] = v;
+      const ex = (more && typeof more === "object" ? more : {}) as Record<string, Record<string, unknown> | undefined>;
+      const cand = (name: unknown, home: unknown, div: unknown, e?: Record<string, unknown>) => ({
         name: typeof name === "string" ? name : "",
         home: typeof home === "string" ? home : null,
         div: (Array.isArray(div) ? div : [0, 0, 0]) as Vec3,
-      });
-      out[id] = { pres: cand(pn, ph, pd), vp: cand(vn, vh, vd), ...(baked === 1 ? { baked: true } : {}) };
+        ...(e?.i && typeof e.i === "object" ? { idiv: e.i as Record<string, number> } : {}),
+        ...(typeof e?.r === "string" ? { race: e.r } : {}),
+        ...(typeof e?.a === "string" ? { age: e.a } : {}),
+        ...(typeof e?.x === "string" ? { sex: e.x } : {}),
+      }) as Ticket["pres"];
+      out[id] = { pres: cand(pn, ph, pd, ex.p), vp: cand(vn, vh, vd, ex.v), ...(baked === 1 ? { baked: true } : {}) };
     } else if (v && typeof v === "object") out[id] = v as Ticket;
   }
   return out;

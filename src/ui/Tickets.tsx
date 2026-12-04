@@ -1,7 +1,9 @@
 // Presidential tickets: the editor in the settings, and the candidate cards above the map.
 import { useContext, useMemo, useState } from "react";
 import type { Candidate, PartyDef, Settings } from "../engine/types.ts";
-import { emptyTicket, HOME_PRES, HOME_VP, MAX_DIV, ticketLabel } from "../engine/tickets.ts";
+import { emptyTicket, HOME_PRES, HOME_VP, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV, ticketLabel } from "../engine/tickets.ts";
+import { ISSUES } from "../data/issues.ts";
+import type { Key } from "../i18n/core.ts";
 export { ticketLabel };
 import { update, useApp } from "../state/store.ts";
 import { picKey, setPicture, shrinkImage, usePictures } from "../state/pictures.ts";
@@ -43,7 +45,63 @@ function places(s: Settings) {
     .sort((a, b) => compareNames(a.name, b.name));
 }
 
+/** Advanced mode: how the candidate stands apart from the party on each issue, and who they are */
+function AdvancedCandidate({ id, c, onChange }: { id: string; c: Candidate; onChange: (c: Candidate) => void }) {
+  const setIdiv = (iss: string, v: number) => {
+    const idiv = { ...(c.idiv ?? {}) };
+    if (v) idiv[iss] = v;
+    else delete idiv[iss];
+    const { idiv: _old, ...rest } = c;
+    onChange(Object.keys(idiv).length ? { ...rest, idiv } : rest);
+  };
+  const setWho = (k: "race" | "age" | "sex", v: string) => {
+    const next: Record<string, unknown> = { ...c };
+    if (v) next[k] = v;
+    else delete next[k];
+    onChange(next as unknown as Candidate);
+  };
+  const label = (k: "race" | "age" | "sex", v: string) => (k === "sex" ? t(v === "women" ? "tk.woman" : "tk.man") : t(`ex.cat.${v}` as Key));
+  return (
+    <>
+      <p className="ed-label cand-div">{t("tk.who")}</p>
+      {(["race", "age", "sex"] as const).map((k) => (
+        <div className="ed-row" key={k}>
+          <label htmlFor={`${id}-${k}`}>{t(k === "sex" ? "tk.sex" : (`ex.dim.${k}` as Key))}</label>
+          <select id={`${id}-${k}`} value={c[k] ?? ""} onChange={(e) => setWho(k, e.target.value)}>
+            <option value="">{t("tk.unset")}</option>
+            {IDENTITY_OPTIONS[k].map((v) => (
+              <option key={v} value={v}>
+                {label(k, v)}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+      <p className="ed-label cand-div">{t("tk.idiv")}</p>
+      {ISSUES.map((iss) => {
+        const v = c.idiv?.[iss] ?? 0;
+        return (
+          <div className="ed-row" key={iss}>
+            <label htmlFor={`${id}-i-${iss}`}>{t(`iss.${iss}` as Key)}</label>
+            <div className="axis">
+              <div className="axis-line">
+                <input id={`${id}-i-${iss}`} type="range" min={-MAX_IDIV} max={MAX_IDIV} step={0.1} value={v} onChange={(e) => setIdiv(iss, Math.round(Number(e.target.value) * 10) / 10)} />
+                <output htmlFor={`${id}-i-${iss}`}>{signed(v, 1)}</output>
+              </div>
+              <span className="axis-ends" aria-hidden="true">
+                <span>{t(`iss.${iss}.lo` as Key)}</span>
+                <span>{t(`iss.${iss}.hi` as Key)}</span>
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; role: Role; c: Candidate; onChange: (c: Candidate) => void; list: { id: string; name: string }[] }) {
+  const advanced = useApp((st) => !!st.settings.advanced);
   const pics = usePictures();
   const key = picKey(party.id, role);
   const [err, setErr] = useState(false);
@@ -98,8 +156,9 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
           ))}
         </select>
       </div>
-      <p className="ed-label cand-div">{t("tk.div")}</p>
-      {AXES.map((a) => (
+      {advanced && <AdvancedCandidate id={id} c={c} onChange={onChange} />}
+      {!advanced && <p className="ed-label cand-div">{t("tk.div")}</p>}
+      {!advanced && AXES.map((a) => (
         <div className="ed-row" key={a.k}>
           <label htmlFor={`${id}-a${a.k}`}>{t(a.name)}</label>
           <div className="axis">
@@ -133,7 +192,7 @@ export function TicketEditor() {
       return { tickets: { ...st.tickets, [pid]: { ...rest, [role]: c, ...(baked ? { baked: true } : {}) } } };
     }, `ticket:${pid}:${role}:${field}`);
   return (
-    <Contest id="tickets" title={t("tk.q")} note={t("tk.note", { p: HOME_PRES, v: HOME_VP })}>
+    <Contest id="tickets" title={t("tk.q")} note={t(s.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP })}>
       <ElectionPick s={s} />
       <ul className="tickets">
         {s.parties
@@ -176,7 +235,15 @@ export function TicketEditor() {
     </Contest>
   );
 }
-const diffField = (a: Candidate, b: Candidate) => (a.name !== b.name ? "name" : a.home !== b.home ? "home" : `div${b.div.findIndex((v, k) => v !== a.div[k])}`);
+const diffField = (a: Candidate, b: Candidate) => {
+  if (a.name !== b.name) return "name";
+  if (a.home !== b.home) return "home";
+  const k = b.div.findIndex((v, i) => v !== a.div[i]);
+  if (k >= 0) return `div${k}`;
+  const iss = ISSUES.find((x) => (a.idiv?.[x] ?? 0) !== (b.idiv?.[x] ?? 0));
+  if (iss) return `idiv:${iss}`;
+  return (["race", "age", "sex"] as const).find((x) => a[x] !== b[x]) ?? "other";
+};
 
 /** Results: a card per ticket that won electoral votes (at least the top two). */
 export default function TicketCards() {

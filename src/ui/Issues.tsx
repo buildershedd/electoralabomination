@@ -4,6 +4,7 @@ import { useContext, useMemo, useState } from "react";
 import type { PartyDef, Settings } from "../engine/types.ts";
 import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type DimensionId, type IssueId } from "../data/issues.ts";
 import { defaultStance, exitPoll, issueWeight, stancesOf, type ExitRow } from "../engine/issues.ts";
+import { withTickets } from "../engine/tickets.ts";
 import { stateComposition } from "../data/demography.ts";
 import { decadeOf } from "../data/decades.ts";
 import { slateKey } from "../data/eras.ts";
@@ -171,6 +172,8 @@ export function ExitPoll({ place }: { place?: string }) {
   const { run, settings } = useContext(RunCtx);
   const slate = slateOf(settings);
   const decade = decadeOf(settings.decade).id;
+  // the tickets' stances and who the candidates are show in the groups' votes
+  const eff = useMemo(() => withTickets(settings), [settings]);
   const rows = useMemo(() => {
     const P = run.parties.length;
     const states = run.entities.filter((e) => (place ? e.id === place : e.id.length === 2) && e.shares.length);
@@ -179,7 +182,7 @@ export function ExitPoll({ place }: { place?: string }) {
     for (const e of states) {
       const comp = stateComposition(e.id, decade);
       if (!comp) continue;
-      const ep = exitPoll(comp, e.shares, settings, slate);
+      const ep = exitPoll(comp, e.shares, eff, slate);
       const w = (e as { pop?: number }).pop ?? e.total ?? 1;
       for (const d of DIMENSIONS) {
         sum[d] ??= ep[d].map((r) => ({ cat: r.cat, weight: 0, shares: new Array(P).fill(0) }));
@@ -200,7 +203,7 @@ export function ExitPoll({ place }: { place?: string }) {
       }
     }
     return sum;
-  }, [run, settings, slate, decade, place]);
+  }, [run, eff, slate, decade, place]);
   if (!settings.advanced || !rows) return null;
   return place ? (
     <div className="exitpoll in-panel">

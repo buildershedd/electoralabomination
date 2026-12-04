@@ -78,3 +78,35 @@ test("exit polls add back up to the place's result", () => {
   const black = ep.race.find((x) => x.cat === "black")!.shares;
   assert.ok(black[0] > 70, "Black voters lean Democratic in 2024");
 });
+
+test("in Advanced mode tickets diverge on the issues and carry who the candidates are", async () => {
+  const { withTickets, emptyTicket, sanitizeTickets } = await import("../src/engine/tickets.ts");
+  const { packSettings, unpackSettings } = await import("../src/state/share.ts");
+  const adv: Settings = { ...pres, advanced: true };
+  const withD = (pres0: Record<string, unknown>) => {
+    const tk = emptyTicket();
+    Object.assign(tk.pres, pres0);
+    return { ...adv, tickets: { D: tk } };
+  };
+  const vote = (s: Settings) => sim.run(withTickets(s)).votes.slice(0, 2);
+  const base = vote(adv);
+  // the axis divergence does nothing in Advanced mode; the issue divergence does
+  assert.deepEqual(vote(withD({ div: [0.5, 0.5, 0.5] })), base);
+  assert.ok(vote(withD({ idiv: { immigration: 1 } }))[0] > base[0] + 1);
+  // a woman at the top of the ticket does better with women
+  const woman = withTickets(withD({ sex: "women" }));
+  assert.ok((woman.parties.find((p) => p.id === "D")!.affinity?.women ?? 0) > 0);
+  const pa = (s: Settings) => {
+    const r = sim.run(s);
+    const e = r.entities.find((x) => x.id === "PA")!;
+    return exitPoll(stateComposition("PA", "2020")!, e.shares, s, "2024").gender.find((x) => x.cat === "women")!.shares[0];
+  };
+  assert.ok(pa(woman) > pa(withTickets(adv)));
+  // all of it survives a share link and the store's clean-up
+  const s = withD({ idiv: { guns: -0.5 }, race: "black", age: "young", sex: "women" });
+  const back = sanitizeTickets(unpackSettings(packSettings(s)).tickets);
+  assert.deepEqual(back.D.pres.idiv, { guns: -0.5 });
+  assert.equal(back.D.pres.race, "black");
+  assert.equal(back.D.pres.age, "young");
+  assert.equal(back.D.pres.sex, "women");
+});

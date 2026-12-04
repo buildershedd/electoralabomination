@@ -1,4 +1,4 @@
-import { appeal, groupShares, issueScale, stanceDistance } from "./issues.ts";
+import { affinityMatrix, appeal, groupShares, issueScale, stanceDistance } from "./issues.ts";
 import { ISSUES, NCAT } from "../data/issues.ts";
 import { stateComposition } from "../data/demography.ts";
 import { decadeOf } from "../data/decades.ts";
@@ -362,7 +362,7 @@ export class VoteModel {
       return a0 + MAJOR_DELTA * (s.majorEffect * v - v0);
     });
     // Advanced mode: each voter group's appeal for the active parties, from their issue stances and the weights
-    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: this.compOf(e, decade) } : null;
+    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: this.compOf(e, decade), aff: affinityMatrix(active) } : null;
     const index = s.parties.map((p) => active.findIndex((a) => a.id === p.id));
     // which active party carries the Democratic / Republican district constant
     const heirOf = (id: string) => (removed.has(id) ? [...inherits.entries()].find(([, gone]) => gone === id)?.[0] : id);
@@ -382,7 +382,7 @@ export class VoteModel {
       const offNew = Math.max(-NEW_PARTY_BAND, Math.min(NEW_PARTY_BAND, off[2]));
       alpha = alpha.map((a, j) => a + (j === offD ? off[0] : j === offR ? off[1] : prep.fresh[j] ? offNew : off[2]));
     }
-    const sh = !active.length ? [] : prep.issue ? groupShares(prep.issue.comp, alpha, prep.issue.u, prep.issue.scale) : rawShares({ pos: pos ?? prep.pos, imp: e.imp }, active, alpha, small ? VOTERS16 : VOTERS);
+    const sh = !active.length ? [] : prep.issue ? groupShares(prep.issue.comp, alpha, prep.issue.u, prep.issue.scale, prep.issue.aff) : rawShares({ pos: pos ?? prep.pos, imp: e.imp }, active, alpha, small ? VOTERS16 : VOTERS);
     const out = index.map((k) => (k >= 0 ? sh[k] * 100 : 0));
     const home = s.homeSwing?.[e.id];
     const tweaks = home ? Object.fromEntries([...new Set([...Object.keys(s.tweaks), ...Object.keys(home)])].map((id) => [id, (s.tweaks[id] ?? 0) + (home[id] ?? 0)])) : s.tweaks;

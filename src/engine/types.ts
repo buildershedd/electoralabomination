@@ -41,6 +41,8 @@ export interface PartyDef {
   stances?: Partial<Record<string, number>>;
   /** Advanced mode: the era's real stance where the axes don't capture it (e.g. civil rights in the Solid South) */
   issueBase?: Partial<Record<string, number>>;
+  /** Advanced mode, from the ticket: extra pull (logit) with each voter group, from who the candidates are */
+  affinity?: Partial<Record<string, number>>;
 }
 
 /** A presidential or vice-presidential candidate. */
@@ -50,6 +52,12 @@ export interface Candidate {
   home: string | null;
   /** distance from the party's own position on [economic, diplomatic, cultural], each within ±0.5 */
   div: Vec3;
+  /** Advanced mode: distance from the party's stance on each issue (issue id → within ±1) */
+  idiv?: Record<string, number>;
+  /** Advanced mode: who the candidate is (a voter-group id per dimension); unset = the usual candidate */
+  race?: "white" | "black" | "hispanic" | "asian" | "otherRace";
+  age?: "young" | "middle" | "senior";
+  sex?: "men" | "women";
 }
 export interface Ticket {
   pres: Candidate;
