@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-05 (overnight) · Claude
+- **Expanded divisions rebuilt** (`public/xd/`). They were placed by stretching lon/lat into each place's box, so they were bent and offset, and every ring was simplified alone to ≤72 points. `tools/xd-project.mjs` now fits each place's real projection (d3 `geoAlbers` beside the US, `geoMercator` in the insets; all within 0.04 map units of `expandedMap.json`) and simplifies with mapshaper before projecting, keeping shared borders shared. `prep-admin.py` reads its output (`/tmp/gb/proj/*.json`) and no longer simplifies; divisions with no unit centre take the nearest unit. Run order: download gbOpen files to /tmp/gb, `node tools/xd-project.mjs`, `python3 tools/prep-admin.py`.
+- **Results come from precincts** (`Simulator.countPlace` in `simulate.ts`). Whole votes per unit; places, districts (`districtsFromCount`), counties (`countyShares`) and the map's precinct shares (`unitShares`) are sums of the count. `EntityResult.counted` / `RunResult.counted` hold the votes. Pass `{ count: false }` to `sim.run` for side calculations. `reset()` (Resimulate) draws new turnout/swing noise. A recount costs ~0.25 s when every state's vote changes; unchanged places reuse their count.
+
 ## 2026-12-04 (late) · Grok
 - An open state (or expanded place) can be coloured by county results, not only by districts or precincts. The switch is Districts / County results / Precinct results. US counties use the scenario's county shares. An expanded place's counties are its level-1 divisions, rolled up from the units inside them.
 
