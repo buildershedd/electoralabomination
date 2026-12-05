@@ -15,3 +15,26 @@ election engine is the web app's own code (`src/engine`, `src/state`, `src/i18n`
 Build: `npm run build`, then `mac/prepare.sh`, then on a Mac with Xcode
 `mac/ElectoralAbomination/build.sh`. The app lands in `mac/ElectoralAbomination/build/`. It is signed
 ad hoc, so another Mac asks to confirm the first launch (right-click → Open).
+
+## Building it, step by step (for Grok or anyone)
+
+This needs a Mac with Xcode (the owner's Mac mini works; a Linux box can't link Apple's frameworks).
+
+1. **Once per Mac:** install Xcode and run `sudo xcodebuild -license` in Terminal (type `agree`).
+   The owner has already done this on the Mac mini.
+2. **Prepare the resources** (any machine with Node, from the repository root):
+   `npm install && npm run build` (or the project's usual build, so `dist/` exists), then
+   `mac/prepare.sh`. That bundles the engine into `mac/ElectoralAbomination/Resources/core.js` and
+   copies `geo.json`, `p/`, `h/`, `mb/` into `Resources/data/`. If you change anything under
+   `src/engine`, `src/state`, `src/i18n` or `mac/core`, run `prepare.sh` again: the app runs that code.
+3. **Build on the Mac:** copy `mac/ElectoralAbomination/` (with its `Resources/`) to the Mac, then in
+   Terminal `cd` into it and run `./build.sh`. It builds Apple silicon and Intel separately, joins
+   them with `lipo` and signs ad hoc. Output: `build/Electoral Abomination.app` (universal, macOS 15+).
+4. **Hand it over:** `cd build && ditto -c -k --keepParent "Electoral Abomination.app" "Electoral Abomination.zip"`.
+   On another Mac the first launch is right-click → Open (it isn't notarised).
+
+Notes: Package.swift is tools-version 6.0 in Swift 5 language mode (needed for `.macOS(.v15)`).
+`swift build` puts binaries under `.build/<arch>/<arch>-apple-macosx/release/` on some toolchains
+and `.build/<arch>/release/` on others; build.sh asks `--show-bin-path`, so either works.
+Liquid Glass code is behind `#available(macOS 26, *)` (Glass.swift), so the macOS 15 build still runs.
+On the Mac mini the project was last built from `~/src/ea-mac` (a copy, not a git checkout).
