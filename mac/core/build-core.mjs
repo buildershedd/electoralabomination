@@ -1,0 +1,19 @@
+// Bundles the Mac app's engine (core.ts and the shared web code) into one script for JavaScriptCore.
+import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const out = process.argv[2] ?? path.join(here, "../ElectoralAbomination/Resources/core.js");
+await build({
+  entryPoints: [path.join(here, "core.ts")],
+  bundle: true,
+  format: "iife",
+  target: "safari17",
+  outfile: out,
+  alias: { react: path.join(here, "react-shim.ts") },
+  loader: { ".json": "json" },
+  logLevel: "warning",
+  minify: true,
+  legalComments: "none",
+});
+console.log("core.js →", out);

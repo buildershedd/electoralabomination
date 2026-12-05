@@ -1,0 +1,679 @@
+// The Mac app's engine: the web app's simulator, settings store, share codes, translations and
+// election-night count, behind one JSON API (globalThis.EA) that Swift calls through JavaScriptCore.
+// Nothing here draws: Swift renders every window natively.
+import "./env.ts";
+import { Delaunay } from "d3-delaunay";
+import type { Chamber, PartyDef, RunResult, Settings, Ticket, Vec3 } from "../../src/engine/types.ts";
+import { Simulator } from "../../src/engine/simulate.ts";
+import { ENTITIES, BUILTIN_PARTIES } from "../../src/data/base.ts";
+import { DEFAULT_SETTINGS, sizePresets } from "../../src/engine/defaults.ts";
+import { DECADE_IDS, DECADES, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
+import { eraParties, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
+import { NATIVE, TEMPLATES } from "../../src/data/templates.ts";
+import { ISSUES, CATEGORIES, eraIssues, type IssueId } from "../../src/data/issues.ts";
+import { defaultStance, issueWeight, exitPoll } from "../../src/engine/issues.ts";
+import { withTickets, emptyTicket, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
+import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
+import { fromB32 } from "../../src/state/share.ts";
+import { LANGS, setLang, lang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
+import { finding, coalition, ideologicalOrder, chamberName } from "../../src/ui/util.ts";
+import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/night.ts";
+import { liveRun, liveClock } from "../../src/ui/live/live.ts";
+import { countyComposition, stateComposition } from "../../src/data/demography.ts";
+import { mesh } from "../../src/engine/topojson.ts";
+import type { Polygon, Ring } from "../../src/engine/geo.ts";
+import type { Plan } from "../../src/engine/redistrict.ts";
+import EXPANDED_MAP from "../../src/data/expandedMap.json";
+import { geo, loadGeo, provider, history, getPlan } from "./data.ts";
+import { macString } from "./strings.ts";
+
+const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
+const J = (v: unknown) => JSON.stringify(v);
+const S = () => getState().settings;
+const tr = (k: string, v?: Vars) => macString(lang().id, k, v) ?? t(k as Key, v);
+
+// ── the current run ─────────────────────────────────────────────────────────────
+let last: { run: RunResult; base: RunResult; settings: Settings; nonce: number } | null = null;
+function current() {
+  const st = getState();
+  if (last && last.settings === st.settings && last.nonce === st.nonce) return last;
+  if (!last || last.nonce !== st.nonce) sim.reset();
+  if (geo && !sim.geo) {
+    sim.geo = geo;
+    sim.plans = provider;
+    sim.history = history;
+  }
+  const eff = withTickets(st.settings);
+  const run = localizeRun(sim.run(eff));
+  const base = Object.values(st.settings.tweaks).some((v) => v) ? localizeRun(sim.run({ ...eff, tweaks: {} })) : run;
+  last = { run, base, settings: st.settings, nonce: st.nonce };
+  return last;
+}
+
+// ── settings actions (the web ballot's, without React) ─────────────────────────
+export const SYSTEMS: Record<Chamber, Settings["system"][]> = {
+  house: ["fptp", "pr", "mmp", "parallel", "wta"],
+  senate: ["fptp", "pr", "mmp", "parallel"],
+  president: ["wta", "fptp", "pr"],
+};
+function chooseChamber(c: Chamber) {
+  update((s) => ({ chamber: c, system: SYSTEMS[c].includes(s.system) ? s.system : SYSTEMS[c][0] }));
+}
+function chooseDecade(d: DecadeId) {
+  update((s) => {
+    const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize: sizePresets(s.expanded, d)[i].n, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
+    if (s.template) return base;
+    const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
+    const ids = new Set(parties.map((p) => p.id));
+    const keep = <T,>(o: Record<string, T>) => Object.fromEntries(Object.entries(o).filter(([id]) => ids.has(id)));
+    return { ...base, parties, removed: s.removed.filter((id) => ids.has(id)), majors: ["D", "R"], heirs: undefined, tweaks: keep(s.tweaks), tickets: Object.fromEntries(Object.entries(s.tickets).filter(([id, tk]) => ids.has(id) && !tk.baked)) };
+  });
+}
+function chooseElection(year: number | null) {
+  if (year === null) return chooseDecade(decadeOf(S().decade).id);
+  const patch = templateSettings(year);
+  if (patch) update(() => patch);
+}
+function setExpanded(on: boolean) {
+  const s = S();
+  const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
+  update({ expanded: on, houseSize: sizePresets(on, s.decade)[i].n });
+}
+const CUSTOM_COLORS = ["#e0610e", "#5c6b78", "#7a8a00", "#22307a", "#b0157f", "#6b4a2b", "#0a6e4f", "#d14d72"];
+function patchParty(id: string, q: Partial<PartyDef>) {
+  update((s) => ({ parties: s.parties.map((x) => (x.id === id ? { ...x, ...q } : x)) }), `party:${id}:${Object.keys(q).join(",")}`);
+}
+function addParty(): string {
+  const s = S();
+  const used = new Set(s.parties.map((p) => p.color));
+  const id = `U${Date.now().toString(36)}`;
+  const color = CUSTOM_COLORS.find((c) => !used.has(c)) ?? CUSTOM_COLORS[0];
+  update((st) => ({ parties: [...st.parties, { id, name: t("parties.newName"), short: t("parties.newShort"), color, pos: [0, 0, 0], imp: [2, 2, 2], custom: true }] }));
+  return id;
+}
+function deleteParty(id: string) {
+  update((s) => {
+    const tweaks = { ...s.tweaks };
+    delete tweaks[id];
+    const tickets = { ...s.tickets };
+    delete tickets[id];
+    return { parties: s.parties.filter((x) => x.id !== id), removed: s.removed.filter((x) => x !== id), majors: s.majors.filter((x) => x !== id), tweaks, tickets };
+  });
+}
+function applyTemplate(id: string) {
+  const tpl = TEMPLATES.find((x) => x.id === id);
+  if (!tpl) return;
+  const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
+  const localName = (p: PartyDef): PartyDef => {
+    const nat = NATIVE[id];
+    const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
+    if (!n) return p;
+    const { plural: _plural, ...rest } = p;
+    return { ...rest, name: n[0], short: n[1] };
+  };
+  if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" }));
+  else
+    update(() => ({
+      parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }))],
+      removed: us.map((p) => p.id),
+      majors: ["D", "R"],
+      heirs: { ...tpl.heirs },
+      template: id,
+      tweaks: {},
+      baseline: "ideology",
+    }));
+}
+function setTicket(pid: string, tk: Ticket, field: string) {
+  update((s) => ({ tickets: { ...s.tickets, [pid]: { ...tk, baked: undefined } } }), `tk:${pid}:${field}`);
+}
+
+type Act = { type: string; [k: string]: unknown };
+function act(a: Act): void {
+  const v = a.value;
+  switch (a.type) {
+    case "chamber": return chooseChamber(v as Chamber);
+    case "decade": return chooseDecade(v as DecadeId);
+    case "election": return chooseElection(v === null || v === "" ? null : Number(v));
+    case "size": return update({ houseSize: Number(v) });
+    case "system": return update({ system: v as Settings["system"] });
+    case "mene": return update({ splitMeNe: !!v });
+    case "formula": return update({ prFormula: v as Settings["prFormula"] });
+    case "threshold": return update({ threshold: Number(v) });
+    case "baseline": return update({ baseline: v as Settings["baseline"] });
+    case "squeeze": return update({ majorEffect: Number(v) });
+    case "expanded": return setExpanded(!!v);
+    case "advanced": return update(() => ({ advanced: v ? true : undefined }));
+    case "issueWeight": return update((st) => ({ issueWeight: { ...st.issueWeight, [a.issue as string]: Math.round(Number(v) * 10) / 10 } }), `iw:${a.issue}`);
+    case "stance": return update((st) => ({ parties: st.parties.map((x) => (x.id === a.party ? { ...x, stances: { ...x.stances, [a.issue as string]: Math.round(Number(v) * 10) / 10 } } : x)) }), `st:${a.party}:${a.issue}`);
+    case "resetStances": return update((st) => ({ parties: st.parties.map((x) => { if (x.id !== a.party) return x; const { stances: _s, ...rest } = x; return rest; }) }));
+    case "ballot": return update((st) => ({ removed: st.removed.includes(a.party as string) ? st.removed.filter((x) => x !== a.party) : [...st.removed, a.party as string] }));
+    case "major": return update((st) => ({ majors: st.majors.includes(a.party as string) ? st.majors.filter((x) => x !== a.party) : [...st.majors, a.party as string] }));
+    case "swing": return update((st) => ({ tweaks: { ...st.tweaks, [a.party as string]: Math.max(-15, Math.min(15, Math.round(Number(v) * 10) / 10)) } }), `swing:${a.party}`);
+    case "party": return patchParty(a.party as string, v as Partial<PartyDef>);
+    case "axis": {
+      const p = S().parties.find((x) => x.id === a.party);
+      if (!p) return;
+      const pos = [...p.pos] as Vec3;
+      pos[Number(a.k)] = Number(v);
+      return patchParty(p.id, { pos });
+    }
+    case "deleteParty": return deleteParty(a.party as string);
+    case "template": return applyTemplate(v as string);
+    case "ticket": return setTicket(a.party as string, v as Ticket, String(a.field ?? ""));
+    case "undo": return undo();
+    case "reset": return resetAll();
+    case "resimulate": return resimulate();
+    case "select": return select((v as string) || null);
+  }
+}
+
+// ── the settings sidebar, as a description Swift draws with native controls ─────
+type Opt = { value: string; label: string; desc?: string };
+type Control =
+  | { kind: "choice"; action: string; value: string; options: Opt[] }
+  | { kind: "menu"; action: string; value: string; label: string; options: Opt[] }
+  | { kind: "toggle"; action: string; value: boolean; label: string; desc?: string }
+  | { kind: "segmented"; action: string; value: string; label: string; options: Opt[] }
+  | { kind: "slider"; action: string; value: number; min: number; max: number; step: number; label: string; display: string }
+  | { kind: "note"; text: string };
+interface Section { id: string; title: string; caption: string; note?: string; controls: Control[] }
+
+function ballot(): Section[] {
+  const s = S();
+  const cur = decadeOf(s.decade).id;
+  const out: Section[] = [];
+  const sec = (id: string, caption: string, title: string, controls: Control[], note?: string) => out.push({ id, caption: tr(caption), title, controls, note });
+  sec("decade", "tab.decade", tr("dec.q"), [
+    { kind: "choice", action: "decade", value: cur, options: DECADE_IDS.map((d) => { const x = DECADES[d]; return { value: d, label: tr("dec.label", { y: d }), desc: x.projected ? tr("dec.projected", { year: String(x.year) }) : tr("dec.desc", { census: String(x.census), year: String(x.year) }) }; }) },
+    { kind: "menu", action: "election", label: tr("pe.label"), value: s.year ? String(s.year) : "", options: [{ value: "", label: tr("pe.none") }, ...PRES_TEMPLATES.map((x) => ({ value: String(x.year), label: tr("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") }) }))] },
+    { kind: "note", text: tr("pe.note") },
+  ], tr("dec.note"));
+  sec("chamber", "tab.chamber", tr("chamber.q"), [
+    { kind: "choice", action: "chamber", value: s.chamber, options: [
+      { value: "house", label: tr("chamber.house") },
+      { value: "senate", label: tr("chamber.senate"), desc: tr("chamber.senateDesc", { n: senateSize(s) }) },
+      { value: "president", label: tr("chamber.president") },
+    ] },
+  ]);
+  if (s.chamber !== "senate") {
+    const dc = decadeOf(s.decade).dcVotes;
+    sec("size", "tab.size", tr("size.q"), [
+      { kind: "choice", action: "size", value: String(s.houseSize), options: sizePresets(s.expanded, s.decade).map((p) => ({ value: String(p.n), label: fmt(p.n), desc: tr(p.desc) })) },
+    ], s.chamber === "president" ? tr(dc ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (dc ? 3 : 0) }) : tr("size.note"));
+  }
+  const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
+  const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
+  const sys: Control[] = [{ kind: "choice", action: "system", value: s.system, options: SYSTEMS[s.chamber].map((x) => ({ value: x, label: tr(`sys.${s.chamber}.${x}`), desc: tr(`sys.${s.chamber}.${x}.d`) })) }];
+  if (s.chamber === "president" && s.system === "wta") sys.push({ kind: "toggle", action: "mene", value: s.splitMeNe, label: tr("sys.mene"), desc: tr("sys.mene.d") });
+  if (usesList) {
+    sys.push({ kind: "segmented", action: "formula", label: tr("sys.formula"), value: s.prFormula, options: [{ value: "dhondt", label: tr("sys.dhondt") }, { value: "sainte-lague", label: tr("sys.sl") }, { value: "hare", label: tr("sys.hare") }] });
+    sys.push({ kind: "slider", action: "threshold", label: tr("sys.threshold"), value: s.threshold, min: 0, max: 10, step: 0.5, display: s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : tr("sys.none") });
+  }
+  if (usesDistricts) sys.push({ kind: "note", text: s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? tr("sys.noteReal") : tr("sys.noteMaps") });
+  sec("system", "tab.system", tr("sys.q"), sys);
+  const bases: Opt[] = [{ value: "2024", label: tr("base.2024"), desc: tr("base.2024.d") }];
+  if (!s.decade) bases.push({ value: "2026", label: tr("base.2026"), desc: tr("base.2026.d") });
+  bases.push({ value: "ideology", label: tr("base.ideology"), desc: tr("base.ideology.d") });
+  sec("baseline", "tab.baseline", tr("base.q"), [
+    { kind: "choice", action: "baseline", value: s.baseline, options: bases },
+    { kind: "slider", action: "squeeze", label: tr("base.squeeze"), value: s.majorEffect, min: 0, max: 2, step: 0.05, display: pct(s.majorEffect * 100, 0) },
+    { kind: "note", text: tr("base.squeezeNote") },
+  ]);
+  sec("places", "tab.places", tr("places.q"), [{ kind: "toggle", action: "expanded", value: s.expanded, label: tr("places.expanded"), desc: tr("places.expanded.d") }]);
+  sec("issues", "tab.issues", tr("iss.q"), [
+    { kind: "choice", action: "advanced", value: s.advanced ? "1" : "", options: [{ value: "", label: tr("iss.simple"), desc: tr("iss.simpleD") }, { value: "1", label: tr("iss.advanced"), desc: tr("iss.advancedD") }] },
+  ], tr("iss.note"));
+  return out;
+}
+
+// ── results ─────────────────────────────────────────────────────────────────────
+function results() {
+  const { run, base, settings: s } = current();
+  return resultsOf(run, base, s);
+}
+function resultsOf(run: RunResult, base: RunResult, s: Settings) {
+  const f = finding(run, s);
+  const removed = new Set(s.removed);
+  const parties = run.parties.map((p, j) => {
+    const bj = base.parties.findIndex((q) => q.id === p.id);
+    return {
+      id: p.id, name: p.name, short: p.short, color: p.color, colorDark: p.colorDark ?? null,
+      seats: run.totals[j], change: bj >= 0 ? run.totals[j] - base.totals[bj] : 0,
+      vote: run.votes[j] ?? 0, voteChange: bj >= 0 ? (run.votes[j] ?? 0) - (base.votes[bj] ?? 0) : 0,
+      onBallot: !removed.has(p.id), major: s.majors.includes(p.id),
+    };
+  });
+  // the closest races: districts where there are districts, otherwise whole places
+  const close: { place: string; name: string; label: string; district: number | null; winner: number; second: number; margin: number }[] = [];
+  for (const e of run.entities) {
+    if (e.live === "open") continue;
+    const ds = e.districts;
+    if (ds && ds.length) {
+      ds.forEach((d, i) => {
+        if (d.winner < 0 || !d.shares.length) return;
+        const second = d.shares.map((v, k) => [v, k]).filter(([, k]) => k !== d.winner).sort((a, b) => b[0] - a[0])[0]?.[1] ?? -1;
+        close.push({ place: e.id, name: e.name, label: ds.length > 1 ? tr("sp.districtOf", { n: i + 1, m: ds.length }) : "", district: ds.length > 1 ? i : null, winner: d.winner, second, margin: d.margin });
+      });
+    } else if (e.plurality >= 0) {
+      const order = e.shares.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
+      close.push({ place: e.id, name: e.name, label: "", district: null, winner: order[0][1], second: order[1]?.[1] ?? -1, margin: (order[0][0] - (order[1]?.[0] ?? 0)) / 100 });
+    }
+  }
+  close.sort((a, b) => a.margin - b.margin);
+  return {
+    headline: f.title, sub: f.sub, chamber: chamberName(s), chamberId: s.chamber,
+    totalSeats: run.totalSeats, majority: run.majority, pending: run.pending,
+    parties, order: ideologicalOrder(run.parties), coalition: coalition(run),
+    entities: run.entities.map((e) => ({
+      id: e.id, name: e.name, seats: e.seats, total: e.total, shares: e.shares, plurality: e.plurality, tied: e.tiedParties,
+      districts: e.districts?.length ?? 0, drawn: e.drawn, live: e.live ?? null, liveIn: e.liveIn ?? null,
+      listSeats: e.listSeats, overhang: e.overhang,
+    })),
+    closest: close.slice(0, 12),
+  };
+}
+
+// ── one place in detail ────────────────────────────────────────────────────────
+function place(id: string) {
+  const { run, base, settings: s } = current();
+  const e = run.entities.find((x) => x.id === id);
+  if (!e) return null;
+  const b = base.entities.find((x) => x.id === id);
+  const def = sim.entities.find((x) => x.id === id) ?? ENTITIES.find((x) => x.id === id);
+  const slate = slateKey(decadeOf(s.decade).id, s.year);
+  let poll: { id: string; label: string; rows: { cat: string; label: string; weight: number; shares: number[] }[] }[] = [];
+  if (s.advanced && def) {
+    const comp = stateComposition(def.id, decadeOf(s.decade).id);
+    if (comp) poll = Object.entries(exitPoll(comp, e.shares, s, slate)).map(([d, rows]) => ({ id: d, label: tr(`ex.dim.${d}`), rows: rows.map((r) => ({ cat: r.cat, label: tr(`ex.cat.${r.cat}`), weight: r.weight, shares: r.shares })) }));
+  }
+  return {
+    id: e.id, name: e.name, pop: def?.pop ?? 0,
+    seats: e.seats, total: e.total, shares: e.shares, change: b ? e.shares.map((v, j) => v - (b.shares[j] ?? 0)) : null,
+    plurality: e.plurality, drawer: e.drawer, drawerBasis: e.drawerBasis, listSeats: e.listSeats, overhang: e.overhang,
+    districts: (e.districts ?? []).map((d, i) => ({ n: i + 1, winner: d.winner, margin: d.margin, shares: d.shares })),
+    exitPoll: poll,
+  };
+}
+
+// ── map geometry: computed once, drawn by Swift (Albers USA, 975 × 610 units) ──
+const flat = (r: Ring) => r.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
+function geometry() {
+  if (!geo) return null;
+  const topo = geo.topo as { objects: { counties: unknown } };
+  const lines = (f: (a: { id: string }, b: { id: string }) => boolean) =>
+    (mesh(topo, topo.objects.counties, f) as { coordinates: number[][][] }).coordinates.map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
+  const xmap = EXPANDED_MAP as unknown as { places: { id: string; rings: number[][] }[]; boxes: [number, number, number, number, string][] };
+  // Alaska on the Expanded map moves into its box at the top left (as in the web app's akMove)
+  const akBox = xmap.boxes.find((x) => x[4] === "Alaska");
+  const ab = geo.stateBBox.get("02");
+  let akMove: { k: number; tx: number; ty: number } | null = null;
+  if (akBox && ab) {
+    const [x0, y0, x1, y1] = [akBox[0] + 8, akBox[1] + 64, akBox[2] - 8, akBox[3] - 8];
+    const k = Math.min((x1 - x0) / (ab[2] - ab[0]), (y1 - y0) / (ab[3] - ab[1]));
+    akMove = { k, tx: (x0 + x1) / 2 - (k * (ab[0] + ab[2])) / 2, ty: (y0 + y1) / 2 - (k * (ab[1] + ab[3])) / 2 };
+  }
+  const ak = (x: { id: string }) => x.id.startsWith("02");
+  return {
+    frame: [0, 0, 975, 610],
+    akMove,
+    stateLinesNoAK: lines((a, b) => a.id.slice(0, 2) !== b.id.slice(0, 2) && !ak(a) && !ak(b)),
+    nationNoAK: lines((a, b) => a === b && !ak(a)),
+    akLines: lines((a, b) => (a === b ? ak(a) : ak(a) !== ak(b))),
+    counties: geo.counties.map((c) => ({ fips: c.fips, state: c.state, name: c.name, polys: c.polys.map((p) => p.map(flat)) })),
+    stateLines: lines((a, b) => a.id.slice(0, 2) !== b.id.slice(0, 2)),
+    countyLines: lines((a, b) => a !== b && a.id.slice(0, 2) === b.id.slice(0, 2)),
+    nation: lines((a, b) => a === b),
+    fipsToId: Object.fromEntries(ENTITIES.filter((e) => e.fips).map((e) => [e.fips, e.id])),
+    expanded: xmap.places.map((p) => ({ id: p.id, rings: p.rings.map((r) => r.map((v) => v / 10)) })),
+    boxes: xmap.boxes.map((b) => ({ rect: [b[0], b[1], b[2], b[3]], label: b[4] })),
+  };
+}
+
+/** every county's winner and margin in the current run, by county index ([winner, margin] pairs) */
+function countyColors() {
+  const { run, settings: s } = current();
+  const out = new Array<number>((geo?.counties.length ?? 0) * 2).fill(-1);
+  if (!geo) return out;
+  const eff = withTickets(s);
+  const idByFips = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
+  for (const e of run.entities) {
+    const def = sim.entities.find((x) => x.id === e.id);
+    const fips = ENTITIES.find((x) => x.id === e.id)?.fips;
+    if (!fips || !def || !geo.byState.has(fips) || e.live === "open" || !idByFips.has(fips)) continue;
+    for (const [ci, v] of sim.countyShares(def, eff, e.shares, geo)) {
+      let win = 0, top = -1, second = 0;
+      v.s.forEach((x, j) => {
+        if (x > top) { second = Math.max(second, top); top = x; win = j; } else if (x > second) second = x;
+      });
+      out[ci * 2] = win;
+      out[ci * 2 + 1] = Math.round((top - second) * 1000) / 1000;
+    }
+  }
+  return out;
+}
+
+// districts: whole counties where a county sits in one district, Voronoi slices of the county otherwise
+function clipRing(ring: Ring, cell: [number, number][]): Ring {
+  let out = ring;
+  for (let i = 0; i < cell.length - 1 && out.length; i++) {
+    const [ax, ay] = cell[i];
+    const [bx, by] = cell[i + 1];
+    const inside = (p: [number, number]) => (bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax) >= 0;
+    const cut = (p: [number, number], q: [number, number]): [number, number] => {
+      const a1 = by - ay, b1 = ax - bx, c1 = a1 * ax + b1 * ay;
+      const a2 = q[1] - p[1], b2 = p[0] - q[0], c2 = a2 * p[0] + b2 * p[1];
+      const d = a1 * b2 - a2 * b1;
+      return d === 0 ? p : [(b2 * c1 - b1 * c2) / d, (a1 * c2 - a2 * c1) / d];
+    };
+    const next: Ring = [];
+    for (let k = 0; k < out.length; k++) {
+      const p = out[k];
+      const q = out[(k + 1) % out.length];
+      const pi = inside(p), qi = inside(q);
+      if (pi) next.push(p);
+      if (pi !== qi) next.push(cut(p, q));
+    }
+    out = next;
+  }
+  return out;
+}
+const pieceCache = new WeakMap<Plan, { d: number; polys: number[][][] }[]>();
+function planPieces(plan: Plan) {
+  const hit = pieceCache.get(plan);
+  if (hit || !geo) return hit ?? [];
+  const byCounty = new Map<number, number[]>();
+  for (let i = 0; i < plan.county.length; i++) (byCounty.get(plan.county[i]) ?? byCounty.set(plan.county[i], []).get(plan.county[i])!).push(i);
+  const pieces: { d: number; polys: number[][][] }[] = [];
+  for (const [c, idx] of byCounty) {
+    const k = geo.counties[c];
+    const d0 = plan.district[idx[0]];
+    if (idx.every((i) => plan.district[i] === d0)) {
+      pieces.push({ d: d0, polys: k.polys.map((p) => p.map(flat)) });
+      continue;
+    }
+    const [x0, y0, x1, y1] = k.bbox;
+    const vor = Delaunay.from(idx.map((i) => [plan.x[i], plan.y[i]] as [number, number])).voronoi([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+    const merged = new Map<number, number[][][]>();
+    idx.forEach((pi, j) => {
+      const cell = vor.cellPolygon(j) as [number, number][] | null;
+      if (!cell) return;
+      // the cell is counter-clockwise in screen space; clipRing keeps the left side of each edge
+      const polys: Polygon[] = k.polys.map((poly) => poly.map((r) => clipRing(r, cell)).filter((r) => r.length >= 3)).filter((p) => p.length);
+      const d = plan.district[pi];
+      const list = merged.get(d) ?? [];
+      for (const p of polys) list.push(p.map(flat));
+      merged.set(d, list);
+    });
+    for (const [d, polys] of merged) pieces.push({ d, polys });
+  }
+  pieceCache.set(plan, pieces);
+  return pieces;
+}
+function districtsAvailable(run: RunResult): boolean {
+  const withD = run.entities.filter((e) => e.districts && ENTITIES.find((x) => x.id === e.id)?.fips);
+  if (!withD.length || run.pending > 0) return false;
+  const total = withD.reduce((a, e) => a + (e.districts?.length ?? 0), 0);
+  return total <= 5000 && withD.every((e) => e.drawn);
+}
+/** the districts layer: per place, its pieces (district index + polygons); null when the run has no drawn districts */
+function districtGeometry() {
+  const { run } = current();
+  if (!districtsAvailable(run)) return null;
+  return run.entities
+    .filter((e) => e.districts && e.planKey)
+    .map((e) => {
+      const plan = getPlan(e.planKey);
+      return plan ? { place: e.id, pieces: planPieces(plan), results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
+    })
+    .filter(Boolean);
+}
+
+// ── editors ─────────────────────────────────────────────────────────────────────
+function partiesModel() {
+  const s = S();
+  const { run } = current();
+  return {
+    templates: TEMPLATES.map((x) => ({ id: x.id, label: tr(`tpl.${x.id}`) })),
+    template: s.template ?? "us",
+    advanced: !!s.advanced,
+    colors: CUSTOM_COLORS,
+    parties: s.parties.map((p) => {
+      const shown = plainParty(p);
+      const j = run.parties.findIndex((q) => q.id === p.id);
+      return {
+        id: p.id, name: shown.name, short: shown.short, color: p.color, colorDark: p.colorDark ?? null, pos: p.pos, custom: !!p.custom,
+        onBallot: !s.removed.includes(p.id), major: s.majors.includes(p.id), swing: s.tweaks[p.id] ?? 0,
+        seats: j >= 0 ? run.totals[j] : 0, vote: j >= 0 ? run.votes[j] : 0,
+      };
+    }),
+    axes: [
+      { name: tr("axis.economy"), lo: tr("axis.left"), hi: tr("axis.right") },
+      { name: tr("axis.foreign"), lo: tr("axis.global"), hi: tr("axis.national") },
+      { name: tr("axis.culture"), lo: tr("axis.progressive"), hi: tr("axis.traditional") },
+    ],
+  };
+}
+function ticketsModel() {
+  const s = S();
+  const decade = decadeOf(s.decade).id;
+  const places = entitiesFor(decade).filter((e) => e.kind !== "expanded" || s.expanded).map((e) => ({ id: e.id, name: placeName(e.id, e.name) })).sort((a, b) => a.name.localeCompare(b.name, lang().locale));
+  const removed = new Set(s.removed);
+  return {
+    advanced: !!s.advanced, maxDiv: MAX_DIV, maxIdiv: MAX_IDIV, places,
+    identity: Object.fromEntries(Object.entries(IDENTITY_OPTIONS).map(([k, list]) => [k, (list as readonly string[]).map((v) => ({ value: v, label: tr(`ex.cat.${v}`) }))])),
+    issues: ISSUES.map((i) => ({ id: i, name: tr(`iss.${i}`), lo: tr(`iss.${i}.lo`), hi: tr(`iss.${i}.hi`) })),
+    parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => ({ id: p.id, name: localParty(p).name, color: p.color, ticket: s.tickets[p.id] ?? emptyTicket() })),
+  };
+}
+function issuesModel() {
+  const s = S();
+  const era = eraIssues(slateKey(decadeOf(s.decade).id, s.year));
+  const removed = new Set(s.removed);
+  return {
+    advanced: !!s.advanced,
+    issues: ISSUES.map((iss) => ({ id: iss, name: tr(`iss.${iss}`), lo: tr(`iss.${iss}.lo`), hi: tr(`iss.${iss}.hi`), weight: issueWeight(s, iss), era: era.salience[iss] ?? null })),
+    parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => ({
+      id: p.id, name: localParty(p).name, color: p.color,
+      stances: ISSUES.map((iss) => p.stances?.[iss] ?? defaultStance(p, iss as IssueId)),
+      defaults: ISSUES.map((iss) => defaultStance({ ...p, stances: undefined }, iss as IssueId)),
+      custom: !!p.stances && Object.keys(p.stances).length > 0,
+    })),
+    categories: CATEGORIES.map(([c]) => ({ id: c, label: tr(`ex.cat.${c}`) })),
+  };
+}
+
+// ── election night ─────────────────────────────────────────────────────────────
+let night: { n: Night; key: unknown } | null = null;
+function nightBuild(seed: number, miss: number) {
+  const { run, settings } = current();
+  night = { n: buildNight({ run, settings: withTickets(settings), entities: entitiesFor(decadeOf(settings.decade).id), seed, miss }), key: run };
+  return { end: NIGHT_END, winAt: night.n.winAt, winner: night.n.winner, majority: night.n.majority };
+}
+function nightNow(tm: number) {
+  if (!night) nightBuild(1, 0);
+  const { base, settings } = current();
+  const now = nightAt(night!.n, tm);
+  const live = liveRun(night!.key as RunResult, now);
+  const names = (c: { place: string; district: number | null }) => {
+    const nm = live.entities.find((e) => e.id === c.place)?.name ?? c.place;
+    return c.district === null ? nm : tr("nb.district", { state: nm, n: c.district + 1 });
+  };
+  return {
+    clock: liveClock(tm, false), t: tm, share: now.share, won: now.won,
+    results: resultsOf(live, base, settings),
+    contests: now.contests.filter((x) => x.c.major).map((x) => ({ place: x.c.place, name: names(x.c), status: x.status, r: x.r, lead: x.lead, margin: x.margin, close: x.c.close, callAt: x.c.callAt })),
+  };
+}
+
+// ── infobox (an encyclopedia election infobox, and its wikitext) ───────────────
+const INCUMBENT: Record<string, [string, string] | null> = { "1930": ["Herbert Hoover", "R"], "1940": ["Franklin D. Roosevelt", "D"], "1950": ["Harry S. Truman", "D"], "1960": ["Dwight D. Eisenhower", "R"], "1990": ["George H. W. Bush", "R"], "2010": ["Barack Obama", "D"], "2020": ["Donald Trump", "R"], "2030": null };
+const startYear = (s: Settings) => s.year ?? (decadeOf(s.decade).id === "2020" ? 2028 : decadeOf(s.decade).id === "2030" ? 2032 : decadeOf(s.decade).year);
+const TURNOUT = 0.465;
+function electionDay(year: number) {
+  const d = new Date(Date.UTC(year, 10, 1));
+  return new Date(Date.UTC(year, 10, 1 + ((8 - d.getUTCDay()) % 7) + 1));
+}
+const delta = (v: number, digits: number, f: (x: number) => string) => (Math.abs(v) < 0.5 * 10 ** -digits ? "—" : `${v > 0 ? "▲" : "▼"} ${f(Math.abs(v))}`);
+function carriedLine(entities: RunResult["entities"], j: number): string {
+  let states = 0;
+  const extra: string[] = [];
+  for (const e of entities) {
+    const ds = e.districts;
+    const split = !!ds && ds.length > 1 && ds.some((d) => d.winner !== ds[0].winner);
+    let statewide = e.plurality;
+    if (split) {
+      let top = -1, tie = false;
+      e.shares.forEach((v, i) => { if (v > top) { top = v; statewide = i; tie = false; } else if (v === top) tie = true; });
+      if (tie) statewide = -1;
+    }
+    if (statewide === j && (e.seats[j] ?? 0) > 0) { if (e.id === "DC") extra.push("DC"); else states++; }
+    if (!split || !ds) continue;
+    ds.forEach((d, i) => { if (d.winner === j && d.winner !== statewide) extra.push(`${e.id}-${String(i + 1).padStart(2, "0")}`); });
+  }
+  const districts = extra.filter((x) => x.includes("-"));
+  const named = extra.filter((x) => !x.includes("-"));
+  return [states ? String(states) : "", ...named, ...(districts.length <= 8 ? districts : [])].filter(Boolean).join(" + ") || "0";
+}
+function infobox(titleIn: string | null) {
+  const { run, settings: s } = current();
+  const pres = s.chamber === "president";
+  const before = localizeRun(sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }));
+  const popBy = new Map(ENTITIES.map((e) => [e.id, e.pop]));
+  const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + ((e.shares[j] ?? 0) / 100) * (popBy.get(e.id) ?? 0) * TURNOUT, 0));
+  const total = votes.reduce((a, b) => a + b, 0) || 1;
+  const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id)).sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);
+  const shown = order.filter((j, i) => i < 2 || (i < 3 && (run.totals[j] > 0 || votes[j] / total >= 0.05)));
+  const cols = shown.map((j) => {
+    const party = localParty(run.parties[j]);
+    const tk = s.tickets[run.parties[j].id];
+    const bj = before.parties.findIndex((p) => p.id === run.parties[j].id);
+    const homeId = tk?.pres.home ?? null;
+    return {
+      j, party: party.name, short: party.short, color: party.color,
+      nominee: shownName(tk?.pres.name.trim() ?? "") || tr("tk.unnamed", { party: party.name }),
+      mate: shownName(tk?.vp.name.trim() ?? ""),
+      home: homeId ? placeName(homeId, ENTITIES.find((e) => e.id === homeId)?.name ?? homeId) : "",
+      seats: run.totals[j], seatsBefore: bj >= 0 ? before.totals[bj] : null, carried: carriedLine(run.entities, j),
+      votes: votes[j], share: votes[j] / total, swing: bj >= 0 ? (run.votes[j] - before.votes[bj]) / 100 : null,
+    };
+  });
+  const title = titleIn || tr(pres ? "ib.titlePres" : s.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(s)) });
+  const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? startYear(s));
+  const step = pres ? 4 : 2;
+  const winnerJ = run.totals.findIndex((v) => v >= run.majority);
+  const beforeJ = before.totals.findIndex((v) => v >= before.majority);
+  const winner = winnerJ >= 0 ? cols.find((c) => c.j === winnerJ) : undefined;
+  const inc = s.year ? (INCUMBENT_BY_YEAR[s.year] ?? null) : INCUMBENT[decadeOf(s.decade).id];
+  const incParty = inc ? run.parties.find((p) => p.id === inc[1]) : undefined;
+  const beforeName = pres ? (inc ? inc[0] : "—") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : tr("ib.none");
+  const beforeParty = pres ? (incParty ? localParty(incParty).name : "") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : "";
+  type Col = (typeof cols)[number];
+  const rows: { label: string; cells: string[]; bold?: boolean; link?: boolean }[] = (pres
+    ? [
+        { label: tr("ib.nominee"), cell: (c: Col) => c.nominee, bold: true, link: true },
+        { label: tr("ib.party"), cell: (c: Col) => c.party, link: true },
+        { label: tr("ib.home"), cell: (c: Col) => c.home, link: true },
+        { label: tr("ib.mate"), cell: (c: Col) => c.mate, bold: true, link: true },
+        { label: tr("ib.ev"), cell: (c: Col) => fmt(c.seats), bold: true },
+        { label: tr("ib.states"), cell: (c: Col) => c.carried },
+        { label: tr("ib.popular"), cell: (c: Col) => fmt(Math.round(c.votes)), bold: true },
+        { label: tr("ib.pct"), cell: (c: Col) => pct(c.share * 100, 1), bold: true },
+        { label: tr("ib.swing"), cell: (c: Col) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
+      ]
+    : [
+        { label: tr("ib.party"), cell: (c: Col) => c.party, link: true },
+        { label: tr("ib.seatsBefore"), cell: (c: Col) => (c.seatsBefore === null ? "" : fmt(c.seatsBefore)) },
+        { label: tr("ib.seatsWon"), cell: (c: Col) => fmt(c.seats) },
+        { label: tr("ib.change"), cell: (c: Col) => (c.seatsBefore === null ? "" : delta(c.seats - c.seatsBefore, 0, (x) => fmt(x))) },
+        { label: tr("ib.popular"), cell: (c: Col) => fmt(Math.round(c.votes)) },
+        { label: tr("ib.pct"), cell: (c: Col) => pct(c.share * 100, 1) },
+        { label: tr("ib.swing"), cell: (c: Col) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
+      ]
+  ).map((r) => ({ label: r.label, cells: cols.map(r.cell), bold: "bold" in r ? r.bold : undefined, link: "link" in r ? r.link : undefined }));
+  const L = ["{{Infobox election", `| election_name = ${title}`, "| country = United States", `| type = ${pres ? "presidential" : "legislative"}`, "| ongoing = no"];
+  L.push(`| previous_election = ${year - step}`, `| next_election = ${year + step}`, `| election_date = ${new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(electionDay(year))}`);
+  if (pres) L.push(`| votes_for_election = ${run.totalSeats} members of the Electoral College`, `| needed_votes = ${run.majority} electoral`);
+  else L.push(`| seats_for_election = All ${run.totalSeats} seats`, `| majority_seats = ${run.majority}`);
+  cols.forEach((c, i) => {
+    const n = i + 1;
+    const en = (x: number) => Math.round(x).toLocaleString("en-US");
+    if (pres) L.push(`| nominee${n} = ${c.nominee}`, `| party${n} = ${c.party}`, `| home_state${n} = ${c.home}`, `| running_mate${n} = ${c.mate}`, `| electoral_vote${n} = ${c.seats}`, `| states_carried${n} = ${c.carried}`);
+    else L.push(`| party${n} = ${c.party}`, `| last_election${n} = ${c.seatsBefore ?? ""}`, `| seats${n} = ${c.seats}`, `| seat_change${n} = ${c.seatsBefore === null ? "" : (c.seats - c.seatsBefore >= 0 ? "{{increase}} " : "{{decrease}} ") + Math.abs(c.seats - c.seatsBefore)}`);
+    L.push(`| popular_vote${n} = ${en(c.votes)}`, `| percentage${n} = ${(c.share * 100).toFixed(1)}%`);
+    if (c.swing !== null) L.push(`| swing${n} = ${c.swing >= 0 ? "{{increase}}" : "{{decrease}}"} ${Math.abs(c.swing * 100).toFixed(1)} [[percentage point|pp]]`);
+  });
+  L.push(`| map_caption = ${tr("ib.mapCap")}`, `| title = ${pres ? "President" : "Majority"}`, `| before_election = ${beforeName}`, `| before_party = ${beforeParty}`);
+  L.push(`| after_election = ${winner ? (pres ? winner.nominee : winner.party) : ""}`, `| after_party = ${winner?.party ?? ""}`, "}}");
+  const pop = run.entities.reduce((a, e) => a + (popBy.get(e.id) ?? 0), 0);
+  return {
+    title, pres, prev: String(year - step), next: String(year + step),
+    date: new Intl.DateTimeFormat(lang().locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(electionDay(year)),
+    seatsLine: pres ? tr("ib.ecLine", { n: fmt(run.totalSeats) }) : tr("ib.seatsLine", { n: fmt(run.totalSeats) }),
+    neededLine: pres ? tr("ib.needEv", { m: fmt(run.majority) }) : tr("ib.needSeats", { m: fmt(run.majority) }),
+    turnout: pop ? pct((total / pop) * 100, 1) : "",
+    cols: cols.map((c) => ({ party: c.party, color: c.color, legend: pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.short) : c.short })),
+    rows, winner: winner ? (pres ? winner.nominee : winner.party) : "", winnerParty: winner?.party ?? "",
+    beforeName, beforeParty, wikitext: L.join("\n"),
+  };
+}
+
+// ── share codes and scenario files ─────────────────────────────────────────────
+function loadCode(code: string): boolean {
+  const h = code.trim().replace(/^.*#/, "").split("~")[0].replace(/-p-[a-z2-7]{8,32}$/, "");
+  try {
+    if (h.startsWith("c-")) return loadScenario(JSON.parse(new TextDecoder().decode(fromB32(h.slice(2)))));
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+// ── the API ────────────────────────────────────────────────────────────────────
+const EA = {
+  init(langId: string) {
+    setLang((LANGS.some((l) => l.id === langId) ? langId : "en") as Lang);
+    loadInitial();
+    return J({ geo: loadGeo() });
+  },
+  langs: () => J(LANGS.map((l) => ({ id: l.id, name: l.name, rtl: !!l.rtl }))),
+  setLang(id: string) {
+    setLang(id as Lang);
+    last = null;
+  },
+  lang: () => lang().id,
+  t: (key: string, vars?: string) => tr(key, vars ? JSON.parse(vars) : undefined),
+  strings: (keys: string) => J(Object.fromEntries((JSON.parse(keys) as string[]).map((k) => [k, tr(k)]))),
+  state() {
+    const st = getState();
+    return J({ settings: st.settings, canUndo: st.past.length > 0, selected: st.selected });
+  },
+  act(json: string) {
+    const a = JSON.parse(json) as Act;
+    if (a.type === "addParty") return J({ id: addParty() });
+    act(a);
+    return J({ ok: true });
+  },
+  ballot: () => J(ballot()),
+  results: () => J(results()),
+  place: (id: string) => J(place(id)),
+  geometry: () => J(geometry()),
+  countyColors: () => J(countyColors()),
+  districts: () => J(districtGeometry()),
+  parties: () => J(partiesModel()),
+  tickets: () => J(ticketsModel()),
+  issues: () => J(issuesModel()),
+  nightBuild: (seed: number, miss: number) => J(nightBuild(seed, miss)),
+  nightAt: (tm: number) => J(nightNow(tm)),
+  infobox: (title: string) => J(infobox(title || null)),
+  shareCode: () => shareCode(),
+  loadCode: (code: string) => loadCode(code),
+  scenario: () => J(packedSettings()),
+  loadScenario: (json: string) => loadScenario(JSON.parse(json)),
+  fmt: (n: number) => fmt(n),
+  pct: (n: number, d: number) => pct(n, d),
+  signed: (n: number, d: number) => signed(n, d),
+  num: (n: number, d: number) => num(n, d),
+  ucfirst: (s: string) => ucfirst(s),
+};
+(globalThis as Record<string, unknown>).EA = EA;

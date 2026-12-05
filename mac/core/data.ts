@@ -1,0 +1,118 @@
+// Geography and premade maps for the Mac app: the same files the web app fetches (geo.json, p/, mb/, h/),
+// read synchronously from the app bundle through the host.
+import { decodeGeo, decodeUnits, type GeoData, type Units } from "../../src/engine/geo.ts";
+import type { Plan } from "../../src/engine/redistrict.ts";
+import { decodePlan, wholePlan } from "../../src/engine/premade.ts";
+import { planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
+import { ENTITIES } from "../../src/data/base.ts";
+
+declare const __native: { read(path: string): string | null };
+
+export let geo: GeoData | null = null;
+const units = new Map<string, Units>();
+const failedUnits = new Set<string>();
+const plans = new Map<string, Plan>();
+const bundles = new Map<string, Map<string, string> | null>();
+export const MAPPED_PLACES = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
+
+function readJSON<T>(path: string): T | null {
+  const s = __native.read(path);
+  if (s === null) return null;
+  try {
+    return JSON.parse(s) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function loadGeo(): boolean {
+  if (geo) return true;
+  const raw = readJSON<Parameters<typeof decodeGeo>[0]>("geo.json");
+  if (!raw) return false;
+  geo = decodeGeo(raw);
+  return true;
+}
+
+export function getUnits(id: string): Units | undefined {
+  const hit = units.get(id);
+  if (hit || failedUnits.has(id) || !geo) return hit;
+  const e = ENTITIES.find((x) => x.id === id);
+  const raw = e ? readJSON<Parameters<typeof decodeUnits>[2]>(`p/${id}.json`) : null;
+  if (!e || !raw) {
+    failedUnits.add(id);
+    return undefined;
+  }
+  const u = decodeUnits(geo, e.fips ?? `X${id}`, raw);
+  if (!u.n) {
+    failedUnits.add(id);
+    return undefined;
+  }
+  units.set(id, u);
+  return u;
+}
+
+function bundle(group: string): Map<string, string> | null {
+  if (bundles.has(group)) return bundles.get(group)!;
+  const obj = readJSON<Record<string, string>>(`mb/${group}.json`);
+  const m = obj ? new Map(Object.entries(obj)) : null;
+  bundles.set(group, m);
+  // keep a few bundles: they're big
+  while (bundles.size > 4) bundles.delete(bundles.keys().next().value!);
+  return m;
+}
+
+function rawPlan(key: string, group: string | null | undefined): string | undefined {
+  if (group) {
+    const b = bundle(group);
+    const v = b?.get(key);
+    if (v) return v;
+  }
+  for (const b of bundles.values()) {
+    const v = b?.get(key);
+    if (v) return v;
+  }
+  return undefined;
+}
+
+export const provider: PlanProvider = {
+  get(place, n, real, group) {
+    if (!geo) return undefined;
+    const u = getUnits(place);
+    if (!u) return undefined;
+    const key = planKey(place, n, real);
+    const hit = plans.get(key);
+    if (hit) return { plan: hit, units: u };
+    if (n <= 1) {
+      const p = wholePlan(u, key);
+      plans.set(key, p);
+      return { plan: p, units: u };
+    }
+    const b64 = rawPlan(key, group);
+    if (!b64) return real ? provider.get(place, n, false, group) : undefined;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const p = decodePlan(bytes.buffer, u, key);
+    plans.set(key, p);
+    if (plans.size > 400) plans.delete(plans.keys().next().value!);
+    return { plan: p, units: u };
+  },
+  has(place, n, real, group) {
+    if (!getUnits(place)) return false;
+    if (n > 1 && !rawPlan(planKey(place, n, real), group) && (!real || !rawPlan(planKey(place, n, false), group))) return false;
+    return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
+  },
+};
+
+const pastVotes = new Map<number, Map<string, [number, number, number]> | null>();
+export const history: HistoryProvider = {
+  county(year) {
+    if (!pastVotes.has(year)) {
+      const obj = readJSON<Record<string, [number, number, number]>>(`h/${year}.json`);
+      pastVotes.set(year, obj ? new Map(Object.entries(obj)) : null);
+    }
+    return pastVotes.get(year) ?? undefined;
+  },
+};
+
+export const getPlan = (key: string | null) => (key ? plans.get(key) : undefined);

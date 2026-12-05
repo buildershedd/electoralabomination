@@ -1,0 +1,119 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The main window: settings in the sidebar, the map in the middle, the results in the inspector.
+struct ContentView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    @State private var showInspector = true
+    @State private var editingParty: String?
+    @State private var showTickets = false
+    @State private var showIssues = false
+    @State private var zoom: CGFloat = 1
+    @State private var dropTarget = false
+
+    var body: some View {
+        NavigationSplitView {
+            SettingsSidebar(editingParty: $editingParty, showTickets: $showTickets, showIssues: $showIssues)
+                .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460)
+        } detail: {
+            ZStack {
+                if model.hidden {
+                    MysteryVeil()
+                } else {
+                    MapView(zoom: $zoom).padding()
+                }
+            }
+            .overlay(alignment: .bottomLeading) { legend.padding() }
+            .navigationTitle(model.fileURL?.deletingPathExtension().lastPathComponent ?? model.t("app.title"))
+            .navigationSubtitle(model.hidden ? "" : model.results.headline)
+        }
+        .inspector(isPresented: $showInspector) {
+            Group {
+                if model.hidden { Text(model.t("mys.hiddenBody")).foregroundStyle(.secondary).padding() } else { ResultsInspector() }
+            }
+            .inspectorColumnWidth(min: 300, ideal: 360, max: 520)
+        }
+        .toolbar { toolbar }
+        .sheet(item: Binding(get: { editingParty.map { EditingID(id: $0) } }, set: { editingParty = $0?.id })) { e in
+            PartyEditor(partyId: e.id).environment(model)
+        }
+        .sheet(isPresented: $showTickets) { TicketEditor().environment(model) }
+        .sheet(isPresented: $showIssues) { IssuesEditor().environment(model) }
+        .alert(model.fileMessage ?? "", isPresented: Binding(get: { model.fileMessage != nil }, set: { if !$0 { model.fileMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first(where: { $0.pathExtension.lowercased() == "elabs" }) else { return false }
+            model.open(url)
+            return true
+        } isTargeted: { dropTarget = $0 }
+        .overlay { if dropTarget { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3).padding(4).allowsHitTesting(false) } }
+    }
+
+    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button { model.undo() } label: { Label(model.t("foot.undo"), systemImage: "arrow.uturn.backward") }
+                .disabled(!(model.state?.canUndo ?? false))
+                .help(model.t("foot.undo"))
+        }
+        ToolbarItem(placement: .principal) {
+            Picker(model.t("mac.mapLayer"), selection: Binding(get: { model.layer }, set: { model.setLayer($0) })) {
+                Text(model.t("map.states")).tag(MapLayer.states)
+                Text(model.t("map.counties")).tag(MapLayer.counties)
+                Text(model.t("map.districts")).tag(MapLayer.districts)
+            }
+            .pickerStyle(.segmented)
+            .help(model.t("mac.mapLayer"))
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            if model.busy { ProgressView().controlSize(.small) }
+            ControlGroup {
+                Button { zoom = max(1, zoom / 1.5) } label: { Label(model.t("mac.zoomOut"), systemImage: "minus.magnifyingglass") }
+                Button { zoom = 1 } label: { Label(model.t("mac.zoomFit"), systemImage: "arrow.up.left.and.down.right.magnifyingglass") }
+                Button { zoom = min(40, zoom * 1.5) } label: { Label(model.t("mac.zoomIn"), systemImage: "plus.magnifyingglass") }
+            }
+            Button { openWindow(id: "night") } label: { Label(model.t("mac.night"), systemImage: "moon.stars") }
+                .help(model.t("mac.night"))
+            Button { openWindow(id: "infobox") } label: { Label(model.t("ib.button"), systemImage: "list.bullet.rectangle") }
+                .help(model.t("ib.button"))
+            ShareLink(item: model.shareCode()) { Label(model.t("mac.share"), systemImage: "square.and.arrow.up") }
+                .help(model.t("mac.share"))
+            Button { showInspector.toggle() } label: { Label(model.t("mac.results"), systemImage: "sidebar.trailing") }
+                .help(model.t("mac.results"))
+        }
+    }
+
+    @ViewBuilder private var legend: some View {
+        if !model.hidden, model.ready {
+            HStack(spacing: 10) {
+                ForEach(model.results.parties.filter { $0.seats > 0 }.prefix(6)) { p in
+                    HStack(spacing: 4) {
+                        RoundedRectangle(cornerRadius: 2).fill(RGB(hex: p.color).color).frame(width: 10, height: 10)
+                        Text("\(p.short) \(model.fmt(p.seats))").monospacedDigit()
+                    }
+                }
+            }
+            .font(.callout)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(.regularMaterial, in: Capsule())
+        }
+    }
+}
+
+private struct EditingID: Identifiable { let id: String }
+
+struct MysteryVeil: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        ContentUnavailableView {
+            Label(model.t("mys.hiddenTitle"), systemImage: "questionmark.square.dashed")
+        } description: {
+            Text(model.t("mys.hiddenBody"))
+        } actions: {
+            Button(model.t("mac.night")) { openWindow(id: "night") }.buttonStyle(.borderedProminent)
+            Button(model.t("mys.show")) { model.revealedVersion = model.version }
+        }
+    }
+}

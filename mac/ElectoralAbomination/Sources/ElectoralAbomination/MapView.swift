@@ -1,0 +1,225 @@
+import SwiftUI
+
+/// The results map: states, counties or districts, drawn with Core Graphics paths in a Canvas.
+/// Pinch or scroll with ⌘ to zoom, drag to pan, click a place to open it, hover for its result.
+struct MapView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
+    /// for election night: results to draw instead of the model's (nil = the model's own)
+    var override: Results? = nil
+    var interactive = true
+    @Binding var zoom: CGFloat
+    @State private var pan: CGSize = .zero
+    @State private var dragStart: CGSize? = nil
+    @State private var pinchStart: CGFloat? = nil
+    @State private var hover: (id: String, at: CGPoint)? = nil
+
+    init(override: Results? = nil, interactive: Bool = true, zoom: Binding<CGFloat> = .constant(1)) {
+        self.override = override
+        self.interactive = interactive
+        self._zoom = zoom
+    }
+
+    private var results: Results { override ?? model.results }
+    private var expanded: Bool { model.settings?.expanded ?? false }
+
+    private func transform(_ size: CGSize, _ geo: MapGeometry) -> CGAffineTransform {
+        let world = expanded ? geo.world : geo.frame.insetBy(dx: -4, dy: -4)
+        let s = min(size.width / world.width, size.height / world.height) * zoom
+        let tx = (size.width - world.width * s) / 2 - world.minX * s + pan.width
+        let ty = (size.height - world.height * s) / 2 - world.minY * s + pan.height
+        return CGAffineTransform(a: s, b: 0, c: 0, d: s, tx: tx, ty: ty)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let geo = model.geometry {
+                // read everything the drawing uses here, so the view redraws when any of it changes
+                let snap = Snapshot(results: results, layer: override == nil ? model.layer : .states, counties: model.countyColors,
+                                    districts: model.districts, selected: override == nil ? model.selected : nil, hover: hover?.id,
+                                    expanded: expanded, zoom: zoom, pan: pan, dark: scheme == .dark, version: model.version)
+                Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
+                    draw(ctx, size, geo, snap)
+                }
+                .contentShape(Rectangle())
+                .gesture(interactive ? drag : nil)
+                .simultaneousGesture(interactive ? magnify : nil)
+                .onTapGesture(coordinateSpace: .local) { pt in
+                    guard interactive else { return }
+                    let m = pt.applying(transform(proxy.size, geo).inverted())
+                    let id = geo.hit(m, expanded: expanded)
+                    model.select(id == model.selected ? nil : id)
+                }
+                .onContinuousHover { phase in
+                    switch phase {
+                    case .active(let pt):
+                        let m = pt.applying(transform(proxy.size, geo).inverted())
+                        if let id = geo.hit(m, expanded: expanded) { hover = (id, pt) } else { hover = nil }
+                    case .ended: hover = nil
+                    }
+                }
+                .overlay(alignment: .topLeading) { tooltip(proxy.size) }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(model.t("map.region"))
+                .accessibilityValue(results.headline)
+            } else {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .onChange(of: zoom) { _, z in if z <= 1.001 { pan = .zero } }
+    }
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { v in
+                let start = dragStart ?? pan
+                if dragStart == nil { dragStart = pan }
+                pan = CGSize(width: start.width + v.translation.width, height: start.height + v.translation.height)
+            }
+            .onEnded { _ in dragStart = nil }
+    }
+    private var magnify: some Gesture {
+        MagnifyGesture()
+            .onChanged { v in
+                let start = pinchStart ?? zoom
+                if pinchStart == nil { pinchStart = zoom }
+                zoom = min(40, max(1, start * v.magnification))
+            }
+            .onEnded { _ in pinchStart = nil }
+    }
+
+    struct Snapshot {
+        let results: Results
+        let layer: MapLayer
+        let counties: [Double]
+        let districts: DistrictPaths?
+        let selected: String?
+        let hover: String?
+        let expanded: Bool
+        let zoom: CGFloat
+        let pan: CGSize
+        let dark: Bool
+        let version: Int
+    }
+
+    private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ geo: MapGeometry, _ snap: Snapshot) {
+        let pal = Palette(dark: snap.dark)
+        let expanded = snap.expanded
+        let t = transform(size, geo)
+        let results = snap.results
+        let parties = results.parties
+        let byId = Dictionary(results.entities.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let states = expanded ? geo.statePathsExpanded : geo.statePaths
+        let s = t.a
+        func path(_ p: CGPath) -> Path { Path(p).applying(t) }
+        func fill(_ p: CGPath, _ cols: [RGB]) {
+            if cols.count == 1 { ctx.fill(path(p), with: .color(cols[0].color)); return }
+            // a tie: stripes of the tied parties' colours
+            ctx.fill(path(p), with: .color(cols[0].color))
+            var c = ctx
+            c.clip(to: path(p))
+            let box = path(p).boundingRect
+            let band: CGFloat = 4
+            var x = box.minX - box.height
+            var i = 0
+            while x < box.maxX {
+                var stripe = Path()
+                stripe.move(to: CGPoint(x: x, y: box.maxY)); stripe.addLine(to: CGPoint(x: x + band, y: box.maxY))
+                stripe.addLine(to: CGPoint(x: x + band + box.height, y: box.minY)); stripe.addLine(to: CGPoint(x: x + box.height, y: box.minY))
+                c.fill(stripe, with: .color(cols[i % cols.count].color))
+                x += band; i += 1
+            }
+        }
+
+        // the boxes the Expanded map puts far-off places in
+        if expanded {
+            for b in geo.boxes {
+                let r = CGRect(x: b.rect.minX, y: b.rect.minY, width: b.rect.width, height: b.rect.height).applying(t)
+                ctx.stroke(Path(roundedRect: r, cornerRadius: 4), with: .color(.secondary.opacity(0.5)), lineWidth: 0.8)
+                ctx.draw(Text(b.label).font(.caption2).foregroundStyle(.secondary), at: CGPoint(x: r.minX + 6, y: r.minY + 4), anchor: .topLeading)
+            }
+        }
+
+        let layer = snap.layer
+        let counties = expanded ? geo.countyPathsExpanded : geo.countyPaths
+        switch layer {
+        case .counties where snap.counties.count == counties.count * 2:
+            for (i, p) in counties.enumerated() {
+                let w = Int(snap.counties[i * 2])
+                if w >= 0 { ctx.fill(path(p), with: .color(pal.margin(w, snap.counties[i * 2 + 1], parties).color)) }
+                else if let id = geo.fipsToId[geo.countyState[i]] { fill(p, pal.entity(byId[id], parties)) }
+            }
+            ctx.stroke(path(geo.countyLines), with: .color(pal.line.opacity(0.55)), lineWidth: max(0.25, 0.35 * s / 2))
+        case .districts where snap.districts != nil && !(snap.districts!.byPlace.isEmpty):
+            let dp = snap.districts!
+            for (id, p) in states {
+                if let ds = dp.byPlace[id] {
+                    for d in ds {
+                        var dpath = d.path
+                        if id == "AK" && expanded, let moved = { var tt = geo.akTransform; return d.path.copy(using: &tt) }() { dpath = moved }
+                        ctx.fill(path(dpath), with: .color(pal.margin(d.winner, d.margin, parties).color))
+                        ctx.stroke(path(dpath), with: .color(pal.line.opacity(0.7)), lineWidth: 0.4)
+                    }
+                } else { fill(p, pal.entity(byId[id], parties)) }
+            }
+        default:
+            for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
+        }
+        if expanded {
+            for (id, p) in geo.expandedPaths {
+                let cols = pal.entity(byId[id], parties)
+                fill(p, cols)
+                if p.boundingBoxOfPath.width * s < 4 { ctx.stroke(path(p), with: .color(cols[0].color), lineWidth: 2) }
+                ctx.stroke(path(p), with: .color(pal.line), lineWidth: 0.6)
+            }
+        }
+        ctx.stroke(path(expanded ? geo.stateLinesExpanded : geo.stateLines), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+        ctx.stroke(path(expanded ? geo.nationExpanded : geo.nation), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
+
+        // the open place, and the one under the pointer
+        if let sel = snap.selected, let p = states[sel] ?? geo.expandedPaths[sel] {
+            ctx.stroke(path(p), with: .color(.accentColor), lineWidth: 2.5)
+        }
+        if let h = snap.hover, let p = states[h] ?? geo.expandedPaths[h] {
+            ctx.stroke(path(p), with: .color(.primary.opacity(0.7)), lineWidth: 1.4)
+        }
+
+        // electoral votes or seats on each state, when they fit
+        if s > 0.6 {
+            for (id, p) in states {
+                guard let e = byId[id], e.total > 0 else { continue }
+                let box = p.boundingBoxOfPath.applying(t)
+                guard box.width > 22, box.height > 16 else { continue }
+                let fillCol = pal.entity(e, parties)[0]
+                let ink: Color = fillCol.luminance > 0.55 ? .black.opacity(0.75) : .white
+                ctx.draw(Text("\(e.total)").font(.system(size: min(13, max(9, box.width / 5)), weight: .semibold)).foregroundStyle(ink), at: CGPoint(x: box.midX, y: box.midY))
+            }
+        }
+    }
+
+    @ViewBuilder private func tooltip(_ size: CGSize) -> some View {
+        if let h = hover, let e = results.entities.first(where: { $0.id == h.id }) {
+            let parties = results.parties
+            VStack(alignment: .leading, spacing: 3) {
+                Text(e.name).font(.headline)
+                ForEach(Array(e.shares.enumerated().sorted { $0.element > $1.element }.prefix(3)), id: \.offset) { j, v in
+                    if j < parties.count && v > 0 {
+                        HStack(spacing: 6) {
+                            Circle().fill(Palette(dark: scheme == .dark).party(parties[j]).color).frame(width: 8, height: 8)
+                            Text(parties[j].short).frame(minWidth: 40, alignment: .leading)
+                            Text(model.pct(v, 1)).monospacedDigit()
+                            if e.seats.indices.contains(j), e.seats[j] > 0 { Text("· \(e.seats[j])").foregroundStyle(.secondary).monospacedDigit() }
+                        }
+                        .font(.callout)
+                    }
+                }
+            }
+            .padding(8)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+            .shadow(radius: 4, y: 2)
+            .offset(x: min(h.at.x + 14, size.width - 200), y: min(h.at.y + 14, size.height - 110))
+            .allowsHitTesting(false)
+        }
+    }
+}

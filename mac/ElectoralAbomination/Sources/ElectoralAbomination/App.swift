@@ -1,0 +1,130 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+@main
+struct ElectoralAbominationApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @State private var model = AppModel.shared
+
+    var body: some Scene {
+        Window(model.t("app.title"), id: "main") {
+            ContentView()
+                .environment(model)
+                .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
+                .frame(minWidth: 980, minHeight: 620)
+        }
+        .defaultSize(width: 1380, height: 860)
+        .commands { AppCommands(model: model) }
+
+        Window(model.t("mac.night"), id: "night") {
+            NightWindow().environment(model)
+        }
+        .defaultSize(width: 1200, height: 760)
+
+        Window(model.t("ib.dialog"), id: "infobox") {
+            InfoboxWindow().environment(model)
+        }
+        .defaultSize(width: 500, height: 900)
+        .windowResizability(.contentMinSize)
+
+        Settings {
+            PreferencesView().environment(model)
+        }
+    }
+}
+
+/// Opens .elabs files handed over by Finder (double-click, drag onto the Dock icon, Open Recent).
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let url = urls.first else { return }
+        Task { @MainActor in AppModel.shared.open(url) }
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+
+struct AppCommands: Commands {
+    let model: AppModel
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button(model.t("mac.new")) { model.resetAll(); model.fileURL = nil }.keyboardShortcut("n")
+            Button(model.t("mac.openDots")) { FilePanels.open(model) }.keyboardShortcut("o")
+        }
+        CommandGroup(replacing: .saveItem) {
+            Button(model.t("mac.save")) { FilePanels.save(model, as: false) }.keyboardShortcut("s")
+            Button(model.t("mac.saveAs")) { FilePanels.save(model, as: true) }.keyboardShortcut("s", modifiers: [.command, .shift])
+            Divider()
+            Button(model.t("mac.copyCode")) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(model.shareCode(), forType: .string)
+            }
+            .keyboardShortcut("c", modifiers: [.command, .option])
+            Button(model.t("mac.pasteCode")) {
+                if let s = NSPasteboard.general.string(forType: .string), !model.loadCode(s) { model.fileMessage = model.t("mac.badCode") }
+            }
+            .keyboardShortcut("v", modifiers: [.command, .option])
+        }
+        CommandGroup(replacing: .undoRedo) {
+            Button(model.t("foot.undo")) { model.undo() }.keyboardShortcut("z").disabled(!(model.state?.canUndo ?? false))
+        }
+        CommandMenu(model.t("mac.simulation")) {
+            Button(model.t("mac.resimulate")) { model.resimulate() }.keyboardShortcut("r")
+            Button(model.t("foot.reset")) { model.resetAll() }.keyboardShortcut(.delete, modifiers: [.command, .shift])
+            Divider()
+            OpenWindowItem(title: model.t("mac.nightDots"), id: "night").keyboardShortcut("e", modifiers: [.command, .shift])
+            OpenWindowItem(title: model.t("mac.infoboxDots"), id: "infobox").keyboardShortcut("i", modifiers: [.command, .shift])
+        }
+        CommandGroup(after: .toolbar) {
+            Picker(model.t("mac.mapLayer"), selection: Binding(get: { model.layer }, set: { model.setLayer($0) })) {
+                Text(model.t("map.states")).tag(MapLayer.states).keyboardShortcut("1")
+                Text(model.t("map.counties")).tag(MapLayer.counties).keyboardShortcut("2")
+                Text(model.t("map.districts")).tag(MapLayer.districts).keyboardShortcut("3")
+            }
+            Toggle(model.t("mys.label"), isOn: Binding(get: { model.mystery }, set: { model.mystery = $0 }))
+            Divider()
+        }
+    }
+}
+
+@MainActor
+enum FilePanels {
+    static func open(_ model: AppModel) {
+        let p = NSOpenPanel()
+        p.allowedContentTypes = [.elabs]
+        p.allowsMultipleSelection = false
+        if p.runModal() == .OK, let url = p.url { model.open(url) }
+    }
+    static func save(_ model: AppModel, as saveAs: Bool) {
+        if !saveAs, let url = model.fileURL { model.save(to: url); return }
+        let p = NSSavePanel()
+        p.allowedContentTypes = [.elabs]
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HHmm"
+        p.nameFieldStringValue = "Electoral Abomination \(f.string(from: Date())).elabs"
+        if p.runModal() == .OK, let url = p.url { model.save(to: url) }
+    }
+}
+
+/// Settings (⌘,): the app's language.
+struct PreferencesView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Form {
+            Picker(model.t("mac.language"), selection: Binding(get: { model.lang }, set: { model.setLang($0) })) {
+                ForEach(model.langs) { l in Text(l.name).tag(l.id) }
+            }
+            Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+        .frame(width: 420)
+        .padding()
+    }
+}
+
+/// A menu item that opens one of the app's windows (openWindow only works from inside a view).
+struct OpenWindowItem: View {
+    let title: String
+    let id: String
+    @Environment(\.openWindow) private var openWindow
+    var body: some View { Button(title) { openWindow(id: id) } }
+}
