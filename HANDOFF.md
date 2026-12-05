@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (night) · Claude
+- **Infobox theming**: `ui/Infobox.tsx` gained an `.ib-titlebar` (hidden except in Aero/View, Redmond, Aqua, which draw the dialog as their own windows) and its buttons are `.chip`. Per-theme `.ib-panel` and `.wb-wrap.themed` rules sit at the end of `ballot.css`. The themed `.wikibox` now takes `color: var(--ink)`.
+
 ## 2026-12-04 (evening, last) · Claude
 - **Aero ribbon tabs merged**: in ribbon mode `Ballot.tsx` swaps the tab list for `ribbonTabs` (home/rules/voters/parties/tickets/view, keys `rib.home`, `rib.rules`, `rib.voters`) and passes `shows` through `BallotCtx`; `Contest` renders when its id is in `shows`. Contests sit in a `.rib-band` wrapper (`display: contents` as `.ballot-contests` in other themes, so their CSS is untouched). Band height is fixed at 112 px.
 - Squeeze is back on the ribbon; threshold, weights and stances stay in windows. Ticket avatars glossy. `.closest`/`.dlist` Explorer styling. `MapView` shows a `.zoom-bar` (minus/slider/plus/fit) instead of `.zoom-btns` when the theme is Aero.
