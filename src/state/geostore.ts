@@ -255,6 +255,15 @@ export async function loadGeo() {
     geo = decodeGeo(await res.json());
     emit({ status: "ready", version: snap.version + 1 });
     loadPrecinctUnits();
+    fetch(`${base}settle.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((o: Record<string, string> | null) => {
+        if (o) {
+          settle = o;
+          emit({ version: snap.version + 1 });
+        }
+      })
+      .catch(() => undefined);
   } catch (err) {
     emit({ status: "failed", error: err instanceof Error ? err.message : String(err) });
   }
@@ -299,6 +308,92 @@ export function getShapes(abbr: string): Path2D[] | null {
         emit({ version: snap.version + 1 });
       })
       .catch(() => shapes.set(abbr, "failed"));
+  }
+  return null;
+}
+
+// ── expanded admin divisions (xd/) and the rural / suburban / urban classes ──
+export interface AdminDiv {
+  counties: { name: string; path: Path2D }[];
+  precincts: { name: string; county: number; kind: "r" | "s" | "u"; path: Path2D; units: number[] }[];
+}
+const admins = new Map<string, AdminDiv | "loading" | "failed">();
+
+function ringsPath(rings: number[][]): Path2D {
+  const p = new Path2D();
+  for (const ring of rings) {
+    if (ring.length < 6) continue;
+    p.moveTo(ring[0] / 10, ring[1] / 10);
+    for (let i = 2; i < ring.length; i += 2) p.lineTo(ring[i] / 10, ring[i + 1] / 10);
+    p.closePath();
+  }
+  return p;
+}
+
+/** Level-1 counties and level-2 precincts of an Expanded place. Null while loading. */
+export function getAdmin(id: string): AdminDiv | null {
+  const hit = admins.get(id);
+  if (hit && hit !== "loading" && hit !== "failed") return hit;
+  if (!hit) {
+    admins.set(id, "loading");
+    fetch(`${base}xd/${id}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
+        admins.set(id, {
+          counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings) })),
+          precincts: raw.p.map(([name, county, kind, rings, units]) => ({
+            name,
+            county,
+            kind: kind === "u" || kind === "s" ? kind : "r",
+            path: ringsPath(rings),
+            units,
+          })),
+        });
+        emit({ version: snap.version + 1 });
+      })
+      .catch(() => admins.set(id, "failed"));
+  }
+  return null;
+}
+
+/** True when the admin file failed to load, so the map can fall back. */
+export function adminFailed(id: string): boolean {
+  return admins.get(id) === "failed";
+}
+
+/** Start loading a place's voting units if they aren't in yet. */
+export function ensurePlace(id: string) {
+  ensureUnits(id);
+}
+
+let settle: Record<string, string> | null = null;
+/** Rural / suburban / urban class of one voting unit, if the table has loaded. */
+export function settlement(id: string, i: number): "" | "r" | "s" | "u" {
+  const ch = settle?.[id]?.[i];
+  return ch === "r" || ch === "s" || ch === "u" ? ch : "";
+}
+
+export interface MapRefPlace {
+  c: [number, number, string][];
+  t: [number, number, string][];
+  r: number[][];
+}
+let mapRef: Record<string, MapRefPlace> | null = null;
+let mapRefState = "";
+/** Cities, towns and roads in map tenths. Null while loading. */
+export function getMapRef(): Record<string, MapRefPlace> | null {
+  if (mapRef) return mapRef;
+  if (!mapRefState) {
+    mapRefState = "loading";
+    fetch(`${base}reference.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((o: Record<string, MapRefPlace>) => {
+        mapRef = o;
+        emit({ version: snap.version + 1 });
+      })
+      .catch(() => {
+        mapRefState = "failed";
+      });
   }
   return null;
 }

@@ -14,6 +14,20 @@ export interface MapItem {
 
 export type Rect = [number, number, number, number];
 
+export interface MapMark {
+  x: number;
+  y: number;
+  name: string;
+}
+/** Reference layer. Coordinates are map units. Not pickable. */
+export interface MapOverlay {
+  roads: Path2D | null;
+  cities: MapMark[];
+  towns: MapMark[];
+  ink: string;
+  halo: string;
+}
+
 interface Props {
   /** always drawn */
   base: MapItem[];
@@ -26,6 +40,8 @@ interface Props {
   lines?: { path: Path2D; color: string; width: number }[];
   /** lines drawn over the detail layer */
   detailLines?: { path: Path2D; color: string; width: number }[];
+  /** cities, towns and roads, drawn over the land but not used for picking */
+  overlay?: MapOverlay | null;
   /** outline round the detail shapes as a whole (screen px), for places with no border line of their own */
   detailHalo?: { color: string; width: number } | null;
   /** draw (and pick) the detail only inside this shape: units whose borders run out over the sea */
@@ -109,13 +125,62 @@ function textureTile(t: NonNullable<MapLook["texture"]>, dpr: number): HTMLCanva
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Cities, towns and roads. Screen-pixel sizes, culled to the camera, labels kept apart. */
+function drawOverlay(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefined, s: number, view: Rect) {
+  if (!ov || s <= 0) return;
+  const [x0, y0, x1, y1] = view;
+  if (ov.roads) {
+    g.save();
+    g.globalAlpha = 0.55;
+    g.strokeStyle = ov.ink;
+    g.lineWidth = 1.15 / s;
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    g.stroke(ov.roads);
+    g.restore();
+  }
+  const font = typeof document !== "undefined" ? getComputedStyle(document.body).fontFamily || "sans-serif" : "sans-serif";
+  const placed: { x: number; y: number }[] = [];
+  const near = (x: number, y: number) => {
+    const min = (16 / s) * (16 / s);
+    for (const p of placed) {
+      const dx = p.x - x;
+      const dy = p.y - y;
+      if (dx * dx + dy * dy < min) return true;
+    }
+    return false;
+  };
+  const dots = (marks: MapMark[], rpx: number, label: boolean) => {
+    const rad = rpx / s;
+    g.font = `${11 / s}px ${font}`;
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.lineWidth = 3 / s;
+    for (const m of marks) {
+      if (m.x < x0 - 8 || m.x > x1 + 8 || m.y < y0 - 8 || m.y > y1 + 8) continue;
+      g.beginPath();
+      g.fillStyle = ov.ink;
+      g.arc(m.x, m.y, rad, 0, Math.PI * 2);
+      g.fill();
+      if (!label || near(m.x, m.y)) continue;
+      placed.push(m);
+      g.strokeStyle = ov.halo;
+      g.strokeText(m.name, m.x + rad * 2.2, m.y);
+      g.fillStyle = ov.ink;
+      g.fillText(m.name, m.x + rad * 2.2, m.y);
+    }
+  };
+  if (ov.towns.length && s > 0.85) dots(ov.towns, 1.6, s > 1.6);
+  if (ov.cities.length) dots(ov.cities, 2.4, s > 0.45);
+}
+
 /**
  * Canvas map with a moving camera: flies to a state when one is chosen, pans
  * and zooms with drag, wheel, pinch and the +/− buttons, picks shapes from an
  * offscreen id canvas, and traces borders between differently-numbered shapes.
  */
 export default function MapView(props: Props) {
-  const { base, detail, world, focus, lines = [], detailLines = [], borders, highlight, boxes, tip, onPick, onHover, label, note, controls } = props;
+  const { base, detail, world, focus, lines = [], detailLines = [], borders, highlight, boxes, tip, onPick, onHover, label, note, controls, overlay = null } = props;
   const box = useRef<HTMLDivElement>(null);
   const zoomBar = useTheme().id === "aero";
   const cv = useRef<HTMLCanvasElement>(null);
@@ -415,6 +480,7 @@ export default function MapView(props: Props) {
           g.lineWidth = l.width / s;
           g.stroke(l.path);
         }
+      drawOverlay(g, p.overlay, s, rect.current);
       // keep the finished picture for smooth panning
       const snap = cache.current?.img ?? document.createElement("canvas");
       snap.width = c.width;
@@ -554,7 +620,7 @@ export default function MapView(props: Props) {
     }
     if (settled) paint(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focus, world, size, base, detail, lines, detailLines, borders, boxes, !!controls]);
+  }, [focus, world, size, base, detail, lines, detailLines, borders, boxes, !!controls, overlay]);
 
   // ── interaction ──────────────────────────────────────────────────────────
   const ptrs = useRef(new Map<number, [number, number]>());

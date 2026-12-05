@@ -6,7 +6,9 @@ import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { geo, useGeo } from "../state/geostore.ts";
 import { useTheme } from "../state/prefs.ts";
-import { compareNames, shownName, t } from "../i18n/core.ts";
+import { compareNames, t } from "../i18n/core.ts";
+import { featureName } from "../i18n/gazetteer.ts";
+import { MapRefToggles } from "./mapref.tsx";
 import { ENTITIES } from "../data/base.ts";
 import { RunCtx } from "./context.ts";
 import GeoMap, { allCountyResults } from "./GeoMap.tsx";
@@ -69,7 +71,7 @@ function CountyTable({ fips }: { fips: string }) {
               const p = run.parties[r!.win];
               return (
                 <tr key={c.fips}>
-                  <th scope="row">{shownName(c.name)}</th>
+                  <th scope="row">{featureName(c.name)}</th>
                   <td className="ct-lead" style={{ ["--pc" as string]: colorOf(p, th.dark) }}>
                     {p.short} +{num(r!.margin * 100)}
                   </td>
@@ -161,6 +163,7 @@ export default function StatePage() {
           </section>
         </div>
         <div className="page-map">
+          <MapRefToggles />
           <GeoMap layer="states" />
         </div>
       </div>

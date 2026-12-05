@@ -11,15 +11,17 @@ import { unitDistricts, type Plan } from "../engine/redistrict.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
 import EXPANDED_MAP from "../data/expandedMap.json";
-import { getPlan, getShapePolys, getShapes, getUnits, geo as geoRef, useGeo, MAPPED_PLACES } from "../state/geostore.ts";
+import { getAdmin, getMapRef, getPlan, getShapePolys, getShapes, getUnits, adminFailed, ensurePlace, geo as geoRef, settlement, useGeo, MAPPED_PLACES } from "../state/geostore.ts";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
-import MapView, { type MapItem, type Rect } from "./MapView.tsx";
+import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
 import { clipRing, countyPaths, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
-import { shownName, t, type Key } from "../i18n/core.ts";
-import { useTheme } from "../state/prefs.ts";
+import { featureName } from "../i18n/gazetteer.ts";
+import { t, type Key } from "../i18n/core.ts";
+import { usePrefs, useTheme } from "../state/prefs.ts";
+import { useMapRef } from "./mapref.tsx";
 import { uiSound } from "./uiSound.ts";
 import { ResultTable } from "./ResultTable.tsx";
 import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
@@ -35,6 +37,7 @@ const STATE_IDX = new Map(ENTITIES.map((e, i) => [e.id, i]));
 
 // id spaces on the map (all below 32,767)
 const EXP0 = 3500; // Expanded-US places
+const XCO0 = 3600; // an expanded place's counties (checked before EXP0: 3600 is past 3500)
 const GROUP0 = 5000; // whole states, while a state is open
 const DETAIL0 = 8192; // the open state's districts or precincts
 
@@ -60,6 +63,51 @@ export function marginShade(p: PartyDef, margin: number, th: Theme) {
   // the console palette has two shades per colour: bright for a clear lead, dim for a close one
   if (th.vga) return vgaPair(p.color)[margin >= 0.12 ? 0 : 1];
   return mix(colorOf(p, th.dark), bgTile(th), 0.3 + 0.7 * Math.min(1, margin / 0.35));
+}
+
+/** Colour a rolled-up share vector the same way a precinct is coloured. */
+function shadeShares(s: ArrayLike<number>, parties: PartyDef[], th: Theme): MapItem["fill"] {
+  let win = 0;
+  let top = -1;
+  let second = 0;
+  for (let j = 0; j < s.length; j++) {
+    const x = s[j];
+    if (x > top) {
+      second = Math.max(second, top);
+      top = x;
+      win = j;
+    } else if (x > second) second = x;
+  }
+  if (top <= 0) return bgTile(th);
+  return marginShade(parties[win], Math.max(0, top - second), th);
+}
+
+/** Population-weighted (turnout, else people) mean of member units' shares. */
+function rollShares(votes: ArrayLike<number>, pop: ArrayLike<number>, src: Float64Array, members: number[], P: number): Float64Array {
+  const out = new Float64Array(P);
+  let w = 0;
+  const n = P > 0 ? src.length / P : 0;
+  for (const i of members) {
+    if (i < 0 || i >= n) continue;
+    const wt = votes[i] || pop[i] || 1;
+    w += wt;
+    const o = i * P;
+    for (let j = 0; j < P; j++) out[j] += src[o + j] * wt;
+  }
+  if (w > 0) for (let j = 0; j < P; j++) out[j] /= w;
+  return out;
+}
+
+function settleLabel(id: string, i: number): string | null {
+  const k = settlement(id, i);
+  if (k === "u") return t("gm.urban");
+  if (k === "s") return t("gm.suburban");
+  if (k === "r") return t("gm.rural");
+  return null;
+}
+
+function kindLabel(k: "r" | "s" | "u"): string {
+  return t(k === "u" ? "gm.urban" : k === "s" ? "gm.suburban" : "gm.rural");
 }
 
 export function entityFill(r: EntityResult | undefined, parties: PartyDef[], th: Theme) {
@@ -326,6 +374,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const zoomed = useUi((u) => u.zoomed);
   const g = useGeo();
   const th = useTheme();
+  const refs = useMapRef();
+  const lang = usePrefs().lang;
   const geo = geoRef!;
   const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e])), [run]);
   const sel = selected ? byId.get(selected) : undefined;
@@ -344,8 +394,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const units = selected && mapped ? getUnits(selected) : undefined;
   const shapes = mapped && units?.precinct ? getShapes(sel!.id) : null;
   const polys = shapes ? getShapePolys(sel!.id) : null;
-  // places whose units carry real results can be coloured by them
-  const hasResults = isUS || (xPlace && CANADA.has(selected!));
+  // every mapped place can be coloured by its admin precincts
+  const hasResults = isUS || xPlace;
   const effView = sel?.districts && (view === "districts" || !hasResults) ? "districts" : "precincts";
 
   // ── base layer ──
@@ -381,15 +431,51 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         } else items.push({ path, id: ci, fill: entityFill(e, run.parties, th) });
       });
     }
-    if (expanded)
+    if (expanded) {
+      let xn = 0;
+      const xCounties: { place: string; name: string; shares: Float64Array | null }[] = [];
+      const countyLayer = openNational && layer === "counties";
+      const rolled = new Map<string, { s: Float64Array; t: ArrayLike<number>; pop: ArrayLike<number> } | null>();
+      const placeRoll = (id: string, stateShares: number[]) => {
+        if (rolled.has(id)) return rolled.get(id) ?? null;
+        ensurePlace(id);
+        const u = getUnits(id);
+        const def = u ? sim.entities.find((x) => x.id === id) : undefined;
+        const hit = u && def ? { s: sim.unitShares(def, u, withTickets(settings), stateShares).s, t: u.t, pop: u.pop } : null;
+        rolled.set(id, hit);
+        return hit;
+      };
       EXP.forEach((p, j) => {
         const e = byId.get(p.id);
+        if (countyLayer) {
+          const ad = getAdmin(p.id);
+          if (ad && ad.counties.length) {
+            const hit = e ? placeRoll(p.id, e.shares) : null;
+            const P = run.parties.length;
+            ad.counties.forEach((c, ci) => {
+              let shares: Float64Array | null = null;
+              let fill: MapItem["fill"] = entityFill(e, run.parties, th);
+              if (hit) {
+                const members: number[] = [];
+                for (const pr of ad.precincts) if (pr.county === ci) for (const i of pr.units) members.push(i);
+                shares = rollShares(hit.t, hit.pop, hit.s, members, P);
+                fill = shadeShares(shares, run.parties, th);
+              }
+              items.push({ path: c.path, id: XCO0 + xn, fill });
+              xCounties.push({ place: p.id, name: c.name, shares });
+              xn++;
+            });
+            return;
+          }
+        }
         const f = entityFill(e, run.parties, th);
         items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === p.id ? f : faded(f, th) });
       });
-    return { items, index };
+      return { items, index, xCounties };
+    }
+    return { items, index, xCounties: [] as { place: string; name: string; shares: Float64Array | null }[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, layer, run, th, byId, counties, selected, expanded, akM]);
+  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version]);
 
   // ── the open state's detail ──
   const detailRaw = useMemo(() => {
@@ -427,6 +513,25 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return { items, kind: "districts" as const, level: "counties" as const };
     }
     if (effView === "districts" && sel.districts) return null; // still drawing
+    // an expanded place's level-2 divisions, coloured from the units inside them
+    if (xPlace && selected) {
+      ensurePlace(selected);
+      const ad = getAdmin(selected);
+      if (ad && units) {
+        const selDef = sim.entities.find((x) => x.id === sel.id);
+        if (selDef) {
+          const us = sim.unitShares(selDef, units, withTickets(settings), sel.shares);
+          const shares: Float64Array[] = [];
+          const items: MapItem[] = ad.precincts.map((pr) => {
+            const sh = rollShares(units.t, units.pop, us.s, pr.units, P);
+            shares.push(sh);
+            return { path: pr.path, id: DETAIL0 + shares.length - 1, fill: shadeShares(sh, run.parties, th) };
+          });
+          return { items, kind: "admins" as const, shares, P, admin: ad };
+        }
+      }
+      if (!adminFailed(selected)) return null;
+    }
     // precinct (or county) results
     const selDef = sim.entities.find((x) => x.id === sel.id);
     if (units?.precinct && shapes && selDef) {
@@ -495,11 +600,24 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const xClip = xDetail && CLIP_TO_LAND.has(selected!) ? (EXP_BY_ID.get(selected!)?.path ?? null) : null;
   const detailLines = useMemo(() => {
     if (selFips && isUS) return [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
+    if (xPlace && selected && effView !== "districts") {
+      const ad = getAdmin(selected);
+      if (ad) {
+        const counties = new Path2D();
+        for (const c of ad.counties) counties.addPath(c.path);
+        const lines = [{ path: counties, color: th.map.soft, width: 1.15 }];
+        if (CLIP_TO_LAND.has(selected)) {
+          const land = EXP_BY_ID.get(selected);
+          if (land) lines.push({ path: land.path, color: inkRGB(th), width: 1.2 });
+        }
+        return lines;
+      }
+    }
     // the simple outline only while the precincts load (it is coarser than they are)
     const ex = xPlace && (!xDetail || xClip) && selected ? EXP_BY_ID.get(selected) : undefined;
     return ex ? [{ path: ex.path, color: inkRGB(th), width: 1.2 }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM]);
+  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version]);
 
   const focus: Rect | null = useMemo(() => {
     if (!selected) return null;
@@ -514,7 +632,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
 
   const hlD = hoverD ?? zoomed;
   const highlight = useMemo(() => (hlD !== null && detailLayer?.kind === "districts" ? { ids: new Set([DETAIL0 + hlD]), color: inkRGB(th) } : null), [hlD, detailLayer, th]);
-  const borders = (detailLayer?.kind === "districts" || (!selected && layer === "districts" && districtsAvailable(run))) ? { color: th.map.gap } : null;
+  const borders = (detailLayer?.kind === "districts" || detailLayer?.kind === "admins" || (!selected && layer === "districts" && districtsAvailable(run))) ? { color: th.map.gap } : null;
 
   /** Decision Maker: a results table per state (candidates or parties, votes, share, seats). */
   const stateTable = (e: EntityResult) => {
@@ -578,12 +696,35 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           </>
         ) : null;
       }
+      if (detailLayer.kind === "admins") {
+        const pr = detailLayer.admin.precincts[k];
+        if (!pr) return null;
+        const county = detailLayer.admin.counties[pr.county]?.name ?? "";
+        const sh = detailLayer.shares[k];
+        return (
+          <>
+            <b>{featureName(pr.name)}</b>
+            {county ? <span>{featureName(county)}</span> : null}
+            <span>{kindLabel(pr.kind)}</span>
+            {sh && rows(sh, 0, sh.length)}
+          </>
+        );
+      }
       if (detailLayer.kind === "precincts" && units) {
         const c = geo.counties[units.county[k]];
-        const title = units.names ? `${units.names[k] ?? t("gm.unit")}${units.regions ? `, ${units.regions[-2 - units.county[k]] ?? ""}` : ""}` : units.geom[k] >= 0 ? t("gm.precinctIn", { county: c?.name ?? "?" }) : t("gm.countyResult", { county: c?.name ?? "?" });
+        const cname = featureName(c?.name ?? "?");
+        const uname = units.names?.[k];
+        const region = units.regions ? units.regions[-2 - units.county[k]] : "";
+        const title = units.names
+          ? `${featureName(uname || t("gm.unit"))}${region ? `, ${featureName(region)}` : ""}`
+          : units.geom[k] >= 0
+            ? t("gm.precinctIn", { county: cname })
+            : t("gm.countyResult", { county: cname });
+        const cls = settleLabel(sel.id, k);
         return (
           <>
             <b>{title}</b>
+            {cls ? <span>{cls}</span> : null}
             <span>
               {t("gm.votesIn", { n: units.t[k], year: fmt(units.names ? 2021 : 2024) })}
             </span>
@@ -597,7 +738,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const r = detailLayer.cres.get(k);
         return c && r ? (
           <>
-            <b>{shownName(c.name)}</b>
+            <b>{featureName(c.name)}</b>
             <span>{t("gm.people2020", { n: c.pop })}</span>
             {rows(r.s, 0, r.s.length)}
             <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />
@@ -609,6 +750,21 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (id >= GROUP0) {
       const e = byId.get(ENTITIES[id - GROUP0]?.id ?? "");
       return e ? stateTip(e) : null;
+    }
+    if (id >= XCO0) {
+      const xc = baseLayer.xCounties[id - XCO0];
+      if (!xc) return null;
+      const e = byId.get(xc.place);
+      return (
+        <>
+          <b>
+            {featureName(xc.name)}
+            {e ? `, ${e.id}` : ""}
+          </b>
+          {xc.shares && rows(xc.shares, 0, xc.shares.length)}
+          <span className="tip-hint">{t("gm.clickOpen")}</span>
+        </>
+      );
     }
     if (id >= EXP0) {
       const e = byId.get(EXP[id - EXP0]?.id ?? "");
@@ -627,7 +783,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return r ? (
         <>
           <b>
-            {shownName(c.name)}, {e.id}
+            {featureName(c.name)}, {e.id}
           </b>
           <span>{t("gm.people2020", { n: c.pop })}</span>
           {rows(r.s, 0, r.s.length)}
@@ -648,6 +804,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     let st: string | undefined;
     if (id >= GROUP0) st = ENTITIES[id - GROUP0]?.id;
+    else if (id >= XCO0) st = baseLayer.xCounties[id - XCO0]?.place;
     else if (id >= EXP0) st = EXP[id - EXP0]?.id;
     else if (!selected && layer === "districts" && districtsAvailable(run)) st = baseLayer.index[id]?.e.id;
     else st = FIPS_TO_ID.get(geo.counties[id]?.state ?? "");
@@ -658,14 +815,17 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
   };
 
+  const adminView = xPlace && effView !== "districts";
   const note =
     sel && mapped && !units
       ? t("gm.loadingUnits")
-      : sel && mapped && effView === "districts" && sel.districts && !plan
-        ? t("gm.loadingDistricts")
-        : sel && mapped && units?.precinct && !shapes
-          ? t("gm.loadingShapes")
-          : null;
+      : adminView && selected && !getAdmin(selected) && !adminFailed(selected)
+        ? t("gm.loadingShapes")
+        : sel && mapped && effView === "districts" && sel.districts && !plan
+          ? t("gm.loadingDistricts")
+          : sel && mapped && !adminView && units?.precinct && !shapes
+            ? t("gm.loadingShapes")
+            : null;
 
   const controls = selected ? (
     <div className="map-mode">
@@ -678,12 +838,60 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             {t("map.districts")}
           </button>
           <button type="button" role="radio" aria-checked={effView === "precincts"} onClick={() => setUi({ view: "precincts", zoomed: null })}>
-            {t(xPlace ? "gm.polls" : units?.precinct ? "gm.precincts" : "gm.countyResults")}
+            {t(xPlace || units?.precinct ? "gm.precincts" : "gm.countyResults")}
           </button>
         </div>
       )}
     </div>
   ) : null;
+
+  const overlay = useMemo((): MapOverlay | null => {
+    if (!refs.cities && !refs.towns && !refs.roads) return null;
+    if (typeof Path2D === "undefined") return null;
+    const ref = getMapRef();
+    if (!ref) return null;
+    const akBox = geo.stateBBox.get("02");
+    const roads = refs.roads ? new Path2D() : null;
+    const cities: MapOverlay["cities"] = [];
+    const towns: MapOverlay["towns"] = [];
+    const placePt = (x: number, y: number): [number, number, boolean] => {
+      const ak = !!(akM && akBox && x >= akBox[0] && x <= akBox[2] && y >= akBox[1] && y <= akBox[3]);
+      if (ak && akM) return [x * akM.k + akM.tx, y * akM.k + akM.ty, true];
+      return [x, y, false];
+    };
+    for (const [id, place] of Object.entries(ref)) {
+      if (id !== "us" && !expanded) continue;
+      if (refs.cities)
+        for (const [x10, y10, name] of place.c) {
+          const [x, y] = placePt(x10 / 10, y10 / 10);
+          cities.push({ x, y, name: featureName(name) });
+        }
+      if (refs.towns)
+        for (const [x10, y10, name] of place.t) {
+          const [x, y] = placePt(x10 / 10, y10 / 10);
+          towns.push({ x, y, name: featureName(name) });
+        }
+      if (roads)
+        for (const run of place.r) {
+          let started = false;
+          let prevAk = false;
+          let px = 0;
+          let py = 0;
+          for (let i = 0; i + 1 < run.length; i += 2) {
+            const [x, y, ak] = placePt(run[i] / 10, run[i + 1] / 10);
+            const jump = started && (ak !== prevAk || Math.hypot(x - px, y - py) > 80);
+            if (!started || jump) roads.moveTo(x, y);
+            else roads.lineTo(x, y);
+            started = true;
+            prevAk = ak;
+            px = x;
+            py = y;
+          }
+        }
+    }
+    return { roads, cities, towns, ink: th.c.ink, halo: th.c.bg };
+    // lang: featureName reads the current language, which is not otherwise a dependency
+  }, [refs, expanded, akM, g.version, lang, geo, th]);
 
   return (
     <MapView
@@ -705,6 +913,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       note={note}
       controls={controls}
       look={th.map.look}
+      overlay={overlay}
     />
   );
 }

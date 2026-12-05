@@ -3,8 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
-## In progress: Grok
-Expanded-place admin divisions (level 1 as counties, level 2 as precincts), rural/suburban/urban on every precinct, and toggleable cities, towns, and roads. Not touching the Aero ribbon, themes, or `mac/`.
+## 2026-12-04 (night) · Grok
+- Expanded places draw level-1 divisions as counties and level-2 as precincts (`public/xd/`, geoBoundaries gbOpen). Canada uses StatCan economic regions and census subdivisions, not the 293 census divisions. Greenland is municipalities only. American Samoa and the US Virgin Islands come from the TIGER shapes already on the map. A division is coloured from the units inside it. Plans and `p/` unit counts are unchanged.
+- Every precinct is rural, suburban, or urban (`public/settle.json`, shown on the tooltip). US cuts are people per map-unit² (urban ≥ 12000, suburban ≥ 900). An expanded place is judged against itself, and an admin precinct takes the population-majority of its units (urban wins a tie).
+- Cities, towns, and roads toggle from the map (`public/reference.json`, Natural Earth 1:10m, public domain). County, city, and town names go through `src/i18n/gazetteer.ts` in all 13 languages. Licences are in `tools/prep-admin.py` and the README.
 
 ## 2026-12-04 (late night) · Claude
 - **Native macOS app in `mac/`** (see `mac/README.md`). SwiftUI + Core Graphics, macOS 15+, universal. The engine is the web code bundled by `mac/core/build-core.mjs` and run in JavaScriptCore; `mac/core/core.ts` is its JSON API (`EA.results()`, `EA.act(...)`, `EA.geometry()` …). If you change exports it imports (`src/ui/util.ts` finding/coalition, `src/ui/live/live.ts` liveRun, store/share/i18n), keep them free of DOM and React at import time. Mac-only strings live in `mac/core/strings.ts` (13 languages). Build: `npm run build`, `mac/prepare.sh`, then `mac/ElectoralAbomination/build.sh` on a Mac.

@@ -31,6 +31,7 @@ import { usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
 import { Display, togglePanel } from "./Display.tsx";
 import { Qat } from "./Ribbon.tsx";
+import { MapRefToggles } from "./mapref.tsx";
 export { togglePanel };
 
 /** Text with *italic* spans. */
@@ -143,6 +144,7 @@ export default function App() {
                     <button type="button" role="radio" aria-checked={effLayer === "districts"} onClick={() => setLayer("districts")} disabled={!canDistricts}>{t("map.districts")}</button>
                   </div>
                 )}
+                {geoOk && <MapRefToggles />}
                 {info.run.pending > 0 ? (
                   <span className="drawing">{t("map.loadingPlans", { n: info.run.pending })}</span>
                 ) : geoOk && g.precinctStates < TOTAL_STATES ? (

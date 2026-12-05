@@ -317,7 +317,13 @@ Expanded-US sources: Elections Canada (2021 polling divisions via ftp.maps.canad
 (Puerto Rico, Virgin Islands, Guam, Northern Mariana Islands, American Samoa), geoBoundaries
 gbOpen (Japan ADM2, South Korea ADM3, North Korea ADM2, Philippines ADM3, Cuba ADM2,
 Venezuela ADM2, Greenland ADM1; CC BY / ODbL as listed per file), Kontur Population 2023
-(H3 hexagons, CC BY 4.0, via HDX).
+(H3 hexagons, CC BY 4.0, via HDX). The map view of an expanded place draws level-1
+divisions as counties and level-2 as precincts (Canada: StatCan economic regions and
+census subdivisions, not the 293 census divisions; Greenland: municipalities only;
+American Samoa and the US Virgin Islands from the TIGER shapes already on the map).
+Cities, towns and roads are Natural Earth 1:10m (public domain), toggled from the
+map and not part of a scenario. Votes stay on the existing units; district plans are
+not rebuilt.
 
 ## How districts are drawn
 
