@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (night, later) · Claude
+- **Redmond font is W95FA** (OFL, `public/fonts/W95FA.woff2`, credited in `public/fonts/README.md`). `localFonts` tuples take an optional 4th element, a `size-adjust`; W95FA uses 113.64% so its 80-unit pixel grid lands on whole pixels at 11 px. Redmond now allows `font-synthesis: weight` for bold. Basic Latin only; EA Pixel Sans covers the rest.
+
 ## 2026-12-04 (night) · Claude
 - **Infobox theming**: `ui/Infobox.tsx` gained an `.ib-titlebar` (hidden except in Aero/View, Redmond, Aqua, which draw the dialog as their own windows) and its buttons are `.chip`. Per-theme `.ib-panel` and `.wb-wrap.themed` rules sit at the end of `ballot.css`. The themed `.wikibox` now takes `color: var(--ink)`.
 
