@@ -2,9 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { en } from "../src/i18n/en.ts";
-import { CATALOGS, LANGS, setLang, t, fmt, pct, romanInt, romanNum, placeName, type Lang, type Msg } from "../src/i18n/core.ts";
+import { CATALOGS, LANGS, setLang, t, fmt, pct, romanInt, romanNum, placeName, localParty, type Lang, type Msg } from "../src/i18n/core.ts";
 import { PLACE_NAMES } from "../src/i18n/places.ts";
 import { ENTITIES } from "../src/data/base.ts";
+import { TEMPLATES } from "../src/data/templates.ts";
 
 const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const forms = (m: Msg) => (typeof m === "string" ? [m] : Object.values(m).filter((x): x is string => typeof x === "string"));
@@ -34,13 +35,27 @@ for (const { id } of LANGS) {
 }
 
 test("plural forms follow each language", () => {
+  const bare = (s: string) => s.replace(/\u0301/g, "");
   setLang("ru");
-  assert.equal(t("n.seats", { n: 1 }), "1 место");
-  assert.equal(t("n.seats", { n: 3 }), "3 места");
-  assert.equal(t("n.seats", { n: 25 }), "25 мест");
+  assert.equal(bare(t("n.seats", { n: 1 })), "1 место");
+  assert.equal(bare(t("n.seats", { n: 3 })), "3 места");
+  assert.equal(bare(t("n.seats", { n: 25 })), "25 мест");
+  assert.match(JSON.stringify(CATALOGS.ru), /\u0301/);
   setLang("en");
   assert.equal(t("n.seats", { n: 1 }), "1 seat");
   assert.equal(t("n.seats", { n: 435 }), "435 seats");
+});
+
+test("template parties follow the language until someone renames them", () => {
+  const spd = TEMPLATES.find((x) => x.id === "de")!.parties.find((p) => p.id === "de-spd")!;
+  setLang("es");
+  assert.equal(localParty(spd).name, "Partido Socialdemócrata");
+  assert.equal(localParty(spd).plural, "los socialdemócratas");
+  setLang("zh");
+  assert.equal(localParty(spd).short, "SPD");
+  assert.equal(localParty({ ...spd, name: "Sozialdemokratische Partei Deutschlands", short: "SPD", plural: undefined }).name, "社会民主党");
+  setLang("en");
+  assert.equal(localParty({ ...spd, name: "My Party", short: "SPD" }).name, "My Party");
 });
 
 test("numbers follow each language", () => {

@@ -7,7 +7,7 @@ import type { Names } from "./plan.ts";
 
 export function listText(xs: string[]): string {
   if (xs.length <= 1) return xs[0] ?? "";
-  return t("nd.list", { a: xs.slice(0, -1).join(lang().id === "ja" ? "、" : ", "), b: xs[xs.length - 1] });
+  return t("nd.list", { a: xs.slice(0, -1).join(lang().id === "ja" || lang().id === "zh" ? "、" : ", "), b: xs[xs.length - 1] });
 }
 
 export const lineString = (l: Line) => ucfirst(t(l.key, l.vars));

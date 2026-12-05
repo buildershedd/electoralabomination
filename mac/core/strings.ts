@@ -1,4 +1,4 @@
-// Strings only the Mac app shows (menus, toolbar, windows), in all 13 languages. Everything else
+// Strings only the Mac app shows (menus, toolbar, windows), in all 14 languages. Everything else
 // comes from the web app's own catalogs (src/i18n). Missing keys fall back to English.
 type Table = Record<string, string>;
 
@@ -173,6 +173,19 @@ const MAC: Record<string, Table> = {
     counted: "Ua helu ʻia {p} o nā pāloka", contests: "Nā hoʻokūkū", pollMiss: "Kuhihewa o nā nīnau", newNight: "Pō hou", speed: "Māmā",
     play: "Hoʻokani", pause: "Hoʻomaha", "status.called": "Hoʻoholo ʻia", "status.close": "Pili loa", "status.early": "Ke helu ʻia nei", "status.open": "Wehe nā kahua",
     language: "ʻŌlelo", languageNote: "Ma ka ʻōlelo āu i koho ai nā inoa, nā hopena a me ka pō koho.",
+  },
+  zh: {
+    new: "新情景", openDots: "打开…", save: "保存", saveAs: "另存为…", copyCode: "复制分享码", pasteCode: "从剪贴板打开分享码",
+    badCode: "剪贴板里没有选举异象的分享码。", simulation: "模拟", resimulate: "重新模拟",
+    nightDots: "选举之夜…", infoboxDots: "选举资料框…", night: "选举之夜", mapLayer: "地图图层",
+    zoomIn: "放大", zoomOut: "缩小", zoomFit: "适应地图", share: "分享", results: "结果",
+    editIssues: "编辑议题和立场…", editTickets: "编辑候选人…", onBallot: "在选票上", swing: "摇摆",
+    seatsN: "{n} 席", majorityN: "过半需 {n} 席", party: "政党", seats: "席位", vote: "得票", close: "关闭",
+    popN: "人口 {n}", districtsN: "{n} 个选区", choose: "选择…", remove: "移除", picture: "图片",
+    symbolNote: "把图片拖到这里，或另选一张。它会随情景一起保存。", deleteQ: "删除{party}？",
+    counted: "已计票 {p}", contests: "选情", pollMiss: "民调误差", newNight: "新的一夜", speed: "速度",
+    play: "播放", pause: "暂停", "status.called": "已宣布", "status.close": "难分胜负", "status.early": "计票中", "status.open": "投票进行中",
+    language: "语言", languageNote: "名称、结果和选举之夜都跟着你选的语言。",
   },
 };
 

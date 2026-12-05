@@ -13,10 +13,12 @@ import { ko } from "./ko.ts";
 import { ja } from "./ja.ts";
 import { tl } from "./tl.ts";
 import { haw } from "./haw.ts";
+import { zh } from "./zh.ts";
 import { PLACE_NAMES } from "./places.ts";
 import type { PartyDef, RunResult } from "../engine/types.ts";
 import { BUILTIN_PARTIES } from "../data/base.ts";
 import { ERA_PARTIES } from "../data/eras.ts";
+import { localizeTemplateParty } from "../data/partyNames.ts";
 
 export type Key = keyof typeof en;
 export type Plural = { zero?: string; one?: string; two?: string; few?: string; many?: string; other: string };
@@ -25,7 +27,7 @@ export type Msg = string | Plural;
 export type Catalog = { [K in Key]: (typeof en)[K] extends string ? string : Plural };
 export type Vars = Record<string, string | number>;
 
-export type Lang = "en" | "es" | "de" | "fr" | "it" | "ru" | "he" | "la" | "oe" | "ko" | "ja" | "tl" | "haw";
+export type Lang = "en" | "es" | "de" | "fr" | "it" | "ru" | "he" | "la" | "oe" | "ko" | "ja" | "tl" | "haw" | "zh";
 export interface LangInfo {
   id: Lang;
   /** the language's own name */
@@ -48,8 +50,9 @@ export const LANGS: LangInfo[] = [
   { id: "ja", name: "日本語", locale: "ja-JP" },
   { id: "tl", name: "Tagalog", locale: "fil-PH" },
   { id: "haw", name: "ʻŌlelo Hawaiʻi", locale: "haw-US" },
+  { id: "zh", name: "中文", locale: "zh-CN" },
 ];
-export const CATALOGS: Record<Lang, Catalog> = { en: en as Catalog, es, de, fr, it, ru, he, la, oe, ko, ja, tl, haw };
+export const CATALOGS: Record<Lang, Catalog> = { en: en as Catalog, es, de, fr, it, ru, he, la, oe, ko, ja, tl, haw, zh };
 
 let L: LangInfo = LANGS[0];
 let cat: Catalog = CATALOGS.en;
@@ -62,7 +65,7 @@ export function setLang(id: Lang) {
   plurals = new Intl.PluralRules(L.id === "la" || L.id === "oe" ? "en-US" : L.locale);
   numFmts.clear();
   if (typeof document !== "undefined") {
-    document.documentElement.lang = L.id === "oe" ? "ang" : L.id;
+    document.documentElement.lang = L.id === "oe" ? "ang" : L.id === "zh" ? "zh-Hans" : L.id;
     document.documentElement.dir = L.rtl ? "rtl" : "ltr";
     document.title = t("app.title");
   }
@@ -177,6 +180,8 @@ const BUILTIN = new Map([...ERA_PARTIES, ...BUILTIN_PARTIES.map((p) => [p.id, p]
 const PARTY_IDS = new Set(["D", "R", "L", "G", "C", "F", "P", "SP", "CP", "SLP", "PRO", "SRD", "PROG", "UD", "AI", "IND"]);
 /** Built-in party names follow the language until the user renames them. */
 export function localParty(p: PartyDef): PartyDef {
+  const tpl = localizeTemplateParty(p, L.id, L.id === "la" ? romanise : undefined);
+  if (tpl) return { ...p, ...tpl };
   const b = BUILTIN.get(p.id);
   if (L.id === "la" && (!b || !PARTY_IDS.has(p.id) || p.name !== b.name)) {
     // a party someone named: still written like the rest of the page
@@ -195,6 +200,8 @@ export function localParty(p: PartyDef): PartyDef {
 
 /** A party's names as they should appear in its edit fields: the translation without the Latin capitals. */
 export function plainParty(p: PartyDef): PartyDef {
+  const tpl = localizeTemplateParty(p, L.id);
+  if (tpl) return { ...p, name: tpl.name, short: tpl.short };
   const b = BUILTIN.get(p.id);
   if (!b || !PARTY_IDS.has(p.id) || L.id === "en") return p;
   const id = p.id as "D";

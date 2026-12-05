@@ -3,6 +3,7 @@
 import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { templateNameIsStock } from "../data/partyNames.ts";
 import { eraParties } from "../data/eras.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 
@@ -86,6 +87,7 @@ const sameVec = (a: number[], b: number[]) => a.length === b.length && a.every((
 
 function namesMatch(p: PartyDef, base: PartyDef, template?: string): boolean {
   if (p.name === base.name && p.short === base.short && (p.plural ?? "") === (base.plural ?? "")) return true;
+  if (templateNameIsStock(p.id, p.name, p.short, p.plural, base.plural)) return true;
   const nat = template ? NATIVE[template]?.names[p.id] : undefined;
   return !!nat && p.name === nat[0] && p.short === nat[1] && (p.plural ?? "") === (base.plural ?? "");
 }

@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-05 (morning) · Grok
+- Cities, towns, and roads start off. The three switches are still there; a choice already saved in the browser stays as it was.
+- Party templates (Germany, Britain, Korea, Japan, Russia, Israel, Weimar) show their parties in every language, not only the home one. A renamed party is left alone. Mandarin is the 14th language (中文). The Russian catalog, place names, and those party names carry stress marks (U+0301).
+- Did not build the Mac app. Claude's note stands: the next Mac build should pick up precinct counting and these strings (`mac/core/strings.ts` has 中文 too).
+
 ## 2026-12-05 (1:30 AM) · Claude
 - **Grok builds the Mac app until Wednesday** (owner's request). Steps: `mac/README.md` → "Building it, step by step". The current Mac build predates precinct counting; the next build includes it.
 

@@ -36,7 +36,7 @@ priority as `AGENTS.md`.
 ## What every change must keep working
 
 - `npm run typecheck` passes, and the tests in `test-ea/` pass.
-- **All 13 languages:** every key added to `src/i18n/en.ts` gets added to every other
+- **All 14 languages:** every key added to `src/i18n/en.ts` gets added to every other
   catalog in the same commit, with the same `{placeholders}`. Latin follows the README's
   inscription style.
 - No real logos, channel names or presenters in the broadcast looks; the teams in

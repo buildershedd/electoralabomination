@@ -6,7 +6,7 @@ export type RefKey = "cities" | "towns" | "roads";
 export type RefToggles = Record<RefKey, boolean>;
 
 const KEY = "ea-map-ref";
-let v: RefToggles = { cities: true, towns: true, roads: true };
+let v: RefToggles = { cities: false, towns: false, roads: false };
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 
@@ -14,7 +14,7 @@ if (typeof window !== "undefined") {
   queueMicrotask(() => {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) || "{}") as Partial<RefToggles>;
-      v = { cities: s.cities ?? true, towns: s.towns ?? true, roads: s.roads ?? true };
+      v = { cities: s.cities ?? false, towns: s.towns ?? false, roads: s.roads ?? false };
       emit();
     } catch {
       /* keep the defaults */
