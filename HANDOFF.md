@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## In progress: Grok
+Expanded-place admin divisions (level 1 as counties, level 2 as precincts), rural/suburban/urban on every precinct, and toggleable cities, towns, and roads. Not touching the Aero ribbon, themes, or `mac/`.
+
 ## 2026-12-04 (late night) · Claude
 - **Native macOS app in `mac/`** (see `mac/README.md`). SwiftUI + Core Graphics, macOS 15+, universal. The engine is the web code bundled by `mac/core/build-core.mjs` and run in JavaScriptCore; `mac/core/core.ts` is its JSON API (`EA.results()`, `EA.act(...)`, `EA.geometry()` …). If you change exports it imports (`src/ui/util.ts` finding/coalition, `src/ui/live/live.ts` liveRun, store/share/i18n), keep them free of DOM and React at import time. Mac-only strings live in `mac/core/strings.ts` (13 languages). Build: `npm run build`, `mac/prepare.sh`, then `mac/ElectoralAbomination/build.sh` on a Mac.
 
