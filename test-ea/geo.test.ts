@@ -215,8 +215,12 @@ test("2026 midterms: every state's House vote, a Democratic wave without wipe-ou
   const r = sim.run(S({ baseline: "2026" }));
   for (const e of ENTITIES.filter((x) => x.kind === "state")) {
     const h = house2026(e.id)!;
+    // the model's statewide vote is the 2026 House vote; the count (a sum of precincts, each with
+    // its own turnout and swing) lands within a point of it
+    const model = sim.model.shares(sim.entities.find((x) => x.id === e.id)!, S({ baseline: "2026" }));
+    assert.ok(Math.abs(model[0] - h[0]) < 0.05 && Math.abs(model[1] - h[1]) < 0.05, `${e.id} model ${model[0].toFixed(1)}/${model[1].toFixed(1)} vs ${h[0].toFixed(1)}/${h[1].toFixed(1)}`);
     const got = r.entities.find((x) => x.id === e.id)!.shares;
-    assert.ok(Math.abs(got[0] - h[0]) < 0.05 && Math.abs(got[1] - h[1]) < 0.05, `${e.id} ${got[0].toFixed(1)}/${got[1].toFixed(1)} vs ${h[0].toFixed(1)}/${h[1].toFixed(1)}`);
+    assert.ok(Math.abs(got[0] - h[0]) < 1 && Math.abs(got[1] - h[1]) < 1, `${e.id} ${got[0].toFixed(1)}/${got[1].toFixed(1)} vs ${h[0].toFixed(1)}/${h[1].toFixed(1)}`);
   }
   assert.ok(r.totals[0] > 250 && r.totals[0] < 320, `D ${r.totals[0]}`);
   const ds = r.entities.flatMap((e) => e.districts ?? []);
@@ -230,4 +234,28 @@ test("2026 midterms: every state's House vote, a Democratic wave without wipe-ou
     const got = x.entities.find((y) => y.id === e.id)!.shares;
     assert.ok(got[0] / (got[0] + got[1]) > e.lean!, `${e.id} should move toward the Democrats`);
   }
+});
+
+test("the count: places, districts and the nation add up from whole precinct votes", () => {
+  const r = sim.run(DEFAULT_SETTINGS);
+  assert.ok(r.counted, "a national count");
+  let all = 0;
+  for (const e of r.entities) {
+    if (!e.counted) continue;
+    for (const v of e.counted) assert.ok(Number.isInteger(v) && v >= 0, `${e.id} whole votes`);
+    const tot = e.counted.reduce((a, b) => a + b, 0);
+    all += tot;
+    e.counted.forEach((v, j) => assert.ok(Math.abs((v / tot) * 100 - e.shares[j]) < 1e-9, `${e.id} shares are its count`));
+  }
+  assert.equal(all, r.counted!.reduce((a, b) => a + b, 0));
+  // about 155 million votes, as in 2024
+  assert.ok(all > 140e6 && all < 170e6, `${all} votes`);
+  // the same scenario counts the same way; a resimulated night counts again, a little differently
+  const again = sim.run(DEFAULT_SETTINGS);
+  assert.deepEqual(again.counted, r.counted);
+  sim.reset();
+  const redo = sim.run(DEFAULT_SETTINGS);
+  assert.ok(JSON.stringify(redo.counted) !== JSON.stringify(r.counted), "a new count");
+  const tx = (x: typeof r) => x.entities.find((e) => e.id === "TX")!.shares[1];
+  assert.ok(Math.abs(tx(redo) - tx(r)) < 1, "but only a little");
 });

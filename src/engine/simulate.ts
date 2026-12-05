@@ -36,6 +36,17 @@ export const planKey = (place: string, n: number, real: boolean | string) => `${
 
 /** Keep per-district vote shares only when the whole run has at most this many districts. */
 const KEEP_SHARES_LIMIT = 20000;
+/** votes cast per resident: about 155 million votes from 335 million people in 2024 */
+const TURNOUT = 0.465;
+/** a 32-bit seed from a string (FNV-1a) */
+function hashSeed(str: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h | 0;
+}
 
 /** The single district of an at-large place: the statewide vote. */
 function atLarge(sharesPct: number[], keep: boolean): DistrictResult {
@@ -84,6 +95,208 @@ export class Simulator {
   reset() {
     this.offsetCache.clear();
     this.ideoCache = new WeakMap();
+    // a resimulated night: every precinct's turnout and swing are drawn again
+    this.countRound++;
+  }
+
+  // ── the count: every precinct votes, and everything above it is a sum ─────────────
+  /** how many times the count has been drawn (Resimulate draws it again) */
+  private countRound = 0;
+  /** the last count of each place: its units, votes [unit * P + party], and the statewide shares it adds up to */
+  private counts = new Map<string, { units: Units; votes: Float64Array; P: number; shares: number[]; model: string; counted: number[] }>();
+
+  /**
+   * Count a place precinct by precinct. Each precinct leans the way its own voters do (the
+   * ideology fit that the map already uses, matched to the model's statewide vote); then it gets
+   * a turnout of its own and a little swing of its own, and its people cast whole votes. The
+   * place's result is the sum of its precincts, as on a real night, so it lands near the model's
+   * statewide figure but not exactly on it. Null when the place's precincts aren't loaded yet.
+   */
+  private countPlace(e: EntityDef, s: Settings, modelShares: number[]): { shares: number[]; counted: number[] } | null {
+    if (!this.geo || !this.plans || (e.kind !== "state" && e.kind !== "expanded")) return null;
+    if (e.kind === "state" && !(e.fips && this.geo.byState.has(e.fips))) return null;
+    const got = this.plans.get(e.id, 1, false, null);
+    if (!got) return null;
+    const P = s.parties.length;
+    // the same statewide vote, the same precincts and the same round: the same count
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos]))}|${modelShares.join(",")}`;
+    const prev = this.counts.get(e.id);
+    if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
+    const u = this.unitsIn(got.units);
+    // each precinct's lean: its county's modelled result (the state's, without counties), moved by
+    // how the precinct voted against its county last time, then balanced to the statewide vote
+    const S = modelShares.map((v) => v / 100);
+    const cty = e.fips ? this.countyShares(e, s, modelShares) : new Map<number, { s: number[]; w: number }>();
+    const iD = s.parties.findIndex((p) => p.id === "D");
+    const iR = s.parties.findIndex((p) => p.id === "R");
+    const lean = iD >= 0 && iR >= 0 ? this.precinctLean(u, cty) : null;
+    const fit = new Float64Array(u.n * P);
+    const wt = new Float64Array(u.n);
+    for (let k = 0; k < u.n; k++) {
+      const c = cty.get(u.county[k])?.s ?? S;
+      for (let j = 0; j < P; j++) fit[k * P + j] = c[j];
+      wt[k] = u.t[k] > 0 ? u.t[k] : Math.max(u.pop[k] * 0.45, 0);
+      if (lean && lean[k] !== 1) {
+        fit[k * P + iD] *= lean[k];
+        fit[k * P + iR] /= lean[k];
+      }
+      let tot = 0;
+      for (let j = 0; j < P; j++) tot += fit[k * P + j];
+      if (tot > 0) for (let j = 0; j < P; j++) fit[k * P + j] /= tot;
+    }
+    // proportional fitting to the model's statewide vote
+    let W = 0;
+    for (let k = 0; k < u.n; k++) W += wt[k];
+    for (let it = 0; it < 2 && W > 0; it++) {
+      for (let j = 0; j < P; j++) {
+        let avg = 0;
+        for (let k = 0; k < u.n; k++) avg += fit[k * P + j] * wt[k];
+        avg /= W;
+        const f = avg > 1e-12 ? S[j] / avg : 0;
+        for (let k = 0; k < u.n; k++) fit[k * P + j] *= f;
+      }
+      for (let k = 0; k < u.n; k++) {
+        let tot = 0;
+        for (let j = 0; j < P; j++) tot += fit[k * P + j];
+        if (tot > 0) for (let j = 0; j < P; j++) fit[k * P + j] /= tot;
+      }
+    }
+    const fitted = { s: fit, w: wt };
+    // turnout follows each precinct's own last turnout, scaled to the place's population in
+    // this scenario's decade
+    let base = 0;
+    for (let k = 0; k < u.n; k++) base += wt[k];
+    const scale = base > 0 && e.pop > 0 ? (e.pop * TURNOUT) / base : 1;
+    const votes = new Float64Array(u.n * P);
+    const sums = new Array<number>(P).fill(0);
+    // each precinct's own turnout and swing this round: drawn once per place, kept until Resimulate
+    const noise = this.precinctNoise(e.id, u.n, P);
+    const w = new Float64Array(P);
+    const rest = new Float64Array(P);
+    for (let k = 0; k < u.n; k++) {
+      // its own turnout this time: its usual one, give or take a few per cent
+      const cast = Math.max(0, Math.round(fitted.w[k] * scale * noise[k * (P + 1)]));
+      if (cast <= 0) continue;
+      // its own small swing on top of its lean
+      let tot = 0;
+      for (let j = 0; j < P; j++) {
+        w[j] = fit[k * P + j] * noise[k * (P + 1) + 1 + j];
+        tot += w[j];
+      }
+      if (tot <= 0) continue;
+      // whole votes, largest remainder
+      let given = 0;
+      for (let j = 0; j < P; j++) {
+        const x = (cast * w[j]) / tot;
+        const v = Math.floor(x);
+        votes[k * P + j] = v;
+        rest[j] = x - v;
+        given += v;
+      }
+      for (let left = cast - given; left > 0; left--) {
+        let bj = 0;
+        for (let j = 1; j < P; j++) if (rest[j] > rest[bj]) bj = j;
+        votes[k * P + bj]++;
+        rest[bj] = -1;
+      }
+      for (let j = 0; j < P; j++) sums[j] += votes[k * P + j];
+    }
+    const all = sums.reduce((a, b) => a + b, 0);
+    if (all <= 0) return null;
+    const shares = sums.map((v) => (v / all) * 100);
+    this.counts.set(e.id, { units: got.units, votes, P, shares, model: modelKey, counted: sums });
+    return { shares, counted: sums };
+  }
+
+  private noiseCache = new Map<string, Float32Array>();
+  /** per precinct: a turnout factor, then a swing factor per party ([unit * (P + 1) + …]) */
+  private precinctNoise(id: string, n: number, P: number): Float32Array {
+    const key = `${id}|${this.worldKey}|${this.countRound}|${n}|${P}`;
+    const hit = this.noiseCache.get(key);
+    if (hit) return hit;
+    let rnd = hashSeed(key);
+    const next = () => {
+      // mulberry32
+      rnd = (rnd + 0x6d2b79f5) | 0;
+      let t = Math.imul(rnd ^ (rnd >>> 15), 1 | rnd);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const gauss = () => Math.sqrt(-2 * Math.log(next() + 1e-12)) * Math.cos(2 * Math.PI * next());
+    const out = new Float32Array(n * (P + 1));
+    for (let k = 0; k < n; k++) {
+      // its turnout this time: its usual one, give or take a few per cent
+      out[k * (P + 1)] = Math.exp(0.03 * gauss());
+      // its own small swing on top of its lean
+      for (let j = 0; j < P; j++) out[k * (P + 1) + 1 + j] = Math.exp(0.02 * gauss());
+    }
+    if (this.noiseCache.size > 120) this.noiseCache.clear();
+    this.noiseCache.set(key, out);
+    return out;
+  }
+
+  private leanCache = new WeakMap<Units, Map<string, Float32Array>>();
+  /** per precinct: how much more Democratic than its county it voted last time, as a D/R odds factor */
+  private precinctLean(u: Units, cty: Map<number, unknown>): Float32Array {
+    let m = this.leanCache.get(u);
+    if (!m) this.leanCache.set(u, (m = new Map()));
+    const tag = cty.size ? "county" : "state";
+    const hit = m.get(tag);
+    if (hit) return hit;
+    const cd = new Map<number, number>(), cr = new Map<number, number>();
+    let stD = 0, stR = 0;
+    for (let k = 0; k < u.n; k++) {
+      cd.set(u.county[k], (cd.get(u.county[k]) ?? 0) + u.d[k]);
+      cr.set(u.county[k], (cr.get(u.county[k]) ?? 0) + u.r[k]);
+      stD += u.d[k];
+      stR += u.r[k];
+    }
+    const logit = (x: number) => { const y = Math.min(0.995, Math.max(0.005, x)); return Math.log(y / (1 - y)); };
+    const out = new Float32Array(u.n).fill(1);
+    for (let k = 0; k < u.n; k++) {
+      if (u.d[k] + u.r[k] <= 0) continue;
+      const ad = cty.has(u.county[k]) ? cd.get(u.county[k])! : stD;
+      const ar = cty.has(u.county[k]) ? cr.get(u.county[k])! : stR;
+      if (ad + ar <= 0) continue;
+      const shift = Math.max(-2.5, Math.min(2.5, logit(u.d[k] / (u.d[k] + u.r[k])) - logit(ad / (ad + ar))));
+      out[k] = Math.exp(shift / 2);
+    }
+    m.set(tag, out);
+    return out;
+  }
+
+  /** the last count of a place, if it is the one these statewide shares came from */
+  private countFor(e: EntityDef, u0: Units | null, stateShares: number[]) {
+    const c = this.counts.get(e.id);
+    if (!c || (u0 && c.units !== u0) || c.shares.length !== stateShares.length) return null;
+    for (let j = 0; j < stateShares.length; j++) if (Math.abs(c.shares[j] - stateShares[j]) > 1e-9) return null;
+    return c;
+  }
+
+  /** a district plan's results, added up from the precinct count */
+  private districtsFromCount(plan: Plan, c: { votes: Float64Array; P: number }, ideo: Ideo, keep: boolean): DistrictResult[] {
+    const P = c.P;
+    const dv = new Float64Array(plan.n * P);
+    for (let j = 0; j < plan.pDist.length; j++) {
+      const k = plan.pUnit[j];
+      const q = plan.pDist[j];
+      const f = plan.pFrac[j];
+      for (let p = 0; p < P; p++) dv[q * P + p] += c.votes[k * P + p] * f;
+    }
+    const out: DistrictResult[] = new Array(plan.n);
+    for (let q = 0; q < plan.n; q++) {
+      let tot = 0;
+      for (let p = 0; p < P; p++) tot += dv[q * P + p];
+      const sh = new Array<number>(P);
+      let w = -1, top = -1, second = 0;
+      for (let p = 0; p < P; p++) {
+        const x = tot > 0 ? dv[q * P + p] / tot : 0;
+        sh[p] = x;
+        if (x > top) { second = Math.max(second, top); top = x; w = p; } else if (x > second) second = x;
+      }
+      out[q] = { shares: keep ? sh : [], winner: top > 0 ? w : -1, margin: top - second, pos: [ideo.pos[q * 3], ideo.pos[q * 3 + 1], ideo.pos[q * 3 + 2]] };
+    }
+    return out;
   }
   /** the current run's House apportionment, for naming plan bundles */
   private curHouse: Record<string, number> = {};
@@ -176,6 +389,7 @@ export class Simulator {
     return { ...s, parties, advanced: false };
   }
 
+  private patternMemo = new WeakMap<Ideo, { key: string; sh: Float64Array }>();
   private fitAreas(e: EntityDef, ideo: Ideo, s: Settings, stateShares: number[], comps?: Float64Array | null): Float64Array {
     const n = ideo.w.length;
     const P = s.parties.length;
@@ -184,7 +398,14 @@ export class Simulator {
     const adv = !!s.advanced;
     const prep = adv ? this.model.prepare(e, this.frozenAxes(e, s), true) : this.model.prepare(e, s);
     const S = stateShares.map((v) => v / 100);
-    const sh = new Float64Array(n * P);
+    // each area's pattern doesn't depend on the swings (tweaks), only its balancing below does:
+    // keep it, so dragging a swing slider doesn't re-run the model for every area
+    const memoKey = `${this.worldKey}|${JSON.stringify({ ...s, tweaks: {} })}|${comps ? 1 : 0}`;
+    const memo = this.patternMemo.get(ideo);
+    let sh: Float64Array;
+    if (memo && memo.key === memoKey) sh = memo.sh.slice();
+    else {
+    sh = new Float64Array(n * P);
     for (let q = 0; q < n; q++) {
       if (!ideo.ok[q]) {
         for (let j = 0; j < P; j++) sh[q * P + j] = S[j];
@@ -204,6 +425,8 @@ export class Simulator {
         const own = placeShift(comps.subarray(q * NCAT, q * NCAT + NCAT), deltas, P);
         for (let j = 0; j < P; j++) sh[q * P + j] *= Math.exp(own[j] - base[j]);
       }
+    }
+    this.patternMemo.set(ideo, { key: memoKey, sh: sh.slice() });
     }
     // proportional fitting: keep each area's pattern, match the statewide shares
     let W = 0;
@@ -268,6 +491,28 @@ export class Simulator {
       cs.map((c) => c.area),
     );
     const P = s.parties.length;
+    // after a count: each county is the sum of its precincts
+    const c = this.countFor(e, null, stateShares);
+    if (c && geo === this.geo) {
+      const u = this.unitsIn(c.units);
+      const sums = new Map<number, Float64Array>();
+      for (let k = 0; k < u.n; k++) {
+        const ci = u.county[k];
+        let v = sums.get(ci);
+        if (!v) sums.set(ci, (v = new Float64Array(P)));
+        for (let j = 0; j < P; j++) v[j] += c.votes[k * P + j];
+      }
+      let complete = true;
+      for (const ci of ids) if (!sums.has(ci)) complete = false;
+      if (complete) {
+        for (const ci of ids) {
+          const v = sums.get(ci)!;
+          const tot = v.reduce((a, b) => a + b, 0);
+          out.set(ci, { s: Array.from(v, (x) => (tot > 0 ? x / tot : 0)), w: tot });
+        }
+        return out;
+      }
+    }
     const sh = this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.countyComps(ids, geo) : null);
     ids.forEach((ci, q) => out.set(ci, { s: Array.from(sh.subarray(q * P, q * P + P)), w: ideo.w[q] }));
     return out;
@@ -333,6 +578,20 @@ export class Simulator {
     this.use(s);
     const u = this.unitsIn(u0);
     const ideo = this.areaIdeology(u, e, s.baseline, u.d, u.r, u.t, u.pop, u.area);
+    // after a count: each precinct's own counted result
+    const c = this.countFor(e, u0, stateShares);
+    if (c) {
+      const P = c.P;
+      const sh = new Float64Array(u.n * P);
+      const wt = new Float64Array(u.n);
+      for (let k = 0; k < u.n; k++) {
+        let tot = 0;
+        for (let j = 0; j < P; j++) tot += c.votes[k * P + j];
+        wt[k] = tot;
+        for (let j = 0; j < P; j++) sh[k * P + j] = tot > 0 ? c.votes[k * P + j] / tot : stateShares[j] / 100;
+      }
+      return { s: sh, w: wt };
+    }
     return { s: this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.unitComps(u0) : null), w: ideo.w };
   }
 
@@ -499,6 +758,8 @@ export class Simulator {
       if (got) {
         if (got.plan.n > 1) {
           const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
+          const counted = this.countFor(e, got.units, shares);
+          if (counted) return { list: this.districtsFromCount(got.plan, counted, ideo, keep), drawn: true, key: got.plan.key, pending: false };
           const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
           return { list: this.districtsByIdeology(e, ideo, s, shares, keep, comps), drawn: true, key: got.plan.key, pending: false };
         }
@@ -510,7 +771,13 @@ export class Simulator {
     return { list: districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep), drawn: false, key: null, pending: false };
   }
 
-  run(s: Settings): RunResult {
+  /**
+   * One election. Each place's result is its precinct count when its precincts are loaded (see
+   * countPlace); `count: false` skips counting (for side calculations, such as the comparison run
+   * without swings), using the model's statewide vote and leaving the last count in place.
+   */
+  run(s: Settings, opts: { count?: boolean } = {}): RunResult {
+    const doCount = opts.count !== false;
     this.use(s);
     const P = s.parties.length;
     const entities = this.inPlay(s);
@@ -529,8 +796,17 @@ export class Simulator {
     const districtTotal = entities.reduce((a, e) => a + sizeOf(e), 0);
     const keep = districtTotal <= KEEP_SHARES_LIMIT;
 
+    const counted = new Array<number>(P).fill(0);
+    let anyCounted = false;
     for (const e of entities) {
-      const shares = this.model.shares(e, s);
+      // the model's statewide vote, then the precincts' own count of it when they're loaded
+      let shares = this.model.shares(e, s);
+      const count = doCount ? this.countPlace(e, s, shares) : null;
+      if (count) {
+        shares = count.shares;
+        anyCounted = true;
+        count.counted.forEach((v, j) => (counted[j] += v));
+      }
       popSum += e.pop;
       shares.forEach((v, j) => (votes[j] += v * e.pop));
       const { drawer, basis } = this.drawerFor(e, s);
@@ -631,6 +907,7 @@ export class Simulator {
         drawerBasis: basis,
         drawn,
         planKey: pKey,
+        ...(count ? { counted: count.counted } : {}),
       });
     }
     const totalSeats = totals.reduce((a, b) => a + b, 0);
@@ -643,6 +920,7 @@ export class Simulator {
       majority: Math.floor(totalSeats / 2) + 1,
       votes: votes.map((v) => v / popSum),
       pending,
+      ...(anyCounted ? { counted } : {}),
     };
   }
 }

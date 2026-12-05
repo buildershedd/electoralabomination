@@ -45,7 +45,7 @@ function current() {
   }
   const eff = withTickets(st.settings);
   const run = localizeRun(sim.run(eff));
-  const base = Object.values(st.settings.tweaks).some((v) => v) ? localizeRun(sim.run({ ...eff, tweaks: {} })) : run;
+  const base = Object.values(st.settings.tweaks).some((v) => v) ? localizeRun(sim.run({ ...eff, tweaks: {} }, { count: false })) : run;
   last = { run, base, settings: st.settings, nonce: st.nonce };
   return last;
 }
@@ -509,6 +509,7 @@ function nightNow(tm: number) {
 // ── infobox (an encyclopedia election infobox, and its wikitext) ───────────────
 const INCUMBENT: Record<string, [string, string] | null> = { "1930": ["Herbert Hoover", "R"], "1940": ["Franklin D. Roosevelt", "D"], "1950": ["Harry S. Truman", "D"], "1960": ["Dwight D. Eisenhower", "R"], "1990": ["George H. W. Bush", "R"], "2010": ["Barack Obama", "D"], "2020": ["Donald Trump", "R"], "2030": null };
 const startYear = (s: Settings) => s.year ?? (decadeOf(s.decade).id === "2020" ? 2028 : decadeOf(s.decade).id === "2030" ? 2032 : decadeOf(s.decade).year);
+// votes per resident, for places whose precincts aren't counted (counted places use their count)
 const TURNOUT = 0.465;
 function electionDay(year: number) {
   const d = new Date(Date.UTC(year, 10, 1));
@@ -538,9 +539,9 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
 function infobox(titleIn: string | null) {
   const { run, settings: s } = current();
   const pres = s.chamber === "president";
-  const before = localizeRun(sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }));
+  const before = localizeRun(sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }, { count: false }));
   const popBy = new Map(ENTITIES.map((e) => [e.id, e.pop]));
-  const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + ((e.shares[j] ?? 0) / 100) * (popBy.get(e.id) ?? 0) * TURNOUT, 0));
+  const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (popBy.get(e.id) ?? 0) * TURNOUT), 0));
   const total = votes.reduce((a, b) => a + b, 0) || 1;
   const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id)).sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);
   const shown = order.filter((j, i) => i < 2 || (i < 3 && (run.totals[j] > 0 || votes[j] / total >= 0.05)));

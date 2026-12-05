@@ -84,7 +84,7 @@ export default function App() {
     beginRun();
     const eff = withTickets(settings);
     const run = sim.run(eff);
-    const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }) : run;
+    const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }, { count: false }) : run;
     endRun();
     return { run: localizeRun(run), base, settings, key: resultKey(settings, nonce), live: null };
   }, [settings, g.status, g.version, nonce]);

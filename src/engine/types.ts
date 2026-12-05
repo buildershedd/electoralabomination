@@ -137,6 +137,8 @@ export interface EntityResult {
   drawn: boolean;
   /** key of the county-drawn plan, when there is one */
   planKey: string | null;
+  /** votes counted, per party: the sum of the place's precincts (absent when its precincts aren't loaded) */
+  counted?: number[];
   /** real-time election night: polls still open, counting, or called (absent outside it) */
   live?: "open" | "counting" | "called";
   /** real-time election night: share of the expected vote counted, 0 to 1 */
@@ -153,4 +155,6 @@ export interface RunResult {
   votes: number[];
   /** states whose county-drawn districts are still being drawn */
   pending: number;
+  /** votes counted nationally, per party, from every counted place */
+  counted?: number[];
 }

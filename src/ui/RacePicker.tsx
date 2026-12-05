@@ -38,7 +38,7 @@ export default function RacePicker() {
       for (const c of CHAMBERS) {
         if (c === settings.chamber) continue;
         beginRun();
-        const r = sim.run(withTickets({ ...settings, chamber: c, system: SYSTEMS[c].includes(settings.system) ? settings.system : SYSTEMS[c][0] }));
+        const r = sim.run(withTickets({ ...settings, chamber: c, system: SYSTEMS[c].includes(settings.system) ? settings.system : SYSTEMS[c][0] }), { count: false });
         endRun();
         out[c] = summarize(r, th.dark);
       }
