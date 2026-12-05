@@ -429,6 +429,15 @@ def link_units(items, units):
         j = nearest((u["x"], u["y"]), items)
         items[j]["units"].append(u["i"])
         items[j]["pop"] += u["pop"]
+    # a division too small to hold a voting unit's centre (a reserve, a village) shows the result
+    # of the unit nearest to it, so the map has no blank pieces (its people stay counted once)
+    if units:
+        for it in items:
+            if it["units"]:
+                continue
+            cx, cy = it["cen"]
+            best = min(units, key=lambda u: (u["x"] - cx) ** 2 + (u["y"] - cy) ** 2)
+            it["units"].append(best["i"])
 
 def write_place(pid, counties, precincts):
     """counties/precincts: name, rings (float map xy), and precincts have county idx."""
