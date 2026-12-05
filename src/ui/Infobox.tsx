@@ -279,6 +279,12 @@ function InfoboxDialog() {
   return (
     <div className="ib-root" role="dialog" aria-modal="true" aria-label={t("ib.dialog")} onClick={(e) => e.target === e.currentTarget && close()}>
       <div className="ib-panel">
+        <div className="ib-titlebar" aria-hidden="true">
+          <span>{t("ib.dialog")}</span>
+          <button type="button" tabIndex={-1} className="pw-close" onClick={close}>
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
         <div className="ib-tools">
           <label className="ib-title-edit">
             <span>{t("ib.titleLabel")}</span>
@@ -288,8 +294,8 @@ function InfoboxDialog() {
             <input type="checkbox" checked={isThemed} onChange={flipThemed} />
             <span>{t("ib.themed")}</span>
           </label>
-          <button type="button" onClick={copy}>{copied ? t("ib.copied") : t("ib.copy")}</button>
-          <button type="button" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
+          <button type="button" className="chip" onClick={copy}>{copied ? t("ib.copied") : t("ib.copy")}</button>
+          <button type="button" className="chip" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
         </div>
         <p className="ib-note">{t("ib.note")}</p>
         <div className={`wb-wrap${isThemed ? " themed" : ""}`}>
