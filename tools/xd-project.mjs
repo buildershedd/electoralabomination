@@ -30,7 +30,7 @@ const map = JSON.parse(fs.readFileSync(path.join(ROOT, "src/data/expandedMap.jso
 // source files → the places they cover, and how finely to keep them (metres between kept points,
 // about a tenth of a map unit at that place's scale)
 const GROUPS = [
-  { files: ["CAN-ADM2", "CAN-ADM3"], places: ["AB", "BC", "MB", "NB", "NL", "NS", "ON", "PE", "QC", "SK", "NT"], interval: 500 },
+  { files: ["CAN-ADM2", "CAN-ADM3"], places: ["AB", "BC", "MB", "NB", "NL", "NS", "ON", "PE", "QC", "SK", "NT"], interval: 900 },
   { files: ["JPN-ADM1", "JPN-ADM2"], places: ["JP"], interval: 700 },
   { files: ["KOR-ADM1", "KOR-ADM2"], places: ["KR"], interval: 500 },
   { files: ["PRK-ADM1", "PRK-ADM2"], places: ["KP"], interval: 700 },
