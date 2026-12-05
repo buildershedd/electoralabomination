@@ -34,6 +34,7 @@ struct NightWindow: View {
                 HStack(spacing: 12) {
                     Button { playing ? pause() : play() } label: { Image(systemName: playing ? "pause.fill" : "play.fill").frame(width: 18) }
                         .keyboardShortcut(.space, modifiers: [])
+                        .glassButton(prominent: true)
                         .help(model.t(playing ? "mac.pause" : "mac.play"))
                     Slider(value: Binding(get: { t }, set: { t = $0; load() }), in: 0...(info?.end ?? 480))
                     Picker(model.t("mac.speed"), selection: $speed) {
@@ -49,7 +50,7 @@ struct NightWindow: View {
                         Text(model.signed(miss, 1)).monospacedDigit().frame(width: 44)
                     }
                     Spacer()
-                    Button(model.t("mac.newNight")) { seed = Int.random(in: 1...999_999); rebuild() }
+                    Button(model.t("mac.newNight")) { seed = Int.random(in: 1...999_999); rebuild() }.glassButton()
                 }
                 .padding([.horizontal, .bottom])
             }
@@ -144,6 +145,7 @@ struct InfoboxWindow: View {
                     copied = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { copied = false }
                 }
+                .glassButton()
             }
             .padding()
             Text(model.t("ib.note")).font(.callout).foregroundStyle(.secondary).padding(.horizontal).frame(maxWidth: .infinity, alignment: .leading)

@@ -67,7 +67,7 @@ struct PartyEditor: View {
                     Button(model.t("ed.delete"), role: .destructive) { confirmDelete = true }
                 }
                 Spacer()
-                Button(model.t("ed.done")) { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(model.t("ed.done")) { dismiss() }.keyboardShortcut(.defaultAction).glassButton(prominent: true)
             }
             .padding()
         }
@@ -306,7 +306,7 @@ struct IssuesEditor: View {
                 .frame(minWidth: 340)
             }
             Divider()
-            HStack { Spacer(); Button(model.t("ed.done")) { dismiss() }.keyboardShortcut(.defaultAction) }.padding()
+            HStack { Spacer(); Button(model.t("ed.done")) { dismiss() }.keyboardShortcut(.defaultAction).glassButton(prominent: true) }.padding()
         }
         .frame(width: 780, height: 640)
         .onAppear { if partyId.isEmpty { partyId = model.issues.parties.first?.id ?? "" } }

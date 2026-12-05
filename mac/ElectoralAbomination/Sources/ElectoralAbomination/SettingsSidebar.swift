@@ -16,7 +16,7 @@ struct SettingsSidebar: View {
                     if let note = sec.note { Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                     ForEach(Array(sec.controls.enumerated()), id: \.offset) { _, c in ControlView(control: c) }
                     if sec.id == "issues", model.settings?.advanced == true {
-                        Button(model.t("mac.editIssues")) { showIssues = true }
+                        Button(model.t("mac.editIssues")) { showIssues = true }.glassButton()
                     }
                 } header: {
                     Text(sec.caption)
@@ -41,13 +41,14 @@ struct SettingsSidebar: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    Button(model.t("mac.editTickets")) { showTickets = true }
+                    Button(model.t("mac.editTickets")) { showTickets = true }.glassButton()
                 } header: { Text(model.t("tab.tickets")) }
             }
         }
         .formStyle(.grouped)
         // let the sidebar's translucent material (the desktop blurred behind it) show through
         .scrollContentBackground(.hidden)
+        .clipUnderTitlebar()
         .disabled(!model.ready)
     }
 }
@@ -127,6 +128,7 @@ struct PartiesSection: View {
             Button {
                 model.addParty { id in editingParty = id }
             } label: { Label(model.t("parties.add"), systemImage: "plus") }
+            .glassButton()
         } header: { Text(model.t("tab.parties")) }
     }
 }
@@ -149,7 +151,7 @@ struct PartyRowView: View {
                     }
                 }
                 Spacer()
-                Button(model.t("parties.edit"), action: edit).controlSize(.small)
+                Button(model.t("parties.edit"), action: edit).controlSize(.small).glassButton()
             }
             HStack {
                 Toggle(model.t("mac.onBallot"), isOn: Binding(get: { p.onBallot }, set: { _ in model.act("ballot", nil, ["party": p.id]) }))

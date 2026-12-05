@@ -26,3 +26,18 @@ extension View {
         }
     }
 }
+
+extension View {
+    /// Buttons in Liquid Glass on macOS 26+, the standard bordered style before.
+    @ViewBuilder func glassButton(prominent: Bool = false) -> some View {
+        if #available(macOS 26, *) {
+            if prominent { self.buttonStyle(.glassProminent) } else { self.buttonStyle(.glass) }
+        } else {
+            if prominent { self.buttonStyle(.borderedProminent) } else { self.buttonStyle(.bordered) }
+        }
+    }
+    /// macOS 15: keep a scroll view's content from drawing up under the title bar and window buttons.
+    @ViewBuilder func clipUnderTitlebar() -> some View {
+        if #available(macOS 26, *) { self } else { self.clipped() }
+    }
+}

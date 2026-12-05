@@ -113,8 +113,8 @@ struct MysteryVeil: View {
         } description: {
             Text(model.t("mys.hiddenBody"))
         } actions: {
-            Button(model.t("mac.night")) { openWindow(id: "night") }.buttonStyle(.borderedProminent)
-            Button(model.t("mys.show")) { model.revealedVersion = model.version }
+            Button(model.t("mac.night")) { openWindow(id: "night") }.glassButton(prominent: true)
+            Button(model.t("mys.show")) { model.revealedVersion = model.version }.glassButton()
         }
     }
 }
