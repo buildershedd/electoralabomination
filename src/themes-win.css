@@ -587,9 +587,9 @@
 .mmc-pane .ballot-foot button { flex: none; width: auto; min-width: 75px; }
 /* menu-bar pop-ups are as wide as their text */
 :root[data-theme="aqua"] .masthead .display select { width: auto; min-width: 0; field-sizing: content; }
-/* Redmond's text is aliased: EA Pixel Sans (whole-pixel glyphs) at exactly 11 px, smoothing off,
-   so every line of text is crisp black pixels as on a Windows 2000 screen without ClearType */
-:root[data-theme="redmond"] body, .mmc, .mmc :not(svg, svg *) { font-size: 11px !important; line-height: 13px; -webkit-font-smoothing: none; -moz-osx-font-smoothing: unset; font-smooth: never; text-rendering: optimizeSpeed; font-synthesis: none; letter-spacing: 0 !important; }
+/* Redmond's text is aliased: W95FA (the Windows 95 face, scaled onto its pixel grid) at exactly 11 px,
+   smoothing off, bold drawn by doubling as the real system font did, so every line of text is crisp black pixels as on a Windows 2000 screen without ClearType */
+:root[data-theme="redmond"] body, .mmc, .mmc :not(svg, svg *) { font-size: 11px !important; line-height: 13px; -webkit-font-smoothing: none; -moz-osx-font-smoothing: unset; font-smooth: never; text-rendering: optimizeSpeed; font-synthesis: weight; letter-spacing: 0 !important; }
 .mmc :is(h1, h2, h3, h4, .finding, strong, b, th) { font-weight: 700; }
 .mmc .finding { line-height: 15px; margin-bottom: 4px; }
 .mmc svg text { -webkit-font-smoothing: none; }

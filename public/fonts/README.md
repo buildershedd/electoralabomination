@@ -3,3 +3,6 @@
 - `BigBlueTerminalPlus.ttf`: **BigBlue Terminal Plus** v1.00 by VileR (int10h.org), used by the Terminal
   theme. Licensed CC BY-SA 4.0 (`BigBlueTerminal-LICENSE.txt`). Unmodified, taken from the Nerd Fonts
   repository's unpatched sources (`src/unpatched-fonts/BigBlueTerminal`).
+- `W95FA.woff2`: **W95FA** by MadeByArne, a re-creation of the Windows 95 system font, used by the
+  Redmond theme. Licensed SIL Open Font License 1.1 (`W95FA-LICENSE.txt`). Unmodified webfont from the
+  dafont.com download. It covers basic Latin only; other letters fall back to EA Pixel Sans.

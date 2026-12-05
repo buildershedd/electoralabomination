@@ -39,7 +39,7 @@ export interface Theme {
   /** draw parties in the 16-colour text-console palette */
   vga?: boolean;
   /** fonts the app serves itself (public/fonts), as [family, file] */
-  localFonts?: [string, string, string?][];
+  localFonts?: [string, string, string?, string?][];
   c: {
     bg: string; ink: string; ink2: string; rule: string; line: string; panel: string; ballot: string;
     tile: string; tie: string; focus: string; hover: string; selected: string; danger: string;
@@ -247,8 +247,8 @@ export const THEMES: Theme[] = [
     // Redmond: Windows 2000. The page is a management console window (title bar, menus,
     // toolbar, console tree, results pane, status bar) in the 3D grey of the era, in an aliased 8-point font
     id: "redmond", label: "theme.redmond", dark: false, kit: true,
-    fonts: [], localFonts: [["EA Pixel Sans", "EAPixelSans-Regular.woff"], ["EA Pixel Sans", "EAPixelSans-Bold.woff", "700"]],
-    font: '"EA Pixel Sans", Tahoma, "Microsoft Sans Serif", Verdana, "DejaVu Sans", Geneva, sans-serif', head: '"EA Pixel Sans", Tahoma, Verdana, "DejaVu Sans", sans-serif', fig: '"EA Pixel Sans", Tahoma, Verdana, "DejaVu Sans", sans-serif', cond: "100%", size: 11, ballot: "tabs", open: "zoom",
+    fonts: [], localFonts: [["W95FA", "W95FA.woff2", undefined, "113.64%"], ["EA Pixel Sans", "EAPixelSans-Regular.woff"], ["EA Pixel Sans", "EAPixelSans-Bold.woff", "700"]],
+    font: '"W95FA", "EA Pixel Sans", Tahoma, "Microsoft Sans Serif", Verdana, "DejaVu Sans", Geneva, sans-serif', head: '"W95FA", "EA Pixel Sans", Tahoma, Verdana, "DejaVu Sans", sans-serif', fig: '"W95FA", "EA Pixel Sans", Tahoma, Verdana, "DejaVu Sans", sans-serif', cond: "100%", size: 11, ballot: "tabs", open: "zoom",
     c: { bg: "#d4d0c8", ink: "#000000", ink2: "#404040", rule: "#808080", line: "#a0a0a0", panel: "#ffffff", ballot: "#d4d0c8", tile: "#e0ded8", tie: "#b0aca4", focus: "#0a246a", hover: "#e8e6e1", selected: "#0a246a", danger: "#c00000" },
     map: { gap: "#ffffff", soft: "rgba(0,0,0,0.3)", grid: "rgba(0,0,0,0.14)", halo: "#ffffff", fadeTo: [255, 255, 255], fade: 0.6, fadedTile: "#eeece8", look: { pixel: true, border: 1, coast: { color: "#000000", width: 1 } } },
   },
@@ -326,11 +326,15 @@ export function applyTheme(th: Theme) {
   };
   for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val);
   root.style.colorScheme = th.dark ? "dark" : "light";
-  for (const [family, file, weight] of th.localFonts ?? []) {
+  for (const [family, file, weight, sizeAdjust] of th.localFonts ?? []) {
     if (loadedFonts.has(file) || typeof FontFace === "undefined") continue;
     loadedFonts.add(file);
     // served beside the page, like the map data
-    const face = new FontFace(family, `url(${new URL("fonts/" + file, document.baseURI).href})`, weight ? { weight } : undefined);
+    // a pixel font is only crisp at its own grid, so it can be scaled to land there at the theme's size
+    const desc: Record<string, string> = {};
+    if (weight) desc.weight = weight;
+    if (sizeAdjust) desc.sizeAdjust = sizeAdjust;
+    const face = new FontFace(family, `url(${new URL("fonts/" + file, document.baseURI).href})`, desc as FontFaceDescriptors);
     face.load().then((f) => {
       document.fonts.add(f);
       window.dispatchEvent(new Event("ea-fonts"));
