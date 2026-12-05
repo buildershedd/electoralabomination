@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (later still) · Claude
+- **Aero icons are now Farm-Fresh Web Icons by FatCow (CC BY 3.0)**, embedded as base64 data URLs in the `--ico-*` block of `themes-win.css`; attribution is in the README and the ribbon's application menu. Keep the credit if you touch them. `RIB_ICON` in `ui/Ribbon.tsx` now renders `<span class="rib-ico">` with those variables (the app button's page is still drawn SVG).
+- Tickets in Aero are ribbon buttons (`aero` branch in `Tickets.tsx`), parties have no logo frame, and the logo credits are a small `WinSection` button (`small`, `fallback` props) opening a window; other themes keep the `<details>`.
+
 ## 2026-12-04 (late night) · Claude
 - **Scroll bars per theme** (end of `ballot.css`): standard `scrollbar-color/width` for most themes; full `::-webkit-scrollbar` bars for Aero/View, Redmond, Metro (and Aqua's existing one). Those themes reset the standard properties to `auto`, because Chrome ignores `::-webkit-scrollbar` when they're set. Playwright hides scrollbars by default; pass `ignore_default_args=["--hide-scrollbars"]` to see them.
 - **Aero parties**: the ribbon shows each party as a large button (`.rib-party-btn`, separate branch in `Parties.tsx` when `aero`); its window holds On the ballot, Major party (new keys `win.onBallot`, `win.major`), swing and the editor. Hemicycle: `gloss` beads for Aero/View in `Hemicycle.tsx`. Icons redrawn (`--ico-*`). Ribbon scrolls sideways.
