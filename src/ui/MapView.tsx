@@ -1,6 +1,7 @@
 import type { MapLook } from "../theme/themes.ts";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { t as tr } from "../i18n/core.ts";
+import { useTheme } from "../state/prefs.ts";
 import { rgbOf } from "../theme/themes.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
 
@@ -116,6 +117,7 @@ const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(pre
 export default function MapView(props: Props) {
   const { base, detail, world, focus, lines = [], detailLines = [], borders, highlight, boxes, tip, onPick, onHover, label, note, controls } = props;
   const box = useRef<HTMLDivElement>(null);
+  const zoomBar = useTheme().id === "aero";
   const cv = useRef<HTMLCanvasElement>(null);
   const idc = useRef<HTMLCanvasElement | null>(null);
   const hl = useRef<HTMLCanvasElement>(null);
@@ -694,6 +696,18 @@ export default function MapView(props: Props) {
     flyTo(target(), 450);
   };
   const zoomBtn = (k: number) => zoomAt(k, size.W / 2, size.H / 2);
+  // Aero: a Windows 7 zoom bar (minus ball, slider, plus ball). The slider is the zoom level as a log
+  const ZMAX = Math.log(400);
+  const ZMIN = Math.log(1 / 1.4);
+  const level = () => Math.log((world[2] - world[0]) / Math.max(1e-9, rect.current[2] - rect.current[0]));
+  const [zl, setZl] = useState(0);
+  useEffect(() => {
+    if (settled) setZl(level());
+  }, [settled]);
+  const zoomBy = (k: number) => {
+    zoomBtn(k);
+    setZl(level());
+  };
   return (
     <div className="mapview" ref={box} dir="ltr">
       <canvas
@@ -718,12 +732,38 @@ export default function MapView(props: Props) {
       <canvas ref={hl} className="map-hl" aria-hidden="true" />
       <div className="map-ctl">
         {controls}
-        <div className="zoom-btns" ref={btnsRef}>
+        <div className="zoom-btns" ref={btnsRef} hidden={zoomBar}>
           <button type="button" onClick={() => zoomBtn(1.6)} aria-label={tr("mv.zoomIn")}>+</button>
           <button type="button" onClick={() => zoomBtn(1 / 1.6)} aria-label={tr("mv.zoomOut")}>−</button>
           <button type="button" onClick={reset} aria-label={tr("mv.fit")}>⤢</button>
         </div>
       </div>
+      {zoomBar && (
+        <div className="zoom-bar" role="group" aria-label={tr("mv.zoomIn")}>
+          <button type="button" className="zb-ball" onClick={() => zoomBy(1 / 1.6)} aria-label={tr("mv.zoomOut")}>
+            <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 4.5h7" stroke="currentColor" strokeWidth="1.8" /></svg>
+          </button>
+          <input
+            type="range"
+            min={ZMIN}
+            max={ZMAX}
+            step={0.01}
+            value={zl}
+            aria-label={tr("mv.zoomIn")}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              zoomBtn(Math.exp(v - level()));
+              setZl(v);
+            }}
+          />
+          <button type="button" className="zb-ball" onClick={() => zoomBy(1.6)} aria-label={tr("mv.zoomIn")}>
+            <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><path d="M1 4.5h7M4.5 1v7" stroke="currentColor" strokeWidth="1.8" /></svg>
+          </button>
+          <button type="button" className="zb-fit" onClick={() => { reset(); setTimeout(() => setZl(level()), 500); }} aria-label={tr("mv.fit")} title={tr("mv.fit")}>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+          </button>
+        </div>
+      )}
       {boxes && settled && !focus && (
         <div className="box-labels" aria-hidden="true">
           {boxes.map((b) => {

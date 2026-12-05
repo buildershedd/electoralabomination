@@ -24,7 +24,7 @@ export function openBallotTab(id: string) {
 
 /** How the settings are laid out: all contests stacked, one tab at a time, folding sections, or a ribbon. */
 export type BallotMode = "stack" | "tabs" | "accordion" | "cli" | "ribbon";
-const BallotCtx = createContext<{ mode: BallotMode; active: string; captions?: Record<string, string> }>({ mode: "stack", active: "" });
+const BallotCtx = createContext<{ mode: BallotMode; active: string; captions?: Record<string, string>; shows?: Set<string> }>({ mode: "stack", active: "" });
 
 // open tab and folded sections survive re-renders and language changes
 const ui = { tab: "chamber", open: new Set(["chamber", "system"]), v: 0 };
@@ -44,10 +44,10 @@ const useBallotUi = () =>
   );
 
 export function Contest({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
-  const { mode, active, captions } = useContext(BallotCtx);
+  const { mode, active, captions, shows } = useContext(BallotCtx);
   useBallotUi();
   const tabbed = mode === "tabs" || mode === "ribbon";
-  if (tabbed && active !== id) return null;
+  if (tabbed && !(shows ? shows.has(id) : active === id)) return null;
   if (mode === "accordion")
     return (
       <details
@@ -72,7 +72,7 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
   // a ribbon group: the controls, the tab's name underneath, the question and note as its tooltip
   if (mode === "ribbon")
     return (
-      <fieldset className="contest rib-contest" id={`c-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`}>
+      <fieldset className="contest rib-contest" id={`c-${id}`}>
         <legend className="sr-only">{title}</legend>
         <div className="rib-group" title={note ? `${title}\n${note}` : title}>
           <div className="rib-group-body">{children}</div>
@@ -216,6 +216,18 @@ export default function Ballot() {
     ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key }] : []),
     ...(mode === "ribbon" ? [{ id: "view", label: "rib.view" as Key }] : []),
   ];
+  // each section's own name (a ribbon group's caption, Version 1's eyebrow)
+  const captions = Object.fromEntries(tabs.map((x) => [x.id, t(x.label)]));
+  // the ribbon puts several sections on one tab, as groups side by side
+  const ribbonTabs: { id: string; label: Key; shows: string[] }[] = [
+    { id: "home", label: "rib.home", shows: ["decade", "chamber", "places"] },
+    { id: "rules", label: "rib.rules", shows: ["size", "system"] },
+    { id: "voters", label: "rib.voters", shows: ["baseline", "issues"] },
+    { id: "parties", label: "tab.parties", shows: ["parties"] },
+    ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key, shows: ["tickets"] }] : []),
+    { id: "view", label: "rib.view", shows: [] },
+  ];
+  if (mode === "ribbon") tabs.splice(0, tabs.length, ...ribbonTabs);
   const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
   const pick = (id: string) => {
     // a Windows ribbon: the open tab collapses it, a closed one opens on that tab
@@ -256,7 +268,7 @@ export default function Ballot() {
 
   return (
     <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
-      <BallotCtx.Provider value={{ mode, active, captions: Object.fromEntries(tabs.map((x) => [x.id, t(x.label)])) }}>
+      <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : undefined }}>
       <div className="ballot-top">
         <span>{t("ballot.top")}</span>
         <span className="ballot-hint">{t("ballot.hint")}</span>
@@ -298,6 +310,7 @@ export default function Ballot() {
         <button type="button" className="ribbon-collapse" aria-expanded={panelOpen} aria-label={t(panelOpen ? "view.hide" : "view.show")} onClick={() => setPrefs({ panel: !panelOpen })} />
       )}
 
+      <div className={mode === "ribbon" ? "rib-band" : "ballot-contests"} role={mode === "ribbon" ? "tabpanel" : undefined} aria-labelledby={mode === "ribbon" ? `tab-${active}` : undefined}>
       {mode === "ribbon" && active === "view" && <RibbonView />}
 
       <DecadePick s={s} />
@@ -362,14 +375,12 @@ export default function Ballot() {
           <Oval name="baseline" checked={s.baseline === "ideology"} onChange={() => update({ baseline: "ideology" })} label={t("base.ideology")} desc={t("base.ideology.d")} />
         </div>
         <div className="sub">
-          <WinSection label={t("base.squeeze")} icon={RIB_ICON.sliders(32)}>
-            <div className="sub-row">
-              <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
-              <input id="squeeze" type="range" min={0} max={2} step={0.05} value={s.majorEffect} onChange={(e) => update({ majorEffect: Number(e.target.value) })} />
-              <output htmlFor="squeeze">{pct(s.majorEffect * 100, 0)}</output>
-            </div>
-            <p className="sub-note">{t("base.squeezeNote")}</p>
-          </WinSection>
+          <div className="sub-row">
+            <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
+            <input id="squeeze" type="range" min={0} max={2} step={0.05} value={s.majorEffect} onChange={(e) => update({ majorEffect: Number(e.target.value) })} />
+            <output htmlFor="squeeze">{pct(s.majorEffect * 100, 0)}</output>
+          </div>
+          <p className="sub-note">{t("base.squeezeNote")}</p>
         </div>
       </Contest>
 
@@ -386,6 +397,7 @@ export default function Ballot() {
       <IssuesContest />
       {s.chamber === "president" && <TicketEditor />}
 
+      </div>
       <div className="ribbon-tools">
       <div className="ballot-foot">
         <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>
