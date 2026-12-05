@@ -1,5 +1,6 @@
 // Presidential tickets: the editor in the settings, and the candidate cards above the map.
 import { useContext, useMemo, useState } from "react";
+import { useTheme } from "../state/prefs.ts";
 import { PopWindow } from "./PopWindow.tsx";
 import type { Candidate, PartyDef, Settings } from "../engine/types.ts";
 import { emptyTicket, HOME_PRES, HOME_VP, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV, ticketLabel } from "../engine/tickets.ts";
@@ -184,6 +185,7 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
 export function TicketEditor() {
   const s = useApp((st) => st.settings);
   const [open, setOpen] = useState<string | null>(null);
+  const aero = useTheme().id === "aero";
   const list = useMemo(() => places(s), [s.expanded]);
   const removed = new Set(s.removed);
   const set = (pid: string, role: Role, c: Candidate, field: string) =>
@@ -204,6 +206,36 @@ export function TicketEditor() {
             const p = localParty(raw);
             const tk = s.tickets[p.id] ?? emptyTicket();
             const label = shownName(ticketLabel(tk) ?? "") || t("tk.unnamed", { party: p.name });
+            // Aero: each ticket is one large ribbon button (the faces, the ticket, the party); the window holds the rest
+            if (aero)
+              return (
+                <li key={p.id} className="ticket rib-ticket">
+                  <button type="button" className="rib-party-btn" aria-expanded={open === p.id} aria-label={t("win.ticket", { name: p.name })} onClick={() => setOpen(open === p.id ? null : p.id)}>
+                    <span className="rib-ticket-faces">
+                      <Avatar party={p} role="pres" name={tk.pres.name} size={34} />
+                      {(tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={22} />}
+                    </span>
+                    <span className="rib-party-name">{label}</span>
+                    <span className="rib-party-figs">
+                      <span>{p.name}</span>
+                    </span>
+                  </button>
+                  {open === p.id && (
+                    <PopWindow title={t("win.ticket", { name: p.name })} onClose={() => setOpen(null)}>
+                      <div className="editor ticket-ed">
+                        <CandidateEditor party={p} role="pres" c={tk.pres} list={list} onChange={(c) => set(p.id, "pres", c, diffField(tk.pres, c))} />
+                        <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />
+                        <p className="sub-note">{t("tk.picNote")}</p>
+                        <div className="ed-actions">
+                          <button type="button" onClick={() => setOpen(null)}>
+                            {t("ed.done")}
+                          </button>
+                        </div>
+                      </div>
+                    </PopWindow>
+                  )}
+                </li>
+              );
             return (
               <li key={p.id} className="ticket">
                 <div className="ticket-line">

@@ -124,6 +124,10 @@ files on Wikimedia Commons with their licences (credits under the template picke
 are imported with `node tools/import-logos.mjs <logos.json>` into `public/logos/<id>.webp`; a party
 with a logo shows it in full colour where its symbol goes, unless a symbol has been uploaded.
 
+**Aero's ribbon icons** are from the Farm-Fresh Web Icons set by FatCow
+(https://www.fatcow.com/free-icons), licensed CC BY 3.0. They are embedded as data URLs in
+`src/themes-win.css` (`--ico-*`); the application menu credits them too.
+
 **Pre-render** draws the whole night ahead of time, frame by frame, and encodes it into a video
 (WebCodecs: H.264 in MP4, or VP9/VP8 in WebM, with small muxers in `cv/mux.ts`; MediaRecorder in slow
 motion where WebCodecs is missing). It then plays back perfectly smoothly however slow the device is

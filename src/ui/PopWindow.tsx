@@ -13,13 +13,13 @@ let cascade = 0;
  * A block of settings that Aero moves out of the ribbon into its own window, opened by a ribbon
  * button (used for the sliders). Other themes show the block where it is.
  */
-export function WinSection({ label, title, icon, children }: { label: string; title?: string; icon?: ReactNode; children: ReactNode }) {
+export function WinSection({ label, title, icon, small, fallback, children }: { label: string; title?: string; icon?: ReactNode; small?: boolean; fallback?: ReactNode; children: ReactNode }) {
   const th = useTheme();
   const [open, setOpen] = useState(false);
-  if (th.id !== "aero") return <>{children}</>;
+  if (th.id !== "aero") return <>{fallback ?? children}</>;
   return (
     <>
-      <button type="button" className="rib-large win-launch" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className={small ? "rib-small win-launch" : "rib-large win-launch"} aria-expanded={open} onClick={() => setOpen(!open)}>
         {icon}
         <span>{label}</span>
       </button>

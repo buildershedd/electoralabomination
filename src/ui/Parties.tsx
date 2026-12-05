@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import { useTheme } from "../state/prefs.ts";
-import { PopWindow } from "./PopWindow.tsx";
+import { PopWindow, WinSection } from "./PopWindow.tsx";
+import { RIB_ICON } from "./Ribbon.tsx";
 import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
@@ -181,6 +182,7 @@ export default function Parties() {
 
   return (
     <Contest id="parties" title={t("parties.q")} note={t("parties.note")}>
+      <div className="tpl-stack">
       <div className="tpl-row">
         <label htmlFor="party-template">{t("tpl.label")}</label>
         <select id="party-template" value={s.template ?? "us"} onChange={(e) => applyTemplate(e.target.value)}>
@@ -193,6 +195,7 @@ export default function Parties() {
       </div>
       <p className="sub-note">{t("tpl.note")}</p>
       <LogoCredits ids={s.parties.filter((x) => !x.emblem && !(s.template && !x.custom && removed.has(x.id))).map((x) => x.id)} />
+      </div>
       <ul className="parties">
         {s.parties.map((raw, j) => {
           // with a template on, the American parties it replaced stay hidden
@@ -290,9 +293,7 @@ export default function Parties() {
 function LogoCredits({ ids }: { ids: string[] }) {
   const shown = ids.filter((id) => defaultLogo(id) && LOGO_SOURCES[id]);
   if (!shown.length) return null;
-  return (
-    <details className="logo-credits">
-      <summary>{t("tpl.credits")}</summary>
+  const list = (
       <ul>
         {shown.map((id) => {
           const c = LOGO_SOURCES[id];
@@ -311,6 +312,16 @@ function LogoCredits({ ids }: { ids: string[] }) {
           );
         })}
       </ul>
-    </details>
+  );
+  // Aero: a button that opens the credits in their own window
+  return (
+    <WinSection label={t("tpl.credits")} icon={RIB_ICON.credits(16)} small fallback={
+      <details className="logo-credits">
+        <summary>{t("tpl.credits")}</summary>
+        {list}
+      </details>
+    }>
+      <div className="logo-credits">{list}</div>
+    </WinSection>
   );
 }
