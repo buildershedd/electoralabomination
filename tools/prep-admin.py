@@ -3,6 +3,10 @@
 for every precinct on the map.
 
 Counties are level-1 divisions, precincts level-2 (geoBoundaries gbOpen).
+Run tools/xd-project.mjs first: it fits each place's real map projection
+(d3 geoAlbers beside the US, geoMercator in the inset boxes) and simplifies
+with mapshaper, keeping shared borders shared. This script reads its output
+(<gb>/proj/*.json, already in map units) and does no simplifying of its own.
 Canada's provinces use StatCan economic regions (gb ADM2) and census
 subdivisions (gb ADM3). Greenland has no ADM2, so each municipality is both.
 American Samoa and the US Virgin Islands are not in gbOpen; their shapes are
@@ -166,17 +170,16 @@ def geo_rings(geom):
     return []
 
 def load_fc(path):
-    print("  load", os.path.basename(path), flush=True)
-    data = json.load(open(path))
+    """Divisions from tools/xd-project.mjs: projected to map units and assigned to a place."""
+    name = os.path.basename(path).replace(".geojson", "")
+    proj = os.path.join(os.path.dirname(path), "proj", f"{name}.json")
+    print("  load", os.path.basename(proj), flush=True)
     feats = []
-    for f in data["features"]:
-        polys = geo_rings(f.get("geometry") or {})
-        flat = [ring for poly in polys for ring in poly]
-        cen = centroid(flat)
-        if not cen:
+    for f in json.load(open(proj)):
+        rings = [[(p[0], p[1]) for p in ring] for poly in f["polys"] for ring in poly]
+        if not rings:
             continue
-        feats.append({"name": clean(f["properties"].get("shapeName")), "polys": polys, "cen": cen})
-    del data
+        feats.append({"name": clean(f["name"]), "place": f["place"], "rings": rings, "cen": tuple(f["cen"])})
     return feats
 
 def decode_topo(path):
@@ -271,15 +274,20 @@ def project_polys(polys, proj):
     return [[proj(x, y) for x, y in ring] for poly in polys for ring in poly]
 
 def quant(rings):
+    """Map units ×10 as integers. The rings come simplified (tools/xd-project.mjs, topology-aware),
+    so neighbours share their border points exactly; here only repeats left by rounding go."""
     out = []
     for ring in rings:
-        s = simplify(ring)
-        if len(s) < 3:
-            continue
         flat = []
-        for x, y in s:
-            flat.append(int(round(x * 10)))
-            flat.append(int(round(y * 10)))
+        last = None
+        for x, y in ring:
+            q = (int(round(x * 10)), int(round(y * 10)))
+            if q == last:
+                continue
+            last = q
+            flat.extend(q)
+        if len(flat) >= 4 and flat[:2] == flat[-2:]:
+            flat = flat[:-2]
         # drop a ring that collapsed to a point
         if len(set(zip(flat[0::2], flat[1::2]))) >= 3:
             out.append(flat)
@@ -445,19 +453,12 @@ def from_boundaries(county_files, precinct_files, ids, places, extra_precincts=N
     by_c = defaultdict(list)
     by_p = defaultdict(list)
     for ft in cfeats:
-        by_c[assign_place(ft, ids, places)].append(ft)
+        by_c[ft["place"]].append(ft)
     for ft in pfeats:
-        by_p[assign_place(ft, ids, places)].append(ft)
+        by_p[ft["place"]].append(ft)
     for pid in ids:
-        proj = make_proj(places[pid])
-        counties = []
-        for ft in by_c[pid]:
-            rings = project_polys(ft["polys"], proj)
-            counties.append({"name": ft["name"], "rings": rings})
-        precincts = []
-        for ft in by_p[pid]:
-            rings = project_polys(ft["polys"], proj)
-            precincts.append({"name": ft["name"], "rings": rings, "ll": ft["cen"]})
+        counties = [{"name": ft["name"], "rings": ft["rings"]} for ft in by_c[pid]]
+        precincts = [{"name": ft["name"], "rings": ft["rings"], "ll": ft["cen"]} for ft in by_p[pid]]
         if extra_precincts:
             extra_precincts(pid, counties, precincts)
         if not precincts and counties:
@@ -531,8 +532,7 @@ def spotcheck(places):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    places = outlines()
-    spotcheck(places)
+    places = None  # placement and projection happen in tools/xd-project.mjs
     # country files → places
     groups = [
         (["AB","BC","MB","NB","NL","NS","ON","PE","QC","SK","NT"], [f"{GB}/CAN-ADM2.geojson"], [f"{GB}/CAN-ADM3.geojson"]),
@@ -554,15 +554,14 @@ def main():
     # build manually
     gum = load_fc(f"{GB}/GUM-ADM2.geojson")
     mnp = load_fc(f"{GB}/MNP-ADM2.geojson")
-    proj = make_proj(places["GU"])
     counties = [{"name": "Guam", "rings": []}]
     precincts = []
     for ft in gum:
-        rings = project_polys(ft["polys"], proj)
+        rings = ft["rings"]
         counties[0]["rings"].extend(rings)
         precincts.append({"name": ft["name"], "rings": rings, "county": 0})
     for ft in mnp:
-        rings = project_polys(ft["polys"], proj)
+        rings = ft["rings"]
         counties.append({"name": ft["name"], "rings": rings})
         precincts.append({"name": ft["name"], "rings": [r[:] for r in rings], "county": len(counties) - 1})
     index_items(counties)
