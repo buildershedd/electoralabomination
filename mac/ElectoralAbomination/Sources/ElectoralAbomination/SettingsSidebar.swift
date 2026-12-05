@@ -46,6 +46,8 @@ struct SettingsSidebar: View {
             }
         }
         .formStyle(.grouped)
+        // let the sidebar's translucent material (the desktop blurred behind it) show through
+        .scrollContentBackground(.hidden)
         .disabled(!model.ready)
     }
 }

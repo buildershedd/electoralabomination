@@ -215,8 +215,7 @@ struct MapView: View {
                 }
             }
             .padding(8)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.separator))
+            .glassPanel(cornerRadius: 8)
             .shadow(radius: 4, y: 2)
             .offset(x: min(h.at.x + 14, size.width - 200), y: min(h.at.y + 14, size.height - 110))
             .allowsHitTesting(false)

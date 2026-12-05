@@ -35,6 +35,7 @@ struct ContentView: View {
             .inspectorColumnWidth(min: 300, ideal: 360, max: 520)
         }
         .toolbar { toolbar }
+        .titlebarBlur()
         .sheet(item: Binding(get: { editingParty.map { EditingID(id: $0) } }, set: { editingParty = $0?.id })) { e in
             PartyEditor(partyId: e.id).environment(model)
         }
@@ -96,7 +97,7 @@ struct ContentView: View {
             }
             .font(.callout)
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(.regularMaterial, in: Capsule())
+            .glassCapsule()
         }
     }
 }

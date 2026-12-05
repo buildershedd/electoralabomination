@@ -26,7 +26,7 @@ struct NightWindow: View {
                             Text(model.t("mac.counted", ["p": model.pct(f.share * 100, 0)])).foregroundStyle(.secondary)
                         }
                         .padding(14)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                        .glassPanel()
                         .padding()
                     }
                 }
