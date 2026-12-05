@@ -46,6 +46,7 @@ export const la: Catalog = {
   "map.loadingCounties": "Tabula comitatuum oneratur…",
   "key.selDistricts": "Regiones ex sectionibus ductae, colore victoris tinctae; pallidior significat artius certamen.",
   "key.selPrecincts": "Eventus sectionum anni MMXXIV ad hunc casum translati, colore ducentis tincti; saturatior significat maiorem praestantiam.",
+  "key.selCounties": "Comitatus colore eius qui in hoc casu suffragiis praestat tincti. Saturatior significat maiorem praestantiam.",
   "key.navDistricts": "Trahe ut moveas, volve aut digitis contrahe ut amplifices, preme regionem ut ad eam accedas, aut aliam civitatem ut eo voles.",
   "key.nav": "Trahe ut moveas, volve aut digitis contrahe ut amplifices, aut preme aliam civitatem ut eo voles.",
   "key.states": "Civitates colore factionis plurimas sedes habentis tinctae; saturatior significat maiorem partem. Preme unam ut regiones eius videas.",

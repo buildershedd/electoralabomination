@@ -44,6 +44,7 @@ export const de: Catalog = {
   "map.loadingCounties": "County-Karte wird geladen…",
   "key.selDistricts": "Wahlkreise aus Wahlbezirksdaten, nach Sieger gefärbt; blasser heißt knapper.",
   "key.selPrecincts": "Wahlbezirksergebnisse von 2024, auf dieses Szenario verschoben, nach Führung gefärbt; kräftiger heißt größerer Vorsprung.",
+  "key.selCounties": "Countys danach gefärbt, wer in diesem Szenario vorn liegt. Kräftiger heißt größerer Vorsprung.",
   "key.navDistricts": "Ziehen zum Verschieben, scrollen oder zwei Finger zum Zoomen, auf einen Wahlkreis klicken zum Heranzoomen oder auf einen anderen Staat, um dorthin zu fliegen.",
   "key.nav": "Ziehen zum Verschieben, scrollen oder zwei Finger zum Zoomen, oder auf einen anderen Staat klicken, um dorthin zu fliegen.",
   "key.states": "Staaten nach der Partei mit den meisten Sitzen gefärbt; kräftiger heißt größerer Anteil. Klicke auf einen, um seine Wahlkreise zu sehen.",

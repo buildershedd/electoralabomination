@@ -44,6 +44,7 @@ export const es: Catalog = {
   "map.loadingCounties": "Cargando el mapa de condados…",
   "key.selDistricts": "Distritos trazados a partir de datos de precintos, coloreados por ganador; más pálido significa más reñido.",
   "key.selPrecincts": "Resultados por precinto de 2024 ajustados a este escenario, coloreados por quién va en cabeza; más intenso significa más ventaja.",
+  "key.selCounties": "Condados coloreados por quién lidera el voto en este escenario. Más intenso significa más ventaja.",
   "key.navDistricts": "Arrastra para mover, desplaza o pellizca para hacer zoom, haz clic en un distrito para acercarte o en otro estado para volar hasta él.",
   "key.nav": "Arrastra para mover, desplaza o pellizca para hacer zoom, o haz clic en otro estado para volar hasta él.",
   "key.states": "Estados coloreados por el partido con más escaños; más intenso significa mayor proporción. Haz clic en uno para ver sus distritos.",

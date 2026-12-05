@@ -45,6 +45,7 @@ export const oe: Catalog = {
   "map.loadingCounties": "Se hundredmearc hladeþ…",
   "key.selDistricts": "Gemǣru of stefnstōwum getogen, be sigende gehīwod; blācre tācnaþ nēarre gewinn.",
   "key.selPrecincts": "Stefnstōwa ǣfterfylgendas þæs gēares 2024, tō þissum gesceape gewend, be forgengan gehīwod; dēopre tācnaþ māran forestæpe.",
+  "key.selCounties": "Hundredas be þǣm þe on þissum gesceape forestæpþ gehīwod. Dēopre tācnaþ māran forestæpe.",
   "key.navDistricts": "Teoh tō styrigenne, wealc oþþe twicce tō nēalǣcenne, hrīn gemǣre tō nēalǣcenne him, oþþe ōþre scīre tō flēogenne þider.",
   "key.nav": "Teoh tō styrigenne, wealc oþþe twicce tō nēalǣcenne, oþþe hrīn ōþre scīre tō flēogenne þider.",
   "key.states": "Scīra be þǣre geferrǣdene þe mǣst setla hæfþ gehīwod; dēopre tācnaþ māran dǣl. Hrīn āne tō sēonne hire gemǣru.",

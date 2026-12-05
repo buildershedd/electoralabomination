@@ -45,6 +45,7 @@ export const tl: Catalog = {
   "map.loadingCounties": "Inihahanda ang mapa ng mga county…",
   "key.selDistricts": "Mga distritong iginuhit mula sa datos ng presinto, kinulayan ayon sa nanalo; mas maputla kung mas dikit.",
   "key.selPrecincts": "Ang mga resulta ng presinto noong 2024, inilipat para tumugma sa senaryong ito, kinulayan ayon sa nangunguna; mas madilim kung mas malaki ang lamang.",
+  "key.selCounties": "Kinulayan ang mga county ayon sa nangunguna sa senaryong ito. Mas madilim kung mas malaki ang lamang.",
   "key.navDistricts": "Hilahin para gumalaw, mag-scroll o mag-pinch para mag-zoom. I-click ang distrito para lumapit, o ibang estado para pumunta roon.",
   "key.nav": "Hilahin para gumalaw, mag-scroll o mag-pinch para mag-zoom. I-click ang ibang estado para pumunta roon.",
   "key.states": "Kinulayan ang mga estado ayon sa partidong may pinakamaraming upuan; mas madilim kung mas malaki ang bahagi. I-click ang estado para makita ang mga distrito nito.",

@@ -51,6 +51,7 @@ export const en = {
   "map.loadingCounties": "Loading the county map…",
   "key.selDistricts": "Districts drawn from precinct data, coloured by winner; paler means closer.",
   "key.selPrecincts": "2024 precinct results swung to this scenario, coloured by who leads; deeper means a wider lead.",
+  "key.selCounties": "Counties coloured by who leads the vote in this scenario. Deeper colour means a wider lead.",
   "key.navDistricts": "Drag to move, scroll or pinch to zoom, click a district to zoom to it, or click another state to fly there.",
   "key.nav": "Drag to move, scroll or pinch to zoom, or click another state to fly there.",
   "key.states": "States coloured by the party with the most seats; deeper colour means a bigger share. Click one to zoom in to its districts.",

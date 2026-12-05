@@ -8,7 +8,7 @@ export interface MapUi {
   /** district the map is zoomed to */
   zoomed: number | null;
   /** how the open state is coloured */
-  view: "districts" | "precincts";
+  view: "districts" | "counties" | "precincts";
 }
 
 let ui: MapUi = { hover: null, zoomed: null, view: "districts" };

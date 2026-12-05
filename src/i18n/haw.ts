@@ -45,6 +45,7 @@ export const haw: Catalog = {
   "map.loadingCounties": "Ke hoʻouka nei i ka palapala ʻāina kalana…",
   "key.selDistricts": "Nā ʻāpana i kaha ʻia mai ka ʻikepili ʻāpana koho, i waihoʻoluʻu ʻia e like me ka mea lanakila; ʻoi aku ka māmā, ʻoi aku ke kokoke.",
   "key.selPrecincts": "Nā hopena ʻāpana koho o 2024, i hoʻoneʻe ʻia e like me kēia hanana, i waihoʻoluʻu ʻia e like me ka mea ma mua; ʻoi aku ka ʻeleʻele, ʻoi aku ka ʻokoʻa.",
+  "key.selCounties": "Waihoʻoluʻu ʻia nā kalana e like me ka mea ma mua ma kēia hanana. ʻOi aku ka ʻeleʻele, ʻoi aku ka ʻokoʻa.",
   "key.navDistricts": "E kauo e neʻe, e kaʻa a e ʻumi paha e hoʻonui. E kaomi i kekahi ʻāpana e hoʻokokoke, a i kekahi mokuʻāina ʻē e lele i laila.",
   "key.nav": "E kauo e neʻe, e kaʻa a e ʻumi paha e hoʻonui. E kaomi i kekahi mokuʻāina ʻē e lele i laila.",
   "key.states": "Waihoʻoluʻu ʻia nā mokuʻāina e like me ka ʻaoʻao me ka nui loa o nā noho; ʻoi aku ka ʻeleʻele, ʻoi aku ka hapa. E kaomi i ka mokuʻāina e ʻike i kona mau ʻāpana.",

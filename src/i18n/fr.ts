@@ -44,6 +44,7 @@ export const fr: Catalog = {
   "map.loadingCounties": "Chargement de la carte des comtés…",
   "key.selDistricts": "Circonscriptions tracées à partir des bureaux de vote, colorées selon le vainqueur ; plus pâle signifie plus serré.",
   "key.selPrecincts": "Résultats 2024 par bureau de vote, ramenés à ce scénario, colorés selon le parti en tête ; plus foncé signifie une avance plus large.",
+  "key.selCounties": "Comtés colorés selon le parti en tête dans ce scénario. Plus foncé signifie une avance plus large.",
   "key.navDistricts": "Faites glisser pour déplacer, défilez ou pincez pour zoomer, cliquez sur une circonscription pour zoomer dessus ou sur un autre État pour vous y rendre.",
   "key.nav": "Faites glisser pour déplacer, défilez ou pincez pour zoomer, ou cliquez sur un autre État pour vous y rendre.",
   "key.states": "États colorés selon le parti qui a le plus de sièges ; plus foncé signifie une part plus grande. Cliquez sur l'un d'eux pour voir ses circonscriptions.",

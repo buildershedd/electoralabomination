@@ -3,6 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (late) · Grok
+- An open state (or expanded place) can be coloured by county results, not only by districts or precincts. The switch is Districts / County results / Precinct results. US counties use the scenario's county shares. An expanded place's counties are its level-1 divisions, rolled up from the units inside them.
+
 ## 2026-12-04 (night) · Grok
 - Expanded places draw level-1 divisions as counties and level-2 as precincts (`public/xd/`, geoBoundaries gbOpen). Canada uses StatCan economic regions and census subdivisions, not the 293 census divisions. Greenland is municipalities only. American Samoa and the US Virgin Islands come from the TIGER shapes already on the map. A division is coloured from the units inside it. Plans and `p/` unit counts are unchanged.
 - Every precinct is rural, suburban, or urban (`public/settle.json`, shown on the tooltip). US cuts are people per map-unit² (urban ≥ 12000, suburban ≥ 900). An expanded place is judged against itself, and an admin precinct takes the population-majority of its units (urban wins a tie).

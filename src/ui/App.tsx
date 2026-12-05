@@ -167,7 +167,7 @@ export default function App() {
               )}
               <p className="map-key">
                 {selected
-                  ? `${t(selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`
+                  ? `${t(stateView === "counties" ? "key.selCounties" : selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`
                   : effLayer === "states"
                     ? t(settings.expanded ? "key.places" : "key.states")
                     : effLayer === "counties"

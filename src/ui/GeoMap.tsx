@@ -394,9 +394,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const units = selected && mapped ? getUnits(selected) : undefined;
   const shapes = mapped && units?.precinct ? getShapes(sel!.id) : null;
   const polys = shapes ? getShapePolys(sel!.id) : null;
-  // every mapped place can be coloured by its admin precincts
+  // every mapped place can be coloured by its counties or its precincts
   const hasResults = isUS || xPlace;
-  const effView = sel?.districts && (view === "districts" || !hasResults) ? "districts" : "precincts";
+  const effView = view === "counties" && (isUS || xPlace) ? "counties" : sel?.districts && (view === "districts" || !hasResults) ? "districts" : "precincts";
 
   // ── base layer ──
   const baseLayer = useMemo(() => {
@@ -513,6 +513,38 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return { items, kind: "districts" as const, level: "counties" as const };
     }
     if (effView === "districts" && sel.districts) return null; // still drawing
+    // county results: the state's own counties, or an expanded place's level-1 divisions
+    if (effView === "counties") {
+      if (isUS && selFips) {
+        const cres = allCountyResults(geo, { ...run, entities: [sel] }, settings);
+        const cPaths = countyPaths(geo);
+        const items: MapItem[] = (geo.byState.get(selFips) ?? []).map((ci) => {
+          const r = cres.get(ci);
+          return { path: cPaths[ci], id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
+        });
+        return { items, kind: "counties" as const, cres };
+      }
+      if (xPlace && selected) {
+        ensurePlace(selected);
+        const ad = getAdmin(selected);
+        if (ad && units) {
+          const selDef = sim.entities.find((x) => x.id === sel.id);
+          if (selDef) {
+            const us = sim.unitShares(selDef, units, withTickets(settings), sel.shares);
+            const shares: Float64Array[] = [];
+            const items: MapItem[] = ad.counties.map((c, ci) => {
+              const members: number[] = [];
+              for (const pr of ad.precincts) if (pr.county === ci) for (const i of pr.units) members.push(i);
+              const sh = rollShares(units.t, units.pop, us.s, members, P);
+              shares.push(sh);
+              return { path: c.path, id: DETAIL0 + ci, fill: shadeShares(sh, run.parties, th) };
+            });
+            return { items, kind: "xcounties" as const, shares, admin: ad };
+          }
+        }
+        if (!adminFailed(selected)) return null;
+      }
+    }
     // an expanded place's level-2 divisions, coloured from the units inside them
     if (xPlace && selected) {
       ensurePlace(selected);
@@ -622,17 +654,18 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const focus: Rect | null = useMemo(() => {
     if (!selected) return null;
     if (isUS && selFips) {
-      const r: Rect = zoomed !== null && plan && zoomed < plan.n ? districtBoxes(plan)[zoomed] : (geo.stateBBox.get(selFips)!.slice(0, 4) as Rect);
+      const zoomDistrict = effView === "districts" && zoomed !== null && plan && zoomed < plan.n;
+      const r: Rect = zoomDistrict ? districtBoxes(plan!)[zoomed!] : (geo.stateBBox.get(selFips)!.slice(0, 4) as Rect);
       return akM && selFips === "02" ? moveRect(r, akM) : r;
     }
-    if (xPlace && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
+    if (xPlace && effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
     const ex = EXP_BY_ID.get(selected);
     return ex && expanded ? ex.bbox : null;
-  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM]);
+  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, effView]);
 
   const hlD = hoverD ?? zoomed;
   const highlight = useMemo(() => (hlD !== null && detailLayer?.kind === "districts" ? { ids: new Set([DETAIL0 + hlD]), color: inkRGB(th) } : null), [hlD, detailLayer, th]);
-  const borders = (detailLayer?.kind === "districts" || detailLayer?.kind === "admins" || (!selected && layer === "districts" && districtsAvailable(run))) ? { color: th.map.gap } : null;
+  const borders = (detailLayer?.kind === "districts" || detailLayer?.kind === "admins" || detailLayer?.kind === "xcounties" || (!selected && layer === "districts" && districtsAvailable(run))) ? { color: th.map.gap } : null;
 
   /** Decision Maker: a results table per state (candidates or parties, votes, share, seats). */
   const stateTable = (e: EntityResult) => {
@@ -745,6 +778,16 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           </>
         ) : null;
       }
+      if (detailLayer.kind === "xcounties") {
+        const c = detailLayer.admin.counties[k];
+        const sh = detailLayer.shares[k];
+        return c ? (
+          <>
+            <b>{featureName(c.name)}</b>
+            {sh && rows(sh, 0, sh.length)}
+          </>
+        ) : null;
+      }
       return null;
     }
     if (id >= GROUP0) {
@@ -823,23 +866,36 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         ? t("gm.loadingShapes")
         : sel && mapped && effView === "districts" && sel.districts && !plan
           ? t("gm.loadingDistricts")
-          : sel && mapped && !adminView && units?.precinct && !shapes
+          : sel && mapped && effView !== "counties" && !adminView && units?.precinct && !shapes
             ? t("gm.loadingShapes")
             : null;
 
+  const showDistricts = !!sel?.districts;
+  const showCounties = isUS || xPlace;
+  const showPrecincts = xPlace || !!units?.precinct || (isUS && !units);
+  const modeCount = (showDistricts ? 1 : 0) + (showCounties ? 1 : 0) + (showPrecincts ? 1 : 0);
   const controls = selected ? (
     <div className="map-mode">
       <button type="button" className="back" onClick={() => (zoomed !== null ? setUi({ zoomed: null }) : (setUi({ hover: null }), select(null)))}>
         {zoomed !== null ? t("gm.backTo", { name: sel?.name ?? "" }) : t(expanded ? "gm.backWhole" : "gm.backUS")}
       </button>
-      {hasResults && sel?.districts && (
+      {modeCount >= 2 && (
         <div className="seg" role="radiogroup" aria-label={t("gm.colourBy")}>
-          <button type="button" role="radio" aria-checked={effView === "districts"} onClick={() => setUi({ view: "districts" })}>
-            {t("map.districts")}
-          </button>
-          <button type="button" role="radio" aria-checked={effView === "precincts"} onClick={() => setUi({ view: "precincts", zoomed: null })}>
-            {t(xPlace || units?.precinct ? "gm.precincts" : "gm.countyResults")}
-          </button>
+          {showDistricts && (
+            <button type="button" role="radio" aria-checked={effView === "districts"} onClick={() => setUi({ view: "districts" })}>
+              {t("map.districts")}
+            </button>
+          )}
+          {showCounties && (
+            <button type="button" role="radio" aria-checked={effView === "counties"} onClick={() => setUi({ view: "counties", zoomed: null })}>
+              {t("gm.countyResults")}
+            </button>
+          )}
+          {showPrecincts && (
+            <button type="button" role="radio" aria-checked={effView === "precincts"} onClick={() => setUi({ view: "precincts", zoomed: null })}>
+              {t("gm.precincts")}
+            </button>
+          )}
         </div>
       )}
     </div>

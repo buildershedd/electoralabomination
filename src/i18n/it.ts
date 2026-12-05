@@ -44,6 +44,7 @@ export const it: Catalog = {
   "map.loadingCounties": "Caricamento della mappa delle contee…",
   "key.selDistricts": "Collegi tracciati dai dati delle sezioni, colorati per vincitore; più chiaro significa più combattuto.",
   "key.selPrecincts": "Risultati 2024 per sezione riportati a questo scenario, colorati per chi è in testa; più intenso significa vantaggio più ampio.",
+  "key.selCounties": "Contee colorate per chi è in testa in questo scenario. Più intenso significa vantaggio più ampio.",
   "key.navDistricts": "Trascina per spostare, scorri o pizzica per lo zoom, clicca un collegio per ingrandirlo o un altro stato per volarci.",
   "key.nav": "Trascina per spostare, scorri o pizzica per lo zoom, o clicca un altro stato per volarci.",
   "key.states": "Stati colorati per il partito con più seggi; più intenso significa quota maggiore. Clicca uno stato per vederne i collegi.",
