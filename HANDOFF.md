@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-04 (evening, last) · Claude
+- **Aero ribbon tabs merged**: in ribbon mode `Ballot.tsx` swaps the tab list for `ribbonTabs` (home/rules/voters/parties/tickets/view, keys `rib.home`, `rib.rules`, `rib.voters`) and passes `shows` through `BallotCtx`; `Contest` renders when its id is in `shows`. Contests sit in a `.rib-band` wrapper (`display: contents` as `.ballot-contests` in other themes, so their CSS is untouched). Band height is fixed at 112 px.
+- Squeeze is back on the ribbon; threshold, weights and stances stay in windows. Ticket avatars glossy. `.closest`/`.dlist` Explorer styling. `MapView` shows a `.zoom-bar` (minus/slider/plus/fit) instead of `.zoom-btns` when the theme is Aero.
+
 ## 2026-12-04 (later still) · Claude
 - **Aero icons are now Farm-Fresh Web Icons by FatCow (CC BY 3.0)**, embedded as base64 data URLs in the `--ico-*` block of `themes-win.css`; attribution is in the README and the ribbon's application menu. Keep the credit if you touch them. `RIB_ICON` in `ui/Ribbon.tsx` now renders `<span class="rib-ico">` with those variables (the app button's page is still drawn SVG).
 - Tickets in Aero are ribbon buttons (`aero` branch in `Tickets.tsx`), parties have no logo frame, and the logo credits are a small `WinSection` button (`small`, `fallback` props) opening a window; other themes keep the `<details>`.
