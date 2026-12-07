@@ -456,6 +456,18 @@ export default function Cli({ app = false }: { app?: boolean }) {
       case "lang": {
         if (!app) break;
         const v = (args[0] ?? "").toLowerCase();
+        if (v === "pinyin" || v === "numerals" || v === "spelling") {
+          const cur = getPrefs();
+          const key = v === "pinyin" ? "pinyin" : v === "numerals" ? "zhNum" : "inscription";
+          const arg = (args[1] ?? "").toLowerCase();
+          if (arg !== "on" && arg !== "off") return [out(`${v}: ${cur[key] ? "on" : "off"}`)];
+          setPrefs({ [key]: arg === "on" });
+          return [out(t("cli.set", { name: v, value: arg }), "ok")];
+        }
+        if (v === "py") {
+          setPrefs({ lang: "zh", pinyin: true });
+          return [];
+        }
         const l = LANGS.find((x) => x.id === v);
         if (!l) return [out(t("disp.language"), "head"), ...LANGS.map((x) => out(`  ${pad(x.id, 6)}${x.name}${x.id === getPrefs().lang ? "  *" : ""}`))];
         setPrefs({ lang: v as Lang });
@@ -544,7 +556,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     if (idx <= 0) opts = app ? [...APP_COMMANDS, ...COMMANDS] : COMMANDS;
     else if (["state", "zoom"].includes(w[0])) opts = idx === 1 ? (info?.run.entities.map((e) => e.id) ?? []) : [];
     else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
-    else if (w[0] === "lang") opts = idx === 1 ? LANGS.map((x) => x.id) : [];
+    else if (w[0] === "lang") opts = idx === 1 ? [...LANGS.map((x) => x.id), "py", "pinyin", "numerals", "spelling"] : idx === 2 && ["pinyin", "numerals", "spelling"].includes(w[1]) ? ["on", "off"] : [];
     else if (w[0] === "sound" || w[0] === "mystery" || w[0] === "scanlines") opts = idx === 1 ? ["on", "off"] : [];
     else if (w[0] === "live") opts = idx === 1 ? ["on", "off", "pause", "skip", "restart", "end", "speed"] : idx === 2 && w[1] === "speed" ? LIVE_SPEEDS.map(String) : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];

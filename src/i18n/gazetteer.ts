@@ -1,7 +1,7 @@
 // Names of counties, cities and towns. Well-known places have a real exonym; everything
 // else is transliterated into the scripts that don't use the Latin alphabet. Latin goes
 // through the inscription style. English is the name on the map.
-import { lang, romanise, t, type Key, type Lang } from "./core.ts";
+import { latinInscription, romanise, t, textLang, type Key, type Lang, type ReadAs } from "./core.ts";
 
 type Row = Partial<Record<Lang, string>>;
 
@@ -363,18 +363,19 @@ const SUFFIX: [string, Key][] = [
   [" Region", "gm.regionOf"],
 ];
 
-function baseOf(name: string, id: Lang): string {
-  return EX[name]?.[id] || (id === "ja" ? JA[name] : "") || (id === "zh" ? ZH[name] : "") || (id === "py" ? PY[name] : "") || "";
+function baseOf(name: string, id: ReadAs): string {
+  return EX[name]?.[id as Lang] || (id === "ja" ? JA[name] : "") || (id === "zh" ? ZH[name] : "") || (id === "py" ? PY[name] : "") || "";
 }
 
 /** A county, city or town, in the language being shown. */
 export function featureName(raw: string): string {
   const name = raw.trim();
   if (!name) return name;
-  const id = lang().id;
+  const id = textLang();
   if (id === "en") return name;
+  const show = (s: string) => (latinInscription() ? romanise(s) : s);
   const direct = baseOf(name, id);
-  if (direct) return id === "la" ? romanise(direct) : direct;
+  if (direct) return show(direct);
   for (const [suf, key] of SUFFIX) {
     if (!name.endsWith(suf)) continue;
     const base = name.slice(0, -suf.length);
@@ -383,8 +384,7 @@ export function featureName(raw: string): string {
     const word = known || spell(base, id);
     return t(key, { name: word });
   }
-  const spelled = spell(name, id);
-  return id === "la" ? romanise(spelled) : spelled;
+  return show(spell(name, id));
 }
 
 
@@ -412,7 +412,7 @@ function toChr(name: string): string {
   return name.split(/([^A-Za-zÀ-ÿ]+)/).map((part) => (/[A-Za-zÀ-ÿ]/.test(part) ? word(part) : part)).join("");
 }
 
-function spell(name: string, id: Lang): string {
+function spell(name: string, id: ReadAs): string {
   const known = baseOf(name, id);
   if (known) return known;
   if (id === "ru") return toRu(name);

@@ -398,7 +398,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const g = useGeo();
   const th = useTheme();
   const refs = useMapRef();
-  const lang = usePrefs().lang;
+  const { lang, pinyin, inscription } = usePrefs();
   const geo = geoRef!;
   const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e])), [run]);
   const sel = selected ? byId.get(selected) : undefined;
@@ -999,7 +999,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     return { roads, cities, towns, ink: th.c.ink, halo: th.c.bg };
     // lang: featureName reads the current language, which is not otherwise a dependency
-  }, [refs, expanded, akM, g.version, lang, geo, th]);
+  }, [refs, expanded, akM, g.version, lang, pinyin, inscription, geo, th]);
 
   return (
     <MapView

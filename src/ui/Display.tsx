@@ -40,6 +40,7 @@ export function Display() {
         <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
       </div>
       <LangPick />
+      <ScriptToggles />
       <ThemePickSelect />
       <DarkToggle />
       <SoundToggle />
@@ -98,6 +99,34 @@ export function LangPick({ bare = false }: { bare?: boolean }) {
       {sel}
     </label>
   );
+}
+
+/** Switches that belong to one language: Pinyin and Chinese numerals, or Latin inscription spelling. */
+export function ScriptToggles() {
+  const prefs = usePrefs();
+  if (prefs.lang === "zh") {
+    return (
+      <>
+        <label className="dark-toggle">
+          <input type="checkbox" role="switch" checked={prefs.pinyin} onChange={(e) => setPrefs({ pinyin: e.target.checked })} />
+          <span>{t("disp.pinyin")}</span>
+        </label>
+        <label className="dark-toggle">
+          <input type="checkbox" role="switch" checked={prefs.zhNum} onChange={(e) => setPrefs({ zhNum: e.target.checked })} />
+          <span>{t("disp.zhNum")}</span>
+        </label>
+      </>
+    );
+  }
+  if (prefs.lang === "la") {
+    return (
+      <label className="dark-toggle">
+        <input type="checkbox" role="switch" checked={prefs.inscription} onChange={(e) => setPrefs({ inscription: e.target.checked })} />
+        <span>{t("disp.latinSpell")}</span>
+      </label>
+    );
+  }
+  return null;
 }
 
 /** the theme picker; `bare` drops its visible label */

@@ -8,8 +8,8 @@ import { withTickets } from "../../engine/tickets.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { ENTITIES } from "../../data/base.ts";
 import { decadeOf, entitiesFor } from "../../data/decades.ts";
-import { useTheme } from "../../state/prefs.ts";
-import { fmt, isLatin, lang, num, pct, romanInt, shownName, t } from "../../i18n/core.ts";
+import { useTheme, usePrefs } from "../../state/prefs.ts";
+import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, shownName, t, zhClock } from "../../i18n/core.ts";
 import { RunCtx } from "../context.ts";
 import { buildScript, events, type Namer } from "../nightScript.ts";
 import { unlockAudio } from "../../tts/synth.ts";
@@ -173,6 +173,7 @@ function clockText(tm: number): string {
   const h24 = (18 + Math.floor(tm / 60)) % 24;
   const m = Math.floor(tm % 60);
   if (isLatin()) return `${romanInt(((h24 + 11) % 12) + 1)}:${m ? romanInt(m) : "N"} ${h24 >= 12 ? "P.M." : "A.M."}`;
+  if (chineseNumerals()) return zhClock(h24, m);
   return new Intl.DateTimeFormat(lang().locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h24, m)));
 }
 
@@ -196,6 +197,7 @@ function NightView() {
   const { run, settings, key: resultKey } = useContext(RunCtx);
   const u = useNightUi();
   const th = useTheme();
+  const prefs = usePrefs();
   const pics = usePictures();
   const eff = useMemo(() => withTickets(settings), [settings]);
   const night = useMemo(() => buildNight({ run, settings: eff, entities: entitiesFor(decadeOf(settings.decade).id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
@@ -219,7 +221,7 @@ function NightView() {
   }, [prior]);
   const namer: Namer = useMemo(
     () => ({ place: placeName, who: names.spoken, anchor: shownName(member(u.look, 0).name), clock: clockText, pct: (f: number) => pct(f * 100, 0), pts: (f: number) => num(f * 100, 1), list: listText, prior, look: u.look, hosts: hostVars(u.look, shownName) }),
-    [placeName, names, prior, u.look, u.hosts],
+    [placeName, names, prior, u.look, u.hosts, prefs.pinyin, prefs.zhNum, prefs.inscription],
   );
   const script = useMemo(() => buildScript(night, namer), [night, namer]);
   const marks = useMemo(() => events(script), [script]);
@@ -266,7 +268,7 @@ function NightView() {
   const missText = u.miss === 0 ? t("nb.missNone") : t("nb.missToward", { p: night.parties[u.miss < 0 ? night.pair[0] : night.pair[1]].short, n: num(Math.abs(u.miss), 1) });
 
   // ── pre-rendered video ─────────────────────────────────────────────────────
-  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
+  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
   const [rendered, setRendered] = useState<Rendered | null>(kept);
   const [mode, setMode] = useState<"live" | "video">(kept && kept.key === renderKey ? "video" : "live");
   const [job, setJob] = useState<{ done: number; total: number; started: number; ctl: AbortController } | null>(null);

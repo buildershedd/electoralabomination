@@ -71,6 +71,7 @@ export default function App() {
   const settings = useApp((s) => s.settings);
   const nonce = useApp((s) => s.nonce);
   const g = useGeo();
+  const prefs = usePrefs();
   const base = useMemo(() => {
     if (nonce !== lastNonce) {
       lastNonce = nonce;
@@ -87,7 +88,7 @@ export default function App() {
     const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }, { count: false }) : run;
     endRun();
     return { run: localizeRun(run), base, settings, key: resultKey(settings, nonce), live: null };
-  }, [settings, g.status, g.version, nonce]);
+  }, [settings, g.status, g.version, nonce, prefs.pinyin, prefs.inscription]);
   // real-time election night: the same page, showing the count so far
   const liveState = useLive();
   const pick = useNightPick();
@@ -124,7 +125,7 @@ export default function App() {
     else root.removeProperty("--win");
   }, [info.run, th, hidden]);
   const paged = !!selected && th.open !== "zoom" && !hidden;
-  const panel = usePrefs().panel;
+  const panel = prefs.panel;
   const ribbon = th.ballot === "ribbon";
   // the settings above the results, full width (Aero's ribbon, Version 1's cards)
   const top = ribbon || !!th.ballotTop;

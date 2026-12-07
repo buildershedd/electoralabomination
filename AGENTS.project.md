@@ -36,9 +36,10 @@ priority as `AGENTS.md`.
 ## What every change must keep working
 
 - `npm run typecheck` passes, and the tests in `test-ea/` pass.
-- **All 22 languages:** every key added to `src/i18n/en.ts` gets added to every other
-  catalog in the same commit, with the same `{placeholders}`. Latin follows the README's
-  inscription style.
+- **All 21 languages:** every key added to `src/i18n/en.ts` gets added to every other
+  catalog in the same commit, including `src/i18n/py.ts` (Pinyin is a switch inside 中文, not
+  its own language), with the same `{placeholders}`. Latin inscription style is what the
+  spelling switch shows; it starts on, and the numbers stay Roman either way.
 - No real logos, channel names or presenters in the broadcast looks; the teams in
   `src/ui/night/cast.tsx` are fictional.
 - The Grok platform pieces stay exactly as they are: `public/__grok/`, `server/`,

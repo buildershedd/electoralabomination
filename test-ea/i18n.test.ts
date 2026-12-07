@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { en } from "../src/i18n/en.ts";
-import { CATALOGS, LANGS, setLang, t, fmt, pct, romanInt, romanNum, placeName, localParty, type Lang, type Msg } from "../src/i18n/core.ts";
+import { CATALOGS, LANGS, lang, setLang, setScript, t, fmt, pct, signed, romanInt, romanNum, placeName, localParty, zhInt, zhClock, type Key, type Lang, type Msg } from "../src/i18n/core.ts";
+import { py } from "../src/i18n/py.ts";
 import { PLACE_NAMES } from "../src/i18n/places.ts";
 import { ENTITIES } from "../src/data/base.ts";
 import { TEMPLATES } from "../src/data/templates.ts";
@@ -87,6 +88,7 @@ test("numbers follow each language", () => {
 });
 
 test("Latin: Roman numerals, inscription capitals, vinculum above 3,999", () => {
+  setScript({ inscription: true });
   assert.equal(romanInt(2024), "MMXXIV");
   assert.equal(romanInt(0), "N");
   assert.equal(romanInt(5525), "V̅DXXV");
@@ -100,4 +102,92 @@ test("Latin: Roman numerals, inscription capitals, vinculum above 3,999", () => 
   for (const k of Object.keys(CATALOGS.en) as Key[]) assert.doesNotMatch(t(k, { n: 3, name: "X", party: "X", a: 1, b: 2 }), /[a-zà-ÿ]/, k);
   assert.equal(t("tty.helpBody").split("\n").length, String(CATALOGS.la["tty.helpBody"]).split("\n").length);
   setLang("en");
+});
+
+test("the Pinyin catalog stays in step with English, and it is not its own language", () => {
+  assert.equal(LANGS.length, 21);
+  assert.equal(LANGS.some((l) => (l.id as string) === "py"), false);
+  const cat = py as unknown as Record<string, Msg>;
+  const enCat = en as Record<string, Msg>;
+  assert.deepEqual(Object.keys(cat).sort(), Object.keys(enCat).sort());
+  for (const k of Object.keys(enCat)) {
+    const want = [...new Set(forms(enCat[k]).flatMap(holes))].sort();
+    assert.equal(typeof cat[k], typeof enCat[k], `py ${k}: string vs plural`);
+    for (const f of forms(cat[k])) {
+      const got = [...new Set(holes(f))].sort();
+      assert.deepEqual(got.filter((x) => x !== "n"), want.filter((x) => x !== "n"), `py ${k}: placeholders in "${f}"`);
+      assert.ok(f.trim().length > 0, `py ${k} is empty`);
+    }
+    if (typeof cat[k] !== "string") assert.ok((cat[k] as { other?: string }).other, `py ${k} has no "other" form`);
+  }
+  for (const e of ENTITIES) assert.ok(PLACE_NAMES.py?.[e.id], `py has no name for ${e.id}`);
+});
+
+test("Pinyin is a switch inside Chinese", () => {
+  setLang("zh");
+  setScript({ pinyin: false, zhNumerals: false, inscription: true });
+  assert.equal(lang().id, "zh");
+  assert.equal(t("app.title"), "选举异象");
+  setScript({ pinyin: true });
+  assert.equal(t("app.title"), "Xuǎn jǔ yì xiàng");
+  assert.equal(placeName("NY", "New York"), "Niǔ yuē");
+  const salf = TEMPLATES.find((x) => x.id === "es26")!.parties.find((p) => p.id === "es-salf")!;
+  assert.equal(localParty(salf).name, "Pài duì jié shù le");
+  setLang("py");
+  assert.equal(lang().id, "zh");
+  assert.equal(t("app.title"), "Xuǎn jǔ yì xiàng");
+  setLang("en");
+  setScript({ pinyin: false, zhNumerals: false, inscription: true });
+});
+
+test("Chinese numerals use 〇一二三, 点, and fullwidth ＋ － ％", () => {
+  setLang("zh");
+  setScript({ pinyin: false, zhNumerals: true, inscription: true });
+  assert.equal(zhInt(0), "〇");
+  assert.equal(zhInt(10), "十");
+  assert.equal(zhInt(11), "十一");
+  assert.equal(zhInt(20), "二十");
+  assert.equal(zhInt(101), "一百〇一");
+  assert.equal(zhInt(110), "一百一十");
+  assert.equal(zhInt(1010), "一千〇一十");
+  assert.equal(fmt(1234), "一千二百三十四");
+  assert.equal(zhInt(10001), "一万〇一");
+  assert.equal(zhInt(20500), "二万〇五百");
+  assert.equal(zhInt(21000), "二万一千");
+  assert.equal(zhInt(100000), "十万");
+  assert.equal(zhInt(110000), "十一万");
+  assert.equal(zhInt(101000), "十万一千");
+  assert.equal(zhInt(123456789), "一亿二千三百四十五万六千七百八十九");
+  assert.equal(zhInt(12340001), "一千二百三十四万〇一");
+  assert.equal(zhInt(100000001), "一亿〇一");
+  assert.equal(zhInt(1000000000), "十亿");
+  assert.equal(zhInt(10000000010), "一百亿〇一十");
+  assert.equal(zhInt(-10), "－十");
+  assert.equal(pct(49.3), "四十九点三％");
+  assert.equal(signed(3.5), "＋三点五");
+  assert.equal(signed(-1), "－一点〇");
+  assert.equal(zhClock(18, 5), "下午六点〇五分");
+  assert.equal(zhClock(18, 0), "下午六点");
+  assert.equal(zhClock(18, 15), "下午六点十五分");
+  setScript({ pinyin: true });
+  assert.equal(fmt(101), "一百〇一");
+  assert.equal(t("app.title"), "Xuǎn jǔ yì xiàng");
+  setScript({ zhNumerals: false, pinyin: false });
+  assert.equal(fmt(1234), "1,234");
+  setLang("en");
+  setScript({ pinyin: false, zhNumerals: false, inscription: true });
+});
+
+test("Latin inscription spelling can be turned off; the numbers stay Roman", () => {
+  setLang("la");
+  setScript({ inscription: false });
+  assert.equal(t("tally.party"), "Factio");
+  assert.equal(placeName("NY", "New York"), "Novum Eboracum");
+  assert.equal(fmt(435), "CDXXXV");
+  setScript({ inscription: true });
+  assert.equal(t("tally.party").replace(/\u200b/g, ""), "FACTIO");
+  assert.equal(placeName("NY", "New York").replace(/\u200b/g, ""), "NOVVM·EBORACVM");
+  assert.equal(fmt(435), "CDXXXV");
+  setLang("en");
+  setScript({ pinyin: false, zhNumerals: false, inscription: true });
 });

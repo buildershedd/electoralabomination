@@ -30,6 +30,10 @@ final class AppModel {
     var districts: DistrictPaths?
     var langs: [LangInfo] = []
     var lang: String = "en"
+    /// Chinese in Pinyin, Chinese numerals, Latin inscription spelling. Kept with the language.
+    var pinyin = false
+    var zhNum = false
+    var inscription = true
     var rtl = false
     /// candidate pictures and party symbols chosen by the user (key "party:pres|vp|sym" → image bytes)
     var pictures: [String: Data] = [:]
@@ -46,12 +50,23 @@ final class AppModel {
     private var districtVersion = -1
 
     init() {
-        let saved = UserDefaults.standard.string(forKey: "lang") ?? AppModel.systemLang()
+        var saved = UserDefaults.standard.string(forKey: "lang") ?? AppModel.systemLang()
+        var pin = UserDefaults.standard.bool(forKey: "pinyin")
+        if saved == "py" {
+            saved = "zh"
+            pin = true
+            UserDefaults.standard.set("zh", forKey: "lang")
+            UserDefaults.standard.set(true, forKey: "pinyin")
+        }
         lang = saved
+        pinyin = pin
+        zhNum = UserDefaults.standard.bool(forKey: "zhNum")
+        inscription = UserDefaults.standard.object(forKey: "inscription") == nil ? true : UserDefaults.standard.bool(forKey: "inscription")
         loadPictures()
         let eng = engine
+        let script = Engine.json(["pinyin": pinyin, "zhNumerals": zhNum, "inscription": inscription])
         eng.queue.async {
-            _ = eng.call("init", saved)
+            _ = eng.call("init", saved, script)
             let langs = eng.decode([LangInfo].self, "langs") ?? []
             let geo = eng.decode(Geometry.self, "geometry")
             let paths = geo.map { MapGeometry($0) }
@@ -66,7 +81,7 @@ final class AppModel {
     }
 
     static func systemLang() -> String {
-        let supported = ["en", "es", "de", "fr", "it", "ru", "he", "la", "oe", "ko", "ja", "tl", "haw"]
+        let supported = ["en", "es", "de", "fr", "it", "ru", "he", "la", "oe", "ko", "ja", "tl", "haw", "zh", "pt", "nl", "sco", "chr", "jam", "gul", "aave"]
         for l in Locale.preferredLanguages {
             let code = String(l.prefix(while: { $0 != "-" && $0 != "_" })).lowercased()
             if code == "iw" { return "he" }
@@ -96,20 +111,34 @@ final class AppModel {
             DispatchQueue.main.async { self.refresh() }
         }
     }
-    // numbers in the app's language (Latin writes Roman numerals: the engine does those)
+    func setPinyin(_ on: Bool) { applyScript(\.pinyin, on, "pinyin") }
+    func setZhNum(_ on: Bool) { applyScript(\.zhNum, on, "zhNum") }
+    func setInscription(_ on: Bool) { applyScript(\.inscription, on, "inscription") }
+    private func applyScript(_ keyPath: ReferenceWritableKeyPath<AppModel, Bool>, _ on: Bool, _ store: String) {
+        self[keyPath: keyPath] = on
+        UserDefaults.standard.set(on, forKey: store)
+        strings = [:]
+        let script = Engine.json(["pinyin": pinyin, "zhNumerals": zhNum, "inscription": inscription])
+        let eng = engine
+        eng.queue.async {
+            _ = eng.call("setScript", script)
+            DispatchQueue.main.async { self.refresh() }
+        }
+    }
+    // numbers in the app's language (Latin and Chinese numerals come from the engine)
     private static let locales = ["en": "en-US", "es": "es-US", "de": "de-DE", "fr": "fr-FR", "it": "it-IT", "ru": "ru-RU", "he": "he-IL", "ko": "ko-KR", "ja": "ja-JP", "tl": "fil-PH", "haw": "haw-US", "oe": "en-US"]
     var locale: Locale { Locale(identifier: AppModel.locales[lang] ?? "en-US") }
     func fmt(_ n: Double) -> String {
-        if lang == "la" { return engine.queue.sync { engine.call("fmt", n) } }
+        if lang == "la" || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("fmt", n) } }
         return n.rounded().formatted(.number.precision(.fractionLength(0)).locale(locale))
     }
     func fmt(_ n: Int) -> String { fmt(Double(n)) }
     func pct(_ n: Double, _ d: Int = 1) -> String {
-        if lang == "la" { return engine.queue.sync { engine.call("pct", n, d) } }
+        if lang == "la" || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("pct", n, d) } }
         return (n / 100).formatted(.percent.precision(.fractionLength(d)).locale(locale))
     }
     func signed(_ n: Double, _ d: Int = 1) -> String {
-        if lang == "la" { return engine.queue.sync { engine.call("signed", n, d) } }
+        if lang == "la" || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("signed", n, d) } }
         let r = (n * pow(10, Double(d))).rounded() / pow(10, Double(d))
         if r == 0 { return "±0" }
         return (r > 0 ? "+" : "−") + abs(r).formatted(.number.precision(.fractionLength(d)).locale(locale))

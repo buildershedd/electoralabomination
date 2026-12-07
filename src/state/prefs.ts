@@ -1,10 +1,16 @@
 // Display preferences: language and theme, kept in this browser.
 import { useSyncExternalStore } from "react";
-import { detectLang, LANGS, setLang, type Lang } from "../i18n/core.ts";
+import { detectLang, LANGS, setLang, setScript, type Lang } from "../i18n/core.ts";
 import { applyTheme, followsDevice, resolveTheme, THEME_PICKS, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
 
 export interface Prefs {
   lang: Lang;
+  /** Chinese in tone-marked Pinyin */
+  pinyin: boolean;
+  /** Chinese numerals (〇一二三, ＋ － ％) instead of Arabic digits */
+  zhNum: boolean;
+  /** Latin inscription spelling. Off keeps the catalog's own letters. */
+  inscription: boolean;
   theme: ThemePick;
   /** the settings (ballot) panel is shown */
   panel: boolean;
@@ -28,15 +34,25 @@ function read(): Prefs {
     /* no location */
   }
   const okLang = (x: unknown): x is Lang => LANGS.some((l) => l.id === x);
+  let pinyin = saved.pinyin === true;
+  let langRaw: unknown = urlLang ?? saved.lang;
+  // Pinyin used to be its own language. An old choice, or ?lang=py, is Chinese with the switch on.
+  if (urlLang === "py" || (!urlLang && (saved.lang as string | undefined) === "py")) {
+    pinyin = true;
+    langRaw = "zh";
+  }
   return {
-    lang: okLang(urlLang) ? urlLang : okLang(saved.lang) ? saved.lang : detectLang(),
+    lang: okLang(langRaw) ? langRaw : detectLang(),
+    pinyin,
+    zhNum: saved.zhNum === true,
+    inscription: saved.inscription !== false,
     theme: THEME_PICKS.some((x) => x.id === saved.theme) ? (saved.theme as ThemePick) : "auto",
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
   };
 }
 
-let prefs: Prefs = { lang: "en", theme: "auto", panel: true, dark: "auto" };
+let prefs: Prefs = { lang: "en", pinyin: false, zhNum: false, inscription: true, theme: "auto", panel: true, dark: "auto" };
 let osDark = false;
 let theme: Theme = resolveTheme("auto", false);
 const subs = new Set<() => void>();
@@ -72,12 +88,16 @@ export function initPrefs() {
     emit();
   });
   setLang(prefs.lang);
+  setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription });
   refreshTheme();
 }
 
 export function setPrefs(patch: Partial<Prefs>) {
   prefs = { ...prefs, ...patch };
   if (patch.lang) setLang(prefs.lang);
+  if (patch.lang || patch.pinyin !== undefined || patch.zhNum !== undefined || patch.inscription !== undefined) {
+    setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription });
+  }
   if (patch.theme || patch.dark) refreshTheme();
   save();
   emit();

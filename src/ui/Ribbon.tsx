@@ -5,7 +5,7 @@ import { resimulate, undo, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
 import { t } from "../i18n/core.ts";
-import { DarkToggle, LangPick, SoundToggle, ThemePickSelect } from "./Display.tsx";
+import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
 
 const svg = (body: ReactNode, size = 16) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -154,6 +154,7 @@ export function RibbonView() {
       </Group>
       <Group caption={t("disp.language")}>
         <LangPick bare />
+        <ScriptToggles />
       </Group>
       <Group caption={t("disp.theme")} className="rib-stack">
         <ThemePickSelect bare />

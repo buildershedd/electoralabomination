@@ -1,13 +1,14 @@
 // Text helpers for the broadcast: lists, caption lines, and what a projection card says (for the
 // screen reader). The pictures themselves are drawn on the canvas (cv/hud.ts).
 import type { Contest } from "../../engine/night.ts";
-import { lang, t, ucfirst } from "../../i18n/core.ts";
+import { t, textLang, ucfirst } from "../../i18n/core.ts";
 import type { Card, Line } from "../nightScript.ts";
 import type { Names } from "./plan.ts";
 
 export function listText(xs: string[]): string {
   if (xs.length <= 1) return xs[0] ?? "";
-  return t("nd.list", { a: xs.slice(0, -1).join(lang().id === "ja" || lang().id === "zh" ? "、" : ", "), b: xs[xs.length - 1] });
+  const id = textLang();
+  return t("nd.list", { a: xs.slice(0, -1).join(id === "ja" || id === "zh" ? "、" : ", "), b: xs[xs.length - 1] });
 }
 
 export const lineString = (l: Line) => ucfirst(t(l.key, l.vars));

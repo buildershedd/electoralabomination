@@ -113,6 +113,13 @@ struct PreferencesView: View {
             Picker(model.t("mac.language"), selection: Binding(get: { model.lang }, set: { model.setLang($0) })) {
                 ForEach(model.langs) { l in Text(l.name).tag(l.id) }
             }
+            if model.lang == "zh" {
+                Toggle(model.t("disp.pinyin"), isOn: Binding(get: { model.pinyin }, set: { model.setPinyin($0) }))
+                Toggle(model.t("disp.zhNum"), isOn: Binding(get: { model.zhNum }, set: { model.setZhNum($0) }))
+            }
+            if model.lang == "la" {
+                Toggle(model.t("disp.latinSpell"), isOn: Binding(get: { model.inscription }, set: { model.setInscription($0) }))
+            }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
         }
         .formStyle(.grouped)

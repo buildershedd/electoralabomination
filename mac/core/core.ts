@@ -15,7 +15,7 @@ import { defaultStance, issueWeight, exitPoll, turnoutMul } from "../../src/engi
 import { withTickets, emptyTicket, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
 import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
-import { LANGS, setLang, lang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
+import { LANGS, setLang, setScript as applyScript, lang, textLang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
 import { finding, coalition, ideologicalOrder, chamberName } from "../../src/ui/util.ts";
 import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/night.ts";
 import { liveRun, liveClock } from "../../src/ui/live/live.ts";
@@ -30,7 +30,7 @@ import { macString } from "./strings.ts";
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 const J = (v: unknown) => JSON.stringify(v);
 const S = () => getState().settings;
-const tr = (k: string, v?: Vars) => macString(lang().id, k, v) ?? t(k as Key, v);
+const tr = (k: string, v?: Vars) => macString(textLang(), k, v) ?? t(k as Key, v);
 
 // ── the current run ─────────────────────────────────────────────────────────────
 let last: { run: RunResult; base: RunResult; settings: Settings; nonce: number } | null = null;
@@ -651,14 +651,22 @@ function loadCode(code: string): boolean {
 
 // ── the API ────────────────────────────────────────────────────────────────────
 const EA = {
-  init(langId: string) {
-    setLang((LANGS.some((l) => l.id === langId) ? langId : "en") as Lang);
+  init(langId: string, scriptJson?: string) {
+    if (typeof scriptJson === "string" && scriptJson.startsWith("{")) {
+      try { applyScript(JSON.parse(scriptJson)); } catch { /* keep the defaults */ }
+    }
+    if (langId === "py") applyScript({ pinyin: true });
+    setLang((langId === "py" ? "zh" : LANGS.some((l) => l.id === langId) ? langId : "en") as Lang);
     loadInitial();
     return J({ geo: loadGeo() });
   },
   langs: () => J(LANGS.map((l) => ({ id: l.id, name: l.name, rtl: !!l.rtl }))),
   setLang(id: string) {
     setLang(id as Lang);
+    last = null;
+  },
+  setScript(json: string) {
+    applyScript(JSON.parse(json));
     last = null;
   },
   lang: () => lang().id,
