@@ -119,7 +119,7 @@ struct SeatTable: View {
             ForEach(rows) { p in
                 GridRow {
                     HStack(spacing: 6) {
-                        RoundedRectangle(cornerRadius: 2).fill(Palette(dark: scheme == .dark).party(p).color).frame(width: 10, height: 10)
+                        PartyMark(id: p.id, color: Palette(dark: scheme == .dark).party(p).color, height: 12, maxWidth: 40)
                         Text(p.name).lineLimit(1).truncationMode(.tail)
                     }
                     .gridColumnAlignment(.leading)

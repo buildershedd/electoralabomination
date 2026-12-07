@@ -23,9 +23,9 @@ This needs a Mac with Xcode (the owner's Mac mini works; a Linux box can't link 
 1. **Once per Mac:** install Xcode and run `sudo xcodebuild -license` in Terminal (type `agree`).
    The owner has already done this on the Mac mini.
 2. **Prepare the resources** (any machine with Node, from the repository root):
-   `npm install && npm run build` (or the project's usual build, so `dist/` exists), then
-   `mac/prepare.sh`. That bundles the engine into `mac/ElectoralAbomination/Resources/core.js` and
-   copies `geo.json`, `p/`, `h/`, `mb/` into `Resources/data/`. If you change anything under
+   `npm install` if you have not, then `mac/prepare.sh`. That bundles the engine into
+   `mac/ElectoralAbomination/Resources/core.js`, copies `geo.json`, `p/`, `h/` and `mb/` from `public/`
+   into `Resources/data/`, and copies `public/logos` for the party symbols. If you change anything under
    `src/engine`, `src/state`, `src/i18n` or `mac/core`, run `prepare.sh` again: the app runs that code.
 3. **Build on the Mac:** copy `mac/ElectoralAbomination/` (with its `Resources/`) to the Mac, then in
    Terminal `cd` into it and run `./build.sh`. It builds Apple silicon and Intel separately, joins

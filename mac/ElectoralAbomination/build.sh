@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds "Electoral Abomination.app" (universal: Apple silicon and Intel, macOS 15+) into build/.
-# Needs the Xcode command line tools. The engine (Resources/core.js) and map data (Resources/data)
-# come from the web app: ../core/build-core.mjs and tools/mac-data.sh in the repository refresh them.
+# Needs the Xcode command line tools. The engine (Resources/core.js), map data (Resources/data)
+# and party symbols (Resources/logos) come from mac/prepare.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
 NAME="Electoral Abomination"
@@ -19,6 +19,7 @@ lipo -create -output "$APP/Contents/MacOS/$NAME" "${BINS[@]}"
 cp Info.plist "$APP/Contents/Info.plist"
 cp Resources/core.js "$APP/Contents/Resources/"
 cp -R Resources/data "$APP/Contents/Resources/data"
+if [ -d Resources/logos ]; then cp -R Resources/logos "$APP/Contents/Resources/logos"; fi
 iconutil -c icns Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 # ad-hoc signature: runs on this Mac; another Mac asks to confirm the first launch (right-click → Open)
 codesign --force --deep --sign - "$APP"

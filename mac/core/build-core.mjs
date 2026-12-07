@@ -15,5 +15,7 @@ await build({
   logLevel: "warning",
   minify: true,
   legalComments: "none",
+  // The repo's package.json says sideEffects: false, which would drop env.ts (the JavaScriptCore shims).
+  ignoreAnnotations: true,
 });
 console.log("core.js →", out);

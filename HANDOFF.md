@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-07 · Grok
+- Android 1.3.0 (versionCode 5) is a debug APK of the current site, including the expanded-place shapes, settlement classes, and the city map. On the Mac app, party swing runs from −50 to +50 and the bundled symbols are drawn. `mac/prepare.sh` now bundles the engine, the map data, and the logos from `public/`. This machine has no Xcode, so the .app itself was not linked.
+
+## 2026-12-07 · Grok
 - `not-for-vercel/` is for files the site does not need (raw downloads, scratch data). `.vercelignore` keeps that folder out of the Vercel upload. The build never sees it, so nothing in `src/` should import from it.
 
 ## 2026-12-07 · Grok

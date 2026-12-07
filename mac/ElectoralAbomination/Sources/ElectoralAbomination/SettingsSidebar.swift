@@ -143,7 +143,7 @@ struct PartyRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 3).fill(Palette(dark: scheme == .dark).partyColor(p.color, p.colorDark)).frame(width: 14, height: 14)
+                PartyMark(id: p.id, color: Palette(dark: scheme == .dark).partyColor(p.color, p.colorDark), height: 16, maxWidth: 56)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(p.name).fontWeight(.medium)
                     if p.onBallot {
@@ -162,9 +162,9 @@ struct PartyRowView: View {
             if p.onBallot {
                 HStack {
                     Text(model.t("mac.swing")).font(.callout)
-                    Slider(value: Binding(get: { swing ?? p.swing }, set: { v in swing = v; model.act("swing", v, ["party": p.id]) }), in: -15...15, step: 0.5,
+                    Slider(value: Binding(get: { swing ?? p.swing }, set: { v in swing = v; model.act("swing", v, ["party": p.id]) }), in: -50...50, step: 0.5,
                            onEditingChanged: { if !$0 { swing = nil } })
-                    Text(model.signed(swing ?? p.swing, 1)).monospacedDigit().font(.callout).frame(minWidth: 40, alignment: .trailing)
+                    Text(model.signed(swing ?? p.swing, 1)).monospacedDigit().font(.callout).frame(minWidth: 72, alignment: .trailing)
                 }
             }
         }

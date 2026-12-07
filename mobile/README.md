@@ -23,7 +23,8 @@ with a signing config).
 The steps one by one:
 
 - `node build-web.mjs`: bundles `../src` with `web/main.tsx` (a static entry) into `dist/`, and copies
-  the data from `../public` (not `m/`, an old copy of the plan bundles in `mb/`). `web/packs.functions.ts`
+  the data from `../public` (not `m/`, the plan bins already packed into `mb/`). That includes `xd/`,
+  `settle.json` and `reference.json`. `web/packs.functions.ts`
   stands in for the picture-pack server functions, which need the server.
 - `node build-app.mjs dist ../src/theme/themes.ts`: copies `dist/` into `www/` and downloads each
   theme's Google Fonts (Latin, Cyrillic, Greek, Hebrew and Vietnamese subsets) into `www/gf/`.
