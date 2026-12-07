@@ -73,6 +73,7 @@ ipcMain.on("ea:max", () => {
 });
 ipcMain.on("ea:close", () => win?.close());
 ipcMain.handle("ea:maximized", () => !!win?.isMaximized());
+ipcMain.handle("ea:focused", () => !!win?.isFocused());
 
 async function open() {
   const started = await startServer();
@@ -99,6 +100,11 @@ async function open() {
   };
   win.on("maximize", tell);
   win.on("unmaximize", tell);
+  const tellFocus = (v) => {
+    if (win && !win.isDestroyed()) win.webContents.send("ea:focus", v);
+  };
+  win.on("focus", () => tellFocus(true));
+  win.on("blur", () => tellFocus(false));
   win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/3.2.2`);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url)) return { action: "allow" };

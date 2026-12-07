@@ -8,7 +8,9 @@ interface EaWindow {
   toggleMax: () => void;
   close: () => void;
   maximized: () => Promise<boolean>;
+  focused?: () => Promise<boolean>;
   setOnMaximized: (fn: (v: boolean) => void) => void;
+  setOnFocus?: (fn: (v: boolean) => void) => void;
 }
 
 function api(): EaWindow | null {
@@ -19,12 +21,22 @@ function api(): EaWindow | null {
 export function WindowChrome() {
   const win = api();
   const [max, setMax] = useState(false);
+  const [hot, setHot] = useState(true);
   useEffect(() => {
     if (!win) return;
     win.setOnMaximized(setMax);
     void win.maximized().then(setMax);
-    return () => win.setOnMaximized(() => {});
+    win.setOnFocus?.(setHot);
+    void win.focused?.().then(setHot);
+    return () => {
+      win.setOnMaximized(() => {});
+      win.setOnFocus?.(() => {});
+    };
   }, [win]);
+  useEffect(() => {
+    if (!win) return;
+    document.documentElement.classList.toggle("ea-blur", !hot);
+  }, [win, hot]);
   if (!win) return null;
   if (typeof document !== "undefined") document.documentElement.classList.add("ea-desk");
   return (

@@ -2,7 +2,10 @@
 
 :root.ea-desk { --ea-chrome-h: 32px; }
 :root.ea-desk body { padding-top: var(--ea-chrome-h); }
-:root.ea-desk :is(.sticky-bar, .top-stack, .live-bar, .masthead) { top: var(--ea-chrome-h); }
+:root.ea-desk :is(.top-stack, .live-bar, .masthead) { top: var(--ea-chrome-h); }
+/* Aero, View and Metro dock this bar on the bottom. A top offset pulls it over the page. */
+:root.ea-desk .sticky-bar { top: var(--ea-chrome-h); }
+:root.ea-desk:is([data-theme="aero"], [data-theme="view"], [data-theme="metro"]) .sticky-bar { top: auto; bottom: 0; }
 :root.ea-desk :is(.tty-app, .nb-root, .ib-root, .hemi.full, .wiz-back) { top: var(--ea-chrome-h); }
 :root.ea-desk .mmc { height: calc(100dvh - var(--ea-chrome-h)); }
 
@@ -43,19 +46,37 @@
   background: linear-gradient(#eaf8ff, #9fd6ff 42%, #3aa0e8 50%, #1568b8);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
-:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome-btns { align-items: center; padding-right: 5px; gap: 2px; }
+/* Aero and Vista caption buttons. Focused: glass min and max, a red close.
+   Unfocused (the window behind): all three are the same pale glass, and the close is not red. */
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome-btns { align-items: center; padding-right: 6px; gap: 3px; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome button {
-  width: 26px; height: 20px; align-self: center; border-radius: 3px; color: #16365c; text-shadow: none;
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  background: linear-gradient(#f7fbff, #d5e7f8 45%, #b7d4ef 50%, #cfe4f6);
-  box-shadow: inset 0 0 0 1px rgba(40, 80, 130, 0.4);
+  width: 28px; height: 18px; align-self: center; border-radius: 3px; color: #16365c; text-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(#f8fcff, #d7e9f8 46%, #b5d3ee 50%, #d2e6f7);
+  box-shadow: inset 0 0 0 1px rgba(40, 80, 130, 0.45), 0 1px 0 rgba(255, 255, 255, 0.4);
 }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome button svg { width: 8px; height: 8px; stroke-width: 1.5; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome button:hover { border-color: #3c7fb1; }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close {
+  width: 46px; height: 21px; color: #fff; border-color: #6d1d0c;
+  background: linear-gradient(#f7c7b4 0%, #ee8a6c 45%, #d23a16 50%, #e36a3a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(120, 30, 10, 0.35);
+}
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close svg { stroke: #fff; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close:hover,
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close:active {
-  color: #fff; border-color: #9a3412;
-  background: linear-gradient(#f6bcae, #ea7a64 45%, #d9481f 50%, #f08a52);
+  color: #fff; border-color: #541408;
+  background: linear-gradient(#ffd4c4, #f07050 45%, #c42810 50%, #e85a28);
 }
+:root.ea-blur:is([data-theme="aero"], [data-theme="view"]) .ea-chrome button,
+:root.ea-blur:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close,
+:root.ea-blur:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close:hover {
+  width: 25px; height: 16px; color: #6d7f92; border-color: rgba(255, 255, 255, 0.35);
+  background: linear-gradient(#e7eef5, #c9d7e6 48%, #b7c8da 50%, #d5e1ee);
+  box-shadow: inset 0 0 0 1px rgba(70, 90, 110, 0.28);
+}
+:root.ea-blur:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close svg { stroke: #6d7f92; }
+:root.ea-blur:is([data-theme="aero"], [data-theme="view"]) .ea-chrome { color: #6a8096; }
 
 /* Windows 11 caption buttons on the mica. The painted fakes in the masthead stand down. */
 :root[data-family="fluent"] .ea-chrome { background: transparent; color: var(--fl-caption, var(--ink)); border-bottom: 0; }
@@ -152,3 +173,31 @@
 :root[data-theme="terminal"] .ea-chrome button { width: 22px; }
 :root[data-theme="terminal"] .ea-chrome button:hover { background: #aaaaaa; color: #000; }
 :root[data-theme="terminal"] .ea-chrome .ea-close:hover { background: #aa0000; color: #fff; }
+
+/* The other themes: the caption buttons follow the theme, not a generic square. */
+:root:is([data-theme="ballot"], [data-theme="ballot-dark"]) .ea-chrome button { width: 40px; border-left: 1px solid var(--line); }
+:root:is([data-theme="ballot"], [data-theme="ballot-dark"]) .ea-chrome .ea-close:hover { background: var(--danger); color: #fff; }
+:root[data-theme="night"] .ea-chrome button { width: 36px; }
+:root[data-theme="night"] .ea-chrome button:hover { background: #1c2d66; }
+:root[data-theme="night"] .ea-chrome .ea-close:hover { background: #c9a227; color: #070e28; }
+:root[data-family="glass"] .ea-chrome button { width: 34px; border-radius: 8px; margin: 4px 2px; height: calc(100% - 8px); }
+:root[data-family="material"] .ea-chrome button { border-radius: 50%; width: 32px; height: 32px; margin: 0 2px; align-self: center; }
+:root[data-theme="nyt"] .ea-chrome button { width: 36px; border-left: 1px solid #121212; }
+:root[data-theme="nyt"] .ea-chrome .ea-close:hover { background: #121212; color: #fff; }
+:root[data-theme="blueprint"] .ea-chrome button { width: 34px; border: 1px solid #eaf3ff; margin: 4px 3px; height: calc(100% - 8px); }
+:root[data-theme="blueprint"] .ea-chrome .ea-close:hover { background: #eaf3ff; color: #0d3b72; }
+:root[data-theme="broadsheet"] .ea-chrome button { width: 32px; border-left: 2px solid #141414; }
+:root[data-theme="charter"] .ea-chrome button { width: 32px; border-left: 1px solid #2a1b0c; }
+:root[data-theme="charter"] .ea-chrome .ea-close:hover { background: #8b1e1e; color: #ecdcb6; }
+:root[data-theme="civics"] .ea-chrome button { width: 36px; }
+:root[data-theme="civics"] .ea-chrome button:hover { background: #31406e; }
+:root[data-theme="encyclopedia"] .ea-chrome button { width: 34px; border-left: 1px solid #a2a9b1; }
+:root[data-theme="encyclopedia"] .ea-chrome button:hover { background: #eaecf0; }
+:root[data-theme="ddhq"] .ea-chrome button { width: 36px; }
+:root[data-family="v1"] .ea-chrome button { width: 36px; border-left: 1px solid var(--v1-border, var(--line)); }
+:root[data-theme="metro"] .ea-chrome button { width: 44px; }
+:root[data-theme="metro"] .ea-chrome .ea-close { background: #e81123; }
+:root[data-theme="metro"] .ea-chrome .ea-close:hover { background: #e81123; }
+:root.ea-blur[data-theme="metro"] .ea-chrome .ea-close { background: transparent; }
+:root[data-theme="newgen"] .ea-chrome button { width: 28px; border: 1px solid #ff8a00; margin: 3px 2px; height: calc(100% - 6px); }
+:root[data-theme="contrast"] .ea-chrome .ea-close { background: #ffe500; color: #000; }

@@ -1,12 +1,18 @@
 // Aero's setup wizard: a Windows 7 install-style window. Nothing is written to the
 // election until Finish. Cancel, the close box and Escape leave it as it was.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Baseline, Chamber, PartyDef, PrFormula, Settings, System } from "../engine/types.ts";
-import { nearestPreset, sizePresets } from "../engine/defaults.ts";
+import type { Baseline, Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
+import { nearestPreset, sizePresets, DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
-import { eraParties, PRES_TEMPLATES, templateSettings } from "../data/eras.ts";
+import { eraParties, PRES_TEMPLATES, slateKey } from "../data/eras.ts";
+import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type IssueId } from "../data/issues.ts";
+import { defaultStance, issueWeight, stancesOf } from "../engine/issues.ts";
+import { emptyTicket, HOME_PRES, HOME_VP } from "../engine/tickets.ts";
+import { ENTITIES } from "../data/base.ts";
+import { NATIVE, TEMPLATES } from "../data/templates.ts";
 import { getState, update } from "../state/store.ts";
-import { localParty, signed, t, type Key } from "../i18n/core.ts";
+import { useTheme } from "../state/prefs.ts";
+import { compareNames, lang, localParty, placeName, signed, t, type Key } from "../i18n/core.ts";
 import { fmt, pct } from "./util.ts";
 
 const SYSTEMS: Record<Chamber, System[]> = {
@@ -15,7 +21,7 @@ const SYSTEMS: Record<Chamber, System[]> = {
   president: ["wta", "fptp", "pr"],
 };
 
-type Step = "welcome" | "chamber" | "decade" | "system" | "size" | "places" | "base" | "parties" | "review";
+type Step = "welcome" | "chamber" | "decade" | "system" | "size" | "places" | "base" | "parties" | "issues" | "tickets" | "review";
 
 interface Draft {
   decade: DecadeId;
@@ -31,7 +37,15 @@ interface Draft {
   splitMeNe: boolean;
   parties: PartyDef[];
   removed: string[];
+  majors: string[];
+  heirs?: Record<string, string>;
+  template?: string;
   tweaks: Record<string, number>;
+  advanced: boolean;
+  issueWeight: Partial<Record<string, number>>;
+  baseTurnout: Partial<Record<string, number>>;
+  groupTurnout: Partial<Record<string, number>>;
+  tickets: Record<string, Ticket>;
 }
 
 const listeners = new Set<() => void>();
@@ -75,23 +89,28 @@ function fromSettings(s: Settings): Draft {
     majorEffect: s.majorEffect,
     expanded: s.expanded,
     splitMeNe: s.splitMeNe,
-    parties: s.parties.map((p) => ({ ...p })),
+    parties: s.parties.map((p) => ({ ...p, pos: [...p.pos] as PartyDef["pos"], imp: [...p.imp] as PartyDef["imp"], stances: p.stances ? { ...p.stances } : undefined })),
     removed: [...s.removed],
+    majors: [...s.majors],
+    heirs: s.heirs ? { ...s.heirs } : undefined,
+    template: s.template,
     tweaks: { ...s.tweaks },
+    advanced: !!s.advanced,
+    issueWeight: { ...(s.issueWeight ?? {}) },
+    baseTurnout: { ...(s.baseTurnout ?? {}) },
+    groupTurnout: { ...(s.groupTurnout ?? {}) },
+    tickets: Object.fromEntries(Object.entries(s.tickets).map(([id, tk]) => [id, { ...tk, pres: { ...tk.pres }, vp: { ...tk.vp } }])),
   };
 }
 
 function stepsOf(d: Draft): Step[] {
-  return ["welcome", "chamber", "decade", "system", ...(d.chamber === "senate" ? [] : ["size" as const]), "places", "base", "parties", "review"];
+  return ["welcome", "chamber", "decade", "system", ...(d.chamber === "senate" ? [] : ["size" as const]), "places", "base", "parties", "issues", ...(d.chamber === "president" ? ["tickets" as const] : []), "review"];
 }
 
 const usesList = (s: System) => s === "pr" || s === "mmp" || s === "parallel";
 
-function finish(d: Draft, s: Settings) {
+function finish(d: Draft, _s: Settings) {
   const decadeId = d.decade === "2020" ? undefined : d.decade;
-  const eraChanged = decadeId !== s.decade || (d.year ?? undefined) !== s.year;
-  const replaced = !!d.year || (eraChanged && !s.template);
-  const tpl = d.year ? templateSettings(d.year) : null;
   const parties = d.parties;
   const ids = new Set(parties.map((p) => p.id));
   const systems = SYSTEMS[d.chamber];
@@ -101,9 +120,7 @@ function finish(d: Draft, s: Settings) {
     const n = Math.max(-50, Math.min(50, v));
     if (n) tweaks[id] = n;
   }
-  const tickets = d.year && tpl?.tickets
-    ? Object.fromEntries(Object.entries(tpl.tickets).filter(([id]) => ids.has(id)))
-    : Object.fromEntries(Object.entries(s.tickets).filter(([id, tk]) => ids.has(id) && (!eraChanged || !tk.baked)));
+  const tickets = Object.fromEntries(Object.entries(d.tickets).filter(([id]) => ids.has(id) && !d.removed.includes(id)));
   update({
     chamber: d.chamber,
     system: systems.includes(d.system) ? d.system : systems[0],
@@ -118,11 +135,15 @@ function finish(d: Draft, s: Settings) {
     year: d.year ?? undefined,
     parties,
     removed: d.removed.filter((id) => ids.has(id)),
-    majors: (replaced ? ["D", "R"] : s.majors).filter((id) => ids.has(id)),
-    heirs: replaced ? undefined : s.heirs,
-    template: d.year ? undefined : s.template,
+    majors: d.majors.filter((id) => ids.has(id)),
+    heirs: d.heirs,
+    template: d.year ? undefined : d.template,
     tweaks,
     tickets,
+    advanced: d.advanced || undefined,
+    issueWeight: d.advanced && Object.keys(d.issueWeight).length ? d.issueWeight : undefined,
+    baseTurnout: d.advanced && Object.keys(d.baseTurnout).length ? d.baseTurnout : undefined,
+    groupTurnout: d.advanced && Object.keys(d.groupTurnout).length ? d.groupTurnout : undefined,
   });
 }
 
@@ -130,6 +151,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
   const origin = useRef(getState().settings);
   const [d, setD] = useState<Draft>(() => fromSettings(origin.current));
   const [step, setStep] = useState<Step>("welcome");
+  const [issPid, setIssPid] = useState("");
   const nextBtn = useRef<HTMLButtonElement>(null);
   const steps = stepsOf(d);
   const at = Math.max(0, steps.indexOf(step));
@@ -186,6 +208,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           next.parties = withCustoms(eraParties(cur.decade), s0);
           next.removed = [];
           next.tweaks = {};
+          next.tickets = Object.fromEntries(Object.entries(s0.tickets).map(([id, tk]) => [id, { ...tk, pres: { ...tk.pres }, vp: { ...tk.vp } }]));
         }
         return next;
       }
@@ -201,6 +224,8 @@ function Wizard({ onClose }: { onClose: () => void }) {
         parties: withCustoms(eraParties(tpl.decade, year), s0),
         removed: [],
         tweaks: {},
+        tickets: Object.fromEntries(Object.entries(tpl.tickets ?? {}).map(([id, tk]) => [id, { ...tk, pres: { ...tk.pres }, vp: { ...tk.vp } }])),
+        template: undefined,
       };
     });
   };
@@ -222,6 +247,8 @@ function Wizard({ onClose }: { onClose: () => void }) {
     places: [t("wiz.placesHead"), t("wiz.placesSub")],
     base: [t("wiz.baseHead"), t("wiz.baseSub")],
     parties: [t("wiz.partiesHead"), t("wiz.partiesSub")],
+    issues: [t("iss.q"), t("iss.note")],
+    tickets: [t("tk.q"), t(d.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP })],
     review: [t("wiz.reviewHead"), t("wiz.reviewBody")],
   };
 
@@ -371,28 +398,213 @@ function Wizard({ onClose }: { onClose: () => void }) {
     );
   else if (step === "parties")
     body = (
+      <>
+        <label className="wiz-field">
+          <span>{t("tpl.label")}</span>
+          <select value={d.template ?? "us"} onChange={(e) => {
+            const id = e.target.value;
+            setD((cur) => {
+              if (id === "us") return { ...cur, parties: eraParties(cur.decade, cur.year ?? undefined), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" };
+              const tpl = TEMPLATES.find((x) => x.id === id);
+              if (!tpl) return cur;
+              const nat = NATIVE[id];
+              const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as PartyDef["pos"], imp: [...p.imp] as PartyDef["imp"] }));
+              const foreign = tpl.parties.map((p) => {
+                const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
+                const base = { ...p, pos: [...p.pos] as PartyDef["pos"], imp: [...p.imp] as PartyDef["imp"] };
+                if (!n) return base;
+                const { plural: _plural, ...rest } = base;
+                return { ...rest, name: n[0], short: n[1] };
+              });
+              return { ...cur, parties: [...us, ...foreign], removed: us.map((p) => p.id), majors: ["D", "R"], heirs: { ...tpl.heirs }, template: id, tweaks: {}, baseline: "ideology" };
+            });
+          }}>
+            {TEMPLATES.map((x) => (
+              <option key={x.id} value={x.id}>{t(`tpl.${x.id}` as Key)}</option>
+            ))}
+          </select>
+        </label>
+        <ul className="wiz-parties">
+          {shown.map((raw) => {
+            const p = localParty(raw);
+            const live = on(p.id);
+            const swing = d.tweaks[p.id] ?? 0;
+            const major = d.majors.includes(p.id);
+            return (
+              <li key={p.id} className={live ? "wiz-party" : "wiz-party off"}>
+                <label>
+                  <input type="checkbox" checked={live} onChange={() => setD((cur) => ({ ...cur, removed: live ? [...cur.removed, p.id] : cur.removed.filter((id) => id !== p.id) }))} />
+                  <span>{p.name}</span>
+                </label>
+                <label className="wiz-major">
+                  <input type="checkbox" checked={major} onChange={() => setD((cur) => ({ ...cur, majors: major ? cur.majors.filter((id) => id !== p.id) : [...cur.majors, p.id] }))} />
+                  <span>{t("win.major")}</span>
+                </label>
+                {live && (
+                  <span className="wiz-swing">
+                    <input type="range" min={-50} max={50} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setD((cur) => ({ ...cur, tweaks: { ...cur.tweaks, [p.id]: Number(e.target.value) } }))} />
+                    <b>{signed(swing, 1)}</b>
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <button type="button" className="wiz-btn" onClick={() => setD((cur) => {
+          const id = `U${Date.now().toString(36)}`;
+          const used = new Set(cur.parties.map((p) => p.color));
+          const colors = ["#e0610e", "#5c6b78", "#7a8a00", "#22307a", "#b0157f", "#6b4a2b", "#0a6e4f", "#d14d72"];
+          const p: PartyDef = { id, name: t("parties.newName"), short: t("parties.newShort"), color: colors.find((c) => !used.has(c)) ?? colors[0], pos: [0, 0, 0], imp: [2, 2, 2], custom: true };
+          return { ...cur, parties: [...cur.parties, p] };
+        })}>{t("parties.add")}</button>
+      </>
+    );
+  else if (step === "issues") {
+    const liveParties = shown.filter((p) => on(p.id));
+    const party = liveParties.find((p) => p.id === issPid) ?? liveParties[0];
+    const era = eraIssues(slateKey(d.decade, d.year ?? undefined));
+    const setMul = (key: "baseTurnout" | "groupTurnout", id: string, v: number) => setD((cur) => {
+      const next = { ...cur[key] };
+      const n = Math.max(0, Math.min(2, Math.round(v * 10) / 10));
+      if (n === 1) delete next[id];
+      else next[id] = n;
+      return { ...cur, [key]: next };
+    });
+    body = (
+      <>
+        <div className="wiz-choices" role="radiogroup" aria-label={t("iss.q")}>
+          <label className="wiz-choice">
+            <input type="radio" name="wiz-model" checked={!d.advanced} onChange={() => setD((cur) => ({ ...cur, advanced: false }))} />
+            <span>{t("iss.simple")}<small>{t("iss.simpleD")}</small></span>
+          </label>
+          <label className="wiz-choice">
+            <input type="radio" name="wiz-model" checked={d.advanced} onChange={() => setD((cur) => ({ ...cur, advanced: true }))} />
+            <span>{t("iss.advanced")}<small>{t("iss.advancedD")}</small></span>
+          </label>
+        </div>
+        {d.advanced && (
+          <>
+            <h3 className="wiz-subhead">{t("iss.weightQ")}</h3>
+            <ul className="wiz-parties">
+              {ISSUES.map((iss) => {
+                const w = issueWeight(d, iss);
+                return (
+                  <li key={iss} className="wiz-party">
+                    <span>{t(`iss.${iss}` as Key)}</span>
+                    <span className="wiz-swing">
+                      <input type="range" min={0} max={3} step={0.1} value={w} aria-label={t(`iss.${iss}` as Key)} onChange={(e) => setD((cur) => ({ ...cur, issueWeight: { ...cur.issueWeight, [iss]: Math.round(Number(e.target.value) * 10) / 10 } }))} />
+                      <b>×{w.toFixed(1)}</b>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="wiz-note">{t("iss.era", { p: pct((era.salience.economy ?? 1) * 100, 0) })}</p>
+            <h3 className="wiz-subhead">{t("iss.turnQ")}</h3>
+            <ul className="wiz-parties">
+              {liveParties.map((p) => {
+                const v = d.baseTurnout[p.id] ?? 1;
+                return (
+                  <li key={p.id} className="wiz-party">
+                    <span>{localParty(p).name}</span>
+                    <span className="wiz-swing">
+                      <input type="range" min={0} max={2} step={0.1} value={v} onChange={(e) => setMul("baseTurnout", p.id, Number(e.target.value))} />
+                      <b>×{v.toFixed(1)}</b>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {DIMENSIONS.map((dim) => (
+              <div key={dim}>
+                <h3 className="wiz-subhead">{t(`ex.dim.${dim}` as Key)}</h3>
+                <ul className="wiz-parties">
+                  {CATEGORIES.filter(([, dd]) => dd === dim).map(([cat]) => {
+                    const v = d.groupTurnout[cat] ?? 1;
+                    return (
+                      <li key={cat} className="wiz-party">
+                        <span>{t(`ex.cat.${cat}` as Key)}</span>
+                        <span className="wiz-swing">
+                          <input type="range" min={0} max={2} step={0.1} value={v} onChange={(e) => setMul("groupTurnout", cat, Number(e.target.value))} />
+                          <b>×{v.toFixed(1)}</b>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            {party && (
+              <>
+                <h3 className="wiz-subhead">{t("iss.stanceQ")}</h3>
+                <label className="wiz-field">
+                  <span>{t("iss.party")}</span>
+                  <select value={party.id} onChange={(e) => setIssPid(e.target.value)}>
+                    {liveParties.map((p) => <option key={p.id} value={p.id}>{localParty(p).name}</option>)}
+                  </select>
+                </label>
+                <ul className="wiz-parties">
+                  {ISSUES.map((iss, i) => {
+                    const v = stancesOf(party)[i];
+                    return (
+                      <li key={iss} className="wiz-party">
+                        <span>{t(`iss.${iss}` as Key)}</span>
+                        <span className="wiz-swing">
+                          <input type="range" min={-3} max={3} step={0.1} value={v} onChange={(e) => {
+                            const n = Math.round(Number(e.target.value) * 10) / 10;
+                            const def = defaultStance(party, iss as IssueId);
+                            setD((cur) => ({ ...cur, parties: cur.parties.map((x) => {
+                              if (x.id !== party.id) return x;
+                              const stances = { ...(x.stances ?? {}) };
+                              if (n === Math.round(def * 10) / 10) delete stances[iss];
+                              else stances[iss] = n;
+                              const { stances: _s, ...rest } = x;
+                              return Object.keys(stances).length ? { ...rest, stances } : rest;
+                            }) }));
+                          }} />
+                          <b>{signed(v, 1)}</b>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </>
+        )}
+      </>
+    );
+  }
+  else if (step === "tickets") {
+    const homes = ENTITIES.filter((e) => e.kind !== "expanded" || d.expanded).map((e) => ({ id: e.id, name: placeName(e.id, e.name) })).sort((a, b) => compareNames(a.name, b.name));
+    const setCand = (pid: string, role: "pres" | "vp", c: Candidate) => setD((cur) => {
+      const tk = cur.tickets[pid] ?? emptyTicket();
+      return { ...cur, tickets: { ...cur.tickets, [pid]: { ...tk, [role]: c, baked: undefined } } };
+    });
+    body = (
       <ul className="wiz-parties">
-        {shown.map((raw) => {
+        {shown.filter((p) => on(p.id)).map((raw) => {
           const p = localParty(raw);
-          const live = on(p.id);
-          const swing = d.tweaks[p.id] ?? 0;
+          const tk = d.tickets[p.id] ?? emptyTicket();
           return (
-            <li key={p.id} className={live ? "wiz-party" : "wiz-party off"}>
-              <label>
-                <input type="checkbox" checked={live} onChange={() => setD((cur) => ({ ...cur, removed: live ? [...cur.removed, p.id] : cur.removed.filter((id) => id !== p.id) }))} />
-                <span>{p.name}</span>
-              </label>
-              {live && (
-                <span className="wiz-swing">
-                  <input type="range" min={-50} max={50} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setD((cur) => ({ ...cur, tweaks: { ...cur.tweaks, [p.id]: Number(e.target.value) } }))} />
-                  <b>{signed(swing, 1)}</b>
-                </span>
-              )}
+            <li key={p.id} className="wiz-ticket">
+              <b>{p.name}</b>
+              {(["pres", "vp"] as const).map((role) => (
+                <label key={role} className="wiz-field">
+                  <span>{t(role === "pres" ? "tk.pres" : "tk.vp")}</span>
+                  <input value={tk[role].name} maxLength={48} onChange={(e) => setCand(p.id, role, { ...tk[role], name: e.target.value })} />
+                  <select value={tk[role].home ?? ""} aria-label={t("tk.home")} onChange={(e) => setCand(p.id, role, { ...tk[role], home: e.target.value || null })}>
+                    <option value="">{t("tk.noHome")}</option>
+                    {homes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
+                  </select>
+                </label>
+              ))}
             </li>
           );
         })}
       </ul>
     );
+  }
   else
     body = (
       <>
@@ -423,6 +635,8 @@ function Wizard({ onClose }: { onClose: () => void }) {
               return on(p.id) ? `${p.short}${swing ? " " + signed(swing, 1) : ""}` : `${p.short} (${t("parties.off")})`;
             }).join(", ")}
           </dd>
+          <dt>{t("tab.issues")}</dt>
+          <dd>{d.advanced ? t("iss.advanced") : t("iss.simple")}</dd>
         </dl>
         <p className="wiz-note">{t("wiz.more")}</p>
       </>
@@ -432,12 +646,16 @@ function Wizard({ onClose }: { onClose: () => void }) {
     <div className="wiz-back">
       <div className="wiz" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
         <div className="wiz-titlebar">
+          {at > 0 ? (
+            <button type="button" className="wiz-up" aria-label={t("wiz.back")} onClick={() => go(-1)} />
+          ) : (
+            <span className="wiz-up gone" aria-hidden="true" />
+          )}
           <span className="wiz-mark" aria-hidden="true" />
           <span id="wiz-title">{t("wiz.title")}</span>
-          <span className="wiz-step">{t("wiz.step", { n: at + 1, m: steps.length })}</span>
-          <button type="button" className="wiz-x" aria-label={t("wiz.cancel")} onClick={onClose} />
+          <button type="button" className="wiz-x" aria-label={t("chrome.close")} onClick={onClose} />
         </div>
-        {step === "welcome" || step === "review" ? (
+        {step === "welcome" ? (
           <div className="wiz-welcome">
             <div className="wiz-side" aria-hidden="true" />
             <div className="wiz-welcome-body">{body}</div>
@@ -452,7 +670,6 @@ function Wizard({ onClose }: { onClose: () => void }) {
           </>
         )}
         <div className="wiz-cmd">
-          <button type="button" className="wiz-btn wiz-back" disabled={at === 0} onClick={() => go(-1)}>{t("wiz.back")}</button>
           <button
             type="button"
             className="wiz-btn default wiz-next"
@@ -474,7 +691,19 @@ function Wizard({ onClose }: { onClose: () => void }) {
 }
 
 export function WizardHost() {
+  const theme = useTheme();
   const shown = useWizardOpen();
+  const armed = useRef<string | null>(null);
+  useEffect(() => {
+    const id = theme.id;
+    if (id !== "aero" && id !== "view") {
+      armed.current = null;
+      return;
+    }
+    if (armed.current === id) return;
+    armed.current = id;
+    openWizard();
+  }, [theme.id]);
   if (!shown) return null;
   return <Wizard onClose={closeWizard} />;
 }

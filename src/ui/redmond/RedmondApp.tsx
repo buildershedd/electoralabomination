@@ -15,6 +15,7 @@ import { startLive, stopLive, useLive } from "../live/live.ts";
 import { placeName, t, type Key } from "../../i18n/core.ts";
 import { chamberName } from "../util.ts";
 import { setPrefs } from "../../state/prefs.ts";
+import { openWizard } from "../Wizard.tsx";
 
 export interface RedmondParts {
   head: ReactNode;
@@ -436,6 +437,8 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
           <button type="button" title={t("rd.about")} onClick={() => go("about")}>
             <Tool kind="help" />
           </button>
+          <span className="mmc-sep" />
+          <button type="button" className="setup-open" onClick={openWizard}>{t("wiz.open")}</button>
         </div>
       </div>
       {parts.live}

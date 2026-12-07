@@ -2,7 +2,9 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 let onMax = () => {};
+let onFocus = () => {};
 ipcRenderer.on("ea:maximized", (_e, v) => onMax(!!v));
+ipcRenderer.on("ea:focus", (_e, v) => onFocus(!!v));
 
 contextBridge.exposeInMainWorld("eaWindow", {
   minimize() {
@@ -17,7 +19,13 @@ contextBridge.exposeInMainWorld("eaWindow", {
   maximized() {
     return ipcRenderer.invoke("ea:maximized");
   },
+  focused() {
+    return ipcRenderer.invoke("ea:focused");
+  },
   setOnMaximized(fn) {
     onMax = typeof fn === "function" ? fn : () => {};
+  },
+  setOnFocus(fn) {
+    onFocus = typeof fn === "function" ? fn : () => {};
   },
 });

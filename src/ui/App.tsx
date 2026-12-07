@@ -31,7 +31,7 @@ import { usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
 import { Display, togglePanel } from "./Display.tsx";
 import { Qat } from "./Ribbon.tsx";
-import { WizardHost } from "./Wizard.tsx";
+import { openWizard, WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
 export { togglePanel };
@@ -226,6 +226,7 @@ export default function App() {
           <NightLayer />
         </RunCtx.Provider>
         <InfoboxLayer />
+        <WizardHost />
       </RunCtx.Provider>
     );
 
@@ -239,6 +240,7 @@ export default function App() {
           <NightLayer />
         </RunCtx.Provider>
         <InfoboxLayer />
+        <WizardHost />
       </RunCtx.Provider>
     );
 
@@ -251,6 +253,7 @@ export default function App() {
           <h1>{t("app.title")}</h1>
           <p>{t("app.tagline")}</p>
         </div>
+        <button type="button" className="setup-open" onClick={openWizard}>{t("wiz.open")}</button>
         <Display />
       </header>
       {top && (ribbon || panel) && <Ballot />}
@@ -295,7 +298,7 @@ export default function App() {
         )}
       </main>
       {th.vga && <TtyBar />}
-      {ribbon && <WizardHost />}
+      <WizardHost />
       <RunCtx.Provider value={base}>
         <NightLayer />
       </RunCtx.Provider>

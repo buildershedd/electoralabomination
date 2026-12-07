@@ -15,6 +15,7 @@ import { setScanlines, useScanlines } from "./scanlines.ts";
 import { vgaPair } from "../../theme/themes.ts";
 import { hiddenFor, useMystery } from "../../state/mystery.ts";
 import { TtyLiveClock } from "../live/LiveBar.tsx";
+import { openWizard } from "../Wizard.tsx";
 
 // every key types its command out, so you see (and hear) what it does
 const KEYS: { k: string; label: Parameters<typeof t>[0]; cmd: string }[] = [
@@ -81,6 +82,10 @@ export default function TerminalApp() {
             {ascii(t(x.label))}
           </button>
         ))}
+        <button type="button" className="setup-open" onClick={openWizard}>
+          <b>F6</b>
+          {ascii(t("wiz.open"))}
+        </button>
         <button type="button" className="tty-scan" aria-pressed={scan} onClick={() => setScanlines(!scan)}>
           <b>{scan ? "[x]" : "[ ]"}</b>
           {ascii(t("tty.scanlines"))}
