@@ -1,12 +1,28 @@
+# .vercelignore replaces .gitignore for the upload. Keep the site build,
+# and leave out everything the published site does not compile or serve.
+
 node_modules
 .vercel
+.git
 .grok
 .tanstack
 attachments
 artifacts
 screenshots
 *.zip
+*.apk
+*.AppImage
+*.dmg
 .output
 dist
-# Files the site does not use. See not-for-vercel/README.md.
-not-for-vercel
+*.log
+
+# Native apps, their build trees, and local tooling. The website never
+# imports these. AppImages, Gradle caches, and the Mac bundle are gigabytes.
+/desktop
+/mobile
+/mac
+/tty
+/tools
+/test-ea
+/not-for-vercel

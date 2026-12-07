@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-07 · Grok
+- A publish no longer uploads the desktop AppImage, the Android project, or the Mac app. `.vercelignore` stands in for `.gitignore` on upload, so those trees are named there. The site package says 3.2.2.
+
+## 2026-12-07 · Grok
 - Release 3.2.2 (Electoral Abomination 3). Desktop, Android (`versionName` 3.2.2, versionCode 6) and the Mac bundle all say 3.2.2. GitHub release `v3.2.2` has the debug APK, the Linux AppImage, and the unsigned Intel Mac zip. `desktopName` sits on the desktop package, not under `build.linux`, because current electron-builder rejects the old field. The native Mac app still is not linked here.
 
 ## 2026-12-07 · Grok
