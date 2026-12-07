@@ -162,7 +162,7 @@ function sanitize(raw: unknown): Settings | null {
     merged.heirs = Object.keys(h).length ? h : undefined;
   } else merged.heirs = undefined;
   if (typeof merged.template !== "string" || !merged.template) merged.template = undefined;
-  merged.tweaks = Object.fromEntries(Object.entries(merged.tweaks && typeof merged.tweaks === "object" ? merged.tweaks : {}).filter(([id, v]) => ids.has(id) && typeof v === "number" && Number.isFinite(v)).map(([id, v]) => [id, Math.max(-15, Math.min(15, v as number))]));
+  merged.tweaks = Object.fromEntries(Object.entries(merged.tweaks && typeof merged.tweaks === "object" ? merged.tweaks : {}).filter(([id, v]) => ids.has(id) && typeof v === "number" && Number.isFinite(v)).map(([id, v]) => [id, Math.max(-50, Math.min(50, v as number))]));
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
   if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";

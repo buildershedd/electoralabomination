@@ -131,7 +131,7 @@ export default function Parties() {
   const swingCtl = (p: PartyDef, swing: number) => (
     <>
       <button type="button" className="step" aria-label={t("parties.down", { name: p.name })} onClick={() => setSwing(p.id, swing - 0.5)}>−</button>
-      <input type="range" min={-15} max={15} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setSwing(p.id, Number(e.target.value))} />
+      <input type="range" min={-50} max={50} step={0.5} value={swing} aria-label={t("parties.swingAria", { name: p.name })} onChange={(e) => setSwing(p.id, Number(e.target.value))} />
       <button type="button" className="step" aria-label={t("parties.up", { name: p.name })} onClick={() => setSwing(p.id, swing + 0.5)}>+</button>
       <output className="swing">{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</output>
     </>
@@ -141,7 +141,7 @@ export default function Parties() {
 
   const toggleBallot = (id: string) => update((st) => ({ removed: st.removed.includes(id) ? st.removed.filter((x) => x !== id) : [...st.removed, id] }));
   const toggleMajor = (id: string) => update((st) => ({ majors: st.majors.includes(id) ? st.majors.filter((x) => x !== id) : [...st.majors, id] }));
-  const setSwing = (id: string, v: number) => update((st) => ({ tweaks: { ...st.tweaks, [id]: Math.max(-15, Math.min(15, Math.round(v * 10) / 10)) } }), `swing:${id}`);
+  const setSwing = (id: string, v: number) => update((st) => ({ tweaks: { ...st.tweaks, [id]: Math.max(-50, Math.min(50, Math.round(v * 10) / 10)) } }), `swing:${id}`);
   /** swap in another country's slate; the American parties stay in the list, off the ballot, so the
    *  template's two big parties can take over their places in each state (Undo brings back the old slate) */
   /** in the slate's own language, its parties go by their own names */

@@ -152,7 +152,7 @@ function act(a: Act): void {
     case "resetStances": return update((st) => ({ parties: st.parties.map((x) => { if (x.id !== a.party) return x; const { stances: _s, ...rest } = x; return rest; }) }));
     case "ballot": return update((st) => ({ removed: st.removed.includes(a.party as string) ? st.removed.filter((x) => x !== a.party) : [...st.removed, a.party as string] }));
     case "major": return update((st) => ({ majors: st.majors.includes(a.party as string) ? st.majors.filter((x) => x !== a.party) : [...st.majors, a.party as string] }));
-    case "swing": return update((st) => ({ tweaks: { ...st.tweaks, [a.party as string]: Math.max(-15, Math.min(15, Math.round(Number(v) * 10) / 10)) } }), `swing:${a.party}`);
+    case "swing": return update((st) => ({ tweaks: { ...st.tweaks, [a.party as string]: Math.max(-50, Math.min(50, Math.round(Number(v) * 10) / 10)) } }), `swing:${a.party}`);
     case "party": return patchParty(a.party as string, v as Partial<PartyDef>);
     case "axis": {
       const p = S().parties.find((x) => x.id === a.party);

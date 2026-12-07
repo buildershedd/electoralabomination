@@ -167,7 +167,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           ["get <setting>", t("cli.hGet")],
           ["set <setting> <value>", t("cli.hSet")],
           ["parties", t("cli.hParties")],
-          ["party <id> swing <-15..15>", t("cli.hSwing")],
+          ["party <id> swing <-50..50>", t("cli.hSwing")],
           ["party <id> ballot on|off", t("cli.hBallot")],
           ["party <id> major on|off", t("cli.hMajor")],
           ["party <id> name \"...\"", t("cli.hName")],
@@ -266,7 +266,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           case "": return [out(`${p.id}  ${lp.name} (${lp.short})  swing ${(s.tweaks[p.id] ?? 0).toFixed(1)}  pos ${p.pos.join("/")}  ${p.color}`)];
           case "swing": {
             const n = Number(args[2]);
-            if (!Number.isFinite(n) || n < -15 || n > 15) return [err(t("cli.range", { name: "swing", lo: -15, hi: 15 }))];
+            if (!Number.isFinite(n) || n < -50 || n > 50) return [err(t("cli.range", { name: "swing", lo: -50, hi: 50 }))];
             update((st) => ({ tweaks: { ...st.tweaks, [p.id]: Math.round(n * 10) / 10 } }), `swing:${p.id}`);
             return [out(t("cli.set", { name: `${p.id}.swing`, value: n.toFixed(1) }), "ok")];
           }

@@ -56,6 +56,16 @@ test("template parties follow the language until someone renames them", () => {
   assert.equal(localParty({ ...spd, name: "Sozialdemokratische Partei Deutschlands", short: "SPD", plural: undefined }).name, "社会民主党");
   setLang("en");
   assert.equal(localParty({ ...spd, name: "My Party", short: "SPD" }).name, "My Party");
+  const ln = TEMPLATES.find((x) => x.id === "it24")!.parties.find((p) => p.id === "it-ln")!;
+  const salf = TEMPLATES.find((x) => x.id === "es26")!.parties.find((p) => p.id === "es-salf")!;
+  setLang("it");
+  assert.equal(localParty(ln).name, "Partito Nazionale Fascista");
+  assert.equal(localParty(ln).short, "PNF");
+  assert.equal(localParty({ ...ln, name: "National List", short: "LN", plural: "the National List" }).name, "Partito Nazionale Fascista");
+  assert.equal(localParty({ ...ln, name: "Lista Nazionale", short: "LN", plural: undefined }).short, "PNF");
+  setLang("de");
+  assert.equal(localParty(salf).name, "Die Feier ist vorbei");
+  setLang("en");
 });
 
 test("numbers follow each language", () => {

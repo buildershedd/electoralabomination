@@ -128,6 +128,7 @@ export const TEMPLATES: PartyTemplate[] = [
       P("es-pp", "People's Party", "PP", "#0056a3", [1.2, 0.5, 1.3], [2.5, 2, 2.5], { colorDark: "#4d94e0", plural: "the People's Party" }),
       P("es-psoe", "Spanish Socialist Workers' Party", "PSOE", "#e30613", [-1.2, -1.4, -1], [3, 2, 2], { plural: "the Socialists" }),
       P("es-vox", "Vox", "Vox", "#63be21", [1.5, 2.7, 2.8], [2, 3, 3]),
+      P("es-salf", "Se Acabó La Fiesta", "SALF", "#1c1c1c", [1.4, 2.9, 2.9], [2, 3, 3], { colorDark: "#d8d8d8" }),
       P("es-fa", "Broad Front", "FA", "#e1007a", [-2.3, -1.8, -2.2], [3, 2, 2.5], { plural: "the Broad Front" }),
       P("es-erc", "Republican Left of Catalonia", "ERC", "#ffc20e", [-1, 1.8, -1.3], [2, 3, 2], { colorDark: "#ffe08a" }),
       P("es-bildu", "EH Bildu", "Bildu", "#9aab12", [-2.2, 2, -1.4], [2.5, 3, 2], { colorDark: "#d4e04a" }),
@@ -139,7 +140,7 @@ export const TEMPLATES: PartyTemplate[] = [
     id: "it24",
     heirs: { D: "it-psu", R: "it-ln" },
     parties: [
-      P("it-ln", "National List", "LN", "#2a2a2a", [0.8, 3, 3], [2, 3, 3], { colorDark: "#d0d0d0", plural: "the National List" }),
+      P("it-ln", "National Fascist Party", "PNF", "#2a2a2a", [0.8, 3, 3], [2, 3, 3], { colorDark: "#d0d0d0", plural: "the Fascists" }),
       P("it-ppi", "Italian People's Party", "PPI", "#1f4e89", [0.2, 0.5, 2.4], [2, 2, 3], { colorDark: "#6f97d4" }),
       P("it-psu", "Unitary Socialist Party", "PSU", "#e24b3a", [-1.8, -1, -1.2], [3, 2, 2], { plural: "the Unitary Socialists" }),
       P("it-psi", "Italian Socialist Party", "PSI", "#c41e3a", [-2.4, -1.2, -1.5], [3, 2, 2], { plural: "the Socialists" }),
@@ -196,6 +197,7 @@ export const NATIVE: Record<string, { lang: string; names: Record<string, [name:
     lang: "es",
     names: {
       "es-pp": ["Partido Popular", "PP"], "es-psoe": ["Partido Socialista Obrero Español", "PSOE"], "es-vox": ["Vox", "Vox"],
+      "es-salf": ["Se Acabó La Fiesta", "SALF"],
       "es-fa": ["Frente Amplio", "FA"], "es-erc": ["Esquerra Republicana de Catalunya", "ERC"], "es-bildu": ["EH Bildu", "Bildu"],
       "es-junts": ["Junts per Catalunya", "Junts"], "es-pnv": ["Partido Nacionalista Vasco", "PNV"],
     },
@@ -203,7 +205,7 @@ export const NATIVE: Record<string, { lang: string; names: Record<string, [name:
   it24: {
     lang: "it",
     names: {
-      "it-ln": ["Lista Nazionale", "LN"], "it-ppi": ["Partito Popolare Italiano", "PPI"], "it-psu": ["Partito Socialista Unitario", "PSU"],
+      "it-ln": ["Partito Nazionale Fascista", "PNF"], "it-ppi": ["Partito Popolare Italiano", "PPI"], "it-psu": ["Partito Socialista Unitario", "PSU"],
       "it-psi": ["Partito Socialista Italiano", "PSI"], "it-pcdi": ["Partito Comunista d'Italia", "PCdI"], "it-lib": ["Liberali", "Lib"],
       "it-pri": ["Partito Repubblicano Italiano", "PRI"], "it-pdsi": ["Partito Democratico Sociale Italiano", "PDSI"],
     },

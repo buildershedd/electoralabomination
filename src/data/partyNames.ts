@@ -296,6 +296,11 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
     ru: ["Vox", "Vox"], he: ["ווקס", "Vox"], la: ["Vox", "Vox"], oe: ["Vox", "Vox"],
     ko: ["복스", "Vox"], ja: ["Vox", "Vox"], tl: ["Vox", "Vox"], haw: ["Vox", "Vox"], zh: ["呼声党", "Vox"],
   }),
+  "es-salf": T({
+    es: ["Se Acabó La Fiesta", "SALF"], de: ["Die Feier ist vorbei", "SALF"], fr: ["La fête est finie", "SALF"], it: ["La festa è finita", "SALF"],
+    ru: ["Вечери́нка зако́нчилась", "SALF"], he: ["המסיבה נגמרה", "SALF"], la: ["Festum finitum est", "SALF"], oe: ["Sēo feorm is ġeendod", "SALF"],
+    ko: ["파티는 끝났다", "SALF"], ja: ["パーティーは終わった", "SALF"], tl: ["Tapos na ang Pista", "SALF"], haw: ["Pau ka pāʻina", "SALF"], zh: ["狂欢已结束", "SALF"],
+  }),
   "es-fa": T({
     es: ["Frente Amplio", "FA", "el Frente Amplio"], de: ["Breite Front", "FA", "die Breite Front"], fr: ["Front ample", "FA", "le Front ample"], it: ["Fronte Ampio", "FA", "il Fronte Ampio"],
     ru: ["Широ́кий фронт", "FA", "Широ́кий фронт"], he: ["החזית הרחבה", "FA", "החזית הרחבה"], la: ["Frons lata", "FA", "Frons lata"], oe: ["Wīd front", "FA", "se wīda front"],
@@ -322,9 +327,9 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
     ko: ["바스크 민족당", "PNV"], ja: ["バスク民族党", "PNV"], tl: ["Partido Nasyonalista ng Basque", "PNV"], haw: ["ʻAoʻao Lāhui Vasko", "PNV"], zh: ["巴斯克民族主义党", "PNV"],
   }),
   "it-ln": T({
-    es: ["Lista Nacional", "LN", "la Lista Nacional"], de: ["Nationale Liste", "LN", "die Nationale Liste"], fr: ["Liste nationale", "LN", "la Liste nationale"], it: ["Lista Nazionale", "LN", "la Lista Nazionale"],
-    ru: ["Национа́льный спи́сок", "LN", "Национа́льный спи́сок"], he: ["הרשימה הלאומית", "LN", "הרשימה הלאומית"], la: ["Ordo nationalis", "LN", "Ordo nationalis"], oe: ["Þēodlic tramet", "LN", "se þēodlica tramet"],
-    ko: ["국민명부", "LN", "국민명부"], ja: ["国家名簿", "LN", "国家名簿"], tl: ["Pambansang Talaan", "LN", "ang Pambansang Talaan"], haw: ["Papa Inoa Lāhui", "LN", "ka papa inoa lāhui"], zh: ["国家名单", "LN", "国家名单"],
+    es: ["Partido Nacional Fascista", "PNF", "los fascistas"], de: ["Nationalfaschistische Partei", "PNF", "die Faschisten"], fr: ["Parti national fasciste", "PNF", "les fascistes"], it: ["Partito Nazionale Fascista", "PNF", "i fascisti"],
+    ru: ["Национа́льная фаши́стская па́ртия", "PNF", "фаши́сты"], he: ["המפלגה הפשיסטית הלאומית", "PNF", "הפשיסטים"], la: ["Factio nationalis fascistica", "PNF", "Fascistae"], oe: ["Þēodlic fascesġeferrǣden", "PNF", "þā fasces"],
+    ko: ["국가파시스트당", "PNF", "파시스트"], ja: ["国家ファシスト党", "PNF", "ファシスト"], tl: ["Partido Pambansang Pasista", "PNF", "ang mga pasista"], haw: ["ʻAoʻao Fasista Lāhui", "PNF", "nā fasista"], zh: ["国家法西斯党", "PNF", "法西斯党"],
   }),
   "it-ppi": T({
     es: ["Partido Popular Italiano", "PPI"], de: ["Italienische Volkspartei", "PPI"], fr: ["Parti populaire italien", "PPI"], it: ["Partito Popolare Italiano", "PPI"],
@@ -373,6 +378,18 @@ for (const block of Object.values(NATIVE)) {
     list.push([pair[0], pair[1]]);
     ALIAS.set(id, list);
   }
+}
+// Names this slate used to ship with. A saved scenario that still has them has not been renamed.
+const FORMER: Record<string, PartyTrio[]> = {
+  "it-ln": [
+    ["National List", "LN", "the National List"],
+    ["Lista Nazionale", "LN", "la Lista Nazionale"],
+  ],
+};
+for (const [id, forms] of Object.entries(FORMER)) {
+  const list = ALIAS.get(id) ?? [];
+  list.push(...forms);
+  ALIAS.set(id, list);
 }
 
 function formsOf(id: string): PartyTrio[] {
