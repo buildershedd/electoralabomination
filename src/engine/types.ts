@@ -115,6 +115,8 @@ export interface DistrictResult {
   margin: number;
   /** the district's own ideology position [economic, diplomatic, cultural] */
   pos?: Vec3;
+  /** whole votes per party, once the precinct count is in */
+  votes?: number[];
 }
 
 export interface EntityResult {

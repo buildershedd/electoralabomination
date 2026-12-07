@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-06 · Grok
+- An expanded place's precincts show how many people live there, how many votes were cast (and for whom), and whether the precinct is rural, suburban, or urban. The same people and vote totals are on its county tips. The place's page has a precinct table.
+- The tally, state panel, district tips, result tables, hemicycle, tickets, parties, canvass, terminal, and the night boards show the number of votes next to the percent. On the national night board the popular vote sits beside the electoral votes. The national total appears only once every place has been counted.
+
 ## 2026-12-05 (morning) · Grok
 - Cities, towns, and roads start off. The three switches are still there; a choice already saved in the browser stays as it was.
 - Party templates (Germany, Britain, Korea, Japan, Russia, Israel, Weimar) show their parties in every language, not only the home one. A renamed party is left alone. Mandarin is the 14th language (中文). The Russian catalog, place names, and those party names carry stress marks (U+0301).

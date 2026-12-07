@@ -16,7 +16,7 @@ import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
 import { Contest, ElectionPick } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
-import { cssColor, fmt, pct, signed } from "./util.ts";
+import { cssColor, fmt, nationalBallots, pct, signed } from "./util.ts";
 
 type Role = "pres" | "vp";
 
@@ -290,6 +290,7 @@ export default function TicketCards() {
     .filter(({ p, j }) => !settings.removed.includes(p.id) && (run.totals[j] > 0 || run.votes[j] >= 1))
     .sort((a, b) => run.totals[b.j] - run.totals[a.j] || run.votes[b.j] - run.votes[a.j])
     .slice(0, 4);
+  const ballots = nationalBallots(run);
   return (
     <section className="tcards" aria-label={t("tk.cards")}>
       {shown.map(({ p, j }) => {
@@ -313,7 +314,7 @@ export default function TicketCards() {
               <span className="tcard-num">
                 <b>{fmt(run.totals[j])}</b>
                 <span>{t("tk.evLabel")}</span>
-                <span>{t("hemi.ofVote", { p: pct(run.votes[j]) })}</span>
+                <span>{t("hemi.ofVote", { p: pct(run.votes[j]) })}{ballots ? ` · ${fmt(ballots[j])}` : ""}</span>
               </span>
             </div>
             {won && <span className="tcard-win">✓ {t("tk.winner")}</span>}

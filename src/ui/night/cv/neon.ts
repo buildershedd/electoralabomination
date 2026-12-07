@@ -232,8 +232,8 @@ export class NeonPainter {
         const yy = ty + 66 + i * 32;
         g.fillStyle = pc(night.parties[j]);
         g.fillRect(tx + 14, yy - 14, 12, 12);
-        text(g, f, names.screen(j), tx + 34, yy - 3, { size: 16, color: "#222", max: 180 });
-        text(g, f, pct(v * 100, 1), tx + tw - 14, yy - 3, { size: 16, weight: 700, color: "#121212", align: "right" });
+        text(g, f, names.screen(j), tx + 34, yy - 3, { size: 16, color: "#222", max: 130 });
+        text(g, f, `${fmt(v * x.votes)}  ${pct(v * 100, 1)}`, tx + tw - 14, yy - 3, { size: 16, weight: 700, color: "#121212", align: "right" });
         if (x.status === "called" && j === x.c.winner) text(g, f, "✓", tx + 222, yy - 3, { size: 16, weight: 900, color: "#2e7d32" });
       });
     }

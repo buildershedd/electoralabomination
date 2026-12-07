@@ -128,7 +128,8 @@ function Ladder({ districts, parties, drawn }: { districts: DistrictResult[]; pa
               .map(([v, j]) => (
                 <span key={j} className="tip-row">
                   <i style={{ background: cssColor(parties[j]) }} />
-                  {parties[j].short} <em>{pct(v * 100)}</em>
+                  {parties[j].short}
+                  {d.votes ? ` ${fmt(d.votes[j])}` : ""} <em>{pct(v * 100)}</em>
                 </span>
               ))}
         </div>
@@ -266,7 +267,7 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
                   )}
                 </span>
                 <span className="dl-shares">
-                  {top.slice(0, 3).map(([v, j]) => `${parties[j].short} ${pct(v * 100)}`).join(" · ")}
+                  {top.slice(0, 3).map(([v, j]) => `${parties[j].short}${d.votes ? ` ${fmt(d.votes[j])}` : ""} ${pct(v * 100)}`).join(" · ")}
                   {plan && plan.n === ds.length ? ` · ${t("sp.people", { n: plan.dPop[i] })}` : ""}
                 </span>
               </button>
@@ -349,7 +350,7 @@ export default function StatePanel() {
                 <Symbol party={run.parties[j]} />
                 {run.parties[j].name}
               </th>
-              <td>{pct(e.shares[j])}</td>
+              <td className="nowrap">{e.counted ? `${fmt(e.counted[j])} · ${pct(e.shares[j])}` : pct(e.shares[j])}</td>
               <td className="strong">{fmt(e.seats[j] - (e.listSeats?.[j] ?? 0))}</td>
               {e.listSeats && <td className="strong">{fmt(e.listSeats[j])}</td>}
             </tr>

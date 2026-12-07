@@ -235,7 +235,7 @@ function Panel({ party, name, share, votes, won, settings, ev }: { party: PartyD
       <div className="nb-mw-who">
         <span>{party.name}</span>
         <b>{name}</b>
-        <em>{ev !== undefined ? t("n.ev", { n: ev }) : fmt(votes)}</em>
+        <em>{ev !== undefined ? `${t("n.ev", { n: ev })} · ${fmt(votes)}` : fmt(votes)}</em>
       </div>
       <div className="nb-mw-pct">
         <b>{share > 0 ? num(share * 100, 1) : "—"}</b>

@@ -83,7 +83,7 @@ function shadeShares(s: ArrayLike<number>, parties: PartyDef[], th: Theme): MapI
 }
 
 /** Population-weighted (turnout, else people) mean of member units' shares. */
-function rollShares(votes: ArrayLike<number>, pop: ArrayLike<number>, src: Float64Array, members: number[], P: number): Float64Array {
+export function rollShares(votes: ArrayLike<number>, pop: ArrayLike<number>, src: Float64Array, members: number[], P: number): Float64Array {
   const out = new Float64Array(P);
   let w = 0;
   const n = P > 0 ? src.length / P : 0;
@@ -98,6 +98,29 @@ function rollShares(votes: ArrayLike<number>, pop: ArrayLike<number>, src: Float
   return out;
 }
 
+/** People in these units, and their ballots once the precinct count is in (not the historical turnout weight). */
+export function rollAbs(
+  us: { s: Float64Array; w: Float64Array; counted: boolean },
+  pop: ArrayLike<number>,
+  members: number[],
+  P: number,
+): { pop: number; cast: number; votes: Float64Array | null } {
+  let people = 0;
+  let cast = 0;
+  const votes = us.counted ? new Float64Array(P) : null;
+  const n = us.w.length;
+  for (const i of members) {
+    if (i < 0 || i >= n) continue;
+    people += pop[i] || 0;
+    if (!votes) continue;
+    const w = us.w[i] || 0;
+    cast += w;
+    const o = i * P;
+    for (let j = 0; j < P; j++) votes[j] += us.s[o + j] * w;
+  }
+  return { pop: people, cast, votes };
+}
+
 function settleLabel(id: string, i: number): string | null {
   const k = settlement(id, i);
   if (k === "u") return t("gm.urban");
@@ -106,7 +129,7 @@ function settleLabel(id: string, i: number): string | null {
   return null;
 }
 
-function kindLabel(k: "r" | "s" | "u"): string {
+export function kindLabel(k: "r" | "s" | "u"): string {
   return t(k === "u" ? "gm.urban" : k === "s" ? "gm.suburban" : "gm.rural");
 }
 
@@ -128,7 +151,7 @@ function faded(f: MapItem["fill"], th: Theme): MapItem["fill"] {
 
 /** Current-scenario shares for every county (fractions), plus plurality index and margin, by each county's own ideology. */
 export function allCountyResults(geo: GeoData, run: RunResult, s: Settings) {
-  const out = new Map<number, { s: number[]; w: number; win: number; margin: number }>();
+  const out = new Map<number, { s: number[]; w: number; win: number; margin: number; ballots?: number }>();
   const eff = withTickets(s);
   for (const e of run.entities) {
     const fips = ID_TO_FIPS.get(e.id);
@@ -433,15 +456,16 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     if (expanded) {
       let xn = 0;
-      const xCounties: { place: string; name: string; shares: Float64Array | null }[] = [];
+      const xCounties: { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] = [];
       const countyLayer = openNational && layer === "counties";
-      const rolled = new Map<string, { s: Float64Array; t: ArrayLike<number>; pop: ArrayLike<number> } | null>();
+      const rolled = new Map<string, { s: Float64Array; w: Float64Array; counted: boolean; t: ArrayLike<number>; pop: ArrayLike<number> } | null>();
       const placeRoll = (id: string, stateShares: number[]) => {
         if (rolled.has(id)) return rolled.get(id) ?? null;
         ensurePlace(id);
         const u = getUnits(id);
         const def = u ? sim.entities.find((x) => x.id === id) : undefined;
-        const hit = u && def ? { s: sim.unitShares(def, u, withTickets(settings), stateShares).s, t: u.t, pop: u.pop } : null;
+        const us = u && def ? sim.unitShares(def, u, withTickets(settings), stateShares) : null;
+        const hit = us && u ? { s: us.s, w: us.w, counted: us.counted, t: u.t, pop: u.pop } : null;
         rolled.set(id, hit);
         return hit;
       };
@@ -454,15 +478,22 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             const P = run.parties.length;
             ad.counties.forEach((c, ci) => {
               let shares: Float64Array | null = null;
+              let pop = 0;
+              let cast = 0;
+              let votes: Float64Array | null = null;
               let fill: MapItem["fill"] = entityFill(e, run.parties, th);
               if (hit) {
                 const members: number[] = [];
                 for (const pr of ad.precincts) if (pr.county === ci) for (const i of pr.units) members.push(i);
                 shares = rollShares(hit.t, hit.pop, hit.s, members, P);
+                const abs = rollAbs(hit, hit.pop, members, P);
+                pop = abs.pop;
+                cast = abs.cast;
+                votes = abs.votes;
                 fill = shadeShares(shares, run.parties, th);
               }
               items.push({ path: c.path, id: XCO0 + xn, fill });
-              xCounties.push({ place: p.id, name: c.name, shares });
+              xCounties.push({ place: p.id, name: c.name, shares, pop, cast, votes });
               xn++;
             });
             return;
@@ -473,7 +504,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       });
       return { items, index, xCounties };
     }
-    return { items, index, xCounties: [] as { place: string; name: string; shares: Float64Array | null }[] };
+    return { items, index, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version]);
 
@@ -532,14 +563,16 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           if (selDef) {
             const us = sim.unitShares(selDef, units, withTickets(settings), sel.shares);
             const shares: Float64Array[] = [];
+            const stats: { pop: number; cast: number; votes: Float64Array | null }[] = [];
             const items: MapItem[] = ad.counties.map((c, ci) => {
               const members: number[] = [];
               for (const pr of ad.precincts) if (pr.county === ci) for (const i of pr.units) members.push(i);
               const sh = rollShares(units.t, units.pop, us.s, members, P);
               shares.push(sh);
+              stats.push(rollAbs(us, units.pop, members, P));
               return { path: c.path, id: DETAIL0 + ci, fill: shadeShares(sh, run.parties, th) };
             });
-            return { items, kind: "xcounties" as const, shares, admin: ad };
+            return { items, kind: "xcounties" as const, shares, stats, admin: ad };
           }
         }
         if (!adminFailed(selected)) return null;
@@ -554,12 +587,14 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (selDef) {
           const us = sim.unitShares(selDef, units, withTickets(settings), sel.shares);
           const shares: Float64Array[] = [];
+          const stats: { pop: number; cast: number; votes: Float64Array | null }[] = [];
           const items: MapItem[] = ad.precincts.map((pr) => {
             const sh = rollShares(units.t, units.pop, us.s, pr.units, P);
             shares.push(sh);
+            stats.push(rollAbs(us, units.pop, pr.units, P));
             return { path: pr.path, id: DETAIL0 + shares.length - 1, fill: shadeShares(sh, run.parties, th) };
           });
-          return { items, kind: "admins" as const, shares, P, admin: ad };
+          return { items, kind: "admins" as const, shares, P, admin: ad, stats };
         }
       }
       if (!adminFailed(selected)) return null;
@@ -675,7 +710,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         <b className="dtip-head">
           {e.name} · {t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total })}
         </b>
-        <ResultTable shares={e.shares} seats={e.seats} turnout={fips ? geo.stateVotes.get(fips)?.[2] : undefined} parties={run.parties} settings={settings} winner={e.plurality} />
+        <ResultTable shares={e.shares} seats={e.seats} votes={e.counted} turnout={!e.counted && fips ? geo.stateVotes.get(fips)?.[2] : undefined} parties={run.parties} settings={settings} winner={e.plurality} />
       </div>
     );
   };
@@ -694,7 +729,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         .map(([v, j]) => (
           <span key={j} className="tip-row">
             <i style={{ background: colorOf(run.parties[j], th.dark) }} />
-            {run.parties[j].short} {fmt(v)} <em>{pct(e.shares[j])}</em>
+            {run.parties[j].short} {fmt(v)}{e.counted ? ` · ${fmt(e.counted[j])}` : ""} <em>{pct(e.shares[j])}</em>
           </span>
         ))}
       {(() => {
@@ -704,15 +739,16 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       {!selected && <span className="tip-hint">{t("gm.clickOpen")}</span>}
     </>
   );
-  const rows = (s: ArrayLike<number>, off: number, P: number) =>
-    Array.from({ length: P }, (_, j) => [s[off + j], j])
+  const rows = (s: ArrayLike<number>, off: number, P: number, ballots?: ArrayLike<number> | null) =>
+    Array.from({ length: P }, (_, j) => [s[off + j], j] as [number, number])
       .filter(([x]) => x > 0.005)
-      .sort((x, y) => y[0] - x[0])
+      .sort((a, b) => b[0] - a[0])
       .slice(0, 3)
       .map(([x, j]) => (
         <span key={j} className="tip-row">
           <i style={{ background: colorOf(run.parties[j], th.dark) }} />
-          {run.parties[j].short} <em>{pct(x * 100)}</em>
+          {run.parties[j].short}
+          {ballots ? ` ${fmt(ballots[j])}` : ""} <em>{pct(x * 100)}</em>
         </span>
       ));
 
@@ -734,12 +770,15 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (!pr) return null;
         const county = detailLayer.admin.counties[pr.county]?.name ?? "";
         const sh = detailLayer.shares[k];
+        const st = detailLayer.stats[k];
         return (
           <>
             <b>{featureName(pr.name)}</b>
             {county ? <span>{featureName(county)}</span> : null}
             <span>{kindLabel(pr.kind)}</span>
-            {sh && rows(sh, 0, sh.length)}
+            {st && st.pop > 0 ? <span>{t("gm.people", { n: st.pop })}</span> : null}
+            {st?.votes ? <span>{t("gm.ballots", { n: st.cast })}</span> : null}
+            {sh && rows(sh, 0, sh.length, st?.votes)}
           </>
         );
       }
@@ -754,14 +793,20 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             ? t("gm.precinctIn", { county: cname })
             : t("gm.countyResult", { county: cname });
         const cls = settleLabel(sel.id, k);
+        const cast = detailLayer.us.counted ? detailLayer.us.w[k] : 0;
+        const ballots = detailLayer.us.counted
+          ? Array.from({ length: detailLayer.P }, (_, j) => detailLayer.us.s[k * detailLayer.P + j] * cast)
+          : null;
         return (
           <>
             <b>{title}</b>
             {cls ? <span>{cls}</span> : null}
+            <span>{t("gm.people", { n: units.pop[k] })}</span>
             <span>
               {t("gm.votesIn", { n: units.t[k], year: fmt(units.names ? 2021 : 2024) })}
             </span>
-            {rows(detailLayer.us.s, k * detailLayer.P, detailLayer.P)}
+            {ballots ? <span>{t("gm.ballots", { n: cast })}</span> : null}
+            {rows(detailLayer.us.s, k * detailLayer.P, detailLayer.P, ballots)}
             {c && <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />}
           </>
         );
@@ -773,7 +818,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           <>
             <b>{featureName(c.name)}</b>
             <span>{t("gm.people2020", { n: c.pop })}</span>
-            {rows(r.s, 0, r.s.length)}
+            {r.ballots != null ? <span>{t("gm.ballots", { n: r.ballots })}</span> : null}
+            {rows(r.s, 0, r.s.length, r.ballots != null ? r.s.map((x) => x * r.ballots!) : null)}
             <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />
           </>
         ) : null;
@@ -781,10 +827,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (detailLayer.kind === "xcounties") {
         const c = detailLayer.admin.counties[k];
         const sh = detailLayer.shares[k];
+        const st = detailLayer.stats[k];
         return c ? (
           <>
             <b>{featureName(c.name)}</b>
-            {sh && rows(sh, 0, sh.length)}
+            {st && st.pop > 0 ? <span>{t("gm.people", { n: st.pop })}</span> : null}
+            {st?.votes ? <span>{t("gm.ballots", { n: st.cast })}</span> : null}
+            {sh && rows(sh, 0, sh.length, st?.votes)}
           </>
         ) : null;
       }
@@ -804,7 +853,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             {featureName(xc.name)}
             {e ? `, ${e.id}` : ""}
           </b>
-          {xc.shares && rows(xc.shares, 0, xc.shares.length)}
+          {xc.pop > 0 ? <span>{t("gm.people", { n: xc.pop })}</span> : null}
+          {xc.votes ? <span>{t("gm.ballots", { n: xc.cast })}</span> : null}
+          {xc.shares && rows(xc.shares, 0, xc.shares.length, xc.votes)}
           <span className="tip-hint">{t("gm.clickOpen")}</span>
         </>
       );
@@ -829,7 +880,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             {featureName(c.name)}, {e.id}
           </b>
           <span>{t("gm.people2020", { n: c.pop })}</span>
-          {rows(r.s, 0, r.s.length)}
+          {r.ballots != null ? <span>{t("gm.ballots", { n: r.ballots })}</span> : null}
+          {rows(r.s, 0, r.s.length, r.ballots != null ? r.s.map((x) => x * r.ballots!) : null)}
           <Makeup comp={countyComposition(c.fips, decadeOf(settings.decade).id)} />
         </>
       ) : null;
@@ -976,13 +1028,14 @@ export default function GeoMap({ layer }: { layer: Layer }) {
 
 const ax = (v: number) => `${v > 0.05 ? "+" : v < -0.05 ? "−" : ""}${num(Math.abs(v))}`;
 
-export function DistrictTip({ name, dr, parties, pop }: { name: string; dr: { winner: number; margin: number; shares: number[]; pos?: number[] }; parties: PartyDef[]; pop?: number }) {
+export function DistrictTip({ name, dr, parties, pop }: { name: string; dr: { winner: number; margin: number; shares: number[]; votes?: number[]; pos?: number[] }; parties: PartyDef[]; pop?: number }) {
   const th = useTheme();
   return (
     <>
       <b>{t("gm.district", { name })}</b>
       <span>{dr.winner >= 0 ? t("gm.by", { party: parties[dr.winner].short, m: num(dr.margin * 100) }) : t("gm.noWinner")}</span>
       {pop !== undefined && <span>{t("gm.people", { n: pop })}</span>}
+      {dr.votes && <span>{t("gm.ballots", { n: dr.votes.reduce((a, b) => a + b, 0) })}</span>}
       {dr.pos && (
         <span className="tip-axes">
           {t("gm.axes", { a: ax(dr.pos[0]), b: ax(dr.pos[1]), c: ax(dr.pos[2]) })}
@@ -990,14 +1043,15 @@ export function DistrictTip({ name, dr, parties, pop }: { name: string; dr: { wi
       )}
       {dr.shares.length > 0 &&
         dr.shares
-          .map((v, j) => [v, j])
+          .map((v, j) => [v, j] as [number, number])
           .filter(([v]) => v > 0.005)
-          .sort((x, y) => y[0] - x[0])
+          .sort((a, b) => b[0] - a[0])
           .slice(0, 3)
           .map(([v, j]) => (
             <span key={j} className="tip-row">
               <i style={{ background: colorOf(parties[j], th.dark) }} />
-              {parties[j].short} <em>{pct(v * 100)}</em>
+              {parties[j].short}
+              {dr.votes ? ` ${fmt(dr.votes[j])}` : ""} <em>{pct(v * 100)}</em>
             </span>
           ))}
     </>

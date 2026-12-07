@@ -12,6 +12,12 @@ export const colorOf = (p: PartyDef, dark: boolean) => (isVga() ? vgaPair(p.colo
 /** CSS value that follows the theme without re-rendering. */
 export const cssColor = (p: PartyDef) => (isVga() ? vgaPair(p.color)[0] : p.colorDark ? `light-dark(${p.color}, ${p.colorDark})` : p.color);
 
+/** Ballots per party for the whole map, only once every place has been counted. A partial sum is not the popular vote. */
+export function nationalBallots(run: RunResult): number[] | null {
+  if (!run.counted || run.entities.some((e) => !e.counted)) return null;
+  return run.counted;
+}
+
 /** Party indices ordered left → right (economic axis, then cultural). */
 export function ideologicalOrder(parties: PartyDef[]): number[] {
   return parties.map((_, j) => j).sort((a, b) => parties[a].pos[0] - parties[b].pos[0] || parties[a].pos[2] - parties[b].pos[2]);

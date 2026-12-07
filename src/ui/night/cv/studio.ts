@@ -503,7 +503,7 @@ export class StudioPainter {
         x.drawImage(this.stateMap.c, 652, 134, 820, 700);
       }
     } else {
-      [A, B].forEach((j, i) => panel(j, 140 + i * 174, p.now.counted ? p.now.popular[j] / p.now.counted : 0, t("n.ev", { n: p.now.ev[j] }), p.now.won && night.winner === j));
+      [A, B].forEach((j, i) => panel(j, 140 + i * 174, p.now.counted ? p.now.popular[j] / p.now.counted : 0, `${t("n.ev", { n: p.now.ev[j] })} · ${fmt(p.now.popular[j])}`, p.now.won && night.winner === j));
       if (!this.mapTex || this.mapKey !== `${p.minute}`) {
         this.mapKey = `${p.minute}`;
         this.mapTex = tex(820, 700, Math.min(1, this.k), this.mapTex ?? undefined);

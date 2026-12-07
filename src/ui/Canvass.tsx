@@ -50,6 +50,7 @@ export default function Canvass() {
                   ))}
                   <td className="nowrap">
                     {run.parties[s[0][1]].short} +{num(s[0][0] - (s[1]?.[0] ?? 0))}
+                    {e.counted ? ` · ${fmt(e.counted[s[0][1]])}` : ""}
                   </td>
                   {showDrawer && <td>{e.districts ? t(e.drawer === "R" ? "canvass.rep" : e.drawer === "D" ? "canvass.dem" : "canvass.fair") : ""}</td>}
                 </tr>

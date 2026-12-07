@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { RunCtx } from "./context.ts";
 import { Symbol } from "./Symbol.tsx";
-import { colorOf, fmt, ideologicalOrder, pct } from "./util.ts";
+import { colorOf, fmt, ideologicalOrder, nationalBallots, pct } from "./util.ts";
 import { t } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
 
@@ -242,6 +242,7 @@ export default function Hemicycle() {
   };
 
   const p = tip ? run.parties[tip.party] : null;
+  const ballots = nationalBallots(run);
   return (
     <figure className={full ? "hemi full" : "hemi"} ref={fig}>
       <div className="hemi-tools">
@@ -260,7 +261,7 @@ export default function Hemicycle() {
             <span>
               {t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: run.totals[tip.party] })} ({pct((run.totals[tip.party] / (run.totalSeats || 1)) * 100)})
             </span>
-            <span>{t("hemi.ofVote", { p: pct(run.votes[tip.party]) })}</span>
+            <span>{t("hemi.ofVote", { p: pct(run.votes[tip.party]) })}{ballots ? ` · ${fmt(ballots[tip.party])}` : ""}</span>
             {tip.seat !== null && <span className="tip-hint">{t("hemi.seat", { n: tip.seat })}</span>}
           </div>
         )}

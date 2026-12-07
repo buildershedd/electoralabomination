@@ -817,7 +817,7 @@ export class HudPainter {
       const top = x.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 2);
       return [
         { s: placeName(x.c), o: { size: 25, weight: 700, head: true, upper: true, color: ink, italic: this.L.italic } },
-        ...top.map(([v, j]) => ({ s: `${night.parties[j].short} ${pct(v * 100, 1)}`, o: { size: 24, weight: 700, color: pc(night.parties[j]) } })),
+        ...top.map(([v, j]) => ({ s: `${night.parties[j].short} ${fmt(v * x.votes)} ${pct(v * 100, 1)}`, o: { size: 24, weight: 700, color: pc(night.parties[j]) } })),
         { s: x.status === "called" ? "✓" : t("nb.in", { p: pct(x.r * 100, 0) }), o: { size: 18, color: ink === "#111111" ? "#5a6478" : "#9aa6c3" } },
       ];
     });

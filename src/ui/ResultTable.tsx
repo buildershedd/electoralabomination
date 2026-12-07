@@ -7,7 +7,7 @@ import { Avatar } from "./Tickets.tsx";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { Symbol } from "./Symbol.tsx";
 
-export function ResultTable({ shares, seats, turnout, parties, settings, winner, limit = 5, foot = true }: { shares: number[]; seats?: number[] | null; turnout?: number; parties: PartyDef[]; settings: Settings; winner: number; limit?: number; foot?: boolean }) {
+export function ResultTable({ shares, seats, turnout, votes, parties, settings, winner, limit = 5, foot = true }: { shares: number[]; seats?: number[] | null; turnout?: number; votes?: number[]; parties: PartyDef[]; settings: Settings; winner: number; limit?: number; foot?: boolean }) {
   const th = useTheme();
   const pres = settings.chamber === "president";
   const rows = shares
@@ -16,6 +16,8 @@ export function ResultTable({ shares, seats, turnout, parties, settings, winner,
     .sort((x, y) => y[0] - x[0])
     .slice(0, limit);
   const seatCol = !!seats && (!pres || seats.filter((x) => x > 0).length > 1);
+  const counted = !!(votes && votes.length === shares.length);
+  const showVotes = counted || !!turnout;
   const lead = rows.length > 1 ? rows[0][0] - rows[1][0] : rows[0]?.[0] ?? 0;
   return (
     <div className="rtable">
@@ -24,7 +26,7 @@ export function ResultTable({ shares, seats, turnout, parties, settings, winner,
           <tr>
             <th scope="col">{t(pres ? "tip.candidate" : "tally.party")}</th>
             {pres && <th scope="col">{t("tally.party")}</th>}
-            {!!turnout && <th scope="col">{t("tally.votes")}</th>}
+            {showVotes && <th scope="col">{t("tally.votes")}</th>}
             <th scope="col">{t("tip.pct")}</th>
             {seatCol && <th scope="col">{t(pres ? "canvass.electors" : "tally.seats")}</th>}
           </tr>
@@ -47,7 +49,7 @@ export function ResultTable({ shares, seats, turnout, parties, settings, winner,
                   )}
                 </th>
                 {pres && <td>{p.short}</td>}
-                {!!turnout && <td>{fmt((v / 100) * turnout)}</td>}
+                {showVotes && <td>{counted ? fmt(votes![j]) : fmt((v / 100) * turnout!)}</td>}
                 <td>{pct(v, 2)}</td>
                 {seatCol && <td>{fmt(seats![j])}</td>}
               </tr>
@@ -59,7 +61,7 @@ export function ResultTable({ shares, seats, turnout, parties, settings, winner,
         <div className="rt-foot">
           <span>
             {`${parties[rows[0][1]].short} +${num(lead)}`}
-            {turnout ? ` · ${t("tip.est")}` : ""}
+            {!counted && turnout ? ` · ${t("tip.est")}` : ""}
           </span>
           <span className="rt-bar" aria-hidden="true">
             {rows.map(([v, j]) => (

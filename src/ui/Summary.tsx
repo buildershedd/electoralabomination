@@ -1,7 +1,7 @@
 import { useContext, useEffect } from "react";
 import { setThemeSeed } from "../theme/fx.ts";
 import { RunCtx } from "./context.ts";
-import { cssColor, finding, fmt, ideologicalOrder, num, pct, plural } from "./util.ts";
+import { cssColor, finding, fmt, ideologicalOrder, nationalBallots, num, pct, plural } from "./util.ts";
 import { shownName, t, ucfirst } from "../i18n/core.ts";
 import { Avatar } from "./Tickets.tsx";
 import { defaultLogo } from "../data/logos.ts";
@@ -136,6 +136,7 @@ export default function Tally() {
   const order = ideologicalOrder(run.parties);
   const shown = order.filter((j) => run.totals[j] > 0 || run.votes[j] >= 1);
   // Gallagher least-squares index of disproportionality
+  const ballots = nationalBallots(run);
   const gallagher = Math.sqrt(0.5 * run.parties.reduce((a, _, j) => a + (run.votes[j] - (run.totals[j] / (run.totalSeats || 1)) * 100) ** 2, 0));
   const changed = run.totals.reduce((a, v, j) => a + Math.abs(v - (base.totals[j] ?? 0)), 0) / 2;
   const overhang = run.entities.reduce((a, e) => a + e.overhang, 0);
@@ -161,7 +162,7 @@ export default function Tally() {
                   <Symbol party={run.parties[j]} />
                   {run.parties[j].name}
                 </th>
-                <td>{pct(run.votes[j])}</td>
+                <td>{ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j])}` : pct(run.votes[j])}</td>
                 <td className="strong">{fmt(run.totals[j])}</td>
                 <td>{pct((run.totals[j] / (run.totalSeats || 1)) * 100)}</td>
                 <td className={d > 0 ? "up" : d < 0 ? "down" : ""}>{d === 0 ? "–" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}`}</td>

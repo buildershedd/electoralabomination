@@ -26,7 +26,7 @@ import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.t
 import { openInfobox } from "./Infobox.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { chooseChamber, chooseDecade, chooseElection, SYSTEMS } from "./Ballot.tsx";
-import { fmt, pct } from "./util.ts";
+import { fmt, nationalBallots, pct } from "./util.ts";
 
 type Kind = "in" | "out" | "ok" | "err" | "head";
 interface Row {
@@ -361,13 +361,14 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!app || !info) break;
         if (hidden) return [err(t("mys.hiddenTitle"))];
         const r = info.run;
+        const ballots = nationalBallots(r);
         const order = r.parties.map((_, j) => j).filter((j) => r.totals[j] > 0 || (r.votes[j] ?? 0) >= 0.5).sort((a, b) => r.totals[b] - r.totals[a]);
         return [
           out(`${chamberName(s)} - ${t("app.needed", { n: r.majority })}`, "head"),
           ...order.map((j) => {
             const p = localParty(r.parties[j]);
             const won = r.totals[j] >= r.majority ? " *" : "";
-            return out(`  ${pad(p.short, 6)}${bar(r.totals[j], r.totalSeats, 12)} ${fmt(r.totals[j])}${won}\n        ${p.name} - ${pct(r.votes[j] ?? 0, 1)}`);
+            return out(`  ${pad(p.short, 6)}${bar(r.totals[j], r.totalSeats, 12)} ${fmt(r.totals[j])}${won}\n        ${p.name} - ${pct(r.votes[j] ?? 0, 1)}${ballots ? `  ${fmt(ballots[j])}` : ""}`);
           }),
         ];
       }
@@ -383,7 +384,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
         const order = r.parties.map((_, j) => j).filter((j) => (e.shares[j] ?? 0) >= 0.5 || e.seats[j] > 0).sort((a, b) => e.shares[b] - e.shares[a]);
         return [
           out(`${e.id} - ${e.name} - ${fmt(e.total)} ${t("tty.seats")}`, "head"),
-          ...order.map((j) => out(`  ${pad(localParty(r.parties[j]).short, 6)}${bar(e.shares[j], 100, 12)} ${pct(e.shares[j], 1)}  ${e.seats[j] ? `[${e.seats[j]}]` : ""}`)),
+          ...order.map((j) => out(`  ${pad(localParty(r.parties[j]).short, 6)}${bar(e.shares[j], 100, 12)} ${pct(e.shares[j], 1)}${e.counted ? `  ${fmt(e.counted[j])}` : ""}  ${e.seats[j] ? `[${e.seats[j]}]` : ""}`)),
           ...(e.districts ? [out(`  ${t("tty.districts", { n: e.districts.length })}`)] : []),
           out(`  ${l.j >= 0 ? localParty(r.parties[l.j]).short : "-"} +${(l.margin * 100).toFixed(1)}`, "ok"),
         ];

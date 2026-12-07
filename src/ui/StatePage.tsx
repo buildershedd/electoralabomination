@@ -4,18 +4,19 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
-import { geo, useGeo } from "../state/geostore.ts";
+import { geo, useGeo, getAdmin, getUnits, ensurePlace } from "../state/geostore.ts";
 import { useTheme } from "../state/prefs.ts";
 import { compareNames, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { MapRefToggles } from "./mapref.tsx";
 import { ENTITIES } from "../data/base.ts";
-import { RunCtx } from "./context.ts";
-import GeoMap, { allCountyResults } from "./GeoMap.tsx";
+import { RunCtx, sim } from "./context.ts";
+import GeoMap, { allCountyResults, kindLabel, rollAbs, rollShares } from "./GeoMap.tsx";
 import StatePanel from "./StatePanel.tsx";
 import { SeatBar } from "./Summary.tsx";
 import { ResultTable } from "./ResultTable.tsx";
-import { chamberName, colorOf, fmt, num } from "./util.ts";
+import { chamberName, colorOf, fmt, num, pct } from "./util.ts";
+import { withTickets } from "../engine/tickets.ts";
 
 const FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,8 +75,9 @@ function CountyTable({ fips }: { fips: string }) {
                   <th scope="row">{featureName(c.name)}</th>
                   <td className="ct-lead" style={{ ["--pc" as string]: colorOf(p, th.dark) }}>
                     {p.short} +{num(r!.margin * 100)}
+                    {r!.ballots != null ? ` · ${fmt(r!.s[r!.win] * r!.ballots)}` : ""}
                   </td>
-                  <td>{fmt(c.t)}</td>
+                  <td>{r!.ballots != null ? fmt(r!.ballots) : fmt(c.t)}</td>
                   <td>{fmt(c.pop)}</td>
                 </tr>
               );
@@ -86,6 +88,91 @@ function CountyTable({ fips }: { fips: string }) {
       {limit < rows.length && (
         <button type="button" className="more" onClick={() => setLimit((l) => l + 200)}>
           {t("page.more", { n: rows.length - limit })}
+        </button>
+      )}
+    </section>
+  );
+}
+
+function PrecinctTable({ id }: { id: string }) {
+  const { run, settings } = useContext(RunCtx);
+  const th = useTheme();
+  const g = useGeo();
+  const [limit, setLimit] = useState(40);
+  const e = run.entities.find((x) => x.id === id);
+  const rows = useMemo(() => {
+    ensurePlace(id);
+    const ad = getAdmin(id);
+    const units = getUnits(id);
+    const def = sim.entities.find((x) => x.id === id);
+    if (!ad || !units || !def || !e) return [];
+    const us = sim.unitShares(def, units, withTickets(settings), e.shares);
+    const P = run.parties.length;
+    return ad.precincts
+      .map((pr, i) => {
+        const abs = rollAbs(us, units.pop, pr.units, P);
+        const sh = abs.votes ?? rollShares(units.t, units.pop, us.s, pr.units, P);
+        let win = 0;
+        let top = -1;
+        let second = 0;
+        let tot = 0;
+        const counted = !!abs.votes;
+        for (let j = 0; j < sh.length; j++) tot += sh[j];
+        for (let j = 0; j < sh.length; j++) {
+          const x = counted ? (tot > 0 ? sh[j] / tot : 0) : sh[j];
+          if (x > top) {
+            second = Math.max(second, top);
+            top = x;
+            win = j;
+          } else if (x > second) second = x;
+        }
+        return { i, name: pr.name, kind: pr.kind, pop: abs.pop, cast: abs.cast, votes: abs.votes, win, top, margin: Math.max(0, top - second) };
+      })
+      .sort((a, b) => compareNames(a.name, b.name));
+  }, [id, run, settings, e, g.version]);
+  if (!rows.length) return null;
+  return (
+    <section className="page-card counties-card">
+      <h3>{t("page.precincts")}</h3>
+      <div className="scroll">
+        <table className="county-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("page.precinct")}</th>
+              <th scope="col">{t("page.kind")}</th>
+              <th scope="col">{t("page.leader")}</th>
+              <th scope="col">{t("tally.votes")}</th>
+              <th scope="col">{t("page.people")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.slice(0, limit).map((row) => {
+              const p = run.parties[row.win];
+              return (
+                <tr key={row.i}>
+                  <th scope="row">{featureName(row.name)}</th>
+                  <td>{kindLabel(row.kind)}</td>
+                  <td className="ct-lead" style={{ ["--pc" as string]: p ? colorOf(p, th.dark) : undefined }}>
+                    {p && row.top > 0 ? (
+                      <>
+                        {p.short} +{num(row.margin * 100)}
+                        {row.votes ? ` · ${fmt(row.votes[row.win])}` : ""} · {pct(row.top * 100)}
+                      </>
+                    ) : (
+                      "–"
+                    )}
+                  </td>
+                  <td>{row.votes ? fmt(row.cast) : "–"}</td>
+                  <td>{fmt(row.pop)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {limit < rows.length && (
+        <button type="button" className="more" onClick={() => setLimit((l) => l + 200)}>
+          {t("page.morePrecincts", { n: rows.length - limit })}
         </button>
       )}
     </section>
@@ -154,7 +241,7 @@ export default function StatePage() {
         <div className="page-main">
           <section className="page-card">
             <h3>{t(settings.chamber === "president" && !district ? "page.candidates" : "page.results")}</h3>
-            <ResultTable shares={shares} seats={district ? null : e.seats} turnout={!district && fips ? geo?.stateVotes.get(fips)?.[2] : undefined} parties={run.parties} settings={settings} winner={district ? district.winner : e.plurality} limit={8} />
+            <ResultTable shares={shares} seats={district ? null : e.seats} votes={district ? district.votes : e.counted} turnout={!district && !e.counted && fips ? geo?.stateVotes.get(fips)?.[2] : undefined} parties={run.parties} settings={settings} winner={district ? district.winner : e.plurality} limit={8} />
           </section>
           <section className="page-card balance-card">
             <h3>{t("page.balance")}</h3>
@@ -169,6 +256,7 @@ export default function StatePage() {
       </div>
       <StatePanel />
       {!district && fips && <CountyTable fips={fips} />}
+      {!district && ENTITIES.some((x) => x.id === e.id && x.kind === "expanded") && <PrecinctTable id={e.id} />}
     </div>
     </>
   );

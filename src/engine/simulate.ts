@@ -49,7 +49,7 @@ function hashSeed(str: string): number {
 }
 
 /** The single district of an at-large place: the statewide vote. */
-function atLarge(sharesPct: number[], keep: boolean): DistrictResult {
+function atLarge(sharesPct: number[], keep: boolean, counted?: number[]): DistrictResult {
   let w = -1;
   let top = -1;
   let second = 0;
@@ -61,7 +61,12 @@ function atLarge(sharesPct: number[], keep: boolean): DistrictResult {
       w = j;
     } else if (x > second) second = x;
   });
-  return { shares: keep ? sharesPct.map((v) => v / 100) : [], winner: top > 0 ? w : -1, margin: top - second };
+  return {
+    shares: keep ? sharesPct.map((v) => v / 100) : [],
+    winner: top > 0 ? w : -1,
+    margin: top - second,
+    ...(counted ? { votes: counted.map((v) => Math.round(v)) } : {}),
+  };
 }
 
 /** Areas inside a place (districts, counties, precincts) placed by ideology; see Simulator.areaIdeology. */
@@ -126,7 +131,7 @@ export class Simulator {
     // each precinct's lean: its county's modelled result (the state's, without counties), moved by
     // how the precinct voted against its county last time, then balanced to the statewide vote
     const S = modelShares.map((v) => v / 100);
-    const cty = e.fips ? this.countyShares(e, s, modelShares) : new Map<number, { s: number[]; w: number }>();
+    const cty = e.fips ? this.countyShares(e, s, modelShares) : new Map<number, { s: number[]; w: number; ballots?: number }>();
     const iD = s.parties.findIndex((p) => p.id === "D");
     const iR = s.parties.findIndex((p) => p.id === "R");
     const lean = iD >= 0 && iR >= 0 ? this.precinctLean(u, cty) : null;
@@ -294,7 +299,9 @@ export class Simulator {
         sh[p] = x;
         if (x > top) { second = Math.max(second, top); top = x; w = p; } else if (x > second) second = x;
       }
-      out[q] = { shares: keep ? sh : [], winner: top > 0 ? w : -1, margin: top - second, pos: [ideo.pos[q * 3], ideo.pos[q * 3 + 1], ideo.pos[q * 3 + 2]] };
+      const votes = new Array<number>(P);
+      for (let p = 0; p < P; p++) votes[p] = Math.round(dv[q * P + p]);
+      out[q] = { shares: keep ? sh : [], votes, winner: top > 0 ? w : -1, margin: top - second, pos: [ideo.pos[q * 3], ideo.pos[q * 3 + 1], ideo.pos[q * 3 + 2]] };
     }
     return out;
   }
@@ -472,8 +479,8 @@ export class Simulator {
   }
 
   /** Current-scenario shares (fractions) for each county of place e, by ideology (see fitAreas). */
-  countyShares(e: EntityDef, s: Settings, stateShares: number[], geo: GeoData | null = this.geo): Map<number, { s: number[]; w: number }> {
-    const out = new Map<number, { s: number[]; w: number }>();
+  countyShares(e: EntityDef, s: Settings, stateShares: number[], geo: GeoData | null = this.geo): Map<number, { s: number[]; w: number; ballots?: number }> {
+    const out = new Map<number, { s: number[]; w: number; ballots?: number }>();
     const ids = e.fips && geo ? geo.byState.get(e.fips) : undefined;
     if (!geo || !ids?.length) return out;
     this.use(s);
@@ -508,7 +515,7 @@ export class Simulator {
         for (const ci of ids) {
           const v = sums.get(ci)!;
           const tot = v.reduce((a, b) => a + b, 0);
-          out.set(ci, { s: Array.from(v, (x) => (tot > 0 ? x / tot : 0)), w: tot });
+          out.set(ci, { s: Array.from(v, (x) => (tot > 0 ? x / tot : 0)), w: tot, ballots: tot });
         }
         return out;
       }
@@ -574,7 +581,7 @@ export class Simulator {
   }
 
   /** Current-scenario shares (fractions, [unit * P + party]) for each precinct of place e, by ideology. */
-  unitShares(e: EntityDef, u0: Units, s: Settings, stateShares: number[]): { s: Float64Array; w: Float64Array } {
+  unitShares(e: EntityDef, u0: Units, s: Settings, stateShares: number[]): { s: Float64Array; w: Float64Array; counted: boolean } {
     this.use(s);
     const u = this.unitsIn(u0);
     const ideo = this.areaIdeology(u, e, s.baseline, u.d, u.r, u.t, u.pop, u.area);
@@ -590,9 +597,9 @@ export class Simulator {
         wt[k] = tot;
         for (let j = 0; j < P; j++) sh[k * P + j] = tot > 0 ? c.votes[k * P + j] / tot : stateShares[j] / 100;
       }
-      return { s: sh, w: wt };
+      return { s: sh, w: wt, counted: true };
     }
-    return { s: this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.unitComps(u0) : null), w: ideo.w };
+    return { s: this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.unitComps(u0) : null), w: ideo.w, counted: false };
   }
 
   constructor(entities: EntityDef[], builtins: PartyDef[]) {
@@ -764,7 +771,7 @@ export class Simulator {
           return { list: this.districtsByIdeology(e, ideo, s, shares, keep, comps), drawn: true, key: got.plan.key, pending: false };
         }
         // one district for the whole place: its vote is the statewide vote
-        return { list: [atLarge(shares, keep)], drawn: true, key: got.plan.key, pending: false };
+        return { list: [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)], drawn: true, key: got.plan.key, pending: false };
       }
       return { list: districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep), drawn: false, key: null, pending: true };
     }
@@ -830,7 +837,7 @@ export class Simulator {
         if (n <= 0) {
           // the whole delegation elected statewide: shown as one statewide district (its seats are counted above)
           const one = this.geo && this.plans?.get(e.id, 1, false, null);
-          districts = [atLarge(shares, keep)];
+          districts = [atLarge(shares, keep, count?.counted)];
           drawn = !!one;
           pKey = one ? one.plan.key : null;
           return;

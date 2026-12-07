@@ -7,7 +7,7 @@ import { update, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
 import { Contest } from "./Ballot.tsx";
-import { fmt, num, pct } from "./util.ts";
+import { fmt, nationalBallots, num, pct } from "./util.ts";
 import { lang, localParty, plainParty, t, type Key } from "../i18n/core.ts";
 import { NATIVE, TEMPLATES } from "../data/templates.ts";
 import { eraParties } from "../data/eras.ts";
@@ -124,6 +124,7 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
 export default function Parties() {
   const s = useApp((st) => st.settings);
   const { run } = useContext(RunCtx);
+  const ballots = nationalBallots(run);
   const [editing, setEditing] = useState<string | null>(null);
   // Aero keeps the ribbon to one line per party: the swing slider lives in the party's window
   const aero = useTheme().id === "aero";
@@ -215,7 +216,7 @@ export default function Parties() {
                   <span className="rib-party-figs">
                     {on ? (
                       <>
-                        <span>{pct(run.votes[j] ?? 0)}</span>
+                        <span title={ballots ? fmt(ballots[j]) : undefined}>{ballots ? `${fmt(ballots[j])} · ` : ""}{pct(run.votes[j] ?? 0)}</span>
                         <b>{fmt(run.totals[j] ?? 0)}</b>
                         <span>{swing > 0 ? "+" : swing < 0 ? "−" : "±"}{num(Math.abs(swing))}</span>
                       </>
@@ -256,7 +257,7 @@ export default function Parties() {
                   <Symbol party={p} />
                   <span className="party-name">{p.name}</span>
                 </label>
-                <span className="party-fig">{on ? pct(run.votes[j] ?? 0) : t("parties.off")}</span>
+                <span className="party-fig" title={ballots ? fmt(ballots[j]) : undefined}>{on ? (ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j] ?? 0)}` : pct(run.votes[j] ?? 0)) : t("parties.off")}</span>
                 <span className="party-fig seats">{on ? fmt(run.totals[j] ?? 0) : ""}</span>
               </div>
               {on && (
