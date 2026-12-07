@@ -17,3 +17,7 @@ mac/ElectoralAbomination/Resources/data
 mac/ElectoralAbomination/Resources/logos
 mac/ElectoralAbomination/.build
 mac/ElectoralAbomination/build
+
+# Linux TTY program (tty/Makefile)
+tty/ea
+

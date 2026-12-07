@@ -15,6 +15,7 @@ import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 import { RIB_ICON, RibbonAppMenu, RibbonView } from "./Ribbon.tsx";
 import { WinSection } from "./PopWindow.tsx";
+import { openWizard } from "./Wizard.tsx";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
 export function openBallotTab(id: string) {
@@ -276,6 +277,7 @@ export default function Ballot() {
       {mode === "ribbon" && (
         <RibbonAppMenu
           items={[
+            { id: "wizard", label: t("wiz.open"), icon: RIB_ICON.wizard(32), run: openWizard },
             { id: "open", label: t("file.open"), icon: RIB_ICON.open(32), run: () => void pickScenarioFile().then(showFile) },
             { id: "save", label: t("file.save"), icon: RIB_ICON.save(32), run: () => void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then(showFile) },
             { id: "link", label: t(copied === "ok" ? "foot.copied" : copied === "fail" ? "foot.copyFail" : "foot.copy"), icon: RIB_ICON.link(32), run: link },

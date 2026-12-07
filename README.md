@@ -62,6 +62,10 @@ F3 map, F4 results, F5 resimulate, F6 hide or show the settings, F8 undo, F9 res
 Esc or q to go back). Parties are drawn in the
 16-colour console palette, bright for a clear lead and dim for a close one.
 
+There is also a separate Linux TTY program in C, `tty/`, which needs only a terminal: `./ea`
+for the full-screen setup and `./ea run` for one printed election. It is the state-level
+model (no precincts). See [tty/README.md](tty/README.md).
+
 ## Hiding the settings, Resimulate, wide screens
 
 The masthead has **Hide settings** / **Show settings** (remembered with the language and theme
@@ -132,7 +136,10 @@ with a logo shows it in full colour where its symbol goes, unless a symbol has b
 
 **Aero's ribbon icons** are from the Farm-Fresh Web Icons set by FatCow
 (https://www.fatcow.com/free-icons), licensed CC BY 3.0. They are embedded as data URLs in
-`src/themes-win.css` (`--ico-*`); the application menu credits them too.
+`src/themes-win.css` (`--ico-*`); the application menu credits them too. **Wizard**, on the
+Quick Access Toolbar and in the application menu, opens a Windows 7 setup wizard
+(`src/ui/Wizard.tsx`): chamber, decade, rules, size, places, starting point and parties,
+applied only when you click Finish.
 
 **Pre-render** draws the whole night ahead of time, frame by frame, and encodes it into a video
 (WebCodecs: H.264 in MP4, or VP9/VP8 in WebM, with small muxers in `cv/mux.ts`; MediaRecorder in slow

@@ -31,6 +31,7 @@ import { usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
 import { Display, togglePanel } from "./Display.tsx";
 import { Qat } from "./Ribbon.tsx";
+import { WizardHost } from "./Wizard.tsx";
 import { MapRefToggles } from "./mapref.tsx";
 export { togglePanel };
 
@@ -290,6 +291,7 @@ export default function App() {
         )}
       </main>
       {th.vga && <TtyBar />}
+      {ribbon && <WizardHost />}
       <RunCtx.Provider value={base}>
         <NightLayer />
       </RunCtx.Provider>

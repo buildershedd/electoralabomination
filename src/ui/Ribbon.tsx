@@ -6,6 +6,7 @@ import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
 import { t } from "../i18n/core.ts";
 import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
+import { openWizard } from "./Wizard.tsx";
 
 const svg = (body: ReactNode, size = 16) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -39,6 +40,15 @@ export const RIB_ICON = {
   scales: ico("scales"),
   people: ico("stances"),
   credits: ico("credits"),
+  wizard: (s?: number) =>
+    svg(
+      <>
+        <path d="M16 3l8 12H8z" fill="#3b78d8" stroke="#1d4c9e" strokeWidth="1.2" />
+        <path d="M9 15h14v3.2H9z" fill="#f0d060" stroke="#a07820" strokeWidth="1" />
+        <path d="M23.2 6.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z" fill="#ffe36b" />
+      </>,
+      s,
+    ),
 };
 
 export interface AppMenuItem {
@@ -113,6 +123,10 @@ export function Qat() {
       </button>
       <button type="button" title={t("foot.undo")} aria-label={t("foot.undo")} disabled={!canUndo} onClick={undo}>
         {RIB_ICON.undo(16)}
+      </button>
+      <button type="button" className="qat-wiz" title={t("wiz.open")} aria-label={t("wiz.open")} onClick={openWizard}>
+        {RIB_ICON.wizard(16)}
+        <span>{t("wiz.open")}</span>
       </button>
     </div>
   );
