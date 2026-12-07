@@ -6,6 +6,10 @@
 export const en = {
   // page
   "app.title": "Electoral Abomination",
+  "chrome.min": "Minimize",
+  "chrome.max": "Maximize",
+  "chrome.restore": "Restore",
+  "chrome.close": "Close",
   "app.tagline": "Rebuild American elections: any chamber size, any voting system, any parties.",
   "app.needed": "{n} needed",
   "app.loading": "Loading the ballot…",

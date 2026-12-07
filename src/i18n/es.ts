@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const es: Catalog = {
   "app.title": "Abominación Electoral",
+  "chrome.min": "Minimizar",
+  "chrome.max": "Maximizar",
+  "chrome.restore": "Restaurar",
+  "chrome.close": "Cerrar",
   "app.tagline": "Reconstruye las elecciones de Estados Unidos: cualquier tamaño de cámara, cualquier sistema de votación, cualquier partido.",
   "app.needed": "{n} necesarios",
   "app.loading": "Cargando la papeleta…",

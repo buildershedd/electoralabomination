@@ -3,6 +3,10 @@ import type { Catalog } from "./core.ts";
 export const zh: Catalog = {
   // page
   "app.title": "选举异象",
+  "chrome.min": "最小化",
+  "chrome.max": "最大化",
+  "chrome.restore": "还原",
+  "chrome.close": "关闭",
   "app.tagline": "重造美国选举：议院多大、用什么制度、有哪些政党，都由你来定。",
   "app.needed": "需要{n}",
   "app.loading": "选票加载中…",

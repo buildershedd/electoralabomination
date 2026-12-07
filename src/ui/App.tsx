@@ -32,6 +32,7 @@ import { installScenarioDrop } from "./scenarioFile.ts";
 import { Display, togglePanel } from "./Display.tsx";
 import { Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
+import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
 export { togglePanel };
 
@@ -217,6 +218,7 @@ export default function App() {
   if (th.id === "redmond")
     return (
       <RunCtx.Provider value={info}>
+        <WindowChrome />
         <RedmondApp
           parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: aboutJsx, live: info.live ? <LiveBar /> : null }}
         />
@@ -231,6 +233,7 @@ export default function App() {
   if (th.id === "terminal")
     return (
       <RunCtx.Provider value={info}>
+        <WindowChrome />
         <TerminalApp />
         <RunCtx.Provider value={base}>
           <NightLayer />
@@ -241,6 +244,7 @@ export default function App() {
 
   return (
     <RunCtx.Provider value={info}>
+      <WindowChrome />
       <header className="masthead">
         {ribbon && <Qat />}
         <div className="mast-text">

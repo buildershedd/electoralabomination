@@ -3,6 +3,10 @@ import type { Catalog } from "./core.ts";
 // Scots (Lallans). Walin = election, votin = voting, pairty = party.
 export const sco: Catalog = {
   "app.title": "Walin Abomination",
+  "chrome.min": "Mak wee",
+  "chrome.max": "Mak fou",
+  "chrome.restore": "Pit back",
+  "chrome.close": "Claise",
   "app.tagline": "Big American walins again: ony chaumer size, ony votin system, ony pairties.",
   "app.needed": "{n} needit",
   "app.loading": "Loadin the ballot…",

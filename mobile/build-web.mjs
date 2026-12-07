@@ -51,10 +51,10 @@ const res = await build({
   logLevel: "warning",
 });
 copyFileSync(join(PUB, "geo.json"), join(DIST, "geo.json"));
-for (const f of ["settle.json", "reference.json", "favicon.svg", "us-flag.svg"]) if (existsSync(join(PUB, f))) copyFileSync(join(PUB, f), join(DIST, f));
+for (const f of ["settle.json", "reference.json", "favicon.svg", "favicon.png", "apple-touch-icon.png", "us-flag.svg"]) if (existsSync(join(PUB, f))) copyFileSync(join(PUB, f), join(DIST, f));
 // the data the app fetches (not m/: the plan bins, already packed into mb/)
 for (const d of ["p", "g", "mb", "h", "xd", "fonts", "night", "tty", "logos", "cand", "sfx"]) if (existsSync(join(PUB, d))) cpSync(join(PUB, d), join(DIST, d), { recursive: true });
-const CSS = ["ballot.css", "styles.css", "themes.css", "themes-platform.css", "themes-retro.css", "themes-kit.css", "themes-hig.css", "themes-win.css", "themes-mobile.css"];
+const CSS = ["ballot.css", "styles.css", "themes.css", "themes-platform.css", "themes-retro.css", "themes-kit.css", "themes-hig.css", "themes-win.css", "themes-mobile.css", "themes-chrome.css"];
 const css = await transform(CSS.map((f) => readFileSync(join(SRC, f), "utf8").replace(/^@import[^;]*;\s*$/gm, "")).join("\n"), { loader: "css", minify: true, target: ["chrome123", "safari17.5", "firefox120"] });
 writeFileSync(join(DIST, "assets/app.css"), css.code);
 copyFileSync(join(here, "web/index.html"), join(DIST, "index.html"));

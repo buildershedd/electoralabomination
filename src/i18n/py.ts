@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const py: Catalog = {
   "app.title": "Xuǎn jǔ yì xiàng",
+  "chrome.min": "Zuì xiǎo huà",
+  "chrome.max": "Zuì dà huà",
+  "chrome.restore": "Huán yuán",
+  "chrome.close": "Guān bì",
   "app.tagline": "Zhòng zào měi guó xuǎn jǔ: yì yuàn duō dà, yòng shén me zhì dù, yǒu nǎ xiē zhèng dǎng, dōu yóu nǐ lái dìng.",
   "app.needed": "Xū yào {n}",
   "app.loading": "Xuǎn piào jiā zài zhōng …",

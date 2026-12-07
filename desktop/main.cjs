@@ -2,7 +2,7 @@
 // app carries (mobile/www). It is served on 127.0.0.1 because Chromium will
 // not fetch() the map files from file://. The " EAApp/" user agent is what
 // the page looks for to load the bundled fonts instead of Google Fonts.
-const { app, BrowserWindow, shell } = require("electron");
+const { app, BrowserWindow, shell, ipcMain } = require("electron");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -63,21 +63,43 @@ function startServer() {
 }
 
 let server;
+let win = null;
+
+ipcMain.on("ea:min", () => win?.minimize());
+ipcMain.on("ea:max", () => {
+  if (!win) return;
+  if (win.isMaximized()) win.unmaximize();
+  else win.maximize();
+});
+ipcMain.on("ea:close", () => win?.close());
+ipcMain.handle("ea:maximized", () => !!win?.isMaximized());
 
 async function open() {
   const started = await startServer();
   server = started.server;
-  const win = new BrowserWindow({
+  win = new BrowserWindow({
     width: 1280,
     height: 840,
     minWidth: 800,
     minHeight: 600,
     title: "Electoral Abomination",
     icon: path.join(__dirname, "build", "icon.png"),
+    frame: false,
+    backgroundColor: "#111111",
     autoHideMenuBar: process.platform !== "darwin",
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
   });
-  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/1.2.0`);
+  const tell = () => {
+    if (win && !win.isDestroyed()) win.webContents.send("ea:maximized", win.isMaximized());
+  };
+  win.on("maximize", tell);
+  win.on("unmaximize", tell);
+  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/3.2.2`);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url)) return { action: "allow" };
     shell.openExternal(url);

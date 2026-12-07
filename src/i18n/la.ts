@@ -4,6 +4,10 @@ import type { Catalog } from "./core.ts";
 // Numbers in running text are Roman; placeholders are turned into Roman numerals by the formatter.
 export const la: Catalog = {
   "app.title": "Abominatio Comitiorum",
+  "chrome.min": "Minue",
+  "chrome.max": "Amplifica",
+  "chrome.restore": "Restitue",
+  "chrome.close": "Claude",
   "app.tagline": "Comitia Americana refice: quaevis magnitudo camerae, quaevis ratio suffragandi, quaevis factio.",
   "app.needed": "{n} opus",
   "app.loading": "Tabella oneratur…",

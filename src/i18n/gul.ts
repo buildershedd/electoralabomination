@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const gul: Catalog = {
   "app.title": "De Lection Abomination",
+  "chrome.min": "Mek small",
+  "chrome.max": "Mek big",
+  "chrome.restore": "Put e back",
+  "chrome.close": "Shet",
   "app.tagline": "Build de American lection dem ova: any size chamber, any way fuh vote, any paaty.",
   "app.needed": "{n} wa e need",
   "app.loading": "De ballot da load…",

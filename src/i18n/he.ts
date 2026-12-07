@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const he: Catalog = {
   "app.title": "התועבה הבחירתית",
+  "chrome.min": "מזער",
+  "chrome.max": "הגדל",
+  "chrome.restore": "שחזר",
+  "chrome.close": "סגור",
   "app.tagline": "בנו מחדש את הבחירות בארצות הברית: כל גודל של בית, כל שיטת בחירות, כל מפלגה.",
   "app.needed": "נדרשים {n}",
   "app.loading": "טוען את פתק ההצבעה…",

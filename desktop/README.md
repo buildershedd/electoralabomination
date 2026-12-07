@@ -11,3 +11,5 @@ then from this folder:
 
 `release/` gets an AppImage and a zip of the Mac app. The Mac app is unsigned:
 right-click it and choose Open the first time. Apple Silicon Macs run it through Rosetta.
+The window has no system frame. Minimize, maximize and close are drawn in the page, in the
+colours of whichever theme is on.

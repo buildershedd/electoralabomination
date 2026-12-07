@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const ja: Catalog = {
   "app.title": "選挙の怪物",
+  "chrome.min": "最小化",
+  "chrome.max": "最大化",
+  "chrome.restore": "元に戻す",
+  "chrome.close": "閉じる",
   "app.tagline": "アメリカの選挙を作り直そう：議席数も、選挙制度も、政党も自由自在。",
   "app.needed": "{n}必要",
   "app.loading": "投票用紙を読み込み中…",

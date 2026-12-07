@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const nl: Catalog = {
   "app.title": "Electorale gruwel",
+  "chrome.min": "Minimaliseren",
+  "chrome.max": "Maximaliseren",
+  "chrome.restore": "Herstellen",
+  "chrome.close": "Sluiten",
   "app.tagline": "Bouw de Amerikaanse verkiezingen opnieuw: elke kameromvang, elk kiesstelsel, elke partij.",
   "app.needed": "{n} nodig",
   "app.loading": "Het stembiljet wordt geladen…",

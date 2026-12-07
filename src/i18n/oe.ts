@@ -3,6 +3,10 @@ import type { Catalog } from "./core.ts";
 // Old English: states are scīra, counties hundredas, districts gemǣru, precincts stefnstōwa, votes stefna.
 export const oe: Catalog = {
   "app.title": "Þe Abrōcene Þēodmōt",
+  "chrome.min": "Lǣssa",
+  "chrome.max": "Māra",
+  "chrome.restore": "Ednīwa",
+  "chrome.close": "Belūc",
   "app.tagline": "Getimbra eft þā Americaniscan cyras: ǣlce micelnesse þæs hūses, ǣlce wīsan þæs cēosennes, ǣlce geferrǣdena.",
   "app.needed": "{n} behōfe",
   "app.loading": "Se cyrbrēf hladeþ…",

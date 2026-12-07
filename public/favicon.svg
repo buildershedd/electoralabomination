@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#111111"/>
-  <ellipse cx="16" cy="16" rx="11" ry="7" fill="#FFFFFF"/>
-  <ellipse cx="16" cy="16" rx="6.2" ry="3.7" fill="#1B5FB4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <rect width="108" height="108" rx="24" fill="#170033"/>
+  <defs>
+    <linearGradient id="arch" x1="8" y1="54" x2="100" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f46ff"/>
+      <stop offset="0.48" stop-color="#9a2ad4"/>
+      <stop offset="1" stop-color="#e10600"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#arch)" d="M10 64a44 44 0 0 1 88 0h-18a26 26 0 0 0-52 0z"/>
+  <text x="54" y="90" text-anchor="middle" fill="#fff" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="30" font-weight="700">elab</text>
 </svg>

@@ -3,6 +3,10 @@ import type { Catalog } from "./core.ts";
 export const jam: Catalog = {
   // page
   "app.title": "Ilekshan Abomineshan",
+  "chrome.min": "Mek likkle",
+  "chrome.max": "Mek big",
+  "chrome.restore": "Put bak",
+  "chrome.close": "Kloos",
   "app.tagline": "Bil bak di Merikan ilekshan dem: eni saiz a di ous, eni vuot sistem, eni paati.",
   "app.needed": "{n} niid",
   "app.loading": "A luod di balat…",

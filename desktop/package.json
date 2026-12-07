@@ -22,7 +22,7 @@
     "asar": true,
     "npmRebuild": false,
     "directories": { "output": "release" },
-    "files": ["main.cjs", "package.json", "build/icon.png"],
+    "files": ["main.cjs", "preload.cjs", "package.json", "build/icon.png"],
     "extraResources": [{ "from": "../mobile/www", "to": "www" }],
     "mac": {
       "target": [{ "target": "zip", "arch": ["x64"] }],

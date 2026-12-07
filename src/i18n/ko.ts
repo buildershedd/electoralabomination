@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const ko: Catalog = {
   "app.title": "선거 괴물",
+  "chrome.min": "최소화",
+  "chrome.max": "최대화",
+  "chrome.restore": "복원",
+  "chrome.close": "닫기",
   "app.tagline": "미국 선거를 다시 짜 보세요: 의석 수도, 선거 제도도, 정당도 마음대로.",
   "app.needed": "{n}석 필요",
   "app.loading": "투표용지를 불러오는 중…",

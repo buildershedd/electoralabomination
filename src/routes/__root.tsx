@@ -10,6 +10,7 @@ import themesKitCss from "../themes-kit.css?url";
 import themesHigCss from "../themes-hig.css?url";
 import themesWinCss from "../themes-win.css?url";
 import themesMobileCss from "../themes-mobile.css?url";
+import themesChromeCss from "../themes-chrome.css?url";
 
 const APP_NAME = "Electoral Abomination";
 
@@ -27,6 +28,7 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
@@ -43,8 +45,9 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesHigCss },
       { rel: "stylesheet", href: themesWinCss },
       { rel: "stylesheet", href: themesMobileCss },
+      { rel: "stylesheet", href: themesChromeCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   component: () => (

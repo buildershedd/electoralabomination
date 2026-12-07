@@ -1,0 +1,154 @@
+/* Desktop window controls. Only the AppImage and the Mac zip set .ea-desk (the system frame is off). */
+
+:root.ea-desk { --ea-chrome-h: 32px; }
+:root.ea-desk body { padding-top: var(--ea-chrome-h); }
+:root.ea-desk :is(.sticky-bar, .top-stack, .live-bar, .masthead) { top: var(--ea-chrome-h); }
+:root.ea-desk :is(.tty-app, .nb-root, .ib-root, .hemi.full, .wiz-back) { top: var(--ea-chrome-h); }
+:root.ea-desk .mmc { height: calc(100dvh - var(--ea-chrome-h)); }
+
+.ea-chrome {
+  position: fixed; z-index: 4000; top: 0; left: 0; right: 0; height: var(--ea-chrome-h);
+  display: flex; align-items: center; box-sizing: border-box;
+  background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line);
+  font: 400 12px/1 var(--font); user-select: none; -webkit-app-region: drag;
+}
+.ea-chrome-title {
+  position: absolute; left: 0; right: 0; text-align: center; pointer-events: none;
+  padding: 0 148px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ea-chrome-btns {
+  position: absolute; top: 0; right: 0; height: 100%; display: flex; align-items: stretch;
+  -webkit-app-region: no-drag;
+}
+.ea-chrome button {
+  width: 46px; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; color: inherit; box-shadow: none; min-width: 0; min-height: 0;
+  display: grid; place-items: center; cursor: pointer; font: inherit;
+}
+.ea-chrome button svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 1.3; }
+.ea-chrome button:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.ea-chrome button:active { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.ea-chrome .ea-close:hover, .ea-chrome .ea-close:active { background: #c42b1c; color: #fff; }
+.ea-chrome button:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: -3px; }
+
+/* Aero and Vista: a glass caption bar, small glossy buttons, a red close. */
+:root:is([data-theme="aero"], [data-theme="view"]) { --ea-chrome-h: 30px; }
+:root[data-theme="aero"] .ea-chrome {
+  color: #1e395b; text-shadow: 0 0 6px #fff, 0 0 3px #fff; border: 0;
+  background: linear-gradient(#eaf4fc, #b9d6f2 46%, #7eb4e6 50%, #5c9ad6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+:root[data-theme="view"] .ea-chrome {
+  color: #04315c; text-shadow: 0 0 8px #fff; border: 0;
+  background: linear-gradient(#eaf8ff, #9fd6ff 42%, #3aa0e8 50%, #1568b8);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome-btns { align-items: center; padding-right: 5px; gap: 2px; }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome button {
+  width: 26px; height: 20px; align-self: center; border-radius: 3px; color: #16365c; text-shadow: none;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: linear-gradient(#f7fbff, #d5e7f8 45%, #b7d4ef 50%, #cfe4f6);
+  box-shadow: inset 0 0 0 1px rgba(40, 80, 130, 0.4);
+}
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome button:hover { border-color: #3c7fb1; }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close:hover,
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-chrome .ea-close:active {
+  color: #fff; border-color: #9a3412;
+  background: linear-gradient(#f6bcae, #ea7a64 45%, #d9481f 50%, #f08a52);
+}
+
+/* Windows 11 caption buttons on the mica. The painted fakes in the masthead stand down. */
+:root[data-family="fluent"] .ea-chrome { background: transparent; color: var(--fl-caption, var(--ink)); border-bottom: 0; }
+:root[data-family="fluent"] .ea-chrome button:hover { background: var(--fl-subtle, rgba(0, 0, 0, 0.06)); }
+:root.ea-desk[data-family="fluent"] .masthead { padding-inline-end: 16px; }
+:root.ea-desk[data-family="fluent"] .masthead::after { content: none; }
+
+/* Windows 8: flat squares, a red close. */
+:root[data-theme="metro"] .ea-chrome { background: #000; color: #fff; border: 0; }
+:root[data-theme="metro"] .ea-chrome button:hover { background: #333; }
+:root[data-theme="metro"] .ea-chrome .ea-close:hover { background: #e81123; color: #fff; }
+
+/* Windows 2000: a blue caption and small raised buttons. */
+:root[data-theme="redmond"] { --ea-chrome-h: 22px; }
+:root[data-theme="redmond"] .ea-chrome {
+  padding-left: 4px; border: 0; color: #fff; font: 700 11px/1 var(--font);
+  background: linear-gradient(90deg, #0a246a, #a6caf0);
+}
+:root[data-theme="redmond"] .ea-chrome-title { text-align: start; padding: 0 72px 0 4px; }
+:root[data-theme="redmond"] .ea-chrome-btns { align-items: center; gap: 2px; padding-right: 2px; }
+:root[data-theme="redmond"] .ea-chrome button {
+  width: 16px; height: 14px; color: #000; background: #d4d0c8;
+  border: 1px solid; border-color: #fff #404040 #404040 #fff;
+  box-shadow: inset 1px 1px 0 #fff;
+}
+:root[data-theme="redmond"] .ea-chrome .ea-close { margin-left: 2px; }
+:root[data-theme="redmond"] .ea-chrome button:hover,
+:root[data-theme="redmond"] .ea-chrome .ea-close:hover { background: #d4d0c8; color: #000; }
+:root[data-theme="redmond"] .ea-chrome button:active { border-color: #404040 #fff #fff #404040; }
+:root[data-theme="redmond"] .ea-chrome button svg { width: 8px; height: 8px; stroke-width: 1.6; }
+
+/* Mac OS X: traffic lights on the left of a pinstriped title bar. */
+:root[data-theme="aqua"] { --ea-chrome-h: 28px; }
+:root[data-theme="aqua"] .ea-chrome {
+  justify-content: center; border: 0; color: #000;
+  background: var(--aq-title-stripes, repeating-linear-gradient(180deg, #f6f6f6 0 1px, #dddddd 2px 4px));
+  border-bottom: 1px solid #8c8c8c; font: 400 13px/1 var(--font);
+}
+:root[data-theme="aqua"] .ea-chrome-btns { left: 8px; right: auto; align-items: center; gap: 6px; height: 100%; }
+:root[data-theme="aqua"] .ea-chrome button {
+  width: 13px; height: 13px; padding: 0; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="aqua"] .ea-chrome button svg { display: none; }
+:root[data-theme="aqua"] .ea-close { order: -2; background: radial-gradient(circle at 50% 32%, #ffd0c8, #e0402a 58%, #8d1c12); border-color: #9e2a1c; }
+:root[data-theme="aqua"] .ea-min { order: -1; background: radial-gradient(circle at 50% 32%, #fff1c4, #f0b429 58%, #8a5e08); border-color: #9a6a10; }
+:root[data-theme="aqua"] .ea-max { background: radial-gradient(circle at 50% 32%, #dafbc9, #4cbf3a 58%, #146010); border-color: #1d6b16; }
+:root[data-theme="aqua"] .ea-chrome button:hover svg { display: block; width: 7px; height: 7px; stroke: rgba(0, 0, 0, 0.55); stroke-width: 1.4; }
+:root[data-theme="aqua"] .ea-chrome .ea-close:hover { background: radial-gradient(circle at 50% 32%, #ffd0c8, #e0402a 58%, #8d1c12); color: inherit; }
+
+/* GNOME header-bar buttons. */
+:root[data-family="adwaita"] { --ea-chrome-h: 40px; }
+:root[data-family="adwaita"] .ea-chrome { background: var(--adw-header); color: var(--adw-fg); border: 0; box-shadow: inset 0 -1px var(--adw-shade); font-weight: 700; }
+:root[data-family="adwaita"] .ea-chrome-btns { align-items: center; gap: 4px; padding-right: 8px; }
+:root[data-family="adwaita"] .ea-chrome button { width: 30px; height: 30px; border-radius: 999px; }
+:root[data-family="adwaita"] .ea-chrome button:hover { background: var(--adw-btn-hover); }
+:root[data-family="adwaita"] .ea-chrome .ea-close:hover { background: #c01c28; color: #fff; }
+
+/* Material: flat icons on the surface. */
+:root[data-family="material"] .ea-chrome { background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24); border: 0; }
+:root[data-family="material"] .ea-chrome button { width: 40px; }
+:root[data-family="material"] .ea-chrome .ea-close:hover { background: var(--danger, #b3261e); }
+
+/* Glass: a frosted strip. */
+:root[data-family="glass"] .ea-chrome {
+  background: color-mix(in srgb, var(--bg) 70%, transparent); color: var(--ink);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+
+:root[data-theme="night"] .ea-chrome { background: #070e28; color: #f3f6ff; border-bottom: 1px solid #2a3a68; }
+:root[data-theme="newgen"] .ea-chrome { background: #000; color: #ff8a00; border-bottom: 1px solid #ff8a00; letter-spacing: 0.14em; text-transform: uppercase; }
+:root[data-theme="newgen"] .ea-chrome .ea-close:hover { background: #ff8a00; color: #000; }
+:root[data-theme="nyt"] .ea-chrome { background: #fff; color: #121212; border-bottom: 1px solid #121212; }
+:root[data-theme="nyt"] .ea-chrome-title { font-family: var(--font-head); font-weight: 700; }
+:root[data-theme="blueprint"] .ea-chrome { background: #0d3b72; color: #eaf3ff; border-bottom: 1px solid #eaf3ff; }
+:root[data-theme="broadsheet"] .ea-chrome { background: #eeebe3; color: #141414; border-bottom: 2px solid #141414; }
+:root[data-theme="broadsheet"] .ea-chrome-title { font-family: var(--font-head); }
+:root[data-theme="charter"] .ea-chrome { background: #ecdcb6; color: #2a1b0c; border-bottom: 1px solid #2a1b0c; }
+:root[data-theme="civics"] .ea-chrome { background: #1d2747; color: #fbfbf5; border: 0; }
+:root[data-theme="ddhq"] .ea-chrome { background: #0c0c0f; color: #f2f3f5; border-bottom: 1px solid #26282e; }
+:root[data-theme="ddhq"] .ea-chrome .ea-close:hover { background: #f5c400; color: #000; }
+:root[data-theme="encyclopedia"] .ea-chrome { background: #fff; color: #202122; border-bottom: 1px solid #a2a9b1; }
+:root[data-family="v1"] .ea-chrome { background: var(--panel); }
+
+:root[data-theme="contrast"] { --ea-chrome-h: 44px; }
+:root[data-theme="contrast"] .ea-chrome { background: #000; color: #fff; border-bottom: 3px solid #fff; font-weight: 700; }
+:root[data-theme="contrast"] .ea-chrome button { width: 56px; border-left: 3px solid #fff; }
+:root[data-theme="contrast"] .ea-chrome button svg { width: 14px; height: 14px; stroke-width: 1.8; }
+:root[data-theme="contrast"] .ea-chrome .ea-close:hover { background: #ffe500; color: #000; }
+
+/* The text console: a blue caption, like a DOS window. */
+:root[data-theme="terminal"] { --ea-chrome-h: 22px; }
+:root[data-theme="terminal"] .ea-chrome { background: #000084; color: #fff; border: 0; font: 16px/22px "Big Blue Terminal Plus", ui-monospace, monospace; }
+:root[data-theme="terminal"] .ea-chrome button { width: 22px; }
+:root[data-theme="terminal"] .ea-chrome button:hover { background: #aaaaaa; color: #000; }
+:root[data-theme="terminal"] .ea-chrome .ea-close:hover { background: #aa0000; color: #fff; }

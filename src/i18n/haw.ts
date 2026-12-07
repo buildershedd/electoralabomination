@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const haw: Catalog = {
   "app.title": "Ka Moʻo Koho Pāloka",
+  "chrome.min": "Hoʻoliʻiliʻi",
+  "chrome.max": "Hoʻonui",
+  "chrome.restore": "Hoʻihoʻi",
+  "chrome.close": "Pani",
   "app.tagline": "E hana hou i ke koho pāloka ʻAmelika: nā noho, ka ʻōnaehana, nā ʻaoʻao.",
   "app.needed": "{n} e pono ai",
   "app.loading": "Ke hoʻomākaukau nei i ka pāloka…",

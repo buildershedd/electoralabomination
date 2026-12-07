@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const de: Catalog = {
   "app.title": "Wahl-Abscheulichkeit",
+  "chrome.min": "Minimieren",
+  "chrome.max": "Maximieren",
+  "chrome.restore": "Wiederherstellen",
+  "chrome.close": "Schließen",
   "app.tagline": "Baue die US-Wahlen neu: jede Kammergröße, jedes Wahlsystem, jede Partei.",
   "app.needed": "{n} nötig",
   "app.loading": "Stimmzettel wird geladen…",

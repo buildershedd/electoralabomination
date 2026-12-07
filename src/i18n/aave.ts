@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const aave: Catalog = {
   "app.title": "Electoral Abomination",
+  "chrome.min": "Make it small",
+  "chrome.max": "Make it big",
+  "chrome.restore": "Put it back",
+  "chrome.close": "Close it",
   "app.tagline": "Build American elections back up: any size chamber, any way of voting, any parties.",
   "app.needed": "{n} needed",
   "app.loading": "The ballot loading…",

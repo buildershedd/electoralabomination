@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const ru: Catalog = {
   "app.title": "Электора́льная ме́рзость",
+  "chrome.min": "Свернуть",
+  "chrome.max": "Развернуть",
+  "chrome.restore": "Восстановить",
+  "chrome.close": "Закрыть",
   "app.tagline": "Перестро́йте америка́нские вы́боры: любо́й разме́р пала́ты, люба́я избира́тельная систе́ма, любы́е па́ртии.",
   "app.needed": "ну́жно {n}",
   "app.loading": "Загру́зка бюллете́ня…",

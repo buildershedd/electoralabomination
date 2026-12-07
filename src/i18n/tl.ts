@@ -2,6 +2,10 @@ import type { Catalog } from "./core.ts";
 
 export const tl: Catalog = {
   "app.title": "Halimaw ng Halalan",
+  "chrome.min": "Paliitin",
+  "chrome.max": "Palakihin",
+  "chrome.restore": "Ibalik",
+  "chrome.close": "Isara",
   "app.tagline": "Baguhin ang halalan sa Amerika: ang mga upuan, ang sistema, ang mga partido.",
   "app.needed": "{n} ang kailangan",
   "app.loading": "Inihahanda ang balota…",

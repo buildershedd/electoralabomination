@@ -3,6 +3,10 @@ import type { Catalog } from "./core.ts";
 /** Cherokee (ᏣᎳᎩ), in the syllabary. */
 export const chr: Catalog = {
   "app.title": "ᎤᏲᎢ ᏓᎾᏓᏑᏰᏍᎬ",
+  "chrome.min": "ᎠᏍᏕᎸᎲ",
+  "chrome.max": "ᎤᏔᎾ ᎠᎴᏅ",
+  "chrome.restore": "ᎠᏌᎳᏗᏍᏗ",
+  "chrome.close": "ᎠᏍᏚᎢ",
   "app.tagline": "ᎠᎺᎵᎨ ᏓᎾᏓᏑᏰᏍᎬ ᎯᎠᏃ ᎠᏛᏁᎢ: ᎠᏰᎵ ᎢᏳᏟᎶᏛ ᏂᎦᏛ, ᎪᏪᎵ ᏧᏍᏗ ᎢᏳᏍᏗ ᏂᎦᏛ, ᏚᎾᏙᏢᏒ ᏂᎦᏛ.",
   "app.needed": "{n} ᎤᏚᎵᎭ",
   "app.loading": "ᎪᏪᎵ ᏧᏍᏗ ᎠᏓᏅᏙᎲᎢ…",
