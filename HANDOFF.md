@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-06 · Grok
+- Se Acabó La Fiesta's symbol is the squirrel mark, in one colour, instead of the wordmark.
+
+## 2026-12-06 · Grok
 - Party swing sliders (and the terminal, and a saved scenario) now run from −50 to +50.
 - Spain's slate adds Se Acabó La Fiesta. Italy's 1924 list is the National Fascist Party; an old save that still says National List or Lista Nazionale keeps following the language. Spain and that Italian slate now have their symbols.
 

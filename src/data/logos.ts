@@ -69,7 +69,7 @@ export const LOGO_SOURCES: Record<string, LogoSource> = {
   "es-pp": C("Logo del PP (2022).svg", "Public domain", "Partido Popular"),
   "es-psoe": { file: "PSOE OFFICIAL LOGO.png", ...BY_SA("4.0", "PSOE") },
   "es-vox": C("VOX logo.svg", "Public domain", "VOX"),
-  "es-salf": C("Se acabo la fiesta wordmark.png", "Public domain", "Se Acabó La Fiesta"),
+  "es-salf": C("Se Acabó La Fiesta emblem", "Party emblem"),
   "es-fa": C("Logo Frente Amplio España.svg", "CC0", "Frente Amplio"),
   "es-erc": C("ERC logo 2017.svg", "Public domain", "Esquerra Republicana de Catalunya"),
   "es-bildu": C("Logo de EH Bildu (2023).svg", "Public domain", "EH Bildu"),
