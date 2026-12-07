@@ -998,6 +998,8 @@ export const la: Catalog = {
   "tpl.ru": "Russia",
   "tpl.il": "Israel",
   "tpl.weimar": "Germania Vimariensis (MCMXXVIII–MCMXXXII)",
+  "tpl.es26": "Hispania (MMXXVI)",
+  "tpl.it24": "Italia (MCMXXIV)",
   "ib.button": "Capsam facere",
   "ib.dialog": "Capsa comitiorum",
   "ib.titleLabel": "Titulus",

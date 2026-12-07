@@ -984,6 +984,8 @@ export const ja: Catalog = {
   "tpl.ru": "ロシア",
   "tpl.il": "イスラエル",
   "tpl.weimar": "ヴァイマル共和国（1928〜1932年）",
+  "tpl.es26": "スペイン（2026年）",
+  "tpl.it24": "イタリア（1924年）",
   "ib.button": "インフォボックスを作る",
   "ib.dialog": "選挙インフォボックス",
   "ib.titleLabel": "タイトル",

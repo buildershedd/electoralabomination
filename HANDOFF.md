@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-06 · Grok
+- Party templates gain Spain in 2026 (the Cortes of 29 November) and Italy in 1924 (the Chamber of 6 April). Each slate is named in every language.
+
+## 2026-12-06 · Grok
 - Advanced mode can raise or lower turnout for each party's own voters and for each voter group (×1 is unchanged). It changes the result and, once precincts are counted, how many ballots are cast. Simple mode ignores the sliders.
 
 ## 2026-12-06 · Grok

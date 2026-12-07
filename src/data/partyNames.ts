@@ -281,6 +281,86 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
     ru: ["Бава́рская наро́дная па́ртия", "BVP"], he: ["מפלגת העם הבווארית", "BVP"], la: ["Factio popularis Bavarica", "BVP"], oe: ["Beierisc folcġeferrǣden", "BVP"],
     ko: ["바이에른 인민당", "BVP"], ja: ["バイエルン人民党", "BVP"], tl: ["Partido Pambayan ng Bavaria", "BVP"], haw: ["ʻAoʻao Lāhui o Bavaria", "BVP"], zh: ["巴伐利亚人民党", "BVP"],
   }),
+  "es-pp": T({
+    es: ["Partido Popular", "PP", "el Partido Popular"], de: ["Volkspartei", "PP", "die Volkspartei"], fr: ["Parti populaire", "PP", "le Parti populaire"], it: ["Partito Popolare", "PP", "il Partito Popolare"],
+    ru: ["Наро́дная па́ртия", "PP", "Наро́дная па́ртия"], he: ["המפלגה העממית", "PP", "המפלגה העממית"], la: ["Factio popularis", "PP", "Factio popularis"], oe: ["Folcġeferrǣden", "PP", "sēo folcġeferrǣden"],
+    ko: ["국민당", "PP", "국민당"], ja: ["国民党", "PP", "国民党"], tl: ["Partido Popular", "PP", "ang Partido Popular"], haw: ["ʻAoʻao Lāhui", "PP", "ka ʻaoʻao lāhui"], zh: ["人民党", "PP", "人民党"],
+  }),
+  "es-psoe": T({
+    es: ["Partido Socialista Obrero Español", "PSOE", "los socialistas"], de: ["Spanische Sozialistische Arbeiterpartei", "PSOE", "die Sozialisten"], fr: ["Parti socialiste ouvrier espagnol", "PSOE", "les socialistes"], it: ["Partito Socialista Operaio Spagnolo", "PSOE", "i socialisti"],
+    ru: ["Испа́нская социалисти́ческая рабо́чая па́ртия", "PSOE", "социали́сты"], he: ["מפלגת הפועלים הסוציאליסטית הספרדית", "PSOE", "הסוציאליסטים"], la: ["Factio socialistica operaria Hispanica", "PSOE", "Socialistae"], oe: ["Ispanisc weorcena folclic ġeferrǣden", "PSOE", "þā folclican"],
+    ko: ["스페인 사회노동당", "PSOE", "사회당"], ja: ["スペイン社会労働党", "PSOE", "社会党"], tl: ["Partido Sosyalista Manggagawa ng Espanya", "PSOE", "ang mga sosyalista"], haw: ["ʻAoʻao Hana Kaiāulu o Kepania", "PSOE", "nā kaiāulu"], zh: ["西班牙工人社会党", "PSOE", "社会党"],
+  }),
+  "es-vox": T({
+    es: ["Vox", "Vox"], de: ["Vox", "Vox"], fr: ["Vox", "Vox"], it: ["Vox", "Vox"],
+    ru: ["Vox", "Vox"], he: ["ווקס", "Vox"], la: ["Vox", "Vox"], oe: ["Vox", "Vox"],
+    ko: ["복스", "Vox"], ja: ["Vox", "Vox"], tl: ["Vox", "Vox"], haw: ["Vox", "Vox"], zh: ["呼声党", "Vox"],
+  }),
+  "es-fa": T({
+    es: ["Frente Amplio", "FA", "el Frente Amplio"], de: ["Breite Front", "FA", "die Breite Front"], fr: ["Front ample", "FA", "le Front ample"], it: ["Fronte Ampio", "FA", "il Fronte Ampio"],
+    ru: ["Широ́кий фронт", "FA", "Широ́кий фронт"], he: ["החזית הרחבה", "FA", "החזית הרחבה"], la: ["Frons lata", "FA", "Frons lata"], oe: ["Wīd front", "FA", "se wīda front"],
+    ko: ["광역전선", "FA", "광역전선"], ja: ["広範戦線", "FA", "広範戦線"], tl: ["Malawak na Hanay", "FA", "ang Malawak na Hanay"], haw: ["Kahua Ākea", "FA", "ke kahua ākea"], zh: ["广泛阵线", "FA", "广泛阵线"],
+  }),
+  "es-erc": T({
+    es: ["Esquerra Republicana de Catalunya", "ERC"], de: ["Republikanische Linke Kataloniens", "ERC"], fr: ["Gauche républicaine de Catalogne", "ERC"], it: ["Sinistra Repubblicana di Catalogna", "ERC"],
+    ru: ["Ле́вая республика́нская па́ртия Катало́нии", "ERC"], he: ["השמאל הרפובליקני של קטלוניה", "ERC"], la: ["Sinistra reipublicana Catalauniae", "ERC"], oe: ["Winestre cynewīse Catalunies", "ERC"],
+    ko: ["카탈루냐 공화좌파", "ERC"], ja: ["カタルーニャ共和主義左翼", "ERC"], tl: ["Kaliwang Republikano ng Catalonia", "ERC"], haw: ["Hema Lepubalika o Katalonia", "ERC"], zh: ["加泰罗尼亚共和左翼", "ERC"],
+  }),
+  "es-bildu": T({
+    es: ["EH Bildu", "Bildu"], de: ["EH Bildu", "Bildu"], fr: ["EH Bildu", "Bildu"], it: ["EH Bildu", "Bildu"],
+    ru: ["EH Bildu", "Bildu"], he: ["אה בילדו", "בילדו"], la: ["EH Bildu", "Bildu"], oe: ["EH Bildu", "Bildu"],
+    ko: ["EH 빌두", "빌두"], ja: ["EHビルドゥ", "ビルドゥ"], tl: ["EH Bildu", "Bildu"], haw: ["EH Bildu", "Bildu"], zh: ["EH比尔杜", "比尔杜"],
+  }),
+  "es-junts": T({
+    es: ["Junts per Catalunya", "Junts"], de: ["Zusammen für Katalonien", "Junts"], fr: ["Ensemble pour la Catalogne", "Junts"], it: ["Insieme per la Catalogna", "Junts"],
+    ru: ["Вме́сте за Катало́нию", "Junts"], he: ["יחד לקטלוניה", "Junts"], la: ["Una pro Catalaunia", "Junts"], oe: ["Ætgædere for Catalunie", "Junts"],
+    ko: ["카탈루냐를 위하여", "Junts"], ja: ["カタルーニャのために", "Junts"], tl: ["Sama-sama para sa Catalonia", "Junts"], haw: ["Pū no Katalonia", "Junts"], zh: ["一起为加泰罗尼亚", "Junts"],
+  }),
+  "es-pnv": T({
+    es: ["Partido Nacionalista Vasco", "PNV"], de: ["Baskische Nationalistische Partei", "PNV"], fr: ["Parti nationaliste basque", "PNV"], it: ["Partito Nazionalista Basco", "PNV"],
+    ru: ["Ба́скская националисти́ческая па́ртия", "PNV"], he: ["המפלגה הלאומנית הבסקית", "PNV"], la: ["Factio nationalis Vasconica", "PNV"], oe: ["Wascisc þēodlic ġeferrǣden", "PNV"],
+    ko: ["바스크 민족당", "PNV"], ja: ["バスク民族党", "PNV"], tl: ["Partido Nasyonalista ng Basque", "PNV"], haw: ["ʻAoʻao Lāhui Vasko", "PNV"], zh: ["巴斯克民族主义党", "PNV"],
+  }),
+  "it-ln": T({
+    es: ["Lista Nacional", "LN", "la Lista Nacional"], de: ["Nationale Liste", "LN", "die Nationale Liste"], fr: ["Liste nationale", "LN", "la Liste nationale"], it: ["Lista Nazionale", "LN", "la Lista Nazionale"],
+    ru: ["Национа́льный спи́сок", "LN", "Национа́льный спи́сок"], he: ["הרשימה הלאומית", "LN", "הרשימה הלאומית"], la: ["Ordo nationalis", "LN", "Ordo nationalis"], oe: ["Þēodlic tramet", "LN", "se þēodlica tramet"],
+    ko: ["국민명부", "LN", "국민명부"], ja: ["国家名簿", "LN", "国家名簿"], tl: ["Pambansang Talaan", "LN", "ang Pambansang Talaan"], haw: ["Papa Inoa Lāhui", "LN", "ka papa inoa lāhui"], zh: ["国家名单", "LN", "国家名单"],
+  }),
+  "it-ppi": T({
+    es: ["Partido Popular Italiano", "PPI"], de: ["Italienische Volkspartei", "PPI"], fr: ["Parti populaire italien", "PPI"], it: ["Partito Popolare Italiano", "PPI"],
+    ru: ["Италья́нская наро́дная па́ртия", "PPI"], he: ["מפלגת העם האיטלקית", "PPI"], la: ["Factio popularis Italica", "PPI"], oe: ["Italisc folcġeferrǣden", "PPI"],
+    ko: ["이탈리아 인민당", "PPI"], ja: ["イタリア人民党", "PPI"], tl: ["Partido Pambayan ng Italya", "PPI"], haw: ["ʻAoʻao Lāhui o ʻĪkālia", "PPI"], zh: ["意大利人民党", "PPI"],
+  }),
+  "it-psu": T({
+    es: ["Partido Socialista Unitario", "PSU", "los socialistas unitarios"], de: ["Einheitssozialistische Partei", "PSU", "die Einheitssozialisten"], fr: ["Parti socialiste unitaire", "PSU", "les socialistes unitaires"], it: ["Partito Socialista Unitario", "PSU", "i socialisti unitari"],
+    ru: ["Объединённая социалисти́ческая па́ртия", "PSU", "объединённые социали́сты"], he: ["המפלגה הסוציאליסטית המאוחדת", "PSU", "הסוציאליסטים המאוחדים"], la: ["Factio socialistica unita", "PSU", "Socialistae uniti"], oe: ["Ānfolclic ġeferrǣden", "PSU", "þā ānfolclican"],
+    ko: ["통일사회당", "PSU", "통일사회당"], ja: ["統一社会党", "PSU", "統一社会党"], tl: ["Partidong Sosyalistang Nagkakaisa", "PSU", "ang mga nagkakaisang sosyalista"], haw: ["ʻAoʻao Kaiāulu Hui", "PSU", "nā kaiāulu hui"], zh: ["统一社会党", "PSU", "统一社会党"],
+  }),
+  "it-psi": T({
+    es: ["Partido Socialista Italiano", "PSI", "los socialistas"], de: ["Italienische Sozialistische Partei", "PSI", "die Sozialisten"], fr: ["Parti socialiste italien", "PSI", "les socialistes"], it: ["Partito Socialista Italiano", "PSI", "i socialisti"],
+    ru: ["Италья́нская социалисти́ческая па́ртия", "PSI", "социали́сты"], he: ["המפלגה הסוציאליסטית האיטלקית", "PSI", "הסוציאליסטים"], la: ["Factio socialistica Italica", "PSI", "Socialistae"], oe: ["Italisc folclic ġeferrǣden", "PSI", "þā folclican"],
+    ko: ["이탈리아 사회당", "PSI", "사회당"], ja: ["イタリア社会党", "PSI", "社会党"], tl: ["Partido Sosyalista ng Italya", "PSI", "ang mga sosyalista"], haw: ["ʻAoʻao Kaiāulu o ʻĪkālia", "PSI", "nā kaiāulu"], zh: ["意大利社会党", "PSI", "社会党"],
+  }),
+  "it-pcdi": T({
+    es: ["Partido Comunista de Italia", "PCdI", "los comunistas"], de: ["Kommunistische Partei Italiens", "PCdI", "die Kommunisten"], fr: ["Parti communiste d’Italie", "PCdI", "les communistes"], it: ["Partito Comunista d'Italia", "PCdI", "i comunisti"],
+    ru: ["Коммунисти́ческая па́ртия Ита́лии", "PCdI", "коммуни́сты"], he: ["המפלגה הקומוניסטית של איטליה", "PCdI", "הקומוניסטים"], la: ["Factio communistica Italiae", "PCdI", "Communistae"], oe: ["Italisc gemǣnscipes ġeferrǣden", "PCdI", "þā gemǣnscipe"],
+    ko: ["이탈리아 공산당", "PCdI", "공산당"], ja: ["イタリア共産党", "PCdI", "共産党"], tl: ["Partido Komunista ng Italya", "PCdI", "ang mga komunista"], haw: ["ʻAoʻao Komunista o ʻĪkālia", "PCdI", "nā komunista"], zh: ["意大利共产党", "PCdI", "共产党"],
+  }),
+  "it-lib": T({
+    es: ["Liberales", "Lib", "los liberales"], de: ["Liberale", "Lib", "die Liberalen"], fr: ["Libéraux", "Lib", "les libéraux"], it: ["Liberali", "Lib", "i liberali"],
+    ru: ["Либера́лы", "Lib", "либера́лы"], he: ["הליברלים", "Lib", "הליברלים"], la: ["Liberales", "Lib", "Liberales"], oe: ["Frēolīcan", "Lib", "þā frēolīcan"],
+    ko: ["자유당", "Lib", "자유당"], ja: ["自由派", "Lib", "自由派"], tl: ["Mga Liberal", "Lib", "ang mga liberal"], haw: ["Nā Līberala", "Lib", "nā līberala"], zh: ["自由派", "Lib", "自由派"],
+  }),
+  "it-pri": T({
+    es: ["Partido Republicano Italiano", "PRI"], de: ["Italienische Republikanische Partei", "PRI"], fr: ["Parti républicain italien", "PRI"], it: ["Partito Repubblicano Italiano", "PRI"],
+    ru: ["Италья́нская республика́нская па́ртия", "PRI"], he: ["המפלגה הרפובליקנית האיטלקית", "PRI"], la: ["Factio reipublicana Italica", "PRI"], oe: ["Italisc cynewīs ġeferrǣden", "PRI"],
+    ko: ["이탈리아 공화당", "PRI"], ja: ["イタリア共和党", "PRI"], tl: ["Partido Republikano ng Italya", "PRI"], haw: ["ʻAoʻao Lepubalika o ʻĪkālia", "PRI"], zh: ["意大利共和党", "PRI"],
+  }),
+  "it-pdsi": T({
+    es: ["Partido Socialdemócrata Italiano", "PDSI"], de: ["Italienische Sozialdemokratische Partei", "PDSI"], fr: ["Parti social-démocrate italien", "PDSI"], it: ["Partito Democratico Sociale Italiano", "PDSI"],
+    ru: ["Италья́нская социал-демократи́ческая па́ртия", "PDSI"], he: ["המפלגה הסוציאל-דמוקרטית האיטלקית", "PDSI"], la: ["Factio socialis democratica Italica", "PDSI"], oe: ["Italisc wealdendġeferrǣden", "PDSI"],
+    ko: ["이탈리아 사회민주당", "PDSI"], ja: ["イタリア社会民主党", "PDSI"], tl: ["Partido Sosyal-Demokrata ng Italya", "PDSI"], haw: ["ʻAoʻao Demokalaka Kaiāulu o ʻĪkālia", "PDSI"], zh: ["意大利社会民主党", "PDSI"],
+  }),
 };
 
 const BY_ID = new Map<string, PartyDef>();

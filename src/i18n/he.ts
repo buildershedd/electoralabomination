@@ -996,6 +996,8 @@ export const he: Catalog = {
   "tpl.ru": "רוסיה",
   "tpl.il": "ישראל",
   "tpl.weimar": "גרמניה של ויימאר (1928–1932)",
+  "tpl.es26": "ספרד (2026)",
+  "tpl.it24": "איטליה (1924)",
   "ib.button": "יצירת תיבת מידע",
   "ib.dialog": "תיבת מידע על הבחירות",
   "ib.titleLabel": "כותרת",

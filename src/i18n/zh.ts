@@ -1015,6 +1015,8 @@ export const zh: Catalog = {
   "tpl.ru": "俄罗斯",
   "tpl.il": "以色列",
   "tpl.weimar": "魏玛德国（1928–1932）",
+  "tpl.es26": "西班牙（2026）",
+  "tpl.it24": "意大利（1924）",
   "ib.button": "制作信息框",
   "ib.dialog": "选举信息框",
   "ib.titleLabel": "标题",

@@ -1019,6 +1019,8 @@ export const en = {
   "tpl.ru": "Russia",
   "tpl.il": "Israel",
   "tpl.weimar": "Weimar Germany (1928–1932)",
+  "tpl.es26": "Spain (2026)",
+  "tpl.it24": "Italy (1924)",
   "ib.button": "Create infobox",
   "ib.dialog": "Election infobox",
   "ib.titleLabel": "Title",

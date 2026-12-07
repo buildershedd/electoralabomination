@@ -997,6 +997,8 @@ export const oe: Catalog = {
   "tpl.ru": "Rūsland",
   "tpl.il": "Israhēl",
   "tpl.weimar": "Wīmares Þēodland (1928–1932)",
+  "tpl.es26": "Ispania (2026)",
+  "tpl.it24": "Italia (1924)",
   "ib.button": "Cȳþbox wyrcan",
   "ib.dialog": "Cēosunge cȳþbox",
   "ib.titleLabel": "Tītul",

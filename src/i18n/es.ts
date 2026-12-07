@@ -996,6 +996,8 @@ export const es: Catalog = {
   "tpl.ru": "Rusia",
   "tpl.il": "Israel",
   "tpl.weimar": "Alemania de Weimar (1928–1932)",
+  "tpl.es26": "España (2026)",
+  "tpl.it24": "Italia (1924)",
   "ib.button": "Crear ficha",
   "ib.dialog": "Ficha de la elección",
   "ib.titleLabel": "Título",

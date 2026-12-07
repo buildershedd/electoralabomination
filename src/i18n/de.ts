@@ -996,6 +996,8 @@ export const de: Catalog = {
   "tpl.ru": "Russland",
   "tpl.il": "Israel",
   "tpl.weimar": "Weimarer Republik (1928–1932)",
+  "tpl.es26": "Spanien (2026)",
+  "tpl.it24": "Italien (1924)",
   "ib.button": "Infobox erstellen",
   "ib.dialog": "Wahl-Infobox",
   "ib.titleLabel": "Titel",

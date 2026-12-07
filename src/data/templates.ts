@@ -4,7 +4,9 @@
 // Positions follow expert placements of each party (the Chapel Hill Expert Survey's economic
 // left–right, its GAL–TAN culture scale, and positions on the EU, alliances and nationalism for
 // foreign policy), mapped onto the −3…+3 scale. "imp" is how much each axis matters to the party's
-// voters. Weimar Germany is placed for the 1928–1932 Reichstag.
+// voters. Weimar Germany is placed for the 1928–1932 Reichstag. Spain is the Cortes elected on
+// 29 November 2026. Italy is the Chamber elected on 6 April 1924, the last multi-party vote before
+// the dictatorship.
 //
 // In each state the two parties named as heirs take over the Democrats' and the Republicans' place
 // (their 2024 strength there), so the map keeps its shape: the left-of-centre major party wins where
@@ -119,6 +121,34 @@ export const TEMPLATES: PartyTemplate[] = [
       P("wm-bvp", "Bavarian People's Party", "BVP", "#6aa0dc", [0.5, 0.75, 2.5], [2, 2, 3]),
     ],
   },
+  {
+    id: "es26",
+    heirs: { D: "es-psoe", R: "es-pp" },
+    parties: [
+      P("es-pp", "People's Party", "PP", "#0056a3", [1.2, 0.5, 1.3], [2.5, 2, 2.5], { colorDark: "#4d94e0", plural: "the People's Party" }),
+      P("es-psoe", "Spanish Socialist Workers' Party", "PSOE", "#e30613", [-1.2, -1.4, -1], [3, 2, 2], { plural: "the Socialists" }),
+      P("es-vox", "Vox", "Vox", "#63be21", [1.5, 2.7, 2.8], [2, 3, 3]),
+      P("es-fa", "Broad Front", "FA", "#e1007a", [-2.3, -1.8, -2.2], [3, 2, 2.5], { plural: "the Broad Front" }),
+      P("es-erc", "Republican Left of Catalonia", "ERC", "#ffc20e", [-1, 1.8, -1.3], [2, 3, 2], { colorDark: "#ffe08a" }),
+      P("es-bildu", "EH Bildu", "Bildu", "#9aab12", [-2.2, 2, -1.4], [2.5, 3, 2], { colorDark: "#d4e04a" }),
+      P("es-junts", "Together for Catalonia", "Junts", "#00a3a1", [0.8, 2.2, 0.4], [2, 3, 2]),
+      P("es-pnv", "Basque Nationalist Party", "PNV", "#00843d", [0.7, 1.3, 1], [2, 2.5, 2]),
+    ],
+  },
+  {
+    id: "it24",
+    heirs: { D: "it-psu", R: "it-ln" },
+    parties: [
+      P("it-ln", "National List", "LN", "#2a2a2a", [0.8, 3, 3], [2, 3, 3], { colorDark: "#d0d0d0", plural: "the National List" }),
+      P("it-ppi", "Italian People's Party", "PPI", "#1f4e89", [0.2, 0.5, 2.4], [2, 2, 3], { colorDark: "#6f97d4" }),
+      P("it-psu", "Unitary Socialist Party", "PSU", "#e24b3a", [-1.8, -1, -1.2], [3, 2, 2], { plural: "the Unitary Socialists" }),
+      P("it-psi", "Italian Socialist Party", "PSI", "#c41e3a", [-2.4, -1.2, -1.5], [3, 2, 2], { plural: "the Socialists" }),
+      P("it-pcdi", "Communist Party of Italy", "PCdI", "#8b0000", [-3, -1.5, -2], [3, 2.5, 2], { colorDark: "#e05050", plural: "the Communists" }),
+      P("it-lib", "Liberals", "Lib", "#c9a227", [1.8, 0.5, 0.6], [3, 2, 2], { colorDark: "#ffe08a", plural: "the Liberals" }),
+      P("it-pri", "Italian Republican Party", "PRI", "#0b7a3b", [0.4, -0.5, -1.5], [2, 2, 2.5]),
+      P("it-pdsi", "Italian Social Democratic Party", "PDSI", "#d4782a", [-0.3, 0, -0.4], [2, 2, 2]),
+    ],
+  },
 ];
 
 /** Each slate's parties under their own names, used when the app is in that country's language. */
@@ -160,6 +190,22 @@ export const NATIVE: Record<string, { lang: string; names: Record<string, [name:
       "il-likud": ["הליכוד", "ליכוד"], "il-ya": ["יש עתיד", "יש עתיד"], "il-nu": ["המחנה הממלכתי", "המחנה"], "il-shas": ["ש״ס", "ש״ס"],
       "il-utj": ["יהדות התורה", "יהדות התורה"], "il-rz": ["הציונות הדתית / עוצמה יהודית", "הציונות הדתית"], "il-yb": ["ישראל ביתנו", "ישראל ביתנו"],
       "il-dem": ["הדמוקרטים", "הדמוקרטים"], "il-raam": ["רע״ם", "רע״ם"], "il-hadash": ["חד״ש–תע״ל", "חד״ש"],
+    },
+  },
+  es26: {
+    lang: "es",
+    names: {
+      "es-pp": ["Partido Popular", "PP"], "es-psoe": ["Partido Socialista Obrero Español", "PSOE"], "es-vox": ["Vox", "Vox"],
+      "es-fa": ["Frente Amplio", "FA"], "es-erc": ["Esquerra Republicana de Catalunya", "ERC"], "es-bildu": ["EH Bildu", "Bildu"],
+      "es-junts": ["Junts per Catalunya", "Junts"], "es-pnv": ["Partido Nacionalista Vasco", "PNV"],
+    },
+  },
+  it24: {
+    lang: "it",
+    names: {
+      "it-ln": ["Lista Nazionale", "LN"], "it-ppi": ["Partito Popolare Italiano", "PPI"], "it-psu": ["Partito Socialista Unitario", "PSU"],
+      "it-psi": ["Partito Socialista Italiano", "PSI"], "it-pcdi": ["Partito Comunista d'Italia", "PCdI"], "it-lib": ["Liberali", "Lib"],
+      "it-pri": ["Partito Repubblicano Italiano", "PRI"], "it-pdsi": ["Partito Democratico Sociale Italiano", "PDSI"],
     },
   },
 };

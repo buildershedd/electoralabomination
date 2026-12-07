@@ -984,6 +984,8 @@ export const ko: Catalog = {
   "tpl.ru": "러시아",
   "tpl.il": "이스라엘",
   "tpl.weimar": "바이마르 독일 (1928–1932)",
+  "tpl.es26": "스페인 (2026)",
+  "tpl.it24": "이탈리아 (1924)",
   "ib.button": "인포박스 만들기",
   "ib.dialog": "선거 인포박스",
   "ib.titleLabel": "제목",
