@@ -1,2 +1,12 @@
+node_modules
+.vercel
+.grok
+.tanstack
+attachments
+artifacts
+screenshots
+*.zip
+.output
+dist
 # Files the site does not use. See not-for-vercel/README.md.
 not-for-vercel
