@@ -6,6 +6,7 @@ import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
 import { t } from "../i18n/core.ts";
 import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
+import { openWizard } from "./Wizard.tsx";
 
 const svg = (body: ReactNode, size = 16) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -122,6 +123,10 @@ export function Qat() {
       </button>
       <button type="button" title={t("foot.undo")} aria-label={t("foot.undo")} disabled={!canUndo} onClick={undo}>
         {RIB_ICON.undo(16)}
+      </button>
+      <button type="button" className="qat-wiz" title={t("wiz.open")} onClick={openWizard}>
+        {RIB_ICON.sliders(16)}
+        <span>{t("wiz.open")}</span>
       </button>
     </div>
   );

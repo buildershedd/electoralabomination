@@ -7,6 +7,7 @@ import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.
 import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { setSound } from "./tty/keys.ts";
 import { uiSound, useUiSound } from "./uiSound.ts";
+import { openWizard } from "./Wizard.tsx";
 
 /** Show or hide the settings panel. */
 export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
@@ -38,6 +39,7 @@ export function Display() {
           {t(done ? "view.resimDone" : "view.resim")}
         </button>
         <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
+        <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}>{t("wiz.open")}</button>
       </div>
       <LangPick />
       <ScriptToggles />

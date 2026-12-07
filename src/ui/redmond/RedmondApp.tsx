@@ -93,7 +93,7 @@ function Icon({ kind }: { kind: Node["icon"] }) {
 }
 
 /** the toolbar's 16-pixel buttons */
-function Tool({ kind }: { kind: "back" | "forward" | "up" | "tree" | "refresh" | "export" | "help" }) {
+function Tool({ kind }: { kind: "back" | "forward" | "up" | "tree" | "refresh" | "export" | "help" | "setup" }) {
   const d = {
     back: <path d="M2 8l6-5v3h6v4H8v3z" fill="currentColor" />,
     forward: <path d="M14 8L8 3v3H2v4h6v3z" fill="currentColor" />,
@@ -128,6 +128,15 @@ function Tool({ kind }: { kind: "back" | "forward" | "up" | "tree" | "refresh" |
       <>
         <rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#404040" />
         <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0a246a" fontFamily="Tahoma, sans-serif">?</text>
+      </>
+    ),
+    setup: (
+      <>
+        <rect x="1.5" y="2" width="13" height="12" fill="#fff" stroke="#404040" />
+        <path d="M3 5.5h4.2M10.2 5.5H13M3 8h1.2M7.2 8H13M3 10.5h5.2M11.2 10.5H13" stroke="#0a246a" />
+        <circle cx="9" cy="5.5" r="1.15" fill="#0a246a" />
+        <circle cx="5.6" cy="8" r="1.15" fill="#0a246a" />
+        <circle cx="9.8" cy="10.5" r="1.15" fill="#0a246a" />
       </>
     ),
   }[kind];
@@ -438,7 +447,9 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
             <Tool kind="help" />
           </button>
           <span className="mmc-sep" />
-          <button type="button" className="setup-open" onClick={openWizard}>{t("wiz.open")}</button>
+          <button type="button" title={t("wiz.open")} aria-label={t("wiz.open")} onClick={openWizard}>
+            <Tool kind="setup" />
+          </button>
         </div>
       </div>
       {parts.live}

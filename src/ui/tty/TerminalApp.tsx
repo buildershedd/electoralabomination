@@ -82,7 +82,7 @@ export default function TerminalApp() {
             {ascii(t(x.label))}
           </button>
         ))}
-        <button type="button" className="setup-open" onClick={openWizard}>
+        <button type="button" onClick={openWizard}>
           <b>F6</b>
           {ascii(t("wiz.open"))}
         </button>

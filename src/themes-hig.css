@@ -9,6 +9,7 @@
   --i-refresh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2a6 6 0 015.2 3H11v1.5h4.5V2H14v1.6A7.5 7.5 0 1015.5 8H14A6 6 0 118 2z'/%3E%3C/svg%3E");
   --i-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10.4 2.3l1.1 1.1L6.9 8l4.6 4.6-1.1 1.1L4.7 8z'/%3E%3C/svg%3E");
   --i-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.6 2.3L4.5 3.4 9.1 8l-4.6 4.6 1.1 1.1L11.3 8z'/%3E%3C/svg%3E");
+  --i-setup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3.2h5.4v1.6H1zm7.6-1a1.8 1.8 0 110 3.6 1.8 1.8 0 010-3.6zM11.2 3.2H15v1.6h-3.8zM1 11.2h3.4v1.6H1zm5.2-1a1.8 1.8 0 110 3.6 1.8 1.8 0 010-3.6zM9.2 11.2H15v1.6H9.2z'/%3E%3C/svg%3E");
 }
 .ea-toast { position: fixed; z-index: 3000; pointer-events: none; opacity: 0; visibility: hidden; }
 :root:not([data-kit]) .ea-toast { display: none; }
@@ -24,6 +25,7 @@
 :root[data-family="glass"] .view-btns button::before { content: ""; position: absolute; inset: 0; margin: auto; width: 21px; height: 21px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
 :root[data-family="glass"] .view-btns .panel-btn { --i: var(--i-sidebar); }
 :root[data-family="glass"] .view-btns .resim-btn { --i: var(--i-refresh); }
+:root[data-family="glass"] .view-btns .setup-btn { --i: var(--i-setup); }
 :root[data-family="glass"] .view-btns .panel-btn[aria-expanded="true"] { color: var(--accent); }
 :root[data-family="glass"] .view-btns .panel-btn[aria-expanded="false"] { background: transparent; color: var(--ink); }
 :root[data-family="glass"] .view-btns .resim-btn:active::before { animation: lg-spin 0.6s var(--spring); }
@@ -132,6 +134,7 @@
 :root[data-family="adwaita"] .masthead .view-btns button::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
 :root[data-family="adwaita"] .masthead .panel-btn { --i: var(--i-sidebar); }
 :root[data-family="adwaita"] .masthead .resim-btn { --i: var(--i-refresh); }
+:root[data-family="adwaita"] .masthead .setup-btn { --i: var(--i-setup); }
 :root[data-family="adwaita"] .page-back { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px; }
 :root[data-family="adwaita"] :is(.page-back, .map-mode .back)::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i-back) center/contain no-repeat; mask: var(--i-back) center/contain no-repeat; }
 :root[data-family="adwaita"] .map-mode .back { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px; }
