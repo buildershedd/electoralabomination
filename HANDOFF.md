@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-07 · Grok
+- `not-for-vercel/` is for files the site does not need (raw downloads, scratch data). `.vercelignore` keeps that folder out of the Vercel upload. The build never sees it, so nothing in `src/` should import from it.
+
+## 2026-12-07 · Grok
 - Chinese is one language again. Pinyin is a switch on 中文 (an old saved “py”, or ?lang=py, turns that switch on). A second switch writes numbers as Chinese numerals (〇一二三, ＋ － ％). Latin inscription spelling can be turned off; the numbers stay Roman. The next Mac build should pick up the three switches.
 
 ## 2026-12-06 · Grok

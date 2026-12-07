@@ -296,7 +296,7 @@ pointed at `dist/`) runs it without building. To publish it, upload the contents
 
 ## Regenerating the data (public/)
 
-Download into one folder:
+Download into `not-for-vercel/` (Vercel does not upload that folder):
 
 - `counties-ct.json`: https://cdn.jsdelivr.net/gh/growella/us-counties-10m-topojson@main/data/us-counties-hb-with-ct-planning-regions.json
 - `2024_US_County_Level_Presidential_Results.csv`: https://raw.githubusercontent.com/tonmcg/US_County_Level_Election_Results_08-24/master/2024_US_County_Level_Presidential_Results.csv
