@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-06 · Grok
+- Se Acabó La Fiesta is "Si Accapò La Festa" in Italian and "S'Acheva La Fête" in French.
+
+## 2026-12-06 · Grok
 - Se Acabó La Fiesta is translated from the Spanish name. English says "The Party's Over"; Spanish keeps Se Acabó La Fiesta.
 
 ## 2026-12-06 · Grok

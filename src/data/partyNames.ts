@@ -297,7 +297,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
     ko: ["복스", "Vox"], ja: ["Vox", "Vox"], tl: ["Vox", "Vox"], haw: ["Vox", "Vox"], zh: ["呼声党", "Vox"],
   }),
   "es-salf": T({
-    es: ["Se Acabó La Fiesta", "SALF"], de: ["Die Party ist vorbei", "SALF"], fr: ["La fête est finie", "SALF"], it: ["La festa è finita", "SALF"],
+    es: ["Se Acabó La Fiesta", "SALF"], de: ["Die Party ist vorbei", "SALF"], fr: ["S'Acheva La Fête", "SALF"], it: ["Si Accapò La Festa", "SALF"],
     ru: ["Вечери́нка око́нчена", "SALF"], he: ["המסיבה נגמרה", "SALF"], la: ["Festum finitum est", "SALF"], oe: ["Sēo feorm is ġeendod", "SALF"],
     ko: ["파티는 끝났다", "SALF"], ja: ["パーティーは終わった", "SALF"], tl: ["Tapos na ang Pista", "SALF"], haw: ["Pau ka pāʻina", "SALF"], zh: ["派对结束了", "SALF"],
   }),
