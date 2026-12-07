@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-06 · Grok
+- The language list adds Pinyin (beside 中文; a Chinese browser still gets 中文), Portuguese, Dutch, Scots, Cherokee, Jamaican Patois, Gullah, and AAVE. Pinyin is the Mandarin catalog in tone marks. Cherokee is in the syllabary. The built-in voice does not speak these yet, same as Chinese. The next Mac build should pick up the new menu strings.
+
+## 2026-12-06 · Grok
 - Se Acabó La Fiesta is "Si Accapò La Festa" in Italian and "S'Acheva La Fête" in French.
 
 ## 2026-12-06 · Grok

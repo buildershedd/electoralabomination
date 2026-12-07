@@ -7,7 +7,7 @@ election engine is the web app's own code (`src/engine`, `src/state`, `src/i18n`
 
 - `mac/core/` – the bridge: `core.ts` exposes the engine as a JSON API (`globalThis.EA`), `data.ts`
   reads the map files from the app bundle, `env.ts` supplies what JavaScriptCore lacks, and
-  `strings.ts` holds the Mac-only menu and window strings in all 13 languages.
+  `strings.ts` holds the Mac-only menu and window strings in all 22 languages.
 - `mac/ElectoralAbomination/` – the Swift package: `Engine.swift` (JavaScriptCore host),
   `AppModel.swift`, the windows (`ContentView`, `SettingsSidebar`, `MapView`, `ResultsInspector`,
   `Editors`, `NightAndInfobox`), and `Elabs.swift` (the same .elabs file format as the web app).

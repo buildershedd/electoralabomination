@@ -8,8 +8,10 @@ size, plus maps for the 21 Expanded-US places from their own precinct equivalent
 
 ## Languages and themes
 
-Thirteen languages: English, Spanish, German, French, Italian, Russian, Hebrew (right to left),
-Latin, Old English, Korean, Japanese, Tagalog and Hawaiian. `src/i18n/en.ts` is the source catalog; every other language in
+Twenty-two languages: English, Spanish, German, French, Italian, Russian, Hebrew (right to left),
+Latin, Old English, Korean, Japanese, Tagalog, Hawaiian, Chinese, Pinyin, Portuguese, Dutch, Scots,
+Cherokee, Jamaican Patois, Gullah and AAVE. Pinyin is the Mandarin catalog written in tone-marked
+romanization, and it is not what a Chinese browser selects. `src/i18n/en.ts` is the source catalog; every other language in
 `src/i18n/<lang>.ts` must have the same keys, plural shapes and `{placeholders}`
 (`test/i18n.test.ts` checks this, and the type checker catches a missing key). Plurals use
 `Intl.PluralRules`; numbers and percentages use each language's locale. Latin shows short
@@ -154,7 +156,7 @@ frames a second; below 20 the controls suggest pre-rendering.
 Captions are always on. Tick **Read captions aloud** and they are read: by the device's own natural
 voices where it has one for the language (the Web Speech API, `src/tts/device.ts`, a different voice
 for each presenter where there are several), otherwise, or when **Built-in voice** is picked, by the
-voice built into the page (`src/tts/`): a small formant synthesiser with letter-to-sound rules for every language: English,
+voice built into the page (`src/tts/`): a small formant synthesiser with letter-to-sound rules for these languages: English,
 Spanish, German, French, Italian, Russian, Hebrew, Latin (classical pronunciation: hard C and G, V
 as w, AE as "ai", Roman numerals read as Latin numbers), Old English (sc as "sh", soft c and g by
 front vowels, voiced f/s/þ between vowels, stress on the root), Korean (Hangul split into its

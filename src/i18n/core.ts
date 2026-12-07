@@ -14,6 +14,14 @@ import { ja } from "./ja.ts";
 import { tl } from "./tl.ts";
 import { haw } from "./haw.ts";
 import { zh } from "./zh.ts";
+import { py } from "./py.ts";
+import { pt } from "./pt.ts";
+import { nl } from "./nl.ts";
+import { sco } from "./sco.ts";
+import { chr } from "./chr.ts";
+import { jam } from "./jam.ts";
+import { gul } from "./gul.ts";
+import { aave } from "./aave.ts";
 import { PLACE_NAMES } from "./places.ts";
 import type { PartyDef, RunResult } from "../engine/types.ts";
 import { BUILTIN_PARTIES } from "../data/base.ts";
@@ -27,7 +35,7 @@ export type Msg = string | Plural;
 export type Catalog = { [K in Key]: (typeof en)[K] extends string ? string : Plural };
 export type Vars = Record<string, string | number>;
 
-export type Lang = "en" | "es" | "de" | "fr" | "it" | "ru" | "he" | "la" | "oe" | "ko" | "ja" | "tl" | "haw" | "zh";
+export type Lang = "en" | "es" | "de" | "fr" | "it" | "ru" | "he" | "la" | "oe" | "ko" | "ja" | "tl" | "haw" | "zh" | "py" | "pt" | "nl" | "sco" | "chr" | "jam" | "gul" | "aave";
 export interface LangInfo {
   id: Lang;
   /** the language's own name */
@@ -51,8 +59,16 @@ export const LANGS: LangInfo[] = [
   { id: "tl", name: "Tagalog", locale: "fil-PH" },
   { id: "haw", name: "ʻŌlelo Hawaiʻi", locale: "haw-US" },
   { id: "zh", name: "中文", locale: "zh-CN" },
+  { id: "py", name: "Pīnyīn", locale: "zh-CN" },
+  { id: "pt", name: "Português", locale: "pt-BR" },
+  { id: "nl", name: "Nederlands", locale: "nl-NL" },
+  { id: "sco", name: "Scots", locale: "en-US" },
+  { id: "chr", name: "ᏣᎳᎩ", locale: "chr" },
+  { id: "jam", name: "Jumiekan Patwa", locale: "en-US" },
+  { id: "gul", name: "Gullah", locale: "en-US" },
+  { id: "aave", name: "AAVE", locale: "en-US" },
 ];
-export const CATALOGS: Record<Lang, Catalog> = { en: en as Catalog, es, de, fr, it, ru, he, la, oe, ko, ja, tl, haw, zh };
+export const CATALOGS: Record<Lang, Catalog> = { en: en as Catalog, es, de, fr, it, ru, he, la, oe, ko, ja, tl, haw, zh, py, pt, nl, sco, chr, jam, gul, aave };
 
 let L: LangInfo = LANGS[0];
 let cat: Catalog = CATALOGS.en;
@@ -65,7 +81,7 @@ export function setLang(id: Lang) {
   plurals = new Intl.PluralRules(L.id === "la" || L.id === "oe" ? "en-US" : L.locale);
   numFmts.clear();
   if (typeof document !== "undefined") {
-    document.documentElement.lang = L.id === "oe" ? "ang" : L.id === "zh" ? "zh-Hans" : L.id;
+    document.documentElement.lang = L.id === "oe" ? "ang" : L.id === "zh" ? "zh-Hans" : L.id === "py" ? "zh-Latn" : L.id === "aave" ? "en" : L.id;
     document.documentElement.dir = L.rtl ? "rtl" : "ltr";
     document.title = t("app.title");
   }

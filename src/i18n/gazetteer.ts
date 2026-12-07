@@ -169,6 +169,51 @@ const ZH: Record<string, string> = {
   Oita: "大分", Miyazaki: "宫崎", Kagoshima: "鹿儿岛", Okinawa: "冲绳", Kitakyushu: "北九州", Kawasaki: "川崎",
 };
 
+/** Pinyin of the Mandarin names above. Unknown places stay in the source spelling. */
+const PY: Record<string, string> = {
+  "New York": "Niǔ yuē", "Los Angeles": "Luò shān jī", "Chicago": "Zhī jiā gē", "Houston": "Xiū sī dūn",
+  "Phoenix": "Fēi ní kè sī", "Philadelphia": "Fèi chéng", "San Antonio": "Shèng ān dōng ní ào",
+  "San Diego": "Shèng dié gē", "Dallas": "Dá lā sī", "San Jose": "Shèng hé sāi", "Austin": "Ào sī tīng",
+  "Jacksonville": "Jié kè xùn wéi ěr", "Fort Worth": "Wò sī bǎo", "Columbus": "Gē lún bù", "Charlotte": "Xià luò tè",
+  "Indianapolis": "Yìn dì ān nà bō lì sī", "San Francisco": "Jiù jīn shān", "Seattle": "Xī yǎ tú", "Denver": "Dān fó",
+  "Washington": "Huá shèng dùn", "Boston": "Bō shì dùn", "Nashville": "Nà shén wéi ěr", "Detroit": "Dǐ tè lǜ",
+  "Oklahoma City": "É kè lā hé mǎ chéng", "Portland": "Bō tè lán", "Las Vegas": "Lā sī wéi jiā sī",
+  "Memphis": "Mèng fēi sī", "Louisville": "Lù yì sī wéi ěr", "Baltimore": "Bā ěr de mó", "Milwaukee": "Mì ěr wò jī",
+  "Albuquerque": "Ā ěr bó kè jī", "Tucson": "Tú sēn", "Fresno": "Fú léi sī nuò", "Sacramento": "Sà kè lā mén tuō",
+  "Kansas City": "Kān sà sī chéng", "Atlanta": "Yà tè lán dà", "Omaha": "Ào mǎ hā", "Raleigh": "Luó lì",
+  "Miami": "Mài ā mì", "Oakland": "Ào kè lán", "Minneapolis": "Míng ní ā bō lì sī", "Tulsa": "Tǎ ěr sà",
+  "Cleveland": "Kè lì fū lán", "Wichita": "Wēi qí tuō", "New Orleans": "Xīn ào ěr liáng", "Tampa": "Tǎn pà",
+  "Honolulu": "Huǒ nú lǔ lǔ", "Anchorage": "Ān kè léi qí", "St. Louis": "Shèng lù yì sī", "Pittsburgh": "Pǐ zī bǎo",
+  "Cincinnati": "Xīn xīn nà tí", "Newark": "Niǔ wǎ kè", "Buffalo": "Bù fǎ luó", "Orlando": "Ào lán duō",
+  "Salt Lake City": "Yán hú chéng", "Toronto": "Duō lún duō", "Montreal": "Méng tè lì ěr", "Montréal": "Méng tè lì ěr",
+  "Vancouver": "Wēn gē huá", "Calgary": "Kǎ ěr jiā lǐ", "Ottawa": "Wò tài huá", "Edmonton": "Āi dé méng dùn",
+  "Winnipeg": "Wēn ní bó", "Quebec": "Kuí běi kè", "Québec": "Kuí běi kè", "Hamilton": "Hàn mì ěr dùn",
+  "Halifax": "Hā lì fǎ kè sī", "Victoria": "Wéi duō lì yà", "Tokyo": "Dōng jīng", "Tokyo Prefecture": "Dōng jīng dōu",
+  "Osaka": "Dà bǎn", "Osaka Prefecture": "Dà bǎn fǔ", "Kyoto": "Jīng dōu", "Kyoto Prefecture": "Jīng dōu fǔ",
+  "Yokohama": "Héng bīn", "Nagoya": "Míng gǔ wū", "Sapporo": "Zhá huǎng", "Fukuoka": "Fú gāng", "Kobe": "Shén hù",
+  "Hiroshima": "Guǎng dǎo", "Sendai": "Xiān tái", "Naha": "Nà bà", "Hokkaido": "Běi hǎi dào", "Seoul": "Shǒu ěr",
+  "Busan": "Fǔ shān", "Incheon": "Rén chuān", "Daegu": "Dà qiū", "Daejeon": "Dà tián", "Gwangju": "Guāng zhōu",
+  "Ulsan": "Wèi shān", "Sejong": "Shì zōng", "Jeju": "Jì zhōu", "Gangwon": "Jiāng yuán dào", "Gyeonggi": "Jīng jī dào",
+  "North Chungcheong": "Zhōng qīng běi dào", "South Chungcheong": "Zhōng qīng nán dào",
+  "North Jeolla": "Quán luó běi dào", "South Jeolla": "Quán luó nán dào", "North Gyeongsang": "Qìng shàng běi dào",
+  "South Gyeongsang": "Qìng shàng nán dào", "Manila": "Mǎ ní lā", "Havana": "Hā wǎ nà",
+  "Pinar del Rio": "Bǐ nà ěr dé lǐ ào", "Santiago de Cuba": "Shèng dì yà gē-dé gǔ bā", "Guantánamo": "Guān tǎ nà mó",
+  "Caracas": "Jiā lā jiā sī", "Distrito Capital": "Shǒu dū qū", "Nuuk": "Nǔ kè", "San Juan": "Shèng hú ān",
+  "NCR": "Mǎ ní lā dà dōu huì", "Ilocos Region": "Yī luó gē dì qū", "Cagayan Valley": "Kǎ jiā yán hé gǔ",
+  "Central Luzon": "Zhōng lǚ sòng", "Calabarzon": "Kǎ lā bā sōng", "Bicol Region": "Bǐ kē ěr dì qū",
+  "Western Visayas": "Xī mǐ shā yān", "Central Visayas": "Zhōng mǐ shā yān", "Eastern Visayas": "Dōng mǐ shā yān",
+  "Davao Region": "Dá wò dì qū", "Hagåtña": "Ā jiā ní yà", "Saipan": "Sāi bān", "Guam": "Guān dǎo",
+  "Aomori": "Qīng sēn", "Iwate": "Yán shǒu", "Miyagi": "Gōng chéng", "Akita": "Qiū tián", "Yamagata": "Shān xíng",
+  "Fukushima": "Fú dǎo", "Ibaraki": "Cí chéng", "Tochigi": "Lì mù", "Gunma": "Qún mǎ", "Saitama": "Qí yù",
+  "Chiba": "Qiān yè", "Kanagawa": "Shén nài chuān", "Niigata": "Xīn xì", "Toyama": "Fù shān", "Ishikawa": "Shí chuān",
+  "Fukui": "Fú jǐng", "Yamanashi": "Shān lí", "Nagano": "Cháng yě", "Gifu": "Qí fù", "Shizuoka": "Jìng gāng",
+  "Aichi": "Ài zhī", "Mie": "Sān chóng", "Shiga": "Zī hè", "Hyogo": "Bīng kù", "Nara": "Nài liáng",
+  "Wakayama": "Hé gē shān", "Tottori": "Niǎo qǔ", "Shimane": "Dǎo gēn", "Okayama": "Gāng shān",
+  "Yamaguchi": "Shān kǒu", "Tokushima": "Dé dǎo", "Kagawa": "Xiāng chuān", "Ehime": "Ài yuàn", "Kochi": "Gāo zhī",
+  "Saga": "Zuǒ hè", "Nagasaki": "Cháng qí", "Kumamoto": "Xióng běn", "Oita": "Dà fēn", "Miyazaki": "Gōng qí",
+  "Kagoshima": "Lù ér dǎo", "Okinawa": "Chōng shéng", "Kitakyushu": "Běi jiǔ zhōu", "Kawasaki": "Chuān qí",
+};
+
 const RU_CAP: Record<string, string> = { а: "А", б: "Б", в: "В", г: "Г", д: "Д", е: "Е", ё: "Ё", ж: "Ж", з: "З", и: "И", й: "Й", к: "К", л: "Л", м: "М", н: "Н", о: "О", п: "П", р: "Р", с: "С", т: "Т", у: "У", ф: "Ф", х: "Х", ц: "Ц", ч: "Ч", ш: "Ш", щ: "Щ", ъ: "Ъ", ы: "Ы", ь: "Ь", э: "Э", ю: "Ю", я: "Я" };
 
 function toRu(s: string): string {
@@ -319,7 +364,7 @@ const SUFFIX: [string, Key][] = [
 ];
 
 function baseOf(name: string, id: Lang): string {
-  return EX[name]?.[id] || (id === "ja" ? JA[name] : "") || (id === "zh" ? ZH[name] : "") || "";
+  return EX[name]?.[id] || (id === "ja" ? JA[name] : "") || (id === "zh" ? ZH[name] : "") || (id === "py" ? PY[name] : "") || "";
 }
 
 /** A county, city or town, in the language being shown. */
@@ -334,12 +379,37 @@ export function featureName(raw: string): string {
     if (!name.endsWith(suf)) continue;
     const base = name.slice(0, -suf.length);
     const known = baseOf(base, id);
-    if (known && (id === "ja" || id === "ko" || id === "zh")) return known;
+    if (known && (id === "ja" || id === "ko" || id === "zh" || id === "py")) return known;
     const word = known || spell(base, id);
     return t(key, { name: word });
   }
   const spelled = spell(name, id);
   return id === "la" ? romanise(spelled) : spelled;
+}
+
+
+function toChr(name: string): string {
+  const syl: Record<string, string> = {"a":"Ꭰ","e":"Ꭱ","i":"Ꭲ","o":"Ꭳ","u":"Ꭴ","v":"Ꭵ","ga":"Ꭶ","ka":"Ꭷ","ge":"Ꭸ","gi":"Ꭹ","go":"Ꭺ","gu":"Ꭻ","gv":"Ꭼ","ha":"Ꭽ","he":"Ꭾ","hi":"Ꭿ","ho":"Ꮀ","hu":"Ꮁ","hv":"Ꮂ","la":"Ꮃ","le":"Ꮄ","li":"Ꮅ","lo":"Ꮆ","lu":"Ꮇ","lv":"Ꮈ","ma":"Ꮉ","me":"Ꮊ","mi":"Ꮋ","mo":"Ꮌ","mu":"Ꮍ","na":"Ꮎ","ne":"Ꮑ","ni":"Ꮒ","no":"Ꮓ","nu":"Ꮔ","nv":"Ꮕ","qua":"Ꮖ","que":"Ꮗ","qui":"Ꮘ","quo":"Ꮙ","quu":"Ꮚ","quv":"Ꮛ","sa":"Ꮜ","se":"Ꮞ","si":"Ꮟ","so":"Ꮠ","su":"Ꮡ","sv":"Ꮢ","da":"Ꮣ","ta":"Ꮤ","de":"Ꮥ","te":"Ꮦ","di":"Ꮧ","ti":"Ꮨ","do":"Ꮩ","du":"Ꮪ","dv":"Ꮫ","dla":"Ꮬ","tla":"Ꮭ","tle":"Ꮮ","tli":"Ꮯ","tlo":"Ꮰ","tlu":"Ꮱ","tlv":"Ꮲ","tsa":"Ꮳ","tse":"Ꮴ","tsi":"Ꮵ","tso":"Ꮶ","tsu":"Ꮷ","tsv":"Ꮸ","wa":"Ꮹ","we":"Ꮺ","wi":"Ꮻ","wo":"Ꮼ","wu":"Ꮽ","wv":"Ꮾ","ya":"Ꮿ","ye":"Ᏸ","yi":"Ᏹ","yo":"Ᏺ","yu":"Ᏻ","yv":"Ᏼ","s":"Ꮝ","h":"Ꭿ"};
+  const word = (raw: string) => {
+    let s = raw.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z]/g, "");
+    if (!s) return raw;
+    for (const [a, b] of [["sh","s"],["ch","ts"],["th","t"],["ph","w"],["wh","w"],["ck","k"],["x","ks"],["q","kw"],["ng","n"],["j","ts"],["z","s"],["f","w"],["v","w"],["b","qu"],["p","qu"],["r","l"]] as const) s = s.split(a).join(b);
+    s = s.replace(/c(?=[eiy])/g, "s").replace(/c/g, "k");
+    s = s.replace(/to/g, "do").replace(/tu/g, "du").replace(/tv/g, "dv");
+    s = s.replace(/ke/g, "ge").replace(/ki/g, "gi").replace(/ko/g, "go").replace(/ku/g, "gu").replace(/kv/g, "gv");
+    let out = "", i = 0;
+    while (i < s.length) {
+      let hit = "";
+      for (const n of [3, 2, 1]) { const sub = s.slice(i, i + n); if (syl[sub]) { hit = sub; break; } }
+      if (hit) { out += syl[hit]; i += hit.length; continue; }
+      const ch = s[i];
+      if (syl[ch + "a"]) { out += syl[ch + "a"]; i++; continue; }
+      if (syl[ch]) { out += syl[ch]; i++; continue; }
+      i++;
+    }
+    return out || raw;
+  };
+  return name.split(/([^A-Za-zÀ-ÿ]+)/).map((part) => (/[A-Za-zÀ-ÿ]/.test(part) ? word(part) : part)).join("");
 }
 
 function spell(name: string, id: Lang): string {
@@ -351,5 +421,6 @@ function spell(name: string, id: Lang): string {
   if (id === "ja") return toJa(name);
   if (id === "haw") return toHaw(name);
   if (id === "oe") return toOe(name);
+  if (id === "chr") return toChr(name);
   return name;
 }
