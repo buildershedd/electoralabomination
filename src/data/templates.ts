@@ -128,7 +128,7 @@ export const TEMPLATES: PartyTemplate[] = [
       P("es-pp", "People's Party", "PP", "#0056a3", [1.2, 0.5, 1.3], [2.5, 2, 2.5], { colorDark: "#4d94e0", plural: "the People's Party" }),
       P("es-psoe", "Spanish Socialist Workers' Party", "PSOE", "#e30613", [-1.2, -1.4, -1], [3, 2, 2], { plural: "the Socialists" }),
       P("es-vox", "Vox", "Vox", "#63be21", [1.5, 2.7, 2.8], [2, 3, 3]),
-      P("es-salf", "Se Acabó La Fiesta", "SALF", "#1c1c1c", [1.4, 2.9, 2.9], [2, 3, 3], { colorDark: "#d8d8d8" }),
+      P("es-salf", "The Party's Over", "SALF", "#1c1c1c", [1.4, 2.9, 2.9], [2, 3, 3], { colorDark: "#d8d8d8" }),
       P("es-fa", "Broad Front", "FA", "#e1007a", [-2.3, -1.8, -2.2], [3, 2, 2.5], { plural: "the Broad Front" }),
       P("es-erc", "Republican Left of Catalonia", "ERC", "#ffc20e", [-1, 1.8, -1.3], [2, 3, 2], { colorDark: "#ffe08a" }),
       P("es-bildu", "EH Bildu", "Bildu", "#9aab12", [-2.2, 2, -1.4], [2.5, 3, 2], { colorDark: "#d4e04a" }),

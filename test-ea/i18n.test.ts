@@ -63,8 +63,13 @@ test("template parties follow the language until someone renames them", () => {
   assert.equal(localParty(ln).short, "PNF");
   assert.equal(localParty({ ...ln, name: "National List", short: "LN", plural: "the National List" }).name, "Partito Nazionale Fascista");
   assert.equal(localParty({ ...ln, name: "Lista Nazionale", short: "LN", plural: undefined }).short, "PNF");
+  setLang("en");
+  assert.equal(localParty(salf).name, "The Party's Over");
+  setLang("es");
+  assert.equal(localParty(salf).name, "Se Acabó La Fiesta");
   setLang("de");
-  assert.equal(localParty(salf).name, "Die Feier ist vorbei");
+  assert.equal(localParty(salf).name, "Die Party ist vorbei");
+  assert.equal(localParty({ ...salf, name: "Se Acabó La Fiesta", short: "SALF" }).name, "Die Party ist vorbei");
   setLang("en");
 });
 

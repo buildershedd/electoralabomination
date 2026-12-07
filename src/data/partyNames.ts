@@ -297,9 +297,9 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
     ko: ["복스", "Vox"], ja: ["Vox", "Vox"], tl: ["Vox", "Vox"], haw: ["Vox", "Vox"], zh: ["呼声党", "Vox"],
   }),
   "es-salf": T({
-    es: ["Se Acabó La Fiesta", "SALF"], de: ["Die Feier ist vorbei", "SALF"], fr: ["La fête est finie", "SALF"], it: ["La festa è finita", "SALF"],
-    ru: ["Вечери́нка зако́нчилась", "SALF"], he: ["המסיבה נגמרה", "SALF"], la: ["Festum finitum est", "SALF"], oe: ["Sēo feorm is ġeendod", "SALF"],
-    ko: ["파티는 끝났다", "SALF"], ja: ["パーティーは終わった", "SALF"], tl: ["Tapos na ang Pista", "SALF"], haw: ["Pau ka pāʻina", "SALF"], zh: ["狂欢已结束", "SALF"],
+    es: ["Se Acabó La Fiesta", "SALF"], de: ["Die Party ist vorbei", "SALF"], fr: ["La fête est finie", "SALF"], it: ["La festa è finita", "SALF"],
+    ru: ["Вечери́нка око́нчена", "SALF"], he: ["המסיבה נגמרה", "SALF"], la: ["Festum finitum est", "SALF"], oe: ["Sēo feorm is ġeendod", "SALF"],
+    ko: ["파티는 끝났다", "SALF"], ja: ["パーティーは終わった", "SALF"], tl: ["Tapos na ang Pista", "SALF"], haw: ["Pau ka pāʻina", "SALF"], zh: ["派对结束了", "SALF"],
   }),
   "es-fa": T({
     es: ["Frente Amplio", "FA", "el Frente Amplio"], de: ["Breite Front", "FA", "die Breite Front"], fr: ["Front ample", "FA", "le Front ample"], it: ["Fronte Ampio", "FA", "il Fronte Ampio"],
