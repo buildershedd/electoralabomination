@@ -117,14 +117,14 @@ export class Simulator {
    * place's result is the sum of its precincts, as on a real night, so it lands near the model's
    * statewide figure but not exactly on it. Null when the place's precincts aren't loaded yet.
    */
-  private countPlace(e: EntityDef, s: Settings, modelShares: number[]): { shares: number[]; counted: number[] } | null {
+  private countPlace(e: EntityDef, s: Settings, modelShares: number[], tf = 1): { shares: number[]; counted: number[] } | null {
     if (!this.geo || !this.plans || (e.kind !== "state" && e.kind !== "expanded")) return null;
     if (e.kind === "state" && !(e.fips && this.geo.byState.has(e.fips))) return null;
     const got = this.plans.get(e.id, 1, false, null);
     if (!got) return null;
     const P = s.parties.length;
     // the same statewide vote, the same precincts and the same round: the same count
-    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos]))}|${modelShares.join(",")}`;
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos]))}|${modelShares.join(",")}|${tf.toFixed(5)}`;
     const prev = this.counts.get(e.id);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     const u = this.unitsIn(got.units);
@@ -171,7 +171,7 @@ export class Simulator {
     // this scenario's decade
     let base = 0;
     for (let k = 0; k < u.n; k++) base += wt[k];
-    const scale = base > 0 && e.pop > 0 ? (e.pop * TURNOUT) / base : 1;
+    const scale = base > 0 && e.pop > 0 ? (e.pop * TURNOUT * tf) / base : 1;
     const votes = new Float64Array(u.n * P);
     const sums = new Array<number>(P).fill(0);
     // each precinct's own turnout and swing this round: drawn once per place, kept until Resimulate
@@ -808,7 +808,8 @@ export class Simulator {
     for (const e of entities) {
       // the model's statewide vote, then the precincts' own count of it when they're loaded
       let shares = this.model.shares(e, s);
-      const count = doCount ? this.countPlace(e, s, shares) : null;
+      const tf = this.model.ballotScale(e, s);
+      const count = doCount ? this.countPlace(e, s, shares, tf) : null;
       if (count) {
         shares = count.shares;
         anyCounted = true;
@@ -915,6 +916,7 @@ export class Simulator {
         drawn,
         planKey: pKey,
         ...(count ? { counted: count.counted } : {}),
+        ...(tf !== 1 ? { turnout: tf } : {}),
       });
     }
     const totalSeats = totals.reduce((a, b) => a + b, 0);

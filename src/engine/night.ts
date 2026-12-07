@@ -253,7 +253,8 @@ export function buildNight({ run, settings, entities, seed, miss }: NightInput):
     const R = rng(hash(`night:${seed}:${e.id}`));
     const [close, all] = CLOSE[e.id] ?? [120];
     const callAfter = Math.max(close, all ?? close);
-    const turnout = Math.max(1000, def.pop * TURNOUT);
+    const tf = e.turnout ?? 1;
+    const turnout = tf <= 0 ? 0 : Math.max(1000, def.pop * TURNOUT * tf);
     const st = normalise(e.shares.map((v) => v / 100));
     // how one-sided this state is compared with the country, in units of 20 points of margin
     const z = clamp(((st[A] ?? 0) - (st[B] ?? 0) - natLean) / 0.2, -2, 2);

@@ -36,6 +36,77 @@ export const issueWeight = (s: Pick<Settings, "issueWeight">, iss: IssueId) => {
   return typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 1;
 };
 
+/** a turnout multiplier on 0…2, in tenths (1 = the usual turnout) */
+export const turnoutMul = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(2, Math.round(v * 10) / 10)) : 1);
+
+const CAT_SET = new Set<string>(CATEGORIES.map(([c]) => c));
+
+/** how many of one party's own voters turn out; ignored outside Advanced mode */
+export const baseTurnoutOf = (s: Pick<Settings, "baseTurnout" | "advanced">, id: string) => (s.advanced ? turnoutMul(s.baseTurnout?.[id]) : 1);
+/** how many of one voter group turn out; ignored outside Advanced mode */
+export const groupTurnoutOf = (s: Pick<Settings, "groupTurnout" | "advanced">, cat: string) => (s.advanced ? turnoutMul(s.groupTurnout?.[cat]) : 1);
+
+export const baseTurnoutTouched = (s: Pick<Settings, "baseTurnout" | "advanced">) =>
+  !!s.advanced && !!s.baseTurnout && Object.values(s.baseTurnout).some((v) => turnoutMul(v) !== 1);
+export const groupTurnoutTouched = (s: Pick<Settings, "groupTurnout" | "advanced">) =>
+  !!s.advanced && !!s.groupTurnout && Object.entries(s.groupTurnout).some(([k, v]) => CAT_SET.has(k) && turnoutMul(v) !== 1);
+
+/**
+ * Reweight a place's makeup by group turnout, inside each dimension, so a group that turns out
+ * more is a larger share of that split. The ballot factor is the average of those dimensions
+ * (1 when nothing moves). A dimension nobody from turns out keeps its shape and counts as 0.
+ */
+export function reweightComp(comp: ArrayLike<number>, s: Pick<Settings, "groupTurnout" | "advanced">): { comp: ArrayLike<number>; factor: number } {
+  if (!groupTurnoutTouched(s)) return { comp, factor: 1 };
+  const out = new Float64Array(comp.length);
+  let acc = 0;
+  let n = 0;
+  let moved = false;
+  for (const dim of DIMENSIONS) {
+    let sum = 0;
+    let wsum = 0;
+    const idx: number[] = [];
+    for (let c = 0; c < NCAT; c++) {
+      if (CATEGORIES[c][1] !== dim) continue;
+      idx.push(c);
+      const share = comp[c] || 0;
+      sum += share;
+      wsum += share * groupTurnoutOf(s, CATEGORIES[c][0]);
+    }
+    if (sum < 1e-12 || wsum < 1e-12) {
+      for (const c of idx) out[c] = comp[c] || 0;
+      if (sum >= 1e-12) n++;
+      continue;
+    }
+    acc += wsum / sum;
+    n++;
+    for (const c of idx) {
+      const next = ((comp[c] || 0) * groupTurnoutOf(s, CATEGORIES[c][0]) * sum) / wsum;
+      if (Math.abs(next - (comp[c] || 0)) > 1e-12) moved = true;
+      out[c] = next;
+    }
+  }
+  return { comp: moved ? out : comp, factor: n ? acc / n : 1 };
+}
+
+/**
+ * Apply each party's own turnout to shares that already include swing. The percents still add up
+ * to the same total; the factor is how many ballots that is against the usual turnout. Every
+ * party at the same multiplier leaves the shares untouched.
+ */
+export function applyBaseTurnout(shares: number[], parties: { id: string }[], s: Pick<Settings, "baseTurnout" | "advanced">): { shares: number[]; factor: number } {
+  if (!baseTurnoutTouched(s)) return { shares, factor: 1 };
+  const ts = parties.map((p) => baseTurnoutOf(s, p.id));
+  const w = shares.map((sh, j) => sh * (ts[j] ?? 1));
+  const num = w.reduce((a, b) => a + b, 0);
+  const den = shares.reduce((a, b) => a + b, 0);
+  if (den <= 1e-12) return { shares, factor: 1 };
+  if (num <= 1e-12) return { shares: shares.map(() => 0), factor: 0 };
+  const factor = num / den;
+  if (ts.every((t) => t === ts[0])) return { shares, factor };
+  return { shares: w.map((v) => (v / num) * den), factor };
+}
+
 /** appeal of each party to each category: [category * P + party] */
 export function appeal(parties: PartyDef[], slate: string, weights: number[], useStances: boolean): Float64Array {
   const era = eraIssues(slate);
@@ -201,7 +272,8 @@ export interface ExitRow {
   shares: number[];
 }
 /** How each category voted in a place: its appeal for each party, calibrated to the place's result. */
-export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Settings, "parties" | "issueWeight">, slate: string): Record<DimensionId, ExitRow[]> {
+export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Settings, "parties" | "issueWeight" | "groupTurnout" | "advanced">, slate: string): Record<DimensionId, ExitRow[]> {
+  const use = reweightComp(comp, s).comp;
   const P = s.parties.length;
   const w = ISSUES.map((iss) => issueWeight(s, iss));
   const u = appeal(s.parties, slate, w, true);
@@ -213,14 +285,14 @@ export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Sett
   const [j1, j2] = [order[0]?.[1] ?? 0, order[1]?.[1] ?? 0];
   let m = 0;
   let ms = 0;
-  for (let c = 0; c < NCAT; c++) m += (comp[c] / NDIM) * (u[c * P + j1] - u[c * P + j2]);
-  for (let c = 0; c < NCAT; c++) ms += (comp[c] / NDIM) * (u[c * P + j1] - u[c * P + j2] - m) ** 2;
+  for (let c = 0; c < NCAT; c++) m += (use[c] / NDIM) * (u[c * P + j1] - u[c * P + j2]);
+  for (let c = 0; c < NCAT; c++) ms += (use[c] / NDIM) * (u[c * P + j1] - u[c * P + j2] - m) ** 2;
   const spread = j1 === j2 ? 0 : Math.min(3, EXIT_GAP / Math.max(Math.sqrt(ms), 1e-6));
   const out = {} as Record<DimensionId, ExitRow[]>;
   for (const dim of DIMENSIONS) {
     const cats = CATEGORIES.map(([cat, d], c) => ({ cat, d, c })).filter((x) => x.d === dim);
-    const tot = cats.reduce((a, x) => a + comp[x.c], 0) || 1;
-    const wts = cats.map((x) => comp[x.c] / tot);
+    const tot = cats.reduce((a, x) => a + use[x.c], 0) || 1;
+    const wts = cats.map((x) => use[x.c] / tot);
     // group gaps from appeal, scaled so they read like real gaps; a per-party constant matches the place
     const a = new Float64Array(P);
     let rows = cats.map(() => new Float64Array(P));

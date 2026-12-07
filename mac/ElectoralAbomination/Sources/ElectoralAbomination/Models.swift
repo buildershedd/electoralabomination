@@ -186,10 +186,14 @@ struct TicketsModel: Codable {
 }
 
 struct StanceParty: Codable, Hashable, Identifiable { var id: String; var name: String; var color: String; var stances: [Double]; var defaults: [Double]; var custom: Bool }
+struct TurnRow: Codable, Hashable, Identifiable { var id: String; var name: String; var value: Double }
+struct TurnDim: Codable, Hashable, Identifiable { var id: String; var name: String; var rows: [TurnRow] }
 struct IssuesModel: Codable {
     var advanced: Bool
     var issues: [IssueInfo]
     var parties: [StanceParty]
+    var base: [TurnRow]? = nil
+    var groups: [TurnDim]? = nil
     static let empty = IssuesModel(advanced: false, issues: [], parties: [])
 }
 

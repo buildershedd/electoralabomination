@@ -47,6 +47,8 @@ const KEY: Record<string, string> = {
   year: "v",
   advanced: "a",
   issueWeight: "s",
+  baseTurnout: "u",
+  groupTurnout: "o",
   chamber: "c",
   houseSize: "z",
   system: "y",
@@ -178,6 +180,8 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.year) put("year", s.year);
   if (s.advanced) put("advanced", 1);
   if (s.issueWeight && Object.keys(s.issueWeight).length) put("issueWeight", s.issueWeight);
+  if (s.baseTurnout && Object.keys(s.baseTurnout).length) put("baseTurnout", s.baseTurnout);
+  if (s.groupTurnout && Object.keys(s.groupTurnout).length) put("groupTurnout", s.groupTurnout);
   if (s.chamber !== DEFAULT_SETTINGS.chamber) put("chamber", CHAMBER[s.chamber] ?? s.chamber);
   if (s.houseSize !== DEFAULT_SETTINGS.houseSize) put("houseSize", s.houseSize);
   if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);

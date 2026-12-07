@@ -3,7 +3,7 @@ import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
 import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
 import { EMBLEMS } from "../data/emblems.ts";
-import { ISSUES } from "../data/issues.ts";
+import { ISSUES, CATEGORIES } from "../data/issues.ts";
 import type { PartyDef, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS, nearestPreset } from "../engine/defaults.ts";
 import { encodeShare, fromB32, packSettings, unpackSettings } from "./share.ts";
@@ -171,6 +171,15 @@ function sanitize(raw: unknown): Settings | null {
   {
     const w = Object.fromEntries(Object.entries(merged.issueWeight && typeof merged.issueWeight === "object" ? merged.issueWeight : {}).filter(([k, v]) => (ISSUES as readonly string[]).includes(k) && typeof v === "number" && Number.isFinite(v) && v !== 1).map(([k, v]) => [k, Math.max(0, Math.min(3, v as number))]));
     merged.issueWeight = Object.keys(w).length ? w : undefined;
+  }
+  {
+    const ids = new Set(merged.parties.map((p) => p.id));
+    const mul = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(2, Math.round((v as number) * 10) / 10)) : null);
+    const base = Object.fromEntries(Object.entries(merged.baseTurnout && typeof merged.baseTurnout === "object" ? merged.baseTurnout : {}).filter(([k, v]) => ids.has(k) && mul(v) !== null && mul(v) !== 1).map(([k, v]) => [k, mul(v) as number]));
+    merged.baseTurnout = Object.keys(base).length ? base : undefined;
+    const cats = new Set<string>(CATEGORIES.map(([c]) => c));
+    const groups = Object.fromEntries(Object.entries(merged.groupTurnout && typeof merged.groupTurnout === "object" ? merged.groupTurnout : {}).filter(([k, v]) => cats.has(k) && mul(v) !== null && mul(v) !== 1).map(([k, v]) => [k, mul(v) as number]));
+    merged.groupTurnout = Object.keys(groups).length ? groups : undefined;
   }
   // a past election's starting year must be one with results, on the census of its own template
   const tpl = PRES_TEMPLATES.find((x) => x.year === merged.year);

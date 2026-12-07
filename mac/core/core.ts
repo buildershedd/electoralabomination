@@ -10,8 +10,8 @@ import { DEFAULT_SETTINGS, sizePresets } from "../../src/engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
 import { eraParties, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
 import { NATIVE, TEMPLATES } from "../../src/data/templates.ts";
-import { ISSUES, CATEGORIES, eraIssues, type IssueId } from "../../src/data/issues.ts";
-import { defaultStance, issueWeight, exitPoll } from "../../src/engine/issues.ts";
+import { ISSUES, CATEGORIES, DIMENSIONS, eraIssues, type IssueId } from "../../src/data/issues.ts";
+import { defaultStance, issueWeight, exitPoll, turnoutMul } from "../../src/engine/issues.ts";
 import { withTickets, emptyTicket, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
 import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
@@ -145,6 +145,9 @@ function act(a: Act): void {
     case "expanded": return setExpanded(!!v);
     case "advanced": return update(() => ({ advanced: v ? true : undefined }));
     case "issueWeight": return update((st) => ({ issueWeight: { ...st.issueWeight, [a.issue as string]: Math.round(Number(v) * 10) / 10 } }), `iw:${a.issue}`);
+    case "baseTurnout": return setTurnout("baseTurnout", String(a.party ?? ""), v);
+    case "groupTurnout": return setTurnout("groupTurnout", String(a.cat ?? ""), v);
+    case "resetTurnout": return update({ baseTurnout: undefined, groupTurnout: undefined });
     case "stance": return update((st) => ({ parties: st.parties.map((x) => (x.id === a.party ? { ...x, stances: { ...x.stances, [a.issue as string]: Math.round(Number(v) * 10) / 10 } } : x)) }), `st:${a.party}:${a.issue}`);
     case "resetStances": return update((st) => ({ parties: st.parties.map((x) => { if (x.id !== a.party) return x; const { stances: _s, ...rest } = x; return rest; }) }));
     case "ballot": return update((st) => ({ removed: st.removed.includes(a.party as string) ? st.removed.filter((x) => x !== a.party) : [...st.removed, a.party as string] }));
@@ -466,20 +469,36 @@ function ticketsModel() {
     parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => ({ id: p.id, name: localParty(p).name, color: p.color, ticket: s.tickets[p.id] ?? emptyTicket() })),
   };
 }
+function setTurnout(key: "baseTurnout" | "groupTurnout", id: string, v: unknown) {
+  const n = turnoutMul(Number(v));
+  update((st) => {
+    const next = { ...(st[key] ?? {}) };
+    if (n === 1) delete next[id];
+    else next[id] = n;
+    return { [key]: Object.keys(next).length ? next : undefined };
+  }, `${key === "baseTurnout" ? "bt" : "gt"}:${id}`);
+}
 function issuesModel() {
   const s = S();
   const era = eraIssues(slateKey(decadeOf(s.decade).id, s.year));
   const removed = new Set(s.removed);
+  const on = s.parties.filter((p) => !removed.has(p.id));
   return {
     advanced: !!s.advanced,
     issues: ISSUES.map((iss) => ({ id: iss, name: tr(`iss.${iss}`), lo: tr(`iss.${iss}.lo`), hi: tr(`iss.${iss}.hi`), weight: issueWeight(s, iss), era: era.salience[iss] ?? null })),
-    parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => ({
+    parties: on.map((p) => ({
       id: p.id, name: localParty(p).name, color: p.color,
       stances: ISSUES.map((iss) => p.stances?.[iss] ?? defaultStance(p, iss as IssueId)),
       defaults: ISSUES.map((iss) => defaultStance({ ...p, stances: undefined }, iss as IssueId)),
       custom: !!p.stances && Object.keys(p.stances).length > 0,
     })),
     categories: CATEGORIES.map(([c]) => ({ id: c, label: tr(`ex.cat.${c}`) })),
+    base: on.map((p) => ({ id: p.id, name: localParty(p).name, value: s.baseTurnout?.[p.id] ?? 1 })),
+    groups: DIMENSIONS.map((dim) => ({
+      id: dim,
+      name: tr(`ex.dim.${dim}`),
+      rows: CATEGORIES.filter(([, d]) => d === dim).map(([c]) => ({ id: c, name: tr(`ex.cat.${c}`), value: s.groupTurnout?.[c] ?? 1 })),
+    })),
   };
 }
 

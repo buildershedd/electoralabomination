@@ -1,4 +1,4 @@
-import { affinityMatrix, appeal, groupShares, issueScale, stanceDistance } from "./issues.ts";
+import { affinityMatrix, appeal, applyBaseTurnout, groupShares, groupTurnoutTouched, issueScale, reweightComp, stanceDistance } from "./issues.ts";
 import { ISSUES, NCAT } from "../data/issues.ts";
 import { stateComposition } from "../data/demography.ts";
 import { decadeOf } from "../data/decades.ts";
@@ -361,8 +361,10 @@ export class VoteModel {
       const v0 = DEFAULT_MAJORS.has(p.id) || heir ? 1 : -1;
       return a0 + MAJOR_DELTA * (s.majorEffect * v - v0);
     });
-    // Advanced mode: each voter group's appeal for the active parties, from their issue stances and the weights
-    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: this.compOf(e, decade), aff: affinityMatrix(active) } : null;
+    // Advanced mode: each voter group's appeal for the active parties, from their issue stances and the weights.
+    // Group turnout reweights the makeup here; the historical fit above stays on the raw composition.
+    const rw = adv ? reweightComp(this.compOf(e, decade), s) : null;
+    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: rw!.comp, demo: rw!.factor, aff: affinityMatrix(active) } : null;
     const index = s.parties.map((p) => active.findIndex((a) => a.id === p.id));
     // which active party carries the Democratic / Republican district constant
     const heirOf = (id: string) => (removed.has(id) ? [...inherits.entries()].find(([, gone]) => gone === id)?.[0] : id);
@@ -389,9 +391,23 @@ export class VoteModel {
     return applySwing(out, s.parties, tweaks, removed);
   }
 
-  /** Statewide vote shares in %, aligned with settings.parties. */
+  /** Statewide vote shares in %, aligned with settings.parties. Party-base turnout is applied here, after swing, so area patterns are not counted twice. */
   shares(e: EntityDef, s: Settings): number[] {
-    return this.evaluate(this.prepare(e, s));
+    const raw = this.evaluate(this.prepare(e, s));
+    return applyBaseTurnout(raw, s.parties, s).shares;
+  }
+
+  /**
+   * How many ballots a place casts against the usual turnout. 1 when Advanced mode is off or every
+   * multiplier is ×1. Demographic turnout and each party's own turnout multiply.
+   */
+  ballotScale(e: EntityDef, s: Settings): number {
+    if (!s.advanced || (!groupTurnoutTouched(s) && !s.baseTurnout)) return 1;
+    const prep = this.prepare(e, s);
+    const demo = prep.issue?.demo ?? 1;
+    const pf = applyBaseTurnout(this.evaluate(prep), s.parties, s).factor;
+    const f = demo * pf;
+    return Math.abs(f - 1) < 1e-9 ? 1 : f;
   }
 
   /**

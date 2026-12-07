@@ -22,6 +22,12 @@ const slateOf = (s: Settings) => {
   return slateKey(d, s.year);
 };
 
+const shownMul = (map: Partial<Record<string, number>> | undefined, id: string) => {
+  const v = map?.[id];
+  return typeof v === "number" && Number.isFinite(v) ? v : 1;
+};
+const turnDirty = (s: Settings) => !!(s.baseTurnout && Object.keys(s.baseTurnout).length) || !!(s.groupTurnout && Object.keys(s.groupTurnout).length);
+
 export function chooseAdvanced(on: boolean) {
   update(() => ({ advanced: on || undefined }));
 }
@@ -35,6 +41,14 @@ export function IssuesContest() {
   const party = parties.find((p) => p.id === pid) ?? parties[0];
   const era = eraIssues(slateOf(s));
   const setWeight = (iss: IssueId, v: number) => update((st) => ({ issueWeight: { ...st.issueWeight, [iss]: Math.round(v * 10) / 10 } }), `iw:${iss}`);
+  const setMul = (key: "baseTurnout" | "groupTurnout", id: string, v: number, group: string) =>
+    update((st) => {
+      const next = { ...(st[key] ?? {}) };
+      const n = Math.max(0, Math.min(2, Math.round(v * 10) / 10));
+      if (n === 1) delete next[id];
+      else next[id] = n;
+      return { [key]: Object.keys(next).length ? next : undefined };
+    }, group);
   const setStance = (p: PartyDef, iss: IssueId, v: number) =>
     update((st) => ({ parties: st.parties.map((x) => (x.id === p.id ? { ...x, stances: { ...x.stances, [iss]: Math.round(v * 10) / 10 } } : x)) }), `st:${p.id}:${iss}`);
   const resetParty = (p: PartyDef) =>
@@ -72,6 +86,52 @@ export function IssuesContest() {
               );
             })}
           </ul>
+          </WinSection>
+          <WinSection label={t("iss.turnQ")} icon={RIB_ICON.sliders(32)}>
+            <h4 className="iss-sub">{t("iss.turnQ")}</h4>
+            <p className="sub-note">{t("iss.turnNote")}</p>
+            <h4 className="iss-sub">{t("iss.turnBase")}</h4>
+            <ul className="iss-list">
+              {parties.map((p) => {
+                const v = shownMul(s.baseTurnout, p.id);
+                const id = `bt-${p.id}`;
+                return (
+                  <li key={p.id} className="ed-row">
+                    <label htmlFor={id}>{localParty(p).name}</label>
+                    <div className="axis-line">
+                      <input id={id} type="range" min={0} max={2} step={0.1} value={v} onChange={(e) => setMul("baseTurnout", p.id, Number(e.target.value), `bt:${p.id}`)} />
+                      <output htmlFor={id}>×{v.toFixed(1)}</output>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <h4 className="iss-sub">{t("iss.turnGroups")}</h4>
+            {DIMENSIONS.map((dim) => (
+              <div key={dim}>
+                <h4 className="iss-sub">{t(`ex.dim.${dim}` as Key)}</h4>
+                <ul className="iss-list">
+                  {CATEGORIES.filter(([, d]) => d === dim).map(([cat]) => {
+                    const v = shownMul(s.groupTurnout, cat);
+                    const id = `gt-${cat}`;
+                    return (
+                      <li key={cat} className="ed-row">
+                        <label htmlFor={id}>{t(`ex.cat.${cat}` as Key)}</label>
+                        <div className="axis-line">
+                          <input id={id} type="range" min={0} max={2} step={0.1} value={v} onChange={(e) => setMul("groupTurnout", cat, Number(e.target.value), `gt:${cat}`)} />
+                          <output htmlFor={id}>×{v.toFixed(1)}</output>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            <div className="ed-actions">
+              <button type="button" onClick={() => update({ baseTurnout: undefined, groupTurnout: undefined })} disabled={!turnDirty(s)}>
+                {t("iss.turnReset")}
+              </button>
+            </div>
           </WinSection>
           {party && (
             <>

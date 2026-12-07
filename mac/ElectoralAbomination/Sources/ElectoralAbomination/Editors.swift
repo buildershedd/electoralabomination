@@ -279,6 +279,34 @@ struct IssuesEditor: View {
                             }
                         }
                     } header: { Text(model.t("iss.weightQ")) }
+                    if model.issues.advanced, let base = model.issues.base, !base.isEmpty {
+                        Section {
+                            Text(model.t("iss.turnNote")).font(.callout).foregroundStyle(.secondary)
+                            ForEach(base) { row in
+                                let key = "bt:\(row.id)"
+                                let v = dragging[key] ?? row.value
+                                VStack(alignment: .leading, spacing: 0) {
+                                    LabeledContent(row.name) { Text("×" + String(format: "%.1f", v)).monospacedDigit() }
+                                    Slider(value: Binding(get: { v }, set: { nv in dragging[key] = nv; model.act("baseTurnout", nv, ["party": row.id]) }), in: 0...2, step: 0.1, onEditingChanged: { if !$0 { dragging[key] = nil } })
+                                }
+                            }
+                        } header: { Text(model.t("iss.turnBase")) }
+                        if let groups = model.issues.groups {
+                            ForEach(groups) { dim in
+                                Section {
+                                    ForEach(dim.rows) { row in
+                                        let key = "gt:\(row.id)"
+                                        let v = dragging[key] ?? row.value
+                                        VStack(alignment: .leading, spacing: 0) {
+                                            LabeledContent(row.name) { Text("×" + String(format: "%.1f", v)).monospacedDigit() }
+                                            Slider(value: Binding(get: { v }, set: { nv in dragging[key] = nv; model.act("groupTurnout", nv, ["cat": row.id]) }), in: 0...2, step: 0.1, onEditingChanged: { if !$0 { dragging[key] = nil } })
+                                        }
+                                    }
+                                } header: { Text(dim.name) }
+                            }
+                        }
+                        Button(model.t("iss.turnReset")) { model.act("resetTurnout") }
+                    }
                 }
                 .formStyle(.grouped)
                 .frame(minWidth: 300)

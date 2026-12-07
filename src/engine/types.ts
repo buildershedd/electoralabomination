@@ -81,6 +81,10 @@ export interface Settings {
   advanced?: boolean;
   /** Advanced mode: how much each issue matters against its era's weight (1 = as it was) */
   issueWeight?: Partial<Record<string, number>>;
+  /** Advanced mode: how many of a party's own voters turn out (1 = as usual, 0 = none, 2 = twice) */
+  baseTurnout?: Partial<Record<string, number>>;
+  /** Advanced mode: how many of a voter group turn out (1 = as usual) */
+  groupTurnout?: Partial<Record<string, number>>;
   houseSize: number;
   system: System;
   prFormula: PrFormula;
@@ -141,6 +145,8 @@ export interface EntityResult {
   planKey: string | null;
   /** votes counted, per party: the sum of the place's precincts (absent when its precincts aren't loaded) */
   counted?: number[];
+  /** ballots relative to the usual turnout (absent = 1); set when Advanced mode changes who turns out */
+  turnout?: number;
   /** real-time election night: polls still open, counting, or called (absent outside it) */
   live?: "open" | "counting" | "called";
   /** real-time election night: share of the expected vote counted, 0 to 1 */

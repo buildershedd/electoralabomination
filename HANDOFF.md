@@ -4,6 +4,9 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 ## 2026-12-06 · Grok
+- Advanced mode can raise or lower turnout for each party's own voters and for each voter group (×1 is unchanged). It changes the result and, once precincts are counted, how many ballots are cast. Simple mode ignores the sliders.
+
+## 2026-12-06 · Grok
 - An expanded place's precincts show how many people live there, how many votes were cast (and for whom), and whether the precinct is rural, suburban, or urban. The same people and vote totals are on its county tips. The place's page has a precinct table.
 - The tally, state panel, district tips, result tables, hemicycle, tickets, parties, canvass, terminal, and the night boards show the number of votes next to the percent. On the national night board the popular vote sits beside the electoral votes. The national total appears only once every place has been counted.
 

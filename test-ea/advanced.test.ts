@@ -79,6 +79,35 @@ test("exit polls add back up to the place's result", () => {
   assert.ok(black[0] > 70, "Black voters lean Democratic in 2024");
 });
 
+test("Advanced mode turnout changes who votes, not a uniform surge's percents", async () => {
+  const { packSettings, unpackSettings } = await import("../src/state/share.ts");
+  const adv: Settings = { ...pres, advanced: true };
+  const base = totals(adv);
+  const allParties = Object.fromEntries(pres.parties.map((p) => [p.id, 1.6]));
+  const allGroups = Object.fromEntries(CATEGORIES.map(([c]) => [c, 0.7]));
+  const uniform = totals({ ...adv, baseTurnout: allParties, groupTurnout: allGroups });
+  uniform.vote.forEach((v, j) => assert.ok(Math.abs(v - base.vote[j]) < 0.02, `uniform turnout moved the vote ${base.vote[j]} -> ${v}`));
+  const surged = sim.run({ ...adv, baseTurnout: allParties, groupTurnout: allGroups });
+  const pa = surged.entities.find((e) => e.id === "PA")!;
+  assert.ok(Math.abs((pa.turnout ?? 1) - 1.12) < 1e-6, `Pennsylvania turnout ${pa.turnout}`);
+  const moreR = totals({ ...adv, baseTurnout: { R: 1.8 } }).vote;
+  assert.ok(moreR[1] > base.vote[1] + 0.4, `Republican base turnout ${base.vote[1]} -> ${moreR[1]}`);
+  const moreBlack = totals({ ...adv, groupTurnout: { black: 2 } }).vote;
+  assert.ok(moreBlack[0] > base.vote[0] + 0.05, `Black turnout ${base.vote[0]} -> ${moreBlack[0]}`);
+  const simple = totals({ ...pres, baseTurnout: { R: 1.8 }, groupTurnout: { black: 2 } });
+  const plain = totals(pres);
+  simple.vote.forEach((v, j) => assert.ok(Math.abs(v - plain.vote[j]) < 0.01, `Simple mode noticed turnout ${plain.vote[j]} -> ${v}`));
+  const comp = stateComposition("PA", "2020")!;
+  const quiet = sim.run(adv).entities.find((e) => e.id === "PA")!;
+  const w0 = exitPoll(comp, quiet.shares, adv, "2024").race.find((x) => x.cat === "black")!.weight;
+  const w1 = exitPoll(comp, quiet.shares, { ...adv, groupTurnout: { black: 2 } }, "2024").race.find((x) => x.cat === "black")!.weight;
+  assert.ok(w1 > w0, `Black share of the vote ${w0} -> ${w1}`);
+  const packed = { ...adv, baseTurnout: { R: 1.8 }, groupTurnout: { black: 2 } };
+  const back = unpackSettings(packSettings(packed));
+  assert.deepEqual(back.baseTurnout, { R: 1.8 });
+  assert.deepEqual(back.groupTurnout, { black: 2 });
+});
+
 test("in Advanced mode tickets diverge on the issues and carry who the candidates are", async () => {
   const { withTickets, emptyTicket, sanitizeTickets } = await import("../src/engine/tickets.ts");
   const { packSettings, unpackSettings } = await import("../src/state/share.ts");

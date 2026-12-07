@@ -154,7 +154,7 @@ function useInfobox(run: RunResult, s: Settings) {
     // the "before" picture: the same race on the unchanged 2024 baseline
     const before = sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }, { count: false });
     const popByPlace = new Map(ENTITIES.map((e) => [e.id, e.pop]));
-    const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (popByPlace.get(e.id) ?? 0) * TURNOUT), 0));
+    const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (popByPlace.get(e.id) ?? 0) * TURNOUT * (e.turnout ?? 1)), 0));
     const total = votes.reduce((a, b) => a + b, 0) || 1;
     const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id));
     order.sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);
