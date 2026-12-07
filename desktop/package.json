@@ -1,6 +1,7 @@
 {
   "name": "electoral-abomination",
   "productName": "Electoral Abomination",
+  "desktopName": "electoral-abomination",
   "version": "3.2.2",
   "private": true,
   "description": "Electoral Abomination on the desktop, offline.",
@@ -36,7 +37,6 @@
       "category": "Education",
       "icon": "build/icon.png",
       "synopsis": "A US election simulator",
-      "desktopName": "electoral-abomination",
       "syncDesktopName": true
     },
     "artifactName": "electoral-abomination-${version}-${os}-${arch}.${ext}"
