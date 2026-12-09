@@ -6,6 +6,20 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-09 — Claude: boundaries editor, phase 3 (hardening)
+
+- `.elabs` and share codes carry the whole edit (moves, precinct moves, new states with colours, hand-drawn maps). Share codes run-length pack hand-drawn maps ("A.37." = 37 A's; CA's 18,539 precincts → ~9k chars).
+- Election night: `night/maps.ts` draws places from their counties under the edit (`placeCounties`, `statePath`, `placeOutline`, `onMap`, `placeShape/placeEdge`); `buildNight` gets `entities: sim.nightEntities(s)` and `homeOf: sim.homeOf` (a new state keeps its main donor's poll hours and region). Fixed a latent bug: no winner card when a hidden district call clinched the race (nightScript).
+- Infobox: map, people and turnout follow the edit.
+- Engine: edited plans are stored with their units (`bPlans` → {plan, units}), so `planByKey` works even after a side run on the real map (the infobox's comparison run).
+- Mac app: core.ts `borderKey`/`borderView` (county owners + state lines); Swift `BorderOverlay` (MapGeometry.swift) used by MapView for fills, lines, hit testing; county colours, districts and place details use edited states. **Not yet built on the Mac** (the Mac mini was offline) — build and check before relying on it.
+- Plan bundles deduplicated (tools/dedupe-bundles.ts; "@group" pointers; loaders follow). Run it after regenerating bundles.
+- Local build (ea3/build.mjs) now emits UTF-8 (charset: "utf8"): app.js 3.8 → 3.15 MB. The repo's own build should do the same.
+- Published the web artifact (version 1796837267-3aaf).
+- Tests: .elabs with borders, share packing, night on an edited map (538 EV, Pacific hours for an LA state), speed (~10 ms/run after the first), bundle pointers. 171 pass.
+- Next: phase 4 (auto-generate districts with party + gerrymander slider) at 9 PM.
+
 ## 2026-12-09 — Claude: boundaries editor, phase 2 finished
 
 - Borders gained `pmoves` ("ST:unit" → state; single precincts moved off their county's state), `plans` (hand-drawn district maps: `{n, d}`, one char per unit, two when n > 64; see encode/decodeAssign) and `color` on new states. `hasLandEdits` (land) vs `hasBorders` (anything). The map key ignores hand plans, so drawing districts doesn't rebuild state lines.
