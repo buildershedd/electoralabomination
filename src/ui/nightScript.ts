@@ -212,8 +212,11 @@ export function buildScript(night: Night, name: Namer): Script {
     byMinute.set(c.callAt, list);
   }
   let free = 0;
-  for (const t of [...byMinute.keys()].sort((a, b) => a - b)) {
-    const list = byMinute.get(t)!.sort((a, b) => b.ev - a.ev);
+  // the winner's minute too, when the call that clinched it is one not shown (a district, say)
+  const minutes = new Set(byMinute.keys());
+  if (night.winAt !== null) minutes.add(night.winAt);
+  for (const t of [...minutes].sort((a, b) => a - b)) {
+    const list = (byMinute.get(t) ?? []).sort((a, b) => b.ev - a.ev);
     for (let i = 0; i < list.length; i += 12) {
       const part = list.slice(i, i + 12);
       const start = Math.max(t, free);
