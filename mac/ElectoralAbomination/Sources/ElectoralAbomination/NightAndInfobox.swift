@@ -67,6 +67,7 @@ struct NightWindow: View {
                                 Spacer()
                                 if c.lead >= 0, let p = frame?.results.parties, c.lead < p.count {
                                     Text("\(p[c.lead].short) +\(model.pct(c.margin * 100, 1))").monospacedDigit().foregroundStyle(.secondary)
+                                    if let v = c.votes, v > 0 { Text("+\(model.fmt(Int((c.margin * v).rounded())))").monospacedDigit().font(.caption).foregroundStyle(.tertiary) }
                                 }
                                 Text(model.pct(c.r * 100, 0)).monospacedDigit().frame(width: 44, alignment: .trailing).foregroundStyle(.tertiary)
                             }

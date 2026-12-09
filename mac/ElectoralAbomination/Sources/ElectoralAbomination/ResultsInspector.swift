@@ -105,6 +105,9 @@ struct SeatTable: View {
     let results: Results
     var showChange = true
 
+    /// the actual votes counted, once the precinct count is in
+    private var hasVotes: Bool { results.parties.contains { $0.votes != nil } }
+
     var body: some View {
         let rows = results.parties.filter { $0.onBallot || $0.seats > 0 }.sorted { $0.seats != $1.seats ? $0.seats > $1.seats : $0.vote > $1.vote }
         Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 6) {
@@ -112,6 +115,7 @@ struct SeatTable: View {
                 Text(model.t("mac.party")).gridColumnAlignment(.leading)
                 Text(model.t("mac.seats"))
                 if showChange { Text("±") }
+                if hasVotes { Text(model.t("tally.votes")) }
                 Text(model.t("mac.vote"))
             }
             .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
@@ -125,6 +129,7 @@ struct SeatTable: View {
                     .gridColumnAlignment(.leading)
                     Text(model.fmt(p.seats)).fontWeight(p.seats >= results.majority ? .bold : .regular)
                     if showChange { Text(p.change == 0 ? "–" : model.signed(Double(p.change), 0)).foregroundStyle(p.change > 0 ? .green : p.change < 0 ? .red : .secondary) }
+                    if hasVotes { Text(p.votes.map { model.fmt(Int($0.rounded())) } ?? "–") }
                     Text(model.pct(p.vote, 1))
                 }
                 .monospacedDigit()
@@ -155,7 +160,10 @@ struct ClosestRaces: View {
                         }
                         Spacer()
                         if c.winner >= 0, c.winner < results.parties.count {
-                            Text("\(results.parties[c.winner].short) +\(model.pct(c.margin * 100, 1))").monospacedDigit().font(.callout)
+                            VStack(alignment: .trailing, spacing: 0) {
+                                Text("\(results.parties[c.winner].short) +\(model.pct(c.margin * 100, 1))").monospacedDigit().font(.callout)
+                                if let v = c.votes { Text("+\(model.fmt(Int(v.rounded())))").monospacedDigit().font(.caption).foregroundStyle(.secondary) }
+                            }
                         }
                     }
                     .contentShape(Rectangle())
@@ -189,6 +197,7 @@ struct PlaceView: View {
                     Text(parties[j].name).lineLimit(1)
                     Spacer()
                     if detail.seats.indices.contains(j), detail.seats[j] > 0 { Text(model.t("mac.seatsN", ["n": model.fmt(detail.seats[j])])).foregroundStyle(.secondary) }
+                    if let c = detail.counted, c.indices.contains(j) { Text(model.fmt(Int(c[j].rounded()))).foregroundStyle(.secondary) }
                     Text(model.pct(detail.shares[j], 1)).frame(minWidth: 54, alignment: .trailing)
                     if let ch = detail.change, ch.indices.contains(j) {
                         Text(model.signed(ch[j], 1)).foregroundStyle(ch[j] > 0 ? .green : ch[j] < 0 ? .red : .secondary).frame(minWidth: 44, alignment: .trailing)
@@ -210,7 +219,7 @@ struct PlaceView: View {
                             .foregroundStyle(col.luminance > 0.55 ? Color.black : Color.white)
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .background(col.color, in: RoundedRectangle(cornerRadius: 5))
-                            .help(model.t("sp.districtOf", ["n": d.n, "m": detail.districts.count]))
+                            .help(model.t("sp.districtOf", ["n": d.n, "m": detail.districts.count]) + (d.votes.map { v in "\n" + v.indices.filter { v[$0] > 0 && $0 < parties.count }.sorted { v[$0] > v[$1] }.prefix(3).map { "\(parties[$0].short) \(model.fmt(Int(v[$0].rounded())))" }.joined(separator: " · ") } ?? ""))
                         }
                     }
                     .padding(.top, 4)

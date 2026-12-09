@@ -243,12 +243,14 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
     return {
       id: p.id, name: p.name, short: p.short, color: p.color, colorDark: p.colorDark ?? null,
       seats: run.totals[j], change: bj >= 0 ? run.totals[j] - base.totals[bj] : 0,
-      vote: run.votes[j] ?? 0, voteChange: bj >= 0 ? (run.votes[j] ?? 0) - (base.votes[bj] ?? 0) : 0,
+      vote: run.votes[j] ?? 0, votes: run.counted ? Math.round(run.counted[j] ?? 0) : null, voteChange: bj >= 0 ? (run.votes[j] ?? 0) - (base.votes[bj] ?? 0) : 0,
       onBallot: !removed.has(p.id), major: s.majors.includes(p.id),
     };
   });
   // the closest races: districts where there are districts, otherwise whole places
-  const close: { place: string; name: string; label: string; district: number | null; winner: number; second: number; margin: number }[] = [];
+  const close: { place: string; name: string; label: string; district: number | null; winner: number; second: number; margin: number; votes: number | null }[] = [];
+  /** the winning margin in votes, where the votes are counted */
+  const lead = (v: number[] | undefined, w: number, s2: number) => (v && w >= 0 ? Math.round((v[w] ?? 0) - (s2 >= 0 ? (v[s2] ?? 0) : 0)) : null);
   for (const e of run.entities) {
     if (e.live === "open") continue;
     const ds = e.districts;
@@ -256,11 +258,11 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
       ds.forEach((d, i) => {
         if (d.winner < 0 || !d.shares.length) return;
         const second = d.shares.map((v, k) => [v, k]).filter(([, k]) => k !== d.winner).sort((a, b) => b[0] - a[0])[0]?.[1] ?? -1;
-        close.push({ place: e.id, name: e.name, label: ds.length > 1 ? tr("sp.districtOf", { n: i + 1, m: ds.length }) : "", district: ds.length > 1 ? i : null, winner: d.winner, second, margin: d.margin });
+        close.push({ place: e.id, name: e.name, label: ds.length > 1 ? tr("sp.districtOf", { n: i + 1, m: ds.length }) : "", district: ds.length > 1 ? i : null, winner: d.winner, second, margin: d.margin, votes: lead(d.votes, d.winner, second) });
       });
     } else if (e.plurality >= 0) {
       const order = e.shares.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
-      close.push({ place: e.id, name: e.name, label: "", district: null, winner: order[0][1], second: order[1]?.[1] ?? -1, margin: (order[0][0] - (order[1]?.[0] ?? 0)) / 100 });
+      close.push({ place: e.id, name: e.name, label: "", district: null, winner: order[0][1], second: order[1]?.[1] ?? -1, margin: (order[0][0] - (order[1]?.[0] ?? 0)) / 100, votes: lead(e.counted, order[0][1], order[1]?.[1] ?? -1) });
     }
   }
   close.sort((a, b) => a.margin - b.margin);
@@ -271,7 +273,7 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
     entities: run.entities.map((e) => ({
       id: e.id, name: e.name, seats: e.seats, total: e.total, shares: e.shares, plurality: e.plurality, tied: e.tiedParties,
       districts: e.districts?.length ?? 0, drawn: e.drawn, live: e.live ?? null, liveIn: e.liveIn ?? null,
-      listSeats: e.listSeats, overhang: e.overhang,
+      listSeats: e.listSeats, overhang: e.overhang, counted: e.counted?.map((v) => Math.round(v)) ?? null,
     })),
     closest: close.slice(0, 12),
   };
@@ -294,7 +296,8 @@ function place(id: string) {
     id: e.id, name: e.name, pop: def?.pop ?? 0,
     seats: e.seats, total: e.total, shares: e.shares, change: b ? e.shares.map((v, j) => v - (b.shares[j] ?? 0)) : null,
     plurality: e.plurality, drawer: e.drawer, drawerBasis: e.drawerBasis, listSeats: e.listSeats, overhang: e.overhang,
-    districts: (e.districts ?? []).map((d, i) => ({ n: i + 1, winner: d.winner, margin: d.margin, shares: d.shares })),
+    counted: e.counted?.map((v) => Math.round(v)) ?? null,
+    districts: (e.districts ?? []).map((d, i) => ({ n: i + 1, winner: d.winner, margin: d.margin, shares: d.shares, votes: d.votes?.map((v) => Math.round(v)) ?? null })),
     exitPoll: poll,
   };
 }
@@ -547,7 +550,7 @@ function nightNow(tm: number) {
   return {
     clock: liveClock(tm, false), t: tm, share: now.share, won: now.won,
     results: resultsOf(live, base, settings),
-    contests: now.contests.filter((x) => x.c.major).map((x) => ({ place: x.c.place, name: names(x.c), status: x.status, r: x.r, lead: x.lead, margin: x.margin, close: x.c.close, callAt: x.c.callAt })),
+    contests: now.contests.filter((x) => x.c.major).map((x) => ({ place: x.c.place, name: names(x.c), status: x.status, r: x.r, lead: x.lead, margin: x.margin, votes: Math.round(x.votes), close: x.c.close, callAt: x.c.callAt })),
   };
 }
 

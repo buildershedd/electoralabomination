@@ -11,6 +11,8 @@ struct PartyResult: Codable, Identifiable, Hashable {
     var seats: Int
     var change: Int
     var vote: Double
+    /// votes counted (absent when the precincts aren't counted)
+    var votes: Double?
     var voteChange: Double
     var onBallot: Bool
     var major: Bool
@@ -40,6 +42,8 @@ struct CloseRace: Codable, Identifiable, Hashable {
     var winner: Int
     var second: Int
     var margin: Double
+    /// the winning margin in votes, where they're counted
+    var votes: Double?
     var id: String { "\(place)#\(district ?? -1)" }
 }
 
@@ -197,7 +201,7 @@ struct IssuesModel: Codable {
     static let empty = IssuesModel(advanced: false, issues: [], parties: [])
 }
 
-struct DistrictRow: Codable, Hashable, Identifiable { var n: Int; var winner: Int; var margin: Double; var shares: [Double]; var id: Int { n } }
+struct DistrictRow: Codable, Hashable, Identifiable { var n: Int; var winner: Int; var margin: Double; var shares: [Double]; var votes: [Double]?; var id: Int { n } }
 struct PollRow: Codable, Hashable, Identifiable { var cat: String; var label: String; var weight: Double; var shares: [Double]; var id: String { cat } }
 struct PollDim: Codable, Hashable, Identifiable { var id: String; var label: String; var rows: [PollRow] }
 struct PlaceDetail: Codable {
@@ -207,6 +211,8 @@ struct PlaceDetail: Codable {
     var seats: [Int]
     var total: Int
     var shares: [Double]
+    /// votes counted per party (absent when the precincts aren't counted)
+    var counted: [Double]?
     var change: [Double]?
     var plurality: Int
     var drawer: String?
@@ -224,6 +230,8 @@ struct NightContest: Codable, Hashable, Identifiable {
     var r: Double
     var lead: Int
     var margin: Double
+    /// votes counted so far
+    var votes: Double?
     var close: Double
     var callAt: Double?
     var id: String { name }
