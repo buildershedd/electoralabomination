@@ -476,7 +476,7 @@
 :root[data-theme="ddhq"] .masthead h1 { font-size: 19px; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
 :root[data-theme="ddhq"] .masthead p { font-size: 12.5px; color: #a3a3a3; }
 :root[data-theme="ddhq"] .display label { font-size: 12px; color: #a3a3a3; }
-:root[data-theme="ddhq"] .view-btns button { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
+:root[data-theme="ddhq"] :is(.view-btns button, .ib-btn) { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
 :root[data-theme="ddhq"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--dm-yellow); border-color: var(--dm-yellow); color: #111; }
 :root[data-theme="ddhq"] .display select { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
 /* the slim balance-of-power strip, on every width */
@@ -746,13 +746,13 @@
 :root[data-theme="terminal"] .ballot-reopen span::before { content: "F6 "; color: #aa0000; }
 :root[data-theme="terminal"] .view-btns button { border: 0; background: var(--tty-blue); color: #fff; font: inherit; min-height: 0; padding: 0 1ch; }
 :root[data-theme="civics"] .ballot-reopen { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: #fff59d; }
-:root[data-theme="civics"] .view-btns button { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
-:root[data-theme="night"] .view-btns button { border-radius: 8px; border-color: rgba(190, 205, 255, 0.4); background: transparent; }
+:root[data-theme="civics"] :is(.view-btns button, .ib-btn) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+:root[data-theme="night"] :is(.view-btns button, .ib-btn) { border-radius: 8px; border-color: rgba(190, 205, 255, 0.4); background: transparent; }
 :root[data-theme="night"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--ink); color: var(--bg); }
-:root[data-theme="nyt"] .view-btns button, :root[data-theme="nyt"] .ballot-reopen { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; background: #fff; }
+:root[data-theme="nyt"] :is(.view-btns button, .ib-btn), :root[data-theme="nyt"] .ballot-reopen { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; background: #fff; }
 :root[data-theme="nyt"] .view-btns .panel-btn[aria-expanded="false"] { background: #121212; color: #fff; border-color: #121212; }
-:root[data-theme="blueprint"] .view-btns button, :root[data-theme="blueprint"] .ballot-reopen { border-style: dashed; background: transparent; }
-:root[data-theme="contrast"] .view-btns button, :root[data-theme="contrast"] .ballot-reopen { border-width: 2px; border-color: var(--ink); font-size: 16px; }
+:root[data-theme="blueprint"] :is(.view-btns button, .ib-btn), :root[data-theme="blueprint"] .ballot-reopen { border-style: dashed; background: transparent; }
+:root[data-theme="contrast"] :is(.view-btns button, .ib-btn), :root[data-theme="contrast"] .ballot-reopen { border-width: 2px; border-color: var(--ink); font-size: 16px; }
 /* election night button per theme */
 :root[data-theme="ddhq"] .night-entry { justify-content: center; }
 :root[data-theme="ddhq"] .night-btn { border: 1px solid var(--dm-yellow); border-radius: 6px; background: #18191e; color: #fff; }
