@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Electoral Abomination Builder</title>
+<style>
+  :root {
+    --bg: #f3f1ec; --card: #fffdf8; --ink: #1b1d22; --soft: #5d6370; --line: #dcd7cc;
+    --ok: #1d7a46; --bad: #b3261e; --warn: #9a6a00; --accent: #23408e; --accent-ink: #fff;
+    font-family: ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171c; --card: #1d2027; --ink: #eceae4; --soft: #a2a8b4; --line: #333844; --ok: #4cc286; --bad: #ff8a80; --warn: #e8b84a; --accent: #8fa8ff; --accent-ink: #10131a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); }
+  header { padding: 28px 32px 8px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+  header p { margin: 6px 0 0; color: var(--soft); max-width: 70ch; line-height: 1.45; }
+  main { padding: 16px 32px 40px; display: grid; gap: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .card h2 { margin: 0; font-size: 18px; }
+  .card .what { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.4; }
+  ul.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.checks li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; font-size: 14px; line-height: 1.35; }
+  .mark { font-weight: 800; }
+  .ok .mark { color: var(--ok); }
+  .bad .mark { color: var(--bad); }
+  .opt .mark { color: var(--warn); }
+  .found { color: var(--soft); font-size: 12.5px; word-break: break-all; }
+  .fix { color: var(--ink); font-size: 13px; margin-top: 2px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .os label { display: inline-flex; gap: 5px; align-items: center; font-size: 14px; margin-right: 10px; }
+  input[type="text"] { flex: 1; min-width: 160px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+  button.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; padding: 10px 16px; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .spacer { flex: 1; }
+  .log { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px; }
+  .log h2 { margin: 0; font-size: 16px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+  .stepname { font-weight: 600; font-size: 14px; }
+  pre { margin: 0; max-height: 46vh; overflow: auto; background: var(--bg); border-radius: 8px; padding: 10px 12px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .result { padding: 12px 14px; border-radius: 8px; font-size: 14px; display: grid; gap: 6px; }
+  .result.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .result.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .files { font: 12.5px ui-monospace, Menlo, Consolas, monospace; color: var(--soft); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Electoral Abomination Builder</h1>
+  <p>Builds the apps from this copy of the code. Each card checks what its build needs and says how to fix anything missing. Builds run one at a time on this computer; the log below shows how it's going.</p>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+  <section class="log" id="log" hidden>
+    <div class="row"><h2 id="logTitle">Building</h2><span class="spacer"></span><span class="stepname" id="stepName"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <pre id="out" aria-live="polite"></pre>
+    <div id="result"></div>
+  </section>
+</main>
+<script>
+const TOKEN = "__TOKEN__";
+const TARGETS = {
+  mac: { title: "Mac app", what: "The native macOS app (SwiftUI, Apple silicon and Intel, macOS 15 or later), signed ad hoc and zipped for sharing." },
+  android: { title: "Android app", what: "An APK with everything inside, for sideloading (signed with the debug key)." },
+  desktop: { title: "Desktop app", what: "The Electron app: a Windows installer and zip, a Mac zip, and a Linux AppImage. Works offline." },
+};
+let state = null;
+let running = false;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === "class" ? (e.className = v) : k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  for (const c of kids.flat()) if (c != null) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return e;
+};
+const post = (url, data) => fetch(url, { method: "POST", headers: { "content-type": "application/json", "x-builder": TOKEN }, body: JSON.stringify(data) }).then((r) => r.json());
+
+async function load() {
+  state = await fetch("/api/checks").then((r) => r.json());
+  running = state.busy;
+  render();
+}
+
+function render() {
+  const cards = document.getElementById("cards");
+  cards.replaceChildren();
+  for (const [id, info] of Object.entries(TARGETS)) {
+    const list = state.targets[id];
+    const ready = list.every((c) => c.ok || c.optional);
+    const card = el("section", { class: "card", "aria-labelledby": `h-${id}` },
+      el("h2", { id: `h-${id}` }, info.title),
+      el("p", { class: "what" }, info.what),
+      el("ul", { class: "checks" }, list.map((c) =>
+        el("li", { class: c.ok ? "ok" : c.optional ? "opt" : "bad" },
+          el("span", { class: "mark", "aria-hidden": "true" }, c.ok ? "✓" : c.optional ? "•" : "✕"),
+          el("div", {}, el("div", {}, c.name), c.found ? el("div", { class: "found" }, c.found) : null, c.fix ? el("div", { class: "fix" }, c.fix) : null),
+        ))),
+    );
+    if (id === "android") {
+      const input = el("input", { type: "text", placeholder: "Android SDK folder", value: state.sdk ?? "", "aria-label": "Android SDK folder" });
+      card.append(el("div", { class: "row" }, input, el("button", { onclick: async () => {
+        const r = await post("/api/sdk", { dir: input.value });
+        if (r.error) alert(r.error); else load();
+      } }, "Use this SDK")));
+    }
+    let osBoxes = [];
+    if (id === "desktop") {
+      const mine = state.os === "darwin" ? "mac" : state.os === "win32" ? "win" : "linux";
+      osBoxes = [["win", "Windows"], ["mac", "macOS"], ["linux", "Linux"]].map(([v, label]) => {
+        const box = el("input", { type: "checkbox", value: v });
+        box.checked = v === mine;
+        return [box, label];
+      });
+      card.append(el("div", { class: "row os" }, osBoxes.map(([box, label]) => el("label", {}, box, label))));
+    }
+    const go = el("button", { class: "go", onclick: () => start(id, osBoxes.filter(([b]) => b.checked).map(([b]) => b.value)) }, `Build the ${info.title.toLowerCase()}`);
+    go.disabled = !ready || running;
+    const open = el("button", { onclick: async () => { const r = await post("/api/open", { target: id }); if (r.error) alert(r.error); } }, "Open its folder");
+    card.append(el("div", { class: "spacer" }), el("div", { class: "row" }, go, open));
+    cards.append(card);
+  }
+}
+
+async function start(target, os) {
+  const r = await post("/api/build", { target, os });
+  if (r.error) return alert(r.error);
+  running = true;
+  document.getElementById("out").textContent = "";
+  document.getElementById("result").replaceChildren();
+  document.getElementById("logTitle").textContent = `Building the ${TARGETS[target].title.toLowerCase()}`;
+  document.getElementById("log").hidden = false;
+  render();
+}
+
+// the log, as the build goes
+const out = document.getElementById("out");
+const es = new EventSource("/api/log");
+es.onmessage = (ev) => {
+  const m = JSON.parse(ev.data);
+  document.getElementById("log").hidden = false;
+  if (m.kind === "step") {
+    document.getElementById("stepName").textContent = `Step ${m.n} of ${m.of}: ${m.label}`;
+    document.getElementById("barFill").style.width = `${((m.n - 1) / m.of) * 100}%`;
+    out.textContent += `\n▶ ${m.label}\n`;
+  } else if (m.kind === "out") out.textContent += m.text + "\n";
+  else if (m.kind === "fail") {
+    out.textContent += `\n✕ ${m.text}\n`;
+    document.getElementById("result").replaceChildren(el("div", { class: "result bad" }, el("strong", {}, m.text), el("span", {}, "The log above says why. Fix it and build again; finished steps are skipped where they can be.")));
+  } else if (m.kind === "done") {
+    document.getElementById("barFill").style.width = "100%";
+    document.getElementById("stepName").textContent = "Done";
+    const files = m.files.map((f) => el("div", {}, f.path + (f.size ? `  (${(f.size / 1048576).toFixed(1)} MB)` : "")));
+    document.getElementById("result").replaceChildren(el("div", { class: "result ok" }, el("strong", {}, "Built."), el("div", { class: "files" }, files.length ? files : m.folder)));
+  } else if (m.kind === "end") {
+    running = false;
+    load();
+  }
+  out.scrollTop = out.scrollHeight;
+};
+load();
+</script>
+</body>
+</html>
