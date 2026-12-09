@@ -1,5 +1,7 @@
 // The desktop window's own title bar. The system frame is off (desktop/main.cjs); these
-// buttons minimize, maximize and close, and the theme stylesheets dress them.
+// buttons minimize, maximize and close, and themes-chrome.css dresses them as each theme's
+// system drew its caption: where a theme paints its own window title bar (Aero's ribbon, the
+// Windows 2000 console, Windows 11, GNOME), the buttons sit in that bar instead of a second one.
 import { useEffect, useState } from "react";
 import { t } from "../i18n/core.ts";
 
@@ -47,6 +49,7 @@ export function WindowChrome() {
         win.toggleMax();
       }}
     >
+      <span className="ea-chrome-icon" aria-hidden="true" />
       <span className="ea-chrome-title">{t("app.title")}</span>
       <div className="ea-chrome-btns">
         <button type="button" className="ea-min" aria-label={t("chrome.min")} onClick={() => win.minimize()}>
