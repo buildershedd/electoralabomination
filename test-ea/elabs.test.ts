@@ -89,3 +89,22 @@ test("reset all clears the pictures too, and undo brings them back", async () =>
   assert.equal(getPictures()["D:pres"], PNG);
   assert.equal(getState().settings.threshold, 9);
 });
+
+test("elabs: edited borders (moved counties and precincts, new states, hand-drawn districts) survive", async () => {
+  const { encodeAssign, sanitizeBorders } = await import("../src/engine/borders.ts");
+  const { ENTITIES } = await import("../src/data/base.ts");
+  const borders = {
+    moves: { "06037": "N1", "56001": "MT" },
+    added: [{ id: "N1", name: "Angeles", short: "AN", color: "#12ab34" }],
+    removed: ["WY"],
+    pmoves: { "RI:3": "MA", "RI:4": "" },
+    plans: { IA: encodeAssign(4, Array.from({ length: 1700 }, (_, i) => i % 4)) },
+  };
+  const settings = packSettings({ ...DEFAULT_SETTINGS, borders });
+  const bytes = await encodeElabs({ settings, pictures: {}, night: null });
+  const back = unpackSettings((await decodeElabs(bytes)).settings);
+  const ids = new Set(ENTITIES.map((e) => e.id));
+  assert.deepEqual(sanitizeBorders(back.borders, ids), sanitizeBorders(borders, ids));
+  assert.equal(sanitizeBorders(back.borders, ids)?.added[0].color, "#12ab34");
+  assert.ok(bytes.length < 4000, `file is ${bytes.length} bytes`);
+});

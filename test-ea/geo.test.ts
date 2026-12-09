@@ -386,3 +386,44 @@ test("borders: an edit works in the Expanded United States", () => {
   const r = sim.run(s);
   assert.ok(r.entities.some((e) => e.id === id) && r.entities.some((e) => e.id === "ON"));
 });
+
+test("borders: hand-drawn maps pack small in share codes", async () => {
+  const { packSettings, unpackSettings } = await import("../src/state/share.ts");
+  const u = byId.get("CA")!;
+  const key = sim.run(S({})).entities.find((e) => e.id === "CA")!.planKey!;
+  const assign = unitDistricts(cache.get(key)!, u.n);
+  const borders = setHandPlan(NO_BORDERS, "CA", encodeAssign(52, assign));
+  const packed = JSON.stringify(packSettings(S({ borders })));
+  assert.ok(packed.length < u.n * 0.6, `packed ${packed.length} chars for ${u.n} precincts`);
+  assert.deepEqual(unpackSettings(JSON.parse(packed)).borders, borders);
+});
+
+test("borders: elections on an edited map stay quick", () => {
+  lenient = true;
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  let b = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]).borders;
+  b = deleteState(b, borderMap(geo, real, b), geo, real, "WY", "MT");
+  const s = S({ borders: b });
+  sim.run(s); // first run builds the edited states' maps
+  const t0 = performance.now();
+  for (let i = 0; i < 5; i++) sim.run({ ...s, baseTurnout: { ...s.baseTurnout, D: 1 + i * 0.01 } });
+  const per = (performance.now() - t0) / 5;
+  assert.ok(per < 1500, `${per.toFixed(0)} ms per run`);
+});
+
+test("borders: election night counts every state on an edited map", async () => {
+  const { buildNight } = await import("../src/engine/night.ts");
+  lenient = true;
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  let b = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]).borders;
+  b = deleteState(b, borderMap(geo, real, b), geo, real, "WY", "MT");
+  const s = S({ borders: b, chamber: "president" });
+  const run = sim.run(s);
+  const night = buildNight({ run, settings: s, entities: sim.nightEntities(s), homeOf: (id) => sim.homeOf(id), seed: 1, miss: 0 });
+  const ev = night.contests.filter((c) => c.district === null).reduce((a, c) => a + (run.entities.find((e) => e.id === c.place)?.total ?? 0), 0);
+  assert.equal(ev, 538);
+  assert.equal(sim.homeOf("N1"), "CA");
+  const la = night.contests.find((c) => c.place === "N1" && c.district === null)!;
+  const ca = night.contests.find((c) => c.place === "CA" && c.district === null)!;
+  assert.equal(la.close, ca.close, "Pacific hours");
+});
