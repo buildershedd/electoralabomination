@@ -8,6 +8,15 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-09 — Claude: boundaries editor, phase 4 (auto-draw / gerrymander)
+
+- Editor → Districts → "Draw districts automatically": party that benefits (the two biggest parties, left one = D side of the 2024 vote) and a 0–100% slider. 0 = a fresh fair map (buildPlan, unbiased); above 0 = `gerrymanderAssign` in engine/handplan.ts on top of that fair map. The result is saved as the state's hand-drawn map (borders.plans), so share codes, .elabs, the engine, election night and the Mac app use it like any other.
+- How it works: `packAndCrack` moves border units between districts to raise the party's expected seats on 2024 votes (logistic win chance, margin width annealed 10 → 2 points, so the other side ends up packed and the party spread just past winning), keeping districts contiguous (staysWhole) with 4% population room, then `balanceAssign` evens out to 0.5%. Strength s stops the search once the party has gained s × (full-strength gain), so the slider is roughly linear in seats.
+- Measured (2024 votes, D seats): TX 38 → fair 12.8; D 13.7/14.9/16.1/17.4 at 25/50/75/100%; R 12.0/11.2/9.9/9.0. NC 14 → fair 5.5, R100% 3.4, D100% 7.6. All < 0.6 s, every district in one piece, ≤ 0.5% deviation.
+- The editor shows "On the 2024 vote: A n, B m" for the map as it stands.
+- Tests: monotonic for both sides, contiguity and balance, a gerrymandered new state used by the engine and kept in share codes.
+
 ## 2026-12-09 — Claude: big data served from GitHub Pages
 
 - Data repo: buildershedd/electoralabomination-data (public), Pages at https://buildershedd.github.io/electoralabomination-data/v1/ — holds mb/, g/, p/, xd/, h/ (204 MB). CORS is open (Pages sends `access-control-allow-origin: *`); files checked byte for byte.
