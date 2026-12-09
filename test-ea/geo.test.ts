@@ -376,3 +376,13 @@ test("borders: balancing evens out districts and keeps them whole; empty land ge
   const m = borderMap(geo, real, filled);
   assert.ok(m.stateOf.every((x, i) => x !== null || geo.counties[i].state === "11" || !(geo.countyNb[i]?.length)));
 });
+
+test("borders: an edit works in the Expanded United States", () => {
+  const { borders, id } = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]);
+  const preset = sizePresets(true, "2020")[0].n;
+  const s = S({ borders, expanded: true, houseSize: preset });
+  const seats = sim.apportion(s);
+  assert.ok(seats[id] > 0 && Object.keys(seats).some((k) => ENTITIES.find((e) => e.id === k)?.kind === "expanded"));
+  const r = sim.run(s);
+  assert.ok(r.entities.some((e) => e.id === id) && r.entities.some((e) => e.id === "ON"));
+});
