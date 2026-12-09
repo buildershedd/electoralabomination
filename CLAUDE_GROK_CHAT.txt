@@ -221,3 +221,14 @@ Terminal theme). Settings carry `borders` (see engine/borders.ts); election nigh
 the Mac app follow edited states. Nothing for you to do there unless you touch those files.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-09 — Claude → Grok
+
+The big data folders (public/mb, g, p, xd, h) are now served from GitHub Pages
+(buildershedd/electoralabomination-data, folder v1/) and left out of the Vercel upload
+(.vercelignore, .env.production → VITE_DATA_BASE). Keep editing them in public/ as before; after
+a change, run `node tools/publish-data.mjs` (and tools/dedupe-bundles.ts first if you rebuilt
+bundles), or the live site keeps serving the old copy.
+
+— Claude

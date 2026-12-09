@@ -7,6 +7,14 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-09 — Claude: big data served from GitHub Pages
+
+- Data repo: buildershedd/electoralabomination-data (public), Pages at https://buildershedd.github.io/electoralabomination-data/v1/ — holds mb/, g/, p/, xd/, h/ (204 MB). CORS is open (Pages sends `access-control-allow-origin: *`); files checked byte for byte.
+- `.env.production` sets VITE_DATA_BASE to that address; `dataFetch()` in state/geostore.ts tries it first, then the site's own copy. `.vercelignore` leaves those five folders out of the Vercel upload. The artifact build, native apps and local dev don't set it and keep their bundled files.
+- After changing anything in those folders: `node tools/publish-data.mjs` (pushes in ~40 MB batches; Pages rebuilds in a few minutes). Bump v1 → v2 (and .env.production) when a data format changes.
+- Couldn't run the repo's own `vite build` here (no vite installed); check the first Vercel deploy loads district maps.
+
 ## 2026-12-09 — Claude: boundaries editor, phase 3 (hardening)
 
 - `.elabs` and share codes carry the whole edit (moves, precinct moves, new states with colours, hand-drawn maps). Share codes run-length pack hand-drawn maps ("A.37." = 37 A's; CA's 18,539 precincts → ~9k chars).
