@@ -1092,3 +1092,5 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
   .bd-foot { padding: 8px 10px; }
   .bd-foot button { font-size: 14px; }
 }
+.bd-auto { display: grid; gap: 6px; padding: 8px 0; border-block: 1px solid var(--rule); }
+.bd-auto input[type="range"] { width: 100%; }

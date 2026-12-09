@@ -3,7 +3,7 @@
 // precinct, with live population, contiguity, compactness and 2024 lean per district.
 // It edits a draft of `settings.borders` and applies it in one go; the engine (engine/borders.ts)
 // rebuilds edited states from their land and counts their precincts as usual.
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from "react";
+import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from "react";
 import {
   addState,
   borderMap,
@@ -25,7 +25,7 @@ import {
   type BorderMap,
   type Borders,
 } from "../engine/borders.ts";
-import { balanceAssign, districtStats, fillUnassigned, worstDeviation } from "../engine/handplan.ts";
+import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
 import { huntingtonHill } from "../engine/apportion.ts";
 import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
 import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
@@ -33,11 +33,11 @@ import type { Settings } from "../engine/types.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { getState, useApp, update } from "../state/store.ts";
 import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes } from "../state/geostore.ts";
-import { sim } from "./context.ts";
+import { RunCtx, sim } from "./context.ts";
 import { countyPaths, editedStateLines } from "./mapdraw.ts";
 import { editedShapes } from "./editedShapes.ts";
 import { usWorld } from "./GeoMap.tsx";
-import { fmt, pct, placeName, t } from "../i18n/core.ts";
+import { fmt, localParty, pct, placeName, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
 
@@ -150,6 +150,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [dState, setDState] = useState<string>("");
   const [dActive, setDActive] = useState(0);
   const [busy, setBusy] = useState(false);
+  // auto-drawing: which side the lines favour, and how hard (0 = fair)
+  const [gmSide, setGmSide] = useState<1 | -1>(1);
+  const [gmPct, setGmPct] = useState(0);
+  const { run } = useContext(RunCtx);
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 500 });
@@ -318,6 +322,33 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const handStale = !!dUnits && !!draft.plans?.[dState] && !decodeAssign(draft.plans[dState], dUnits.n, dN);
   const assign = useMemo(() => (dUnits ? (decodeAssign(draft.plans?.[dState], dUnits.n, dN) ?? dBase) : null), [dUnits, draft.plans, dState, dN, dBase]);
   const dStats = useMemo(() => (dUnits && assign ? districtStats(dUnits, assign, dN) : null), [dUnits, assign, dN]);
+  // the two biggest parties, left-hand one first: the 2024 vote the lines are drawn from is D vs R
+  const sides = useMemo(() => {
+    const top = run.parties
+      .map((p, j) => ({ p, v: run.votes[j] ?? 0 }))
+      .sort((a, b) => b.v - a.v)
+      .slice(0, 2)
+      .sort((a, b) => a.p.pos[0] - b.p.pos[0]);
+    return { left: top[0]?.p, right: top[1]?.p ?? top[0]?.p };
+  }, [run]);
+  const sideName = (sign: 1 | -1) => {
+    const p = sign > 0 ? sides.left : sides.right;
+    return p ? localParty(p).name : sign > 0 ? "D" : "R";
+  };
+  /** A fresh map for the state being drawn: fair at 0, gerrymandered for one side above it. */
+  const autoDraw = () => {
+    if (!dUnits || dN < 2) return;
+    setBusy(true);
+    setTimeout(() => {
+      const fair = unitDistricts(buildPlan(geo, dUnits, dN, 0, 0, `auto|${dState}|${dN}`), dUnits.n);
+      const out = gmPct > 0 ? gerrymanderAssign(dUnits, fair, dN, gmSide, gmPct / 100) : fair;
+      commit(setHandPlan(draft, dState, encodeAssign(dN, out)));
+      setBusy(false);
+      uiSound("click");
+    }, 10);
+  };
+  /** districts each side would carry on 2024's votes, on the map as it stands */
+  const carried = useMemo(() => (dUnits && assign ? Math.round(expectedSeats(dUnits, assign, dN, 1, 0.0001)) : null), [dUnits, assign, dN]);
   const balance = () => {
     if (!dUnits || !assign) return;
     setBusy(true);
@@ -987,6 +1018,29 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                     <button type="button" className="bd-tool" disabled={!draft.plans?.[dState]} onClick={() => commit(setHandPlan(draft, dState, null))}>
                       {t("bd.auto")}
                     </button>
+                  </div>
+                  <div className="bd-auto">
+                    <h3 className="bd-sub">{t("bd.autoTitle")}</h3>
+                    <label className="bd-find">
+                      <span>{t("bd.autoParty")}</span>
+                      <select value={gmSide} onChange={(e) => setGmSide(Number(e.target.value) as 1 | -1)}>
+                        <option value={1}>{sideName(1)}</option>
+                        <option value={-1}>{sideName(-1)}</option>
+                      </select>
+                    </label>
+                    <label className="bd-find">
+                      <span>{t("bd.autoStrength", { pct: pct(gmPct, 0) })}</span>
+                      <input type="range" min={0} max={100} step={5} value={gmPct} onChange={(e) => setGmPct(Number(e.target.value))} />
+                    </label>
+                    <p className="bd-help">{t(gmPct === 0 ? "bd.autoFair" : "bd.autoNote")}</p>
+                    <button type="button" className="ib-btn" disabled={busy} onClick={autoDraw}>
+                      {t("bd.autoDraw")}
+                    </button>
+                    {carried !== null && (
+                      <p className="bd-help">
+                        {t("bd.autoSeats", { a: sideName(1), n: fmt(carried), b: sideName(-1), m: fmt(dN - carried) })}
+                      </p>
+                    )}
                   </div>
                   <ul className="bd-list">
                     {dStats.map((st, d) => (
