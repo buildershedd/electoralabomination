@@ -1,3 +1,4 @@
+import { hasBorders } from "../engine/borders.ts";
 // Share links carry only what differs from the defaults, under short keys, so a template
 // is a few dozen characters instead of every party's name. Old `s-` links still open.
 import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
@@ -65,6 +66,7 @@ const KEY: Record<string, string> = {
   template: "g",
   tweaks: "w",
   tickets: "k",
+  borders: "d",
 };
 const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]));
 
@@ -223,6 +225,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   const tweaks = Object.fromEntries(Object.entries(s.tweaks).filter(([, v]) => v));
   if (Object.keys(tweaks).length) put("tweaks", tweaks);
 
+  if (hasBorders(s.borders)) put("borders", s.borders);
   if (s.tickets && Object.keys(s.tickets).length) {
     const tickets: Record<string, unknown[]> = {};
     for (const [id, tk] of Object.entries(s.tickets)) {
