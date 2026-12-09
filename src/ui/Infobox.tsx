@@ -15,7 +15,7 @@ import { Symbol } from "./Symbol.tsx";
 import { colorOf } from "./util.ts";
 import { planPieces } from "./mapdraw.ts";
 import { akMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
-import { fitFrame, ID_TO_FIPS, placeBox, stateOutline, statePath } from "./night/maps.ts";
+import { fitFrame, onMap, placeBox, placeEdge, placeShape, plainPlace } from "./night/maps.ts";
 import { decadeOf } from "../data/decades.ts";
 
 /** who held the presidency going into each decade's election (the 2030s' isn't known) */
@@ -153,7 +153,7 @@ function useInfobox(run: RunResult, s: Settings) {
     const pres = s.chamber === "president";
     // the "before" picture: the same race on the unchanged 2024 baseline
     const before = sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }, { count: false });
-    const popByPlace = new Map(ENTITIES.map((e) => [e.id, e.pop]));
+    const popByPlace = new Map(run.entities.map((e) => [e.id, (sim.defFor(e.id) ?? ENTITIES.find((d) => d.id === e.id))?.pop ?? 0]));
     const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (popByPlace.get(e.id) ?? 0) * TURNOUT * (e.turnout ?? 1)), 0));
     const total = votes.reduce((a, b) => a + b, 0) || 1;
     const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id));
@@ -273,7 +273,7 @@ function InfoboxDialog() {
         { label: t("ib.swing"), cell: (c) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
       ];
 
-  const pop = run.entities.reduce((a, e) => a + (ENTITIES.find((d) => d.id === e.id)?.pop ?? 0), 0);
+  const pop = run.entities.reduce((a, e) => a + ((sim.defFor(e.id) ?? ENTITIES.find((d) => d.id === e.id))?.pop ?? 0), 0);
   const turnout = pop ? ib.total / pop : 0;
   const legend = (c: Column) => (ib.pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.party.short) : c.party.short);
 
@@ -419,24 +419,21 @@ function InfoboxMap({ run, expanded }: { run: RunResult; expanded: boolean }) {
     x.setTransform(s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr);
     const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
     const ak = expanded ? akMove(data) : null;
-    const placed = (fips: string | undefined, p: Path2D) => (ak && fips === "02" ? movePath(p, ak) : p);
+    // Alaska moves into its box on the expanded map (unless an edit changed it)
+    const placed = (id: string, p: Path2D) => (ak && id === "AK" && plainPlace("AK") ? movePath(p, ak) : p);
     const shape = (id: string) => {
       const ex = expanded ? EXP_BY_ID.get(id) : undefined;
       if (ex) return ex.path;
-      const fips = ID_TO_FIPS.get(id);
-      const p = fips ? statePath(fips) : null;
-      return p ? placed(fips, p) : null;
+      return placeShape(id, expanded);
     };
     const edgeOf = (id: string) => {
       const ex = expanded ? EXP_BY_ID.get(id) : undefined;
       if (ex) return ex.path;
-      const fips = ID_TO_FIPS.get(id);
-      const p = fips ? stateOutline(fips) : null;
-      return p ? placed(fips, p) : null;
+      return placeEdge(id, expanded);
     };
     for (const e of run.entities) {
-      const fips = ID_TO_FIPS.get(e.id);
-      const plan = e.districts && e.drawn ? getPlan(e.planKey) : undefined;
+      const fips = onMap(e.id) ? e.id : undefined;
+      const plan = e.districts && e.drawn ? (getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined)) : undefined;
       const j = e.plurality;
       const fill = j < 0 ? "#d5d5d5" : colorOf(run.parties[j], false);
       if (plan && e.districts && fips) {
