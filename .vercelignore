@@ -26,3 +26,10 @@ dist
 /tools
 /test-ea
 /not-for-vercel
+
+# The big data folders are served by GitHub Pages (see .env.production and tools/publish-data.mjs).
+/public/mb
+/public/g
+/public/p
+/public/xd
+/public/h
