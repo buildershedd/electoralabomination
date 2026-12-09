@@ -23,6 +23,7 @@ for (const e of ENTITIES)
   } else if (e.kind === "expanded" && existsSync(new URL(`../public/p/${e.id}.json`, import.meta.url)))
     byId.set(e.id, decodeUnits(geo, `X${e.id}`, JSON.parse(readFileSync(new URL(`../public/p/${e.id}.json`, import.meta.url), "utf8"))));
 const cache = new Map<string, Plan>();
+let lenient = false;
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 sim.geo = geo;
 // the premade plans, read from the bundles exactly as the app fetches them
@@ -41,6 +42,7 @@ sim.plans = {
       if (n <= 1) cache.set(k, wholePlan(u, k));
       else {
         const b64 = group ? bundle(group)[k] : undefined;
+        if (!b64 && lenient) return undefined; // drawn in the background in the app
         assert.ok(b64, `no plan ${k} in bundle ${group}`);
         const bin = atob(b64!);
         const bytes = new Uint8Array(bin.length);
@@ -258,4 +260,51 @@ test("the count: places, districts and the nation add up from whole precinct vot
   assert.ok(JSON.stringify(redo.counted) !== JSON.stringify(r.counted), "a new count");
   const tx = (x: typeof r) => x.entities.find((e) => e.id === "TX")!.shares[1];
   assert.ok(Math.abs(tx(redo) - tx(r)) < 1, "but only a little");
+});
+
+// ── edited borders ───────────────────────────────────────────────────────────
+import { addState, borderMap, deleteState, moveCounties, NO_BORDERS, sanitizeBorders, statePieces } from "../src/engine/borders.ts";
+
+test("borders: setup", () => {
+  lenient = true;
+});
+
+test("borders: carving a new state from Los Angeles County apportions it and counts its precincts", () => {
+  const { borders, id } = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]);
+  const s = S({ borders });
+  const seats = sim.apportion(s);
+  assert.ok(seats[id] >= 11 && seats[id] <= 15, `LA seats ${seats[id]}`);
+  assert.ok(seats.CA < 52 && seats.CA > 38, `CA seats ${seats.CA}`);
+  assert.equal(Object.values(seats).reduce((a, b) => a + b, 0), s.houseSize);
+  const r = sim.run(s);
+  const la = r.entities.find((e) => e.id === id)!;
+  assert.ok(la, "new state in results");
+  assert.equal(la.districts?.length, seats[id]);
+  const all = (la.counted ?? []).reduce((a: number, b: number) => a + b, 0);
+  assert.ok(all > 1e6, `LA counted ${all}`);
+  assert.ok(la.shares[0] > la.shares[1], "LA leans Democratic");
+});
+
+test("borders: deleting Wyoming merges it into Montana; Rhode Island merged into Massachusetts", () => {
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  let b = deleteState(NO_BORDERS, borderMap(geo, real, NO_BORDERS), geo, real, "WY", "MT");
+  const ri = [...(geo.byState.get(ENTITIES.find((e) => e.id === "RI")!.fips!) ?? [])].map((i) => geo.counties[i].fips);
+  b = moveCounties(b, geo, real, ri, "MA");
+  const map = borderMap(geo, real, b);
+  assert.ok(!map.counties.get("WY")?.length);
+  assert.equal(statePieces(geo, map).get("MT"), 1, "Montana + Wyoming is one piece");
+  const r = sim.run(S({ borders: b }));
+  assert.ok(!r.entities.some((e) => e.id === "WY" || e.id === "RI"));
+  assert.ok(r.entities.some((e) => e.id === "MT"));
+  // sanitizing keeps a valid edit and drops nonsense
+  const ids = new Set(ENTITIES.map((e) => e.id));
+  assert.deepEqual(sanitizeBorders(JSON.parse(JSON.stringify(b)), ids), b);
+  assert.equal(sanitizeBorders({ moves: { "99999": "ZZ" }, added: 5 }, ids), undefined);
+});
+
+test("borders: share codes carry an edit", async () => {
+  const { packSettings, unpackSettings } = await import("../src/state/share.ts");
+  const { borders } = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]);
+  const back = unpackSettings(JSON.parse(JSON.stringify(packSettings(S({ borders })))));
+  assert.deepEqual(back?.borders, borders);
 });
