@@ -704,7 +704,7 @@ export class Simulator {
   /** the edit in force: its county map and the states in play under it */
   private bcur: { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null = null;
   private bUnits = new Map<string, { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] } | null>();
-  private bPlans = new Map<string, Plan>();
+  private bPlans = new Map<string, { plan: Plan; units: Units }>();
 
   /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
   private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null {
@@ -791,13 +791,13 @@ export class Simulator {
     const eu = this.editedUnits(e);
     if (!eu || !this.geo) return null;
     const key = `B${hashSeed(this.bcur!.key) >>> 0}|${e.id}|${n}`;
-    let plan = this.bPlans.get(key);
-    if (!plan) {
-      plan = n <= 1 ? wholePlan(eu.units, key) : buildPlan(this.geo, eu.units, n, 0, 0, key, 2);
-      if (this.bPlans.size > 300) this.bPlans.clear();
-      this.bPlans.set(key, plan);
-    }
-    return { plan, units: eu.units };
+    const hit = this.bPlans.get(key);
+    if (hit && hit.units === eu.units) return hit;
+    const plan = n <= 1 ? wholePlan(eu.units, key) : buildPlan(this.geo, eu.units, n, 0, 0, key, 2);
+    if (this.bPlans.size > 300) this.bPlans.clear();
+    const out = { plan, units: eu.units };
+    this.bPlans.set(key, out);
+    return out;
   }
 
   private hPlans = new Map<string, { plan: Plan; units: Units }>();
@@ -846,12 +846,37 @@ export class Simulator {
 
   /** A plan drawn for an edited state, by its key (for the map). */
   editedPlanByKey(key: string): { plan: Plan; units: Units } | null {
-    const plan = this.bPlans.get(key);
-    if (!plan) return null;
-    const id = key.split("|")[1];
-    const e = this.bcur?.byId.get(id);
-    const eu = e ? this.editedUnits(e) : null;
-    return eu ? { plan, units: eu.units } : null;
+    return this.bPlans.get(key) ?? null;
+  }
+
+
+  /** Every place of the decade as election night sees it: the edit's states in place of the real ones. */
+  nightEntities(s: Settings): EntityDef[] {
+    const all = entitiesFor(decadeOf(s.decade).id);
+    this.use(s);
+    const b = this.bordersFor(s);
+    if (!b) return all;
+    const byId = new Map(all.map((e) => [e.id, e]));
+    for (const e of b.list) byId.set(e.id, e);
+    return [...byId.values()];
+  }
+
+  /** The real state most of a place's people come from (itself, for a place the edit left alone). */
+  homeOf(id: string): string {
+    const map = this.bcur?.map;
+    const donors = map?.donors.get(id);
+    if (!map || !donors?.length || !this.geo) return id;
+    if (donors.length === 1) return donors[0];
+    const fipsOf = new Map(this.entities.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
+    const people = new Map<string, number>();
+    for (const ci of map.counties.get(id) ?? []) {
+      const c = this.geo.counties[ci];
+      const h = fipsOf.get(c.state);
+      if (h) people.set(h, (people.get(h) ?? 0) + c.pop);
+    }
+    let best = donors[0];
+    for (const [h, n] of people) if (n > (people.get(best) ?? 0)) best = h;
+    return best;
   }
 
   /** A place as the last run defined it (edited and new states included). */

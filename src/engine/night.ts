@@ -220,12 +220,14 @@ export interface NightInput {
   seed: number;
   /** the polling miss, in points of margin between the two leading parties: negative toward the left-hand one, positive toward the right-hand one (0: the result is the scenario) */
   miss: number;
+  /** under edited borders: the real state a place's people mostly come from (its poll times and region) */
+  homeOf?: (id: string) => string;
 }
 
 /** how uneven the count is: batches, the mirage's size and the noise on the way (not the result) */
 const LUMP = 0.35;
 
-export function buildNight({ run, settings, entities, seed, miss }: NightInput): Night {
+export function buildNight({ run, settings, entities, seed, miss, homeOf }: NightInput): Night {
   const P = run.parties.length;
   const signed = clamp(miss, -20, 20);
   const M = Math.abs(signed);
@@ -251,14 +253,16 @@ export function buildNight({ run, settings, entities, seed, miss }: NightInput):
     const def = byId.get(e.id);
     if (!def || e.total <= 0) continue;
     const R = rng(hash(`night:${seed}:${e.id}`));
-    const [close, all] = CLOSE[e.id] ?? [120];
+    // a new or redrawn state keeps the hours and region of the real state most of its people come from
+    const home = CLOSE[e.id] && !homeOf ? e.id : (homeOf?.(e.id) ?? e.id);
+    const [close, all] = CLOSE[home] ?? CLOSE[e.id] ?? [120];
     const callAfter = Math.max(close, all ?? close);
     const tf = e.turnout ?? 1;
     const turnout = tf <= 0 ? 0 : Math.max(1000, def.pop * TURNOUT * tf);
     const st = normalise(e.shares.map((v) => v / 100));
     // how one-sided this state is compared with the country, in units of 20 points of margin
     const z = clamp(((st[A] ?? 0) - (st[B] ?? 0) - natLean) / 0.2, -2, 2);
-    const stateErr = M ? natErr + lopsided * z + (regErr[REGION[e.id] ?? "x"] ?? 0) + gauss(R) * 0.35 * M : 0;
+    const stateErr = M ? natErr + lopsided * z + (regErr[REGION[home] ?? REGION[e.id] ?? "x"] ?? 0) + gauss(R) * 0.35 * M : 0;
     const drift = (base: number[], extra: number) => {
       if (!M) return base;
       let s = transfer(base, A, B, (stateErr + extra) / 200);
@@ -268,7 +272,7 @@ export function buildNight({ run, settings, entities, seed, miss }: NightInput):
     };
     const shape = (id: string) => {
       const r2 = rng(hash(`count:${seed}:${id}`));
-      const slow = SLOW.has(e.id) || close < 0;
+      const slow = SLOW.has(home) || close < 0;
       const room = NIGHT_END - close;
       const size = def.pop > 9e6 ? 190 : def.pop > 3e6 ? 150 : 110;
       const dur = clamp(slow ? room : size * (1 + 0.25 * rand * gauss(r2)), 45, room);
