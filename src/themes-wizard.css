@@ -266,10 +266,10 @@
 .wk-metro .wiz-page { max-width: 760px; padding: 0 40px 0 120px; }
 .wk-metro .wiz-head { padding: 0 0 10px; border: 0; }
 .wk-metro .wiz-count { display: none; }
-.wk-metro :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 18px; color: #fff; font: 300 42px/1.15 "Segoe UI Light", "Segoe UI", Selawik, sans-serif; font-stretch: 100%; letter-spacing: 0; }
+.wiz-back.wk-metro .wiz :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 18px; color: #fff; font: 300 42px/1.15 "Segoe UI Light", "Segoe UI", Selawik, sans-serif; font-stretch: 100%; letter-spacing: 0; }
 .wk-metro .wiz-head p, .wk-metro .wiz-welcome-body p { color: #fff; font-size: 18px; line-height: 1.45; }
 .wk-metro .wiz-welcome-body, .wk-metro .wiz-body { overflow: visible; padding: 0 0 24px; }
-.wk-metro .wiz-subhead { color: #fff; font: 400 20px/1.3 "Segoe UI", Selawik, sans-serif; }
+.wiz-back.wk-metro .wiz .wiz-subhead { color: #fff; font: 400 20px/1.3 "Segoe UI", Selawik, sans-serif; }
 .wk-metro :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: rgba(255, 255, 255, 0.78); }
 .wk-metro .wiz-choices { padding: 0; border: 0; }
 .wk-metro .wiz-choice { margin: 12px 0; font-size: 16px; }
@@ -856,7 +856,7 @@
   .wk-win97 .wiz-side { display: none; }
   .wk-metro .wiz-page { padding: 0 20px; }
   .wk-metro .wiz-titlebar { height: 80px; padding-inline-start: 20px; }
-  .wk-metro :is(.wiz-head h2, .wiz-welcome-body h2) { font-size: 32px; }
+  .wiz-back.wk-metro .wiz :is(.wiz-head h2, .wiz-welcome-body h2) { font-size: 32px; }
   .wk-aero.wiz { border-radius: 0; }
   .wk-aero :is(.wiz-head, .wiz-body, .wiz-welcome-body) { padding-inline: 16px; }
   :root[data-theme="blueprint"] .wk-paper .wiz-cmd { padding-inline-start: 16px; }
