@@ -175,6 +175,7 @@ export const ko: Catalog = {
   "rib.view": "보기",
   "rib.qat": "빠른 실행 도구 모음",
   "rib.results": "결과",
+  "rib.tools": "도구",
   "rib.home": "홈",
   "rib.rules": "규칙",
   "rib.voters": "유권자",

@@ -181,6 +181,7 @@ export const jam: Catalog = {
   "rib.view": "Vuu",
   "rib.qat": "Kwik Akses Tuulbaa",
   "rib.results": "Risolt",
+  "rib.tools": "Tuul dem",
   "rib.home": "Uom",
   "rib.rules": "Ruul dem",
   "rib.voters": "Vuota dem",

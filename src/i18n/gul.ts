@@ -175,6 +175,7 @@ export const gul: Catalog = {
   "rib.view": "Look",
   "rib.qat": "De quick toolbar",
   "rib.results": "Result dem",
+  "rib.tools": "Tool dem",
   "rib.home": "De home",
   "rib.rules": "Rule dem",
   "rib.voters": "Vota dem",

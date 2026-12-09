@@ -177,6 +177,7 @@ export const it: Catalog = {
   "rib.view": "Visualizza",
   "rib.qat": "Barra di accesso rapido",
   "rib.results": "Risultati",
+  "rib.tools": "Strumenti",
   "rib.home": "Home",
   "rib.rules": "Regole",
   "rib.voters": "Elettori",

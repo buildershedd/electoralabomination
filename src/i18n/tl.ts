@@ -175,6 +175,7 @@ export const tl: Catalog = {
   "rib.view": "Tingnan",
   "rib.qat": "Quick Access Toolbar",
   "rib.results": "Resulta",
+  "rib.tools": "Mga kasangkapan",
   "rib.home": "Home",
   "rib.rules": "Patakaran",
   "rib.voters": "Botante",

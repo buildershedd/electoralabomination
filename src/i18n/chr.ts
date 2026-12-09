@@ -176,6 +176,7 @@ export const chr: Catalog = {
   "rib.view": "ᎠᎪᏩᏛᏗ",
   "rib.qat": "ᎪᎯᏊ ᏗᎬᏛᏗ",
   "rib.results": "ᏄᎵᏍᏔᏅᎢ",
+  "rib.tools": "ᏗᎬᏛᏗ",
   "rib.home": "ᎣᏪᏅᏒ",
   "rib.rules": "ᏗᎧᏃᎩᏍᏗ",
   "rib.voters": "ᏗᎾᏓᏑᏰᏍᎩ",

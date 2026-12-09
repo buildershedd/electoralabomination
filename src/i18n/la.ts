@@ -179,6 +179,7 @@ export const la: Catalog = {
   "rib.view": "Aspectus",
   "rib.qat": "Instrumenta prompta",
   "rib.results": "Eventus",
+  "rib.tools": "Instrumenta",
   "rib.home": "Domus",
   "rib.rules": "Leges",
   "rib.voters": "Suffragatores",

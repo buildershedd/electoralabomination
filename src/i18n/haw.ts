@@ -175,6 +175,7 @@ export const haw: Catalog = {
   "rib.view": "Nānā",
   "rib.qat": "Pahu hana wikiwiki",
   "rib.results": "Nā hopena",
+  "rib.tools": "Nā mea hana",
   "rib.home": "Home",
   "rib.rules": "Nā lula",
   "rib.voters": "Nā mea koho",

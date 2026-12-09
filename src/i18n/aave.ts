@@ -175,6 +175,7 @@ export const aave: Catalog = {
   "rib.view": "View",
   "rib.qat": "Quick Access Toolbar",
   "rib.results": "Results",
+  "rib.tools": "Tools",
   "rib.home": "Home",
   "rib.rules": "Rules",
   "rib.voters": "Voters",

@@ -178,6 +178,7 @@ export const oe: Catalog = {
   "rib.view": "Ansīen",
   "rib.qat": "Hrædlic tōlbord",
   "rib.results": "Ǣfterfylgendan",
+  "rib.tools": "Tōl",
   "rib.home": "Hām",
   "rib.rules": "Regolas",
   "rib.voters": "Cēosendas",

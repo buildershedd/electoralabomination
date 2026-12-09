@@ -177,6 +177,7 @@ export const ru: Catalog = {
   "rib.view": "Вид",
   "rib.qat": "Пане́ль бы́строго до́ступа",
   "rib.results": "Ито́ги",
+  "rib.tools": "Инструме́нты",
   "rib.home": "Гла́вная",
   "rib.rules": "Пра́вила",
   "rib.voters": "Избира́тели",

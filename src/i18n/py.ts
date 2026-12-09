@@ -175,6 +175,7 @@ export const py: Catalog = {
   "rib.view": "Chá kàn",
   "rib.qat": "Kuài sù fǎng wèn gōng jù lán",
   "rib.results": "Jié guǒ",
+  "rib.tools": "Gōng jù",
   "rib.home": "Kāi shǐ",
   "rib.rules": "Guī zé",
   "rib.voters": "Xuǎn mín",

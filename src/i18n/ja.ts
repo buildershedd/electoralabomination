@@ -175,6 +175,7 @@ export const ja: Catalog = {
   "rib.view": "表示",
   "rib.qat": "クイック アクセス ツール バー",
   "rib.results": "結果",
+  "rib.tools": "ツール",
   "rib.home": "ホーム",
   "rib.rules": "ルール",
   "rib.voters": "有権者",

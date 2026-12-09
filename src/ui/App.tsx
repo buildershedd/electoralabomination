@@ -292,10 +292,12 @@ export default function App() {
         {!paged && !hidden && (
         <div className="results bottom">
           {chamberJsx}
-          <div className="extras-row ib-row">
-            <InfoboxButton />
-            <BordersButton />
-          </div>
+          {th.ballot !== "ribbon" && (
+            <div className="extras-row ib-row">
+              <InfoboxButton />
+              <BordersButton />
+            </div>
+          )}
           {aboutJsx}
         </div>
         )}

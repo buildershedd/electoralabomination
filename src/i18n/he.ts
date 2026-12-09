@@ -177,6 +177,7 @@ export const he: Catalog = {
   "rib.view": "תצוגה",
   "rib.qat": "סרגל כלים לגישה מהירה",
   "rib.results": "תוצאות",
+  "rib.tools": "כלים",
   "rib.home": "בית",
   "rib.rules": "כללים",
   "rib.voters": "בוחרים",

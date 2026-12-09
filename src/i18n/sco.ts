@@ -180,6 +180,7 @@ export const sco: Catalog = {
   "rib.view": "Leuk",
   "rib.qat": "Swith access toolbar",
   "rib.results": "Ootcomes",
+  "rib.tools": "Tuils",
   "rib.home": "Hame",
   "rib.rules": "Rules",
   "rib.voters": "Voters",

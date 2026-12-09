@@ -179,6 +179,7 @@ export const nl: Catalog = {
   "rib.view": "Beeld",
   "rib.qat": "Werkbalk Snelle toegang",
   "rib.results": "Uitslagen",
+  "rib.tools": "Extra",
   "rib.home": "Start",
   "rib.rules": "Regels",
   "rib.voters": "Kiezers",

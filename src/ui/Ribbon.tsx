@@ -7,6 +7,9 @@ import { saveScenarioFile } from "./scenarioFile.ts";
 import { t } from "../i18n/core.ts";
 import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
 import { openWizard } from "./Wizard.tsx";
+import { openInfobox } from "./Infobox.tsx";
+import { openBorders } from "./Borders.tsx";
+import { useGeo } from "../state/geostore.ts";
 
 const svg = (body: ReactNode, size = 16) => (
   <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -40,6 +43,8 @@ export const RIB_ICON = {
   scales: ico("scales"),
   people: ico("stances"),
   credits: ico("credits"),
+  infobox: ico("vcard", "vcard16"),
+  borders: ico("mapedit", "mapedit16"),
   wizard: (s?: number) =>
     svg(
       <>
@@ -142,7 +147,24 @@ function Group({ caption, children, className = "" }: { caption: string; childre
   );
 }
 
-/** The View tab: Resimulate, language, theme, dark mode and sounds */
+/** Create infobox and Edit borders: under the results on other themes, a ribbon group here */
+function RibbonTools() {
+  const g = useGeo();
+  return (
+    <Group caption={t("rib.tools")}>
+      <button type="button" className="rib-large" onClick={openInfobox}>
+        {RIB_ICON.infobox(32)}
+        <span>{t("ib.button")}</span>
+      </button>
+      <button type="button" className="rib-large" disabled={g.status !== "ready"} onClick={openBorders}>
+        {RIB_ICON.borders(32)}
+        <span>{t("bd.button")}</span>
+      </button>
+    </Group>
+  );
+}
+
+/** The View tab: Resimulate, Create infobox, Edit borders, language, theme, dark mode and sounds */
 export function RibbonView() {
   const [done, setDone] = useState(false);
   useEffect(() => {
@@ -166,6 +188,7 @@ export function RibbonView() {
           <span>{t(done ? "view.resimDone" : "view.resim")}</span>
         </button>
       </Group>
+      <RibbonTools />
       <Group caption={t("disp.language")}>
         <LangPick bare />
         <ScriptToggles />

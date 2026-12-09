@@ -184,6 +184,7 @@ export const zh: Catalog = {
   "rib.view": "查看",
   "rib.qat": "快速访问工具栏",
   "rib.results": "结果",
+  "rib.tools": "工具",
   "rib.home": "开始",
   "rib.rules": "规则",
   "rib.voters": "选民",
