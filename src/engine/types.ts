@@ -107,6 +107,8 @@ export interface Settings {
   tweaks: Record<string, number>;
   /** presidential tickets by party id (names, home states, divergences) */
   tickets: Record<string, Ticket>;
+  /** edited state borders (counties moved, states added or deleted); absent = the real map */
+  borders?: import("./borders.ts").Borders;
   /** derived, never stored: extra points per place and party (home-state bonuses) */
   homeSwing?: Record<string, Record<string, number>>;
 }

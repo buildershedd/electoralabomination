@@ -6,7 +6,9 @@ import { pluralityIndex, proportional } from "./allocate.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
 import type { GeoData, Units } from "./geo.ts";
-import type { Plan } from "./redistrict.ts";
+import { buildPlan, type Plan } from "./redistrict.ts";
+import { wholePlan } from "./premade.ts";
+import { borderMap, editedEntities, hasBorders, mergeUnits, type BorderMap, type UnitPart } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -118,14 +120,16 @@ export class Simulator {
    * statewide figure but not exactly on it. Null when the place's precincts aren't loaded yet.
    */
   private countPlace(e: EntityDef, s: Settings, modelShares: number[], tf = 1): { shares: number[]; counted: number[] } | null {
+    if (this.edited(e)) return this.countEdited(e, s);
     if (!this.geo || !this.plans || (e.kind !== "state" && e.kind !== "expanded")) return null;
     if (e.kind === "state" && !(e.fips && this.geo.byState.has(e.fips))) return null;
     const got = this.plans.get(e.id, 1, false, null);
     if (!got) return null;
     const P = s.parties.length;
+    const ckey = this.countKey(e);
     // the same statewide vote, the same precincts and the same round: the same count
     const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos]))}|${modelShares.join(",")}|${tf.toFixed(5)}`;
-    const prev = this.counts.get(e.id);
+    const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     const u = this.unitsIn(got.units);
     // each precinct's lean: its county's modelled result (the state's, without counties), moved by
@@ -209,7 +213,7 @@ export class Simulator {
     const all = sums.reduce((a, b) => a + b, 0);
     if (all <= 0) return null;
     const shares = sums.map((v) => (v / all) * 100);
-    this.counts.set(e.id, { units: got.units, votes, P, shares, model: modelKey, counted: sums });
+    this.counts.set(ckey, { units: got.units, votes, P, shares, model: modelKey, counted: sums });
     return { shares, counted: sums };
   }
 
@@ -272,7 +276,7 @@ export class Simulator {
 
   /** the last count of a place, if it is the one these statewide shares came from */
   private countFor(e: EntityDef, u0: Units | null, stateShares: number[]) {
-    const c = this.counts.get(e.id);
+    const c = this.counts.get(this.countKey(e));
     if (!c || (u0 && c.units !== u0) || c.shares.length !== stateShares.length) return null;
     for (let j = 0; j < stateShares.length; j++) if (Math.abs(c.shares[j] - stateShares[j]) > 1e-9) return null;
     return c;
@@ -481,7 +485,7 @@ export class Simulator {
   /** Current-scenario shares (fractions) for each county of place e, by ideology (see fitAreas). */
   countyShares(e: EntityDef, s: Settings, stateShares: number[], geo: GeoData | null = this.geo): Map<number, { s: number[]; w: number; ballots?: number }> {
     const out = new Map<number, { s: number[]; w: number; ballots?: number }>();
-    const ids = e.fips && geo ? geo.byState.get(e.fips) : undefined;
+    const ids = this.edited(e) && geo === this.geo ? this.bcur!.map.counties.get(e.id) : e.fips && geo ? geo.byState.get(e.fips) : undefined;
     if (!geo || !ids?.length) return out;
     this.use(s);
     const cs = ids.map((ci) => geo.counties[ci]);
@@ -696,8 +700,154 @@ export class Simulator {
     return out;
   }
 
+  // ── edited borders (see borders.ts) ─────────────────────────────────────────────
+  /** the edit in force: its county map and the states in play under it */
+  private bcur: { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null = null;
+  private bUnits = new Map<string, { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] } | null>();
+  private bPlans = new Map<string, Plan>();
+
+  /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
+  private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null {
+    if (!hasBorders(s.borders) || !this.geo) {
+      this.bcur = null;
+      return null;
+    }
+    const key = `${this.worldKey}|${JSON.stringify(s.borders)}`;
+    if (this.bcur?.key === key) return this.bcur;
+    const real = this.entities.filter((e) => e.kind !== "expanded");
+    const map = borderMap(this.geo, real, s.borders);
+    const list = editedEntities(this.entities, this.geo, map, s.borders);
+    this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])) };
+    return this.bcur;
+  }
+
+  /** True for a state the edit rebuilt (its land differs from the real map's). */
+  private edited(e: EntityDef): boolean {
+    return !!this.bcur && this.bcur.byId.get(e.id) === e && this.bcur.map.changed.has(e.id);
+  }
+
+  /** Where a place's count is kept: a real state whose land was edited keeps its own count apart. */
+  private countKey(e: EntityDef): string {
+    return this.bcur && this.bcur.map.changed.has(e.id) && this.bcur.byId.get(e.id) !== e ? `@${e.id}` : e.id;
+  }
+
+  /** The real state (as the world defines it) with this id. */
+  private realState(id: string): EntityDef | undefined {
+    return this.entities.find((x) => x.id === id);
+  }
+
+  /** The statewide vote before counting: an edited state's is its donors', weighted by the people it took. */
+  private modelShares(e: EntityDef, s: Settings): number[] {
+    if (!this.edited(e) || !this.geo) return this.model.shares(e, s);
+    const list = this.bcur!.map.counties.get(e.id) ?? [];
+    const take = new Map<string, number>();
+    for (const ci of list) {
+      const c = this.geo.counties[ci];
+      take.set(c.state, (take.get(c.state) ?? 0) + c.pop);
+    }
+    const P = s.parties.length;
+    const out = new Array<number>(P).fill(0);
+    let w = 0;
+    for (const [fips, people] of take) {
+      const donor = this.entities.find((x) => x.fips === fips);
+      if (!donor) continue;
+      const sh = this.model.shares(donor, s);
+      for (let j = 0; j < P; j++) out[j] += sh[j] * people;
+      w += people;
+    }
+    return w > 0 ? out.map((v) => v / w) : this.model.shares(e, s);
+  }
+
+  /** An edited state's voting units: its donors' units in its counties. Null while a donor's are loading. */
+  private editedUnits(e: EntityDef): { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] } | null {
+    if (!this.bcur || !this.geo || !this.plans) return null;
+    const key = `${this.bcur.key}|${e.id}`;
+    const hit = this.bUnits.get(key);
+    if (hit) return hit;
+    const mine = new Set(this.bcur.map.counties.get(e.id) ?? []);
+    const parts: UnitPart[] = [];
+    for (const d of this.bcur.map.donors.get(e.id) ?? []) {
+      const got = this.plans.get(d, 1, false, null);
+      if (!got) return null;
+      const keep: number[] = [];
+      for (let k = 0; k < got.units.n; k++) if (mine.has(got.units.county[k])) keep.push(k);
+      if (keep.length) parts.push({ state: d, units: got.units, keep });
+    }
+    if (!parts.length) return null;
+    const merged = mergeUnits(this.geo, e.id, parts);
+    const out = { ...merged, parts };
+    if (this.bUnits.size > 200) this.bUnits.clear();
+    this.bUnits.set(key, out);
+    return out;
+  }
+
+  /** A district map for an edited state, drawn here (fair, compact, county lines kept where it can). */
+  private editedPlan(e: EntityDef, n: number): { plan: Plan; units: Units } | null {
+    const eu = this.editedUnits(e);
+    if (!eu || !this.geo) return null;
+    const key = `B${hashSeed(this.bcur!.key) >>> 0}|${e.id}|${n}`;
+    let plan = this.bPlans.get(key);
+    if (!plan) {
+      plan = n <= 1 ? wholePlan(eu.units, key) : buildPlan(this.geo, eu.units, n, 0, 0, key, 2);
+      if (this.bPlans.size > 300) this.bPlans.clear();
+      this.bPlans.set(key, plan);
+    }
+    return { plan, units: eu.units };
+  }
+
+  /** A plan drawn for an edited state, by its key (for the map). */
+  editedPlanByKey(key: string): { plan: Plan; units: Units } | null {
+    const plan = this.bPlans.get(key);
+    if (!plan) return null;
+    const id = key.split("|")[1];
+    const e = this.bcur?.byId.get(id);
+    const eu = e ? this.editedUnits(e) : null;
+    return eu ? { plan, units: eu.units } : null;
+  }
+
+  /** The edit's county map, for the map and the editor (null: the real map). */
+  borderMapFor(s: Settings): BorderMap | null {
+    this.use(s);
+    return this.bordersFor(s)?.map ?? null;
+  }
+
+  /**
+   * An edited state's count: each donor counted as itself, its precincts in this state's counties
+   * regrouped here. Null while a donor's precincts are loading.
+   */
+  private countEdited(e: EntityDef, s: Settings): { shares: number[]; counted: number[] } | null {
+    const eu = this.editedUnits(e);
+    if (!eu) return null;
+    const P = s.parties.length;
+    const votes = new Float64Array(eu.units.n * P);
+    const sums = new Array<number>(P).fill(0);
+    const donorVotes: Float64Array[] = [];
+    for (const part of eu.parts) {
+      const d = this.realState(part.state);
+      if (!d) return null;
+      const got = this.countPlace(d, s, this.model.shares(d, s), this.model.ballotScale(d, s));
+      const c = got ? this.counts.get(this.countKey(d)) : undefined;
+      if (!c) return null;
+      donorVotes.push(c.votes);
+    }
+    eu.from.forEach((f, i) => {
+      const src = donorVotes[f.part];
+      for (let j = 0; j < P; j++) {
+        const v = src[f.unit * P + j];
+        votes[i * P + j] = v;
+        sums[j] += v;
+      }
+    });
+    const all = sums.reduce((a, b) => a + b, 0);
+    if (all <= 0) return null;
+    const shares = sums.map((v) => (v / all) * 100);
+    this.counts.set(e.id, { units: eu.units, votes, P, shares, model: "", counted: sums });
+    return { shares, counted: sums };
+  }
+
   inPlay(s: Settings): EntityDef[] {
-    return this.entities.filter((e) => {
+    this.use(s);
+    return (this.bordersFor(s)?.list ?? this.entities).filter((e) => {
       if (e.kind === "expanded") return s.expanded;
       if (e.kind === "district") return s.chamber === "president";
       return true;
@@ -708,9 +858,11 @@ export class Simulator {
     this.use(s);
     // the 435-seat House of a past (or projected) decade is the real apportionment
     const exact = decadeSeats(this.decade);
-    if (exact && Math.round(s.houseSize) === 435 && !s.expanded) return { ...exact };
+    const b = this.bordersFor(s);
+    // an edited map apportions from its own states' people (the real apportionment is for the real map)
+    if (exact && Math.round(s.houseSize) === 435 && !s.expanded && !b) return { ...exact };
     const pops = Object.fromEntries(
-      this.entities.filter((e) => e.kind === "state" || (s.expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]),
+      (b?.list ?? this.entities).filter((e) => e.kind === "state" || (s.expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]),
     );
     const min = Object.keys(pops).length;
     return huntingtonHill(pops, Math.max(min, Math.round(s.houseSize)));
@@ -759,9 +911,10 @@ export class Simulator {
     const congress = DECADES[this.decade].congress;
     const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
     const group = planGroup(s.expanded, s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
-    const mappable = ((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has);
+    const edited = this.edited(e);
+    const mappable = edited || (((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has));
     if (this.geo && this.plans && mappable) {
-      const got = this.plans.get(e.id, n, real, group);
+      const got = edited ? this.editedPlan(e, n) : this.plans.get(e.id, n, real, group);
       if (got) {
         if (got.plan.n > 1) {
           const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
@@ -807,8 +960,8 @@ export class Simulator {
     let anyCounted = false;
     for (const e of entities) {
       // the model's statewide vote, then the precincts' own count of it when they're loaded
-      let shares = this.model.shares(e, s);
-      const tf = this.model.ballotScale(e, s);
+      let shares = this.modelShares(e, s);
+      const tf = this.edited(e) ? 1 : this.model.ballotScale(e, s);
       const count = doCount ? this.countPlace(e, s, shares, tf) : null;
       if (count) {
         shares = count.shares;
@@ -831,13 +984,13 @@ export class Simulator {
       };
       const fromDistricts = (n0: number) => {
         // a past decade's real map: some states elected members statewide, the rest by district
-        const real = !s.expanded && Math.round(s.houseSize) === 435 && n0 === house[e.id] && e.kind === "state";
+        const real = !s.expanded && Math.round(s.houseSize) === 435 && n0 === house[e.id] && e.kind === "state" && !this.bcur;
         const big = real ? atLargeSeats(this.decade, e.id) : 0;
         const n = real ? realDistricts(this.decade, e.id, n0) : n0;
         if (big > 0) winnerAll(big);
         if (n <= 0) {
           // the whole delegation elected statewide: shown as one statewide district (its seats are counted above)
-          const one = this.geo && this.plans?.get(e.id, 1, false, null);
+          const one = this.geo && (this.edited(e) ? this.editedPlan(e, 1) : this.plans?.get(e.id, 1, false, null));
           districts = [atLarge(shares, keep, count?.counted)];
           drawn = !!one;
           pKey = one ? one.plan.key : null;
