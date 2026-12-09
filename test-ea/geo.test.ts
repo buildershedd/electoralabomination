@@ -308,3 +308,71 @@ test("borders: share codes carry an edit", async () => {
   const back = unpackSettings(JSON.parse(JSON.stringify(packSettings(S({ borders })))));
   assert.deepEqual(back?.borders, borders);
 });
+
+import { decodeAssign, encodeAssign, movePrecincts, setHandPlan } from "../src/engine/borders.ts";
+import { balanceAssign, countPieces, districtStats, fillUnassigned } from "../src/engine/handplan.ts";
+import { unitDistricts } from "../src/engine/redistrict.ts";
+
+test("borders: hand-drawn district maps round-trip and are used by the engine", () => {
+  const a = Int32Array.from({ length: 300 }, (_, i) => i % 70);
+  assert.deepEqual(decodeAssign(encodeAssign(70, a), 300, 70), a);
+  assert.equal(decodeAssign(encodeAssign(70, a), 299, 70), null, "wrong unit count");
+  assert.equal(decodeAssign(encodeAssign(70, a), 300, 71), null, "wrong seat count");
+  // Iowa (4 seats): put everything but one precinct in district 1
+  const u = byId.get("IA")!;
+  const assign = new Int32Array(u.n);
+  for (let i = 0; i < u.n; i++) assign[i] = i < 3 ? i + 1 : 0;
+  const s = S({ borders: setHandPlan(NO_BORDERS, "IA", encodeAssign(4, assign)) });
+  const r = sim.run(s);
+  const ia = r.entities.find((e) => e.id === "IA")!;
+  assert.equal(ia.districts?.length, 4);
+  const plan = sim.planByKey(ia.planKey!)!.plan;
+  assert.deepEqual(Array.from(unitDistricts(plan, u.n)), Array.from(assign));
+  // seats and apportionment are untouched by a hand-drawn map
+  assert.deepEqual(sim.apportion(s), sim.apportion(S({})));
+});
+
+test("borders: single precincts move between states", () => {
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  const u = byId.get("RI")!;
+  const ks = Array.from({ length: 20 }, (_, i) => i);
+  const map0 = borderMap(geo, real, NO_BORDERS);
+  const b = movePrecincts(NO_BORDERS, map0, "RI", u, ks, "MA");
+  assert.equal(Object.keys(b.pmoves!).length, 20);
+  const s = S({ borders: b });
+  const r = sim.run(s);
+  const ma = r.entities.find((e) => e.id === "MA")!;
+  const ri = r.entities.find((e) => e.id === "RI")!;
+  const people = ks.reduce((a, k) => a + u.pop[k], 0);
+  const maReal = ENTITIES.find((e) => e.id === "MA")!.pop;
+  const riReal = ENTITIES.find((e) => e.id === "RI")!.pop;
+  const def = (id: string) => (sim as unknown as { defFor(id: string): { pop: number } }).defFor(id);
+  assert.ok(def("MA").pop > maReal && def("RI").pop < riReal, "people moved");
+  assert.ok(Math.abs(def("MA").pop - maReal - people * (riReal / [...geo.byState.get("44")!].reduce((a, ci) => a + geo.counties[ci].pop, 0))) < 2);
+  assert.ok((ma.counted ?? []).reduce((a: number, x: number) => a + x, 0) > 0 && (ri.counted ?? []).reduce((a: number, x: number) => a + x, 0) > 0);
+  // moving them back home drops the moves
+  const back = movePrecincts(b, borderMap(geo, real, b), "RI", u, ks, "RI");
+  assert.equal(back.pmoves, undefined);
+});
+
+test("borders: balancing evens out districts and keeps them whole; empty land gets a state", () => {
+  const u = byId.get("KS")!;
+  // a lopsided start: districts by longitude bands of uneven width
+  const xs = Array.from(u.x).sort((a, b) => a - b);
+  const cut = [xs[Math.floor(u.n * 0.1)], xs[Math.floor(u.n * 0.3)], xs[Math.floor(u.n * 0.5)]];
+  const start = Int32Array.from({ length: u.n }, (_, i) => cut.filter((c) => u.x[i] > c).length);
+  const before = districtStats(u, start, 4);
+  const after = balanceAssign(u, start, 4);
+  const st = districtStats(u, after, 4);
+  const worst = (x: typeof st) => Math.max(...x.map((d) => Math.abs(d.dev)));
+  assert.ok(worst(st) < worst(before) / 4, `deviation ${worst(before)} → ${worst(st)}`);
+  assert.ok(worst(st) < 0.02, `balanced to ${worst(st)}`);
+  const pa = countPieces(u, after, 4), pb = countPieces(u, start, 4);
+  pa.forEach((x, d) => assert.ok(x <= pb[d], `district ${d + 1} broken: ${pb[d]} → ${x} pieces`));
+  // land with no state
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  const empty = deleteState(NO_BORDERS, borderMap(geo, real, NO_BORDERS), geo, real, "WY");
+  const filled = fillUnassigned(empty, geo, real, borderMap(geo, real, empty));
+  const m = borderMap(geo, real, filled);
+  assert.ok(m.stateOf.every((x, i) => x !== null || geo.counties[i].state === "11" || !(geo.countyNb[i]?.length)));
+});
