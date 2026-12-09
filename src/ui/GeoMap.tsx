@@ -16,7 +16,7 @@ import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
-import { clipRing, countyPaths, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
+import { clipRing, countyPaths, editedStateLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { t, type Key } from "../i18n/core.ts";
@@ -33,7 +33,6 @@ export const CANADA = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "ON", "PE", "
 export const FRAME: Rect = [0, 0, 975, 610];
 const FIPS_TO_ID = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
 const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
-const STATE_IDX = new Map(ENTITIES.map((e, i) => [e.id, i]));
 
 // id spaces on the map (all below 32,767)
 const EXP0 = 3500; // Expanded-US places
@@ -153,10 +152,12 @@ function faded(f: MapItem["fill"], th: Theme): MapItem["fill"] {
 export function allCountyResults(geo: GeoData, run: RunResult, s: Settings) {
   const out = new Map<number, { s: number[]; w: number; win: number; margin: number; ballots?: number }>();
   const eff = withTickets(s);
+  const bm = sim.borderMapFor(eff);
   for (const e of run.entities) {
     const fips = ID_TO_FIPS.get(e.id);
-    const def = sim.entities.find((x) => x.id === e.id);
-    if (!fips || !def || !geo.byState.has(fips) || e.live === "open") continue;
+    const def = sim.defFor(e.id);
+    const edited = !!bm?.changed.has(e.id);
+    if (!def || e.live === "open" || (!edited && (!fips || !geo.byState.has(fips)))) continue;
     const cs = sim.countyShares(def, eff, e.shares, geo);
     for (const [ci, v] of cs) {
       let win = 0;
@@ -276,7 +277,7 @@ export const EXP_ALL = (() => {
 })();
 /** the 50 states' own extent (Alaska's westernmost islands reach past the 975 × 610 frame) */
 const usWorldCache = new WeakMap<GeoData, Rect>();
-function usWorld(geo: GeoData): Rect {
+export function usWorld(geo: GeoData): Rect {
   let r = usWorldCache.get(geo);
   if (!r) {
     let [x0, y0, x1, y1] = FRAME;
@@ -402,6 +403,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const geo = geoRef!;
   const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e])), [run]);
   const sel = selected ? byId.get(selected) : undefined;
+  // edited borders: who holds each county, and an id for every state on the map (new ones too)
+  const bm = useMemo(() => sim.borderMapFor(withTickets(settings)), [settings, run]);
+  const ownerOf = (ci: number) => (bm ? (bm.stateOf[ci] ?? "") : (FIPS_TO_ID.get(geo.counties[ci]?.state ?? "") ?? ""));
+  const groupIds = useMemo(() => [...ENTITIES.map((e) => e.id), ...(settings.borders?.added ?? []).map((a) => a.id)], [settings.borders]);
+  const planOf = (k: string | null) => getPlan(k) ?? (k ? sim.editedPlanByKey(k)?.plan : undefined);
   const selFips = selected ? ID_TO_FIPS.get(selected) : undefined;
   const isUS = !!selFips && geo.byState.has(selFips);
   // an Expanded-US place with its own precinct-equivalent units
@@ -413,7 +419,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const akM = expanded ? akMove(geo) : null;
   const atAK = (fips: string | undefined, p: Path2D) => (akM && fips === "02" ? movePath(p, akM) : p);
   const counties = useMemo(() => (layer === "counties" && !selected ? allCountyResults(geo, run, settings) : null), [layer, geo, run, settings, selected]);
-  const plan = sel ? getPlan(sel.planKey) : undefined;
+  const plan = sel ? planOf(sel.planKey) : undefined;
   const units = selected && mapped ? getUnits(selected) : undefined;
   const shapes = mapped && units?.precinct ? getShapes(sel!.id) : null;
   const polys = shapes ? getShapePolys(sel!.id) : null;
@@ -429,23 +435,23 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const openNational = !selected;
     if (openNational && layer === "districts" && districtsAvailable(run)) {
       for (const e of run.entities) {
-        const p = getPlan(e.planKey);
-        if (!p || !e.districts || !ID_TO_FIPS.has(e.id)) continue;
+        const p = planOf(e.planKey);
+        if (!p || !e.districts || !(ID_TO_FIPS.has(e.id) || bm?.changed.has(e.id))) continue;
         const b = index.length;
         e.districts.forEach((_, d) => index.push({ e, d }));
         for (const pc of planPieces(geo, p)) {
           const dr = e.districts[pc.district];
-          items.push({ path: atAK(ID_TO_FIPS.get(e.id), pc.path), id: b + pc.district, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th) });
+          items.push({ path: atAK(bm?.changed.has(e.id) ? undefined : ID_TO_FIPS.get(e.id), pc.path), id: b + pc.district, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th) });
         }
       }
     } else {
       geo.counties.forEach((c, ci) => {
-        const st = FIPS_TO_ID.get(c.state) ?? "";
+        const st = ownerOf(ci);
         const e = byId.get(st);
         const path = atAK(c.state, paths[ci]);
         if (!openNational) {
           const f = entityFill(e, run.parties, th);
-          items.push({ path, id: GROUP0 + (STATE_IDX.get(st) ?? 0), fill: st === selected ? f : faded(f, th) });
+          items.push({ path, id: GROUP0 + Math.max(0, groupIds.indexOf(st)), fill: st === selected ? f : faded(f, th) });
           return;
         }
         if (layer === "counties" && counties) {
@@ -642,7 +648,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? (look?.border ?? 1.2) : 0.7 };
     const coast = look?.coast ?? { color: inkA(th, 0.45), width: 0.7 };
     const l = [
-      { path: m.states, ...border },
+      { path: bm ? editedStateLines(geo, bm.stateOf, bm.key, !!akM) : m.states, ...border },
       { path: m.nation, ...coast },
     ];
     if (expanded) {
@@ -870,7 +876,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return <DistrictTip name={`${it.e.name} ${fmt(it.d + 1)}`} dr={it.e.districts![it.d]} parties={run.parties} />;
     }
     const c = geo.counties[id];
-    const e = c && byId.get(FIPS_TO_ID.get(c.state) ?? "");
+    const e = c && byId.get(ownerOf(id));
     if (!e) return null;
     if (layer === "counties" && counties) {
       const r = counties.get(id);
@@ -898,11 +904,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return;
     }
     let st: string | undefined;
-    if (id >= GROUP0) st = ENTITIES[id - GROUP0]?.id;
+    if (id >= GROUP0) st = groupIds[id - GROUP0];
     else if (id >= XCO0) st = baseLayer.xCounties[id - XCO0]?.place;
     else if (id >= EXP0) st = EXP[id - EXP0]?.id;
     else if (!selected && layer === "districts" && districtsAvailable(run)) st = baseLayer.index[id]?.e.id;
-    else st = FIPS_TO_ID.get(geo.counties[id]?.state ?? "");
+    else st = ownerOf(id) || undefined;
     if (st && byId.has(st)) {
       uiSound(st === selected ? "back" : "click");
       setUi({ zoomed: null, hover: null });

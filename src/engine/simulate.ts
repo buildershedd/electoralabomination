@@ -805,6 +805,11 @@ export class Simulator {
     return eu ? { plan, units: eu.units } : null;
   }
 
+  /** A place as the last run defined it (edited and new states included). */
+  defFor(id: string): EntityDef | undefined {
+    return this.bcur?.byId.get(id) ?? this.entities.find((x) => x.id === id);
+  }
+
   /** The edit's county map, for the map and the editor (null: the real map). */
   borderMapFor(s: Settings): BorderMap | null {
     this.use(s);

@@ -179,3 +179,19 @@ export function stripes(ctx: CanvasRenderingContext2D, colors: string[], band = 
   }
   return ctx.createPattern(c, "repeat") ?? colors[0];
 }
+
+let borderLineCache: { geo: GeoData; key: string; noAk: boolean; path: Path2D } | null = null;
+/**
+ * State lines under edited borders: drawn wherever two counties belong to different states (or one
+ * to no state). `stateOf` is per global county index; `key` names the edit, for the cache.
+ */
+export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, noAk = false): Path2D {
+  if (borderLineCache && borderLineCache.geo === geo && borderLineCache.key === key && borderLineCache.noAk === noAk) return borderLineCache.path;
+  const topo = geo.topo as { objects: { counties: unknown } };
+  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
+  const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
+  const ak = (a: { id: string }) => noAk && a.id.startsWith("02");
+  const path = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b)) as { coordinates: number[][][] });
+  borderLineCache = { geo, key, noAk, path };
+  return path;
+}
