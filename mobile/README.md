@@ -41,3 +41,5 @@ and 10); if that fails, the file goes to the share sheet. Opening uses the syste
 
 `android/` is the Capacitor project (app id `app.electoralabomination`, min SDK 24, target 36).
 Build outputs and the copied site are git-ignored.
+
+Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md) checks Java and the SDK and runs these steps for you.

@@ -358,3 +358,7 @@ about 4.5% (the reference map: 4.96%).
 
 Sources: US Census Bureau (shapes via us-atlas; 2020 population estimates base),
 tonmcg county results, The New York Times 2024 precinct results (cite them if you publish).
+
+## Building the apps
+
+The Mac app, the Android APK and the desktop app (Windows, macOS, Linux) can be built with a graphical builder: double-click the launcher for your system in [`tools/builder/`](tools/builder/README.md), or run `npm run builder`.

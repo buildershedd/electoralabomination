@@ -38,3 +38,5 @@ Notes: Package.swift is tools-version 6.0 in Swift 5 language mode (needed for `
 and `.build/<arch>/release/` on others; build.sh asks `--show-bin-path`, so either works.
 Liquid Glass code is behind `#available(macOS 26, *)` (Glass.swift), so the macOS 15 build still runs.
 On the Mac mini the project was last built from `~/src/ea-mac` (a copy, not a git checkout).
+
+Or, on the Mac, double-click `tools/builder/Build Electoral Abomination.command`: the graphical builder checks Xcode and runs prepare.sh, build.sh and the zip for you.
