@@ -24,6 +24,7 @@ import { openNight } from "./night/Night.tsx";
 import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
+import { openBorders } from "./Borders.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { chooseChamber, chooseDecade, chooseElection, SYSTEMS } from "./Ballot.tsx";
 import { fmt, nationalBallots, pct } from "./util.ts";
@@ -39,7 +40,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "thr
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "about", "sound", "scanlines"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -192,6 +193,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["advanced on|off", t("iss.advanced")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
+              ["borders", t("bd.title")],
               ["live [off|pause|skip|restart|speed <n>]", t("tty.hLive")],
               ["mystery on|off", t("tty.hMystery")],
               ["about", t("tty.hAbout")],
@@ -513,6 +515,10 @@ export default function Cli({ app = false }: { app?: boolean }) {
       case "infobox":
         if (!app) break;
         openInfobox();
+        return [out(t("tty.opened"), "ok")];
+      case "borders":
+        if (!app) break;
+        openBorders();
         return [out(t("tty.opened"), "ok")];
       case "sound": {
         if (!app) break;

@@ -11,6 +11,7 @@ import { onScenarioFile, pickScenarioFile, saveScenarioFile } from "../scenarioF
 import { whenPicturesReady } from "../../state/pictures.ts";
 import { openNight } from "../night/Night.tsx";
 import { openInfobox } from "../Infobox.tsx";
+import { openBorders } from "../Borders.tsx";
 import { startLive, stopLive, useLive } from "../live/live.ts";
 import { placeName, t, type Key } from "../../i18n/core.ts";
 import { chamberName } from "../util.ts";
@@ -262,6 +263,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     { label: t("view.resim"), run: () => (resimulate(), setStatus(t("view.resimDone"))) },
     ...(pres ? [{ label: t("nb.watch"), run: openNight }, { label: t(live.on ? "live.leave" : "live.open"), run: () => (live.on ? stopLive() : startLive()) }] : []),
     { label: t("ib.button"), run: openInfobox },
+    { label: t("bd.button"), run: openBorders },
     { label: t("foot.undo"), run: undo },
     { label: t("foot.copy"), run: link },
   ];
