@@ -26,6 +26,7 @@ import { LiveBar, LiveButton } from "./live/LiveBar.tsx";
 import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
+import { BordersButton, BordersLayer } from "./Borders.tsx";
 import { localizeRun, t } from "../i18n/core.ts";
 import { usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
@@ -226,6 +227,7 @@ export default function App() {
           <NightLayer />
         </RunCtx.Provider>
         <InfoboxLayer />
+        <BordersLayer />
         <WizardHost />
       </RunCtx.Provider>
     );
@@ -240,6 +242,7 @@ export default function App() {
           <NightLayer />
         </RunCtx.Provider>
         <InfoboxLayer />
+        <BordersLayer />
         <WizardHost />
       </RunCtx.Provider>
     );
@@ -291,6 +294,7 @@ export default function App() {
           {chamberJsx}
           <div className="extras-row ib-row">
             <InfoboxButton />
+            <BordersButton />
           </div>
           {aboutJsx}
         </div>
@@ -302,6 +306,7 @@ export default function App() {
         <NightLayer />
       </RunCtx.Provider>
       <InfoboxLayer />
+      <BordersLayer />
     </RunCtx.Provider>
   );
 }
