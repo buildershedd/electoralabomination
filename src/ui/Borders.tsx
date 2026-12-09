@@ -40,6 +40,8 @@ import { usWorld } from "./GeoMap.tsx";
 import { fmt, localParty, pct, placeName, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
+import { useTheme } from "../state/prefs.ts";
+import { rgbOf, type Theme } from "../theme/themes.ts";
 
 // ── open / close ────────────────────────────────────────────────────────────────
 let open = false;
@@ -108,8 +110,43 @@ function stateColors(geo: GeoData, map: BorderMap, own: Map<string, string>): Ma
   return out;
 }
 
-/** District colours: spread round the colour wheel. */
-const districtColor = (d: number) => `hsl(${(d * 137.508) % 360} 58% 64%)`;
+/** District colours: spread round the colour wheel (deeper on a dark page, so labels and lines read). */
+const districtColor = (d: number, dark = false) => `hsl(${(d * 137.508) % 360} ${dark ? "46% 48%" : "58% 64%"})`;
+
+/** The map's colours from the theme: a state colour toned for a dark page, the land with no state,
+ *  the lines between counties, and the label ink and halo. */
+interface EdInk {
+  dark: boolean;
+  paint: (c: string) => string;
+  noneBg: string;
+  noneStripe: string;
+  other: string;
+  seam: string;
+  fine: string;
+  label: string;
+  halo: string;
+}
+function edInk(th: Theme): EdInk {
+  const bg = rgbOf(th.c.bg);
+  const mix = (c: string, f: number) => {
+    if (!/^#|^rgb/.test(c)) return c;
+    const a = rgbOf(c);
+    return `rgb(${a.map((v, i) => Math.round(v * (1 - f) + bg[i] * f)).join(",")})`;
+  };
+  const gap = rgbOf(th.map.gap);
+  const rgba = (a: number) => `rgba(${gap.join(",")},${a})`;
+  return {
+    dark: th.dark,
+    paint: th.dark ? (c) => mix(c, 0.22) : (c) => c,
+    noneBg: th.c.tile,
+    noneStripe: th.c.tie,
+    other: th.map.fadedTile,
+    seam: rgba(th.dark ? 0.7 : 0.6),
+    fine: rgba(th.dark ? 0.5 : 0.45),
+    label: th.c.ink,
+    halo: th.map.halo,
+  };
+}
 
 type Mode = "states" | "districts";
 type Tool = "paint" | "precinct" | "fill" | "pick" | "pan";
@@ -164,6 +201,8 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const map = useMemo(() => borderMap(geo, real, draft), [geo, real, draft]);
   const ownColors = useMemo(() => new Map(draft.added.filter((a) => a.color).map((a) => [a.id, a.color!])), [draft.added]);
   const colors = useMemo(() => stateColors(geo, map, ownColors), [geo, map, ownColors]);
+  const th = useTheme();
+  const ink2 = useMemo(() => edInk(th), [th]);
   const pieces = useMemo(() => statePieces(geo, map), [geo, map]);
   // islands make some real states several pieces already; only warn about pieces the edit made
   const realPieces = useMemo(() => statePieces(geo, borderMap(geo, real, NO_BORDERS)), [geo, real]);
@@ -498,25 +537,25 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (fit.ox * view.k + view.x), dpr * (fit.oy * view.k + view.y));
     ctx.lineJoin = "round";
-    const hatch = ctx.createPattern(hatchTile(), "repeat");
+    const hatch = ctx.createPattern(hatchTile(ink2.noneBg, ink2.noneStripe), "repeat");
     hatch?.setTransform?.(new DOMMatrix().scale(1 / scale));
-    const fillOf = (owner: string | null) => (owner ? (colors.get(owner) ?? "#999") : (hatch ?? "#bbb"));
+    const fillOf = (owner: string | null) => (owner ? ink2.paint(colors.get(owner) ?? "#999") : (hatch ?? ink2.noneBg));
 
     if (mode === "districts") {
       // other land greyed out; the drawn state's units in their districts
-      ctx.fillStyle = "#d9d9d9";
+      ctx.fillStyle = ink2.other;
       geo.counties.forEach((_, ci) => {
         if (!dCounties?.has(ci) || !dShapes) ctx.fill(paths[ci]);
       });
       if (dUnits && dShapes && assign) {
         for (let i = 0; i < dUnits.n; i++) {
           const d = assign[i];
-          ctx.fillStyle = districtColor(d);
+          ctx.fillStyle = districtColor(d, ink2.dark);
           ctx.globalAlpha = d === dActive ? 1 : 0.62;
           ctx.fill(dShapes.shapes[i]);
         }
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.strokeStyle = ink2.seam;
         ctx.lineWidth = 0.5 / scale;
         for (let i = 0; i < dUnits.n; i++) ctx.stroke(dShapes.shapes[i]);
         if (hover && hover.unit >= 0 && hover.unit < dUnits.n) {
@@ -529,9 +568,9 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         ctx.textBaseline = "middle";
         for (const l of dLabels) {
           ctx.lineWidth = 3 / scale;
-          ctx.strokeStyle = "rgba(255,255,255,0.9)";
+          ctx.strokeStyle = ink2.halo;
           ctx.strokeText(fmt(l.d + 1), l.x, l.y);
-          ctx.fillStyle = "#111";
+          ctx.fillStyle = ink2.label;
           ctx.fillText(fmt(l.d + 1), l.x, l.y);
         }
       }
@@ -561,12 +600,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       ctx.fill(paths[ci]);
     });
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.strokeStyle = ink2.seam;
     ctx.lineWidth = 0.6 / scale;
     geo.counties.forEach((_, ci) => ctx.stroke(paths[ci]));
     // precinct lines in view while the precinct brush is out
     if (outlined.length) {
-      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.strokeStyle = ink2.fine;
       ctx.lineWidth = 0.35 / scale;
       for (const ci of outlined) {
         const h = homeOfFips.get(geo.counties[ci].state);
@@ -598,13 +637,13 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     for (const l of labels) {
       const text = shortOf(l.id);
       ctx.lineWidth = 3 / scale;
-      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.strokeStyle = ink2.halo;
       ctx.strokeText(text, l.x, l.y);
-      ctx.fillStyle = "#111";
+      ctx.fillStyle = ink2.label;
       ctx.fillText(text, l.x, l.y);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version]);
+  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version, ink2]);
 
   // ── hit testing ──
   const hitCtx = useMemo(() => document.createElement("canvas").getContext("2d")!, []);
@@ -832,7 +871,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   })();
 
   const toolBtn = (id: Tool, label: string, key: string) => (
-    <button type="button" className={`bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
+    <button type="button" className={`chip bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
       {label}
     </button>
   );
@@ -848,12 +887,19 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     <div className="ib-root bd-root" role="dialog" aria-modal="true" aria-label={t("bd.title")}>
       <div className="bd-panel">
         <header className="bd-head">
-          <h2>{t("bd.title")}</h2>
-          <div className="bd-modes" role="group" aria-label={t("bd.title")}>
-            <button type="button" aria-pressed={mode === "states"} className={`bd-tool${mode === "states" ? " on" : ""}`} onClick={() => switchMode("states")}>
+          <div className="bd-titlebar">
+            <span className="bd-ticon" aria-hidden="true" />
+            <h2>{t("bd.title")}</h2>
+            <button type="button" className="bd-close" aria-label={t("bd.close")} onClick={close}>
+              ×
+            </button>
+          </div>
+          <div className="bd-bar">
+          <div className="seg bd-modes" role="radiogroup" aria-label={t("bd.title")}>
+            <button type="button" role="radio" aria-checked={mode === "states"} className={`bd-mode${mode === "states" ? " on" : ""}`} onClick={() => switchMode("states")}>
               {t("bd.modeStates")}
             </button>
-            <button type="button" aria-pressed={mode === "districts"} className={`bd-tool${mode === "districts" ? " on" : ""}`} onClick={() => switchMode("districts")}>
+            <button type="button" role="radio" aria-checked={mode === "districts"} className={`bd-mode${mode === "districts" ? " on" : ""}`} onClick={() => switchMode("districts")}>
               {t("bd.modeDistricts")}
             </button>
           </div>
@@ -864,23 +910,21 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             {toolBtn("pick", t(mode === "states" ? "bd.pick" : "bd.pickDistrict"), "I")}
             {toolBtn("pan", t("bd.pan"), "H")}
             <span className="bd-sep" />
-            <button type="button" className="bd-tool" disabled={!past.length} onClick={undo}>
+            <button type="button" className="chip bd-tool bd-undo" disabled={!past.length} onClick={undo}>
               {t("bd.undo")}
             </button>
-            <button type="button" className="bd-tool" disabled={!future.length} onClick={redo}>
+            <button type="button" className="chip bd-tool bd-redo" disabled={!future.length} onClick={redo}>
               {t("bd.redo")}
             </button>
           </div>
-          <button type="button" className="bd-close" aria-label={t("bd.close")} onClick={close}>
-            ×
-          </button>
+          </div>
         </header>
         <div className="bd-body">
           {mode === "states" ? (
             <aside className="bd-side">
               <p className="bd-help">{t(tool === "precinct" ? "bd.pHelp" : "bd.help")}</p>
               <p className="bd-brush">
-                <span className="bd-swatch" style={{ background: active ? (colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
+                <span className="bd-swatch" style={{ background: active ? ink2.paint(colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
                 {t("bd.painting", { name: nameOf(active) })}
               </p>
               <label className="bd-find">
@@ -906,7 +950,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                 {rows.map((r) => (
                   <li key={r.id} className={`bd-row${active === r.id ? " on" : ""}`}>
                     <button type="button" className="bd-pickrow" onClick={() => setActive(r.id)}>
-                      <span className="bd-swatch" style={{ background: colors.get(r.id) ?? "#999" }} />
+                      <span className="bd-swatch" style={{ background: ink2.paint(colors.get(r.id) ?? "#999") }} />
                       <span className="bd-name">{nameOf(r.id)}</span>
                       <span className="bd-num">{r.dc ? "" : t("bd.seats", { n: fmt(r.seats) })}</span>
                     </button>
@@ -946,17 +990,17 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                                 ))}
                             </select>
                           </label>
-                          <button type="button" className="bd-tool danger" onClick={() => remove(r.id, mergeTo)}>
+                          <button type="button" className="ib-btn bd-act danger" onClick={() => remove(r.id, mergeTo)}>
                             {t("bd.delete")}
                           </button>
-                          <button type="button" className="bd-tool" onClick={() => setMerging(null)}>
+                          <button type="button" className="ib-btn bd-act" onClick={() => setMerging(null)}>
                             {t("bd.cancel")}
                           </button>
                         </div>
                       ) : (
                         <button
                           type="button"
-                          className="bd-tool bd-del"
+                          className="ib-btn bd-act bd-del"
                           onClick={() => {
                             setMerging(r.id);
                             setMergeTo("");
@@ -975,7 +1019,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                     {deletedReal.map((id) => (
                       <li key={id} className="bd-row bd-restore">
                         <span className="bd-name">{nameOf(id)}</span>
-                        <button type="button" className="bd-tool" onClick={() => commit(restoreState(draft, id))}>
+                        <button type="button" className="ib-btn bd-act" onClick={() => commit(restoreState(draft, id))}>
                           {t("bd.restore")}
                         </button>
                       </li>
@@ -986,7 +1030,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               {unassigned > 0 && (
                 <>
                   <p className="bd-warn">{t("bd.unassigned", { n: fmt(unassigned) })}</p>
-                  <button type="button" className="bd-tool" onClick={() => commit(fillUnassigned(draft, geo, real, map))}>
+                  <button type="button" className="ib-btn bd-act" onClick={() => commit(fillUnassigned(draft, geo, real, map))}>
                     {t("bd.fillEmpty")}
                   </button>
                 </>
@@ -1012,10 +1056,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                 <>
                   <p className={`bd-brush${worst > 0.05 ? " bd-warn" : ""}`}>{t("bd.worst", { pct: pct(worst * 100, 1) })}</p>
                   <div className="bd-actions">
-                    <button type="button" className="bd-tool" disabled={busy} onClick={balance}>
+                    <button type="button" className="ib-btn bd-act" disabled={busy} onClick={balance}>
                       {t("bd.balance")}
                     </button>
-                    <button type="button" className="bd-tool" disabled={!draft.plans?.[dState]} onClick={() => commit(setHandPlan(draft, dState, null))}>
+                    <button type="button" className="ib-btn bd-act" disabled={!draft.plans?.[dState]} onClick={() => commit(setHandPlan(draft, dState, null))}>
                       {t("bd.auto")}
                     </button>
                   </div>
@@ -1046,7 +1090,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                     {dStats.map((st, d) => (
                       <li key={d} className={`bd-row${dActive === d ? " on" : ""}`}>
                         <button type="button" className="bd-pickrow" onClick={() => setDActive(d)}>
-                          <span className="bd-swatch" style={{ background: districtColor(d) }} />
+                          <span className="bd-swatch" style={{ background: districtColor(d, ink2.dark) }} />
                           <span className="bd-name">{t("bd.district", { n: fmt(d + 1) })}</span>
                           <span className="bd-num">{t("bd.lean2024", { lean: `${st.lean >= 0 ? "D" : "R"}+${fmt(Math.abs(st.lean))}` })}</span>
                         </button>
@@ -1075,7 +1119,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               onPointerLeave={() => setHover(null)}
               onContextMenu={(e: RMouseEvent) => e.preventDefault()}
             />
-            <div className="bd-zoom">
+            <div className="zoom-btns bd-zoom">
               <button type="button" aria-label={t("bd.zoomIn")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1.5)}>
                 +
               </button>
@@ -1087,7 +1131,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               </button>
             </div>
             {tip && hover && (
-              <div className="bd-tip" style={{ left: Math.min(hover.x + 14, size.w - 200), top: Math.min(hover.y + 14, size.h - 80) }}>
+              <div className="tip bd-tip" style={{ left: Math.min(hover.x + 14, size.w - 200), top: Math.min(hover.y + 14, size.h - 80) }}>
                 {tip}
               </div>
             )}
@@ -1119,21 +1163,22 @@ function stateLines(geo: GeoData, map: BorderMap): Path2D {
   return path;
 }
 
-let hatchCanvas: HTMLCanvasElement | null = null;
-/** diagonal grey stripes for land with no state */
-function hatchTile(): HTMLCanvasElement {
-  if (hatchCanvas) return hatchCanvas;
+let hatchCanvas: { key: string; c: HTMLCanvasElement } | null = null;
+/** diagonal stripes for land with no state, in the theme's empty-tile colours */
+function hatchTile(bg = "#d8d8d8", stripe = "#9a9a9a"): HTMLCanvasElement {
+  const key = bg + stripe;
+  if (hatchCanvas?.key === key) return hatchCanvas.c;
   const c = document.createElement("canvas");
   c.width = c.height = 8;
   const x = c.getContext("2d")!;
-  x.fillStyle = "#d8d8d8";
+  x.fillStyle = bg;
   x.fillRect(0, 0, 8, 8);
-  x.strokeStyle = "#9a9a9a";
+  x.strokeStyle = stripe;
   x.lineWidth = 1.5;
   x.beginPath();
   x.moveTo(0, 8);
   x.lineTo(8, 0);
   x.stroke();
-  hatchCanvas = c;
+  hatchCanvas = { key, c };
   return c;
 }
