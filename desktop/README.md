@@ -13,3 +13,5 @@ then from this folder:
 right-click it and choose Open the first time. Apple Silicon Macs run it through Rosetta.
 The window has no system frame. Minimize, maximize and close are drawn in the page, in the
 colours of whichever theme is on.
+
+Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md). Windows builds: `npm run pack:win` (the installer needs Wine off Windows; the zip doesn't).

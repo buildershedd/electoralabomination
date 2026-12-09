@@ -9,7 +9,10 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "pack": "electron-builder --linux AppImage --x64 --mac zip --x64"
+    "pack": "electron-builder --linux AppImage --x64 --mac zip --x64 --publish never",
+    "pack:win": "electron-builder --win zip nsis --x64 --publish never",
+    "pack:mac": "electron-builder --mac zip --x64 --publish never",
+    "pack:linux": "electron-builder --linux AppImage --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.6.1",
@@ -21,11 +24,30 @@
     "executableName": "electoral-abomination",
     "asar": true,
     "npmRebuild": false,
-    "directories": { "output": "release" },
-    "files": ["main.cjs", "preload.cjs", "package.json", "build/icon.png"],
-    "extraResources": [{ "from": "../mobile/www", "to": "www" }],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../mobile/www",
+        "to": "www"
+      }
+    ],
     "mac": {
-      "target": [{ "target": "zip", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "category": "public.app-category.education",
       "icon": "build/icon.png",
       "minimumSystemVersion": "15.0",
@@ -33,12 +55,50 @@
       "gatekeeperAssess": false
     },
     "linux": {
-      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "category": "Education",
       "icon": "build/icon.png",
       "synopsis": "A US election simulator",
       "syncDesktopName": true
     },
-    "artifactName": "electoral-abomination-${version}-${os}-${arch}.${ext}"
+    "artifactName": "electoral-abomination-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Electoral Abomination"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://buildershedd.github.io/electoralabomination-data/desktop/"
+      }
+    ]
   }
 }
