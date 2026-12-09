@@ -509,6 +509,7 @@ export const chr: Catalog = {
   "sp.mostLeft": "ᎤᏟ ᎠᎦᏍᎦᏂ ᏗᏜ",
   "sp.mostRight": "ᎤᏟ ᎠᎦᏘᏏ ᏗᏜ",
   "sp.closest": "ᎤᏙᏢᏒ ᏓᎾᏓᏟᏴᏍᎬ",
+  "sp.byVotes": "{n} ᏧᏂᏑᎵᏰᏛ",
   "sp.closestNote": "ᎦᏙᎯ ᏗᏟᎶᏍᏔᏅ ᏍᏕᏘ ᎭᏰᎵ ᏂᎦ ᎤᏍᏗ ᎢᎸᎯᏢ ᎠᎪᎵ. ᎯᎠ ᎤᏙᏢᏒ ᎤᏩᏒ ᏓᎾᏓᏟᏴᏍᎬ ᏃᎴ ᎨᏒ.",
   "sp.statewide": "ᏂᎦ ᏍᏕᏘ",
   "sp.order": "ᎢᏳᎾᏛᏁᏗ",

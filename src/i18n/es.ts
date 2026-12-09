@@ -334,6 +334,7 @@ export const es: Catalog = {
   "sp.mostLeft": "Más a la izquierda",
   "sp.mostRight": "Más a la derecha",
   "sp.closest": "Contiendas más reñidas",
+  "sp.byVotes": "{n} votos",
   "sp.closestNote": "Elige un estado en el mapa para ver todos sus distritos. Estas son ahora las contiendas más ajustadas.",
   "sp.statewide": "Todo el estado",
   "sp.order": "Orden",

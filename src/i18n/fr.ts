@@ -334,6 +334,7 @@ export const fr: Catalog = {
   "sp.mostLeft": "La plus à gauche",
   "sp.mostRight": "La plus à droite",
   "sp.closest": "Courses les plus serrées",
+  "sp.byVotes": "{n} voix",
   "sp.closestNote": "Choisissez un État sur la carte pour voir chaque circonscription. Voici les scrutins les plus serrés en ce moment.",
   "sp.statewide": "Tout l'État",
   "sp.order": "Ordre",

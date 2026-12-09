@@ -176,6 +176,7 @@ td.strong { font-weight: 800; }
 .cl-name { grid-area: name; font-weight: 600; }
 .cl-where { grid-area: where; font-size: 13px; color: var(--ink-2); }
 .cl-m { grid-area: m; align-self: center; font-weight: 800; font-stretch: var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cl-v { display: block; font-weight: 500; font-size: 0.78em; text-align: end; opacity: 0.75; }
 .closest button:hover .cl-name { text-decoration: underline; }
 
 /* Chamber */

@@ -508,6 +508,7 @@ export const haw: Catalog = {
   "sp.mostLeft": "Hema loa",
   "sp.mostRight": "ʻĀkau loa",
   "sp.closest": "Kokoke loa",
+  "sp.byVotes": "{n} balota",
   "sp.closestNote": "E koho i ka mokuʻāina ma ka palapala ʻāina e ʻike i kona mau ʻāpana a pau. Eia nā hoʻokūkū kokoke loa i kēia manawa.",
   "sp.statewide": "Mokuʻāina holoʻokoʻa",
   "sp.order": "Kaʻina",

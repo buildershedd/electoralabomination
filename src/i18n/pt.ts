@@ -522,6 +522,7 @@ export const pt: Catalog = {
   "sp.mostLeft": "Mais à esquerda",
   "sp.mostRight": "Mais à direita",
   "sp.closest": "Disputas mais apertadas",
+  "sp.byVotes": "{n} votos",
   "sp.closestNote": "Escolha um estado no mapa para ver todos os distritos. Estas são as disputas mais apertadas agora.",
   "sp.statewide": "Em todo o estado",
   "sp.order": "Ordem",

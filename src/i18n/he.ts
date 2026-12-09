@@ -334,6 +334,7 @@ export const he: Catalog = {
   "sp.mostLeft": "הכי שמאלי",
   "sp.mostRight": "הכי ימני",
   "sp.closest": "המרוצים הצמודים ביותר",
+  "sp.byVotes": "{n} קולות",
   "sp.closestNote": "בחרו מדינה במפה כדי לראות כל אזור בחירה. אלה המאבקים הצמודים ביותר כרגע.",
   "sp.statewide": "בכל המדינה",
   "sp.order": "סדר",

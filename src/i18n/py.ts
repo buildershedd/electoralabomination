@@ -508,6 +508,7 @@ export const py: Catalog = {
   "sp.mostLeft": "Zuì piān zuǒ",
   "sp.mostRight": "Zuì piān yòu",
   "sp.closest": "Zuì jiē jìn de xuǎn zhàn",
+  "sp.byVotes": "{n} piào",
   "sp.closestNote": "Zài dì tú shàng xuǎn yí gè zhōu, jí kě kàn dào měi gè xuǎn qū. zhè xiē shì yǎn xià zuì jiāo zhuó de jìng sài.",
   "sp.statewide": "Quán zhōu",
   "sp.order": "Pái xù",

@@ -508,6 +508,7 @@ export const aave: Catalog = {
   "sp.mostLeft": "Most left-leaning",
   "sp.mostRight": "Most right-leaning",
   "sp.closest": "Closest races",
+  "sp.byVotes": "{n} votes",
   "sp.closestNote": "Choose a state on the map to see every district. These the tightest contests right now.",
   "sp.statewide": "Statewide",
   "sp.order": "Order",

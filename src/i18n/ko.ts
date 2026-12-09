@@ -508,6 +508,7 @@ export const ko: Catalog = {
   "sp.mostLeft": "가장 왼쪽",
   "sp.mostRight": "가장 오른쪽",
   "sp.closest": "최대 접전",
+  "sp.byVotes": "{n}표",
   "sp.closestNote": "지도에서 주를 고르면 모든 선거구가 보입니다. 지금 가장 치열한 곳들입니다.",
   "sp.statewide": "주 전체",
   "sp.order": "순서",

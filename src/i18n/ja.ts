@@ -508,6 +508,7 @@ export const ja: Catalog = {
   "sp.mostLeft": "最も左寄り",
   "sp.mostRight": "最も右寄り",
   "sp.closest": "大接戦",
+  "sp.byVotes": "{n}票",
   "sp.closestNote": "地図で州を選ぶと全選挙区が見られます。いま最も競っている選挙区です。",
   "sp.statewide": "州全体",
   "sp.order": "並び順",

@@ -144,16 +144,22 @@ function Ladder({ districts, parties, drawn }: { districts: DistrictResult[]; pa
 
 function Closest() {
   const { run } = useContext(RunCtx);
-  const races: { id: string; name: string; label: string; m: number; w: number }[] = [];
+  const races: { id: string; name: string; label: string; m: number; w: number; v: number | null }[] = [];
+  /** the winning margin in votes, where the precincts are counted */
+  const lead = (votes: number[] | undefined, shares: number[], w: number) => {
+    if (!votes || w < 0) return null;
+    const second = shares.map((x, j) => [x, j]).filter(([, j]) => j !== w).sort((a, b) => b[0] - a[0])[0]?.[1];
+    return Math.round((votes[w] ?? 0) - (second !== undefined ? (votes[second] ?? 0) : 0));
+  };
   for (const e of run.entities) {
     // real-time election night: nothing to compare until votes are counted
     if (e.live && !e.liveIn) continue;
     if (e.districts) {
       const n = e.districts.length;
-      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner }));
+      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: lead(d.votes, d.shares, d.winner) }));
     } else if (e.total > 0) {
       const s = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
-      races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: (s[0][0] - (s[1]?.[0] ?? 0)) / 100, w: s[0][1] });
+      races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: (s[0][0] - (s[1]?.[0] ?? 0)) / 100, w: s[0][1], v: lead(e.counted, e.shares, s[0][1]) });
     }
   }
   races.sort((a, b) => a.m - b.m);
@@ -168,7 +174,10 @@ function Closest() {
               <span className="sw" style={{ background: cssColor(run.parties[r.w]) }} aria-hidden="true" />
               <span className="cl-name">{r.name}</span>
               <span className="cl-where">{r.label}</span>
-              <span className="cl-m">{run.parties[r.w].short} +{num(r.m * 100)}</span>
+              <span className="cl-m">
+                {run.parties[r.w].short} +{num(r.m * 100)}
+                {r.v !== null && <small className="cl-v">{t("sp.byVotes", { n: fmt(r.v) })}</small>}
+              </span>
             </button>
           </li>
         ))}

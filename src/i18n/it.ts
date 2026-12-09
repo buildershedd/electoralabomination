@@ -334,6 +334,7 @@ export const it: Catalog = {
   "sp.mostLeft": "Più a sinistra",
   "sp.mostRight": "Più a destra",
   "sp.closest": "Sfide più combattute",
+  "sp.byVotes": "{n} voti",
   "sp.closestNote": "Scegli uno stato sulla mappa per vedere ogni collegio. Queste sono ora le sfide più serrate.",
   "sp.statewide": "Tutto lo stato",
   "sp.order": "Ordine",

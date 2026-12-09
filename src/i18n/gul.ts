@@ -508,6 +508,7 @@ export const gul: Catalog = {
   "sp.mostLeft": "De mos lef-leanin",
   "sp.mostRight": "De mos right-leanin",
   "sp.closest": "De closest race dem",
+  "sp.byVotes": "{n} vote",
   "sp.closestNote": "Pick a state pon de map fuh see ebry district. Dem yah da de tightest contest right now.",
   "sp.statewide": "Whole state",
   "sp.order": "Order",

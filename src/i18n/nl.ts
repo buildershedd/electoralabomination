@@ -522,6 +522,7 @@ export const nl: Catalog = {
   "sp.mostLeft": "Het meest links",
   "sp.mostRight": "Het meest rechts",
   "sp.closest": "Niptste gevechten",
+  "sp.byVotes": "{n} stemmen",
   "sp.closestNote": "Kies een staat op de kaart om elk district te zien. Dit zijn nu de niptste gevechten.",
   "sp.statewide": "Hele staat",
   "sp.order": "Volgorde",

@@ -523,6 +523,7 @@ export const sco: Catalog = {
   "sp.mostLeft": "Maist left-leanin",
   "sp.mostRight": "Maist richt-leanin",
   "sp.closest": "Closest races",
+  "sp.byVotes": "{n} votes",
   "sp.closestNote": "Wale a state on the map tae see ilka destrict. Thir are the tichtest contests richt noo.",
   "sp.statewide": "Statewide",
   "sp.order": "Order",

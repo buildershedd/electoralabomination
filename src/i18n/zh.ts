@@ -537,6 +537,7 @@ export const zh: Catalog = {
   "sp.mostLeft": "最偏左",
   "sp.mostRight": "最偏右",
   "sp.closest": "最接近的选战",
+  "sp.byVotes": "{n} 票",
   "sp.closestNote": "在地图上选一个州，即可看到每个选区。这些是眼下最胶着的竞赛。",
   "sp.statewide": "全州",
   "sp.order": "排序",

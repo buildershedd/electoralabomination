@@ -334,6 +334,7 @@ export const de: Catalog = {
   "sp.mostLeft": "Am weitesten links",
   "sp.mostRight": "Am weitesten rechts",
   "sp.closest": "Knappste Rennen",
+  "sp.byVotes": "{n} Stimmen",
   "sp.closestNote": "Wähle einen Staat auf der Karte, um jeden Wahlkreis zu sehen. Dies sind die derzeit engsten Rennen.",
   "sp.statewide": "Landesweit",
   "sp.order": "Reihenfolge",

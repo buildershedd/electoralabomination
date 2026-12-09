@@ -336,6 +336,7 @@ export const la: Catalog = {
   "sp.mostLeft": "Maxime sinistra",
   "sp.mostRight": "Maxime dextra",
   "sp.closest": "Certamina artissima",
+  "sp.byVotes": "{n} suffragia",
   "sp.closestNote": "Civitatem in tabula elige ut omnes regiones videas. Haec nunc certamina artissima sunt.",
   "sp.statewide": "Tota civitas",
   "sp.order": "Ordo",

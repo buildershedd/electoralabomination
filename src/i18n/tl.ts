@@ -508,6 +508,7 @@ export const tl: Catalog = {
   "sp.mostLeft": "Pinakakaliwa",
   "sp.mostRight": "Pinakakanan",
   "sp.closest": "Pinakadikit",
+  "sp.byVotes": "{n} boto",
   "sp.closestNote": "Pumili ng estado sa mapa para makita ang lahat ng distrito nito. Ito ang pinakadikit na laban ngayon.",
   "sp.statewide": "Buong estado",
   "sp.order": "Ayos",

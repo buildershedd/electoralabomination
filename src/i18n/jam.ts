@@ -524,6 +524,7 @@ export const jam: Catalog = {
   "sp.mostLeft": "Muos lef-liinin",
   "sp.mostRight": "Muos rait-liinin",
   "sp.closest": "Kluosis ries",
+  "sp.byVotes": "{n} vuot",
   "sp.closestNote": "Chuuz wan staat pan di map fi si evry distrik. Dem ya a di taitis kantest rait now.",
   "sp.statewide": "Staatwaid",
   "sp.order": "Aada",

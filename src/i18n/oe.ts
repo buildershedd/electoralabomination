@@ -335,6 +335,7 @@ export const oe: Catalog = {
   "sp.mostLeft": "Mǣst winsterhealf",
   "sp.mostRight": "Mǣst swīþrahealf",
   "sp.closest": "Nēaroste gewinn",
+  "sp.byVotes": "{n} stefna",
   "sp.closestNote": "Cēos scīre on þǣm landmearce tō sēonne ǣlc gemǣre. Þās sindon nū þā nēarostan gewinn.",
   "sp.statewide": "Eall sēo scīr",
   "sp.order": "Endebyrdnes",
