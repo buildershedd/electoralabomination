@@ -849,6 +849,8 @@
 /* phones: every kind fills the screen */
 @media (max-width: 560px) {
   .wiz-back { padding: 0; }
+  /* on a phone the page behind steps back, even where the system did not dim it */
+  .wiz-back:is(.wk-win97, .wk-aqua, .wk-aero) { background: rgba(0, 0, 0, 0.35); }
   .wiz { width: 100%; height: 100%; border-radius: 0; }
   .wiz-welcome { flex-direction: column; }
   .wk-win97 .wiz-side { display: none; }

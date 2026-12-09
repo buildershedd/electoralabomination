@@ -317,6 +317,9 @@
 /* phones: the map on top, the list below, the tool bar scrolls sideways */
 @media (max-width: 720px) {
   .bd-bar { min-width: 0; }
+  /* the bar scrolls sideways; its groups keep their width instead of squeezing over each other */
+  .bd-bar > :is(.bd-modes, .bd-tools) { flex: none; }
+  .bd-bar .bd-modes > button, .bd-bar .bd-tools > button { flex: none; white-space: nowrap; }
   :root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   :root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-tools { flex-wrap: nowrap; flex: none; }
   :root:is([data-theme="aero"], [data-theme="view"]) .bd-panel { padding: 0 4px 4px; border-radius: 0; }
