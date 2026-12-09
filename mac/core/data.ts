@@ -61,14 +61,17 @@ function bundle(group: string): Map<string, string> | null {
   return m;
 }
 
+/** "@<group>": the plan is kept in that bundle instead (tools/dedupe-bundles.ts) */
+const follow = (key: string, v: string | undefined): string | undefined => (v?.startsWith("@") ? bundle(v.slice(1))?.get(key) : v);
+
 function rawPlan(key: string, group: string | null | undefined): string | undefined {
   if (group) {
     const b = bundle(group);
-    const v = b?.get(key);
+    const v = follow(key, b?.get(key));
     if (v) return v;
   }
-  for (const b of bundles.values()) {
-    const v = b?.get(key);
+  for (const b of [...bundles.values()]) {
+    const v = follow(key, b?.get(key));
     if (v) return v;
   }
   return undefined;

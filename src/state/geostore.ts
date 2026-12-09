@@ -119,16 +119,25 @@ function loadBundle(group: string) {
     });
 }
 
-/** the plan's bytes from any loaded bundle (the same plan can sit in several) */
+/**
+ * The plan's bytes from any loaded bundle (the same plan can sit in several). A bundle may hold
+ * "@<group>" instead: the plan is kept in that bundle (tools/dedupe-bundles.ts), which is then
+ * loaded; undefined until it is.
+ */
 function rawPlan(key: string): string | undefined {
+  let ref: string | undefined;
   for (const [g, b] of bundles) {
     const v = b.get(key);
-    if (v) {
-      bundles.delete(g);
-      bundles.set(g, b);
-      return v;
+    if (!v) continue;
+    if (v.startsWith("@")) {
+      ref ??= v.slice(1);
+      continue;
     }
+    bundles.delete(g);
+    bundles.set(g, b);
+    return v;
   }
+  if (ref) loadBundle(ref);
   return undefined;
 }
 
