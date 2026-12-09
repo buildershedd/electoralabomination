@@ -8,7 +8,7 @@ import { MAP_LEAN, planGroup } from "./defaults.ts";
 import type { GeoData, Units } from "./geo.ts";
 import { buildPlan, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
-import { borderMap, editedEntities, hasBorders, mergeUnits, type BorderMap, type UnitPart } from "./borders.ts";
+import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type UnitPart } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -485,7 +485,7 @@ export class Simulator {
   /** Current-scenario shares (fractions) for each county of place e, by ideology (see fitAreas). */
   countyShares(e: EntityDef, s: Settings, stateShares: number[], geo: GeoData | null = this.geo): Map<number, { s: number[]; w: number; ballots?: number }> {
     const out = new Map<number, { s: number[]; w: number; ballots?: number }>();
-    const ids = this.edited(e) && geo === this.geo ? this.bcur!.map.counties.get(e.id) : e.fips && geo ? geo.byState.get(e.fips) : undefined;
+    const ids = this.edited(e) && geo === this.geo ? [...(this.bcur!.map.counties.get(e.id) ?? []), ...(this.bcur!.map.partial.get(e.id) ?? [])] : e.fips && geo ? geo.byState.get(e.fips) : undefined;
     if (!geo || !ids?.length) return out;
     this.use(s);
     const cs = ids.map((ci) => geo.counties[ci]);
@@ -708,15 +708,20 @@ export class Simulator {
 
   /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
   private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null {
-    if (!hasBorders(s.borders) || !this.geo) {
+    if (!s.borders || !hasLandEdits(s.borders) || !this.geo) {
       this.bcur = null;
       return null;
     }
-    const key = `${this.worldKey}|${JSON.stringify(s.borders)}`;
+    const land = { moves: s.borders.moves, added: s.borders.added, removed: s.borders.removed, pmoves: s.borders.pmoves };
+    // single moved precincts need their home state's units; the edit is rebuilt once they load
+    const homes = Object.keys(land.pmoves ?? {}).map((k) => k.split(":")[0]);
+    const unitsOf = (id: string) => this.plans?.get(id, 1, false, null)?.units;
+    const loaded = [...new Set(homes)].filter((h) => !!unitsOf(h)).join(",");
+    const key = `${this.worldKey}|${JSON.stringify(land)}|${loaded}`;
     if (this.bcur?.key === key) return this.bcur;
     const real = this.entities.filter((e) => e.kind !== "expanded");
-    const map = borderMap(this.geo, real, s.borders);
-    const list = editedEntities(this.entities, this.geo, map, s.borders);
+    const map = borderMap(this.geo, real, land);
+    const list = editedEntities(this.entities, this.geo, map, land, unitsOf);
     this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])) };
     return this.bcur;
   }
@@ -764,13 +769,13 @@ export class Simulator {
     const key = `${this.bcur.key}|${e.id}`;
     const hit = this.bUnits.get(key);
     if (hit) return hit;
-    const mine = new Set(this.bcur.map.counties.get(e.id) ?? []);
+    const map = this.bcur.map;
     const parts: UnitPart[] = [];
-    for (const d of this.bcur.map.donors.get(e.id) ?? []) {
+    for (const d of map.donors.get(e.id) ?? []) {
       const got = this.plans.get(d, 1, false, null);
       if (!got) return null;
       const keep: number[] = [];
-      for (let k = 0; k < got.units.n; k++) if (mine.has(got.units.county[k])) keep.push(k);
+      for (let k = 0; k < got.units.n; k++) if (unitOwner(map, d, k, got.units.county[k]) === e.id) keep.push(k);
       if (keep.length) parts.push({ state: d, units: got.units, keep });
     }
     if (!parts.length) return null;
@@ -793,6 +798,50 @@ export class Simulator {
       this.bPlans.set(key, plan);
     }
     return { plan, units: eu.units };
+  }
+
+  private hPlans = new Map<string, { plan: Plan; units: Units }>();
+  /** The hand-drawn map for a place, as a plan on these units (null: none, or it no longer fits). */
+  private handPlan(id: string, n: number, units: Units, s: Settings): Plan | null {
+    const hp = s.borders?.plans?.[id];
+    if (!hp) return null;
+    const key = `H${hashSeed(`${id}|${hp.n}|${hp.d}`) >>> 0}|${id}|${n}`;
+    const hit = this.hPlans.get(key);
+    if (hit && hit.units === units) return hit.plan;
+    const assign = decodeAssign(hp, units.n, n);
+    if (!assign) return null;
+    const plan = wholePlan(units, key);
+    plan.n = n;
+    plan.district.set(assign);
+    plan.pDist.set(assign);
+    plan.dPop = new Float64Array(n);
+    for (let i = 0; i < units.n; i++) plan.dPop[assign[i]] += units.pop[i];
+    let ideal = 0;
+    for (let d = 0; d < n; d++) ideal += plan.dPop[d] / n;
+    let maxDev = 0;
+    for (let d = 0; d < n; d++) maxDev = Math.max(maxDev, ideal > 0 ? Math.abs(plan.dPop[d] - ideal) / ideal : 0);
+    plan.stats = { maps: 1, maxDev, countiesSplit: 0, cutEdges: 0 };
+    if (this.hPlans.size > 100) this.hPlans.clear();
+    this.hPlans.set(key, { plan, units });
+    return plan;
+  }
+
+  /** Any plan the engine made itself (edited states' and hand-drawn maps), by key. */
+  planByKey(key: string): { plan: Plan; units: Units } | null {
+    return this.hPlans.get(key) ?? this.editedPlanByKey(key);
+  }
+
+  /**
+   * A place's voting units as the editor sees them: an edited state's merged units (with where each
+   * came from), otherwise the place's own. Null while loading.
+   */
+  unitsFor(id: string, s: Settings): { units: Units; from?: { part: number; unit: number }[]; parts?: UnitPart[] } | null {
+    this.use(s);
+    const b = this.bordersFor(s);
+    const e = b?.byId.get(id);
+    if (e && this.edited(e)) return this.editedUnits(e);
+    const got = this.plans?.get(id, 1, false, null);
+    return got ? { units: got.units } : null;
   }
 
   /** A plan drawn for an edited state, by its key (for the map). */
@@ -919,7 +968,10 @@ export class Simulator {
     const edited = this.edited(e);
     const mappable = edited || (((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has));
     if (this.geo && this.plans && mappable) {
-      const got = edited ? this.editedPlan(e, n) : this.plans.get(e.id, n, real, group);
+      const drawn = edited ? this.editedPlan(e, n) : this.plans.get(e.id, n, real, group);
+      // a map drawn by hand in the editor wins, while it still fits the state's units and seats
+      const hand = drawn && n > 1 ? this.handPlan(e.id, n, drawn.units, s) : null;
+      const got = hand ? { plan: hand, units: drawn!.units } : drawn;
       if (got) {
         if (got.plan.n > 1) {
           const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
