@@ -443,3 +443,37 @@ test("plan bundles: every pointer leads to a bundle that holds the plan itself",
     }
   assert.ok(refs > 1000, `${refs} pointers`);
 });
+
+test("gerrymandering: stronger settings win more for the chosen side, districts stay whole and equal", async () => {
+  const { expectedSeats, gerrymanderAssign, countPieces, districtStats } = await import("../src/engine/handplan.ts");
+  const u = byId.get("NC")!;
+  const n = 14;
+  const fair = unitDistricts(buildPlan(geo, u, n, 0, 0, "gm", 1), u.n);
+  for (const sign of [1, -1]) {
+    let last = expectedSeats(u, fair, n, sign, 0.01);
+    for (const s of [0.5, 1]) {
+      const a = gerrymanderAssign(u, fair, n, sign, s);
+      const e = expectedSeats(u, a, n, sign, 0.01);
+      assert.ok(e > last + 0.3, `${sign > 0 ? "D" : "R"} at ${s}: ${e.toFixed(1)} after ${last.toFixed(1)}`);
+      last = e;
+      assert.ok(countPieces(u, a, n).every((p) => p === 1), "every district in one piece");
+      assert.ok(Math.max(...districtStats(u, a, n).map((d) => Math.abs(d.dev))) < 0.006, "balanced");
+    }
+  }
+  // a gerrymander of a new state is a hand-drawn map like any other: used by the engine, kept in share codes
+  lenient = true;
+  const b0 = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]).borders;
+  const s0 = S({ borders: b0 });
+  const seats = sim.apportion(s0).N1;
+  const units = sim.unitsFor("N1", s0)!.units;
+  const start = unitDistricts(buildPlan(geo, units, seats, 0, 0, "gmla", 1), units.n);
+  const gm = gerrymanderAssign(units, start, seats, -1, 1);
+  const b = setHandPlan(b0, "N1", encodeAssign(seats, gm));
+  const { packSettings, unpackSettings } = await import("../src/state/share.ts");
+  const back = unpackSettings(JSON.parse(JSON.stringify(packSettings(S({ borders: b })))));
+  const r = sim.run(S({ borders: back.borders }));
+  const la = r.entities.find((e) => e.id === "N1")!;
+  assert.equal(la.districts?.length, seats);
+  assert.ok(la.planKey?.startsWith("H"), "the gerrymandered map is the one in use");
+  assert.ok(expectedSeats(units, gm, seats, -1, 0.01) > expectedSeats(units, start, seats, -1, 0.01), "Republicans gain in the LA state");
+});
