@@ -56,6 +56,28 @@ const inFlight = new Set<string>();
 // serves them beside index.html); the script's own URL is a fallback.
 const pageBase = typeof document !== "undefined" ? new URL(".", document.baseURI).href : "";
 let base = pageBase;
+/**
+ * Where the big data folders (mb/, g/, p/, xd/, h/) live when they aren't deployed with the site:
+ * a GitHub Pages copy (tools/publish-data.mjs), set by VITE_DATA_BASE at build time (.env.production).
+ * Each fetch tries it first and falls back to the site's own copy, so builds that carry the files
+ * (the artifact, the native apps, local dev) keep working, offline too.
+ */
+const dataBase: string | null = (() => {
+  const v = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_DATA_BASE;
+  return v ? (v.endsWith("/") ? v : `${v}/`) : null;
+})();
+/** fetch one of the big data files: the hosted copy first, then the site's own */
+async function dataFetch(path: string): Promise<Response> {
+  if (dataBase) {
+    try {
+      const r = await fetch(dataBase + path);
+      if (r.ok) return r;
+    } catch {
+      /* the site's own copy below */
+    }
+  }
+  return fetch(base + path);
+}
 const altBase = (() => {
   try {
     return new URL("../", import.meta.url).href;
@@ -82,7 +104,7 @@ function bump() {
 }
 
 async function fetchUnits(id: string, fips: string) {
-  const r = await fetch(`${base}p/${id}.json`);
+  const r = await dataFetch(`p/${id}.json`);
   if (!r.ok || !geo) throw new Error(String(r.status));
   const u = decodeUnits(geo, fips, await r.json());
   if (u.n) units.set(id, u);
@@ -105,7 +127,7 @@ function loadBundle(group: string) {
   if (bundles.has(group) || bundleState.has(group)) return;
   bundleState.set(group, "loading");
   inFlight.add(group);
-  fetch(`${base}mb/${group}.json`)
+  dataFetch(`mb/${group}.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((obj: Record<string, string>) => {
       bundles.set(group, new Map(Object.entries(obj)));
@@ -197,7 +219,7 @@ export const history: HistoryProvider = {
     if (!pastState.has(year)) {
       pastState.set(year, "loading");
       inFlight.add(`h${year}`);
-      fetch(`${base}h/${year}.json`)
+      dataFetch(`h/${year}.json`)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((obj: Record<string, [number, number, number]>) => {
           pastVotes.set(year, new Map(Object.entries(obj)));
@@ -290,7 +312,7 @@ export function getShapes(abbr: string): Path2D[] | null {
   if (Array.isArray(s)) return s;
   if (!s) {
     shapes.set(abbr, "loading");
-    fetch(`${base}g/${abbr}.json`)
+    dataFetch(`g/${abbr}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((topo) => {
         const fc = feature(topo, topo.objects.p) as { features: { geometry: { type: string; coordinates: unknown } | null }[] };
@@ -345,7 +367,7 @@ export function getAdmin(id: string): AdminDiv | null {
   if (hit && hit !== "loading" && hit !== "failed") return hit;
   if (!hit) {
     admins.set(id, "loading");
-    fetch(`${base}xd/${id}.json`)
+    dataFetch(`xd/${id}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
         admins.set(id, {
