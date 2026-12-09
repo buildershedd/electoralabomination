@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+
+## 2026-12-09 — Claude: boundaries editor, phase 1 (engine core)
+
+- `src/engine/borders.ts`: the edit is `settings.borders` = {moves: county FIPS → state id or "" (no state), added: [{id "N1"…, name, short}], removed}. Pure operations: moveCounties, addState, deleteState (merge into another state or leave unassigned), restoreState, renameState; checks statePieces (contiguity) and maxDeviation.
+- Simulator: edited and added states are rebuilt from their counties (people, lean, 2024 vote); seats and EV are apportioned from the new populations. Each donor state's precincts are still counted as usual, then regrouped into the edited state, so results stay precinct-based. Edited states get freshly drawn fair districts (buildPlan, cached).
+- Share codes carry the edit (key "d"); store.ts sanitizes it.
+- Tests: carving LA County into a state (13 seats), deleting Wyoming into Montana, merging Rhode Island into Massachusetts, share round-trip.
+- Next (phase 2, 11 AM): the editor UI.
+
 ## 2026-12-07 · Grok
 - A publish no longer uploads the desktop AppImage, the Android project, or the Mac app. `.vercelignore` stands in for `.gitignore` on upload, so those trees are named there. The site package says 3.2.2.
 
