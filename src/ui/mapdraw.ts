@@ -195,3 +195,20 @@ export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)
   borderLineCache = { geo, key, noAk, path };
   return path;
 }
+
+const ownedCache = new Map<string, { outline: Path2D; inner: Path2D }>();
+/** One state's outline and its inner county lines under edited borders (county level). */
+export function ownedLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, id: string): { outline: Path2D; inner: Path2D } {
+  const ck = `${key}|${id}`;
+  const hit = ownedCache.get(ck);
+  if (hit) return hit;
+  const topo = geo.topo as { objects: { counties: unknown } };
+  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
+  const mine = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] === id;
+  const outline = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => (a === b ? mine(a) : mine(a) !== mine(b))) as { coordinates: number[][][] });
+  const inner = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && mine(a) && mine(b)) as { coordinates: number[][][] });
+  if (ownedCache.size > 40) ownedCache.clear();
+  const out = { outline, inner };
+  ownedCache.set(ck, out);
+  return out;
+}

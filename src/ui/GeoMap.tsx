@@ -16,7 +16,8 @@ import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
-import { clipRing, countyPaths, editedStateLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
+import { editedShapes } from "./editedShapes.ts";
+import { clipRing, countyPaths, editedStateLines, ownedLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { t, type Key } from "../i18n/core.ts";
@@ -407,12 +408,17 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const bm = useMemo(() => sim.borderMapFor(withTickets(settings)), [settings, run]);
   const ownerOf = (ci: number) => (bm ? (bm.stateOf[ci] ?? "") : (FIPS_TO_ID.get(geo.counties[ci]?.state ?? "") ?? ""));
   const groupIds = useMemo(() => [...ENTITIES.map((e) => e.id), ...(settings.borders?.added ?? []).map((a) => a.id)], [settings.borders]);
-  const planOf = (k: string | null) => getPlan(k) ?? (k ? sim.editedPlanByKey(k)?.plan : undefined);
-  const selFips = selected ? ID_TO_FIPS.get(selected) : undefined;
+  const planOf = (k: string | null) => getPlan(k) ?? (k ? sim.planByKey(k)?.plan : undefined);
+  /** an open state whose land the edit changed (or a new one): drawn from its own merged units */
+  const edSel = !!selected && !!bm?.changed.has(selected);
+  const selFips = selected && !edSel ? ID_TO_FIPS.get(selected) : undefined;
   const isUS = !!selFips && geo.byState.has(selFips);
   // an Expanded-US place with its own precinct-equivalent units
-  const xPlace = !!selected && !isUS && settings.expanded && MAPPED_PLACES.has(selected);
-  const mapped = isUS || xPlace;
+  const xPlace = !!selected && !isUS && !edSel && settings.expanded && MAPPED_PLACES.has(selected);
+  const mapped = isUS || xPlace || edSel;
+  const edInfo = useMemo(() => (edSel ? sim.unitsFor(selected!, withTickets(settings)) : null), [edSel, selected, settings, run, g.version]);
+  const edCounties = useMemo(() => (edSel && bm ? [...(bm.counties.get(selected!) ?? []), ...(bm.partial.get(selected!) ?? [])] : null), [edSel, bm, selected]);
+  const edShapes = useMemo(() => (edInfo ? editedShapes(geo, edInfo) : null), [edInfo, geo, g.version]);
   const expanded = settings.expanded;
   const world = expanded ? EXP_WORLD : usWorld(geo);
   /** Alaska's move into its box (Expanded map only) */
@@ -420,12 +426,12 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const atAK = (fips: string | undefined, p: Path2D) => (akM && fips === "02" ? movePath(p, akM) : p);
   const counties = useMemo(() => (layer === "counties" && !selected ? allCountyResults(geo, run, settings) : null), [layer, geo, run, settings, selected]);
   const plan = sel ? planOf(sel.planKey) : undefined;
-  const units = selected && mapped ? getUnits(selected) : undefined;
-  const shapes = mapped && units?.precinct ? getShapes(sel!.id) : null;
-  const polys = shapes ? getShapePolys(sel!.id) : null;
+  const units = edSel ? edInfo?.units : selected && mapped ? getUnits(selected) : undefined;
+  const shapes = edSel ? (edShapes?.shapes ?? null) : mapped && units?.precinct ? getShapes(sel!.id) : null;
+  const polys = edSel ? (edShapes?.polys ?? null) : shapes ? getShapePolys(sel!.id) : null;
   // every mapped place can be coloured by its counties or its precincts
-  const hasResults = isUS || xPlace;
-  const effView = view === "counties" && (isUS || xPlace) ? "counties" : sel?.districts && (view === "districts" || !hasResults) ? "districts" : "precincts";
+  const hasResults = isUS || xPlace || edSel;
+  const effView = view === "counties" && hasResults ? "counties" : sel?.districts && (view === "districts" || !hasResults) ? "districts" : "precincts";
 
   // ── base layer ──
   const baseLayer = useMemo(() => {
@@ -545,13 +551,22 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (fallback.size) for (const pc of planPieces(geo, plan)) if (fallback.has(pc.county)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
         return { items, kind: "districts" as const, level: "precincts" as const };
       }
-      if (!isUS) return null; // shapes still loading
+      if (!isUS && !edSel) return null; // shapes still loading
       for (const pc of planPieces(geo, plan)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
       return { items, kind: "districts" as const, level: "counties" as const };
     }
     if (effView === "districts" && sel.districts) return null; // still drawing
     // county results: the state's own counties, or an expanded place's level-1 divisions
     if (effView === "counties") {
+      if (edSel && edCounties) {
+        const cres = allCountyResults(geo, { ...run, entities: [sel] }, settings);
+        const cPaths = countyPaths(geo);
+        const items: MapItem[] = edCounties.map((ci) => {
+          const r = cres.get(ci);
+          return { path: cPaths[ci], id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
+        });
+        return { items, kind: "counties" as const, cres };
+      }
       if (isUS && selFips) {
         const cres = allCountyResults(geo, { ...run, entities: [sel] }, settings);
         const cPaths = countyPaths(geo);
@@ -606,7 +621,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (!adminFailed(selected)) return null;
     }
     // precinct (or county) results
-    const selDef = sim.entities.find((x) => x.id === sel.id);
+    const selDef = sim.defFor(sel.id);
     if (units?.precinct && shapes && selDef) {
       const us = sim.unitShares(selDef, units, withTickets(settings), sel.shares);
       const cPaths = countyPaths(geo);
@@ -627,16 +642,16 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       }
       return { items, kind: "precincts" as const, us, P };
     }
-    if (!selFips || !isUS) return null;
+    if ((!selFips || !isUS) && !edCounties) return null;
     const cres = allCountyResults(geo, { ...run, entities: [sel] }, settings);
     const cPaths = countyPaths(geo);
-    const items: MapItem[] = (geo.byState.get(selFips) ?? []).map((ci) => {
+    const items: MapItem[] = (edCounties ?? geo.byState.get(selFips!) ?? []).map((ci) => {
       const r = cres.get(ci);
       return { path: cPaths[ci], id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
     });
     return { items, kind: "counties" as const, cres };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel, isUS, mapped, selFips, effView, plan, shapes, polys, units, run, settings, th, geo, g.version]);
+  }, [sel, isUS, mapped, selFips, effView, plan, shapes, polys, units, run, settings, th, geo, g.version, edSel, edCounties]);
   const detailLayer = useMemo(
     () => (detailRaw && akM && selFips === "02" ? { ...detailRaw, items: detailRaw.items.map((it) => ({ ...it, path: movePath(it.path, akM) })) } : detailRaw),
     [detailRaw, akM, selFips],
@@ -661,6 +676,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     if (akM) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
     if (selFips && isUS) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
+    if (edSel && bm) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!).outline, color: inkRGB(th), width: 2 });
     // an open Expanded place without precinct data keeps its simple outline
     const ex = selected && expanded && !xPlace ? EXP_BY_ID.get(selected) : undefined;
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
@@ -673,6 +689,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const xClip = xDetail && CLIP_TO_LAND.has(selected!) ? (EXP_BY_ID.get(selected!)?.path ?? null) : null;
   const detailLines = useMemo(() => {
     if (selFips && isUS) return [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
+    if (edSel && bm) {
+      const o = ownedLines(geo, bm.stateOf, bm.key, selected!);
+      return [{ path: o.inner, color: th.map.soft, width: 0.6 }, { path: o.outline, color: inkRGB(th), width: 1.6 }];
+    }
     if (xPlace && selected && effView !== "districts") {
       const ad = getAdmin(selected);
       if (ad) {
@@ -690,10 +710,19 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const ex = xPlace && (!xDetail || xClip) && selected ? EXP_BY_ID.get(selected) : undefined;
     return ex ? [{ path: ex.path, color: inkRGB(th), width: 1.2 }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version]);
+  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version, edSel, bm]);
 
   const focus: Rect | null = useMemo(() => {
     if (!selected) return null;
+    if (edSel && edCounties?.length) {
+      if (effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
+      let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const ci of edCounties) {
+        const b = geo.counties[ci].bbox;
+        r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
+      }
+      return r;
+    }
     if (isUS && selFips) {
       const zoomDistrict = effView === "districts" && zoomed !== null && plan && zoomed < plan.n;
       const r: Rect = zoomDistrict ? districtBoxes(plan!)[zoomed!] : (geo.stateBBox.get(selFips)!.slice(0, 4) as Rect);
@@ -702,7 +731,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (xPlace && effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
     const ex = EXP_BY_ID.get(selected);
     return ex && expanded ? ex.bbox : null;
-  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, effView]);
+  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, effView, edSel, edCounties]);
 
   const hlD = hoverD ?? zoomed;
   const highlight = useMemo(() => (hlD !== null && detailLayer?.kind === "districts" ? { ids: new Set([DETAIL0 + hlD]), color: inkRGB(th) } : null), [hlD, detailLayer, th]);
@@ -929,7 +958,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             : null;
 
   const showDistricts = !!sel?.districts;
-  const showCounties = isUS || xPlace;
+  const showCounties = isUS || xPlace || edSel;
   const showPrecincts = xPlace || !!units?.precinct || (isUS && !units);
   const modeCount = (showDistricts ? 1 : 0) + (showCounties ? 1 : 0) + (showPrecincts ? 1 : 0);
   const controls = selected ? (

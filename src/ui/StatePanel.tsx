@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { DistrictResult, EntityResult, PartyDef } from "../engine/types.ts";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
-import { RunCtx } from "./context.ts";
+import { RunCtx, sim } from "./context.ts";
 import { colorOf, cssColor, fmt, ideologicalOrder, num, pct, useDark } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
 import { Symbol } from "./Symbol.tsx";
@@ -293,9 +293,12 @@ export default function StatePanel() {
   const order = ideologicalOrder(run.parties).filter((j) => e.seats[j] > 0 || e.shares[j] >= 0.5);
   const drawer = e.drawer === "R" || e.drawer === "D" ? e.drawer : null;
   const dCount = e.districts?.length ?? 0;
-  const units = getUnits(e.id);
-  const plan = getPlan(e.planKey);
+  // edited states' and hand-drawn maps are made by the engine itself
+  const own = !getPlan(e.planKey) && e.planKey ? sim.planByKey(e.planKey) : null;
+  const units = getUnits(e.id) ?? own?.units;
+  const plan = getPlan(e.planKey) ?? own?.plan;
   const stats = plan?.stats;
+  const hand = !!e.planKey?.startsWith("H");
   return (
     <aside className="statepanel" aria-label={t("sp.details", { name: e.name })}>
       <div className="sp-head">
@@ -364,8 +367,10 @@ export default function StatePanel() {
           <p className="sub-note">
             {stats?.real
               ? t("sp.real")
+              : hand
+                ? t("sp.hand", { p: pct((stats?.maxDev ?? 0) * 100) })
               : e.drawn
-                ? t("sp.drawn", { n: units?.n ?? 0, units: t(UNIT_NOUN[e.id] ?? "unit.precincts") }) +
+                ? t(own ? "sp.editedDrawn" : "sp.drawn", { n: units?.n ?? 0, units: t(UNIT_NOUN[e.id] ?? "unit.precincts") }) +
                   (drawer ? t(drawer === "R" ? "sp.leanR" : "sp.leanD", { basis: e.drawerBasis ?? "" }) : e.drawerBasis ? t("sp.fairBasis", { basis: e.drawerBasis }) : t("sp.fair")) +
                   (stats && stats.maxDev > 0 ? t(EXPANDED.has(e.id) ? "sp.statsRegions" : "sp.statsCounties", { p: pct(stats.maxDev * 100), n: stats.countiesSplit }) + (stats.maps > 1 ? t("sp.best", { n: stats.maps }) : "") : "") +
                   "."
