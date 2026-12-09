@@ -80,6 +80,8 @@
   box-shadow: var(--glass-shadow);
   border: 0;
 }
+/* text over the map needs the thicker material: no refraction, more frost, so a tooltip reads over any colour */
+:root[data-family="glass"] .tip { background-color: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
 /* the rim catches a light that follows the pointer (--lg-angle) */
 :root[data-family="glass"] :where(.view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close) { position: relative; }
 :root[data-family="glass"] :where(.sticky-bar, .tip, .view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close)::after {

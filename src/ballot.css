@@ -570,6 +570,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
    key inside, the office before and after) */
 .wb-wrap { width: 25em; max-width: 100%; color: #202122; font-family: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; font-size: 14px; line-height: 1.45; }
 .wb-title { padding: 0 0.4em 0.35em; text-align: center; font-size: 125%; font-weight: 700; line-height: 1.25; }
+/* the plain look sits on an article's white page, so its title reads on a dark theme too */
+.wb-wrap:not(.themed) { box-sizing: border-box; width: calc(25em + 24px); padding: 12px; background: #fff; box-shadow: 0 0 0 1px #c8ccd1; }
 .wb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wikibox { width: 100%; border: 1px solid #a2a9b1; border-collapse: separate; border-spacing: 0; padding: 0.2em; background: #f8f9fa; color: #202122; font: inherit; text-align: center; table-layout: fixed; }
 .wikibox :is(th, td) { color: inherit; font-family: inherit; background: transparent; border: 0; text-align: center; }
