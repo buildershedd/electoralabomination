@@ -8,7 +8,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { buildNight, nightAt, NIGHT_END, reported, sharesAt, type Contest, type Night, type NightNow } from "../../engine/night.ts";
 import type { EntityResult, RunResult, Settings } from "../../engine/types.ts";
 import { withTickets } from "../../engine/tickets.ts";
-import { decadeOf, entitiesFor } from "../../data/decades.ts";
+import { sim } from "../context.ts";
 import { fmt, isLatin, lang, num, pct, romanInt, shownName, t } from "../../i18n/core.ts";
 
 /** how many minutes of night pass per real minute */
@@ -83,7 +83,7 @@ export function claimLive(key: string) {
 
 /** the night real-time mode counts: the broadcast's night for these results */
 export function liveNight(run: RunResult, settings: Settings, seed: number, miss: number): Night {
-  return buildNight({ run, settings: withTickets(settings), entities: entitiesFor(decadeOf(settings.decade).id), seed, miss });
+  return buildNight({ run, settings: withTickets(settings), entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed, miss });
 }
 
 // ── what's new: polls closing, batches of votes, calls ─────────────────────────

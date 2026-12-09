@@ -7,10 +7,9 @@ import { buildNight, NIGHT_END, type Contest } from "../../engine/night.ts";
 import { withTickets } from "../../engine/tickets.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { ENTITIES } from "../../data/base.ts";
-import { decadeOf, entitiesFor } from "../../data/decades.ts";
 import { useTheme, usePrefs } from "../../state/prefs.ts";
 import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, shownName, t, zhClock } from "../../i18n/core.ts";
-import { RunCtx } from "../context.ts";
+import { RunCtx, sim } from "../context.ts";
 import { buildScript, events, type Namer } from "../nightScript.ts";
 import { unlockAudio } from "../../tts/synth.ts";
 import { onVoices } from "../../tts/device.ts";
@@ -200,7 +199,7 @@ function NightView() {
   const prefs = usePrefs();
   const pics = usePictures();
   const eff = useMemo(() => withTickets(settings), [settings]);
-  const night = useMemo(() => buildNight({ run, settings: eff, entities: entitiesFor(decadeOf(settings.decade).id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
+  const night = useMemo(() => buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
   const names = useNames(settings, run.parties);
   const placeName = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e.name]));
@@ -210,7 +209,7 @@ function NightView() {
     const iD = run.parties.findIndex((p) => p.id === "D");
     const iR = run.parties.findIndex((p) => p.id === "R");
     return (c: Contest) => {
-      const e = ENTITIES.find((x) => x.id === c.place);
+      const e = sim.defFor(c.place) ?? ENTITIES.find((x) => x.id === c.place);
       if (!e?.r2024 || c.district !== null) return -1;
       return e.r2024[0] > e.r2024[1] ? iD : iR;
     };

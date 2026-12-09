@@ -8,7 +8,9 @@ import { geo, useGeo } from "../../state/geostore.ts";
 import { mesh } from "../../engine/topojson.ts";
 import { RunCtx, sim } from "../context.ts";
 import { colorOf } from "../util.ts";
-import { countyPaths, meshes, meshesWithoutAlaska, mix } from "../mapdraw.ts";
+import { countyPaths, editedStateLines, meshes, meshesWithoutAlaska, mix, ownedLines } from "../mapdraw.ts";
+import { getState } from "../../state/store.ts";
+import type { BorderMap } from "../../engine/borders.ts";
 import { akMove, EXP_ALL, EXP_BY_ID, EXP_WORLD, FRAME, movePath, moveRect, SPECKS } from "../GeoMap.tsx";
 import type { Rect } from "../MapView.tsx";
 
@@ -22,6 +24,28 @@ export const LEGEND = { open: OPEN, counting: GREY };
 
 export type Counties = Map<number, { win: number; margin: number; at: number }>;
 
+// ── places under edited borders ─────────────────────────────────────────────────
+/** the edit in force (null: the real map) */
+function bmap(): BorderMap | null {
+  const s = getState().settings;
+  return s.borders ? sim.borderMapFor(withTickets(s)) : null;
+}
+/** a place's counties: its own under an edit (counties it holds part of included), else its state's */
+export function placeCounties(place: string): number[] {
+  if (!geo) return [];
+  const bm = bmap();
+  if (bm) return [...(bm.counties.get(place) ?? []), ...(bm.partial.get(place) ?? [])];
+  const fips = ID_TO_FIPS.get(place);
+  return (fips && geo.byState.get(fips)) || [];
+}
+/** a place drawn from counties on the night's maps (a state, edited or not) */
+export const onMap = (place: string) => placeCounties(place).length > 0;
+/** a cache key that changes with the edit */
+const bkey = (place: string) => `${bmap()?.key ?? ""}|${place}`;
+/** a real state the edit left alone (its real outline and box still hold) */
+export const plainPlace = (place: string) => plain(place);
+const plain = (place: string) => !bmap()?.changed.has(place) && ID_TO_FIPS.has(place);
+
 /** each county's own result at the end of the night, and the share of its state's count at which it reports */
 export function useCounties(night: Night): Counties {
   const { settings } = useContext(RunCtx);
@@ -32,13 +56,12 @@ export function useCounties(night: Night): Counties {
     const eff = withTickets(settings);
     for (const c of night.contests) {
       if (!c.major) continue;
-      const fips = ID_TO_FIPS.get(c.place);
-      const def = sim.entities.find((e) => e.id === c.place) ?? ENTITIES.find((e) => e.id === c.place);
-      if (!fips || !def || !geo.byState.has(fips)) continue;
-      const ids = geo.byState.get(fips)!;
+      const def = sim.defFor(c.place) ?? ENTITIES.find((e) => e.id === c.place);
+      const ids = placeCounties(c.place);
+      if (!def || !ids.length) continue;
       const order = [...ids].sort((a, b) => geo!.counties[a].pop - geo!.counties[b].pop);
       const rank = new Map(order.map((ci, i) => [ci, ids.length > 1 ? i / (ids.length - 1) : 0.5]));
-      let seed = (night.seed * 7919 + fips.charCodeAt(0) * 31 + fips.charCodeAt(1)) >>> 0;
+      let seed = (night.seed * 7919 + c.place.charCodeAt(0) * 31 + (c.place.charCodeAt(1) || 0)) >>> 0;
       const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
       const late = c.shiftKind === 1;
       for (const [ci, v] of sim.countyShares(def, eff, c.final.map((x) => x * 100), geo)) {
@@ -61,19 +84,30 @@ export function useCounties(night: Night): Counties {
 }
 
 const statePathCache = new Map<string, Path2D>();
-export function statePath(fips: string): Path2D | null {
+/** a place's land as one path (its counties) */
+export function statePath(place: string): Path2D | null {
   if (!geo) return null;
-  let p = statePathCache.get(fips);
+  const k = bkey(place);
+  let p = statePathCache.get(k);
   if (!p) {
     const cp = countyPaths(geo);
     p = new Path2D();
-    for (const ci of geo.byState.get(fips) ?? []) p.addPath(cp[ci]);
-    statePathCache.set(fips, p);
+    for (const ci of placeCounties(place)) p.addPath(cp[ci]);
+    if (statePathCache.size > 200) statePathCache.clear();
+    statePathCache.set(k, p);
   }
   return p;
 }
+/** a place's own outline (no county lines inside), under the edit in force */
+export function placeOutline(place: string): Path2D | null {
+  if (!geo) return null;
+  const bm = bmap();
+  if (bm && bm.changed.has(place)) return ownedLines(geo, bm.stateOf, bm.key, place).outline;
+  const fips = ID_TO_FIPS.get(place);
+  return fips ? stateOutline(fips) : null;
+}
 const outlineCache = new Map<string, Path2D>();
-/** a state's own outline (no county lines inside) */
+/** a real state's own outline (no county lines inside) */
 export function stateOutline(fips: string): Path2D | null {
   if (!geo) return null;
   let p = outlineCache.get(fips);
@@ -97,20 +131,39 @@ export function stateOutline(fips: string): Path2D | null {
 export const isExp = (place: string) => EXP_BY_ID.has(place);
 /** the map's extent in map units */
 export const worldOf = (expanded: boolean): Rect => (expanded ? EXP_WORLD : FRAME);
-/** a state's outline path as drawn (Alaska moved on the expanded map) */
-const moved = (fips: string, p: Path2D, expanded: boolean) => {
-  const m = expanded && fips === "02" && geo ? akMove(geo) : null;
+/** a place's path as drawn (Alaska, left alone by any edit, moved on the expanded map) */
+const moved = (place: string, p: Path2D, expanded: boolean) => {
+  const m = expanded && place === "AK" && plain("AK") && geo ? akMove(geo) : null;
   return m ? movePath(p, m) : p;
 };
+/** a place's land and outline as drawn on a map of the whole country */
+export const placeShape = (place: string, expanded: boolean) => {
+  const p = statePath(place);
+  return p ? moved(place, p, expanded) : null;
+};
+export const placeEdge = (place: string, expanded: boolean) => {
+  const p = placeOutline(place);
+  return p ? moved(place, p, expanded) : null;
+};
+/** a place's box in map units: its real state's, or its counties' under an edit */
+function landBox(place: string): Rect | null {
+  if (!geo) return null;
+  if (plain(place)) return (geo.stateBBox.get(ID_TO_FIPS.get(place)!) as Rect | undefined) ?? null;
+  let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const ci of placeCounties(place)) {
+    const b = geo.counties[ci].bbox;
+    r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
+  }
+  return r[0] < Infinity ? r : null;
+}
 /** a place's bounding box in map units, wherever it's drawn */
 export function placeBox(place: string, expanded: boolean): Rect | null {
   const ex = EXP_BY_ID.get(place);
   if (ex) return expanded ? ex.bbox : null;
-  const fips = ID_TO_FIPS.get(place);
-  const b = fips && geo?.stateBBox.get(fips);
-  if (!b || !fips) return null;
-  const m = expanded && fips === "02" && geo ? akMove(geo) : null;
-  return m ? moveRect(b as Rect, m) : (b as Rect);
+  const b = landBox(place);
+  if (!b) return null;
+  const m = expanded && place === "AK" && plain("AK") && geo ? akMove(geo) : null;
+  return m ? moveRect(b, m) : b;
 }
 /** frame (map units) → canvas transform */
 export function fitFrame(w: number, h: number, expanded = false) {
@@ -148,23 +201,24 @@ export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, ni
       g.fill(ex.path);
       continue;
     }
-    const fips = ID_TO_FIPS.get(x.c.place);
-    const path = fips && statePath(fips);
-    if (!path || !fips) continue;
+    const place = x.c.place;
+    const path = statePath(place);
+    if (!path) continue;
     if (x.status === "called" && x.c.winner >= 0) {
       g.fillStyle = colorOf(night.parties[x.c.winner], true);
-      g.fill(moved(fips, path, expanded));
+      g.fill(moved(place, path, expanded));
     } else if (x.status === "open") {
       g.fillStyle = OPEN;
-      g.fill(moved(fips, path, expanded));
+      g.fill(moved(place, path, expanded));
     } else
-      for (const ci of geo.byState.get(fips)!) {
+      for (const ci of placeCounties(place)) {
         const v = counties.get(ci);
         g.fillStyle = !v || x.r < v.at ? GREY : mix(colorOf(night.parties[v.win], true), BG, 0.35 + 0.65 * Math.min(1, v.margin / 0.4));
-        g.fill(moved(fips, cp[ci], expanded));
+        g.fill(moved(place, cp[ci], expanded));
       }
   }
   const m = expanded ? meshesWithoutAlaska(geo) : meshes(geo);
+  const bm = bmap();
   if (expanded) {
     g.strokeStyle = "rgba(255,255,255,0.6)";
     g.lineWidth = 0.9;
@@ -173,13 +227,13 @@ export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, ni
     if (ak) {
       g.strokeStyle = "rgba(255,255,255,0.8)";
       g.lineWidth = 1.1;
-      g.stroke(moved("02", ak, true));
+      g.stroke(moved("AK", ak, true));
     }
   }
   g.lineJoin = "round";
   g.strokeStyle = pal.line;
   g.lineWidth = 1.1;
-  g.stroke(m.states);
+  g.stroke(bm ? editedStateLines(geo, bm.stateOf, bm.key, expanded) : m.states);
   g.strokeStyle = pal.line2;
   g.lineWidth = 0.6;
   g.stroke(m.nation);
@@ -192,9 +246,8 @@ export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, ni
       g.stroke(ex.path);
       continue;
     }
-    const fips = ID_TO_FIPS.get(x.c.place);
-    const o = fips && stateOutline(fips);
-    if (o && fips) g.stroke(moved(fips, o, expanded));
+    const o = placeOutline(x.c.place);
+    if (o) g.stroke(moved(x.c.place, o, expanded));
   }
 }
 
@@ -217,23 +270,23 @@ export function drawState(g: CanvasRenderingContext2D, w: number, h: number, pla
     g.stroke(ex.path);
     return;
   }
-  const fips = ID_TO_FIPS.get(place);
-  if (!geo || !fips) return;
-  const b = geo.stateBBox.get(fips);
+  if (!geo) return;
+  const b = landBox(place);
   if (!b) return;
   const pad = 20;
   const s = Math.min((w - 2 * pad) / (b[2] - b[0]), (h - 2 * pad) / (b[3] - b[1]));
   g.setTransform(s, 0, 0, s, (w - s * (b[0] + b[2])) / 2, (h - s * (b[1] + b[3])) / 2);
   const cp = countyPaths(geo);
-  for (const ci of geo.byState.get(fips) ?? []) {
+  const mine = placeCounties(place);
+  for (const ci of mine) {
     const v = counties.get(ci);
     g.fillStyle = !v || r < v.at ? GREY : mix(colorOf(night.parties[v.win], true), BG, 0.3 + 0.7 * Math.min(1, v.margin / 0.4));
     g.fill(cp[ci]);
   }
   g.strokeStyle = "rgba(255,255,255,0.55)";
   g.lineWidth = 0.6 / s * 1.4;
-  for (const ci of geo.byState.get(fips) ?? []) g.stroke(cp[ci]);
-  const o = stateOutline(fips);
+  for (const ci of mine) g.stroke(cp[ci]);
+  const o = placeOutline(place);
   if (o) {
     g.strokeStyle = called >= 0 ? colorOf(night.parties[called], true) : "#ffffff";
     g.lineWidth = 3.5 / s * 1.4;
@@ -260,10 +313,9 @@ export function silhouette(place: string, color: string, size = 360): HTMLCanvas
     g.stroke(ex.path);
     return c;
   }
-  const fips = ID_TO_FIPS.get(place);
-  if (!geo || !fips) return null;
-  const b = geo.stateBBox.get(fips);
-  const p = statePath(fips);
+  if (!geo) return null;
+  const b = landBox(place);
+  const p = statePath(place);
   if (!b || !p) return null;
   const c = document.createElement("canvas");
   const bw = b[2] - b[0];
@@ -277,7 +329,7 @@ export function silhouette(place: string, color: string, size = 360): HTMLCanvas
   g.fill(p);
   g.strokeStyle = "rgba(255,255,255,0.9)";
   g.lineWidth = 2 / s;
-  const o = stateOutline(fips);
+  const o = placeOutline(place);
   if (o) g.stroke(o);
   return c;
 }

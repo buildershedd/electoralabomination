@@ -9,7 +9,7 @@ import { Avatar } from "../Tickets.tsx";
 import { colorOf } from "../util.ts";
 import { leadPair } from "../nightScript.ts";
 import { Bust, CAST, Theo, type Pose } from "./cast.tsx";
-import { drawNation, drawState, fitFrame, ID_TO_FIPS, isExp, MAP_H, MAP_W, placeBox, silhouette, type Counties } from "./maps.ts";
+import { drawNation, drawState, fitFrame, isExp, onMap, MAP_H, MAP_W, placeBox, silhouette, type Counties } from "./maps.ts";
 import { StageScale } from "./stage.tsx";
 import { geo } from "../../state/geostore.ts";
 
@@ -133,7 +133,7 @@ function FloorMap({ night, now, minute, counties, lite, settings }: StudioProps)
     const g = c.getContext("2d");
     if (g) drawNation(g, w, h, night, now, counties, expanded);
   }, [now, k, counties, night, lite, expanded]);
-  const recent = now.contests.filter((x) => x.c.major && x.c.callAt !== null && minute >= x.c.callAt && minute - x.c.callAt < 5 && (ID_TO_FIPS.has(x.c.place) || (expanded && isExp(x.c.place))));
+  const recent = now.contests.filter((x) => x.c.major && x.c.callAt !== null && minute >= x.c.callAt && minute - x.c.callAt < 5 && (onMap(x.c.place) || (expanded && isExp(x.c.place))));
   return (
     <div className="nb-floormap">
       <canvas ref={ref} style={{ width: MAP_W, height: MAP_H }} />
@@ -182,7 +182,7 @@ function MagicWall({ night, now, counties, race, names, placeName, settings, lit
     }
     const g = c.getContext("2d");
     if (!g) return;
-    if (place && (ID_TO_FIPS.has(place) || (settings.expanded && isExp(place)))) drawState(g, w, h, place, night, race!.r, called, counties);
+    if (place && (onMap(place) || (settings.expanded && isExp(place)))) drawState(g, w, h, place, night, race!.r, called, counties);
     else drawNation(g, w, h, night, now, counties, !!settings.expanded);
   // redraw only when what it shows changes: the state's count, or the nation's when there is no state
     // eslint-disable-next-line react-hooks/exhaustive-deps
