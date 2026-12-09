@@ -5,6 +5,17 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-09 — Claude: boundaries editor, phase 2 finished
+
+- Borders gained `pmoves` ("ST:unit" → state; single precincts moved off their county's state), `plans` (hand-drawn district maps: `{n, d}`, one char per unit, two when n > 64; see encode/decodeAssign) and `color` on new states. `hasLandEdits` (land) vs `hasBorders` (anything). The map key ignores hand plans, so drawing districts doesn't rebuild state lines.
+- Engine: `editedEntities(…, unitsOf)` adds precinct moves to the people, lean and 2024 vote; `unitOwner()` decides a unit's state; merged units keep geom = own index (borrowed shapes via `from`, ui/editedShapes.ts). A hand plan wins in `districts()` while it fits the units and seat count (`handPlan`, key "H…"); `sim.planByKey`, `sim.unitsFor`, `sim.defFor` are public for the UI. Apportionment ignores hand plans.
+- `engine/handplan.ts`: districtStats (people, deviation, pieces, compactness as normalised moment of inertia, 2024 lean), balanceAssign (squared-deviation moves, never breaks a district; KS lopsided start → 0.5% in ~0.5 s), fillUnassigned.
+- Editor (`ui/Borders.tsx`): States | Districts modes. States adds a precinct brush (P; precinct lines show when zoomed in, split counties draw by precinct), colour picker for new states, "give land with no state to its neighbours". Districts: pick a state with 2+ seats, paint precincts into districts, per-district people / deviation / compactness / pieces / 2024 lean, Balance populations, Use the automatic map; warns when the seat count changed under a hand map.
+- Main map: edited and new states open like real ones (districts, county results, precinct results, outline); the state panel describes hand-drawn and edited maps correctly.
+- `borders` command in the Terminal theme; an action in Redmond.
+- Next: phase 3 (4 PM): .elabs, election night/infobox with edited states, Mac app, polish. Phase 4: auto-gerrymander button.
+
 ## 2026-12-09 — Claude: boundaries editor, phase 2 (the editor)
 
 - `src/ui/Borders.tsx`: "Edit borders" button under the results (next to "Create infobox") opens a full-screen editor. Tools: paint counties (click or drag), paint whole states (merge a state into the brush), pick a state off the map, move the map; wheel/pinch zoom, + − and whole-map buttons; undo/redo (Ctrl+Z / Ctrl+Shift+Z, one step per stroke); keys B F I H.
