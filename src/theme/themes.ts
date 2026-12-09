@@ -6,7 +6,8 @@ import { BUILTIN } from "./builtin.ts";
 import { styleToTheme } from "./stylemap.ts";
 
 export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
-export type ThemePick = ThemeId | "auto";
+/** "auto", a built-in theme, or a loaded theme file's theme ("style:" and its id) */
+export type ThemePick = ThemeId | "auto" | `style:${string}`;
 
 export interface Theme {
   id: ThemeId;
@@ -31,17 +32,21 @@ export interface Theme {
   /** settings shown somewhere other than the settings panel (e.g. the race picker at the top) */
   moved?: string[];
   /** the dark version used when the device is in dark mode (the theme follows the device) */
-  night?: ThemeId;
+  night?: ThemeId | `style:${string}`;
   /** the other half of a light/dark pair, used only when dark mode is switched on or off by hand */
-  pair?: ThemeId;
+  pair?: ThemeId | `style:${string}`;
   /** a dark version: reached through its light theme, not listed in the picker */
   hidden?: boolean;
   /** styles the shared parts (state pages, tables, editors…) from its design tokens (themes-kit.css) */
   kit?: boolean;
   /** draw parties in the 16-colour text-console palette */
   vga?: boolean;
-  /** fonts the app serves itself (public/fonts), as [family, file] */
+  /** fonts the app serves itself (public/fonts), as [family, file]; a theme file's are data: URLs */
   localFonts?: [string, string, string?, string?][];
+  /** a loaded theme file's theme: its pick ("style:" and its id), its name and its scoped stylesheet */
+  style?: `style:${string}`;
+  name?: string | Record<string, string>;
+  css?: string;
   c: {
     bg: string; ink: string; ink2: string; rule: string; line: string; panel: string; ballot: string;
     tile: string; tie: string; focus: string; hover: string; selected: string; danger: string;
@@ -74,6 +79,19 @@ export const THEME_BY_ID = new Map(THEMES.map((x) => [x.id, x]));
 /** Picker order (Match device first). */
 export const THEME_PICKS: { id: ThemePick; label: Key }[] = [{ id: "auto", label: "theme.auto" }, ...THEMES.filter((x) => !x.hidden).map((x) => ({ id: x.id, label: x.label }))];
 
+/** Themes from loaded theme files (theme/elabstyle.ts keeps them), by their pick. */
+const CUSTOM = new Map<string, Theme>();
+export function setCustomThemes(list: Theme[]) {
+  CUSTOM.clear();
+  for (const th of list) if (th.style) CUSTOM.set(th.style, th);
+}
+/** A theme by its pick or id: a loaded file's theme, or a built-in one. */
+export const themeByKey = (k: string | undefined): Theme | undefined => (k ? (CUSTOM.get(k) ?? THEME_BY_ID.get(k as ThemeId)) : undefined);
+/** The loaded files' themes the picker lists. */
+export const customPicks = (): Theme[] => [...CUSTOM.values()].filter((x) => !x.hidden);
+/** Whether a saved pick still names a theme. */
+export const isThemePick = (x: unknown): x is ThemePick => typeof x === "string" && (THEME_PICKS.some((p) => p.id === x) || CUSTOM.has(x));
+
 export type DarkMode = "auto" | "on" | "off";
 
 /**
@@ -82,16 +100,16 @@ export type DarkMode = "auto" | "on" | "off";
  */
 export function resolveTheme(pick: ThemePick, osDark: boolean, mode: DarkMode = "auto"): Theme {
   if (pick === "auto") pick = (mode === "auto" ? osDark : mode === "on") ? "ballot-dark" : "ballot";
-  const th = THEME_BY_ID.get(pick) ?? THEMES[0];
+  const th = themeByKey(pick) ?? THEMES[0];
   const wantDark = mode === "auto" ? (th.night ? osDark : th.dark) : mode === "on";
-  if (wantDark && !th.dark) return THEME_BY_ID.get(th.night ?? th.pair ?? th.id) ?? th;
-  if (!wantDark && th.dark) return THEME_BY_ID.get(th.pair ?? th.id) ?? th;
+  if (wantDark && !th.dark) return themeByKey(th.night ?? th.pair) ?? th;
+  if (!wantDark && th.dark) return themeByKey(th.pair) ?? th;
   return th;
 }
 /** Whether a picked theme changes with the device's light or dark mode. */
-export const followsDevice = (pick: ThemePick) => pick === "auto" || !!THEME_BY_ID.get(pick)?.night;
+export const followsDevice = (pick: ThemePick) => pick === "auto" || !!themeByKey(pick)?.night;
 /** Whether a picked theme has both a light and a dark version, so the dark mode switch can change it. */
-export const hasDarkMode = (pick: ThemePick) => pick === "auto" || !!(THEME_BY_ID.get(pick)?.night || THEME_BY_ID.get(pick)?.pair);
+export const hasDarkMode = (pick: ThemePick) => pick === "auto" || !!(themeByKey(pick)?.night || themeByKey(pick)?.pair);
 
 const loadedFonts = new Set<string>();
 /** Put the theme's colours, fonts and data-theme on the page. */
@@ -104,6 +122,18 @@ export function applyTheme(th: Theme) {
   if (th.kit) root.dataset.kit = "";
   else delete root.dataset.kit;
   root.dataset.mode = th.dark ? "dark" : "light";
+  // a theme file's own stylesheet, scoped to :root[data-style=…] when it was loaded
+  if (th.style) root.dataset.style = th.style.slice(6);
+  else delete root.dataset.style;
+  let css = document.getElementById("ea-style-css") as HTMLStyleElement | null;
+  if (th.css) {
+    if (!css) {
+      css = document.createElement("style");
+      css.id = "ea-style-css";
+      document.head.appendChild(css);
+    }
+    if (css.textContent !== th.css) css.textContent = th.css;
+  } else if (css) css.textContent = "";
   const v: Record<string, string> = {
     "--bg": th.c.bg, "--ink": th.c.ink, "--ink-2": th.c.ink2, "--rule": th.c.rule, "--line": th.c.line, "--panel": th.c.panel, "--ballot": th.c.ballot,
     "--tile-empty": th.c.tile, "--tile-tie": th.c.tie, "--focus": th.c.focus, "--hover": th.c.hover, "--selected": th.c.selected, "--danger": th.c.danger,
@@ -119,7 +149,8 @@ export function applyTheme(th: Theme) {
     const desc: Record<string, string> = {};
     if (weight) desc.weight = weight;
     if (sizeAdjust) desc.sizeAdjust = sizeAdjust;
-    const face = new FontFace(family, `url(${new URL("fonts/" + file, document.baseURI).href})`, desc as FontFaceDescriptors);
+    const src = file.startsWith("data:") ? file : new URL("fonts/" + file, document.baseURI).href;
+    const face = new FontFace(family, `url(${JSON.stringify(src)})`, desc as FontFaceDescriptors);
     face.load().then((f) => {
       document.fonts.add(f);
       window.dispatchEvent(new Event("ea-fonts"));

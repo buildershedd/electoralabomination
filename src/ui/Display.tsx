@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { resimulate } from "../state/store.ts";
 import { LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
-import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { exportStyle, onStyles, pickStyleFile, removeStyle, setStyleMessage, themeName, useStyleMessage } from "../theme/elabstyle.ts";
 import { setSound } from "./tty/keys.ts";
 import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
@@ -134,19 +135,59 @@ export function ScriptToggles() {
 /** the theme picker; `bare` drops its visible label */
 export function ThemePickSelect({ bare = false }: { bare?: boolean }) {
   const prefs = usePrefs();
+  const th = useTheme();
+  const msg = useStyleMessage();
+  const [, bump] = useState(0);
+  useEffect(() => onStyles(() => bump((n) => n + 1)), []);
+  const files = customPicks();
+  const pick = (v: string) => {
+    if (v === "__load") void pickStyleFile((p) => setPrefs({ theme: p })).then((m) => m && setStyleMessage(m));
+    else if (v === "__export") exportStyle(th);
+    else if (v === "__remove") {
+      const name = themeName(th);
+      removeStyle(prefs.theme);
+      setPrefs({ theme: "auto" });
+      setStyleMessage(t("style.removed", { name }));
+    } else setPrefs({ theme: v as ThemePick });
+  };
   const sel = (
-    <select value={prefs.theme} aria-label={bare ? t("disp.theme") : undefined} onChange={(e) => setPrefs({ theme: e.target.value as ThemePick })}>
+    <select value={prefs.theme} aria-label={bare ? t("disp.theme") : undefined} onChange={(e) => pick(e.target.value)}>
       {THEME_PICKS.map((x) => (
         <option key={x.id} value={x.id}>
           {t(x.label)}
         </option>
       ))}
+      {files.length > 0 && (
+        <optgroup label={t("style.group")}>
+          {files.map((x) => (
+            <option key={x.style} value={x.style}>
+              {themeName(x)}
+            </option>
+          ))}
+        </optgroup>
+      )}
+      <optgroup label={t("style.file")}>
+        <option value="__load">{t("style.load")}</option>
+        <option value="__export">{t("style.export")}</option>
+        {prefs.theme.startsWith("style:") && <option value="__remove">{t("style.remove")}</option>}
+      </optgroup>
     </select>
   );
-  return bare ? sel : (
+  const note = msg ? (
+    <span className="style-msg" role="status">
+      {msg}
+    </span>
+  ) : null;
+  return bare ? (
+    <>
+      {sel}
+      {note}
+    </>
+  ) : (
     <label>
       <span>{t("disp.theme")}</span>
       {sel}
+      {note}
     </label>
   );
 }

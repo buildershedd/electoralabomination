@@ -15,7 +15,8 @@ import { openBorders } from "../Borders.tsx";
 import { startLive, stopLive, useLive } from "../live/live.ts";
 import { placeName, t, type Key } from "../../i18n/core.ts";
 import { chamberName } from "../util.ts";
-import { setPrefs } from "../../state/prefs.ts";
+import { currentTheme, setPrefs } from "../../state/prefs.ts";
+import { exportStyle, pickStyleFile } from "../../theme/elabstyle.ts";
 import { openWizard } from "../Wizard.tsx";
 
 export interface RedmondParts {
@@ -281,6 +282,8 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
       { label: t(treeOn ? "rd.hideTree" : "rd.showTree"), run: () => setTreeOn(!treeOn) },
       { label: t("rd.map"), run: () => go("map") },
       { label: t("rd.seats"), run: () => go("seats") },
+      { label: t("style.load"), run: () => void pickStyleFile((p) => setPrefs({ theme: p })).then((m) => m && setStatus(m)) },
+      { label: t("style.export"), run: () => exportStyle(currentTheme()) },
     ],
     window: [
       { label: t(treeOn ? "rd.hideTree" : "rd.showTree"), run: () => setTreeOn(!treeOn) },

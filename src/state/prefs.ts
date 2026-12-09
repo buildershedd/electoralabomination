@@ -1,7 +1,8 @@
 // Display preferences: language and theme, kept in this browser.
 import { useSyncExternalStore } from "react";
 import { detectLang, LANGS, setLang, setScript, type Lang } from "../i18n/core.ts";
-import { applyTheme, followsDevice, resolveTheme, THEME_PICKS, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
+import { applyTheme, followsDevice, isThemePick, resolveTheme, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
+import { initStyles, openStyleFile, setStyleMessage, STYLE_EXT } from "../theme/elabstyle.ts";
 
 export interface Prefs {
   lang: Lang;
@@ -46,7 +47,7 @@ function read(): Prefs {
     pinyin,
     zhNum: saved.zhNum === true,
     inscription: saved.inscription !== false,
-    theme: THEME_PICKS.some((x) => x.id === saved.theme) ? (saved.theme as ThemePick) : "auto",
+    theme: isThemePick(saved.theme) ? saved.theme : "auto",
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
   };
@@ -72,7 +73,16 @@ function refreshTheme() {
 
 /** Read saved preferences and apply them before the first render. */
 export function initPrefs() {
+  // theme files kept in this browser, so a saved pick of one of their themes still resolves
+  initStyles();
   prefs = read();
+  // dropping an .elabstyle file anywhere on the page loads it
+  window.addEventListener("drop", (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (!f || !f.name.toLowerCase().endsWith(STYLE_EXT)) return;
+    e.preventDefault();
+    void openStyleFile(f, (pick) => setPrefs({ theme: pick })).then(setStyleMessage);
+  });
   const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
   osDark = mq?.matches ?? false;
   mq?.addEventListener?.("change", () => {

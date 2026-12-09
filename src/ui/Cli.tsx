@@ -10,8 +10,9 @@ import { emptyTicket } from "../engine/tickets.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
 import { getState, resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
 import { pickScenarioFile, saveScenarioFile } from "./scenarioFile.ts";
-import { getPrefs, setPrefs } from "../state/prefs.ts";
-import { hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { currentTheme, getPrefs, setPrefs } from "../state/prefs.ts";
+import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
+import { exportStyle, pickStyleFile, setStyleMessage, themeName } from "../theme/elabstyle.ts";
 import { PRES_TEMPLATES } from "../data/eras.ts";
 import { chooseAdvanced } from "./Issues.tsx";
 import { RunCtx } from "./context.ts";
@@ -423,9 +424,26 @@ export default function Cli({ app = false }: { app?: boolean }) {
       case "theme": {
         if (!app) break;
         const v = (args[0] ?? "").toLowerCase();
-        const pick = THEME_PICKS.find((x) => x.id === v);
-        if (!pick) return [out(t("tty.themes"), "head"), ...THEME_PICKS.map((x) => out(`  ${pad(x.id, 16)}${t(x.label)}${x.id === getPrefs().theme ? "  *" : ""}`))];
-        setPrefs({ theme: v as ThemePick });
+        // theme files: theme load asks for one, theme export saves the theme in use
+        if (v === "load") {
+          void pickStyleFile((p) => setPrefs({ theme: p })).then((m) => m && setStyleMessage(m));
+          return [out(t("style.load"), "ok")];
+        }
+        if (v === "export") {
+          exportStyle(currentTheme());
+          return [out(t("style.export"), "ok")];
+        }
+        const files = customPicks().map((x) => ({ id: x.style!, name: themeName(x) }));
+        const pick = THEME_PICKS.find((x) => x.id === v) ?? files.find((x) => x.id === v);
+        if (!pick)
+          return [
+            out(t("tty.themes"), "head"),
+            ...THEME_PICKS.map((x) => out(`  ${pad(x.id, 16)}${t(x.label)}${x.id === getPrefs().theme ? "  *" : ""}`)),
+            ...files.map((x) => out(`  ${pad(x.id, 16)}${x.name}${x.id === getPrefs().theme ? "  *" : ""}`)),
+            out(`  ${pad("load", 16)}${t("style.load")}`),
+            out(`  ${pad("export", 16)}${t("style.export")}`),
+          ];
+        setPrefs({ theme: pick.id as ThemePick });
         return [out(t("cli.set", { name: "theme", value: v }), "ok")];
       }
       case "advanced": {
@@ -561,7 +579,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     let opts: string[] = [];
     if (idx <= 0) opts = app ? [...APP_COMMANDS, ...COMMANDS] : COMMANDS;
     else if (["state", "zoom"].includes(w[0])) opts = idx === 1 ? (info?.run.entities.map((e) => e.id) ?? []) : [];
-    else if (w[0] === "theme") opts = idx === 1 ? THEME_PICKS.map((x) => x.id) : [];
+    else if (w[0] === "theme") opts = idx === 1 ? [...THEME_PICKS.map((x) => x.id as string), ...customPicks().map((x) => x.style!), "load", "export"] : [];
     else if (w[0] === "lang") opts = idx === 1 ? [...LANGS.map((x) => x.id), "py", "pinyin", "numerals", "spelling"] : idx === 2 && ["pinyin", "numerals", "spelling"].includes(w[1]) ? ["on", "off"] : [];
     else if (w[0] === "sound" || w[0] === "mystery" || w[0] === "scanlines") opts = idx === 1 ? ["on", "off"] : [];
     else if (w[0] === "live") opts = idx === 1 ? ["on", "off", "pause", "skip", "restart", "end", "speed"] : idx === 2 && w[1] === "speed" ? LIVE_SPEEDS.map(String) : [];
