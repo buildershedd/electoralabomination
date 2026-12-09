@@ -225,7 +225,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   const tweaks = Object.fromEntries(Object.entries(s.tweaks).filter(([, v]) => v));
   if (Object.keys(tweaks).length) put("tweaks", tweaks);
 
-  if (hasBorders(s.borders)) put("borders", s.borders);
+  if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
   if (s.tickets && Object.keys(s.tickets).length) {
     const tickets: Record<string, unknown[]> = {};
     for (const [id, tk] of Object.entries(s.tickets)) {
@@ -304,6 +304,11 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
     if (!("baseline" in o)) o.baseline = "ideology";
   }
   if ("tickets" in o) o.tickets = expandTickets(o.tickets);
+  if (o.borders && typeof o.borders === "object") {
+    const b = o.borders as { plans?: Record<string, { n: number; d: string }> };
+    if (b.plans && typeof b.plans === "object")
+      for (const p of Object.values(b.plans)) if (p && typeof p.d === "string") p.d = unrle(p.d);
+  }
   return o as Partial<Settings>;
 }
 
@@ -311,4 +316,21 @@ export function encodeShare(s: Settings): string {
   const body = packSettings(s);
   if (!Object.keys(body).length) return "";
   return "c-" + toB32(new TextEncoder().encode(JSON.stringify(body)));
+}
+
+// hand-drawn district maps (one character per precinct) come in long runs: "A.37." is 37 A's
+function rle(d: string): string {
+  let out = "";
+  for (let i = 0; i < d.length; ) {
+    let j = i;
+    while (j < d.length && d[j] === d[i]) j++;
+    const n = j - i;
+    out += n >= 4 ? `${d[i]}.${n.toString(36)}.` : d.slice(i, j);
+    i = j;
+  }
+  return out;
+}
+function unrle(d: string): string {
+  if (!d.includes(".")) return d;
+  return d.replace(/(.)\.([0-9a-z]+)\./g, (_, c: string, n: string) => c.repeat(Math.min(400000, parseInt(n, 36))));
 }
