@@ -9,6 +9,14 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-09 — Claude: vote counts everywhere; graphical installers
+
+- Vote counts: most of the web app already showed counted votes (tables, tooltips, ticket cards, parties, hemicycle, night ticker, infobox, Terminal). Added: Closest races show the winning margin in votes (`sp.byVotes`). Mac app: core sends `votes` (national), `counted` (per place), district `votes`, close-race vote margins and night contest `votes`; Swift shows a Votes column, counts beside each party in a place, vote margins in Closest races and on election night, district tooltips with counts. **Swift still unbuilt** (Mac mini offline).
+- `tools/builder/`: a local web app (Node only, no deps) — `server.mjs` + `index.html`, launchers `Build Electoral Abomination.command` (macOS), `.bat` (Windows, CRLF), `build-electoral-abomination.sh` (Linux); `npm run builder`. Cards for the Mac app, Android APK and desktop app: prerequisite checks with fixes, SDK path setter (writes mobile/android/local.properties), one build at a time with a streamed log (SSE), result files and "Open its folder". POSTs need the per-page token.
+- Desktop (Electron): Windows target (NSIS + zip, `signAndEditExecutable: false`), `pack:win/mac/linux` scripts, `--publish never`, and a generic `publish` entry (electron-builder 26.18 crashes in updateInfoBuilder without one). Tested here: Linux AppImage (217 MB) and Windows zip (238 MB) build from Linux; the NSIS installer needs Wine off Windows (the builder falls back to the zip and says so).
+- Not tested here: the Android build (no SDK in this sandbox) and the Mac build (needs the Mac).
+
 ## 2026-12-09 — Claude: boundaries editor, phase 4 (auto-draw / gerrymander)
 
 - Editor → Districts → "Draw districts automatically": party that benefits (the two biggest parties, left one = D side of the 2024 vote) and a 0–100% slider. 0 = a fresh fair map (buildPlan, unbiased); above 0 = `gerrymanderAssign` in engine/handplan.ts on top of that fair map. The result is saved as the state's hand-drawn map (borders.plans), so share codes, .elabs, the engine, election night and the Mac app use it like any other.
