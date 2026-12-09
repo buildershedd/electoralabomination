@@ -8,7 +8,7 @@
 // https://buildershedd.github.io/electoralabomination-data/<folder>/. Bump the folder (v2, …) when a
 // data format changes, and point .env.production at it, so older deploys keep their own data.
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -38,13 +38,33 @@ try {
     join(work, "README.md"),
     "# Electoral Abomination data\n\nMap data for the Electoral Abomination website (district plans, precinct shapes and units, expanded divisions, past county votes), served by GitHub Pages. Published by `tools/publish-data.mjs` in the app repo; don't edit by hand.\n",
   );
-  git(work, "add", "-A");
-  try {
-    git(work, "commit", "-q", "-m", `Publish data (${folder})`);
-  } catch {
-    console.log("nothing changed");
+  // commit and push in batches of about 40 MB: one push of the whole set can be refused as too large
+  const changed = execFileSync("git", ["status", "--porcelain", "-uall"], { cwd: work, encoding: "utf8" })
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => l.slice(3));
+  let batch = [];
+  let size = 0;
+  let n = 0;
+  const flush = () => {
+    if (!batch.length) return;
+    git(work, "add", "-A", "--", ...batch);
+    git(work, "commit", "-q", "-m", `Publish data (${folder}, part ${++n})`);
+    git(work, "-c", "push.negotiate=true", "push", "-q", "origin", "HEAD:main");
+    batch = [];
+    size = 0;
+  };
+  for (const f of changed) {
+    batch.push(f);
+    try {
+      size += statSync(join(work, f)).size;
+    } catch {
+      /* a deleted file */
+    }
+    if (size > 40 * 1048576 || batch.length > 400) flush();
   }
-  git(work, "push", "-q", "origin", "HEAD:main");
+  flush();
+  if (!n) console.log("nothing changed");
   console.log(`published ${DIRS.join(", ")} to ${repo} (${folder}/)`);
 } finally {
   rmSync(work, { recursive: true, force: true });
