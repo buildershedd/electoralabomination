@@ -41,7 +41,8 @@ sim.plans = {
     if (!cache.has(k)) {
       if (n <= 1) cache.set(k, wholePlan(u, k));
       else {
-        const b64 = group ? bundle(group)[k] : undefined;
+        let b64 = group ? bundle(group)[k] : undefined;
+        if (b64?.startsWith("@")) b64 = bundle(b64.slice(1))[k]; // kept in another bundle (tools/dedupe-bundles.ts)
         if (!b64 && lenient) return undefined; // drawn in the background in the app
         assert.ok(b64, `no plan ${k} in bundle ${group}`);
         const bin = atob(b64!);
@@ -426,4 +427,19 @@ test("borders: election night counts every state on an edited map", async () => 
   const la = night.contests.find((c) => c.place === "N1" && c.district === null)!;
   const ca = night.contests.find((c) => c.place === "CA" && c.district === null)!;
   assert.equal(la.close, ca.close, "Pacific hours");
+});
+
+test("plan bundles: every pointer leads to a bundle that holds the plan itself", async () => {
+  const { readdirSync } = (await import("node:fs")) as unknown as { readdirSync(p: URL): string[] };
+  const dir = new URL("../public/mb/", import.meta.url);
+  const names = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
+  let refs = 0;
+  for (const g of names)
+    for (const [k, v] of Object.entries(bundle(g))) {
+      if (!v.startsWith("@")) continue;
+      refs++;
+      const target = bundle(v.slice(1))[k];
+      assert.ok(target && !target.startsWith("@"), `${g} ${k} → ${v}`);
+    }
+  assert.ok(refs > 1000, `${refs} pointers`);
 });
