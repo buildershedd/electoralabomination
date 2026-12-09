@@ -1343,6 +1343,8 @@ export const gul: Catalog = {
   "wiz.cancel": "Cancel",
   "wiz.finish": "Finish",
   "wiz.step": "Step {n} uh {m}",
+  "wiz.stepIntro": "De start",
+  "wiz.stepReview": "Look back",
   "wiz.chamberHead": "Wich chamba dey elect?",
   "wiz.chamberSub": "De House, de Senate, aw de presidency.",
   "wiz.decadeHead": "Wich decade dis election set een?",

@@ -1343,6 +1343,8 @@ export const ja: Catalog = {
   "wiz.cancel": "キャンセル",
   "wiz.finish": "完了",
   "wiz.step": "手順 {n} / {m}",
+  "wiz.stepIntro": "はじめに",
+  "wiz.stepReview": "概要",
   "wiz.chamberHead": "どの院を選出しますか?",
   "wiz.chamberSub": "下院、上院、または大統領。",
   "wiz.decadeHead": "この選挙はどの年代に置きますか?",

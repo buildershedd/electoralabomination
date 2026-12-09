@@ -1356,6 +1356,8 @@ export const oe: Catalog = {
   "wiz.cancel": "Forlǣt",
   "wiz.finish": "Ende",
   "wiz.step": "Stæpe {n} of {m}",
+  "wiz.stepIntro": "Foresprǣc",
+  "wiz.stepReview": "Ġeendung",
   "wiz.chamberHead": "Hwelc heall bið gecoren?",
   "wiz.chamberSub": "Þæt Hūs, se Senat, oððe se ealdordōm.",
   "wiz.decadeHead": "On hwelcum tēoðgēare stent þēs cyre?",

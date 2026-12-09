@@ -1343,6 +1343,8 @@ export const ko: Catalog = {
   "wiz.cancel": "취소",
   "wiz.finish": "마침",
   "wiz.step": "{m}단계 중 {n}단계",
+  "wiz.stepIntro": "소개",
+  "wiz.stepReview": "요약",
   "wiz.chamberHead": "어느 원을 뽑습니까?",
   "wiz.chamberSub": "하원, 상원, 또는 대통령.",
   "wiz.decadeHead": "이 선거는 어느 연대에 둡니까?",

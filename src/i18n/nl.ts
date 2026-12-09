@@ -1358,6 +1358,8 @@ export const nl: Catalog = {
   "wiz.cancel": "Annuleren",
   "wiz.finish": "Voltooien",
   "wiz.step": "Stap {n} van {m}",
+  "wiz.stepIntro": "Inleiding",
+  "wiz.stepReview": "Overzicht",
   "wiz.chamberHead": "Welke kamer wordt gekozen?",
   "wiz.chamberSub": "Het Huis, de Senaat of het presidentschap.",
   "wiz.decadeHead": "In welk decennium valt deze verkiezing?",

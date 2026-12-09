@@ -1343,6 +1343,8 @@ export const aave: Catalog = {
   "wiz.cancel": "Cancel",
   "wiz.finish": "Finish",
   "wiz.step": "Step {n} of {m}",
+  "wiz.stepIntro": "Intro",
+  "wiz.stepReview": "Summary",
   "wiz.chamberHead": "Which chamber getting elected?",
   "wiz.chamberSub": "The House, the Senate, or the presidency.",
   "wiz.decadeHead": "Which decade this election set in?",

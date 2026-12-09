@@ -1378,6 +1378,8 @@ export const en = {
   "wiz.cancel": "Cancel",
   "wiz.finish": "Finish",
   "wiz.step": "Step {n} of {m}",
+  "wiz.stepIntro": "Introduction",
+  "wiz.stepReview": "Summary",
   "wiz.chamberHead": "Which chamber is being elected?",
   "wiz.chamberSub": "The House, the Senate, or the presidency.",
   "wiz.decadeHead": "Which decade is this election set in?",

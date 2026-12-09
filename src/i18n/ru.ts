@@ -1355,6 +1355,8 @@ export const ru: Catalog = {
   "wiz.cancel": "Отмена",
   "wiz.finish": "Готово",
   "wiz.step": "Шаг {n} из {m}",
+  "wiz.stepIntro": "Введе́ние",
+  "wiz.stepReview": "Ито́г",
   "wiz.chamberHead": "Какую палату избирают?",
   "wiz.chamberSub": "Палату представителей, Сенат или президентство.",
   "wiz.decadeHead": "В каком десятилетии эти выборы?",

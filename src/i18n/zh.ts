@@ -1374,6 +1374,8 @@ export const zh: Catalog = {
   "wiz.cancel": "取消",
   "wiz.finish": "完成",
   "wiz.step": "第 {n} 步，共 {m} 步",
+  "wiz.stepIntro": "简介",
+  "wiz.stepReview": "摘要",
   "wiz.chamberHead": "选举哪个议院？",
   "wiz.chamberSub": "众议院、参议院，或总统。",
   "wiz.decadeHead": "这场选举设在哪个十年？",

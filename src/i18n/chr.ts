@@ -1344,6 +1344,8 @@ export const chr: Catalog = {
   "wiz.cancel": "ᎠᏍᏚᎢᏍᎦ",
   "wiz.finish": "ᎠᎵᏍᏕᎸᏗ",
   "wiz.step": "ᎠᏓᏅᏖᏗ {n} ᎾᎿ {m}",
+  "wiz.stepIntro": "ᎢᎬᏱᏱ",
+  "wiz.stepReview": "ᎠᎦᏔᎲᏍᏗ",
   "wiz.chamberHead": "ᎦᏙ ᎤᏪᏅᏒ ᎠᏓᏎᎯ?",
   "wiz.chamberSub": "ᎤᏪᏅᏒ, ᏌᏃᏘ, ᎠᎴ ᎤᎬᏫᏳᎯ.",
   "wiz.decadeHead": "ᎦᏙ ᏑᏕᏘᏴᏓ ᎯᎠ ᏓᎾᏓᏑᏰᏍᎬ?",

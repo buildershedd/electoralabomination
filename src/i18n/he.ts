@@ -1355,6 +1355,8 @@ export const he: Catalog = {
   "wiz.cancel": "ביטול",
   "wiz.finish": "סיום",
   "wiz.step": "שלב {n} מתוך {m}",
+  "wiz.stepIntro": "מבוא",
+  "wiz.stepReview": "סיכום",
   "wiz.chamberHead": "איזה בית נבחר?",
   "wiz.chamberSub": "בית הנבחרים, הסנאט או הנשיאות.",
   "wiz.decadeHead": "באיזה עשור הבחירות האלה?",

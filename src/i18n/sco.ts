@@ -1359,6 +1359,8 @@ export const sco: Catalog = {
   "wiz.cancel": "Cancel",
   "wiz.finish": "Finish",
   "wiz.step": "Step {n} o {m}",
+  "wiz.stepIntro": "Forewird",
+  "wiz.stepReview": "Owerview",
   "wiz.chamberHead": "Whit chamber is bein electit?",
   "wiz.chamberSub": "The Hoose, the Senate, or the presidency.",
   "wiz.decadeHead": "Whit decade is this election set in?",

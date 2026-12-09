@@ -1355,6 +1355,8 @@ export const es: Catalog = {
   "wiz.cancel": "Cancelar",
   "wiz.finish": "Finalizar",
   "wiz.step": "Paso {n} de {m}",
+  "wiz.stepIntro": "Introducción",
+  "wiz.stepReview": "Resumen",
   "wiz.chamberHead": "¿Qué cámara se elige?",
   "wiz.chamberSub": "La Cámara, el Senado o la presidencia.",
   "wiz.decadeHead": "¿En qué década se sitúa esta elección?",

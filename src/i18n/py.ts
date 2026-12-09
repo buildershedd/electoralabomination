@@ -1343,6 +1343,8 @@ export const py: Catalog = {
   "wiz.cancel": "Qǔ xiāo",
   "wiz.finish": "Wán chéng",
   "wiz.step": "Dì {n} bù, gòng {m} bù",
+  "wiz.stepIntro": "Jiǎn jiè",
+  "wiz.stepReview": "Zhāi yào",
   "wiz.chamberHead": "Xuǎn jǔ nǎ ge yì yuàn?",
   "wiz.chamberSub": "Zhòng yì yuàn, cān yì yuàn, huò zǒng tǒng.",
   "wiz.decadeHead": "Zhè chǎng xuǎn jǔ shè zài nǎ ge shí nián?",

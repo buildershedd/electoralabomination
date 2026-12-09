@@ -1,6 +1,6 @@
 // Aero's setup wizard: a Windows 7 install-style window. Nothing is written to the
 // election until Finish. Cancel, the close box and Escape leave it as it was.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Baseline, Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
 import { nearestPreset, sizePresets, DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
@@ -20,6 +20,16 @@ const SYSTEMS: Record<Chamber, System[]> = {
   senate: ["fptp", "pr", "mmp", "parallel"],
   president: ["wta", "fptp", "pr"],
 };
+
+/** Which real setup flow the wizard imitates in the current theme. Each kind lays out the same
+ *  parts (title bar, step list, pages, buttons) the way that system did; the "paper" kind is
+ *  the editorial themes, each dressed in its own stylesheet. */
+type WizKind = "aero" | "win97" | "metro" | "fluent" | "aqua" | "glass" | "adwaita" | "material" | "dos" | "paper";
+const WIZ_KIND: Record<string, WizKind> = {
+  aero: "aero", view: "aero", redmond: "win97", metro: "metro", fluent: "fluent", aqua: "aqua",
+  glass: "glass", adwaita: "adwaita", material: "material", terminal: "dos",
+};
+const wizKind = (id: string): WizKind => WIZ_KIND[id.replace(/-dark$/, "")] ?? "paper";
 
 type Step = "welcome" | "chamber" | "decade" | "system" | "size" | "places" | "base" | "parties" | "issues" | "tickets" | "review";
 
@@ -46,6 +56,32 @@ interface Draft {
   baseTurnout: Partial<Record<string, number>>;
   groupTurnout: Partial<Record<string, number>>;
   tickets: Record<string, Ticket>;
+}
+
+/** short names for the step list (the Mac installer's sidebar, the stepper in some themes) */
+const STEP_NAME: Record<Step, Key> = {
+  welcome: "wiz.stepIntro", chamber: "tab.chamber", decade: "tab.decade", system: "tab.system", size: "tab.size", places: "tab.places",
+  base: "tab.baseline", parties: "tab.parties", issues: "tab.issues", tickets: "tab.tickets", review: "wiz.stepReview",
+};
+
+/** the welcome and page art for the themes that show one (Windows 11, Windows 2000): a ballot card and bars */
+function WizArt() {
+  return (
+    <svg viewBox="0 0 160 128" aria-hidden="true" focusable="false">
+      <rect className="wa-card" x="26" y="14" width="92" height="104" rx="8" />
+      <rect className="wa-line" x="40" y="32" width="52" height="6" rx="3" />
+      <rect className="wa-line" x="40" y="46" width="64" height="6" rx="3" />
+      <circle className="wa-oval" cx="46" cy="70" r="6" />
+      <rect className="wa-line" x="58" y="67" width="40" height="6" rx="3" />
+      <circle className="wa-oval on" cx="46" cy="90" r="6" />
+      <rect className="wa-line" x="58" y="87" width="34" height="6" rx="3" />
+      <rect className="wa-bar b1" x="106" y="70" width="12" height="40" rx="3" />
+      <rect className="wa-bar b2" x="122" y="54" width="12" height="56" rx="3" />
+      <rect className="wa-bar b3" x="138" y="84" width="12" height="26" rx="3" />
+      <circle className="wa-tick" cx="118" cy="26" r="14" />
+      <path className="wa-tick-mark" d="M111 26.5l5 5 9-10" />
+    </svg>
+  );
 }
 
 const listeners = new Set<() => void>();
@@ -148,6 +184,7 @@ function finish(d: Draft, _s: Settings) {
 }
 
 function Wizard({ onClose }: { onClose: () => void }) {
+  const kind = wizKind(useTheme().id);
   const origin = useRef(getState().settings);
   const [d, setD] = useState<Draft>(() => fromSettings(origin.current));
   const [step, setStep] = useState<Step>("welcome");
@@ -165,6 +202,12 @@ function Wizard({ onClose }: { onClose: () => void }) {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
+      // the text-mode setup screen: F3 goes back, as its status line says
+      if (e.key === "F3" && kindRef.current === "dos") {
+        e.preventDefault();
+        goRef.current(-1);
+        return;
+      }
       if (e.key !== "Escape") return;
       e.preventDefault();
       onClose();
@@ -180,6 +223,10 @@ function Wizard({ onClose }: { onClose: () => void }) {
     const i = steps.indexOf(step);
     setStep(steps[Math.min(steps.length - 1, Math.max(0, (i < 0 ? 0 : i) + delta))]);
   };
+  const goRef = useRef(go);
+  goRef.current = go;
+  const kindRef = useRef(kind);
+  kindRef.current = kind;
 
   const setDecade = (id: DecadeId) => {
     setD((cur) => {
@@ -642,37 +689,65 @@ function Wizard({ onClose }: { onClose: () => void }) {
       </>
     );
 
+  const pages = steps.length - 1;
+  const vars = { "--wiz-at": at, "--wiz-n": pages, "--wiz-i": at + 1, "--wiz-len": steps.length } as CSSProperties;
   return (
-    <div className="wiz-back">
-      <div className="wiz" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+    <div className={`wiz-back wk-${kind}`}>
+      <div className={`wiz wk-${kind}`} role="dialog" aria-modal="true" aria-labelledby="wiz-title" data-step={step} style={vars}>
         <div className="wiz-titlebar">
-          {at > 0 ? (
-            <button type="button" className="wiz-up" aria-label={t("wiz.back")} onClick={() => go(-1)} />
-          ) : (
-            <span className="wiz-up gone" aria-hidden="true" />
-          )}
+          <button type="button" className="wiz-up" aria-label={t("wiz.back")} disabled={at === 0} onClick={() => go(-1)} />
           <span className="wiz-mark" aria-hidden="true" />
           <span id="wiz-title">{t("wiz.title")}</span>
+          <span className="wiz-lights" aria-hidden="true">
+            <i />
+            <i />
+          </span>
           <button type="button" className="wiz-x" aria-label={t("chrome.close")} onClick={onClose} />
         </div>
-        {step === "welcome" ? (
-          <div className="wiz-welcome">
-            <div className="wiz-side" aria-hidden="true" />
-            <div className="wiz-welcome-body">{body}</div>
+        <div className="wiz-progress" aria-hidden="true">
+          <span />
+        </div>
+        <div className="wiz-frame">
+          <ol className="wiz-steps">
+            {steps.map((x, i) => (
+              <li key={x} className={i < at ? "done" : i === at ? "now" : undefined} aria-current={i === at ? "step" : undefined}>
+                {t(STEP_NAME[x])}
+              </li>
+            ))}
+          </ol>
+          <div className="wiz-art" aria-hidden="true">
+            <WizArt />
           </div>
-        ) : (
-          <>
-            <header className="wiz-head">
-              <h2>{head[step][0]}</h2>
-              {head[step][1] && <p>{head[step][1]}</p>}
-            </header>
-            <div className="wiz-body">{body}</div>
-          </>
-        )}
+          <div className="wiz-page">
+            {step === "welcome" ? (
+              <div className="wiz-welcome">
+                <div className="wiz-side" aria-hidden="true">
+                  <WizArt />
+                </div>
+                <div className="wiz-welcome-body">{body}</div>
+              </div>
+            ) : (
+              <>
+                <header className="wiz-head">
+                  <span className="wiz-count">{t("wiz.step", { n: at, m: pages })}</span>
+                  <h2>{head[step][0]}</h2>
+                  {head[step][1] && <p>{head[step][1]}</p>}
+                  <span className="wiz-icon" aria-hidden="true">
+                    <WizArt />
+                  </span>
+                </header>
+                <div className="wiz-body">{body}</div>
+              </>
+            )}
+          </div>
+        </div>
         <div className="wiz-cmd">
+          <button type="button" className="wiz-btn wiz-prev" disabled={at === 0} onClick={() => go(-1)}>
+            {t("wiz.back")}
+          </button>
           <button
             type="button"
-            className="wiz-btn default wiz-next"
+            className={`wiz-btn default wiz-next${last ? " last" : ""}`}
             ref={nextBtn}
             onClick={() => {
               if (last) {
@@ -683,7 +758,9 @@ function Wizard({ onClose }: { onClose: () => void }) {
           >
             {t(last ? "wiz.finish" : "wiz.next")}
           </button>
-          <button type="button" className="wiz-btn wiz-cancel" onClick={onClose}>{t("wiz.cancel")}</button>
+          <button type="button" className="wiz-btn wiz-cancel" onClick={onClose}>
+            {t("wiz.cancel")}
+          </button>
         </div>
       </div>
     </div>

@@ -9,6 +9,7 @@ import themesRetroCss from "../themes-retro.css?url";
 import themesKitCss from "../themes-kit.css?url";
 import themesHigCss from "../themes-hig.css?url";
 import themesWinCss from "../themes-win.css?url";
+import themesWizardCss from "../themes-wizard.css?url";
 import themesMobileCss from "../themes-mobile.css?url";
 import themesChromeCss from "../themes-chrome.css?url";
 
@@ -44,6 +45,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesKitCss },
       { rel: "stylesheet", href: themesHigCss },
       { rel: "stylesheet", href: themesWinCss },
+      { rel: "stylesheet", href: themesWizardCss },
       { rel: "stylesheet", href: themesMobileCss },
       { rel: "stylesheet", href: themesChromeCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },

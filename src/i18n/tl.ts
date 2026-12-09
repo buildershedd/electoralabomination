@@ -1343,6 +1343,8 @@ export const tl: Catalog = {
   "wiz.cancel": "Kanselahin",
   "wiz.finish": "Tapos",
   "wiz.step": "Hakbang {n} ng {m}",
+  "wiz.stepIntro": "Panimula",
+  "wiz.stepReview": "Buod",
   "wiz.chamberHead": "Aling kapulungan ang ihahalal?",
   "wiz.chamberSub": "Ang Kapulungan, ang Senado, o ang pagkapangulo.",
   "wiz.decadeHead": "Sa aling dekada nakalagay ang halalang ito?",

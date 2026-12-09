@@ -1360,6 +1360,8 @@ export const jam: Catalog = {
   "wiz.cancel": "Kiansl",
   "wiz.finish": "Finish",
   "wiz.step": "Stap {n} out a {m}",
+  "wiz.stepIntro": "Intraduckshan",
+  "wiz.stepReview": "Sumari",
   "wiz.chamberHead": "Wich chienba dem a ilek?",
   "wiz.chamberSub": "Di Ous, di Sinat, ar di prezidensi.",
   "wiz.decadeHead": "Wich deked dis ilekshan set ina?",

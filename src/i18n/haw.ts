@@ -1343,6 +1343,8 @@ export const haw: Catalog = {
   "wiz.cancel": "Hoʻōki",
   "wiz.finish": "Pau",
   "wiz.step": "Kapuaʻi {n} o {m}",
+  "wiz.stepIntro": "Hoʻolauna",
+  "wiz.stepReview": "Hōʻuluʻulu",
   "wiz.chamberHead": "He aha ka hale e koho ʻia?",
   "wiz.chamberSub": "Ka Hale, ka ʻAha Kenekoa, a i ʻole ka pelekikena.",
   "wiz.decadeHead": "Ma ke kenekulia hea kēia koho?",

@@ -1357,6 +1357,8 @@ export const la: Catalog = {
   "wiz.cancel": "Omitte",
   "wiz.finish": "Finis",
   "wiz.step": "Gradus {n} ex {m}",
+  "wiz.stepIntro": "Prooemium",
+  "wiz.stepReview": "Summarium",
   "wiz.chamberHead": "Quae curia eligitur?",
   "wiz.chamberSub": "Domus, senatus, aut praesidentia.",
   "wiz.decadeHead": "Quod decennium huic electioni est?",
