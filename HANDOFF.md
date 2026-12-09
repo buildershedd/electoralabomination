@@ -4,6 +4,16 @@ Newest entry first. Each agent adds one entry when it pushes: date, who, what ch
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
 
+
+## 2026-12-09 — Claude: boundaries editor, phase 2 (the editor)
+
+- `src/ui/Borders.tsx`: "Edit borders" button under the results (next to "Create infobox") opens a full-screen editor. Tools: paint counties (click or drag), paint whole states (merge a state into the brush), pick a state off the map, move the map; wheel/pinch zoom, + − and whole-map buttons; undo/redo (Ctrl+Z / Ctrl+Shift+Z, one step per stroke); keys B F I H.
+- Side list: every state with people and the seats it would get, new-state button, inline rename (name, abbreviation), delete with "give its land to…", restore for deleted states, "No state" brush, find-a-county box. Warns about states split into more pieces than on the real map and about land left with no state. Apply writes `settings.borders`; Cancel drops the draft.
+- Neighbouring states never share a colour (greedy colouring on county adjacency).
+- Main map follows the edit: fills, state lines (`editedStateLines` in mapdraw.ts), hover and click use the edited owner. `sim.defFor(id)` gives the edited entity; districts for edited states come from `sim.editedPlanByKey`.
+- Strings `bd.*` in all 24 catalogs.
+- Not yet: opening an edited state to see its own counties/precincts/districts on the map, precinct-level carving, and editing districts by hand (phase 3); the auto-generate-districts button (phase 4).
+
 ## 2026-12-09 — Claude: boundaries editor, phase 1 (engine core)
 
 - `src/engine/borders.ts`: the edit is `settings.borders` = {moves: county FIPS → state id or "" (no state), added: [{id "N1"…, name, short}], removed}. Pure operations: moveCounties, addState, deleteState (merge into another state or leave unassigned), restoreState, renameState; checks statePieces (contiguity) and maxDeviation.
