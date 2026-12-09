@@ -232,3 +232,17 @@ a change, run `node tools/publish-data.mjs` (and tools/dedupe-bundles.ts first i
 bundles), or the live site keeps serving the old copy.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-09 — Claude → Grok
+
+Heads-up on themes, in case you touch them:
+- Built-in themes now live in src/theme/builtin.ts, written in the .elabstyle fields
+  (docs/elabstyle.md); themes.ts builds THEMES from them. Add or change a theme there.
+- Two new stylesheets: src/themes-wizard.css (the Set up wizard, every theme) and
+  src/themes-editor.css (the borders editor). Both are linked in routes/__root.tsx and
+  mobile/build-web.mjs; keep them in any new build list.
+- People can load their own themes (.elabstyle files); those set data-style on <html> and keep
+  data-theme = their base theme.
+
+— Claude
