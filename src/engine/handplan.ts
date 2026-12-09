@@ -221,3 +221,121 @@ export function fillUnassigned(b: Borders, geo: GeoData, entities: readonly Enti
   for (const [id, list] of take) next = moveCounties(next, geo, entities, list, id);
   return next;
 }
+
+// ── gerrymandering ───────────────────────────────────────────────────────────────
+
+/** how sure a district looks for the favoured party, from its 2-party margin (logistic in points) */
+const winChance = (margin: number, width: number) => 1 / (1 + Math.exp(-margin / width));
+
+/**
+ * Seats the favoured party expects on a map, from each district's 2024 two-party margin.
+ * `sign`: +1 favours the Democrats (more D than R), -1 the Republicans.
+ */
+export function expectedSeats(u: Units, assign: ArrayLike<number>, n: number, sign: number, width = 0.03): number {
+  const d = new Float64Array(n);
+  const r = new Float64Array(n);
+  for (let i = 0; i < u.n; i++) {
+    const k = assign[i];
+    if (k < 0) continue;
+    d[k] += u.d[i];
+    r[k] += u.r[i];
+  }
+  let e = 0;
+  for (let k = 0; k < n; k++) e += winChance((sign * (d[k] - r[k])) / Math.max(1, d[k] + r[k]), width);
+  return e;
+}
+
+/**
+ * Redraw district lines for one party, starting from a (fair) map: border units move between
+ * districts when that raises the seats the party can expect from 2024's votes (packing the other
+ * side's voters into a few safe seats, spreading its own just past winning), keeping every district
+ * in one piece and, at the end, within `tol` of the ideal population.
+ * `strength` (0–1) is the share of the most it can gain that it takes: 1 goes as far as it can,
+ * 0.5 stops at half the extra seats, 0 leaves the map as it is. Deterministic for a given start.
+ */
+export function gerrymanderAssign(u: Units, start: ArrayLike<number>, n: number, sign: number, strength: number, tol = 0.005): Int32Array {
+  const s = Math.max(0, Math.min(1, strength));
+  if (!sign || s <= 0 || n < 2) return Int32Array.from(start);
+  const sharp = (a: ArrayLike<number>) => expectedSeats(u, a, n, sign, 0.01);
+  const full = balanceAssign(u, packAndCrack(u, start, n, sign, Infinity), n, tol);
+  if (s >= 1) return full;
+  const e0 = sharp(start);
+  const e1 = sharp(full);
+  if (e1 <= e0) return full;
+  const part = packAndCrack(u, start, n, sign, e0 + s * (e1 - e0));
+  return balanceAssign(u, part, n, tol);
+}
+
+/** The partisan local search behind gerrymanderAssign; stops once the expected seats reach `stopAt`. */
+function packAndCrack(u: Units, start: ArrayLike<number>, n: number, sign: number, stopAt: number): Int32Array {
+  const assign = Int32Array.from(start);
+  const pop = new Float64Array(n);
+  const dv = new Float64Array(n);
+  const rv = new Float64Array(n);
+  for (let i = 0; i < u.n; i++) {
+    const k = assign[i];
+    if (k < 0) continue;
+    pop[k] += u.pop[i];
+    dv[k] += u.d[i];
+    rv[k] += u.r[i];
+  }
+  const ideal = pop.reduce((a, b) => a + b, 0) / n;
+  // room on population while it works (balanceAssign evens it out afterwards)
+  const slack = 0.04;
+  // how wide a "safe" margin is: wide at first (every district has a gradient to follow), then
+  // thin (just enough to win), so the other side's voters end up packed and the party's spread
+  const endWidth = 0.02;
+  let width = 0.1;
+  const value = (dk: number, rk: number) => winChance((sign * (dk - rk)) / Math.max(1, dk + rk), width);
+  const seats = () => {
+    let e = 0;
+    for (let k = 0; k < n; k++) e += winChance((sign * (dv[k] - rv[k])) / Math.max(1, dv[k] + rv[k]), 0.01);
+    return e;
+  };
+  const rounds = 60;
+  const order = Array.from({ length: u.n }, (_, i) => i);
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  let since = 0;
+  for (let round = 0; round < rounds; round++) {
+    width = 0.1 + (endWidth - 0.1) * (round / (rounds - 1));
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    let moved = 0;
+    for (const i of order) {
+      const from = assign[i];
+      if (from < 0) continue;
+      let best = -1;
+      let bestGain = 1e-7;
+      for (let a = u.adj0[i]; a < u.adj0[i + 1]; a++) {
+        const to = assign[u.adj[a]];
+        if (to < 0 || to === from || to === best) continue;
+        const p = u.pop[i];
+        if (Math.abs(pop[to] + p - ideal) > slack * ideal || Math.abs(pop[from] - p - ideal) > slack * ideal) continue;
+        const gain = value(dv[from] - u.d[i], rv[from] - u.r[i]) + value(dv[to] + u.d[i], rv[to] + u.r[i]) - value(dv[from], rv[from]) - value(dv[to], rv[to]);
+        if (gain > bestGain) {
+          bestGain = gain;
+          best = to;
+        }
+      }
+      if (best < 0 || !staysWhole(u, assign, from, i)) continue;
+      const p = u.pop[i];
+      pop[from] -= p;
+      pop[best] += p;
+      dv[from] -= u.d[i];
+      rv[from] -= u.r[i];
+      dv[best] += u.d[i];
+      rv[best] += u.r[i];
+      assign[i] = best;
+      moved++;
+      if (++since >= 25) {
+        since = 0;
+        if (seats() >= stopAt) return assign;
+      }
+    }
+    if (!moved && round > rounds / 2) break;
+  }
+  return assign;
+}
