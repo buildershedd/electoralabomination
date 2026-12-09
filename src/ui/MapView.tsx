@@ -18,14 +18,20 @@ export interface MapMark {
   x: number;
   y: number;
   name: string;
+  /** 0 the largest cities … 2 smaller cities, 3 towns */
+  tier: 0 | 1 | 2 | 3;
+  /** order of importance within its tier (0 first) */
+  rank: number;
 }
 /** Reference layer. Coordinates are map units. Not pickable. */
 export interface MapOverlay {
-  roads: Path2D | null;
+  /** trunk, major and minor roads, each one path */
+  roads: [Path2D, Path2D, Path2D] | null;
   cities: MapMark[];
   towns: MapMark[];
   ink: string;
   halo: string;
+  dark: boolean;
 }
 
 interface Props {
@@ -125,53 +131,148 @@ function textureTile(t: NonNullable<MapLook["texture"]>, dpr: number): HTMLCanva
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Cities, towns and roads. Screen-pixel sizes, culled to the camera, labels kept apart. */
-function drawOverlay(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefined, s: number, view: Rect) {
+/** rgba() of a colour at an alpha */
+function withAlpha(c: string, a: number) {
+  const [r, g, b] = rgbOf(c);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/** Road widths in screen px: they grow with the zoom, gently, and the minor roads come in later. */
+const ROAD = [
+  { base: 0.8, from: 0, full: 0 },
+  { base: 0.55, from: 1.0, full: 1.4 },
+  { base: 0.42, from: 2.0, full: 2.6 },
+] as const;
+
+/**
+ * Roads, under the borders and the labels: muted, thin when the map is small, cased like a map's
+ * roads once there is room (a pale line edged with the ink), drawn widest class last so junctions
+ * join cleanly.
+ */
+function drawRoads(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefined, s: number, land: Path2D | null) {
+  if (!ov?.roads || s <= 0) return;
+  const grow = Math.min(6, Math.max(1, s / 0.8)) ** 0.55;
+  const cased = s >= 1.5;
+  const core = ov.dark ? withAlpha(ov.ink, 0.62) : withAlpha(ov.halo, 0.95);
+  const edge = ov.dark ? withAlpha(ov.halo, 0.75) : withAlpha(ov.ink, 0.3);
+  const thin = withAlpha(ov.ink, ov.dark ? 0.42 : 0.36);
+  g.save();
+  // only over land: the simplified runs cut corners over bays and lakes
+  if (land) g.clip(land);
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  const order = [2, 1, 0] as const;
+  for (const c of order) {
+    const r = ROAD[c];
+    if (s < r.from) continue;
+    const fade = r.full > r.from ? Math.min(1, (s - r.from) / (r.full - r.from)) : 1;
+    const w = r.base * grow;
+    g.globalAlpha = fade;
+    if (cased && c < 2) {
+      g.strokeStyle = edge;
+      g.lineWidth = (w + 1.6) / s;
+      g.stroke(ov.roads[c]);
+      g.strokeStyle = core;
+      g.lineWidth = w / s;
+      g.stroke(ov.roads[c]);
+    } else {
+      g.strokeStyle = cased ? withAlpha(ov.ink, ov.dark ? 0.5 : 0.42) : thin;
+      g.lineWidth = w / s;
+      g.stroke(ov.roads[c]);
+    }
+  }
+  g.restore();
+}
+
+/** When each tier of place shows its symbol and its name (screen px per map unit). */
+const PLACE = [
+  { dot: 0, label: 0.32, r: 3.6, font: 600, size: 13 },
+  { dot: 0.55, label: 0.85, r: 2.9, font: 500, size: 12 },
+  { dot: 0.95, label: 1.4, r: 2.4, font: 400, size: 11 },
+  { dot: 1.7, label: 2.6, r: 1.8, font: 400, size: 10.5 },
+] as const;
+
+/**
+ * Cities and towns: a symbol sized by tier (the largest a ringed dot), and a name with a halo,
+ * placed right, left, above or below its symbol, wherever it hits no other name or symbol;
+ * names that fit nowhere are left out. The most important places are placed first.
+ */
+function drawOverlay(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefined, s: number, view: Rect, onLand?: (x: number, y: number) => boolean) {
   if (!ov || s <= 0) return;
   const [x0, y0, x1, y1] = view;
-  if (ov.roads) {
-    g.save();
-    g.globalAlpha = 0.55;
-    g.strokeStyle = ov.ink;
-    g.lineWidth = 1.15 / s;
-    g.lineJoin = "round";
-    g.lineCap = "round";
-    g.stroke(ov.roads);
-    g.restore();
-  }
+  const pad = 6 / s;
+  const marks = [...ov.cities, ...ov.towns]
+    .filter((m) => s >= PLACE[m.tier].dot && m.x >= x0 - pad && m.x <= x1 + pad && m.y >= y0 - pad && m.y <= y1 + pad && (!onLand || onLand(m.x, m.y)))
+    .sort((a, b) => a.tier - b.tier || a.rank - b.rank);
+  if (!marks.length) return;
   const font = typeof document !== "undefined" ? getComputedStyle(document.body).fontFamily || "sans-serif" : "sans-serif";
-  const placed: { x: number; y: number }[] = [];
-  const near = (x: number, y: number) => {
-    const min = (16 / s) * (16 / s);
-    for (const p of placed) {
-      const dx = p.x - x;
-      const dy = p.y - y;
-      if (dx * dx + dy * dy < min) return true;
-    }
+  type Box = [number, number, number, number];
+  const boxes: Box[] = [];
+  const hits = (b: Box) => {
+    for (const o of boxes) if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return true;
     return false;
   };
-  const dots = (marks: MapMark[], rpx: number, label: boolean) => {
-    const rad = rpx / s;
-    g.font = `${11 / s}px ${font}`;
-    g.textAlign = "left";
-    g.textBaseline = "middle";
-    g.lineWidth = 3 / s;
-    for (const m of marks) {
-      if (m.x < x0 - 8 || m.x > x1 + 8 || m.y < y0 - 8 || m.y > y1 + 8) continue;
+  // symbols shrink a little on a small map
+  const k = Math.min(1.15, Math.max(0.8, 0.7 + 0.3 * (s / 0.8)));
+  // every symbol claims its own space first, so a name never covers another place
+  for (const m of marks) {
+    const r = (PLACE[m.tier].r * k + 1.5) / s;
+    boxes.push([m.x - r, m.y - r, m.x + r, m.y + r]);
+  }
+  g.save();
+  g.lineJoin = "round";
+  g.miterLimit = 2;
+  // symbols: ink with a halo ring; the largest cities a ring round a dot
+  for (const m of marks) {
+    const r = (PLACE[m.tier].r * k) / s;
+    g.beginPath();
+    g.arc(m.x, m.y, r + 1.3 / s, 0, Math.PI * 2);
+    g.fillStyle = ov.halo;
+    g.fill();
+    g.beginPath();
+    g.arc(m.x, m.y, r, 0, Math.PI * 2);
+    g.fillStyle = ov.ink;
+    g.fill();
+    if (m.tier === 0) {
       g.beginPath();
-      g.fillStyle = ov.ink;
-      g.arc(m.x, m.y, rad, 0, Math.PI * 2);
+      g.arc(m.x, m.y, r * 0.5, 0, Math.PI * 2);
+      g.fillStyle = ov.halo;
       g.fill();
-      if (!label || near(m.x, m.y)) continue;
-      placed.push(m);
-      g.strokeStyle = ov.halo;
-      g.strokeText(m.name, m.x + rad * 2.2, m.y);
-      g.fillStyle = ov.ink;
-      g.fillText(m.name, m.x + rad * 2.2, m.y);
     }
-  };
-  if (ov.towns.length && s > 0.85) dots(ov.towns, 1.6, s > 1.6);
-  if (ov.cities.length) dots(ov.cities, 2.4, s > 0.45);
+  }
+  // names
+  g.textBaseline = "middle";
+  for (const m of marks) {
+    const t = PLACE[m.tier];
+    if (s < t.label || !m.name) continue;
+    const size = t.size / s;
+    g.font = `${t.font} ${size}px ${font}`;
+    const w = g.measureText(m.name).width;
+    const h = size * 1.15;
+    const gapx = (t.r * k + 3.5) / s;
+    const gapy = (t.r * k + 2) / s;
+    const tries: [number, number, CanvasTextAlign, Box][] = [
+      [m.x + gapx, m.y, "left", [m.x + gapx, m.y - h / 2, m.x + gapx + w, m.y + h / 2]],
+      [m.x - gapx, m.y, "right", [m.x - gapx - w, m.y - h / 2, m.x - gapx, m.y + h / 2]],
+      [m.x, m.y - gapy - h / 2, "center", [m.x - w / 2, m.y - gapy - h, m.x + w / 2, m.y - gapy]],
+      [m.x, m.y + gapy + h / 2, "center", [m.x - w / 2, m.y + gapy, m.x + w / 2, m.y + gapy + h]],
+    ];
+    const room = 2 / s;
+    for (const [tx, ty, align, b] of tries) {
+      if (b[0] < x0 + room || b[2] > x1 - room || b[1] < y0 + room || b[3] > y1 - room) continue;
+      const grown: Box = [b[0] - room, b[1] - room, b[2] + room, b[3] + room];
+      if (hits(grown)) continue;
+      boxes.push(grown);
+      g.textAlign = align;
+      g.lineWidth = (m.tier === 3 ? 2.6 : 3.2) / s;
+      g.strokeStyle = ov.halo;
+      g.strokeText(m.name, tx, ty);
+      g.fillStyle = ov.ink;
+      g.fillText(m.name, tx, ty);
+      break;
+    }
+  }
+  g.restore();
 }
 
 /**
@@ -339,6 +440,8 @@ export default function MapView(props: Props) {
         }
       };
       drawItems(p.base);
+      const showDetail = full && p.detail;
+      if (!showDetail && p.overlay?.roads) drawRoads(g, p.overlay, s, unionOf(p.base));
       for (const l of p.lines ?? []) {
         g.strokeStyle = l.color;
         g.lineWidth = l.width / s;
@@ -351,7 +454,6 @@ export default function MapView(props: Props) {
         for (const b of p.boxes) g.strokeRect(b.rect[0], b.rect[1], b.rect[2] - b.rect[0], b.rect[3] - b.rect[1]);
         g.globalAlpha = 1;
       }
-      const showDetail = full && p.detail;
       if (showDetail) {
         if (p.detailClip) {
           g.save();
@@ -372,6 +474,7 @@ export default function MapView(props: Props) {
         }
         drawItems(p.detail!);
         if (p.detailClip) g.restore();
+        if (p.overlay?.roads) drawRoads(g, p.overlay, s, unionOf(p.base));
       }
       // over the land: a colour multiplied in, a printed texture, a sheen from the top of the frame
       if (look && (look.tint || look.texture || look.gloss) && p.base.length) {
@@ -480,7 +583,25 @@ export default function MapView(props: Props) {
           g.lineWidth = l.width / s;
           g.stroke(l.path);
         }
-      drawOverlay(g, p.overlay, s, rect.current);
+      {
+        // a place shows only on land: the id raster says what is drawn under each point
+        const ib = idBuf.current;
+        const onLand = ib
+          ? (x: number, y: number) => {
+              const px = Math.round(ib.dpr * (s * x + tx));
+              const py = Math.round(ib.dpr * (s * y + ty));
+              const r = Math.max(1, Math.round(1.5 * ib.dpr));
+              for (let dy = -r; dy <= r; dy += r)
+                for (let dx = -r; dx <= r; dx += r) {
+                  const X = px + dx;
+                  const Y = py + dy;
+                  if (X >= 0 && Y >= 0 && X < ib.w && Y < ib.h && ib.ids[Y * ib.w + X] >= 0) return true;
+                }
+              return false;
+            }
+          : undefined;
+        drawOverlay(g, p.overlay, s, rect.current, onLand);
+      }
       // keep the finished picture for smooth panning
       const snap = cache.current?.img ?? document.createElement("canvas");
       snap.width = c.width;

@@ -1,5 +1,7 @@
 // Cities, towns and roads for the results map. Natural Earth (public domain):
 // populated places (50m) and roads (10m, major and secondary highways).
+// Each place gets c (cities) and t (towns) as [x, y, name] in map tenths, least important first,
+// with cp / tp (population in thousands) beside them, and r (road runs) with rt (class per run).
 // US points use the same Albers USA as the county map. Expanded places use the
 // same box fit as tools/prep-admin.py. Run: node tools/prep-reference.mjs
 import { readFileSync, writeFileSync } from "node:fs";
@@ -8,6 +10,8 @@ import { geoAlbersUsa } from "d3-geo";
 const root = new URL("..", import.meta.url).pathname;
 const albers = geoAlbersUsa().scale(1300).translate([487.5, 305]);
 const ROAD_TYPES = new Set(["Major Highway", "Secondary Highway", "Beltway", "Bypass"]);
+// the map's road classes: 0 trunk, 1 major, 2 minor (written as "rt", one per run)
+const ROAD_CLASS = { "Major Highway": 0, Beltway: 0, "Secondary Highway": 1, Bypass: 2 };
 
 const geo = JSON.parse(readFileSync(root + "src/data/expandedGeo.json", "utf8"));
 const map = JSON.parse(readFileSync(root + "src/data/expandedMap.json", "utf8"));
@@ -130,7 +134,10 @@ for (const f of placesFc.features) {
     if (a[0] < -80 || a[0] > 1100 || a[1] < -40 || a[1] > 700) continue;
     xy = a;
   }
-  bucket(id)[city ? "c" : "t"].push([q(xy[0]), q(xy[1]), name]);
+  const b = bucket(id);
+  b[city ? "c" : "t"].push([q(xy[0]), q(xy[1]), name]);
+  // population in thousands, beside each point, so the map sizes places by it
+  (b[city ? "cp" : "tp"] ??= []).push(Math.round(pop / 1000));
   if (city) cities++; else towns++;
 }
 
@@ -146,7 +153,12 @@ for (const f of roads.features) {
     const flush = () => {
       if (run.length >= 2) {
         const flatRun = flat(run);
-        if (flatRun) { bucket(hostId).r.push(flatRun); segs++; }
+        if (flatRun) {
+          const b = bucket(hostId);
+          b.r.push(flatRun);
+          (b.rt ??= []).push(ROAD_CLASS[f.properties.type] ?? 2);
+          segs++;
+        }
       }
       run = [];
     };

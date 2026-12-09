@@ -16,6 +16,7 @@ import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
+import { addSmooth, cityTier, roadStrokes } from "./maproads.ts";
 import { editedShapes } from "./editedShapes.ts";
 import { clipRing, countyPaths, editedStateLines, ownedLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
@@ -994,7 +995,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const ref = getMapRef();
     if (!ref) return null;
     const akBox = geo.stateBBox.get("02");
-    const roads = refs.roads ? new Path2D() : null;
+    const roads: [Path2D, Path2D, Path2D] | null = refs.roads ? [new Path2D(), new Path2D(), new Path2D()] : null;
     const cities: MapOverlay["cities"] = [];
     const towns: MapOverlay["towns"] = [];
     const placePt = (x: number, y: number): [number, number, boolean] => {
@@ -1004,35 +1005,21 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     };
     for (const [id, place] of Object.entries(ref)) {
       if (id !== "us" && !expanded) continue;
+      // the lists run from the least to the most important place
       if (refs.cities)
-        for (const [x10, y10, name] of place.c) {
+        place.c.forEach(([x10, y10, name], i) => {
           const [x, y] = placePt(x10 / 10, y10 / 10);
-          cities.push({ x, y, name: featureName(name) });
-        }
+          const rank = place.c.length - 1 - i;
+          cities.push({ x, y, name: featureName(name), tier: cityTier(rank, place.c.length, place.cp?.[i]), rank });
+        });
       if (refs.towns)
-        for (const [x10, y10, name] of place.t) {
+        place.t.forEach(([x10, y10, name], i) => {
           const [x, y] = placePt(x10 / 10, y10 / 10);
-          towns.push({ x, y, name: featureName(name) });
-        }
-      if (roads)
-        for (const run of place.r) {
-          let started = false;
-          let prevAk = false;
-          let px = 0;
-          let py = 0;
-          for (let i = 0; i + 1 < run.length; i += 2) {
-            const [x, y, ak] = placePt(run[i] / 10, run[i + 1] / 10);
-            const jump = started && (ak !== prevAk || Math.hypot(x - px, y - py) > 80);
-            if (!started || jump) roads.moveTo(x, y);
-            else roads.lineTo(x, y);
-            started = true;
-            prevAk = ak;
-            px = x;
-            py = y;
-          }
-        }
+          towns.push({ x, y, name: featureName(name), tier: 3, rank: place.t.length - 1 - i });
+        });
+      if (roads) for (const st of roadStrokes(place.r, place.rt)) addSmooth(roads[st.cls], st.pts, placePt);
     }
-    return { roads, cities, towns, ink: th.c.ink, halo: th.c.bg };
+    return { roads, cities, towns, ink: th.c.ink, halo: th.map.halo, dark: th.dark };
     // lang: featureName reads the current language, which is not otherwise a dependency
   }, [refs, expanded, akM, g.version, lang, pinyin, inscription, geo, th]);
 

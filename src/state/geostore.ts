@@ -408,6 +408,11 @@ export interface MapRefPlace {
   c: [number, number, string][];
   t: [number, number, string][];
   r: number[][];
+  /** road class per run (0 trunk, 1 major, 2 minor), when the file has it */
+  rt?: number[];
+  /** population in thousands per city, and per town, when the file has it */
+  cp?: number[];
+  tp?: number[];
 }
 let mapRef: Record<string, MapRefPlace> | null = null;
 let mapRefState = "";
