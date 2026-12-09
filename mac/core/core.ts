@@ -283,7 +283,7 @@ function place(id: string) {
   const e = run.entities.find((x) => x.id === id);
   if (!e) return null;
   const b = base.entities.find((x) => x.id === id);
-  const def = sim.entities.find((x) => x.id === id) ?? ENTITIES.find((x) => x.id === id);
+  const def = sim.defFor(id) ?? ENTITIES.find((x) => x.id === id);
   const slate = slateKey(decadeOf(s.decade).id, s.year);
   let poll: { id: string; label: string; rows: { cat: string; label: string; weight: number; shares: number[] }[] }[] = [];
   if (s.advanced && def) {
@@ -340,10 +340,12 @@ function countyColors() {
   if (!geo) return out;
   const eff = withTickets(s);
   const idByFips = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
+  const bm = s.borders ? sim.borderMapFor(eff) : null;
   for (const e of run.entities) {
-    const def = sim.entities.find((x) => x.id === e.id);
+    const def = sim.defFor(e.id);
     const fips = ENTITIES.find((x) => x.id === e.id)?.fips;
-    if (!fips || !def || !geo.byState.has(fips) || e.live === "open" || !idByFips.has(fips)) continue;
+    const edited = !!bm?.changed.has(e.id);
+    if (!def || e.live === "open" || (!edited && (!fips || !geo.byState.has(fips) || !idByFips.has(fips)))) continue;
     for (const [ci, v] of sim.countyShares(def, eff, e.shares, geo)) {
       let win = 0, top = -1, second = 0;
       v.s.forEach((x, j) => {
@@ -414,7 +416,7 @@ function planPieces(plan: Plan) {
   return pieces;
 }
 function districtsAvailable(run: RunResult): boolean {
-  const withD = run.entities.filter((e) => e.districts && ENTITIES.find((x) => x.id === e.id)?.fips);
+  const withD = run.entities.filter((e) => e.districts && (ENTITIES.find((x) => x.id === e.id)?.fips || sim.planByKey(e.planKey ?? "")));
   if (!withD.length || run.pending > 0) return false;
   const total = withD.reduce((a, e) => a + (e.districts?.length ?? 0), 0);
   return total <= 5000 && withD.every((e) => e.drawn);
@@ -426,10 +428,34 @@ function districtGeometry() {
   return run.entities
     .filter((e) => e.districts && e.planKey)
     .map((e) => {
-      const plan = getPlan(e.planKey);
+      const plan = getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined);
       return plan ? { place: e.id, pieces: planPieces(plan), results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
     })
     .filter(Boolean);
+}
+
+// ── edited borders: who holds each county, and the state lines that follow ─────
+function borderKey(): string {
+  const { settings: s } = current();
+  return s.borders ? (sim.borderMapFor(withTickets(s))?.key ?? "") : "";
+}
+function borderView() {
+  const { settings: s } = current();
+  const bm = s.borders ? sim.borderMapFor(withTickets(s)) : null;
+  if (!bm || !geo) return null;
+  const topo = geo.topo as { objects: { counties: unknown } };
+  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
+  const owner = (a: { id: string }) => bm.stateOf[idx.get(a.id) ?? -1] ?? "";
+  const ak = (x: { id: string }) => x.id.startsWith("02");
+  const lines = (f: (a: { id: string }, b: { id: string }) => boolean) =>
+    (mesh(topo, topo.objects.counties, f) as { coordinates: number[][][] }).coordinates.map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
+  // names for the new states (the map labels and tooltips come from the results)
+  return {
+    key: bm.key,
+    owners: bm.stateOf,
+    lines: lines((a, b) => a !== b && owner(a) !== owner(b)),
+    linesNoAK: lines((a, b) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b)),
+  };
 }
 
 // ── editors ─────────────────────────────────────────────────────────────────────
@@ -506,7 +532,7 @@ function issuesModel() {
 let night: { n: Night; key: unknown } | null = null;
 function nightBuild(seed: number, miss: number) {
   const { run, settings } = current();
-  night = { n: buildNight({ run, settings: withTickets(settings), entities: entitiesFor(decadeOf(settings.decade).id), seed, miss }), key: run };
+  night = { n: buildNight({ run, settings: withTickets(settings), entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed, miss }), key: run };
   return { end: NIGHT_END, winAt: night.n.winAt, winner: night.n.winner, majority: night.n.majority };
 }
 function nightNow(tm: number) {
@@ -688,6 +714,8 @@ const EA = {
   geometry: () => J(geometry()),
   countyColors: () => J(countyColors()),
   districts: () => J(districtGeometry()),
+  borderKey: () => borderKey(),
+  borderView: () => J(borderView()),
   parties: () => J(partiesModel()),
   tickets: () => J(ticketsModel()),
   issues: () => J(issuesModel()),

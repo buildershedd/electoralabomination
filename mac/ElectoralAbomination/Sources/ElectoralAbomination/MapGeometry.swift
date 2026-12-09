@@ -22,6 +22,8 @@ final class MapGeometry: @unchecked Sendable {
     let nationExpanded: CGPath
     let fipsToId: [String: String]
     let akTransform: CGAffineTransform
+    /// Alaska's outline, moved into its box (the Expanded map draws it apart from the other lines)
+    let akOutlineExpanded: CGPath
 
     init(_ g: Geometry) {
         frame = CGRect(x: g.frame[0], y: g.frame[1], width: g.frame[2] - g.frame[0], height: g.frame[3] - g.frame[1])
@@ -83,6 +85,7 @@ final class MapGeometry: @unchecked Sendable {
         let sx = CGMutablePath()
         sx.addPath(MapGeometry.lines(g.stateLinesNoAK))
         sx.addPath(ak, transform: t)
+        akOutlineExpanded = ak.copy(using: &t) ?? ak
         stateLinesExpanded = sx
         let nx = CGMutablePath()
         nx.addPath(MapGeometry.lines(g.nationNoAK))
@@ -112,9 +115,9 @@ final class MapGeometry: @unchecked Sendable {
         return p
     }
 
-    /// The place under a point in map units.
-    func hit(_ pt: CGPoint, expanded: Bool) -> String? {
-        let states = expanded ? statePathsExpanded : statePaths
+    /// The place under a point in map units (`override`: the states of an edited map).
+    func hit(_ pt: CGPoint, expanded: Bool, override: [String: CGPath]? = nil) -> String? {
+        let states = override ?? (expanded ? statePathsExpanded : statePaths)
         for (id, p) in states where p.boundingBoxOfPath.contains(pt) && p.contains(pt, using: .evenOdd) { return id }
         if expanded {
             for (id, p) in expandedPaths where p.boundingBoxOfPath.insetBy(dx: -3, dy: -3).contains(pt) {
@@ -188,5 +191,39 @@ struct Palette {
     func margin(_ winner: Int, _ margin: Double, _ parties: [PartyResult]) -> RGB {
         guard winner >= 0, winner < parties.count else { return tile }
         return party(parties[winner]).mix(tile, 0.3 + 0.7 * Swift.min(1, margin / 0.35))
+    }
+}
+
+/// Edited borders (made in the web app's borders editor, carried in share codes and .elabs files):
+/// which state holds each county, each state's shape and the state lines that follow.
+final class BorderOverlay: @unchecked Sendable {
+    let key: String
+    let owners: [String?]
+    let statePaths: [String: CGPath]
+    let statePathsExpanded: [String: CGPath]
+    let lines: CGPath
+    let linesExpanded: CGPath
+
+    init(_ v: BorderView, _ geo: MapGeometry) {
+        key = v.key
+        owners = v.owners
+        var by: [String: CGMutablePath] = [:]
+        var byX: [String: CGMutablePath] = [:]
+        func into(_ d: inout [String: CGMutablePath], _ k: String) -> CGMutablePath {
+            if let p = d[k] { return p }
+            let p = CGMutablePath(); d[k] = p; return p
+        }
+        for (i, o) in v.owners.enumerated() where i < geo.countyPaths.count {
+            guard let id = o else { continue }
+            into(&by, id).addPath(geo.countyPaths[i])
+            into(&byX, id).addPath(geo.countyPathsExpanded[i])
+        }
+        statePaths = by
+        statePathsExpanded = byX
+        lines = MapGeometry.lines(v.lines)
+        let lx = CGMutablePath()
+        lx.addPath(MapGeometry.lines(v.linesNoAK))
+        lx.addPath(geo.akOutlineExpanded)
+        linesExpanded = lx
     }
 }

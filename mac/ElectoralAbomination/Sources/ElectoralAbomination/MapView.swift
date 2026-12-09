@@ -37,7 +37,7 @@ struct MapView: View {
                 // read everything the drawing uses here, so the view redraws when any of it changes
                 let snap = Snapshot(results: results, layer: override == nil ? model.layer : .states, counties: model.countyColors,
                                     districts: model.districts, selected: override == nil ? model.selected : nil, hover: hover?.id,
-                                    expanded: expanded, zoom: zoom, pan: pan, dark: scheme == .dark, version: model.version)
+                                    expanded: expanded, zoom: zoom, pan: pan, dark: scheme == .dark, version: model.version, borders: model.borders)
                 Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
                     draw(ctx, size, geo, snap)
                 }
@@ -47,14 +47,14 @@ struct MapView: View {
                 .onTapGesture(coordinateSpace: .local) { pt in
                     guard interactive else { return }
                     let m = pt.applying(transform(proxy.size, geo).inverted())
-                    let id = geo.hit(m, expanded: expanded)
+                    let id = geo.hit(m, expanded: expanded, override: model.borders.map { expanded ? $0.statePathsExpanded : $0.statePaths })
                     model.select(id == model.selected ? nil : id)
                 }
                 .onContinuousHover { phase in
                     switch phase {
                     case .active(let pt):
                         let m = pt.applying(transform(proxy.size, geo).inverted())
-                        if let id = geo.hit(m, expanded: expanded) { hover = (id, pt) } else { hover = nil }
+                        if let id = geo.hit(m, expanded: expanded, override: model.borders.map { expanded ? $0.statePathsExpanded : $0.statePaths }) { hover = (id, pt) } else { hover = nil }
                     case .ended: hover = nil
                     }
                 }
@@ -100,6 +100,7 @@ struct MapView: View {
         let pan: CGSize
         let dark: Bool
         let version: Int
+        let borders: BorderOverlay?
     }
 
     private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ geo: MapGeometry, _ snap: Snapshot) {
@@ -109,7 +110,8 @@ struct MapView: View {
         let results = snap.results
         let parties = results.parties
         let byId = Dictionary(results.entities.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let states = expanded ? geo.statePathsExpanded : geo.statePaths
+        let ov = snap.borders
+        let states = ov.map { expanded ? $0.statePathsExpanded : $0.statePaths } ?? (expanded ? geo.statePathsExpanded : geo.statePaths)
         let s = t.a
         func path(_ p: CGPath) -> Path { Path(p).applying(t) }
         func fill(_ p: CGPath, _ cols: [RGB]) {
@@ -147,7 +149,7 @@ struct MapView: View {
             for (i, p) in counties.enumerated() {
                 let w = Int(snap.counties[i * 2])
                 if w >= 0 { ctx.fill(path(p), with: .color(pal.margin(w, snap.counties[i * 2 + 1], parties).color)) }
-                else if let id = geo.fipsToId[geo.countyState[i]] { fill(p, pal.entity(byId[id], parties)) }
+                else if let id = ov.map({ i < $0.owners.count ? $0.owners[i] : nil }) ?? geo.fipsToId[geo.countyState[i]] { fill(p, pal.entity(byId[id], parties)) }
             }
             ctx.stroke(path(geo.countyLines), with: .color(pal.line.opacity(0.55)), lineWidth: max(0.25, 0.35 * s / 2))
         case .districts where snap.districts != nil && !(snap.districts!.byPlace.isEmpty):
@@ -173,7 +175,7 @@ struct MapView: View {
                 ctx.stroke(path(p), with: .color(pal.line), lineWidth: 0.6)
             }
         }
-        ctx.stroke(path(expanded ? geo.stateLinesExpanded : geo.stateLines), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+        ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
         ctx.stroke(path(expanded ? geo.nationExpanded : geo.nation), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
 
         // the open place, and the one under the pointer

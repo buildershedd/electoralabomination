@@ -27,6 +27,8 @@ final class AppModel {
     var layer: MapLayer = .states
     /// county index → (winner, margin), for the counties layer; recomputed lazily
     var countyColors: [Double] = []
+    /// edited borders in force (nil: the real map)
+    var borders: BorderOverlay?
     var districts: DistrictPaths?
     var langs: [LangInfo] = []
     var lang: String = "en"
@@ -183,6 +185,8 @@ final class AppModel {
         let eng = engine
         let wantCounties = layer == .counties
         let wantDistricts = layer == .districts
+        let oldBorderKey = borders?.key
+        let geo = geometry
         busy = true
         eng.queue.async {
             let st = eng.decode(EngineState.self, "state")
@@ -194,7 +198,15 @@ final class AppModel {
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let dp = wantDistricts ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
+            // the edited borders, rebuilt only when the edit changes
+            let bkey = eng.call("borderKey")
+            var newBorders: BorderOverlay?? = nil
+            if bkey != (oldBorderKey ?? "") {
+                if bkey.isEmpty { newBorders = .some(nil) }
+                else if let geo, let v = eng.decode(BorderView?.self, "borderView") ?? nil { newBorders = .some(BorderOverlay(v, geo)) }
+            }
             DispatchQueue.main.async {
+                if let nb = newBorders { self.borders = nb }
                 self.state = st
                 self.results = r
                 self.ballot = b
