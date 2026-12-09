@@ -1,16 +1,43 @@
-// The borders editor: move counties between states, make new states, delete or merge old ones.
+// The borders editor. States mode: move counties or single precincts between states, make new
+// states, delete or merge old ones. Districts mode: draw a state's districts by hand, precinct by
+// precinct, with live population, contiguity, compactness and 2024 lean per district.
 // It edits a draft of `settings.borders` and applies it in one go; the engine (engine/borders.ts)
-// rebuilds the edited states from their counties and counts their precincts as usual.
+// rebuilds edited states from their land and counts their precincts as usual.
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from "react";
-import { addState, borderMap, deleteState, editedEntities, hasBorders, moveCounties, NO_BORDERS, renameState, restoreState, statePieces, MAX_ADDED, type BorderMap, type Borders } from "../engine/borders.ts";
+import {
+  addState,
+  borderMap,
+  colorState,
+  decodeAssign,
+  deleteState,
+  editedEntities,
+  encodeAssign,
+  hasBorders,
+  moveCounties,
+  movePrecincts,
+  NO_BORDERS,
+  renameState,
+  restoreState,
+  setHandPlan,
+  statePieces,
+  unitOwner,
+  MAX_ADDED,
+  type BorderMap,
+  type Borders,
+} from "../engine/borders.ts";
+import { balanceAssign, districtStats, fillUnassigned, worstDeviation } from "../engine/handplan.ts";
 import { huntingtonHill } from "../engine/apportion.ts";
-import type { GeoData } from "../engine/geo.ts";
-import { useApp, update } from "../state/store.ts";
-import { useGeo, geo as geoRef } from "../state/geostore.ts";
+import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
+import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
+import type { Settings } from "../engine/types.ts";
+import { withTickets } from "../engine/tickets.ts";
+import { getState, useApp, update } from "../state/store.ts";
+import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes } from "../state/geostore.ts";
 import { sim } from "./context.ts";
 import { countyPaths, editedStateLines } from "./mapdraw.ts";
+import { editedShapes } from "./editedShapes.ts";
 import { usWorld } from "./GeoMap.tsx";
-import { fmt, placeName, t } from "../i18n/core.ts";
+import { fmt, pct, placeName, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
 
@@ -47,11 +74,12 @@ export function BordersLayer() {
   return o && g.status === "ready" && geoRef ? <BordersEditor geo={geoRef} /> : null;
 }
 
-// ── colours: neighbouring states never share one ──────────────────────────────────
+// ── colours ─────────────────────────────────────────────────────────────────────
 const PALETTE = ["#e3a33b", "#5b8fd1", "#76b255", "#d4655b", "#9c74c9", "#4fb3a9", "#d98bb5", "#a8a04a", "#7f8fa6", "#c98552"];
 const NO_STATE = "";
 
-function stateColors(geo: GeoData, map: BorderMap): Map<string, string> {
+/** Neighbouring states never share a colour; a new state's own colour wins. */
+function stateColors(geo: GeoData, map: BorderMap, own: Map<string, string>): Map<string, string> {
   const nb = new Map<string, Set<string>>();
   map.stateOf.forEach((a, i) => {
     if (!a) return;
@@ -60,10 +88,10 @@ function stateColors(geo: GeoData, map: BorderMap): Map<string, string> {
       if (b && b !== a) (nb.get(a) ?? nb.set(a, new Set()).get(a)!).add(b);
     }
   });
-  // most-connected first, then by id, so the colours stay put while editing elsewhere
-  const ids = [...map.counties.keys()].sort((a, b) => (nb.get(b)?.size ?? 0) - (nb.get(a)?.size ?? 0) || a.localeCompare(b));
-  const out = new Map<string, string>();
+  const ids = [...new Set([...map.counties.keys(), ...map.changed])].sort((a, b) => (nb.get(b)?.size ?? 0) - (nb.get(a)?.size ?? 0) || a.localeCompare(b));
+  const out = new Map<string, string>(own);
   for (const id of ids) {
+    if (out.has(id)) continue;
     const taken = new Set([...(nb.get(id) ?? [])].map((x) => out.get(x)));
     let h = 0;
     for (let k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0;
@@ -80,41 +108,76 @@ function stateColors(geo: GeoData, map: BorderMap): Map<string, string> {
   return out;
 }
 
-type Tool = "paint" | "fill" | "pick" | "pan";
+/** District colours: spread round the colour wheel. */
+const districtColor = (d: number) => `hsl(${(d * 137.508) % 360} 58% 64%)`;
+
+type Mode = "states" | "districts";
+type Tool = "paint" | "precinct" | "fill" | "pick" | "pan";
 interface View {
   k: number;
   x: number;
   y: number;
 }
 
+/** the real states' voting units (loaded by the app), and which belong to each county */
+const unitsOfHome = (id: string): Units | undefined => sim.plans?.get(id, 1, false, null)?.units;
+const byCountyCache = new WeakMap<Units, Map<number, number[]>>();
+function unitsByCounty(u: Units): Map<number, number[]> {
+  let m = byCountyCache.get(u);
+  if (!m) {
+    m = new Map();
+    for (let k = 0; k < u.n; k++) (m.get(u.county[k]) ?? m.set(u.county[k], []).get(u.county[k])!).push(k);
+    byCountyCache.set(u, m);
+  }
+  return m;
+}
+const bboxCache = new WeakMap<object, [number, number, number, number][]>();
+
 function BordersEditor({ geo }: { geo: GeoData }) {
   const settings = useApp((s) => s.settings);
+  const g = useGeo();
   const [draft, setDraft] = useState<Borders>(() => settings.borders ?? NO_BORDERS);
   const [past, setPast] = useState<Borders[]>([]);
   const [future, setFuture] = useState<Borders[]>([]);
+  const [mode, setMode] = useState<Mode>("states");
   const [tool, setTool] = useState<Tool>("paint");
   const [active, setActive] = useState<string>("");
-  const [hover, setHover] = useState<{ ci: number; x: number; y: number } | null>(null);
+  const [hover, setHover] = useState<{ ci: number; unit: number; x: number; y: number } | null>(null);
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
   const [merging, setMerging] = useState<string | null>(null);
   const [mergeTo, setMergeTo] = useState<string>("");
   const [flash, setFlash] = useState<number | null>(null);
+  const [dState, setDState] = useState<string>("");
+  const [dActive, setDActive] = useState(0);
+  const [busy, setBusy] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 500 });
 
   const real = useMemo(() => sim.entities.filter((e) => e.kind === "state" || e.kind === "district"), []);
   const realIds = useMemo(() => new Set(real.map((e) => e.id)), [real]);
+  const homeOfFips = useMemo(() => new Map(real.filter((e) => e.fips).map((e) => [e.fips!, e.id])), [real]);
   const map = useMemo(() => borderMap(geo, real, draft), [geo, real, draft]);
-  const colors = useMemo(() => stateColors(geo, map), [geo, map]);
+  const ownColors = useMemo(() => new Map(draft.added.filter((a) => a.color).map((a) => [a.id, a.color!])), [draft.added]);
+  const colors = useMemo(() => stateColors(geo, map, ownColors), [geo, map, ownColors]);
   const pieces = useMemo(() => statePieces(geo, map), [geo, map]);
   // islands make some real states several pieces already; only warn about pieces the edit made
   const realPieces = useMemo(() => statePieces(geo, borderMap(geo, real, NO_BORDERS)), [geo, real]);
   const paths = useMemo(() => countyPaths(geo), [geo]);
   const world = useMemo(() => usWorld(geo), [geo]);
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings.borders ?? NO_BORDERS);
+  /** the land part of the draft (what moves precincts between states) */
+  const landKey = JSON.stringify({ m: draft.moves, a: draft.added.map((a) => a.id), r: draft.removed, p: draft.pmoves });
+  const draftSettings: Settings = useMemo(() => withTickets({ ...settings, borders: hasBorders(draft) ? draft : undefined }), [settings, draft]);
 
-  // names: real states in the reader's language, new states as their maker named them
+  // leave the engine on the applied settings when the editor closes
+  useEffect(
+    () => () => {
+      sim.borderMapFor(withTickets(getState().settings));
+    },
+    [],
+  );
+
   const nameOf = (id: string) => {
     if (id === NO_STATE) return t("bd.noState");
     const a = draft.added.find((x) => x.id === id);
@@ -124,9 +187,9 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   };
   const shortOf = (id: string) => draft.added.find((x) => x.id === id)?.short ?? id;
 
-  // the states on the edited map, with people and seats as they'd be apportioned
+  // ── states on the edited map, with people and seats ──
   const rows = useMemo(() => {
-    const ents = editedEntities(sim.entities, geo, map, draft);
+    const ents = editedEntities(sim.entities, geo, map, draft, unitsOfHome);
     const voting = ents.filter((e) => e.kind === "state" || (settings.expanded && e.kind === "expanded"));
     let seats: Record<string, number> = {};
     try {
@@ -136,13 +199,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     }
     const listed = ents.filter((e) => e.kind === "state" || e.kind === "district");
     const ids = new Set(listed.map((e) => e.id));
-    // new states with no land yet still get a row, so they can be painted
     for (const a of draft.added) if (!ids.has(a.id)) listed.push({ id: a.id, name: a.name, pop: 0, kind: "state" } as unknown as (typeof listed)[number]);
     return listed
-      .map((e) => ({ id: e.id, pop: e.pop, seats: seats[e.id] ?? (e.kind === "district" ? 0 : 0), dc: e.kind === "district", added: draft.added.some((a) => a.id === e.id), pieces: pieces.get(e.id) ?? 0, extra: (pieces.get(e.id) ?? 0) > Math.max(1, realPieces.get(e.id) ?? 1) }))
+      .map((e) => ({ id: e.id, pop: e.pop, seats: seats[e.id] ?? 0, dc: e.kind === "district", added: draft.added.some((a) => a.id === e.id), extra: (pieces.get(e.id) ?? 0) > Math.max(1, realPieces.get(e.id) ?? 1) }))
       .sort((a, b) => Number(b.added) - Number(a.added) || nameOf(a.id).localeCompare(nameOf(b.id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, map, draft, pieces, realPieces, settings.expanded, settings.houseSize]);
+  }, [geo, map, draft, pieces, realPieces, settings.expanded, settings.houseSize, g.version]);
   const unassigned = useMemo(() => {
     let p = 0;
     map.stateOf.forEach((s, i) => {
@@ -153,12 +215,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const deletedReal = draft.removed.filter((id) => realIds.has(id));
 
   // ── history ──
-  const commit = (next: Borders, keepUndo = false) => {
+  const commit = (next: Borders) => {
     if (JSON.stringify(next) === JSON.stringify(draft)) return;
-    if (!keepUndo) {
-      setPast((p) => [...p, draft].slice(-100));
-      setFuture([]);
-    }
+    setPast((p) => [...p, draft].slice(-100));
+    setFuture([]);
     setDraft(next);
   };
   const undo = () => {
@@ -176,7 +236,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     setDraft(next);
   };
 
-  // ── actions ──
+  // ── state actions ──
   const newState = () => {
     if (draft.added.length >= MAX_ADDED) return;
     const n = draft.added.length + 1;
@@ -199,6 +259,75 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   };
   const close = () => setOpen(false);
 
+  // ── districts mode: the state being drawn, its seats, units and shapes ──
+  const engineSeats = useMemo(() => {
+    if (mode !== "districts") return null;
+    try {
+      return sim.apportion(draftSettings);
+    } catch {
+      return null;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, landKey, settings.houseSize, settings.expanded]);
+  const drawable = useMemo(() => rows.filter((r) => !r.dc && (engineSeats?.[r.id] ?? 0) >= 2), [rows, engineSeats]);
+  useEffect(() => {
+    if (mode === "districts" && !drawable.some((r) => r.id === dState)) setDState(drawable[0]?.id ?? "");
+  }, [mode, drawable, dState]);
+  const dN = dState ? (engineSeats?.[dState] ?? 0) : 0;
+  const dInfo = useMemo(() => (mode === "districts" && dState ? sim.unitsFor(dState, draftSettings) : null), [mode, dState, landKey, g.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dUnits = dInfo?.units ?? null;
+  const dShapes = useMemo(() => {
+    if (!dInfo) return null;
+    if (dInfo.from) return editedShapes(geo, dInfo);
+    const u = dInfo.units;
+    if (!u.precinct) return { shapes: Array.from(u.county, (ci) => paths[ci]), polys: Array.from(u.county, (ci) => geo.counties[ci]?.polys ?? []) };
+    const sh = getShapes(dState);
+    const po = getShapePolys(dState);
+    if (!sh || !po) return null;
+    return {
+      shapes: Array.from({ length: u.n }, (_, i) => (u.geom[i] >= 0 ? sh[u.geom[i]] : paths[u.county[i]])),
+      polys: Array.from({ length: u.n }, (_, i) => (u.geom[i] >= 0 ? po[u.geom[i]] : (geo.counties[u.county[i]]?.polys ?? []))),
+    };
+  }, [dInfo, dState, geo, paths, g.version]);
+  const dBoxes = useMemo(() => {
+    if (!dShapes) return null;
+    const hit = bboxCache.get(dShapes.polys);
+    if (hit) return hit;
+    const b = dShapes.polys.map((p) => (p.length ? bboxOf(p) : ([0, 0, -1, -1] as [number, number, number, number])));
+    bboxCache.set(dShapes.polys, b);
+    return b;
+  }, [dShapes]);
+  /** the automatic map for this state, as each unit's district (the starting point for drawing) */
+  const dBase = useMemo(() => {
+    if (!dUnits || dN < 2) return null;
+    try {
+      const plain = draftSettings.borders?.plans?.[dState] ? { ...draftSettings, borders: setHandPlan(draftSettings.borders, dState, null) } : draftSettings;
+      const r = sim.run(plain, { count: false });
+      const e = r.entities.find((x) => x.id === dState);
+      const plan = e?.planKey ? (getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan) : undefined;
+      if (plan && plan.n === dN) {
+        const ud = unitDistricts(plan, dUnits.n);
+        if (ud.every((d) => d >= 0)) return ud;
+      }
+    } catch {
+      /* fall through: draw one here */
+    }
+    return unitDistricts(buildPlan(geo, dUnits, dN, 0, 0, `ed|${dState}|${dN}`, 1), dUnits.n);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dUnits, dN, dState]);
+  const handStale = !!dUnits && !!draft.plans?.[dState] && !decodeAssign(draft.plans[dState], dUnits.n, dN);
+  const assign = useMemo(() => (dUnits ? (decodeAssign(draft.plans?.[dState], dUnits.n, dN) ?? dBase) : null), [dUnits, draft.plans, dState, dN, dBase]);
+  const dStats = useMemo(() => (dUnits && assign ? districtStats(dUnits, assign, dN) : null), [dUnits, assign, dN]);
+  const balance = () => {
+    if (!dUnits || !assign) return;
+    setBusy(true);
+    setTimeout(() => {
+      commit(setHandPlan(draft, dState, encodeAssign(dN, balanceAssign(dUnits, assign, dN))));
+      setBusy(false);
+      uiSound("click");
+    }, 10);
+  };
+
   // ── keyboard ──
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -213,15 +342,15 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         e.preventDefault();
         redo();
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        const pick = ({ b: "paint", f: "fill", i: "pick", h: "pan" } as Record<string, Tool>)[e.key.toLowerCase()];
-        if (pick) setTool(pick);
+        const pick = ({ b: "paint", p: "precinct", f: "fill", i: "pick", h: "pan" } as Record<string, Tool>)[e.key.toLowerCase()];
+        if (pick && (mode === "states" || pick === "paint" || pick === "pan" || pick === "pick")) setTool(pick);
       }
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   });
 
-  // ── canvas size ──
+  // ── canvas size and the world ↔ screen transform ──
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
@@ -229,8 +358,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-
-  // world ↔ screen
   const fit = useMemo(() => {
     const ww = world[2] - world[0];
     const wh = world[3] - world[1];
@@ -239,12 +366,66 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   }, [world, size]);
   const scale = fit.s * view.k;
   const toWorld = (sx: number, sy: number) => [(sx - fit.ox * view.k - view.x) / scale, (sy - fit.oy * view.k - view.y) / scale];
+  const focusBox = (b: [number, number, number, number], fill = 0.25) => {
+    const k = Math.min(40, Math.max(1, fill * Math.min((world[2] - world[0]) / Math.max(1, b[2] - b[0]), (world[3] - world[1]) / Math.max(1, b[3] - b[1]))));
+    const cx = (b[0] + b[2]) / 2;
+    const cy = (b[1] + b[3]) / 2;
+    setView({ k, x: size.w / 2 - (cx * fit.s + fit.ox) * k, y: size.h / 2 - (cy * fit.s + fit.oy) * k });
+  };
+  // districts mode: fit the state being drawn when it changes
+  useEffect(() => {
+    if (mode !== "districts" || !dUnits) return;
+    let r = [Infinity, Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < dUnits.n; i++) {
+      const b = geo.counties[dUnits.county[i]]?.bbox;
+      if (b) r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
+    }
+    if (r[0] < Infinity) focusBox(r as [number, number, number, number], 0.85);
+    setDActive(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, dState, dUnits === null, size.w, size.h]);
+
+  // ── precincts in states mode: counties split between states, and which to outline ──
+  const splitCounties = useMemo(() => {
+    const out = new Map<number, string>(); // county → its home state
+    for (const key of Object.keys(draft.pmoves ?? {})) {
+      const [h, ks] = key.split(":");
+      const u = unitsOfHome(h);
+      if (u) out.set(u.county[Number(ks)], h);
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.pmoves, g.version]);
+  const viewBox = useMemo(() => {
+    const [x0, y0] = toWorld(0, 0);
+    const [x1, y1] = toWorld(size.w, size.h);
+    return [x0, y0, x1, y1];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, fit, size]);
+  const showPrecincts = mode === "states" && tool === "precinct" && view.k >= 3;
+  /** counties in view whose precincts are outlined (while the precinct brush is out and zoomed in) */
+  const outlined = useMemo(() => {
+    if (!showPrecincts) return [] as number[];
+    const out: number[] = [];
+    geo.counties.forEach((c, i) => {
+      const b = c.bbox;
+      if (b[2] >= viewBox[0] && b[0] <= viewBox[2] && b[3] >= viewBox[1] && b[1] <= viewBox[3]) out.push(i);
+    });
+    return out.length > 500 ? [] : out;
+  }, [showPrecincts, viewBox, geo]);
+  // ask for the precinct shapes those counties need (they arrive in the background)
+  useEffect(() => {
+    const homes = new Set<string>();
+    for (const ci of outlined) homes.add(homeOfFips.get(geo.counties[ci].state) ?? "");
+    for (const h of splitCounties.values()) homes.add(h);
+    homes.delete("");
+    for (const h of homes) getShapes(h);
+  }, [outlined, splitCounties, homeOfFips, geo]);
 
   // ── draw ──
   const labels = useMemo(() => {
     const out: { id: string; x: number; y: number }[] = [];
     for (const [id, list] of map.counties) {
-      // label each state at the middle of its biggest county cluster's area
       let x = 0, y = 0, w = 0;
       for (const ci of list) {
         const c = geo.counties[ci];
@@ -256,6 +437,20 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     }
     return out;
   }, [geo, map]);
+  const dLabels = useMemo(() => {
+    if (!dUnits || !assign) return [];
+    const acc = Array.from({ length: dN }, () => ({ x: 0, y: 0, w: 0 }));
+    for (let i = 0; i < dUnits.n; i++) {
+      const a = acc[assign[i]];
+      if (!a) continue;
+      const w = Math.max(1e-6, dUnits.area[i]);
+      a.x += dUnits.x[i] * w;
+      a.y += dUnits.y[i] * w;
+      a.w += w;
+    }
+    return acc.map((a, d) => ({ d, x: a.x / a.w, y: a.y / a.w })).filter((a) => isFinite(a.x));
+  }, [dUnits, assign, dN]);
+  const dCounties = useMemo(() => (dUnits ? new Set(Array.from(dUnits.county)) : null), [dUnits]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -271,34 +466,101 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (fit.ox * view.k + view.x), dpr * (fit.oy * view.k + view.y));
+    ctx.lineJoin = "round";
     const hatch = ctx.createPattern(hatchTile(), "repeat");
     hatch?.setTransform?.(new DOMMatrix().scale(1 / scale));
+    const fillOf = (owner: string | null) => (owner ? (colors.get(owner) ?? "#999") : (hatch ?? "#bbb"));
+
+    if (mode === "districts") {
+      // other land greyed out; the drawn state's units in their districts
+      ctx.fillStyle = "#d9d9d9";
+      geo.counties.forEach((_, ci) => {
+        if (!dCounties?.has(ci) || !dShapes) ctx.fill(paths[ci]);
+      });
+      if (dUnits && dShapes && assign) {
+        for (let i = 0; i < dUnits.n; i++) {
+          const d = assign[i];
+          ctx.fillStyle = districtColor(d);
+          ctx.globalAlpha = d === dActive ? 1 : 0.62;
+          ctx.fill(dShapes.shapes[i]);
+        }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.lineWidth = 0.5 / scale;
+        for (let i = 0; i < dUnits.n; i++) ctx.stroke(dShapes.shapes[i]);
+        if (hover && hover.unit >= 0 && hover.unit < dUnits.n) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2 / scale;
+          ctx.stroke(dShapes.shapes[hover.unit]);
+        }
+        ctx.font = `700 ${13 / scale}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const l of dLabels) {
+          ctx.lineWidth = 3 / scale;
+          ctx.strokeStyle = "rgba(255,255,255,0.9)";
+          ctx.strokeText(fmt(l.d + 1), l.x, l.y);
+          ctx.fillStyle = "#111";
+          ctx.fillText(fmt(l.d + 1), l.x, l.y);
+        }
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2 / scale;
+      ctx.stroke(stateLines(geo, map));
+      return;
+    }
+
     geo.counties.forEach((_, ci) => {
+      const home = splitCounties.get(ci);
+      if (home) {
+        // a county split between states: its precincts, each in its own state's colour
+        const u = unitsOfHome(home);
+        const sh = getShapes(home);
+        if (u && sh) {
+          for (const k of unitsByCounty(u).get(ci) ?? []) {
+            ctx.fillStyle = fillOf(unitOwner(map, home, k, ci));
+            ctx.fill(u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci]);
+          }
+          return;
+        }
+      }
       const owner = map.stateOf[ci];
-      ctx.fillStyle = owner ? colors.get(owner) ?? "#999" : hatch ?? "#bbb";
+      ctx.fillStyle = fillOf(owner);
       ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
       ctx.fill(paths[ci]);
     });
     ctx.globalAlpha = 1;
-    ctx.lineJoin = "round";
-    // county lines, then state lines on top
     ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.lineWidth = 0.6 / scale;
     geo.counties.forEach((_, ci) => ctx.stroke(paths[ci]));
+    // precinct lines in view while the precinct brush is out
+    if (outlined.length) {
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 0.35 / scale;
+      for (const ci of outlined) {
+        const h = homeOfFips.get(geo.counties[ci].state);
+        const u = h ? unitsOfHome(h) : undefined;
+        const sh = h ? getShapes(h) : null;
+        if (!u || !sh) continue;
+        for (const k of unitsByCounty(u).get(ci) ?? []) if (u.geom[k] >= 0) ctx.stroke(sh[u.geom[k]]);
+      }
+    }
     ctx.strokeStyle = ink;
     ctx.lineWidth = 1.6 / scale;
     ctx.stroke(stateLines(geo, map));
-    if (hover !== null) {
+    if (hover) {
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2.5 / scale;
-      ctx.stroke(paths[hover.ci]);
+      const h = hover.unit >= 0 ? homeOfFips.get(geo.counties[hover.ci].state) : undefined;
+      const u = h ? unitsOfHome(h) : undefined;
+      const sh = h ? getShapes(h) : null;
+      ctx.stroke(u && sh && u.geom[hover.unit] >= 0 ? sh[u.geom[hover.unit]] : paths[hover.ci]);
     }
     if (flash !== null) {
       ctx.strokeStyle = "#ff3b30";
       ctx.lineWidth = 3 / scale;
       ctx.stroke(paths[flash]);
     }
-    // labels
     ctx.font = `700 ${12 / scale}px system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -311,12 +573,11 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       ctx.fillText(text, l.x, l.y);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, labels]);
+  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version]);
 
   // ── hit testing ──
   const hitCtx = useMemo(() => document.createElement("canvas").getContext("2d")!, []);
-  const countyAt = (sx: number, sy: number): number | null => {
-    const [wx, wy] = toWorld(sx, sy);
+  const countyAt = (wx: number, wy: number): number | null => {
     for (let ci = 0; ci < geo.counties.length; ci++) {
       const b = geo.counties[ci].bbox;
       if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) continue;
@@ -324,19 +585,71 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     }
     return null;
   };
+  /** a real state's precinct under the point, in a county (its home state's unit index; -1 = none or not loaded) */
+  const precinctAt = (ci: number, wx: number, wy: number): number => {
+    const h = homeOfFips.get(geo.counties[ci].state);
+    const u = h ? unitsOfHome(h) : undefined;
+    if (!h || !u) return -1;
+    const ks = unitsByCounty(u).get(ci) ?? [];
+    if (ks.length === 1) return ks[0];
+    const sh = getShapes(h);
+    if (!sh) return -1;
+    for (const k of ks) if (u.geom[k] >= 0 && hitCtx.isPointInPath(sh[u.geom[k]], wx, wy)) return k;
+    return -1;
+  };
+  /** the drawn state's unit under the point (districts mode) */
+  const unitAt = (wx: number, wy: number): number => {
+    if (!dUnits || !dShapes || !dBoxes) return -1;
+    for (let i = 0; i < dUnits.n; i++) {
+      const b = dBoxes[i];
+      if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) continue;
+      if (hitCtx.isPointInPath(dShapes.shapes[i], wx, wy)) return i;
+    }
+    return -1;
+  };
 
   // ── pointer: paint, fill, pick, pan, pinch ──
+  interface Drag {
+    mode: "paint" | "pan";
+    lastX: number;
+    lastY: number;
+    pinch?: number;
+    base: Borders;
+    done: Set<number>;
+    work?: Int32Array;
+  }
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const drag = useRef<{ mode: "paint" | "pan"; lastX: number; lastY: number; pinch?: number; base: Borders; done: Set<number> } | null>(null);
+  const drag = useRef<Drag | null>(null);
   const local = (e: RPointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  const paintAt = (ci: number, base: Borders, done: Set<number>): Borders => {
-    if (done.has(ci)) return base;
-    done.add(ci);
-    if (map.stateOf[ci] === (active || null)) return base;
-    return moveCounties(base, geo, real, [geo.counties[ci].fips], active);
+  /** one county, precinct or (districts mode) unit painted during a stroke */
+  const paintAt = (wx: number, wy: number, cur: Borders, d: Drag): Borders => {
+    if (mode === "districts") {
+      const i = unitAt(wx, wy);
+      if (i < 0 || d.done.has(i) || !d.work) return cur;
+      d.done.add(i);
+      if (d.work[i] === dActive) return cur;
+      d.work[i] = dActive;
+      return setHandPlan(cur, dState, encodeAssign(dN, d.work));
+    }
+    const ci = countyAt(wx, wy);
+    if (ci === null) return cur;
+    if (tool === "precinct") {
+      const k = precinctAt(ci, wx, wy);
+      const h = homeOfFips.get(geo.counties[ci].state);
+      const u = h ? unitsOfHome(h) : undefined;
+      if (k < 0 || !h || !u || d.done.has(100000 * ci + k)) return cur;
+      d.done.add(100000 * ci + k);
+      const m = borderMap(geo, real, cur);
+      if (unitOwner(m, h, k, ci) === (active || null)) return cur;
+      return movePrecincts(cur, m, h, u, [k], active);
+    }
+    if (d.done.has(ci)) return cur;
+    d.done.add(ci);
+    if (borderMap(geo, real, cur).stateOf[ci] === (active || null) && !splitCounties.has(ci)) return cur;
+    return moveCounties(cur, geo, real, [geo.counties[ci].fips], active, unitsOfHome);
   };
   const onDown = (e: RPointerEvent) => {
     const p = local(e);
@@ -347,33 +660,46 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       drag.current = { mode: "pan", lastX: (a.x + b.x) / 2, lastY: (a.y + b.y) / 2, pinch: Math.hypot(a.x - b.x, a.y - b.y), base: draft, done: new Set() };
       return;
     }
-    const panning = tool === "pan" || e.button === 1 || e.button === 2;
-    if (panning) {
+    if (tool === "pan" || e.button === 1 || e.button === 2) {
       drag.current = { mode: "pan", lastX: p.x, lastY: p.y, base: draft, done: new Set() };
       return;
     }
-    const ci = countyAt(p.x, p.y);
-    if (ci === null) return;
-    if (tool === "pick") {
-      setActive(map.stateOf[ci] ?? NO_STATE);
-      setTool("paint");
-      uiSound("click");
-      return;
+    const [wx, wy] = toWorld(p.x, p.y);
+    if (mode === "districts") {
+      const i = unitAt(wx, wy);
+      if (i < 0 || !assign) return;
+      if (tool === "pick") {
+        setDActive(assign[i]);
+        setTool("paint");
+        uiSound("click");
+        return;
+      }
+    } else {
+      const ci = countyAt(wx, wy);
+      if (ci === null) return;
+      if (tool === "pick") {
+        const k = splitCounties.has(ci) ? precinctAt(ci, wx, wy) : -1;
+        const h = homeOfFips.get(geo.counties[ci].state);
+        setActive((k >= 0 && h ? unitOwner(map, h, k, ci) : map.stateOf[ci]) ?? NO_STATE);
+        setTool("paint");
+        uiSound("click");
+        return;
+      }
+      if (tool === "fill") {
+        const from = map.stateOf[ci];
+        if (from === (active || null)) return;
+        const list = (from ? (map.counties.get(from) ?? []) : map.stateOf.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0)).map((i) => geo.counties[i].fips);
+        commit(moveCounties(draft, geo, real, list, active, unitsOfHome));
+        uiSound("click");
+        return;
+      }
     }
-    if (tool === "fill") {
-      const from = map.stateOf[ci];
-      if (from === (active || null)) return;
-      const list = (from ? map.counties.get(from) ?? [] : map.stateOf.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0)).map((i) => geo.counties[i].fips);
-      commit(moveCounties(draft, geo, real, list, active));
-      uiSound("click");
-      return;
-    }
-    // the whole stroke is one undo step (dropped again if it changed nothing)
-    const done = new Set<number>();
+    // a stroke: one undo step (dropped again if it changed nothing)
+    const d: Drag = { mode: "paint", lastX: p.x, lastY: p.y, base: draft, done: new Set<number>(), work: assign ? Int32Array.from(assign) : undefined };
+    drag.current = d;
     setPast((h) => [...h, draft].slice(-100));
     setFuture([]);
-    drag.current = { mode: "paint", lastX: p.x, lastY: p.y, base: draft, done };
-    setDraft((cur) => paintAt(ci, cur, done));
+    setDraft((cur) => paintAt(wx, wy, cur, d));
   };
   const onMove = (e: RPointerEvent) => {
     const p = local(e);
@@ -396,28 +722,30 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       }
       return;
     }
-    const ci = countyAt(p.x, p.y);
-    setHover(ci === null ? null : { ci, x: p.x, y: p.y });
-    if (d && d.mode === "paint" && ci !== null && !d.done.has(ci)) {
-      setDraft((cur) => paintAt(ci, cur, d.done));
+    const [wx, wy] = toWorld(p.x, p.y);
+    if (mode === "districts") {
+      const i = unitAt(wx, wy);
+      setHover(i < 0 || !dUnits ? null : { ci: dUnits.county[i], unit: i, x: p.x, y: p.y });
+    } else {
+      const ci = countyAt(wx, wy);
+      const k = ci !== null && (tool === "precinct" || splitCounties.has(ci)) ? precinctAt(ci, wx, wy) : -1;
+      setHover(ci === null ? null : { ci, unit: k, x: p.x, y: p.y });
     }
+    if (d && d.mode === "paint") setDraft((cur) => paintAt(wx, wy, cur, d));
   };
   const onUp = (e: RPointerEvent) => {
     pointers.current.delete(e.pointerId);
     const d = drag.current;
     if (d?.mode === "paint" && pointers.current.size === 0 && JSON.stringify(d.base) === JSON.stringify(draft)) setPast((h) => h.slice(0, -1));
-    if (pointers.current.size < 2 && drag.current?.pinch !== undefined) drag.current = null;
+    if (pointers.current.size < 2 && d?.pinch !== undefined) drag.current = null;
     if (pointers.current.size === 0) drag.current = null;
   };
   const zoomAt = (sx: number, sy: number, f: number, dx = 0, dy = 0) => {
     setView((v) => {
-      const k = Math.min(40, Math.max(1, v.k * f));
+      const k = Math.min(60, Math.max(1, v.k * f));
       const r = k / v.k;
-      // keep the point under the cursor where it is
-      const ox = fit.ox;
-      const oy = fit.oy;
-      const x = sx - (sx - (ox * v.k + v.x)) * r - ox * k + dx;
-      const y = sy - (sy - (oy * v.k + v.y)) * r - oy * k + dy;
+      const x = sx - (sx - (fit.ox * v.k + v.x)) * r - fit.ox * k + dx;
+      const y = sy - (sy - (fit.oy * v.k + v.y)) * r - fit.oy * k + dy;
       return k === 1 ? { k: 1, x: 0, y: 0 } : { k, x, y };
     });
   };
@@ -434,39 +762,75 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   });
 
   // ── find a county ──
-  const countyNames = useMemo(() => {
-    const st = new Map(real.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
-    return geo.counties.map((c, i) => ({ i, label: `${featureName(c.name)}, ${st.get(c.state) ?? c.state}` }));
-  }, [geo, real]);
+  const countyNames = useMemo(() => geo.counties.map((c, i) => ({ i, label: `${featureName(c.name)}, ${homeOfFips.get(c.state) ?? c.state}` })), [geo, homeOfFips]);
   const find = (label: string) => {
     const hit = countyNames.find((c) => c.label.toLowerCase() === label.trim().toLowerCase());
     if (!hit) return;
-    const b = geo.counties[hit.i].bbox;
-    const k = Math.min(30, Math.max(2, 0.25 * Math.min((world[2] - world[0]) / Math.max(1, b[2] - b[0]), (world[3] - world[1]) / Math.max(1, b[3] - b[1]))));
-    const cx = (b[0] + b[2]) / 2;
-    const cy = (b[1] + b[3]) / 2;
-    setView({ k, x: size.w / 2 - (cx * fit.s + fit.ox) * k, y: size.h / 2 - (cy * fit.s + fit.oy) * k });
+    focusBox(geo.counties[hit.i].bbox);
     setFlash(hit.i);
     setTimeout(() => setFlash((f) => (f === hit.i ? null : f)), 1800);
   };
 
-  const hovered = hover ? geo.counties[hover.ci] : null;
-  const hoverOwner = hover ? map.stateOf[hover.ci] : null;
+  // ── the tooltip ──
+  const tip = (() => {
+    if (!hover) return null;
+    const c = geo.counties[hover.ci];
+    if (!c) return null;
+    if (mode === "districts" && dUnits && assign && hover.unit >= 0 && hover.unit < dUnits.n) {
+      const src = dInfo?.from?.[hover.unit];
+      const names = src && dInfo?.parts ? dInfo.parts[src.part].units.names : dUnits.names;
+      const un = src ? src.unit : hover.unit;
+      return (
+        <>
+          <b>{names?.[un] ? `${featureName(names[un])} · ${featureName(c.name)}` : featureName(c.name)}</b>
+          <span>{t("bd.district", { n: fmt(assign[hover.unit] + 1) })}</span>
+          <span>{t("bd.people", { n: fmt(dUnits.pop[hover.unit]) })}</span>
+        </>
+      );
+    }
+    const h = homeOfFips.get(c.state);
+    const u = h ? unitsOfHome(h) : undefined;
+    const owner = hover.unit >= 0 && h ? unitOwner(map, h, hover.unit, hover.ci) : map.stateOf[hover.ci];
+    return (
+      <>
+        <b>{hover.unit >= 0 && u?.names?.[hover.unit] ? `${featureName(u.names[hover.unit])} · ${featureName(c.name)}` : featureName(c.name)}</b>
+        <span>{nameOf(owner ?? NO_STATE)}</span>
+        <span>{t("bd.people", { n: fmt(hover.unit >= 0 && u ? u.pop[hover.unit] : c.pop) })}</span>
+      </>
+    );
+  })();
+
   const toolBtn = (id: Tool, label: string, key: string) => (
     <button type="button" className={`bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
       {label}
     </button>
   );
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setTool("paint");
+    setHover(null);
+    if (m === "states") setView({ k: 1, x: 0, y: 0 });
+  };
+  const worst = dStats ? worstDeviation(dStats) : 0;
 
   return (
     <div className="ib-root bd-root" role="dialog" aria-modal="true" aria-label={t("bd.title")}>
       <div className="bd-panel">
         <header className="bd-head">
           <h2>{t("bd.title")}</h2>
+          <div className="bd-modes" role="group" aria-label={t("bd.title")}>
+            <button type="button" aria-pressed={mode === "states"} className={`bd-tool${mode === "states" ? " on" : ""}`} onClick={() => switchMode("states")}>
+              {t("bd.modeStates")}
+            </button>
+            <button type="button" aria-pressed={mode === "districts"} className={`bd-tool${mode === "districts" ? " on" : ""}`} onClick={() => switchMode("districts")}>
+              {t("bd.modeDistricts")}
+            </button>
+          </div>
           <div className="bd-tools" role="toolbar">
-            {toolBtn("paint", t("bd.paint"), "B")}
-            {toolBtn("fill", t("bd.fill"), "F")}
-            {toolBtn("pick", t("bd.pick"), "I")}
+            {toolBtn("paint", t(mode === "states" ? "bd.paint" : "bd.paintDistrict"), "B")}
+            {mode === "states" && toolBtn("precinct", t("bd.precincts"), "P")}
+            {mode === "states" && toolBtn("fill", t("bd.fill"), "F")}
+            {toolBtn("pick", t(mode === "states" ? "bd.pick" : "bd.pickDistrict"), "I")}
             {toolBtn("pan", t("bd.pan"), "H")}
             <span className="bd-sep" />
             <button type="button" className="bd-tool" disabled={!past.length} onClick={undo}>
@@ -481,110 +845,171 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           </button>
         </header>
         <div className="bd-body">
-          <aside className="bd-side">
-            <p className="bd-help">{t("bd.help")}</p>
-            <p className="bd-brush">
-              <span className="bd-swatch" style={{ background: active ? colors.get(active) ?? "#999" : undefined }} data-none={!active || undefined} />
-              {t("bd.painting", { name: nameOf(active) })}
-            </p>
-            <label className="bd-find">
-              <span>{t("bd.find")}</span>
-              <input list="bd-counties" onChange={(e) => find(e.target.value)} placeholder="…" />
-              <datalist id="bd-counties">
-                {countyNames.map((c) => (
-                  <option key={c.i} value={c.label} />
-                ))}
-              </datalist>
-            </label>
-            <button type="button" className="ib-btn bd-new" disabled={draft.added.length >= MAX_ADDED} onClick={newState}>
-              + {t("bd.newState")}
-            </button>
-            <ul className="bd-list">
-              <li className={`bd-row${active === NO_STATE ? " on" : ""}`}>
-                <button type="button" className="bd-pickrow" onClick={() => setActive(NO_STATE)}>
-                  <span className="bd-swatch" data-none />
-                  <span className="bd-name">{t("bd.noState")}</span>
-                  <span className="bd-num">{unassigned ? t("bd.people", { n: fmt(unassigned) }) : ""}</span>
-                </button>
-              </li>
-              {rows.map((r) => (
-                <li key={r.id} className={`bd-row${active === r.id ? " on" : ""}`}>
-                  <button type="button" className="bd-pickrow" onClick={() => setActive(r.id)}>
-                    <span className="bd-swatch" style={{ background: colors.get(r.id) ?? "#999" }} />
-                    <span className="bd-name">{nameOf(r.id)}</span>
-                    <span className="bd-num">{r.dc ? "" : t("bd.seats", { n: fmt(r.seats) })}</span>
-                  </button>
-                  <div className="bd-meta">
-                    <span>{r.pop ? t("bd.people", { n: fmt(r.pop) }) : t("bd.empty")}</span>
-                    {r.extra && <span className="bd-warn">⚠ {t("bd.pieces", { n: fmt(r.pieces) })}</span>}
-                  </div>
-                  {r.added && active === r.id && (
-                    <div className="bd-rename">
-                      <label>
-                        <span>{t("bd.name")}</span>
-                        <input defaultValue={nameOf(r.id)} maxLength={40} onBlur={(e) => commit(renameState(draft, r.id, e.target.value, shortOf(r.id)))} />
-                      </label>
-                      <label>
-                        <span>{t("bd.short")}</span>
-                        <input defaultValue={shortOf(r.id)} maxLength={4} size={4} onBlur={(e) => commit(renameState(draft, r.id, nameOf(r.id), e.target.value))} />
-                      </label>
-                    </div>
-                  )}
-                  {active === r.id &&
-                    (merging === r.id ? (
-                      <div className="bd-merge">
-                        <label>
-                          <span>{t("bd.mergeInto")}</span>
-                          <select value={mergeTo} onChange={(e) => setMergeTo(e.target.value)}>
-                            <option value="">{t("bd.noState")}</option>
-                            {rows
-                              .filter((x) => x.id !== r.id)
-                              .map((x) => (
-                                <option key={x.id} value={x.id}>
-                                  {nameOf(x.id)}
-                                </option>
-                              ))}
-                          </select>
-                        </label>
-                        <button type="button" className="bd-tool danger" onClick={() => remove(r.id, mergeTo)}>
-                          {t("bd.delete")}
-                        </button>
-                        <button type="button" className="bd-tool" onClick={() => setMerging(null)}>
-                          {t("bd.cancel")}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="bd-tool bd-del"
-                        onClick={() => {
-                          setMerging(r.id);
-                          setMergeTo("");
-                        }}
-                      >
-                        {t("bd.delete")}…
-                      </button>
-                    ))}
-                </li>
-              ))}
-            </ul>
-            {deletedReal.length > 0 && (
-              <>
-                <h3 className="bd-sub">{t("bd.deleted")}</h3>
-                <ul className="bd-list">
-                  {deletedReal.map((id) => (
-                    <li key={id} className="bd-row">
-                      <span className="bd-name">{nameOf(id)}</span>
-                      <button type="button" className="bd-tool" onClick={() => commit(restoreState(draft, id))}>
-                        {t("bd.restore")}
-                      </button>
-                    </li>
+          {mode === "states" ? (
+            <aside className="bd-side">
+              <p className="bd-help">{t(tool === "precinct" ? "bd.pHelp" : "bd.help")}</p>
+              <p className="bd-brush">
+                <span className="bd-swatch" style={{ background: active ? (colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
+                {t("bd.painting", { name: nameOf(active) })}
+              </p>
+              <label className="bd-find">
+                <span>{t("bd.find")}</span>
+                <input list="bd-counties" onChange={(e) => find(e.target.value)} placeholder="…" />
+                <datalist id="bd-counties">
+                  {countyNames.map((c) => (
+                    <option key={c.i} value={c.label} />
                   ))}
-                </ul>
-              </>
-            )}
-            {unassigned > 0 && <p className="bd-warn">{t("bd.unassigned", { n: fmt(unassigned) })}</p>}
-          </aside>
+                </datalist>
+              </label>
+              <button type="button" className="ib-btn bd-new" disabled={draft.added.length >= MAX_ADDED} onClick={newState}>
+                + {t("bd.newState")}
+              </button>
+              <ul className="bd-list">
+                <li className={`bd-row${active === NO_STATE ? " on" : ""}`}>
+                  <button type="button" className="bd-pickrow" onClick={() => setActive(NO_STATE)}>
+                    <span className="bd-swatch" data-none />
+                    <span className="bd-name">{t("bd.noState")}</span>
+                    <span className="bd-num">{unassigned ? t("bd.people", { n: fmt(unassigned) }) : ""}</span>
+                  </button>
+                </li>
+                {rows.map((r) => (
+                  <li key={r.id} className={`bd-row${active === r.id ? " on" : ""}`}>
+                    <button type="button" className="bd-pickrow" onClick={() => setActive(r.id)}>
+                      <span className="bd-swatch" style={{ background: colors.get(r.id) ?? "#999" }} />
+                      <span className="bd-name">{nameOf(r.id)}</span>
+                      <span className="bd-num">{r.dc ? "" : t("bd.seats", { n: fmt(r.seats) })}</span>
+                    </button>
+                    <div className="bd-meta">
+                      <span>{r.pop ? t("bd.people", { n: fmt(r.pop) }) : t("bd.empty")}</span>
+                      {r.extra && <span className="bd-warn">⚠ {t("bd.pieces", { n: fmt(pieces.get(r.id) ?? 0) })}</span>}
+                    </div>
+                    {r.added && active === r.id && (
+                      <div className="bd-rename">
+                        <label>
+                          <span>{t("bd.name")}</span>
+                          <input key={`n${r.id}`} defaultValue={nameOf(r.id)} maxLength={40} onBlur={(e) => commit(renameState(draft, r.id, e.target.value, shortOf(r.id)))} />
+                        </label>
+                        <label>
+                          <span>{t("bd.short")}</span>
+                          <input key={`s${r.id}`} defaultValue={shortOf(r.id)} maxLength={4} size={4} onBlur={(e) => commit(renameState(draft, r.id, nameOf(r.id), e.target.value))} />
+                        </label>
+                        <label>
+                          <span>{t("bd.color")}</span>
+                          <input type="color" value={colors.get(r.id) ?? "#999999"} onChange={(e) => commit(colorState(draft, r.id, e.target.value))} />
+                        </label>
+                      </div>
+                    )}
+                    {active === r.id &&
+                      (merging === r.id ? (
+                        <div className="bd-merge">
+                          <label>
+                            <span>{t("bd.mergeInto")}</span>
+                            <select value={mergeTo} onChange={(e) => setMergeTo(e.target.value)}>
+                              <option value="">{t("bd.noState")}</option>
+                              {rows
+                                .filter((x) => x.id !== r.id)
+                                .map((x) => (
+                                  <option key={x.id} value={x.id}>
+                                    {nameOf(x.id)}
+                                  </option>
+                                ))}
+                            </select>
+                          </label>
+                          <button type="button" className="bd-tool danger" onClick={() => remove(r.id, mergeTo)}>
+                            {t("bd.delete")}
+                          </button>
+                          <button type="button" className="bd-tool" onClick={() => setMerging(null)}>
+                            {t("bd.cancel")}
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="bd-tool bd-del"
+                          onClick={() => {
+                            setMerging(r.id);
+                            setMergeTo("");
+                          }}
+                        >
+                          {t("bd.delete")}…
+                        </button>
+                      ))}
+                  </li>
+                ))}
+              </ul>
+              {deletedReal.length > 0 && (
+                <>
+                  <h3 className="bd-sub">{t("bd.deleted")}</h3>
+                  <ul className="bd-list">
+                    {deletedReal.map((id) => (
+                      <li key={id} className="bd-row bd-restore">
+                        <span className="bd-name">{nameOf(id)}</span>
+                        <button type="button" className="bd-tool" onClick={() => commit(restoreState(draft, id))}>
+                          {t("bd.restore")}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {unassigned > 0 && (
+                <>
+                  <p className="bd-warn">{t("bd.unassigned", { n: fmt(unassigned) })}</p>
+                  <button type="button" className="bd-tool" onClick={() => commit(fillUnassigned(draft, geo, real, map))}>
+                    {t("bd.fillEmpty")}
+                  </button>
+                </>
+              )}
+            </aside>
+          ) : (
+            <aside className="bd-side">
+              <p className="bd-help">{t("bd.dHelp")}</p>
+              <label className="bd-find">
+                <span>{t("bd.dState")}</span>
+                <select value={dState} onChange={(e) => setDState(e.target.value)}>
+                  {drawable.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {nameOf(r.id)} · {t("bd.seats", { n: fmt(engineSeats?.[r.id] ?? 0) })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!drawable.length && <p className="bd-warn">{t("bd.noDistricts")}</p>}
+              {dState && !dShapes && <p className="bd-help">{t("bd.loading")}</p>}
+              {handStale && <p className="bd-warn">{t("bd.stale")}</p>}
+              {dStats && (
+                <>
+                  <p className={`bd-brush${worst > 0.05 ? " bd-warn" : ""}`}>{t("bd.worst", { pct: pct(worst * 100, 1) })}</p>
+                  <div className="bd-actions">
+                    <button type="button" className="bd-tool" disabled={busy} onClick={balance}>
+                      {t("bd.balance")}
+                    </button>
+                    <button type="button" className="bd-tool" disabled={!draft.plans?.[dState]} onClick={() => commit(setHandPlan(draft, dState, null))}>
+                      {t("bd.auto")}
+                    </button>
+                  </div>
+                  <ul className="bd-list">
+                    {dStats.map((st, d) => (
+                      <li key={d} className={`bd-row${dActive === d ? " on" : ""}`}>
+                        <button type="button" className="bd-pickrow" onClick={() => setDActive(d)}>
+                          <span className="bd-swatch" style={{ background: districtColor(d) }} />
+                          <span className="bd-name">{t("bd.district", { n: fmt(d + 1) })}</span>
+                          <span className="bd-num">{t("bd.lean2024", { lean: `${st.lean >= 0 ? "D" : "R"}+${fmt(Math.abs(st.lean))}` })}</span>
+                        </button>
+                        <div className="bd-meta">
+                          <span>{t("bd.people", { n: fmt(st.pop) })}</span>
+                          <span className={Math.abs(st.dev) > 0.05 ? "bd-warn" : undefined}>{t("bd.devLine", { pct: `${st.dev >= 0 ? "+" : "−"}${pct(Math.abs(st.dev) * 100, 1)}` })}</span>
+                          <span>{t("bd.compact", { pct: pct(st.compact * 100, 0) })}</span>
+                          {st.pieces > 1 && <span className="bd-warn">⚠ {t("bd.pieces", { n: fmt(st.pieces) })}</span>}
+                          {st.pieces === 0 && <span className="bd-warn">⚠ {t("bd.empty")}</span>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </aside>
+          )}
           <div className="bd-map" ref={wrap}>
             <canvas
               ref={canvas}
@@ -607,11 +1032,9 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                 ⤢
               </button>
             </div>
-            {hovered && hover && (
-              <div className="bd-tip" style={{ left: hover.x + 14, top: hover.y + 14 }}>
-                <b>{featureName(hovered.name)}</b>
-                <span>{nameOf(hoverOwner ?? NO_STATE)}</span>
-                <span>{t("bd.people", { n: fmt(hovered.pop) })}</span>
+            {tip && hover && (
+              <div className="bd-tip" style={{ left: Math.min(hover.x + 14, size.w - 200), top: Math.min(hover.y + 14, size.h - 80) }}>
+                {tip}
               </div>
             )}
           </div>
