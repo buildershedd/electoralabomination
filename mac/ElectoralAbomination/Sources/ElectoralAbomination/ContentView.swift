@@ -43,6 +43,7 @@ struct ContentView: View {
         .sheet(isPresented: $showTickets) { TicketEditor().environment(model) }
         .sheet(isPresented: $showIssues) { IssuesEditor().environment(model) }
         .sheet(isPresented: $showSetup) { SetupAssistant().environment(model) }
+        .sheet(item: Binding(get: { model.updateOffer }, set: { model.updateOffer = $0 })) { o in UpdateSheet(offer: o).environment(model) }
         .onChange(of: model.setupRequest) { _, _ in showSetup = true }
         .alert(model.fileMessage ?? "", isPresented: Binding(get: { model.fileMessage != nil }, set: { if !$0 { model.fileMessage = nil } })) {
             Button("OK", role: .cancel) {}

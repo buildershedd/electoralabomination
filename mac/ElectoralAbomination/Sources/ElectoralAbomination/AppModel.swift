@@ -41,6 +41,8 @@ final class AppModel {
     var overlay: MapOverlayPaths?
     /// the borders editor while it is open (the Edit menu's Undo and Redo act on it)
     var editorUndo: BordersController?
+    /// a newer release on GitHub with a native Mac file (checked at launch; nil: none, or not checked)
+    var updateOffer: UpdateOffer?
     /// bumped by the menu command to open the Set up assistant
     var setupRequest = 0
     private var overlayKey = ""
@@ -92,6 +94,7 @@ final class AppModel {
                 self.geometry = paths
                 self.ready = true
                 self.refresh()
+                Task { @MainActor in self.updateOffer = await Updater.check() }
             }
         }
     }
