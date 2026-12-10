@@ -192,6 +192,10 @@ function Wizard({ onClose }: { onClose: () => void }) {
   const nextBtn = useRef<HTMLButtonElement>(null);
   const steps = stepsOf(d);
   const at = Math.max(0, steps.indexOf(step));
+  // which way the last step change went, so a theme can animate the new page in from that side
+  const nav = useRef({ at, dir: "none" });
+  if (nav.current.at !== at) nav.current = { at, dir: at > nav.current.at ? "next" : "back" };
+  const dir = nav.current.dir;
   const last = at === steps.length - 1;
   const s0 = origin.current;
 
@@ -718,7 +722,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <div className="wiz-art" aria-hidden="true">
             <WizArt />
           </div>
-          <div className="wiz-page">
+          <div className="wiz-page" key={step} data-dir={dir}>
             {step === "welcome" ? (
               <div className="wiz-welcome">
                 <div className="wiz-side" aria-hidden="true">

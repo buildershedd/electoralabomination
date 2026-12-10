@@ -121,20 +121,24 @@
 
 /* ---------- Windows Vista and 7: Aero Wizard ---------- */
 .wiz-back.wk-aero { background: rgba(0, 0, 0, 0.22); }
+/* Windows 7 glass: a pale, see-through blue frame, blurred and saturated behind, with the faint
+   diagonal light streaks of the real glass, a dark hairline outside and a light one inside */
 .wk-aero.wiz {
-  width: min(600px, 100%); height: min(500px, calc(100dvh - 32px)); padding: 0 7px 7px; border: 0; border-radius: 7px 7px 6px 6px;
-  color: #000; font: 400 12px/1.45 "Segoe UI", Selawik, "Noto Sans", Tahoma, sans-serif;
-  background: linear-gradient(rgba(178, 208, 238, 0.86), rgba(146, 186, 226, 0.82) 40px, rgba(126, 168, 214, 0.8));
-  -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 14px 38px rgba(0, 0, 0, 0.5);
+  --aw-glass: linear-gradient(rgba(186, 211, 238, 0.74), rgba(166, 196, 230, 0.7) 30px, rgba(150, 184, 222, 0.7));
+  --aw-streaks: linear-gradient(100deg, rgba(255, 255, 255, 0) 0 22%, rgba(255, 255, 255, 0.22) 26%, rgba(255, 255, 255, 0) 31%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.16) 56%, rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0) 64%, rgba(255, 255, 255, 0) 82%, rgba(255, 255, 255, 0.14) 86%, rgba(255, 255, 255, 0) 90%);
+  width: min(600px, 100%); height: min(500px, calc(100dvh - 32px)); padding: 0 8px 8px; border: 0; border-radius: 6px 6px 4px 4px;
+  color: #000; font: 400 12px/1.45 var(--font);
+  background: var(--aw-streaks), var(--aw-glass);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.6), inset 0 1px 0 1px rgba(255, 255, 255, 0.35), 0 10px 32px rgba(0, 0, 0, 0.45);
 }
-:root[data-theme="view"] .wk-aero.wiz { background: linear-gradient(rgba(170, 214, 248, 0.86), rgba(96, 162, 226, 0.82) 40px, rgba(60, 132, 206, 0.82)); }
-/* the glass band: the back arrow, the icon and the title, the close button hanging from the top edge */
-.wk-aero .wiz-titlebar { height: 40px; min-height: 0; gap: 6px; padding: 0 0 0 1px; background: none; border: 0; color: #000; }
-.wk-aero #wiz-title { font: 400 12px/1 "Segoe UI", Selawik, sans-serif; text-shadow: 0 0 9px #fff, 0 0 4px #fff, 0 0 2px #fff; }
+:root[data-theme="view"] .wk-aero.wiz { --aw-glass: linear-gradient(rgba(150, 200, 244, 0.78), rgba(98, 160, 226, 0.76) 30px, rgba(74, 140, 212, 0.78)); }
+/* the glass caption: back arrow, icon and title on the left; the caption buttons hanging from the top edge on the right */
+.wk-aero .wiz-titlebar { position: relative; height: 31px; min-height: 0; gap: 6px; padding: 0 0 0 1px; background: none; border: 0; color: #000; }
+.wk-aero #wiz-title { font: 400 12px/1 var(--font); text-shadow: 0 0 10px #fff, 0 0 6px #fff, 0 0 3px #fff, 0 0 1px #fff; }
 .wk-aero .wiz-up {
-  display: grid; width: 27px; height: 27px; border-radius: 50%; border: 1px solid #1f4f8a;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13 8H4.5M8 4.2 4.2 8 8 11.8' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat, radial-gradient(circle at 50% 28%, #c9e6ff 0, #6fb1ec 38%, #1f6fc7 66%, #174f96 100%);
+  display: grid; width: 25px; height: 25px; border-radius: 50%; border: 1px solid #285c97;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13 8H4.5M8 4.2 4.2 8 8 11.8' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat, radial-gradient(circle at 50% 28%, #c9e6ff 0, #6fb1ec 38%, #1f6fc7 66%, #174f96 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.45);
 }
 .wk-aero .wiz-up:dir(rtl) { transform: scaleX(-1); }
@@ -142,28 +146,44 @@
 .wk-aero .wiz-up:hover:not(:disabled) { background-color: transparent; filter: brightness(1.12) saturate(1.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 8px rgba(120, 200, 255, 0.95); }
 .wk-aero .wiz-up:disabled {
   opacity: 1; border-color: #7a8794;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13 8H4.5M8 4.2 4.2 8 8 11.8' fill='none' stroke='%23f4f6f8' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat, radial-gradient(circle at 50% 28%, #eef2f5 0, #c6cfd8 40%, #9aa7b4 70%, #8592a0 100%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13 8H4.5M8 4.2 4.2 8 8 11.8' fill='none' stroke='%23f4f6f8' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat, radial-gradient(circle at 50% 28%, #eef2f5 0, #c6cfd8 40%, #9aa7b4 70%, #8592a0 100%);
 }
 .wk-aero .wiz-mark {
   display: block; flex: none; width: 16px; height: 16px; border-radius: 3px;
   background: linear-gradient(135deg, #3b78d8 50%, #c8343a 50%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
 }
+/* caption buttons, as Windows 7 draws them: one glass group, minimise and maximise 26 px wide and
+   the close 47 px and red, 20 px tall, flush with the top edge, outer bottom corners rounded */
 .wk-aero .wiz-x {
-  align-self: flex-start; width: 43px; height: 19px; margin-inline-start: auto; margin-inline-end: -1px; border: 1px solid rgba(60, 10, 10, 0.78); border-top: 0; border-radius: 0 0 5px 5px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2l6 6M8 2 2 8' stroke='%23000' stroke-opacity='.55' stroke-width='3.2'/%3E%3Cpath d='M2 2l6 6M8 2 2 8' stroke='%23fff' stroke-width='1.7'/%3E%3C/svg%3E") center / 10px no-repeat, linear-gradient(#e9a99c, #d8705e 45%, #c3401f 50%, #d76a3c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  position: relative; align-self: flex-start; width: 47px; height: 20px; margin: 0 -2px 0 auto; padding: 0;
+  border: 1px solid rgba(68, 14, 6, 0.85); border-top: 0; border-radius: 0 0 5px 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M2.5 1.5l7 7M9.5 1.5l-7 7' stroke='%23421' stroke-opacity='.7' stroke-width='3.6' stroke-linecap='square'/%3E%3Cpath d='M2.5 1.5l7 7M9.5 1.5l-7 7' stroke='%23fff' stroke-width='1.8' stroke-linecap='square'/%3E%3C/svg%3E") center / 12px 10px no-repeat,
+    linear-gradient(#e8a493, #d47561 42%, #c1442a 50%, #c94a2c 72%, #e58a64);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.25), inset -1px 0 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(255, 200, 170, 0.5);
 }
-.wk-aero .wiz-x::before { content: none; }
-.wk-aero .wiz-x:hover { background-color: transparent; filter: brightness(1.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 9px rgba(255, 120, 80, 0.85); }
+/* minimise and maximise, drawn beside the close in the same glass group */
+.wk-aero .wiz-x::before {
+  content: ""; position: absolute; top: 0; inset-inline-end: calc(100% + 1px); width: 52px; height: 20px; pointer-events: none;
+  border: 1px solid rgba(24, 44, 74, 0.75); border-top: 0; border-inline-end: 0; border-radius: 0 0 0 5px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 20'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M9.5 12.5h7' stroke='%23102030' stroke-opacity='.6' stroke-width='4.4'/%3E%3Cpath d='M9.5 12.5h7' stroke='%23fff' stroke-width='2.2'/%3E%3Crect x='34.5' y='5.5' width='9' height='7' stroke='%23102030' stroke-opacity='.6' stroke-width='3.4'/%3E%3Crect x='34.5' y='5.5' width='9' height='7' stroke='%23fff' stroke-width='1.4'/%3E%3Cpath d='M34.5 6.2h9' stroke='%23fff' stroke-width='1.6'/%3E%3C/g%3E%3Cpath d='M26 0v20' stroke='%23182c4a' stroke-opacity='.6'/%3E%3Cpath d='M27 0v20' stroke='%23fff' stroke-opacity='.35'/%3E%3C/svg%3E") 0 0 / 52px 20px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24) 46%, rgba(70, 110, 160, 0.22) 50%, rgba(255, 255, 255, 0.36));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.3);
+}
+.wk-aero .wiz-x:dir(rtl)::before { border-inline-end: 1px solid rgba(24, 44, 74, 0.75); border-inline-start: 0; border-radius: 0 0 5px 0; }
+.wk-aero .wiz-x:dir(rtl) { border-radius: 0 0 0 5px; margin: 0 auto 0 -2px; }
+.wk-aero .wiz-x:hover { background-color: transparent; filter: brightness(1.08) saturate(1.15); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 10px 1px rgba(255, 110, 70, 0.9); }
+.wk-aero .wiz-x:hover::before { filter: brightness(0.93) saturate(0.87); }
+.wk-aero .wiz-x:active { filter: brightness(0.9); }
 /* the client area: white page, blue main instruction (12 pt), grey command area */
 .wk-aero .wiz-frame { background: #fff; border: 1px solid rgba(0, 0, 0, 0.45); border-bottom: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4); }
 .wk-aero .wiz-head { padding: 14px 38px 6px; border: 0; }
 .wk-aero .wiz-count { display: none; }
-.wk-aero :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 6px; color: #003399; font: 400 16px/1.35 "Segoe UI", Selawik, sans-serif; font-stretch: 100%; }
+.wk-aero :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 6px; color: #003399; font: 400 16px/1.35 var(--font); font-stretch: 100%; }
 .wk-aero .wiz-head p { color: #000; }
 .wk-aero .wiz-body { padding: 8px 38px 14px; }
 .wk-aero .wiz-welcome-body { padding: 14px 38px; }
-.wk-aero .wiz-subhead { color: #003399; font: 400 13px/1.35 "Segoe UI", Selawik, sans-serif; }
+.wk-aero .wiz-subhead { color: #003399; font: 400 13px/1.35 var(--font); }
 .wk-aero :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: #5a6270; }
 .wk-aero .wiz-choices { margin: 6px 0; padding: 2px 0; border: 0; }
 .wk-aero .wiz-choice { padding: 4px 6px; border: 1px solid transparent; border-radius: 3px; }
@@ -174,7 +194,7 @@
 .wk-aero .wiz-cancel { order: 1; }
 .wk-aero .wiz-btn {
   min-width: 75px; height: 23px; min-height: 0; padding: 0 12px; border: 1px solid #707070; border-radius: 3px;
-  background: linear-gradient(#f2f2f2, #ebebeb 48%, #dddddd 50%, #cfcfcf); color: #000; font: 400 12px/1 "Segoe UI", Selawik, sans-serif;
+  background: linear-gradient(#f2f2f2, #ebebeb 48%, #dddddd 50%, #cfcfcf); color: #000; font: 400 12px/1 var(--font);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
 }
 .wk-aero .wiz-btn:hover:not(:disabled) { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #d9f0fc 48%, #bee6fd 50%, #a7d9f5); color: #000; }
@@ -247,7 +267,7 @@
 .wiz-back.wk-metro { padding: 0; background: var(--mt-accent, #1ba1e2); }
 .wk-metro.wiz {
   width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none;
-  color: #fff; background: var(--mt-accent, #1ba1e2); font: 400 15px/1.5 "Segoe UI", Selawik, "Open Sans", sans-serif;
+  color: #fff; background: var(--mt-accent, #1ba1e2); font: 400 15px/1.5 var(--font);
   animation: wz-metro-in 0.35s cubic-bezier(0.1, 0.9, 0.2, 1);
 }
 @keyframes wz-metro-in { from { transform: translateX(80px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -260,16 +280,16 @@
 .wk-metro .wiz-up:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); }
 .wk-metro .wiz-up:active:not(:disabled) { background: #fff; color: var(--mt-accent, #1ba1e2); }
 .wk-metro .wiz-up:disabled { visibility: hidden; }
-.wk-metro #wiz-title { flex: none; margin-inline-start: 39px; font: 300 20px/1 "Segoe UI Light", "Segoe UI", Selawik, sans-serif; opacity: 0.85; }
+.wk-metro #wiz-title { flex: none; margin-inline-start: 39px; font: 300 20px/1 var(--font-head); opacity: 0.85; }
 .wk-metro .wiz-x { display: none; }
 .wk-metro .wiz-frame { overflow: auto; }
 .wk-metro .wiz-page { max-width: 760px; padding: 0 40px 0 120px; }
 .wk-metro .wiz-head { padding: 0 0 10px; border: 0; }
 .wk-metro .wiz-count { display: none; }
-.wiz-back.wk-metro .wiz :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 18px; color: #fff; font: 300 42px/1.15 "Segoe UI Light", "Segoe UI", Selawik, sans-serif; font-stretch: 100%; letter-spacing: 0; }
+.wiz-back.wk-metro .wiz :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 18px; color: #fff; font: 300 42px/1.15 var(--font-head); font-stretch: 100%; letter-spacing: 0; }
 .wk-metro .wiz-head p, .wk-metro .wiz-welcome-body p { color: #fff; font-size: 18px; line-height: 1.45; }
 .wk-metro .wiz-welcome-body, .wk-metro .wiz-body { overflow: visible; padding: 0 0 24px; }
-.wiz-back.wk-metro .wiz .wiz-subhead { color: #fff; font: 400 20px/1.3 "Segoe UI", Selawik, sans-serif; }
+.wiz-back.wk-metro .wiz .wiz-subhead { color: #fff; font: 400 20px/1.3 var(--font); }
 .wk-metro :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: rgba(255, 255, 255, 0.78); }
 .wk-metro .wiz-choices { padding: 0; border: 0; }
 .wk-metro .wiz-choice { margin: 12px 0; font-size: 16px; }
@@ -283,7 +303,7 @@
 .wk-metro .wiz-cancel { order: 1; }
 .wk-metro .wiz-btn {
   min-width: 112px; min-height: 36px; padding: 4px 20px; border: 2px solid #fff; border-radius: 0;
-  background: rgba(255, 255, 255, 0.12); color: #fff; font: 600 15px/1 "Segoe UI", Selawik, sans-serif;
+  background: rgba(255, 255, 255, 0.12); color: #fff; font: 600 15px/1 var(--font);
 }
 .wk-metro .wiz-btn:hover:not(:disabled), .wk-metro .wiz-btn.default:hover:not(:disabled) { background: rgba(255, 255, 255, 0.3); color: #fff; }
 .wk-metro .wiz-btn:active:not(:disabled) { background: #fff; color: var(--mt-accent, #1ba1e2); }
@@ -342,7 +362,7 @@
 .wiz-back.wk-aqua { background: rgba(0, 0, 0, 0.2); }
 .wk-aqua.wiz {
   width: min(640px, 100%); height: min(470px, calc(100dvh - 32px)); border: 1px solid rgba(0, 0, 0, 0.5); border-radius: 7px 7px 2px 2px;
-  color: #000; font: 400 13px/1.4 "Lucida Grande", "Lucida Sans Unicode", "DejaVu Sans", Geneva, sans-serif;
+  color: #000; font: 400 13px/1.4 var(--font);
   background: var(--aq-stripes, repeating-linear-gradient(180deg, #fff 0 2px, #ebebeb 2px 4px));
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
@@ -350,7 +370,7 @@
   height: 22px; min-height: 0; padding: 0 8px; gap: 7px; border: 0; color: #000;
   background: var(--aq-title-stripes, repeating-linear-gradient(180deg, #f6f6f6 0 2px, #dddddd 2px 4px)); box-shadow: inset 0 -1px #9d9d9d;
 }
-.wk-aqua #wiz-title { position: absolute; inset: 0 70px; display: grid; place-items: center; font: 400 13px/22px "Lucida Grande", "Lucida Sans Unicode", sans-serif; pointer-events: none; }
+.wk-aqua #wiz-title { position: absolute; inset: 0 70px; display: grid; place-items: center; font: 400 13px/22px var(--font); pointer-events: none; }
 .wk-aqua .wiz-x, .wk-aqua .wiz-lights i {
   display: block; width: 13px; height: 13px; border-radius: 50%; padding: 0;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(255, 255, 255, 0.45), 0 1px 1px rgba(0, 0, 0, 0.25);
@@ -375,14 +395,14 @@
 /* the page: its title over a white box */
 .wk-aqua .wiz-head { padding: 0 0 8px; border: 0; background: none; }
 .wk-aqua .wiz-count { display: none; }
-.wk-aqua :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 6px; color: #000; font: 700 13px/1.4 "Lucida Grande", "Lucida Sans Unicode", sans-serif; font-stretch: 100%; }
+.wk-aqua :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 6px; color: #000; font: 700 13px/1.4 var(--font); font-stretch: 100%; }
 .wk-aqua .wiz-head p { color: #000; }
 .wk-aqua :is(.wiz-body, .wiz-welcome-body) {
   padding: 12px 14px; border: 1px solid #8f8f8f; border-radius: 0; background: #fff;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .wk-aqua .wiz-welcome-body { margin-top: 0; }
-.wk-aqua .wiz-subhead { font: 700 13px/1.4 "Lucida Grande", sans-serif; }
+.wk-aqua .wiz-subhead { font: 700 13px/1.4 var(--font); }
 .wk-aqua :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: #555; }
 .wk-aqua .wiz-choices { padding: 0; border: 0; }
 .wk-aqua .wiz-cmd { justify-content: flex-end; gap: 12px; padding: 14px 20px 16px; background: none; border: 0; }
@@ -391,7 +411,7 @@
 .wk-aqua .wiz-cancel { display: none; }
 .wk-aqua .wiz-btn {
   min-width: 96px; height: 21px; min-height: 0; padding: 0 18px; border: 1px solid #7d7d7d; border-radius: 11px;
-  background: var(--aq-gel, linear-gradient(#fefefe, #f0f0f0 40%, #d8d8d8 52%, #e6e6e6 75%, #fff)); color: #000; font: 400 13px/19px "Lucida Grande", sans-serif;
+  background: var(--aq-gel, linear-gradient(#fefefe, #f0f0f0 40%, #d8d8d8 52%, #e6e6e6 75%, #fff)); color: #000; font: 400 13px/19px var(--font);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -2px 3px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .wk-aqua .wiz-btn:hover:not(:disabled) { background: var(--aq-gel); color: #000; }
@@ -863,3 +883,94 @@
   :root[data-theme="blueprint"] .wk-paper .wiz-cmd::before { display: none; }
   :root[data-theme="civics"] .wk-paper.wiz { transform: none; }
 }
+
+/* ═══ Each system's own motion and materials in the Set up window ═══════════════════════
+   .wiz-page is remounted on every step (Wizard.tsx keys it) and carries data-dir="next|back",
+   so each theme animates the new page in the way its system did. Nothing moves with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Windows 7: windows open with a quick zoom and fade; the default button slowly pulses blue */
+  .wk-aero.wiz { animation: aw-open 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+  @keyframes aw-open { from { opacity: 0; transform: scale(0.92); } }
+  .wk-aero .wiz-btn.default:not(:hover, :active, :disabled) { animation: aw-pulse 1.8s ease-in-out infinite alternate; }
+  @keyframes aw-pulse { to { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #d9f0fc 48%, #bee6fd 50%, #a7d9f5); } }
+  /* Windows 8: the turnstile as the window comes in, then each page's parts slide in from the side,
+     one after another (the entrance animation); pressed buttons tilt toward the finger */
+  .wk-metro.wiz { animation: mt-turn 0.5s cubic-bezier(0.1, 0.9, 0.2, 1) both; transform-origin: 0 50%; }
+  @keyframes mt-turn { from { opacity: 0; transform: perspective(1200px) rotateY(-70deg); } }
+  .wk-metro .wiz-page :is(.wiz-head, .wiz-body, .wiz-welcome-body) > * { animation: mt-in 0.55s cubic-bezier(0.1, 0.9, 0.2, 1) both; }
+  .wk-metro .wiz-page[data-dir="back"] :is(.wiz-head, .wiz-body, .wiz-welcome-body) > * { animation-name: mt-in-back; }
+  .wk-metro .wiz-page :is(.wiz-head, .wiz-body, .wiz-welcome-body) > :nth-child(2) { animation-delay: 0.04s; }
+  .wk-metro .wiz-page :is(.wiz-head, .wiz-body, .wiz-welcome-body) > :nth-child(3) { animation-delay: 0.08s; }
+  .wk-metro .wiz-page :is(.wiz-head, .wiz-body, .wiz-welcome-body) > :nth-child(n + 4) { animation-delay: 0.12s; }
+  .wk-metro .wiz-page .wiz-body { animation: none; }
+  .wk-metro .wiz-page .wiz-body > * { animation-delay: 0.1s; }
+  @keyframes mt-in { from { opacity: 0; transform: translateX(80px); } }
+  @keyframes mt-in-back { from { opacity: 0; transform: translateX(-80px); } }
+  .wk-metro :is(.wiz-btn, .wiz-choice):active { transform: perspective(500px) rotateX(calc(var(--ty, 0) * -9deg)) rotateY(calc(var(--tx, 0) * 9deg)) scale(0.97); transition: transform 0.1s; }
+  /* Windows 11: the page slides in a short way and settles (the decelerating entrance) */
+  .wk-fluent .wiz-page { animation: fl-in 0.4s cubic-bezier(0, 0, 0, 1) both; }
+  .wk-fluent .wiz-page[data-dir="back"] { animation-name: fl-in-back; }
+  @keyframes fl-in { from { opacity: 0; transform: translateX(40px); } }
+  @keyframes fl-in-back { from { opacity: 0; transform: translateX(-40px); } }
+  .wk-fluent.wiz { animation: fl-open 0.25s cubic-bezier(0, 0, 0, 1) both; }
+  @keyframes fl-open { from { opacity: 0; transform: scale(1.04); } }
+  /* Mac OS X: the sheet drops from the title bar's edge; the default button throbs */
+  .wk-aqua.wiz { animation: aq-drop 0.3s cubic-bezier(0.25, 0.9, 0.3, 1) both; transform-origin: 50% 0; }
+  @keyframes aq-drop { from { transform: scaleY(0.05); opacity: 0.4; } }
+  .wk-aqua .wiz-btn.default:not(:active, :disabled) { animation: aq-throb 1.1s ease-in-out infinite alternate; }
+  @keyframes aq-throb { from { filter: brightness(0.92) saturate(1.05); } to { filter: brightness(1.14) saturate(1.25); } }
+  /* iOS: a sheet rises from the bottom; pages push in from the trailing edge on the spring curve */
+  .wk-glass.wiz { animation: ios-sheet 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  @keyframes ios-sheet { from { transform: translateY(100vh); } }
+  .wk-glass .wiz-page { animation: ios-push 0.5s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  .wk-glass .wiz-page[data-dir="back"] { animation-name: ios-pop; }
+  @keyframes ios-push { from { opacity: 0.2; transform: translateX(60%); } }
+  @keyframes ios-pop { from { opacity: 0.2; transform: translateX(-30%); } }
+  .wk-glass .wiz-page[data-dir="none"] { animation: none; }
+  /* GNOME: navigation pages slide over each other */
+  .wk-adwaita .wiz-page { animation: adw-slide 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+  .wk-adwaita .wiz-page[data-dir="back"] { animation-name: adw-slide-back; }
+  .wk-adwaita .wiz-page[data-dir="none"] { animation: none; }
+  @keyframes adw-slide { from { opacity: 0; transform: translateX(25%); } }
+  @keyframes adw-slide-back { from { opacity: 0; transform: translateX(-25%); } }
+  .wk-adwaita.wiz { animation: adw-open 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both; }
+  @keyframes adw-open { from { opacity: 0; transform: scale(0.94); } }
+  /* Material (You and 1): the dialog grows in; pages change on the shared x axis */
+  .wk-material.wiz { animation: md-open 0.3s cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+  @keyframes md-open { from { opacity: 0; transform: scale(0.85); } }
+  .wk-material .wiz-page { animation: md-x 0.3s cubic-bezier(0.2, 0, 0, 1) both; }
+  .wk-material .wiz-page[data-dir="back"] { animation-name: md-x-back; }
+  .wk-material .wiz-page[data-dir="none"] { animation: none; }
+  @keyframes md-x { from { opacity: 0; transform: translateX(30px); } }
+  @keyframes md-x-back { from { opacity: 0; transform: translateX(-30px); } }
+  /* Holo: Jelly Bean's dialogs and screens zoom up from slightly smaller */
+  :root[data-family="holo"] .wk-material.wiz { animation: holo-open 0.22s cubic-bezier(0, 0, 0.2, 1) both; }
+  @keyframes holo-open { from { opacity: 0; transform: scale(0.9); } }
+  :root[data-family="holo"] .wk-material .wiz-page { animation: holo-page 0.25s cubic-bezier(0, 0, 0.2, 1) both; }
+  :root[data-family="holo"] .wk-material .wiz-page[data-dir="none"] { animation: none; }
+  @keyframes holo-page { from { opacity: 0; transform: scale(0.94); } }
+  /* DOS setup: the blinking cursor */
+  .wk-dos :is(.wiz-head h2, .wiz-welcome-body h2)::after { content: "_"; animation: dos-blink 1.06s steps(1) infinite; }
+  @keyframes dos-blink { 50% { opacity: 0; } }
+}
+
+/* iOS 26: the sheet's controls are Liquid Glass. fx.ts gives them the refraction filter (--lg-f);
+   their rims catch the light that follows the pointer, as the page's glass does */
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x) {
+  background-color: var(--glass, rgba(255, 255, 255, 0.4));
+  -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: var(--lg-f, blur(10px)) blur(1px) saturate(185%) brightness(1.05);
+  box-shadow: var(--glass-shadow, 0 4px 16px rgba(0, 0, 0, 0.12));
+}
+:root[data-family="glass"] .wk-glass .wiz-btn.default {
+  position: relative; background-color: color-mix(in srgb, var(--accent, #007aff) 82%, transparent); background-image: none;
+  -webkit-backdrop-filter: blur(8px) saturate(180%); backdrop-filter: var(--lg-f, blur(8px)) blur(1px) saturate(185%);
+}
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x, .wiz-btn.default)::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none;
+  background: linear-gradient(var(--lg-angle, 150deg), var(--rim-hi, rgba(255, 255, 255, 0.9)), transparent 28%, transparent 62%, var(--rim-lo, rgba(255, 255, 255, 0.4)));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x) { position: relative; }
+/* the sheet itself is a thinner material than before, so the page shows through, with a lit rim */
+:root[data-theme="glass"] .wk-glass.wiz { background: rgba(246, 246, 250, 0.72); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
+:root[data-theme="glass-dark"] .wk-glass.wiz { background: rgba(28, 28, 30, 0.74); }
