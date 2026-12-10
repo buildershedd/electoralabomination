@@ -14,6 +14,7 @@ const en: Table = {
   counted: "{p} of the vote counted", contests: "Contests", pollMiss: "Polling miss", newNight: "New Night", speed: "Speed",
   play: "Play", pause: "Pause", "status.called": "Called", "status.close": "Too close to call", "status.early": "Counting", "status.open": "Polls open",
   language: "Language", languageNote: "Names, results and election night follow the language you pick.",
+  seeThrough: "See-through window",
 };
 
 const MAC: Record<string, Table> = {
@@ -30,6 +31,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} del voto escrutado", contests: "Contiendas", pollMiss: "Error de las encuestas", newNight: "Nueva noche", speed: "Velocidad",
     play: "Reproducir", pause: "Pausa", "status.called": "Proyectado", "status.close": "Demasiado reñido", "status.early": "Escrutando", "status.open": "Urnas abiertas",
     language: "Idioma", languageNote: "Los nombres, los resultados y la noche electoral siguen el idioma que elijas.",
+    seeThrough: "Ventana translúcida",
   },
   de: {
     new: "Neues Szenario", openDots: "Öffnen …", save: "Sichern", saveAs: "Sichern unter …", copyCode: "Teilen-Code kopieren", pasteCode: "Teilen-Code aus Zwischenablage öffnen",
@@ -43,6 +45,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} der Stimmen ausgezählt", contests: "Rennen", pollMiss: "Umfragefehler", newNight: "Neuer Abend", speed: "Tempo",
     play: "Abspielen", pause: "Pause", "status.called": "Entschieden", "status.close": "Zu knapp", "status.early": "Wird gezählt", "status.open": "Wahllokale offen",
     language: "Sprache", languageNote: "Namen, Ergebnisse und Wahlabend folgen der gewählten Sprache.",
+    seeThrough: "Durchscheinendes Fenster",
   },
   fr: {
     new: "Nouveau scénario", openDots: "Ouvrir…", save: "Enregistrer", saveAs: "Enregistrer sous…", copyCode: "Copier le code de partage", pasteCode: "Ouvrir le code du presse-papiers",
@@ -56,6 +59,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} des voix dépouillées", contests: "Scrutins", pollMiss: "Erreur des sondages", newNight: "Nouvelle soirée", speed: "Vitesse",
     play: "Lire", pause: "Pause", "status.called": "Projeté", "status.close": "Trop serré", "status.early": "Dépouillement", "status.open": "Bureaux ouverts",
     language: "Langue", languageNote: "Les noms, les résultats et la soirée électorale suivent la langue choisie.",
+    seeThrough: "Fenêtre translucide",
   },
   it: {
     new: "Nuovo scenario", openDots: "Apri…", save: "Salva", saveAs: "Salva con nome…", copyCode: "Copia codice di condivisione", pasteCode: "Apri codice dagli appunti",
@@ -69,6 +73,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} dei voti scrutinati", contests: "Sfide", pollMiss: "Errore dei sondaggi", newNight: "Nuova notte", speed: "Velocità",
     play: "Riproduci", pause: "Pausa", "status.called": "Assegnato", "status.close": "Troppo incerto", "status.early": "Scrutinio", "status.open": "Seggi aperti",
     language: "Lingua", languageNote: "Nomi, risultati e notte elettorale seguono la lingua scelta.",
+    seeThrough: "Finestra traslucida",
   },
   ru: {
     new: "Новый сценарий", openDots: "Открыть…", save: "Сохранить", saveAs: "Сохранить как…", copyCode: "Скопировать код", pasteCode: "Открыть код из буфера обмена",
@@ -82,6 +87,7 @@ const MAC: Record<string, Table> = {
     counted: "Подсчитано {p} голосов", contests: "Гонки", pollMiss: "Ошибка опросов", newNight: "Новая ночь", speed: "Скорость",
     play: "Пуск", pause: "Пауза", "status.called": "Объявлено", "status.close": "Слишком близко", "status.early": "Идёт подсчёт", "status.open": "Участки открыты",
     language: "Язык", languageNote: "Названия, результаты и ночь выборов показываются на выбранном языке.",
+    seeThrough: "Полупрозрачное окно",
   },
   he: {
     new: "תרחיש חדש", openDots: "פתיחה…", save: "שמירה", saveAs: "שמירה בשם…", copyCode: "העתקת קוד שיתוף", pasteCode: "פתיחת קוד מהלוח",
@@ -95,6 +101,7 @@ const MAC: Record<string, Table> = {
     counted: "נספרו {p} מהקולות", contests: "מרוצים", pollMiss: "טעות הסקרים", newNight: "לילה חדש", speed: "מהירות",
     play: "הפעלה", pause: "השהיה", "status.called": "הוכרע", "status.close": "צמוד מדי", "status.early": "בספירה", "status.open": "הקלפיות פתוחות",
     language: "שפה", languageNote: "השמות, התוצאות וליל הבחירות מוצגים בשפה שבחרת.",
+    seeThrough: "חלון שקוף למחצה",
   },
   la: {
     new: "Casus novus", openDots: "Aperi…", save: "Serva", saveAs: "Serva ut…", copyCode: "Notam communicandi exscribe", pasteCode: "Notam ex memoria aperi",
@@ -108,6 +115,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} suffragiorum numerata", contests: "Certamina", pollMiss: "Error rogationum", newNight: "Nox nova", speed: "Celeritas",
     play: "Incipe", pause: "Siste", "status.called": "Decretum", "status.close": "Nimis anceps", "status.early": "Numeratur", "status.open": "Urnae apertae",
     language: "Lingua", languageNote: "Nomina, eventus et nox comitiorum linguam electam sequuntur.",
+    seeThrough: "Fenestra pellucida",
   },
   oe: {
     new: "Nīwe wyrd", openDots: "Openian…", save: "Healdan", saveAs: "Healdan swā…", copyCode: "Dǣlungmearc ādihtan", pasteCode: "Dǣlungmearc openian",
@@ -121,6 +129,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} stefna getealde", contests: "Gewinn", pollMiss: "Āxunga gedwola", newNight: "Nīwe niht", speed: "Swiftnes",
     play: "Onginnan", pause: "Restan", "status.called": "Gedēmed", "status.close": "Tō nēah", "status.early": "Man telþ", "status.open": "Openu",
     language: "Sprǣc", languageNote: "Naman, endas and cēosniht folgiaþ þǣre sprǣce þe þū cēosest.",
+    seeThrough: "Þurhscīnende ēagþyrel",
   },
   ko: {
     new: "새 시나리오", openDots: "열기…", save: "저장", saveAs: "다른 이름으로 저장…", copyCode: "공유 코드 복사", pasteCode: "클립보드의 공유 코드 열기",
@@ -134,6 +143,7 @@ const MAC: Record<string, Table> = {
     counted: "개표율 {p}", contests: "경합", pollMiss: "여론조사 오차", newNight: "새 개표", speed: "속도",
     play: "재생", pause: "일시 정지", "status.called": "당선 확정", "status.close": "초접전", "status.early": "개표 중", "status.open": "투표 중",
     language: "언어", languageNote: "이름, 결과, 개표 방송이 선택한 언어로 표시됩니다.",
+    seeThrough: "반투명 창",
   },
   ja: {
     new: "新規シナリオ", openDots: "開く…", save: "保存", saveAs: "別名で保存…", copyCode: "共有コードをコピー", pasteCode: "クリップボードの共有コードを開く",
@@ -147,6 +157,7 @@ const MAC: Record<string, Table> = {
     counted: "開票率 {p}", contests: "選挙戦", pollMiss: "世論調査の誤差", newNight: "新しい開票", speed: "速度",
     play: "再生", pause: "一時停止", "status.called": "当確", "status.close": "大接戦", "status.early": "開票中", "status.open": "投票中",
     language: "言語", languageNote: "名前、結果、開票速報は選んだ言語で表示されます。",
+    seeThrough: "半透明のウィンドウ",
   },
   tl: {
     new: "Bagong senaryo", openDots: "Buksan…", save: "I-save", saveAs: "I-save bilang…", copyCode: "Kopyahin ang share code", pasteCode: "Buksan ang share code mula sa clipboard",
@@ -160,6 +171,7 @@ const MAC: Record<string, Table> = {
     counted: "{p} ng boto ang nabilang", contests: "Laban", pollMiss: "Mali ng survey", newNight: "Bagong gabi", speed: "Bilis",
     play: "I-play", pause: "I-pause", "status.called": "Napagpasyahan", "status.close": "Masyadong dikit", "status.early": "Binibilang", "status.open": "Bukas ang botohan",
     language: "Wika", languageNote: "Ang mga pangalan, resulta at gabi ng halalan ay nasa wikang pinili mo.",
+    seeThrough: "Malinaw na window",
   },
   haw: {
     new: "Hiʻohiʻona hou", openDots: "Wehe…", save: "Mālama", saveAs: "Mālama ma ke ʻano…", copyCode: "Kope i ke kāleka kaʻana", pasteCode: "Wehe i ke kāleka kaʻana",
@@ -173,6 +185,7 @@ const MAC: Record<string, Table> = {
     counted: "Ua helu ʻia {p} o nā pāloka", contests: "Nā hoʻokūkū", pollMiss: "Kuhihewa o nā nīnau", newNight: "Pō hou", speed: "Māmā",
     play: "Hoʻokani", pause: "Hoʻomaha", "status.called": "Hoʻoholo ʻia", "status.close": "Pili loa", "status.early": "Ke helu ʻia nei", "status.open": "Wehe nā kahua",
     language: "ʻŌlelo", languageNote: "Ma ka ʻōlelo āu i koho ai nā inoa, nā hopena a me ka pō koho.",
+    seeThrough: "Pukaaniani aniani",
   },
   zh: {
     new: "新情景", openDots: "打开…", save: "保存", saveAs: "另存为…", copyCode: "复制分享码", pasteCode: "从剪贴板打开分享码",
@@ -186,6 +199,7 @@ const MAC: Record<string, Table> = {
     counted: "已计票 {p}", contests: "选情", pollMiss: "民调误差", newNight: "新的一夜", speed: "速度",
     play: "播放", pause: "暂停", "status.called": "已宣布", "status.close": "难分胜负", "status.early": "计票中", "status.open": "投票进行中",
     language: "语言", languageNote: "名称、结果和选举之夜都跟着你选的语言。",
+    seeThrough: "半透明窗口",
   },
   py: {
     new: "Xīn qíng jǐng", openDots: "Dǎ kāi …", save: "Bǎo cún", saveAs: "Lìng cún wèi …",
@@ -202,6 +216,7 @@ const MAC: Record<string, Table> = {
     newNight: "Xīn de yí yè", speed: "Sù dù", play: "Bō fàng", pause: "Zàn tíng", "status.called": "Yǐ xuān bù",
     "status.close": "Nán fēn shèng fù", "status.early": "Jì piào zhōng", "status.open": "Tóu piào jìn xíng zhōng",
     language: "Yǔ yán", languageNote: "Míng chēng, jié guǒ hé xuǎn jǔ zhī yè dōu gēn zhe nǐ xuǎn de yǔ yán.",
+    seeThrough: "Bàn tòu míng chuāng kǒu",
   },
   pt: {
     new: "Novo cenário", openDots: "Abrir…", save: "Salvar", saveAs: "Salvar como…",
@@ -218,6 +233,7 @@ const MAC: Record<string, Table> = {
     speed: "Velocidade", play: "Reproduzir", pause: "Pausar", "status.called": "Definido",
     "status.close": "Apertado demais", "status.early": "Em apuração", "status.open": "Urnas abertas", language: "Idioma",
     languageNote: "Nomes, resultados e a noite eleitoral seguem o idioma que você escolher.",
+    seeThrough: "Janela translúcida",
   },
   nl: {
     new: "Nieuw scenario", openDots: "Openen…", save: "Bewaren", saveAs: "Bewaren als…", copyCode: "Deelcode kopiëren",
@@ -235,6 +251,7 @@ const MAC: Record<string, Table> = {
     "status.called": "Uitgeroepen", "status.close": "Te nipt", "status.early": "Aan het tellen",
     "status.open": "Stembureaus open", language: "Taal",
     languageNote: "Namen, uitslagen en de verkiezingsavond volgen de taal die je kiest.",
+    seeThrough: "Doorschijnend venster",
   },
   sco: {
     new: "New scenario", openDots: "Open…", save: "Hain", saveAs: "Hain as…", copyCode: "Copy share code",
@@ -250,6 +267,7 @@ const MAC: Record<string, Table> = {
     speed: "Speed", play: "Play", pause: "Pause", "status.called": "Ca'd", "status.close": "Ower close tae ca",
     "status.early": "Coontin", "status.open": "Polls open", language: "Leid",
     languageNote: "Names, ootcomes an walin nicht follae the leid ye wale.",
+    seeThrough: "See-throu windae",
   },
   chr: {
     new: "ᎢᏤ ᎧᏃᎮᏗ", openDots: "ᎠᏍᏚᎢ…", save: "ᎤᎬᏩᎵ", saveAs: "ᎤᎬᏩᎵ ᎾᏍᎩ…", copyCode: "ᎠᏓᏁᎭ ᏗᎪᏪᎵ ᏔᎵᎪᏪᎵ",
@@ -263,6 +281,7 @@ const MAC: Record<string, Table> = {
     contests: "ᏗᎾᏓᏠᎯ", pollMiss: "ᎠᏛᏛ Ꮭ ᏚᏳᎪᏛ", newNight: "ᎢᏤ ᏒᏃᏱ", speed: "ᎦᏴᎷᎦ", play: "ᎠᏁᏟ", pause: "ᎠᎩᎶ",
     "status.called": "ᎤᏛᏛᏅ", "status.close": "ᎾᏍᏇᏊ Ꮭ ᎤᏛᏛᏗ", "status.early": "ᎠᏕᎳᎭ", "status.open": "ᏓᏑᏰᏍᎬ ᎤᏍᏚᎢ",
     language: "ᎦᏬᏂᎯᏍᏗ", languageNote: "ᏓᏙᎥ, ᎤᏓᏡᎬ ᎠᎴ ᏓᎾᏓᏑᏰᏍᎬ ᏒᏃᏱ ᎦᏬᏂᎯᏍᏗ ᎯᏯᏖᎾ ᎤᎾᏍᏓᏩᏛ.",
+    seeThrough: "See-through window",
   },
   jam: {
     new: "Nyuu sinario", openDots: "Uopn…", save: "Saiv", saveAs: "Saiv az…", copyCode: "Kapi di shier kuod",
@@ -278,6 +297,7 @@ const MAC: Record<string, Table> = {
     play: "Plie", pause: "Paaz", "status.called": "Kaal", "status.close": "Tu kluos fi kaal", "status.early": "A kount",
     "status.open": "Pal dem uopn", language: "Langwij",
     languageNote: "Niem, risolt, an ilekshan nait follo di langwij yu pik.",
+    seeThrough: "See-tru winda",
   },
   gul: {
     new: "Nyew scenario", openDots: "Open…", save: "Keep", saveAs: "Keep as…", copyCode: "Copy de share code",
@@ -294,6 +314,7 @@ const MAC: Record<string, Table> = {
     speed: "De speed", play: "Play", pause: "Hol", "status.called": "Done call", "status.close": "Too close fuh call",
     "status.early": "Da count", "status.open": "De poll dem open", language: "Tongue",
     languageNote: "De name dem, de result dem, an lection night follow de tongue oona pick.",
+    seeThrough: "See-t'ru winduh",
   },
   aave: {
     new: "New scenario", openDots: "Open…", save: "Save", saveAs: "Save as…", copyCode: "Copy share code",
@@ -309,6 +330,7 @@ const MAC: Record<string, Table> = {
     newNight: "New night", speed: "Speed", play: "Play", pause: "Pause", "status.called": "Called",
     "status.close": "Too close to call", "status.early": "Counting", "status.open": "Polls open", language: "Language",
     languageNote: "Names, results and election night be following the language you pick.",
+    seeThrough: "See-through window",
   },
 };
 

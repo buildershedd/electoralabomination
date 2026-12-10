@@ -8,9 +8,18 @@ election engine is the web app's own code (`src/engine`, `src/state`, `src/i18n`
 - `mac/core/` – the bridge: `core.ts` exposes the engine as a JSON API (`globalThis.EA`), `data.ts`
   reads the map files from the app bundle, `env.ts` supplies what JavaScriptCore lacks, and
   `strings.ts` holds the Mac-only menu and window strings in all 21 languages, and in Pinyin.
+- `mac/core/borders-editor.ts` – the borders editor's state and actions (the web editor's, without
+  React): Swift sends county, precinct and unit indices and draws what `bdModel` / `bdMap` describe.
 - `mac/ElectoralAbomination/` – the Swift package: `Engine.swift` (JavaScriptCore host),
   `AppModel.swift`, the windows (`ContentView`, `SettingsSidebar`, `MapView`, `ResultsInspector`,
-  `Editors`, `NightAndInfobox`), and `Elabs.swift` (the same .elabs file format as the web app).
+  `Editors`, `NightAndInfobox`, `BordersEditor`), `Overlay.swift` (cities, towns and roads),
+  `CoalitionAndSetup.swift` (the coalition builder and the Set up assistant), and `Elabs.swift`
+  (the same .elabs file format as the web app).
+
+What the web app has, the Mac app has too: the precincts layer for an open state, cities, towns and
+roads (View menu or the map pin in the toolbar), Edit borders (Simulation menu, ⇧⌘B; States and
+Districts modes with every tool), the coalition builder (House), Set up (⇧⌘U), and a see-through
+window (Settings). Themes are the web app's; the Mac app uses the system's own look.
 
 Build: `npm run build`, then `mac/prepare.sh`, then on a Mac with Xcode
 `mac/ElectoralAbomination/build.sh`. The app lands in `mac/ElectoralAbomination/build/`. It is signed

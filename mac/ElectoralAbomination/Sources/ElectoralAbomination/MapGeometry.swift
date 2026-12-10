@@ -24,6 +24,9 @@ final class MapGeometry: @unchecked Sendable {
     let akTransform: CGAffineTransform
     /// Alaska's outline, moved into its box (the Expanded map draws it apart from the other lines)
     let akOutlineExpanded: CGPath
+    /// all the land, for clipping roads (the simplified runs cut corners over bays and lakes)
+    let land: CGPath
+    let landExpanded: CGPath
 
     init(_ g: Geometry) {
         frame = CGRect(x: g.frame[0], y: g.frame[1], width: g.frame[2] - g.frame[0], height: g.frame[3] - g.frame[1])
@@ -74,6 +77,12 @@ final class MapGeometry: @unchecked Sendable {
             w = w.union(p.boundingBoxOfPath)
         }
         expandedPaths = exp
+        let l = CGMutablePath(), lx = CGMutablePath()
+        for p in paths { l.addPath(p) }
+        for p in pathsX { lx.addPath(p) }
+        for p in exp.values { lx.addPath(p) }
+        land = l
+        landExpanded = lx
         boxes = g.boxes.map { (CGRect(x: $0.rect[0], y: $0.rect[1], width: $0.rect[2] - $0.rect[0], height: $0.rect[3] - $0.rect[1]), $0.label) }
         for b in boxes { w = w.union(b.rect) }
         world = w.insetBy(dx: -6, dy: -6)

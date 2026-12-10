@@ -1,6 +1,7 @@
 // Geography and premade maps for the Mac app: the same files the web app fetches (geo.json, p/, mb/, h/),
 // read synchronously from the app bundle through the host.
-import { decodeGeo, decodeUnits, type GeoData, type Units } from "../../src/engine/geo.ts";
+import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../../src/engine/geo.ts";
+import { feature } from "../../src/engine/topojson.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../../src/engine/premade.ts";
 import { planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
@@ -119,3 +120,31 @@ export const history: HistoryProvider = {
 };
 
 export const getPlan = (key: string | null) => (key ? plans.get(key) : undefined);
+
+/** Cities, towns and roads (reference.json, map tenths), read once. */
+export interface RefPlace { c: [number, number, string][]; t: [number, number, string][]; r: number[][]; rt?: number[]; cp?: number[]; tp?: number[] }
+let reference: Record<string, RefPlace> | null | undefined;
+export function getReference(): Record<string, RefPlace> | null {
+  if (reference === undefined) reference = readJSON<Record<string, RefPlace>>("reference.json");
+  return reference;
+}
+
+/** A state's precinct shapes (g/<id>.json, map units), by shape index; kept for a few states. */
+const shapes = new Map<string, Polygon[][] | null>();
+export function getShapePolys(id: string): Polygon[][] | null {
+  if (shapes.has(id)) {
+    const v = shapes.get(id)!;
+    shapes.delete(id);
+    shapes.set(id, v);
+    return v;
+  }
+  const topo = readJSON<{ objects: { p: unknown } }>(`g/${id}.json`);
+  let out: Polygon[][] | null = null;
+  if (topo) {
+    const fc = feature(topo, topo.objects.p) as { features: { geometry: { type: string; coordinates: unknown } | null }[] };
+    out = fc.features.map((f) => (!f.geometry ? [] : ((f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) as Polygon[])));
+  }
+  shapes.set(id, out);
+  while (shapes.size > 8) shapes.delete(shapes.keys().next().value!);
+  return out;
+}

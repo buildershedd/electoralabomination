@@ -7,7 +7,7 @@ node mac/core/build-core.mjs
 R=mac/ElectoralAbomination/Resources/data
 rm -rf "$R" && mkdir -p "$R"
 # public/ is what the site ships; the web build copies these through unchanged
-cp -R public/geo.json public/p public/h public/mb "$R/"
+cp -R public/geo.json public/reference.json public/p public/h public/mb public/g "$R/"
 rm -rf mac/ElectoralAbomination/Resources/logos
 cp -R public/logos mac/ElectoralAbomination/Resources/logos
 echo "mac/ElectoralAbomination/Resources is ready"

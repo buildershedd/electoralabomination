@@ -37,7 +37,9 @@ struct MapView: View {
                 // read everything the drawing uses here, so the view redraws when any of it changes
                 let snap = Snapshot(results: results, layer: override == nil ? model.layer : .states, counties: model.countyColors,
                                     districts: model.districts, selected: override == nil ? model.selected : nil, hover: hover?.id,
-                                    expanded: expanded, zoom: zoom, pan: pan, dark: scheme == .dark, version: model.version, borders: model.borders)
+                                    expanded: expanded, zoom: zoom, pan: pan, dark: scheme == .dark, version: model.version, borders: model.borders,
+                                    overlay: model.overlay, cities: model.showCities, towns: model.showTowns, roads: model.showRoads,
+                                    precincts: override == nil && model.layer == .precincts ? model.precinctPaths : nil, precinctColors: model.precinctColors)
                 Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
                     draw(ctx, size, geo, snap)
                 }
@@ -101,6 +103,12 @@ struct MapView: View {
         let dark: Bool
         let version: Int
         let borders: BorderOverlay?
+        let overlay: MapOverlayPaths?
+        let cities: Bool
+        let towns: Bool
+        let roads: Bool
+        let precincts: (place: String, paths: [CGPath])?
+        let precinctColors: [Double]
     }
 
     private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ geo: MapGeometry, _ snap: Snapshot) {
@@ -167,6 +175,15 @@ struct MapView: View {
         default:
             for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
         }
+        // the open state's precincts, coloured by their winner and margin
+        if let pp = snap.precincts, snap.selected == pp.place, snap.precinctColors.count == pp.paths.count * 2, !(expanded && pp.place == "AK") {
+            for (i, p) in pp.paths.enumerated() {
+                let w = Int(snap.precinctColors[i * 2])
+                let c = w >= 0 ? pal.margin(w, snap.precinctColors[i * 2 + 1], parties).color : pal.tile.color
+                ctx.fill(path(p), with: .color(c))
+                if s > 3 { ctx.stroke(path(p), with: .color(pal.line.opacity(0.35)), lineWidth: 0.25) }
+            }
+        }
         if expanded {
             for (id, p) in geo.expandedPaths {
                 let cols = pal.entity(byId[id], parties)
@@ -175,6 +192,7 @@ struct MapView: View {
                 ctx.stroke(path(p), with: .color(pal.line), lineWidth: 0.6)
             }
         }
+        if snap.roads, let o = snap.overlay { OverlayDraw.roads(ctx, o, t, land: expanded ? geo.landExpanded : geo.land, dark: snap.dark) }
         ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
         ctx.stroke(path(expanded ? geo.nationExpanded : geo.nation), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
 
@@ -186,8 +204,11 @@ struct MapView: View {
             ctx.stroke(path(p), with: .color(.primary.opacity(0.7)), lineWidth: 1.4)
         }
 
-        // electoral votes or seats on each state, when they fit
-        if s > 0.6 {
+        let showPlaces = (snap.cities || snap.towns) && snap.overlay != nil
+        if showPlaces, let o = snap.overlay { OverlayDraw.places(ctx, o, cities: snap.cities, towns: snap.towns, t, size: size, dark: snap.dark) }
+
+        // electoral votes or seats on each state, when they fit (not under the place names)
+        if s > 0.6 && !showPlaces {
             for (id, p) in states {
                 guard let e = byId[id], e.total > 0 else { continue }
                 let box = p.boundingBoxOfPath.applying(t)

@@ -11,6 +11,7 @@ struct ContentView: View {
     @State private var showIssues = false
     @State private var zoom: CGFloat = 1
     @State private var dropTarget = false
+    @State private var showSetup = false
 
     var body: some View {
         NavigationSplitView {
@@ -41,6 +42,8 @@ struct ContentView: View {
         }
         .sheet(isPresented: $showTickets) { TicketEditor().environment(model) }
         .sheet(isPresented: $showIssues) { IssuesEditor().environment(model) }
+        .sheet(isPresented: $showSetup) { SetupAssistant().environment(model) }
+        .onChange(of: model.setupRequest) { _, _ in showSetup = true }
         .alert(model.fileMessage ?? "", isPresented: Binding(get: { model.fileMessage != nil }, set: { if !$0 { model.fileMessage = nil } })) {
             Button("OK", role: .cancel) {}
         }
@@ -54,6 +57,8 @@ struct ContentView: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
+            Button { showSetup = true } label: { Label(model.t("wiz.open"), systemImage: "wand.and.stars") }
+                .help(model.t("wiz.open"))
             Button { model.undo() } label: { Label(model.t("foot.undo"), systemImage: "arrow.uturn.backward") }
                 .disabled(!(model.state?.canUndo ?? false))
                 .help(model.t("foot.undo"))
@@ -63,9 +68,20 @@ struct ContentView: View {
                 Text(model.t("map.states")).tag(MapLayer.states)
                 Text(model.t("map.counties")).tag(MapLayer.counties)
                 Text(model.t("map.districts")).tag(MapLayer.districts)
+                Text(model.t("gm.precincts")).tag(MapLayer.precincts)
             }
             .pickerStyle(.segmented)
             .help(model.t("mac.mapLayer"))
+        }
+        ToolbarItem(placement: .principal) {
+            Menu {
+                Toggle(model.t("map.cities"), isOn: Binding(get: { model.showCities }, set: { model.showCities = $0 }))
+                Toggle(model.t("map.towns"), isOn: Binding(get: { model.showTowns }, set: { model.showTowns = $0 }))
+                Toggle(model.t("map.roads"), isOn: Binding(get: { model.showRoads }, set: { model.showRoads = $0 }))
+            } label: {
+                Label(model.t("map.cities"), systemImage: model.showCities || model.showTowns || model.showRoads ? "mappin.and.ellipse.circle.fill" : "mappin.and.ellipse.circle")
+            }
+            .help("\(model.t("map.cities")), \(model.t("map.towns")), \(model.t("map.roads"))")
         }
         ToolbarItemGroup(placement: .primaryAction) {
             if model.busy { ProgressView().controlSize(.small) }
@@ -78,6 +94,8 @@ struct ContentView: View {
                 .help(model.t("mac.night"))
             Button { openWindow(id: "infobox") } label: { Label(model.t("ib.button"), systemImage: "list.bullet.rectangle") }
                 .help(model.t("ib.button"))
+            Button { openWindow(id: "borders") } label: { Label(model.t("bd.button"), systemImage: "map") }
+                .help(model.t("bd.button"))
             ShareLink(item: model.shareCode()) { Label(model.t("mac.share"), systemImage: "square.and.arrow.up") }
                 .help(model.t("mac.share"))
             Button { showInspector.toggle() } label: { Label(model.t("mac.results"), systemImage: "sidebar.trailing") }

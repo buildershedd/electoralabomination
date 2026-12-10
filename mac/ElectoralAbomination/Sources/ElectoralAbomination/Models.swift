@@ -302,3 +302,5 @@ struct Geometry: Codable {
 struct BorderView: Codable { var key: String; var owners: [String?]; var lines: [[Double]]; var linesNoAK: [[Double]] }
 struct DistrictPiece: Codable { var d: Int; var polys: [[[Double]]] }
 struct PlaceDistricts: Codable { var place: String; var pieces: [DistrictPiece]; var results: [[Double]] }
+
+struct PrecinctShapes: Codable { var place: String; var polys: [[[[Double]]]] }

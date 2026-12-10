@@ -41,3 +41,11 @@ extension View {
         if #available(macOS 26, *) { self } else { self.clipped() }
     }
 }
+
+extension View {
+    /// The desktop shows blurred through the main window's background (the Mac counterpart of the
+    /// desktop app's see-through Aero and Glass windows). Settings → See-through window turns it off.
+    @ViewBuilder func seeThroughWindow(_ on: Bool) -> some View {
+        if on { self.containerBackground(.ultraThinMaterial, for: .window) } else { self }
+    }
+}

@@ -24,8 +24,11 @@ import { mesh } from "../../src/engine/topojson.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
-import { geo, loadGeo, provider, history, getPlan } from "./data.ts";
+import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys } from "./data.ts";
+import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
+import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
+import { bordersEditor } from "./borders-editor.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 const J = (v: unknown) => JSON.stringify(v);
@@ -304,21 +307,24 @@ function place(id: string) {
 
 // ── map geometry: computed once, drawn by Swift (Albers USA, 975 × 610 units) ──
 const flat = (r: Ring) => r.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
+/** Alaska on the Expanded map moves into its box at the top left (as in the web app's akMove). */
+function akMoveOf(): { k: number; tx: number; ty: number } | null {
+  if (!geo) return null;
+  const xmap = EXPANDED_MAP as unknown as { boxes: [number, number, number, number, string][] };
+  const akBox = xmap.boxes.find((x) => x[4] === "Alaska");
+  const ab = geo.stateBBox.get("02");
+  if (!akBox || !ab) return null;
+  const [x0, y0, x1, y1] = [akBox[0] + 8, akBox[1] + 64, akBox[2] - 8, akBox[3] - 8];
+  const k = Math.min((x1 - x0) / (ab[2] - ab[0]), (y1 - y0) / (ab[3] - ab[1]));
+  return { k, tx: (x0 + x1) / 2 - (k * (ab[0] + ab[2])) / 2, ty: (y0 + y1) / 2 - (k * (ab[1] + ab[3])) / 2 };
+}
 function geometry() {
   if (!geo) return null;
   const topo = geo.topo as { objects: { counties: unknown } };
   const lines = (f: (a: { id: string }, b: { id: string }) => boolean) =>
     (mesh(topo, topo.objects.counties, f) as { coordinates: number[][][] }).coordinates.map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
   const xmap = EXPANDED_MAP as unknown as { places: { id: string; rings: number[][] }[]; boxes: [number, number, number, number, string][] };
-  // Alaska on the Expanded map moves into its box at the top left (as in the web app's akMove)
-  const akBox = xmap.boxes.find((x) => x[4] === "Alaska");
-  const ab = geo.stateBBox.get("02");
-  let akMove: { k: number; tx: number; ty: number } | null = null;
-  if (akBox && ab) {
-    const [x0, y0, x1, y1] = [akBox[0] + 8, akBox[1] + 64, akBox[2] - 8, akBox[3] - 8];
-    const k = Math.min((x1 - x0) / (ab[2] - ab[0]), (y1 - y0) / (ab[3] - ab[1]));
-    akMove = { k, tx: (x0 + x1) / 2 - (k * (ab[0] + ab[2])) / 2, ty: (y0 + y1) / 2 - (k * (ab[1] + ab[3])) / 2 };
-  }
+  const akMove = akMoveOf();
   const ak = (x: { id: string }) => x.id.startsWith("02");
   return {
     frame: [0, 0, 975, 610],
@@ -435,6 +441,85 @@ function districtGeometry() {
       return plan ? { place: e.id, pieces: planPieces(plan), results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
     })
     .filter(Boolean);
+}
+
+// ── one state's precincts (the web map's precinct results when a state is open) ─────
+/** the open state's precinct shapes (map units), once per state; null where it has none */
+function precinctShapes(id: string) {
+  const u = getUnits(id);
+  if (!geo || !u?.precinct || getState().settings.borders) return null;
+  const po = getShapePolys(id);
+  if (!po) return null;
+  return { place: id, polys: Array.from({ length: u.n }, (_, i) => (u.geom[i] >= 0 && po[u.geom[i]] ? po[u.geom[i]] : (geo!.counties[u.county[i]]?.polys ?? [])).map((poly) => poly.map(flat))) };
+}
+/** each precinct's winner and margin in the current run ([winner, margin] pairs) */
+function precinctColors(id: string) {
+  const { run, settings: s } = current();
+  const u = getUnits(id);
+  const e = run.entities.find((x) => x.id === id);
+  const def = sim.defFor(id);
+  if (!u || !e || !def || s.borders) return null;
+  const P = run.parties.length;
+  const us = sim.unitShares(def, u, withTickets(s), e.shares);
+  const out = new Array<number>(u.n * 2);
+  for (let i = 0; i < u.n; i++) {
+    let win = 0, top = -1, second = 0;
+    for (let j = 0; j < P; j++) {
+      const x = us.s[i * P + j];
+      if (x > top) { second = Math.max(second, top); top = x; win = j; } else if (x > second) second = x;
+    }
+    out[i * 2] = top > 0 ? win : -1;
+    out[i * 2 + 1] = Math.round((top - second) * 1000) / 1000;
+  }
+  return out;
+}
+
+// ── cities, towns and roads (reference.json), in map units ───────────────────────
+/** Roads by class (0 trunk, 1 major, 2 minor) as point runs, and cities and towns with their
+ *  tier (0 largest … 3 towns) and rank (0 the most important). Alaska's points move into its box on the Expanded map. */
+function mapOverlay(expanded: boolean) {
+  const ref = getReference();
+  if (!ref || !geo) return null;
+  const mv = expanded ? akMoveOf() : null;
+  const akBox = geo.stateBBox.get("02");
+  const at = (x: number, y: number): [number, number, boolean] => {
+    const ak = !!(mv && akBox && x >= akBox[0] && x <= akBox[2] && y >= akBox[1] && y <= akBox[3]);
+    return ak && mv ? [x * mv.k + mv.tx, y * mv.k + mv.ty, true] : [x, y, false];
+  };
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const roads: number[][][] = [[], [], []];
+  type Mark = { x: number; y: number; tier: number; rank: number; name: string };
+  const cities: Mark[] = [];
+  const towns: Mark[] = [];
+  for (const [id, place] of Object.entries(ref)) {
+    if (id !== "us" && !expanded) continue;
+    place.c.forEach(([x10, y10, name], i) => {
+      const [x, y] = at(x10 / 10, y10 / 10);
+      const rank = place.c.length - 1 - i;
+      cities.push({ x: r2(x), y: r2(y), tier: cityTier(rank, place.c.length, place.cp?.[i]), rank, name: featureName(name) });
+    });
+    place.t.forEach(([x10, y10, name], i) => {
+      const [x, y] = at(x10 / 10, y10 / 10);
+      towns.push({ x: r2(x), y: r2(y), tier: 3, rank: place.t.length - 1 - i, name: featureName(name) });
+    });
+    for (const st of roadStrokes(place.r, place.rt)) {
+      // split where a line jumps (more than 80 units) or crosses into Alaska's box
+      let run: number[] = [];
+      let prevAk = false;
+      for (let i = 0; i + 1 < st.pts.length; i += 2) {
+        const [x, y, ak] = at(st.pts[i] / 10, st.pts[i + 1] / 10);
+        const n = run.length;
+        if (n && (ak !== prevAk || Math.hypot(x - run[n - 2], y - run[n - 1]) > 80)) {
+          if (run.length >= 4) roads[st.cls].push(run);
+          run = [];
+        }
+        run.push(r2(x), r2(y));
+        prevAk = ak;
+      }
+      if (run.length >= 4) roads[st.cls].push(run);
+    }
+  }
+  return { roads, cities, towns };
 }
 
 // ── edited borders: who holds each county, and the state lines that follow ─────
@@ -679,7 +764,9 @@ function loadCode(code: string): boolean {
 }
 
 // ── the API ────────────────────────────────────────────────────────────────────
+const BD = bordersEditor(sim, () => geo, () => void current());
 const EA = {
+  ...BD,
   init(langId: string, scriptJson?: string) {
     if (typeof scriptJson === "string" && scriptJson.startsWith("{")) {
       try { applyScript(JSON.parse(scriptJson)); } catch { /* keep the defaults */ }
@@ -717,6 +804,9 @@ const EA = {
   geometry: () => J(geometry()),
   countyColors: () => J(countyColors()),
   districts: () => J(districtGeometry()),
+  overlay: (expanded: boolean) => J(mapOverlay(!!expanded)),
+  precinctShapes: (id: string) => J(precinctShapes(id)),
+  precinctColors: (id: string) => J(precinctColors(id)),
   borderKey: () => borderKey(),
   borderView: () => J(borderView()),
   parties: () => J(partiesModel()),

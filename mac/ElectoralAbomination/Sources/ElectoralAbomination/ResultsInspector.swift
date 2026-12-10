@@ -21,6 +21,7 @@ struct ResultsInspector: View {
                 SeatTable(results: r, showChange: live == nil)
                 if showPlace, let d = model.detail { PlaceView(detail: d, parties: r.parties) }
                 if !r.closest.isEmpty { ClosestRaces(results: r) }
+                if results == nil, r.chamberId == "house", r.totalSeats > 0 { CoalitionView(results: r) }
             }
             .padding()
         }

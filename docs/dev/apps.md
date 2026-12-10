@@ -14,8 +14,14 @@ web app's own code, run in JavaScriptCore, so results match the website exactly.
   `build-core.mjs` bundles `src/engine`, `src/state`, `src/i18n` and the bridge into `core.js`.
 - `mac/ElectoralAbomination/`: the Swift package: `Engine.swift` (the JavaScriptCore host),
   `AppModel.swift`, the windows (`ContentView`, `SettingsSidebar`, `MapView`, `ResultsInspector`,
-  `Editors`, `NightAndInfobox`), `Elabs.swift` (the same `.elabs` format), `Glass.swift` (Liquid Glass
-  behind `#available(macOS 26, *)`).
+  `Editors`, `NightAndInfobox`, `BordersEditor`), `Overlay.swift` (cities, towns and roads from
+  `reference.json`), `CoalitionAndSetup.swift`, `Elabs.swift` (the same `.elabs` format), `Glass.swift`
+  (Liquid Glass behind `#available(macOS 26, *)`, and the see-through window).
+- The borders editor keeps its draft in the engine (`mac/core/borders-editor.ts`, the web editor's
+  logic without React): Swift hit-tests counties, precincts (`g/` shapes) and units and calls
+  `bdBegin` / `bdPaint` / `bdEnd` for a stroke, `bdClick` for pick, fill and bucket, `bdDo` for the
+  panel's actions, and draws `bdModel`, `bdMap` and `bdUnits`. When you add an editor feature on the
+  web, add it there too.
 
 Build: `mac/prepare.sh` (bundles the engine and copies the data into `Resources/`), then on a Mac with
 Xcode `mac/ElectoralAbomination/build.sh` (builds both architectures, joins them with `lipo`, signs ad

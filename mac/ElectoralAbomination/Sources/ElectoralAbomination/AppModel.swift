@@ -3,7 +3,7 @@ import Observation
 import UniformTypeIdentifiers
 
 enum MapLayer: String, CaseIterable, Identifiable {
-    case states, counties, districts
+    case states, counties, districts, precincts
     var id: String { rawValue }
 }
 
@@ -30,6 +30,20 @@ final class AppModel {
     /// edited borders in force (nil: the real map)
     var borders: BorderOverlay?
     var districts: DistrictPaths?
+    /// the open state's precincts (the precincts layer): their shapes, once per state, and colours per run
+    var precinctPaths: (place: String, paths: [CGPath])?
+    var precinctColors: [Double] = []
+    /// cities, towns and roads over the map (off at first, as in the web app); loaded when first shown
+    var showCities = UserDefaults.standard.bool(forKey: "showCities") { didSet { UserDefaults.standard.set(showCities, forKey: "showCities"); loadOverlay() } }
+    var showTowns = UserDefaults.standard.bool(forKey: "showTowns") { didSet { UserDefaults.standard.set(showTowns, forKey: "showTowns"); loadOverlay() } }
+    var showRoads = UserDefaults.standard.bool(forKey: "showRoads") { didSet { UserDefaults.standard.set(showRoads, forKey: "showRoads"); loadOverlay() } }
+    /// the overlay for the map as drawn (the Expanded map moves Alaska's places), and the language it was named in
+    var overlay: MapOverlayPaths?
+    /// the borders editor while it is open (the Edit menu's Undo and Redo act on it)
+    var editorUndo: BordersController?
+    /// bumped by the menu command to open the Set up assistant
+    var setupRequest = 0
+    private var overlayKey = ""
     var langs: [LangInfo] = []
     var lang: String = "en"
     /// Chinese in Pinyin, Chinese numerals, Latin inscription spelling. Kept with the language.
@@ -185,6 +199,8 @@ final class AppModel {
         let eng = engine
         let wantCounties = layer == .counties
         let wantDistricts = layer == .districts
+        let layer0 = layer
+        let havePrecincts = precinctPaths?.place
         let oldBorderKey = borders?.key
         let geo = geometry
         busy = true
@@ -198,6 +214,17 @@ final class AppModel {
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let dp = wantDistricts ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
+            // the selection may have changed in this very refresh: read it from the new state
+            let pPlace = layer0 == .precincts ? st?.selected : nil
+            var pShapes: (place: String, paths: [CGPath])?? = nil
+            var pCols: [Double]? = nil
+            if let id = pPlace {
+                if id != havePrecincts {
+                    let polys = eng.decode(PrecinctShapes?.self, "precinctShapes", id) ?? nil
+                    pShapes = .some(polys.map { (id, $0.polys.map { MapGeometry.polys($0) }) })
+                }
+                pCols = (eng.decode([Double]?.self, "precinctColors", id) ?? nil) ?? []
+            }
             // the edited borders, rebuilt only when the edit changes
             let bkey = eng.call("borderKey")
             var newBorders: BorderOverlay?? = nil
@@ -217,15 +244,33 @@ final class AppModel {
                 self.version += 1
                 if let cc { self.countyColors = cc; self.countyVersion = self.version }
                 if let dp { self.districts = dp; self.districtVersion = self.version }
+                if let ps = pShapes { self.precinctPaths = ps }
+                if let pc = pCols { self.precinctColors = pc }
                 self.busy = false
+                self.loadOverlay()
             }
+        }
+    }
+
+    /// Load the cities, towns and roads when any is shown (again when the map or the language changes).
+    func loadOverlay() {
+        guard ready, showCities || showTowns || showRoads else { return }
+        let expanded = settings?.expanded ?? false
+        let key = "\(expanded)|\(lang)|\(pinyin)|\(inscription)"
+        guard key != overlayKey else { return }
+        overlayKey = key
+        let eng = engine
+        eng.queue.async {
+            let d = eng.decode(OverlayData?.self, "overlay", expanded) ?? nil
+            let paths = d.map { MapOverlayPaths($0) }
+            DispatchQueue.main.async { if self.overlayKey == key { self.overlay = paths } }
         }
     }
 
     /// The map layer changed: load what it needs.
     func setLayer(_ l: MapLayer) {
         layer = l
-        if (l == .counties && countyVersion != version) || (l == .districts && districtVersion != version) { refresh() }
+        if (l == .counties && countyVersion != version) || (l == .districts && districtVersion != version) || l == .precincts { refresh() }
     }
 
     var selected: String? { state?.selected }

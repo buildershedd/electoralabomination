@@ -5,6 +5,7 @@ import UniformTypeIdentifiers
 struct ElectoralAbominationApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel.shared
+    @AppStorage("seeThrough") private var seeThrough = true
 
     var body: some Scene {
         Window(model.t("app.title"), id: "main") {
@@ -12,6 +13,7 @@ struct ElectoralAbominationApp: App {
                 .environment(model)
                 .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
                 .frame(minWidth: 980, minHeight: 620)
+                .seeThroughWindow(seeThrough)
         }
         .defaultSize(width: 1380, height: 860)
         .commands { AppCommands(model: model) }
@@ -26,6 +28,11 @@ struct ElectoralAbominationApp: App {
         }
         .defaultSize(width: 500, height: 900)
         .windowResizability(.contentMinSize)
+
+        Window(model.t("bd.title"), id: "borders") {
+            BordersWindow().environment(model)
+        }
+        .defaultSize(width: 1300, height: 860)
 
         Settings {
             PreferencesView().environment(model)
@@ -64,21 +71,34 @@ struct AppCommands: Commands {
             .keyboardShortcut("v", modifiers: [.command, .option])
         }
         CommandGroup(replacing: .undoRedo) {
-            Button(model.t("foot.undo")) { model.undo() }.keyboardShortcut("z").disabled(!(model.state?.canUndo ?? false))
+            // while the borders editor is open, Undo and Redo act on the edit
+            if let ed = model.editorUndo {
+                Button(model.t("bd.undo")) { ed.undo() }.keyboardShortcut("z").disabled(!ed.canUndo)
+                Button(model.t("bd.redo")) { ed.redo() }.keyboardShortcut("z", modifiers: [.command, .shift]).disabled(!ed.canRedo)
+            } else {
+                Button(model.t("foot.undo")) { model.undo() }.keyboardShortcut("z").disabled(!(model.state?.canUndo ?? false))
+            }
         }
         CommandMenu(model.t("mac.simulation")) {
+            Button(model.t("wiz.open") + "…") { model.setupRequest += 1 }.keyboardShortcut("u", modifiers: [.command, .shift])
             Button(model.t("mac.resimulate")) { model.resimulate() }.keyboardShortcut("r")
             Button(model.t("foot.reset")) { model.resetAll() }.keyboardShortcut(.delete, modifiers: [.command, .shift])
             Divider()
             OpenWindowItem(title: model.t("mac.nightDots"), id: "night").keyboardShortcut("e", modifiers: [.command, .shift])
             OpenWindowItem(title: model.t("mac.infoboxDots"), id: "infobox").keyboardShortcut("i", modifiers: [.command, .shift])
+            OpenWindowItem(title: model.t("bd.button") + "…", id: "borders").keyboardShortcut("b", modifiers: [.command, .shift])
         }
         CommandGroup(after: .toolbar) {
             Picker(model.t("mac.mapLayer"), selection: Binding(get: { model.layer }, set: { model.setLayer($0) })) {
                 Text(model.t("map.states")).tag(MapLayer.states).keyboardShortcut("1")
                 Text(model.t("map.counties")).tag(MapLayer.counties).keyboardShortcut("2")
                 Text(model.t("map.districts")).tag(MapLayer.districts).keyboardShortcut("3")
+                Text(model.t("gm.precincts")).tag(MapLayer.precincts).keyboardShortcut("4")
             }
+            Toggle(model.t("map.cities"), isOn: Binding(get: { model.showCities }, set: { model.showCities = $0 }))
+            Toggle(model.t("map.towns"), isOn: Binding(get: { model.showTowns }, set: { model.showTowns = $0 }))
+            Toggle(model.t("map.roads"), isOn: Binding(get: { model.showRoads }, set: { model.showRoads = $0 }))
+            Divider()
             Toggle(model.t("mys.label"), isOn: Binding(get: { model.mystery }, set: { model.mystery = $0 }))
             Divider()
         }
@@ -107,6 +127,7 @@ enum FilePanels {
 /// Settings (⌘,): the app's language.
 struct PreferencesView: View {
     @Environment(AppModel.self) private var model
+    @AppStorage("seeThrough") private var seeThrough = true
 
     var body: some View {
         Form {
@@ -121,6 +142,7 @@ struct PreferencesView: View {
                 Toggle(model.t("disp.latinSpell"), isOn: Binding(get: { model.inscription }, set: { model.setInscription($0) }))
             }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
+            Toggle(model.t("mac.seeThrough"), isOn: $seeThrough)
         }
         .formStyle(.grouped)
         .frame(width: 420)
