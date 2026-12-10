@@ -75,8 +75,10 @@ export function oeName(s: string): string {
 
 /** Whole descriptive names translated as a unit, where the parts would read wrongly one by one. */
 const WHOLE: Record<string, Partial<Record<ReadAs, string>>> = {
-  "Little Rock": { fr: "Petite-Roche", la: "Rupes Parva", oe: "Lȳtel Stān", es: "Pequeña Roca", it: "Piccola Roccia", pt: "Pequena Rocha", haw: "Pōhaku Liʻiliʻi", tl: "Munting Bato" },
-  "North Little Rock": { fr: "Petite-Roche-Nord", la: "Rupes Parva Septentrionalis", oe: "Norþ Lȳtel Stān", es: "Pequeña Roca del Norte", it: "Piccola Roccia Nord", pt: "Pequena Rocha do Norte" },
+  "Little Rock": { fr: "Petite-Roche", la: "Petricula", oe: "Lȳtel Stān", es: "Pequeña Roca", it: "Piccola Roccia", pt: "Pequena Rocha", haw: "Pōhaku Liʻiliʻi", tl: "Munting Bato" },
+  "North Little Rock": { fr: "Petite-Roche-Nord", la: "Petricula Septentrionalis", oe: "Norþ Lȳtel Stān", es: "Pequeña Roca del Norte", it: "Piccola Roccia Nord", pt: "Pequena Rocha do Norte" },
+  // a place to anchor: each language's own word for it
+  Anchorage: { es: "Ancoraje", fr: "Ancrage", it: "Ancoraggio", pt: "Ancoragem", de: "Ankerplatz", nl: "Ankerplaats", la: "Ancoraticum", oe: "Ancorstōw", tl: "Daungan", haw: "Kū Heleuma", sco: "Ankerage" },
   "Salt Lake City": { fr: "Salt Lake City", es: "Ciudad del Lago Salado", pt: "Cidade do Lago Salgado", it: "Città del Lago Salato", la: "Urbs Lacus Salsi", oe: "Sealtmereceaster", tl: "Lungsod ng Lawang Maalat", haw: "Kūlanakauhale Loko Paʻakai" },
   "Grand Rapids": { fr: "Grands-Rapides", es: "Grandes Rápidos", it: "Grandi Rapide", pt: "Grandes Corredeiras", la: "Magnae Cataractae", oe: "Grēat Strēamas" },
   "Sioux Falls": { fr: "Chutes-Sioux", es: "Cataratas Sioux", la: "Cataractae Siouxiae", oe: "Siouxwæterfeallas" },

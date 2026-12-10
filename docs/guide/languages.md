@@ -38,7 +38,8 @@ States, counties, cities, towns and precincts are shown the way each language na
   compass points are translated too. Languages whose maps keep geographical words in names
   (German, Dutch, Russian, Hebrew, Japanese, Korean, Chinese) translate only the administrative ones.
 - **Descriptive city names translated** where speakers would: Little Rock is Petite-Roche in French,
-  Rupes Parva in Latin, Lȳtel Stān in Old English; Salt Lake City is Ciudad del Lago Salado.
+  Petricula in Latin, Lȳtel Stān in Old English; Anchorage is Ancoraje in Spanish and Ancoraticum in Latin;
+  Salt Lake City is Ciudad del Lago Salado.
 - **Latin** gives other names natural Latin endings (Tocium for Tokyo, Sevolum for Seoul, Denverium,
   Nashvilla, Pittsburgum); **Old English** turns English endings back into Old English words
   (-tūn, -burg, -feld) and coins names (Pennesweald for Pennsylvania).
