@@ -418,3 +418,8 @@
 :root[data-family="marshmallow"] .wk-material .wiz input[type="radio"]:checked { border-color: var(--mm-accent) !important; background: radial-gradient(circle, var(--mm-accent) 0 5px, transparent 5.5px) !important; box-shadow: none !important; }
 :root[data-family="marshmallow"] .wk-material .wiz input[type="radio"]::before, :root[data-family="marshmallow"] .wk-material .wiz input[type="radio"]::after { content: none !important; }
 :root[data-family="marshmallow"][data-mode="dark"] .wk-material .wiz-btn, :root[data-family="marshmallow"][data-mode="dark"] .wk-material .wiz-btn.default { color: #ff4081; }
+/* the app bar's drop-downs: white text on the primary colour (the open list keeps dark text on white) */
+:root[data-kin][data-family="marshmallow"] .masthead select { color: #ffffff !important; -webkit-text-fill-color: #ffffff; }
+:root[data-kin][data-family="marshmallow"] .masthead select:focus { border-bottom: 2px solid #ffffff !important; }
+:root[data-kin][data-family="marshmallow"] .masthead select option { color: rgba(0, 0, 0, 0.87); -webkit-text-fill-color: rgba(0, 0, 0, 0.87); background: #ffffff; }
+:root[data-kin][data-family="holo"] .masthead select { color: var(--md-on-surface) !important; }
