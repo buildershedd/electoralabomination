@@ -71,9 +71,26 @@ enum Updater {
     enum Failure: Error { case download, unpack, noApp }
 
     /// Download, unpack and hand over to the swap script, then quit. Returns false when the app can't
-    /// replace itself (the caller opens the release page).
+    /// replace itself (the caller opens the release page). The slow parts run off the main thread.
     static func install(_ offer: UpdateOffer, progress: @escaping @Sendable (Double) -> Void) async throws -> Bool {
         guard let bundle = replaceable else { return false }
+        let pid = ProcessInfo.processInfo.processIdentifier
+        try await Task.detached(priority: .userInitiated) {
+            try await prepare(offer, bundle: bundle, pid: pid, progress: progress)
+        }.value
+        quit()
+        return true
+    }
+
+    /// Quit so the swap can happen: close any sheet first (a sheet can hold up quitting), ask AppKit,
+    /// and if it still hasn't quit a moment later, leave anyway (nothing is unsaved: settings save as they change).
+    static func quit() {
+        for w in NSApp.windows { for sheet in w.sheets { w.endSheet(sheet) } }
+        NSApp.terminate(nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { exit(0) }
+    }
+
+    nonisolated private static func prepare(_ offer: UpdateOffer, bundle: URL, pid: Int32, progress: @escaping @Sendable (Double) -> Void) async throws {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent("ea-update-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -83,22 +100,29 @@ enum Updater {
         try fm.createDirectory(at: out, withIntermediateDirectories: true)
         if offer.name.lowercased().hasSuffix(".dmg") {
             let mnt = dir.appendingPathComponent("mnt", isDirectory: true)
-            try run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-mountpoint", mnt.path, file.path])
-            defer { _ = try? run("/usr/bin/hdiutil", ["detach", mnt.path, "-force"]) }
+            try fm.createDirectory(at: mnt, withIntermediateDirectories: true)
+            try run("/usr/bin/hdiutil", ["attach", "-nobrowse", "-readonly", "-noverify", "-noautoopen", "-mountpoint", mnt.path, file.path], input: "Y\n", timeout: 120)
+            defer { _ = try? run("/usr/bin/hdiutil", ["detach", mnt.path, "-force"], timeout: 60) }
             guard let app = try fm.contentsOfDirectory(at: mnt, includingPropertiesForKeys: nil).first(where: { $0.pathExtension == "app" }) else { throw Failure.noApp }
-            try run("/usr/bin/ditto", [app.path, out.appendingPathComponent(app.lastPathComponent).path])
+            try run("/usr/bin/ditto", [app.path, out.appendingPathComponent(app.lastPathComponent).path], timeout: 300)
         } else {
-            try run("/usr/bin/ditto", ["-x", "-k", file.path, out.path])
+            try run("/usr/bin/ditto", ["-x", "-k", file.path, out.path], timeout: 300)
         }
+        try? fm.removeItem(at: file)
         guard let fresh = findApp(in: out) else { throw Failure.noApp }
         let script = dir.appendingPathComponent("swap.sh")
-        let pid = ProcessInfo.processInfo.processIdentifier
         let q = { (p: String) in "'" + p.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        let next = bundle.path + ".new"
+        // wait (at most a minute) for this app to quit, copy the new one in beside it, then swap
         let body = """
         #!/bin/sh
-        while kill -0 \(pid) 2>/dev/null; do sleep 0.3; done
+        n=0
+        while kill -0 \(pid) 2>/dev/null && [ $n -lt 200 ]; do sleep 0.3; n=$((n+1)); done
+        kill -9 \(pid) 2>/dev/null
+        rm -rf \(q(next))
+        /usr/bin/ditto \(q(fresh.path)) \(q(next)) || exit 1
         rm -rf \(q(bundle.path))
-        /usr/bin/ditto \(q(fresh.path)) \(q(bundle.path))
+        mv \(q(next)) \(q(bundle.path))
         /usr/bin/xattr -dr com.apple.quarantine \(q(bundle.path)) 2>/dev/null
         /usr/bin/open \(q(bundle.path))
         rm -rf \(q(dir.path))
@@ -107,54 +131,64 @@ enum Updater {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = [script.path]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
         try p.run()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { NSApp.terminate(nil) }
-        return true
     }
 
-    private static func findApp(in dir: URL) -> URL? {
+    nonisolated private static func findApp(in dir: URL) -> URL? {
         guard let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: nil) else { return nil }
         for case let u as URL in e where u.pathExtension == "app" { return u }
         return nil
     }
 
-    @discardableResult
-    private static func run(_ tool: String, _ args: [String]) throws -> Int32 {
+    /// run a tool, feeding it `input`; give up (and stop it) after `timeout` seconds
+    nonisolated private static func run(_ tool: String, _ args: [String], input: String? = nil, timeout: TimeInterval) throws {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: tool)
         p.arguments = args
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
+        let pipe = Pipe()
+        p.standardInput = pipe
+        let done = DispatchSemaphore(value: 0)
+        p.terminationHandler = { _ in done.signal() }
         try p.run()
-        p.waitUntilExit()
+        if let input { pipe.fileHandleForWriting.write(Data(input.utf8)) }
+        try? pipe.fileHandleForWriting.close()
+        if done.wait(timeout: .now() + timeout) == .timedOut {
+            p.terminate()
+            throw Failure.unpack
+        }
         if p.terminationStatus != 0 { throw Failure.unpack }
-        return p.terminationStatus
     }
 
-    private static func download(_ url: URL, to file: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
-        let (bytes, resp) = try await URLSession.shared.bytes(from: url)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.download }
-        let total = Double(resp.expectedContentLength)
-        FileManager.default.createFile(atPath: file.path, contents: nil)
-        let h = try FileHandle(forWritingTo: file)
-        defer { try? h.close() }
-        var buf = Data()
-        buf.reserveCapacity(1 << 20)
-        var got = 0.0
-        var last = -1
-        for try await b in bytes {
-            buf.append(b)
-            if buf.count >= 1 << 20 {
-                try h.write(contentsOf: buf)
-                got += Double(buf.count)
-                buf.removeAll(keepingCapacity: true)
-                let pct = total > 0 ? Int(got / total * 100) : 0
-                if pct != last { last = pct; progress(Double(pct)) }
+    /// a plain download to a file (fast), with its progress
+    nonisolated private static func download(_ url: URL, to file: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
+        var req = URLRequest(url: url)
+        req.timeoutInterval = 60
+        let box = ObservationBox()
+        let tmp: URL = try await withCheckedThrowingContinuation { (cont: CheckedContinuation<URL, Error>) in
+            let task = URLSession.shared.downloadTask(with: req) { loc, resp, err in
+                box.watch = nil
+                guard let loc, err == nil, (resp as? HTTPURLResponse)?.statusCode == 200 else { cont.resume(throwing: Failure.download); return }
+                // the file at `loc` is removed when this returns: move it first
+                let keep = file.deletingLastPathComponent().appendingPathComponent("download.part")
+                try? FileManager.default.removeItem(at: keep)
+                do { try FileManager.default.moveItem(at: loc, to: keep); cont.resume(returning: keep) } catch { cont.resume(throwing: Failure.download) }
             }
+            var last = -1
+            box.watch = task.progress.observe(\.fractionCompleted) { pr, _ in
+                let pct = Int(pr.fractionCompleted * 100)
+                if pct != last { last = pct; progress(Double(min(99, pct))) }
+            }
+            task.resume()
         }
-        if !buf.isEmpty { try h.write(contentsOf: buf) }
+        try? FileManager.default.removeItem(at: file)
+        try FileManager.default.moveItem(at: tmp, to: file)
         progress(100)
     }
+    private final class ObservationBox: @unchecked Sendable { var watch: NSKeyValueObservation? }
 }
 
 /// The prompt: update now, or stay on this version.
