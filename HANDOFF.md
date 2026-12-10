@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: 3.3.3 — Mac updater, editor panning, renaming real states, Linux blur
+
+- Mac updater: the old one never quit after handing over (swap.sh on the owner's Mac was still waiting hours later) and downloaded byte by byte. Now a download task, unpacking off the main thread with timeouts, sheets closed and exit(0) as a fallback, and a swap script that waits at most a minute.
+- Borders editor: real states get name, abbreviation and colour fields (`Borders.renamed`, `placeName`/`placeShort`, `bd.ownLabel` resets). Panning slides the drawn map and redraws once it lands; right or middle button pans, also mid-stroke. Mac: a native mouse layer (right-drag, two-finger pan, wheel/⌘-scroll zoom, pinch); hovering no longer redraws the map.
+- Linux desktop app: KWin blur via `_KDE_NET_WM_BLUR_BEHIND_REGION` (XWayland on Wayland); other desktops keep an opaque window and the page's own glass.
+- Version 3.3.3 (Android 16, Mac build 12). Mac release zip and the owner's DMG rebuilt.
+
 ## 2026-12-10 — Claude: place names adapted, not spelled out
 
 - New `src/i18n/adapted.ts`: whole names per language (attested Latin and Old English names, translated descriptive names, established ru/ja/ko forms), saints in St. X names, and accents on Spanish/French names. Checked first by `featureName` and `describeName`. Owner's Latin Tocium/Sevolum now show (EX used to win with Tokium/Seulum).
