@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // the app's own plugin: updates from GitHub releases
         registerPlugin(UpdaterPlugin.class);
+        // "Save as" for scenario files
+        registerPlugin(SaveFilePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

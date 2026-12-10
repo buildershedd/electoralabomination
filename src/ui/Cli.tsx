@@ -352,7 +352,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
         });
         return [];
       case "save":
-        void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then((r) => setRows((rows) => [...rows, r.ok ? out(r.msg, "ok") : err(r.msg)]));
+        void whenPicturesReady().catch(() => {}).then(saveScenarioFile).then((r) => r.msg && setRows((rows) => [...rows, r.ok ? out(r.msg, "ok") : err(r.msg)]));
         return [];
       case "open":
         void pickScenarioFile().then((r) => r && setRows((rows) => [...rows, r.ok ? out(r.msg, "ok") : err(r.msg)]));

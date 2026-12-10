@@ -37,7 +37,17 @@ export async function saveScenarioFile(): Promise<FileResult> {
   if (native()) {
     const fs = cap()?.Plugins?.Filesystem;
     const share = cap()?.Plugins?.Share;
+    const saveAs = cap()?.Plugins?.SaveFile;
     const data = toBase64(bytes);
+    // Android's own "Save as": the user picks where the file goes, and it is really there
+    if (saveAs) {
+      try {
+        const r = await saveAs.saveAs({ name, mime: "application/octet-stream", data });
+        return r.saved ? { ok: true, msg: t("file.saved") } : { ok: true, msg: "" };
+      } catch {
+        /* fall back to Documents or the share sheet */
+      }
+    }
     const folder = "Electoral Abomination";
     try {
       if (!fs) throw new Error("no filesystem");

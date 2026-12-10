@@ -244,7 +244,7 @@ export default function Ballot() {
   const [copied, setCopied] = useState<"" | "ok" | "fail">("");
   const [fileMsg, setFileMsg] = useState<FileResult | null>(null);
   const showFile = (r: FileResult | null) => {
-    if (!r) return;
+    if (!r || !r.msg) return;
     setFileMsg(r);
     setTimeout(() => setFileMsg((m) => (m === r ? null : m)), 4000);
   };

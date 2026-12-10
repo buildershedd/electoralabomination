@@ -13,6 +13,7 @@ import { UpdatePrompt } from "../../src/ui/UpdatePrompt.tsx";
 registerPlugin("Filesystem");
 registerPlugin("Share");
 registerPlugin("Updater");
+registerPlugin("SaveFile");
 
 initPrefs();
 loadPictures();
