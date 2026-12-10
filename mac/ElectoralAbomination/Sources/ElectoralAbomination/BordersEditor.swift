@@ -7,7 +7,7 @@ import SwiftUI
 
 // ── what the engine sends ───────────────────────────────────────────────────────
 struct BDStateRow: Codable, Identifiable, Hashable {
-    var id: String; var name: String; var short: String; var color: String; var added: Bool; var dc: Bool
+    var id: String; var name: String; var short: String; var color: String; var added: Bool; var dc: Bool; var relabeled: Bool?
     var seats: String; var people: String; var pieces: String
 }
 struct BDRef: Codable, Identifiable, Hashable { var id: String; var name: String }
@@ -84,7 +84,10 @@ final class BordersController {
     var units: BDUnitPaths?
     var precincts: [String: BDPrecinctPaths] = [:]
     private var loadingHomes: Set<String> = []
-    var hover: (ci: Int, k: Int, unit: Int, at: CGPoint)?
+    /// what the pointer is over (changes only when that does, so the map isn't redrawn on every move)
+    var hover: (ci: Int, k: Int, unit: Int)?
+    /// where the tip sits
+    var tipAt: CGPoint = .zero
     var tip: BDTip?
     var zoom: CGFloat = 1
     var pan: CGSize = .zero
@@ -214,8 +217,9 @@ final class BordersController {
 
     func updateTip(_ t: (ci: Int, k: Int, unit: Int), at: CGPoint) {
         if t.ci < 0 && t.unit < 0 { hover = nil; tip = nil; return }
-        if let h = hover, h.ci == t.ci, h.k == t.k, h.unit == t.unit { hover = (t.ci, t.k, t.unit, at); return }
-        hover = (t.ci, t.k, t.unit, at)
+        tipAt = at
+        if let h = hover, h.ci == t.ci, h.k == t.k, h.unit == t.unit { return }
+        hover = (t.ci, t.k, t.unit)
         tip = eng.queue.sync { eng.decode(BDTip?.self, "bdTip", t.ci, t.k, t.unit) } ?? nil
     }
 
@@ -482,8 +486,9 @@ struct BordersSidebar: View {
 
     @ViewBuilder private func activeExtras(_ r: BDStateRow) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            if r.added {
-                RenameFields(bd: bd, row: r)
+            RenameFields(bd: bd, row: r)
+            if !r.added && r.relabeled == true {
+                Button(model.t("bd.ownLabel")) { bd.act("ownLabel", ["id": r.id]) }
             }
             if merging == r.id {
                 Picker(model.t("bd.mergeInto"), selection: $mergeTo) {
@@ -562,7 +567,7 @@ struct BordersSidebar: View {
     }
 }
 
-/// A new state's name, abbreviation and colour.
+/// A state's name, abbreviation and colour (new states and real ones alike).
 private struct RenameFields: View {
     @Environment(AppModel.self) private var model
     let bd: BordersController
@@ -587,6 +592,8 @@ private struct RenameFields: View {
         }
         .onAppear { name = row.name; short = row.short; color = RGB(hex: row.color).color }
         .onChange(of: row.id) { _, _ in name = row.name; short = row.short; color = RGB(hex: row.color).color }
+        .onChange(of: row.name) { _, v in name = v }
+        .onChange(of: row.short) { _, v in short = v }
         .onDisappear { save() }
     }
     private func save() {
@@ -603,103 +610,150 @@ struct BordersCanvas: View {
     let geo: MapGeometry
     @State private var stroke: StrokeKind?
     @State private var lastDrag: CGPoint?
-    @State private var pinchStart: CGFloat?
+    /// a pan under way: the drawn map slides by this much and is drawn again where it lands
+    @State private var slide: CGSize = .zero
+    @State private var settle: DispatchWorkItem?
     enum StrokeKind { case pan, paint, click }
 
     var body: some View {
         GeometryReader { proxy in
             let size = proxy.size
-            let _ = drawKey
-            Canvas(opaque: false, rendersAsynchronously: false) { ctx, sz in
-                draw(ctx, sz)
+            ZStack {
+                BDMapLayer(key: drawKey, bd: bd, m: m, geo: geo, dark: scheme == .dark)
+                    .equatable()
+                    .offset(slide)
+                BDMouse(
+                    down: { button, pt, mods in down(button, pt, mods, size) },
+                    dragged: { pt in dragged(pt, size) },
+                    up: { _ in up() },
+                    hover: { pt in hovered(pt, size) },
+                    scroll: { dx, dy, precise, pt, mods in scrolled(dx, dy, precise, pt, mods) },
+                    magnify: { f, pt in landSlide(); bd.zoomBy(1 + f, at: pt) }
+                )
             }
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { v in dragChanged(v, size) }.onEnded { _ in dragEnded() })
-            .simultaneousGesture(MagnifyGesture().onChanged { v in
-                let start = pinchStart ?? bd.zoom
-                if pinchStart == nil { pinchStart = bd.zoom }
-                bd.zoomBy(start * v.magnification / bd.zoom, at: CGPoint(x: size.width / 2, y: size.height / 2))
-            }.onEnded { _ in pinchStart = nil })
-            .onContinuousHover { phase in
-                switch phase {
-                case .active(let pt):
-                    guard stroke == nil || stroke == .paint else { return }
-                    let t = bd.transform(size, geo)
-                    bd.updateTip(bd.target(pt.applying(t.inverted()), geo), at: pt)
-                case .ended: bd.hover = nil; bd.tip = nil
-                }
-            }
-            .onAppear { bd.canvasSize = size }
-            .onChange(of: size) { _, s in bd.canvasSize = s }
-            .overlay(alignment: .topTrailing) { zoomButtons(size).padding(10) }
-            .overlay(alignment: .topLeading) { tipView(size) }
+                .clipped()
+                .onAppear { bd.canvasSize = size }
+                .onChange(of: size) { _, s in bd.canvasSize = s }
+                .overlay(alignment: .topTrailing) { zoomButtons(size).padding(10) }
+                .overlay(alignment: .topLeading) { tipView(size) }
         }
         .background(Color(nsColor: .textBackgroundColor))
     }
 
-    /// everything the drawing reads, so the canvas redraws when any of it changes
+    /// everything the drawing reads, so the map is drawn again when any of it changes (and only then)
     private var drawKey: String {
-        "\(bd.map?.key ?? "")|\(bd.map?.mode ?? "")|\(bd.map?.assign?.hashValue ?? 0)|\(bd.map?.fills?.hashValue ?? 0)|\(bd.map?.split?.hashValue ?? 0)|\(bd.map?.dActive ?? -1)|\(m.active)|\(m.tool)|\(bd.zoom)|\(bd.pan.width),\(bd.pan.height)|\(bd.hover?.ci ?? -9),\(bd.hover?.k ?? -9),\(bd.hover?.unit ?? -9)|\(bd.precincts.count)|\(bd.units?.key ?? "")|\(bd.flash ?? -1)|\(scheme == .dark)"
+        "\(bd.map?.key ?? "")|\(bd.map?.mode ?? "")|\(bd.map?.assign?.hashValue ?? 0)|\(bd.map?.fills?.hashValue ?? 0)|\(bd.map?.split?.hashValue ?? 0)|\(bd.map?.dActive ?? -1)|\(m.active)|\(m.tool)|\(m.bucketBy)|\(bd.zoom)|\(bd.pan.width),\(bd.pan.height)|\(bd.hover?.ci ?? -9),\(bd.hover?.k ?? -9),\(bd.hover?.unit ?? -9)|\(bd.precincts.count)|\(bd.units?.key ?? "")|\(bd.flash ?? -1)|\(bd.lines.boundingBoxOfPath.debugDescription)|\(scheme == .dark)"
     }
 
-    private func dragChanged(_ v: DragGesture.Value, _ size: CGSize) {
-        let t = bd.transform(size, geo)
-        if stroke == nil {
-            let panning = m.tool == "pan" || NSEvent.modifierFlags.contains(.option) || NSEvent.modifierFlags.contains(.command)
-            if panning { stroke = .pan; lastDrag = v.startLocation; return }
-            let target = bd.target(v.startLocation.applying(t.inverted()), geo)
-            if ["pick", "bucket", "fill"].contains(m.tool) {
-                stroke = .click
-                bd.click(target)
-                return
-            }
-            stroke = .paint
-            bd.begin()
-            bd.paint(target)
+    private func world(_ pt: CGPoint, _ size: CGSize) -> CGPoint { pt.applying(bd.transform(size, geo).inverted()) }
+
+    /// button: 0 left, 1 right, 2 other
+    private func down(_ button: Int, _ pt: CGPoint, _ mods: NSEvent.ModifierFlags, _ size: CGSize) {
+        landSlide()
+        if stroke == .paint { bd.end() }
+        let panning = button != 0 || m.tool == "pan" || mods.contains(.option) || mods.contains(.command)
+        if panning {
+            stroke = .pan
+            lastDrag = pt
+            bd.hover = nil; bd.tip = nil
+            NSCursor.closedHand.push()
+            return
         }
+        let target = bd.target(world(pt, size), geo)
+        if ["pick", "bucket", "fill"].contains(m.tool) {
+            stroke = .click
+            bd.click(target)
+            return
+        }
+        stroke = .paint
+        bd.begin()
+        bd.paint(target)
+    }
+    private func dragged(_ pt: CGPoint, _ size: CGSize) {
         switch stroke {
         case .pan:
-            if let l = lastDrag { bd.pan = CGSize(width: bd.pan.width + v.location.x - l.x, height: bd.pan.height + v.location.y - l.y) }
-            lastDrag = v.location
+            if let l = lastDrag { slide = CGSize(width: slide.width + pt.x - l.x, height: slide.height + pt.y - l.y) }
+            lastDrag = pt
         case .paint:
-            let target = bd.target(v.location.applying(t.inverted()), geo)
+            let target = bd.target(world(pt, size), geo)
             bd.paint(target)
-            bd.updateTip(target, at: v.location)
+            bd.updateTip(target, at: pt)
         default: break
         }
     }
-    private func dragEnded() {
+    private func up() {
         if stroke == .paint { bd.end() }
+        if stroke == .pan { NSCursor.pop(); landSlide() }
         stroke = nil
         lastDrag = nil
+    }
+    private func hovered(_ pt: CGPoint?, _ size: CGSize) {
+        guard stroke == nil else { return }
+        guard let pt else { bd.hover = nil; bd.tip = nil; return }
+        bd.updateTip(bd.target(world(pt, size), geo), at: pt)
+    }
+    /// two fingers on a trackpad pan; a mouse wheel (or ⌘ with either) zooms
+    private func scrolled(_ dx: CGFloat, _ dy: CGFloat, _ precise: Bool, _ pt: CGPoint, _ mods: NSEvent.ModifierFlags) {
+        if precise && !mods.contains(.command) {
+            slide = CGSize(width: slide.width + dx, height: slide.height + dy)
+            bd.hover = nil; bd.tip = nil
+            settle?.cancel()
+            let w = DispatchWorkItem { landSlide() }
+            settle = w
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18, execute: w)
+        } else {
+            landSlide()
+            bd.zoomBy(exp(dy * (precise ? 0.01 : 0.08)), at: pt)
+        }
+    }
+    /// the slid picture becomes the view
+    private func landSlide() {
+        settle?.cancel()
+        settle = nil
+        guard slide != .zero else { return }
+        bd.pan = CGSize(width: bd.pan.width + slide.width, height: bd.pan.height + slide.height)
+        slide = .zero
     }
 
     private func zoomButtons(_ size: CGSize) -> some View {
         VStack(spacing: 6) {
             Button { bd.zoomBy(1.5, at: CGPoint(x: size.width / 2, y: size.height / 2)) } label: { Image(systemName: "plus") }.help(model.t("bd.zoomIn"))
             Button { bd.zoomBy(1 / 1.5, at: CGPoint(x: size.width / 2, y: size.height / 2)) } label: { Image(systemName: "minus") }.help(model.t("bd.zoomOut"))
-            Button { bd.zoom = 1; bd.pan = .zero } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.help(model.t("bd.fit"))
+            Button { slide = .zero; bd.zoom = 1; bd.pan = .zero } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.help(model.t("bd.fit"))
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
     }
 
     @ViewBuilder private func tipView(_ size: CGSize) -> some View {
-        if let h = bd.hover, let tip = bd.tip {
+        if bd.hover != nil, let tip = bd.tip {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tip.title).font(.headline)
                 ForEach(tip.lines, id: \.self) { Text($0).font(.callout) }
             }
             .padding(8)
             .glassPanel(cornerRadius: 8)
-            .offset(x: min(h.at.x + 14, size.width - 220), y: min(h.at.y + 14, size.height - 80))
+            .offset(x: min(bd.tipAt.x + 14, size.width - 220), y: min(bd.tipAt.y + 14, size.height - 80))
             .allowsHitTesting(false)
         }
+    }
+}
+
+/// The drawn map. Equal keys mean the same picture, so a pan (which only slides it) never redraws it.
+struct BDMapLayer: View, Equatable {
+    let key: String
+    let bd: BordersController
+    let m: BDModel
+    let geo: MapGeometry
+    let dark: Bool
+    static func == (a: BDMapLayer, b: BDMapLayer) -> Bool { a.key == b.key }
+
+    var body: some View {
+        Canvas(opaque: false, rendersAsynchronously: false) { ctx, sz in draw(ctx, sz) }
     }
 
     private func draw(_ ctx: GraphicsContext, _ size: CGSize) {
         guard let map = bd.map else { return }
-        let dark = scheme == .dark
         let t = bd.transform(size, geo)
         let s = t.a
         func path(_ p: CGPath) -> Path { Path(p).applying(t) }
@@ -776,5 +830,52 @@ struct BordersCanvas: View {
         for l in list {
             layer.draw(Text(l.text).font(.system(size: size, weight: .bold)).foregroundStyle(ink), at: CGPoint(x: l.x, y: l.y).applying(t))
         }
+    }
+}
+
+
+// ── mouse and trackpad over the editor map ─────────────────────────────────────
+/// Left button: the tool (or a pan with ⌥/⌘); right or middle button: pan, also in the middle of painting;
+/// two-finger scroll: pan; mouse wheel or ⌘-scroll: zoom; pinch: zoom. Top-left origin, like SwiftUI.
+struct BDMouse: NSViewRepresentable {
+    var down: (Int, CGPoint, NSEvent.ModifierFlags) -> Void
+    var dragged: (CGPoint) -> Void
+    var up: (CGPoint) -> Void
+    var hover: (CGPoint?) -> Void
+    var scroll: (CGFloat, CGFloat, Bool, CGPoint, NSEvent.ModifierFlags) -> Void
+    var magnify: (CGFloat, CGPoint) -> Void
+
+    func makeNSView(context: Context) -> MouseView { let v = MouseView(); v.owner = self; return v }
+    func updateNSView(_ v: MouseView, context: Context) { v.owner = self }
+
+    final class MouseView: NSView {
+        var owner: BDMouse?
+        private var held = 0
+        override var isFlipped: Bool { true }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self))
+        }
+        private func at(_ e: NSEvent) -> CGPoint { convert(e.locationInWindow, from: nil) }
+        private func press(_ b: Int, _ e: NSEvent) { held += 1; owner?.down(b, at(e), e.modifierFlags) }
+        private func release(_ e: NSEvent) { held = max(0, held - 1); if held == 0 { owner?.up(at(e)) } else { owner?.down(1, at(e), e.modifierFlags) } }
+        override func mouseDown(with e: NSEvent) { press(0, e) }
+        override func rightMouseDown(with e: NSEvent) { press(1, e) }
+        override func otherMouseDown(with e: NSEvent) { press(2, e) }
+        override func mouseDragged(with e: NSEvent) { owner?.dragged(at(e)) }
+        override func rightMouseDragged(with e: NSEvent) { owner?.dragged(at(e)) }
+        override func otherMouseDragged(with e: NSEvent) { owner?.dragged(at(e)) }
+        override func mouseUp(with e: NSEvent) { release(e) }
+        override func rightMouseUp(with e: NSEvent) { release(e) }
+        override func otherMouseUp(with e: NSEvent) { release(e) }
+        override func mouseMoved(with e: NSEvent) { owner?.hover(at(e)) }
+        override func mouseExited(with e: NSEvent) { owner?.hover(nil) }
+        override func menu(for event: NSEvent) -> NSMenu? { nil }
+        override func scrollWheel(with e: NSEvent) {
+            owner?.scroll(e.scrollingDeltaX, e.scrollingDeltaY, e.hasPreciseScrollingDeltas, at(e), e.modifierFlags)
+        }
+        override func magnify(with e: NSEvent) { owner?.magnify(e.magnification, at(e)) }
     }
 }

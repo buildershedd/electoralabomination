@@ -33,7 +33,7 @@ import type { Simulator } from "../../src/engine/simulate.ts";
 import { withTickets } from "../../src/engine/tickets.ts";
 import { mesh } from "../../src/engine/topojson.ts";
 import { getState, update } from "../../src/state/store.ts";
-import { fmt, localParty, pct, placeName, t } from "../../src/i18n/core.ts";
+import { fmt, localParty, pct, placeNameOwn, t } from "../../src/i18n/core.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { getPlan, getShapePolys } from "./data.ts";
 
@@ -177,9 +177,16 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
     const a = e.draft.added.find((x) => x.id === id);
     if (a) return a.name;
     const r = real().find((x) => x.id === id);
-    return r ? placeName(r.id, r.name) : id;
+    return e.draft.renamed?.[id]?.name ?? (r ? placeNameOwn(r.id, r.name) : id);
   };
-  const shortOf = (e: Ed, id: string) => e.draft.added.find((x) => x.id === id)?.short ?? id;
+  const shortOf = (e: Ed, id: string) => e.draft.added.find((x) => x.id === id)?.short ?? e.draft.renamed?.[id]?.short ?? id;
+  /** a real state's own name and abbreviation (what an emptied field goes back to) */
+  const ownOf = (id: string) => {
+    const r = real().find((x) => x.id === id);
+    return { name: r ? placeNameOwn(r.id, r.name) : id, short: id };
+  };
+  const ownColorsOf = (b: Borders) =>
+    new Map<string, string>([...b.added.filter((a) => a.color).map((a) => [a.id, a.color!] as [string, string]), ...Object.entries(b.renamed ?? {}).filter(([, l]) => l.color).map(([id, l]) => [id, l.color!] as [string, string])]);
 
   const commit = (next: Borders) => {
     if (!ed || JSON.stringify(next) === JSON.stringify(ed.draft)) return;
@@ -309,7 +316,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
       if (!ed || !geo) return "null";
       const e = ed;
       const map = mapOf(geo, e.draft);
-      const own = new Map(e.draft.added.filter((a) => a.color).map((a) => [a.id, a.color!]));
+      const own = ownColorsOf(e.draft);
       const colors = stateColors(geo, map, own);
       const list = rows(e, geo, map);
       let unassigned = 0;
@@ -326,7 +333,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         hasBorders: hasBorders(e.draft), canAdd: e.draft.added.length < MAX_ADDED,
         unassigned, unassignedText: unassigned ? t("bd.people", { n: fmt(unassigned) }) : "", unassignedWarn: unassigned ? t("bd.unassigned", { n: fmt(unassigned) }) : "",
         states: list.map((r) => ({
-          id: r.id, name: nameOf(e, r.id), short: shortOf(e, r.id), color: colors.get(r.id) ?? "#999999", added: r.added, dc: r.dc,
+          id: r.id, name: nameOf(e, r.id), short: shortOf(e, r.id), color: colors.get(r.id) ?? "#999999", added: r.added, dc: r.dc, relabeled: !!e.draft.renamed?.[r.id],
           seats: r.dc ? "" : t("bd.seats", { n: fmt(r.seats) }), people: r.pop ? t("bd.people", { n: fmt(r.pop) }) : t("bd.empty"),
           pieces: r.extra ? t("bd.pieces", { n: fmt(r.pieces) }) : "",
         })),
@@ -395,7 +402,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
           counties: ds.u ? [...new Set(Array.from(ds.u.county))] : [],
         });
       }
-      const own = new Map(e.draft.added.filter((a) => a.color).map((a) => [a.id, a.color!]));
+      const own = ownColorsOf(e.draft);
       const colors = stateColors(geo, map, own);
       const fills = map.stateOf.map((s) => (s ? (colors.get(s) ?? "#999999") : ""));
       const split: { home: string; k: number; ci: number; color: string }[] = [];
@@ -589,7 +596,9 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         case "restore":
           return commit(restoreState(e.draft, a.id ?? ""));
         case "rename":
-          return commit(renameState(e.draft, a.id ?? "", (a.name ?? "").slice(0, 40), (a.short ?? "").slice(0, 4)));
+          return commit(renameState(e.draft, a.id ?? "", (a.name ?? "").slice(0, 40), (a.short ?? "").slice(0, 4), e.draft.added.some((x) => x.id === a.id) ? undefined : ownOf(a.id ?? "")));
+        case "ownLabel":
+          return commit(colorState(renameState(e.draft, a.id ?? "", "", "", ownOf(a.id ?? "")), a.id ?? "", null));
         case "color":
           return commit(colorState(e.draft, a.id ?? "", a.color ?? null));
         case "fillEmpty":
