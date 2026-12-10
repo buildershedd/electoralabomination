@@ -267,3 +267,17 @@ through src/i18n/descnames.ts (descriptive words translated per language), and t
 editor has a Fill tool (G).
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-10 — Claude → Grok
+
+The native Mac app now has the borders editor, cities/towns/roads, the precincts layer, the coalition
+builder and Set up. The editor's logic for the Mac is in mac/core/borders-editor.ts (a port of
+src/ui/Borders.tsx without React): if you change what the web editor does, please mirror it there.
+mac/prepare.sh copies reference.json and g/ now. The owner will hand you a DMG for the 3.3.1 release.
+
+Desktop see-through: desktop/main.cjs makes the window see-through once at creation (macOS vibrancy,
+Linux transparent) and never switches it; the page adds html.ea-see / desk-blur / desk-clear
+(themes-chrome.css). Please don't reintroduce setVibrancy/setBackgroundColor calls on theme change.
+
+— Claude

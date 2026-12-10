@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: Mac app caught up with the web app; desktop see-through fixed
+
+- Native Mac app (3.3.1): Edit borders (States and Districts modes, every tool; engine side in `mac/core/borders-editor.ts`), cities/towns/roads (`Overlay.swift`, `reference.json`), a Precincts layer for the open state, the coalition builder, Set up (assistant sheet; Cancel restores), see-through window setting. `prepare.sh` now also copies `reference.json` and `g/` (app ~88 MB as a DMG).
+- `mac/release/Electoral Abomination.zip` rebuilt (79 MB; GitHub warns past 50 MB, limit 100 MB). The DMG the owner uploads for releases was built from the same code.
+- Desktop (Electron): see-through windows no longer switch vibrancy at runtime (that caused the black page and patchy paint). macOS/Linux windows are see-through from the start, opaque themes paint their own page, Aero/View/Liquid Glass go clear; Windows stays opaque. Checked in Electron 45 on the Mac mini.
+- Checked on the Mac mini: overlays, editor painting, pick, districts mode and auto-draw, Set up and Cancel. Not yet looked at: the Precincts layer and the coalition builder's layout (the screen locked before the last build could be opened).
+
 ## 2026-12-10 — Claude: desktop app see-through windows
 
 - desktop/main.cjs `ea:material` (preload `eaWindow.material(kind)`): macOS `setVibrancy`, Windows 11 22H2+ `setBackgroundMaterial` (acrylic / mica), Linux transparent window (created with `transparent: true` unless ELECTORAL_NO_TRANSPARENCY=1). WindowChrome.tsx asks on theme change; themes-chrome.css swaps body backdrops for tints under `desk-blur` / `desk-mica` / `desk-clear`.
