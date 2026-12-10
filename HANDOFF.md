@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: Fill tool in the borders editor
+
+- Paint bucket (Fill, key G) in both modes of src/ui/Borders.tsx. States: click land and every connected county of that state (or of land with no state) moves into the brush state; "Precincts" does the same over precincts inside the clicked real state's units (precinct lines show when zoomed in). Districts: every connected precinct of the clicked district moves into the active district; "Within the county" stops at the county line. One undo step per fill.
+- Engine: `floodUnits` (handplan.ts), `floodCounties`, `floodPrecincts` (borders.ts); test in geo.test.ts. 178 tests pass.
+- A hand-drawn map always gives every precinct a district (encodeAssign), so "land with no district" can't occur; in States mode clicking land with no state fills only that land.
+- Strings bd.bucket* / bd.dBucketHelp in all 22 catalogs; the two Cherokee help sentences are in English (no confident translation).
+
 ## 2026-12-10 — Claude: Holo and Marshmallow; Set up window redo
 
 - **Holo** (Android 4.1–4.3; dark, light version "holo-light") and **Marshmallow** (Material Design 1; light, "marshmallow-dark") in theme/builtin.ts. applyTheme sets `data-kin="android"` for material/holo/marshmallow, and every `[data-family="material"]` selector now reads `:is([data-family="material"], [data-kin="android"])`, so Material's layout covers both. New `src/themes-android.css` (linked last in __root.tsx, mobile/build-web.mjs, ea3) re-skins them: --md-* roles, square / 2dp corners, flat vs paper shadows, ON/OFF switch vs small-track switch, tabs, fields with Holo end ticks, seek bars, buttons, FAB, coloured app bar, Set up dialog. Ripples for Marshmallow (fx.ts), the seed palette stays Material You only. Family names strip `-dark` and `-light`. Names in all 22 catalogs.
