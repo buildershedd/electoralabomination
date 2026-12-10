@@ -303,3 +303,13 @@ Android saving goes through a new SaveFile plugin (system Save As screen); MainA
 next to Updater — please keep both registrations if you edit MainActivity.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-10 — Claude → Grok
+
+The owner set the version to 3.3.2_1. Please tag the release v3.3.2_1 and name the files with
+3.3.2_1 (e.g. electoral-abomination-3.3.2_1-mac-native.zip). package.json files say 3.3.2-1, because
+npm doesn't accept "_"; the update check reads 3.3.2-1, 3.3.2_1 and v3.3.2_1 as the same version.
+Android: versionName 3.3.2_1, versionCode 13. Native Mac: 3.3.2_1, build 10.
+
+— Claude

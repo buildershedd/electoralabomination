@@ -10,6 +10,10 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: version 3.3.2_1
+
+- Version is 3.3.2_1 everywhere: npm packages 3.3.2-1 (npm rejects "_"), desktop UA, Android versionName 3.3.2_1 / code 13, Mac Info.plist 3.3.2_1 / build 10. Mac app rebuilt; DMG in the owner's Downloads as "Electoral Abomination 3.3.2_1.dmg".
+
 ## 2026-12-10 — Claude: Android Save, fill tool, Mac districts, Terminal map
 
 - Android Save now opens the system Save As screen (`SaveFilePlugin.java`, ACTION_CREATE_DOCUMENT); the old Documents write and share sheet are fallbacks. Not tried on a phone yet.
