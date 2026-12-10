@@ -6,7 +6,7 @@ Besides the website there are four ways to run Electoral Abomination. All of the
 
 | App | Platform | What it is |
 |---|---|---|
-| Mac app | macOS 15 or later (Apple silicon and Intel) | A native SwiftUI app; the election engine is the web app's own code, run in JavaScriptCore, so results match exactly |
+| Mac app | macOS 15 or later (Apple silicon and Intel) | A native SwiftUI app; the election engine is the web app's own code, run in JavaScriptCore, so results match exactly. It has the web app's features in Mac form: Edit borders (⇧⌘B), cities, towns and roads, precinct results for an open state, the coalition builder, Set up (⇧⌘U), Election night and the infobox |
 | Android app | Android | The website inside a Capacitor app, with every map, result and font bundled |
 | Desktop app | Windows, macOS, Linux | The same offline site in an Electron window, with the window buttons drawn in the theme's style |
 | TTY program | Linux terminal | A separate program in C: full-screen setup (`./ea`) or one printed election (`./ea run`), state level only |

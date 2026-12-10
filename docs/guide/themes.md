@@ -43,6 +43,10 @@ No theme uses a real logo, channel name or presenter.
 The switch beside the theme picker picks the light or dark half of themes that have both
 (**Match device** follows the device). Themes with only one look disable the switch.
 
+The apps start in their system's own look the first time they open, light or dark as the device is:
+Material You on Android, Fluent on Windows, Libadwaita on Linux and Liquid Glass on macOS. The website
+starts with the ballot. Pick any other theme and the app remembers it.
+
 ## Theme files
 
 A theme can be saved, shared and loaded as an `.elabstyle` file: the colours, fonts, layout and map
