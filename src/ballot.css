@@ -190,6 +190,7 @@ td.strong { font-weight: 800; }
 .chamber { display: grid; gap: 28px; align-items: start; }
 @media (min-width: 1280px) { .chamber { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .tallysec .tally { margin-top: 0; }
+.tally-scroll { max-width: 100%; overflow-x: auto; }
 .hemi { margin: 0; color: var(--ink); position: relative; }
 .hemi-tools { display: flex; justify-content: flex-end; }
 .hemi-tools button { border: 1.5px solid var(--rule); background: transparent; font-weight: 700; font-size: 13.5px; padding: 6px 12px; min-height: 36px; }

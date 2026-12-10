@@ -143,6 +143,8 @@ export default function Tally() {
 
   return (
     <section className="tallysec" aria-label={t("tally.label")}>
+      {/* a narrow column scrolls the table sideways instead of pushing the page wider */}
+      <div className="tally-scroll">
       <table className="tally">
         <thead>
           <tr>
@@ -171,6 +173,7 @@ export default function Tally() {
           })}
         </tbody>
       </table>
+      </div>
       <dl className="figs">
         <div>
           <dt>{t("fig.gallagher")}</dt>
