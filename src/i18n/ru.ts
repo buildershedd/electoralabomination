@@ -1084,6 +1084,8 @@ export const ru: Catalog = {
   "tpl.credits": "Исто́чники логоти́пов (Викискла́д)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Холо",
+  "theme.marshmallow": "Маршмеллоу",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Но́вое поколе́ние",
   "theme.aero": "Aero",

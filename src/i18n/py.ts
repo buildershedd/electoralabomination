@@ -1072,6 +1072,8 @@ export const py: Catalog = {
   "tpl.credits": "Zhèng dǎng biāo zhì lái yuán (wéi jī gòng xiǎng zī yuán)",
   "theme.glass": "Yè tài bō lí",
   "theme.material": "Zhì gǎn",
+  "theme.holo": "Quánxī",
+  "theme.marshmallow": "Miánhuātáng",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Xīn shì dài",
   "theme.aero": "Aero",

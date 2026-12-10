@@ -3,18 +3,18 @@
    data-family on the root; colour variables switch on data-mode. Effects CSS can't do alone
    (refraction, ripples, dynamic colour, slider fill as --v) come from src/theme/fx.ts. */
 
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .timing { display: none; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .ballot { padding-inline-start: 0; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .seatbar .seg:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .seatbar .seg:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .timing { display: none; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .ballot { padding-inline-start: 0; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .seatbar .seg:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .seatbar .seg:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
 /* on/off settings are switches on all three platforms, at the end of their row */
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .opt input[type="checkbox"] + .oval { order: 5; margin-inline-start: auto; position: relative; flex: none; box-sizing: border-box; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .opt input[type="checkbox"] + .oval::after { content: ""; position: absolute; top: 50%; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .party-on { flex: 1; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) .party-ctl { padding-inline-start: 4px; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .opt input[type="checkbox"] + .oval { order: 5; margin-inline-start: auto; position: relative; flex: none; box-sizing: border-box; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .opt input[type="checkbox"] + .oval::after { content: ""; position: absolute; top: 50%; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .party-on { flex: 1; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .party-ctl { padding-inline-start: 4px; }
 /* sliders fill up to the thumb (--v from fx.ts) */
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) input[type="range"] { --fill-dir: 90deg; }
-:root:is([data-family="glass"], [data-family="material"], [data-family="adwaita"]) input[type="range"]:dir(rtl) { --fill-dir: 270deg; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) input[type="range"] { --fill-dir: 90deg; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) input[type="range"]:dir(rtl) { --fill-dir: 270deg; }
 
 /* ═══ LIQUID GLASS ════════════════════════════════════════════════════════════════
    Apple's guidelines: Liquid Glass is the navigation and control layer floating above the content;
@@ -238,7 +238,7 @@
    way Android uses the wallpaper; these are the baseline); tonal surface containers instead of
    borders; state layers (8% hover, ripples on press); the shape scale (chips 8, cards 12, FAB 16,
    sheets 28, buttons and segmented buttons full); the type scale; emphasized motion. */
-:root[data-family="material"] {
+:root:is([data-family="material"], [data-kin="android"]) {
   --head-weight: 400;
   --md-primary: #6750a4; --md-on-primary: #ffffff; --md-primary-container: #eaddff; --md-on-primary-container: #21005d;
   --md-secondary: #625b71; --md-secondary-container: #e8def8; --md-on-secondary-container: #1d192b; --md-tertiary: #7d5260; --md-tertiary-container: #ffd8e4;
@@ -249,126 +249,126 @@
   --md-e3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
   --focus: var(--md-primary);
 }
-:root[data-family="material"][data-mode="dark"] {
+:root:is([data-family="material"], [data-kin="android"])[data-mode="dark"] {
   --md-primary: #d0bcff; --md-on-primary: #381e72; --md-primary-container: #4f378b; --md-on-primary-container: #eaddff;
   --md-secondary: #ccc2dc; --md-secondary-container: #4a4458; --md-on-secondary-container: #e8def8; --md-tertiary: #efb8c8; --md-tertiary-container: #633b48;
   --md-surface: #141218; --md-s-lowest: #0f0d13; --md-s-low: #1d1b20; --md-s: #211f26; --md-s-high: #2b2930; --md-s-highest: #36343b;
   --md-on-surface: #e6e0e9; --md-on-variant: #cac4d0; --md-outline: #938f99; --md-outline-variant: #49454f;
 }
-:root[data-family="material"] body { background: var(--md-surface); color: var(--md-on-surface); letter-spacing: 0.031em; transition: background-color 0.4s var(--md-ease); }
-:root[data-family="material"] :is(.masthead h1, .finding, h2, h3) { color: var(--md-on-surface); }
+:root:is([data-family="material"], [data-kin="android"]) body { background: var(--md-surface); color: var(--md-on-surface); letter-spacing: 0.031em; transition: background-color 0.4s var(--md-ease); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.masthead h1, .finding, h2, h3) { color: var(--md-on-surface); }
 /* top app bar (large): headline small title, actions trailing */
-:root[data-family="material"] .masthead { max-width: none; border: 0; padding: 20px max(16px, 2.2vw) 18px; }
-:root[data-family="material"] .masthead h1 { font: 400 32px/40px var(--font-head); letter-spacing: 0; }
-:root[data-family="material"] .masthead p { color: var(--md-on-variant); font-size: 14px; line-height: 20px; letter-spacing: 0.018em; }
-:root[data-family="material"] .display { align-items: center; }
-:root[data-family="material"] .display label { color: var(--md-on-variant); font-size: 12px; letter-spacing: 0.04em; font-weight: 500; }
-:root[data-family="material"] :is(h2, h3, .about h2, .coalition h2, .closest h3, .sp-head h3, .statepanel h4) { font-weight: 400; letter-spacing: 0; }
-:root[data-family="material"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3) { font-size: 22px; line-height: 28px; }
-:root[data-family="material"] .finding { font: 400 clamp(32px, 3.2vw, 45px)/1.16 var(--font-head); letter-spacing: 0; }
-:root[data-family="material"] .finding-sub { color: var(--md-on-variant); font-size: 16px; line-height: 24px; }
+:root:is([data-family="material"], [data-kin="android"]) .masthead { max-width: none; border: 0; padding: 20px max(16px, 2.2vw) 18px; }
+:root:is([data-family="material"], [data-kin="android"]) .masthead h1 { font: 400 32px/40px var(--font-head); letter-spacing: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .masthead p { color: var(--md-on-variant); font-size: 14px; line-height: 20px; letter-spacing: 0.018em; }
+:root:is([data-family="material"], [data-kin="android"]) .display { align-items: center; }
+:root:is([data-family="material"], [data-kin="android"]) .display label { color: var(--md-on-variant); font-size: 12px; letter-spacing: 0.04em; font-weight: 500; }
+:root:is([data-family="material"], [data-kin="android"]) :is(h2, h3, .about h2, .coalition h2, .closest h3, .sp-head h3, .statepanel h4) { font-weight: 400; letter-spacing: 0; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.about h2, .coalition h2, .closest h3, .sp-head h3) { font-size: 22px; line-height: 28px; }
+:root:is([data-family="material"], [data-kin="android"]) .finding { font: 400 clamp(32px, 3.2vw, 45px)/1.16 var(--font-head); letter-spacing: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .finding-sub { color: var(--md-on-variant); font-size: 16px; line-height: 24px; }
 /* cards: filled tonal containers */
-:root[data-family="material"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition) { background: var(--md-s-low); border: 0; border-radius: 16px; transition: background-color 0.4s var(--md-ease); }
-:root[data-family="material"] :is(.statepanel, .tallysec, .hemi, .about, .coalition) { padding: 16px 20px; }
-:root[data-family="material"] .canvass { padding: 0 20px 14px; }
-:root[data-family="material"] .canvass summary { border: 0; font: 400 22px/28px var(--font-head); }
-:root[data-family="material"] .mapview { background: var(--md-s-lowest); box-shadow: inset 0 0 0 1px var(--md-outline-variant); border-radius: 12px; }
-:root[data-family="material"] :is(.tcard, .page-card) { border: 0; border-radius: 12px; background: var(--md-s-highest); }
-:root[data-family="material"] .tcard-win { background: var(--md-primary); color: var(--md-on-primary); }
-:root[data-family="material"] .tip { border: 0; border-radius: 12px; background: var(--md-s-high); color: var(--md-on-surface); box-shadow: var(--md-e3); padding: 12px 16px; }
-:root[data-family="material"] .tally thead th { color: var(--md-on-variant); font-weight: 500; font-size: 14px; letter-spacing: 0.007em; border-bottom: 1px solid var(--md-outline-variant); }
-:root[data-family="material"] :is(.tally, .canvass) :is(th, td) { border-bottom-color: var(--md-outline-variant); }
-:root[data-family="material"] :is(.closest button, .dlist li button) { border-bottom-color: var(--md-outline-variant); border-radius: 0; }
-:root[data-family="material"] :is(.closest button, .dlist li button):hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
-:root[data-family="material"] .majline { background: var(--md-on-surface); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition) { background: var(--md-s-low); border: 0; border-radius: 16px; transition: background-color 0.4s var(--md-ease); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.statepanel, .tallysec, .hemi, .about, .coalition) { padding: 16px 20px; }
+:root:is([data-family="material"], [data-kin="android"]) .canvass { padding: 0 20px 14px; }
+:root:is([data-family="material"], [data-kin="android"]) .canvass summary { border: 0; font: 400 22px/28px var(--font-head); }
+:root:is([data-family="material"], [data-kin="android"]) .mapview { background: var(--md-s-lowest); box-shadow: inset 0 0 0 1px var(--md-outline-variant); border-radius: 12px; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.tcard, .page-card) { border: 0; border-radius: 12px; background: var(--md-s-highest); }
+:root:is([data-family="material"], [data-kin="android"]) .tcard-win { background: var(--md-primary); color: var(--md-on-primary); }
+:root:is([data-family="material"], [data-kin="android"]) .tip { border: 0; border-radius: 12px; background: var(--md-s-high); color: var(--md-on-surface); box-shadow: var(--md-e3); padding: 12px 16px; }
+:root:is([data-family="material"], [data-kin="android"]) .tally thead th { color: var(--md-on-variant); font-weight: 500; font-size: 14px; letter-spacing: 0.007em; border-bottom: 1px solid var(--md-outline-variant); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.tally, .canvass) :is(th, td) { border-bottom-color: var(--md-outline-variant); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.closest button, .dlist li button) { border-bottom-color: var(--md-outline-variant); border-radius: 0; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.closest button, .dlist li button):hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .majline { background: var(--md-on-surface); }
 /* navigation drawer */
-:root[data-family="material"] .ballot { background: var(--md-s-low); border: 0; border-radius: 28px; padding: 8px 12px 12px; scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent; }
-:root[data-family="material"] .ballot-top { border: 0; padding: 18px 16px 6px; font: 400 22px/28px var(--font-head); }
-:root[data-family="material"] .contest { border: 0; padding: 0 0 8px; }
-:root[data-family="material"] .contest + .contest > .contest-head { border-top: 1px solid var(--md-outline-variant); }
-:root[data-family="material"] .contest-head { float: none; display: block; box-sizing: border-box; width: 100%; padding: 18px 16px 8px; background: none; color: var(--md-primary); font: 500 14px/20px var(--font); letter-spacing: 0.007em; }
-:root[data-family="material"] .contest-note { padding: 0 16px; color: var(--md-on-variant); font-size: 14px; line-height: 20px; }
-:root[data-family="material"] .opts { padding: 4px 0 0; }
-:root[data-family="material"] .opt { border-radius: 999px; padding: 10px 16px; transition: background-color 0.2s var(--md-ease); }
-:root[data-family="material"] .opt:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
-:root[data-family="material"] .opts .opt:has(input[type="radio"]:checked) { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-:root[data-family="material"] .opts .opt:has(input[type="radio"]:checked) .opt-desc { color: var(--md-on-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) .ballot { background: var(--md-s-low); border: 0; border-radius: 28px; padding: 8px 12px 12px; scrollbar-width: thin; scrollbar-color: var(--md-outline-variant) transparent; }
+:root:is([data-family="material"], [data-kin="android"]) .ballot-top { border: 0; padding: 18px 16px 6px; font: 400 22px/28px var(--font-head); }
+:root:is([data-family="material"], [data-kin="android"]) .contest { border: 0; padding: 0 0 8px; }
+:root:is([data-family="material"], [data-kin="android"]) .contest + .contest > .contest-head { border-top: 1px solid var(--md-outline-variant); }
+:root:is([data-family="material"], [data-kin="android"]) .contest-head { float: none; display: block; box-sizing: border-box; width: 100%; padding: 18px 16px 8px; background: none; color: var(--md-primary); font: 500 14px/20px var(--font); letter-spacing: 0.007em; }
+:root:is([data-family="material"], [data-kin="android"]) .contest-note { padding: 0 16px; color: var(--md-on-variant); font-size: 14px; line-height: 20px; }
+:root:is([data-family="material"], [data-kin="android"]) .opts { padding: 4px 0 0; }
+:root:is([data-family="material"], [data-kin="android"]) .opt { border-radius: 999px; padding: 10px 16px; transition: background-color 0.2s var(--md-ease); }
+:root:is([data-family="material"], [data-kin="android"]) .opt:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .opts .opt:has(input[type="radio"]:checked) { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) .opts .opt:has(input[type="radio"]:checked) .opt-desc { color: var(--md-on-secondary-container); }
 /* radio: 20px ring, 10px dot */
-:root[data-family="material"] .opts .opt input[type="radio"] + .oval { width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--md-on-variant); border-radius: 50%; background: transparent; transition: border-color 0.2s; }
-:root[data-family="material"] .opts .opt:hover input[type="radio"] + .oval { background: transparent; }
-:root[data-family="material"] .opts .opt input[type="radio"]:checked + .oval { border-color: var(--md-primary); background: radial-gradient(circle, var(--md-primary) 0 4.5px, transparent 5px); }
-:root[data-family="material"] .opt input:focus-visible + .oval { outline: 3px solid var(--md-secondary); outline-offset: 2px; }
+:root:is([data-family="material"], [data-kin="android"]) .opts .opt input[type="radio"] + .oval { width: 20px; height: 20px; margin-top: 2px; border: 2px solid var(--md-on-variant); border-radius: 50%; background: transparent; transition: border-color 0.2s; }
+:root:is([data-family="material"], [data-kin="android"]) .opts .opt:hover input[type="radio"] + .oval { background: transparent; }
+:root:is([data-family="material"], [data-kin="android"]) .opts .opt input[type="radio"]:checked + .oval { border-color: var(--md-primary); background: radial-gradient(circle, var(--md-primary) 0 4.5px, transparent 5px); }
+:root:is([data-family="material"], [data-kin="android"]) .opt input:focus-visible + .oval { outline: 3px solid var(--md-secondary); outline-offset: 2px; }
 /* switch: 52 × 32 track; the handle grows from 16 to 24 when on, 28 while pressed */
-:root[data-family="material"] .opt input[type="checkbox"] + .oval { width: 52px; height: 32px; margin-top: 0; border: 2px solid var(--md-outline); border-radius: 16px; background: var(--md-s-highest); transition: background-color 0.2s var(--md-ease), border-color 0.2s; }
-:root[data-family="material"] .opt input[type="checkbox"] + .oval::after { left: 6px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--md-outline); transition: all 0.3s var(--md-decel); }
-:root[data-family="material"] .opt input[type="checkbox"]:checked + .oval { border-color: var(--md-primary); background: var(--md-primary); }
-:root[data-family="material"] .opt input[type="checkbox"]:checked + .oval::after { left: 22px; width: 24px; height: 24px; margin-top: -12px; background: var(--md-on-primary); }
-:root[data-family="material"] .opt:active input[type="checkbox"] + .oval::after { width: 28px; height: 28px; margin-top: -14px; left: 2px; }
-:root[data-family="material"] .opt:active input[type="checkbox"]:checked + .oval::after { left: 20px; }
-:root[data-family="material"] .party { border-bottom: 1px solid var(--md-outline-variant); padding: 4px 4px 8px; }
-:root[data-family="material"] .party:last-child { border-bottom: 0; }
-:root[data-family="material"] .party-on { padding: 8px 8px 8px 12px; }
-:root[data-family="material"] .sub { border-top: 1px solid var(--md-outline-variant); margin-inline: 16px; }
+:root:is([data-family="material"], [data-kin="android"]) .opt input[type="checkbox"] + .oval { width: 52px; height: 32px; margin-top: 0; border: 2px solid var(--md-outline); border-radius: 16px; background: var(--md-s-highest); transition: background-color 0.2s var(--md-ease), border-color 0.2s; }
+:root:is([data-family="material"], [data-kin="android"]) .opt input[type="checkbox"] + .oval::after { left: 6px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--md-outline); transition: all 0.3s var(--md-decel); }
+:root:is([data-family="material"], [data-kin="android"]) .opt input[type="checkbox"]:checked + .oval { border-color: var(--md-primary); background: var(--md-primary); }
+:root:is([data-family="material"], [data-kin="android"]) .opt input[type="checkbox"]:checked + .oval::after { left: 22px; width: 24px; height: 24px; margin-top: -12px; background: var(--md-on-primary); }
+:root:is([data-family="material"], [data-kin="android"]) .opt:active input[type="checkbox"] + .oval::after { width: 28px; height: 28px; margin-top: -14px; left: 2px; }
+:root:is([data-family="material"], [data-kin="android"]) .opt:active input[type="checkbox"]:checked + .oval::after { left: 20px; }
+:root:is([data-family="material"], [data-kin="android"]) .party { border-bottom: 1px solid var(--md-outline-variant); padding: 4px 4px 8px; }
+:root:is([data-family="material"], [data-kin="android"]) .party:last-child { border-bottom: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .party-on { padding: 8px 8px 8px 12px; }
+:root:is([data-family="material"], [data-kin="android"]) .sub { border-top: 1px solid var(--md-outline-variant); margin-inline: 16px; }
 /* buttons: outlined, tonal and filled pills */
-:root[data-family="material"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen) {
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen) {
   min-height: 40px; padding: 0 24px; border: 1px solid var(--md-outline); border-radius: 999px; background: transparent; color: var(--md-primary); font: 500 14px/20px var(--font); letter-spacing: 0.007em; transition: background-color 0.2s var(--md-ease), box-shadow 0.2s;
 }
-:root[data-family="material"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen):hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
-:root[data-family="material"] .view-btns button { border: 0; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-:root[data-family="material"] .view-btns button:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); box-shadow: var(--md-e1); }
-:root[data-family="material"] :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]) { border: 0; background: var(--md-primary); color: var(--md-on-primary); }
-:root[data-family="material"] :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]):hover { background: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary)); box-shadow: var(--md-e1); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen):hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .view-btns button { border: 0; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) .view-btns button:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); box-shadow: var(--md-e1); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]) { border: 0; background: var(--md-primary); color: var(--md-on-primary); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]):hover { background: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary)); box-shadow: var(--md-e1); }
 /* extended FAB */
-:root[data-family="material"] .night-btn { border: 0; border-radius: 16px; min-height: 56px; padding: 0 20px; font: 500 16px/24px var(--font); letter-spacing: 0.009em; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: var(--md-e3); transition: box-shadow 0.2s, background-color 0.2s; }
-:root[data-family="material"] .night-btn:hover { background: color-mix(in srgb, var(--md-on-primary-container) 8%, var(--md-primary-container)); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15); }
+:root:is([data-family="material"], [data-kin="android"]) .night-btn { border: 0; border-radius: 16px; min-height: 56px; padding: 0 20px; font: 500 16px/24px var(--font); letter-spacing: 0.009em; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: var(--md-e3); transition: box-shadow 0.2s, background-color 0.2s; }
+:root:is([data-family="material"], [data-kin="android"]) .night-btn:hover { background: color-mix(in srgb, var(--md-on-primary-container) 8%, var(--md-primary-container)); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15); }
 /* small FABs on the map */
-:root[data-family="material"] .zoom-btns button { width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: var(--md-e3); }
-:root[data-family="material"] .step { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--md-on-variant); }
-:root[data-family="material"] .step:hover { background: color-mix(in srgb, var(--md-on-variant) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .zoom-btns button { width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: var(--md-e3); }
+:root:is([data-family="material"], [data-kin="android"]) .step { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--md-on-variant); }
+:root:is([data-family="material"], [data-kin="android"]) .step:hover { background: color-mix(in srgb, var(--md-on-variant) 8%, transparent); }
 /* filter chips */
-:root[data-family="material"] :is(.chip, .co-chip) { min-height: 32px; padding: 0 16px; border: 1px solid var(--md-outline); border-radius: 8px; background: transparent; color: var(--md-on-variant); font: 500 14px/20px var(--font); letter-spacing: 0.007em; }
-:root[data-family="material"] .chip:hover { background: color-mix(in srgb, var(--md-on-variant) 8%, transparent); }
-:root[data-family="material"] .chip[aria-pressed="true"] { border-color: transparent; padding-inline-start: 8px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-:root[data-family="material"] .chip[aria-pressed="true"]::before { content: "✓"; display: inline-block; width: 18px; margin-inline-end: 8px; text-align: center; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.chip, .co-chip) { min-height: 32px; padding: 0 16px; border: 1px solid var(--md-outline); border-radius: 8px; background: transparent; color: var(--md-on-variant); font: 500 14px/20px var(--font); letter-spacing: 0.007em; }
+:root:is([data-family="material"], [data-kin="android"]) .chip:hover { background: color-mix(in srgb, var(--md-on-variant) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .chip[aria-pressed="true"] { border-color: transparent; padding-inline-start: 8px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) .chip[aria-pressed="true"]::before { content: "✓"; display: inline-block; width: 18px; margin-inline-end: 8px; text-align: center; }
 /* segmented buttons */
-:root[data-family="material"] .seg[role="radiogroup"] { gap: 0; }
-:root[data-family="material"] .seg[role="radiogroup"] button { min-height: 40px; padding: 0 16px; border: 1px solid var(--md-outline); border-radius: 0; background: transparent; color: var(--md-on-surface); font: 500 14px/20px var(--font); letter-spacing: 0.007em; margin-inline-start: -1px; transition: background-color 0.2s var(--md-ease); }
-:root[data-family="material"] .seg[role="radiogroup"] button:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; margin-inline-start: 0; }
-:root[data-family="material"] .seg[role="radiogroup"] button:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
-:root[data-family="material"] .seg[role="radiogroup"] button:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
-:root[data-family="material"] .seg[role="radiogroup"] button[aria-checked="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-:root[data-family="material"] .seg[role="radiogroup"] button[aria-checked="true"]::before { content: "✓"; display: inline-block; margin-inline-end: 8px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] { gap: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button { min-height: 40px; padding: 0 16px; border: 1px solid var(--md-outline); border-radius: 0; background: transparent; color: var(--md-on-surface); font: 500 14px/20px var(--font); letter-spacing: 0.007em; margin-inline-start: -1px; transition: background-color 0.2s var(--md-ease); }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; margin-inline-start: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button[aria-checked="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button[aria-checked="true"]::before { content: "✓"; display: inline-block; margin-inline-end: 8px; }
 /* filled text fields and menus */
-:root[data-family="material"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
+:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
   min-height: 48px; padding: 4px 14px; border: 0; border-bottom: 1px solid var(--md-on-variant); border-radius: 4px 4px 0 0; background: var(--md-s-highest); color: var(--md-on-surface); font-size: 16px;
 }
-:root[data-family="material"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):hover { background: color-mix(in srgb, var(--md-on-surface) 8%, var(--md-s-highest)); }
-:root[data-family="material"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { outline: 0; border-bottom: 2px solid var(--md-primary); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):hover { background: color-mix(in srgb, var(--md-on-surface) 8%, var(--md-s-highest)); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { outline: 0; border-bottom: 2px solid var(--md-primary); }
 /* slider: a 16px track split by the handle, active part in primary */
-:root[data-family="material"] input[type="range"] { height: 44px; }
-:root[data-family="material"] input[type="range"]::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: linear-gradient(var(--fill-dir), var(--md-primary) 0 calc(var(--v, 50%) - 6px), transparent 0 calc(var(--v, 50%) + 6px), var(--md-secondary-container) 0); }
-:root[data-family="material"] input[type="range"]::-moz-range-track { height: 16px; border-radius: 8px; background: var(--md-secondary-container); }
-:root[data-family="material"] input[type="range"]::-moz-range-progress { height: 16px; border-radius: 8px; background: var(--md-primary); }
-:root[data-family="material"] input[type="range"]::-webkit-slider-thumb { width: 4px; height: 44px; margin-top: -14px; border: 0; border-radius: 2px; background: var(--md-primary); box-shadow: none; transition: width 0.15s; }
-:root[data-family="material"] input[type="range"]:active::-webkit-slider-thumb { width: 2px; }
-:root[data-family="material"] input[type="range"]::-moz-range-thumb { width: 4px; height: 44px; border: 0; border-radius: 2px; background: var(--md-primary); box-shadow: none; }
-:root[data-family="material"] .add-party { border: 1px dashed var(--md-outline); border-radius: 12px; color: var(--md-primary); }
-:root[data-family="material"] :is(.sub-note, .opt-desc) { color: var(--md-on-variant); }
-:root[data-family="material"] :focus-visible { outline-color: var(--md-secondary); }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"] { height: 44px; }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"]::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: linear-gradient(var(--fill-dir), var(--md-primary) 0 calc(var(--v, 50%) - 6px), transparent 0 calc(var(--v, 50%) + 6px), var(--md-secondary-container) 0); }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"]::-moz-range-track { height: 16px; border-radius: 8px; background: var(--md-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"]::-moz-range-progress { height: 16px; border-radius: 8px; background: var(--md-primary); }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"]::-webkit-slider-thumb { width: 4px; height: 44px; margin-top: -14px; border: 0; border-radius: 2px; background: var(--md-primary); box-shadow: none; transition: width 0.15s; }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"]:active::-webkit-slider-thumb { width: 2px; }
+:root:is([data-family="material"], [data-kin="android"]) input[type="range"]::-moz-range-thumb { width: 4px; height: 44px; border: 0; border-radius: 2px; background: var(--md-primary); box-shadow: none; }
+:root:is([data-family="material"], [data-kin="android"]) .add-party { border: 1px dashed var(--md-outline); border-radius: 12px; color: var(--md-primary); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.sub-note, .opt-desc) { color: var(--md-on-variant); }
+:root:is([data-family="material"], [data-kin="android"]) :focus-visible { outline-color: var(--md-secondary); }
 /* ripple (fx.ts adds .md-ripple at the touch point) */
-:root[data-family="material"] .md-ripple { position: relative; overflow: hidden; isolation: isolate; }
-:root[data-family="material"] .md-ripple::after {
+:root:is([data-family="material"], [data-kin="android"]) .md-ripple { position: relative; overflow: hidden; isolation: isolate; }
+:root:is([data-family="material"], [data-kin="android"]) .md-ripple::after {
   content: ""; position: absolute; z-index: -1; left: var(--px); top: var(--py); width: var(--rs); height: var(--rs); margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
   border-radius: 50%; background: currentColor; pointer-events: none; animation: md-rip 0.6s var(--md-ease) forwards;
 }
 @keyframes md-rip { from { transform: scale(0); opacity: 0.14; } 70% { opacity: 0.1; } to { transform: scale(1); opacity: 0; } }
 /* shared-axis transition into a state page */
-:root[data-family="material"] .state-page.open-page { animation: md-axis 0.45s var(--md-decel) both; }
+:root:is([data-family="material"], [data-kin="android"]) .state-page.open-page { animation: md-axis 0.45s var(--md-decel) both; }
 @keyframes md-axis { from { opacity: 0; transform: translateX(32px); } }
-:root[data-family="material"] .sticky-bar { background: var(--md-s-high); border: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .sticky-bar { background: var(--md-s-high); border: 0; }
 @media (min-width: 1000px) {
-  :root[data-family="material"] .layout { gap: 24px; }
-  :root[data-family="material"] .ballot { position: sticky; top: 16px; max-height: calc(100dvh - 32px); }
+  :root:is([data-family="material"], [data-kin="android"]) .layout { gap: 24px; }
+  :root:is([data-family="material"], [data-kin="android"]) .ballot { position: sticky; top: 16px; max-height: calc(100dvh - 32px); }
 }
 
 /* ═══ LIBADWAITA ═══════════════════════════════════════════════════════════════════
@@ -505,4 +505,4 @@
   :root[data-family="adwaita"] .results.top { padding-top: 18px; }
   :root[data-family="adwaita"] .statepanel { top: 70px; max-height: calc(100dvh - 86px); }
 }
-:root[data-family="material"] .opts.two .opt { padding: 10px 12px; }
+:root:is([data-family="material"], [data-kin="android"]) .opts.two .opt { padding: 10px 12px; }

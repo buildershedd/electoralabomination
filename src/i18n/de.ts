@@ -1084,6 +1084,8 @@ export const de: Catalog = {
   "tpl.credits": "Nachweise der Parteilogos (Wikimedia Commons)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Neue Generation",
   "theme.aero": "Aero",

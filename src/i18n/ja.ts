@@ -1072,6 +1072,8 @@ export const ja: Catalog = {
   "tpl.credits": "政党ロゴの出典（ウィキメディア・コモンズ）",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "ホロ",
+  "theme.marshmallow": "マシュマロ",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "新世紀",
   "theme.aero": "Aero",

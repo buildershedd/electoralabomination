@@ -1072,6 +1072,8 @@ export const ko: Catalog = {
   "tpl.credits": "정당 로고 출처 (위키미디어 공용)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "홀로",
+  "theme.marshmallow": "마시멜로",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "신세기",
   "theme.aero": "Aero",

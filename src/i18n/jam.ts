@@ -1089,6 +1089,8 @@ export const jam: Catalog = {
   "tpl.credits": "Paati luogo kredit (Wikimedia Commons)",
   "theme.glass": "Likwid Glas",
   "theme.material": "Matirial Yu",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nyuu Jenerieshan",
   "theme.aero": "Aero",

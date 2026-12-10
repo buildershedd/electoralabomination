@@ -177,14 +177,14 @@
 :root[data-family="adwaita"] .ea-chrome button:active, :root[data-family="adwaita"] .ea-chrome .ea-close:active { background: center / 24px 24px no-repeat radial-gradient(circle, var(--adw-btn-on, rgba(0, 0, 6, 0.25)) 11.5px, transparent 12px); }
 
 /* ---------- Material: a caption bar with the app icon and title at the start, round icon buttons ---------- */
-:root[data-family="material"] { --ea-chrome-h: 40px; }
-:root[data-family="material"] .ea-chrome { padding-left: 14px; border: 0; color: var(--md-on-surface, var(--ink)); background: var(--md-s-high, var(--panel)); font: 500 13px/1 var(--font); }
-:root[data-family="material"] .ea-chrome-icon { display: block; border-radius: 50%; background: var(--md-primary, var(--focus)); box-shadow: inset 0 0 0 3px var(--md-primary-container, transparent); }
-:root[data-family="material"] .ea-chrome-title { position: static; flex: 1; padding: 0 140px 0 0; text-align: start; }
-:root[data-family="material"] .ea-chrome-btns { align-items: center; gap: 2px; padding-right: 6px; }
-:root[data-family="material"] .ea-chrome button { width: 36px; height: 36px; border-radius: 50%; }
-:root[data-family="material"] .ea-chrome button:hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
-:root[data-family="material"] .ea-chrome .ea-close:hover { background: var(--md-error, #b3261e); color: var(--md-on-error, #fff); }
+:root:is([data-family="material"], [data-kin="android"]) { --ea-chrome-h: 40px; }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome { padding-left: 14px; border: 0; color: var(--md-on-surface, var(--ink)); background: var(--md-s-high, var(--panel)); font: 500 13px/1 var(--font); }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome-icon { display: block; border-radius: 50%; background: var(--md-primary, var(--focus)); box-shadow: inset 0 0 0 3px var(--md-primary-container, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome-title { position: static; flex: 1; padding: 0 140px 0 0; text-align: start; }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome-btns { align-items: center; gap: 2px; padding-right: 6px; }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome button { width: 36px; height: 36px; border-radius: 50%; }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome button:hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .ea-chrome .ea-close:hover { background: var(--md-error, #b3261e); color: var(--md-on-error, #fff); }
 
 /* ---------- the text console: a text-mode window frame ---------- */
 :root[data-theme="terminal"] { --ea-chrome-h: 24px; }

@@ -1103,6 +1103,8 @@ export const zh: Catalog = {
   "tpl.credits": "政党标志来源（维基共享资源）",
   "theme.glass": "液态玻璃",
   "theme.material": "质感",
+  "theme.holo": "全息",
+  "theme.marshmallow": "棉花糖",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "新世代",
   "theme.aero": "Aero",

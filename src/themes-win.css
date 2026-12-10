@@ -944,12 +944,12 @@
 :root[data-family="glass"] .wiz input[type="checkbox"]:checked { background-color: var(--accent, #007aff); border: 0; }
 :root[data-family="glass"] .wiz select { border: 0; border-radius: 12px; min-height: 36px; background-color: var(--fill-quiet, var(--panel)); }
 
-:root[data-family="material"] .wiz input[type="radio"],
-:root[data-family="material"] .wiz input[type="checkbox"] { width: 20px; height: 20px; border: 2px solid var(--md-on-variant, var(--ink-2)); background: transparent; }
-:root[data-family="material"] .wiz input[type="radio"]:checked { border-color: var(--md-primary, var(--focus)); background: transparent; box-shadow: inset 0 0 0 5px var(--md-primary, var(--focus)); }
-:root[data-family="material"] .wiz input[type="checkbox"] { border-radius: 2px; }
-:root[data-family="material"] .wiz input[type="checkbox"]:checked { border-color: var(--md-primary, var(--focus)); background-color: var(--md-primary, var(--focus)); }
-:root[data-family="material"] .wiz select { border: 0; border-bottom: 1px solid var(--md-on-variant, var(--line)); border-radius: 4px 4px 0 0; min-height: 48px; background-color: var(--md-s-highest, var(--panel)); }
+:root:is([data-family="material"], [data-kin="android"]) .wiz input[type="radio"],
+:root:is([data-family="material"], [data-kin="android"]) .wiz input[type="checkbox"] { width: 20px; height: 20px; border: 2px solid var(--md-on-variant, var(--ink-2)); background: transparent; }
+:root:is([data-family="material"], [data-kin="android"]) .wiz input[type="radio"]:checked { border-color: var(--md-primary, var(--focus)); background: transparent; box-shadow: inset 0 0 0 5px var(--md-primary, var(--focus)); }
+:root:is([data-family="material"], [data-kin="android"]) .wiz input[type="checkbox"] { border-radius: 2px; }
+:root:is([data-family="material"], [data-kin="android"]) .wiz input[type="checkbox"]:checked { border-color: var(--md-primary, var(--focus)); background-color: var(--md-primary, var(--focus)); }
+:root:is([data-family="material"], [data-kin="android"]) .wiz select { border: 0; border-bottom: 1px solid var(--md-on-variant, var(--line)); border-radius: 4px 4px 0 0; min-height: 48px; background-color: var(--md-s-highest, var(--panel)); }
 
 :root[data-family="adwaita"] .wiz input[type="radio"],
 :root[data-family="adwaita"] .wiz input[type="checkbox"] { width: 18px; height: 18px; border: 2px solid var(--adw-dim, var(--ink-2)); background: var(--adw-btn, var(--bg)); }

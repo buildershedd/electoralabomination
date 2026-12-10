@@ -1,0 +1,227 @@
+/* ═══ HOLO and MARSHMALLOW ═══════════════════════════════════════════════════════════
+   Android's two earlier design languages. Both carry data-kin="android", so Material You's layout
+   rules (themes-platform.css and the rest) lay the page out; this file re-skins them: the colour
+   roles, the shapes, the elevation, and the controls that looked different.
+   Holo (Android 4.1–4.3): black or light grey, Roboto, square corners, holo blue #33b5e5,
+   flat surfaces split by thin rules, blue-underlined fields and tabs, ON/OFF switches.
+   Marshmallow (Material Design 1, Android 5–6): white paper cards with real shadows, 2dp corners,
+   indigo app bar, pink accent, raised and flat ALL-CAPS buttons, small-track switches. */
+
+/* ── Holo ─────────────────────────────────────────────────────────────────────── */
+:root[data-kin][data-family="holo"] {
+  --head-weight: 400;
+  --md-primary: #33b5e5; --md-on-primary: #000000; --md-primary-container: #0e3a4a; --md-on-primary-container: #ffffff;
+  --md-secondary: #33b5e5; --md-secondary-container: #0e3a4a; --md-on-secondary-container: #ffffff; --md-tertiary: #99cc00; --md-tertiary-container: #2e3d00;
+  --md-surface: #101010; --md-s-lowest: #000000; --md-s-low: #181818; --md-s: #1e1e1e; --md-s-high: #262626; --md-s-highest: #2e2e2e;
+  --md-on-surface: #ffffff; --md-on-variant: #bebebe; --md-outline: #6f6f6f; --md-outline-variant: #333333;
+  --md-ease: cubic-bezier(0.4, 0, 0.6, 1); --md-decel: cubic-bezier(0, 0, 0.2, 1);
+  --md-e1: none; --md-e3: 0 0 0 1px #33b5e5, 0 6px 18px rgba(0, 0, 0, 0.7);
+  --holo: #33b5e5; --holo-dk: #0099cc; --holo-btn: #2b2b2b; --holo-btn-edge: #3f3f3f;
+  --focus: #33b5e5;
+}
+:root[data-kin][data-family="holo"][data-mode="light"] {
+  --md-primary: #0099cc; --md-on-primary: #ffffff; --md-primary-container: #c5ebf8; --md-on-primary-container: #000000;
+  --md-secondary: #0099cc; --md-secondary-container: #c5ebf8; --md-on-secondary-container: #000000;
+  --md-surface: #f3f3f3; --md-s-lowest: #ffffff; --md-s-low: #ffffff; --md-s: #f8f8f8; --md-s-high: #ececec; --md-s-highest: #e2e2e2;
+  --md-on-surface: #000000; --md-on-variant: #5a5a5a; --md-outline: #9a9a9a; --md-outline-variant: #d6d6d6;
+  --md-e3: 0 0 0 1px #33b5e5, 0 6px 18px rgba(0, 0, 0, 0.25);
+  --holo-btn: #e4e4e4; --holo-btn-edge: #c4c4c4;
+  --focus: #0099cc;
+}
+/* square corners everywhere except the things that were round */
+:root[data-kin][data-family="holo"] :not(.avatar, .night-dot, .lv-badge, .rt-dot, .rt-check, input[type="radio"] + .oval, .wiz-choice input[type="radio"]) { border-radius: 0 !important; }
+:root[data-kin][data-family="holo"] body { letter-spacing: 0; background: var(--md-surface) linear-gradient(var(--md-s-lowest), var(--md-surface) 320px) no-repeat; }
+:root[data-kin][data-family="holo"][data-mode="light"] body { background: var(--md-surface); }
+/* the action bar */
+:root[data-kin][data-family="holo"] .masthead { background: var(--md-s-high); border-bottom: 2px solid var(--holo); padding-block: 14px; }
+:root[data-kin][data-family="holo"] .masthead h1 { font: 300 26px/32px var(--font-head); }
+/* panels: flat, divided by rules, with Holo's blue caps section headers */
+:root[data-kin][data-family="holo"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .ballot) { background: var(--md-s-low); box-shadow: inset 0 0 0 1px var(--md-outline-variant); }
+:root[data-kin][data-family="holo"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .canvass summary, .ballot-top) {
+  padding-bottom: 6px; border-bottom: 2px solid var(--holo); color: var(--holo); font: 700 14px/20px var(--font); text-transform: uppercase; letter-spacing: 0.02em;
+}
+:root[data-kin][data-family="holo"] .contest-head { color: var(--holo); font-weight: 700; text-transform: uppercase; font-size: 13px; border-bottom: 1px solid var(--holo); }
+:root[data-kin][data-family="holo"] .finding { font-weight: 300; }
+:root[data-kin][data-family="holo"] .tip { background: var(--md-s-high); border: 1px solid var(--md-outline); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); }
+:root[data-kin][data-family="holo"] .tcard-win { background: var(--holo); color: var(--md-on-primary); }
+/* list rows: no pills; the pressed and chosen row is a holo-blue wash */
+:root[data-kin][data-family="holo"] .opt:hover { background: rgba(51, 181, 229, 0.12); }
+:root[data-kin][data-family="holo"] .opt:active, :root[data-kin][data-family="holo"] .opts .opt:has(input[type="radio"]:checked) { background: rgba(51, 181, 229, 0.3); color: inherit; }
+:root[data-kin][data-family="holo"] .opts .opt:has(input[type="radio"]:checked) .opt-desc { color: var(--md-on-variant); }
+/* radio: grey ring, glowing blue dot */
+:root[data-kin][data-family="holo"] .opts .opt input[type="radio"] + .oval { border: 2px solid var(--md-outline); }
+:root[data-kin][data-family="holo"] .opts .opt input[type="radio"]:checked + .oval { border-color: var(--md-outline); background: radial-gradient(circle, var(--holo) 0 5px, transparent 5.5px); box-shadow: 0 0 6px rgba(51, 181, 229, 0.7); }
+/* the Holo switch: a dark rectangular track with a labelled sliding block */
+:root[data-kin][data-family="holo"] .opt input[type="checkbox"] + .oval { width: 72px; height: 26px; border: 0; background: var(--md-s-highest); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+:root[data-kin][data-family="holo"] .opt input[type="checkbox"] + .oval::after {
+  content: "OFF"; left: 2px; width: 34px; height: 22px; margin-top: -11px; border-radius: 0; background: #5a5a5a; color: #e0e0e0;
+  font: 700 10px/22px var(--font); text-align: center; transition: left 0.15s var(--md-ease), background-color 0.15s;
+}
+:root[data-kin][data-family="holo"] .opt input[type="checkbox"]:checked + .oval { background: var(--md-s-highest); }
+:root[data-kin][data-family="holo"] .opt input[type="checkbox"]:checked + .oval::after { content: "ON"; left: 36px; width: 34px; height: 22px; margin-top: -11px; background: var(--holo); color: #fff; }
+:root[data-kin][data-family="holo"] .opt:active input[type="checkbox"] + .oval::after { width: 34px; height: 22px; margin-top: -11px; left: 2px; }
+:root[data-kin][data-family="holo"] .opt:active input[type="checkbox"]:checked + .oval::after { left: 36px; }
+/* buttons: flat grey blocks with a hairline edge; pressed turns holo blue */
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button) {
+  border: 1px solid var(--holo-btn-edge); background: var(--holo-btn); color: var(--md-on-surface); box-shadow: none; text-transform: none; font-weight: 400; letter-spacing: 0;
+}
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: color-mix(in srgb, var(--holo) 18%, var(--holo-btn)); color: var(--md-on-surface); box-shadow: none; }
+:root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo) !important; color: #fff !important; }
+:root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default) { border-color: var(--holo-dk); background: color-mix(in srgb, var(--holo) 30%, var(--holo-btn)); color: var(--md-on-surface); }
+/* tabs: caps labels, the chosen one underlined with a thick blue bar */
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] { border-bottom: 1px solid var(--md-outline-variant); }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button { border: 0; border-bottom: 4px solid transparent; background: transparent; color: var(--md-on-variant); text-transform: uppercase; font: 700 12px/20px var(--font); letter-spacing: 0.02em; }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button[aria-checked="true"] { border-bottom-color: var(--holo); background: transparent; color: var(--md-on-surface); }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button[aria-checked="true"]::before { content: none; }
+:root[data-kin][data-family="holo"] :is(.chip, .co-chip) { border-color: var(--md-outline); }
+:root[data-kin][data-family="holo"] .chip[aria-pressed="true"] { background: rgba(51, 181, 229, 0.3); color: var(--md-on-surface); border-color: var(--holo); padding-inline-start: 16px; }
+:root[data-kin][data-family="holo"] .chip[aria-pressed="true"]::before { content: none; }
+/* fields: a bottom rule with little end ticks; blue when focused */
+:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) {
+  border: 0; background: linear-gradient(var(--md-outline), var(--md-outline)) bottom / 100% 1px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) left bottom / 1px 5px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) right bottom / 1px 5px no-repeat; color: var(--md-on-surface);
+}
+:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus {
+  outline: 0; border: 0; background: linear-gradient(var(--holo), var(--holo)) bottom / 100% 2px no-repeat, linear-gradient(var(--holo), var(--holo)) left bottom / 2px 6px no-repeat, linear-gradient(var(--holo), var(--holo)) right bottom / 2px 6px no-repeat;
+}
+:root[data-kin][data-family="holo"] select option { background: var(--md-s-high); color: var(--md-on-surface); }
+/* seek bar: thin track, blue fill, glowing round thumb */
+:root[data-kin][data-family="holo"] input[type="range"] { height: 32px; }
+:root[data-kin][data-family="holo"] input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(var(--fill-dir), var(--holo) 0 var(--v, 50%), var(--md-outline) var(--v, 50%)); }
+:root[data-kin][data-family="holo"] input[type="range"]::-moz-range-track { height: 3px; background: var(--md-outline); }
+:root[data-kin][data-family="holo"] input[type="range"]::-moz-range-progress { height: 3px; background: var(--holo); }
+:root[data-kin][data-family="holo"] input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: var(--holo); box-shadow: 0 0 0 5px rgba(51, 181, 229, 0.3); }
+:root[data-kin][data-family="holo"] input[type="range"]:active::-webkit-slider-thumb { width: 16px; box-shadow: 0 0 0 9px rgba(51, 181, 229, 0.35); }
+:root[data-kin][data-family="holo"] input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--holo); box-shadow: 0 0 0 5px rgba(51, 181, 229, 0.3); }
+/* scrollbars: Holo's thin grey bars */
+:root[data-kin][data-family="holo"] * { scrollbar-width: thin; scrollbar-color: #6f6f6f transparent; }
+:root[data-kin][data-family="holo"] ::-webkit-scrollbar { width: 6px; height: 6px; }
+:root[data-kin][data-family="holo"] ::-webkit-scrollbar-thumb { background: rgba(160, 160, 160, 0.6); }
+:root[data-kin][data-family="holo"] :focus-visible { outline: 2px solid var(--holo); outline-offset: 1px; }
+:root[data-kin][data-family="holo"] .sticky-bar { background: var(--md-s-high); border-bottom: 2px solid var(--holo); }
+/* the Set up wizard: a Holo dialog, blue title over a blue rule, button bar split by hairlines */
+:root[data-family="holo"] .wiz-back.wk-material { background: rgba(0, 0, 0, 0.6); }
+:root[data-family="holo"] .wk-material.wiz { background: var(--md-s); color: var(--md-on-surface); box-shadow: var(--md-e3); }
+:root[data-family="holo"] .wk-material .wiz-progress { height: 2px; margin: 0; background: var(--md-outline-variant); }
+:root[data-family="holo"] .wk-material .wiz-progress span { background: var(--holo); }
+:root[data-family="holo"] .wk-material .wiz-progress::after { content: none; }
+:root[data-family="holo"] .wk-material .wiz-head { border-bottom: 2px solid var(--holo); padding: 14px 16px 10px; }
+:root[data-family="holo"] .wk-material :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0; color: var(--holo); font: 400 20px/28px var(--font-head); }
+:root[data-family="holo"] .wk-material .wiz-subhead { color: var(--holo); font-weight: 700; text-transform: uppercase; font-size: 12px; border-bottom: 1px solid var(--md-outline-variant); }
+:root[data-family="holo"] .wk-material .wiz-choice { margin: 0; border-bottom: 1px solid var(--md-outline-variant); }
+:root[data-family="holo"] .wk-material .wiz-choice:hover { background: rgba(51, 181, 229, 0.15); }
+:root[data-family="holo"] .wk-material .wiz-cmd { gap: 0; padding: 0; border-top: 1px solid var(--md-outline-variant); }
+:root[data-family="holo"] .wk-material .wiz-btn { flex: 1; min-height: 48px; border: 0 !important; border-inline-start: 1px solid var(--md-outline-variant) !important; background: transparent; }
+:root[data-family="holo"] .wk-material .wiz-btn.default { background: transparent; color: var(--md-on-surface); font-weight: 700; }
+:root[data-family="holo"] .wk-material .wiz-cancel { margin: 0; border-inline-start: 0 !important; }
+
+/* ── Marshmallow (Material Design 1) ──────────────────────────────────────────── */
+:root[data-kin][data-family="marshmallow"] {
+  --head-weight: 400;
+  --md-primary: #3f51b5; --md-on-primary: #ffffff; --md-primary-container: #c5cae9; --md-on-primary-container: #1a237e;
+  --md-secondary: #ff4081; --md-secondary-container: #e8eaf6; --md-on-secondary-container: #1a237e; --md-tertiary: #ff4081; --md-tertiary-container: #fce4ec;
+  --md-surface: #fafafa; --md-s-lowest: #ffffff; --md-s-low: #ffffff; --md-s: #f5f5f5; --md-s-high: #eeeeee; --md-s-highest: #e0e0e0;
+  --md-on-surface: rgba(0, 0, 0, 0.87); --md-on-variant: rgba(0, 0, 0, 0.54); --md-outline: rgba(0, 0, 0, 0.38); --md-outline-variant: rgba(0, 0, 0, 0.12);
+  --md-ease: cubic-bezier(0.4, 0, 0.2, 1); --md-decel: cubic-bezier(0, 0, 0.2, 1);
+  --md-e1: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --md-e2: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+  --md-e3: 0 10px 20px rgba(0, 0, 0, 0.19), 0 6px 6px rgba(0, 0, 0, 0.23);
+  --md-e5: 0 19px 38px rgba(0, 0, 0, 0.3), 0 15px 12px rgba(0, 0, 0, 0.22);
+  --mm-bar: #3f51b5; --mm-status: #303f9f; --mm-accent: #ff4081;
+  --focus: #ff4081;
+}
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] {
+  --md-primary: #7986cb; --md-on-primary: #ffffff; --md-primary-container: #303f9f; --md-on-primary-container: #e8eaf6;
+  --md-secondary-container: #3949ab; --md-on-secondary-container: #ffffff;
+  --md-surface: #303030; --md-s-lowest: #424242; --md-s-low: #424242; --md-s: #3a3a3a; --md-s-high: #4a4a4a; --md-s-highest: #575757;
+  --md-on-surface: #ffffff; --md-on-variant: rgba(255, 255, 255, 0.7); --md-outline: rgba(255, 255, 255, 0.5); --md-outline-variant: rgba(255, 255, 255, 0.12);
+  --md-e1: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --md-e3: 0 10px 20px rgba(0, 0, 0, 0.5), 0 6px 6px rgba(0, 0, 0, 0.5);
+  --mm-bar: #283593; --mm-status: #1a237e;
+}
+/* 2dp corners; circles stay circles */
+:root[data-kin][data-family="marshmallow"] :not(.avatar, .night-dot, .lv-badge, .rt-dot, .rt-check, .step, input[type="radio"] + .oval, .wiz-choice input[type="radio"]) { border-radius: 2px !important; }
+:root[data-kin][data-family="marshmallow"] body { letter-spacing: 0; }
+/* the coloured app bar under a darker status bar */
+:root[data-kin][data-family="marshmallow"] .masthead { background: var(--mm-bar); color: #fff; box-shadow: inset 0 24px 0 var(--mm-status), var(--md-e2); padding-top: 40px; }
+:root[data-kin][data-family="marshmallow"] .masthead :is(h1, p, label, a) { color: #fff; }
+:root[data-kin][data-family="marshmallow"] .masthead h1 { font: 500 24px/32px var(--font-head); }
+:root[data-kin][data-family="marshmallow"] .masthead p { color: rgba(255, 255, 255, 0.75); }
+/* paper cards */
+:root[data-kin][data-family="marshmallow"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .ballot) { background: var(--md-s-low); box-shadow: var(--md-e1); }
+:root[data-kin][data-family="marshmallow"] :is(.tcard, .page-card) { background: var(--md-s-lowest); box-shadow: var(--md-e1); }
+:root[data-kin][data-family="marshmallow"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .canvass summary, .ballot-top) { font: 400 20px/28px var(--font-head); }
+:root[data-kin][data-family="marshmallow"] .contest-head { color: var(--md-primary); font-weight: 500; }
+:root[data-kin][data-family="marshmallow"] .tip { background: #616161; color: #fff; box-shadow: var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] .tip * { color: inherit; }
+/* list rows: full-bleed, grey press, tinted selection */
+:root[data-kin][data-family="marshmallow"] .opts .opt:has(input[type="radio"]:checked) { background: var(--md-secondary-container); }
+/* radio: accent ring and dot */
+:root[data-kin][data-family="marshmallow"] .opts .opt input[type="radio"] + .oval { border-color: var(--md-on-variant); }
+:root[data-kin][data-family="marshmallow"] .opts .opt input[type="radio"]:checked + .oval { border-color: var(--mm-accent); background: radial-gradient(circle, var(--mm-accent) 0 5px, transparent 5.5px); }
+/* switch: a short rounded track with a bigger round thumb that overhangs it */
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"] + .oval { width: 36px; height: 14px; border: 0; border-radius: 7px !important; background: rgba(0, 0, 0, 0.38); overflow: visible; }
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"] + .oval::after { left: -4px; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: #fafafa; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: left 0.15s var(--md-ease), background-color 0.15s; }
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"]:checked + .oval { background: color-mix(in srgb, var(--mm-accent) 50%, transparent); }
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"]:checked + .oval::after { left: 20px; width: 20px; height: 20px; margin-top: -10px; background: var(--mm-accent); }
+:root[data-kin][data-family="marshmallow"] .opt:active input[type="checkbox"] + .oval::after { width: 20px; height: 20px; margin-top: -10px; left: -4px; box-shadow: 0 0 0 10px rgba(0, 0, 0, 0.1); }
+:root[data-kin][data-family="marshmallow"] .opt:active input[type="checkbox"]:checked + .oval::after { left: 20px; box-shadow: 0 0 0 10px color-mix(in srgb, var(--mm-accent) 20%, transparent); }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] .opt input[type="checkbox"] + .oval { background: rgba(255, 255, 255, 0.3); }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] .opt input[type="checkbox"]:not(:checked) + .oval::after { background: #bdbdbd; }
+/* flat buttons: ALL CAPS in the primary colour; raised buttons: filled, with a shadow that lifts on press */
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button) {
+  border: 0; background: transparent; color: var(--md-primary); text-transform: uppercase; font: 500 14px/20px var(--font); letter-spacing: 0.04em; min-height: 36px; padding: 0 12px;
+}
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: rgba(153, 153, 153, 0.2); color: var(--md-primary); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default, .ib-btn) {
+  border: 0; background: var(--md-primary); color: #fff; box-shadow: var(--md-e1); text-transform: uppercase; font-weight: 500; letter-spacing: 0.04em; transition: box-shadow 0.2s var(--md-ease);
+}
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .wiz-btn.default, .ib-btn):hover:not(:disabled) { background: var(--md-primary); color: #fff; box-shadow: var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .wiz-btn.default, .ib-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] :is(.ballot-foot .primary, .view-btns button, .wiz-btn.default, .ib-btn) { background: #3f51b5; }
+/* the floating action button: election night */
+:root[data-kin][data-family="marshmallow"] .night-btn { min-height: 56px; border-radius: 28px !important; padding: 0 24px; background: var(--mm-accent); color: #fff; box-shadow: var(--md-e2); text-transform: uppercase; font: 500 14px/20px var(--font); letter-spacing: 0.04em; }
+:root[data-kin][data-family="marshmallow"] .night-btn:hover { background: #f50057; box-shadow: var(--md-e3); }
+:root[data-kin][data-family="marshmallow"] .zoom-btns button { border-radius: 50% !important; background: var(--md-s-lowest); color: var(--md-on-variant); box-shadow: var(--md-e1); }
+/* tabs: caps labels with a two-dp accent indicator */
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] { box-shadow: inset 0 -1px 0 var(--md-outline-variant); }
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] button { border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--md-on-variant); text-transform: uppercase; font: 500 13px/20px var(--font); letter-spacing: 0.04em; transition: border-color 0.2s var(--md-ease), color 0.2s; }
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] button[aria-checked="true"] { border-bottom-color: var(--mm-accent); background: transparent; color: var(--md-primary); }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] .seg[role="radiogroup"] button[aria-checked="true"] { color: #fff; }
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] button[aria-checked="true"]::before { content: none; }
+:root[data-kin][data-family="marshmallow"] :is(.chip, .co-chip) { border: 0; border-radius: 16px !important; background: var(--md-s-highest); color: var(--md-on-surface); }
+:root[data-kin][data-family="marshmallow"] .chip[aria-pressed="true"] { background: var(--md-primary); color: #fff; padding-inline-start: 16px; }
+:root[data-kin][data-family="marshmallow"] .chip[aria-pressed="true"]::before { content: none; }
+/* text fields: underline, accent and thicker when focused */
+:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) {
+  border: 0; border-bottom: 1px solid var(--md-outline); border-radius: 0 !important; background: transparent; color: var(--md-on-surface);
+}
+:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus { outline: 0; border-bottom: 2px solid var(--md-primary); background: transparent; }
+:root[data-kin][data-family="marshmallow"] .masthead select { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.7); }
+:root[data-kin][data-family="marshmallow"] .masthead select option { color: #000; }
+/* slider: 2dp track, accent fill, round thumb */
+:root[data-kin][data-family="marshmallow"] input[type="range"] { height: 32px; }
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(var(--fill-dir), var(--mm-accent) 0 var(--v, 50%), var(--md-outline) var(--v, 50%)); }
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-moz-range-track { height: 2px; background: var(--md-outline); }
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-moz-range-progress { height: 2px; background: var(--mm-accent); }
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-webkit-slider-thumb { width: 12px; height: 12px; margin-top: -5px; border-radius: 50%; background: var(--mm-accent); transition: transform 0.15s var(--md-ease); }
+:root[data-kin][data-family="marshmallow"] input[type="range"]:active::-webkit-slider-thumb { width: 12px; transform: scale(1.5); }
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--mm-accent); }
+:root[data-kin][data-family="marshmallow"] * { scrollbar-width: thin; scrollbar-color: var(--md-outline) transparent; }
+:root[data-kin][data-family="marshmallow"] :focus-visible { outline: 2px solid var(--mm-accent); outline-offset: 1px; }
+:root[data-kin][data-family="marshmallow"] .sticky-bar { background: var(--mm-bar); color: #fff; box-shadow: var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] .md-ripple::after { background: currentColor; opacity: 0.16; }
+/* the Set up wizard: a Material 1 dialog: title, flat ALL-CAPS actions on the right, deep shadow */
+:root[data-family="marshmallow"] .wk-material.wiz { background: var(--md-s-lowest); box-shadow: var(--md-e5); }
+:root[data-family="marshmallow"] .wk-material .wiz-progress { height: 4px; margin: 0; background: color-mix(in srgb, var(--md-primary) 25%, transparent); }
+:root[data-family="marshmallow"] .wk-material .wiz-progress span { background: var(--md-primary); }
+:root[data-family="marshmallow"] .wk-material .wiz-progress::after { content: none; }
+:root[data-family="marshmallow"] .wk-material :is(.wiz-head h2, .wiz-welcome-body h2) { font: 500 20px/28px var(--font-head); }
+:root[data-family="marshmallow"] .wk-material .wiz-choice { margin: 0 -24px; padding-inline: 24px; }
+:root[data-family="marshmallow"] .wk-material .wiz-cmd { gap: 8px; padding: 8px 8px 8px 24px; }
+:root[data-family="marshmallow"] .wk-material .wiz-btn.default { background: transparent; color: var(--md-primary); box-shadow: none; padding: 0 8px; }
+:root[data-family="marshmallow"] .wk-material .wiz-btn.default:hover:not(:disabled) { background: rgba(153, 153, 153, 0.2); color: var(--md-primary); box-shadow: none; }
+:root[data-family="marshmallow"][data-mode="dark"] .wk-material .wiz-btn { color: #8c9eff; }
+/* plain checkboxes take each theme's accent */
+:root[data-kin][data-family="holo"] input[type="checkbox"] { accent-color: var(--holo); }
+:root[data-kin][data-family="marshmallow"] input[type="checkbox"] { accent-color: var(--mm-accent); }
+:root[data-family="marshmallow"] .wiz input[type="radio"] { accent-color: var(--mm-accent); }

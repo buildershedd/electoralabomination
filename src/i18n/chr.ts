@@ -1073,6 +1073,8 @@ export const chr: Catalog = {
   "tpl.credits": "ᎤᎾᏓᏙᎲᏍᎩ ᏗᏟᎶᏍᏔᏅ ᏩᏙ (ᏫᎩᎺᏗᏯ ᎪᎹᏂᏍ)",
   "theme.glass": "ᎵᏈᏗ ᎦᎳᏍ",
   "theme.material": "ᎹᏘᎵᎠᎵ Ᏻ",
+  "theme.holo": "ᎰᎶ",
+  "theme.marshmallow": "ᎹᏏᎺᎶ",
   "theme.adwaita": "ᎵᏆᏛᏩᏘᏓ",
   "theme.newgen": "ᎢᏤ ᏴᏫ ᎢᏳᏍᏗ",
   "theme.aero": "ᎡᎶ",

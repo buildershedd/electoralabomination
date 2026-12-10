@@ -1086,6 +1086,8 @@ export const la: Catalog = {
   "tpl.credits": "Fontes insignium (Vicimedia Communia)",
   "theme.glass": "Vitrum liquidum",
   "theme.material": "Materia tua",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Althaea",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nova Generatio",
   "theme.aero": "Aero",

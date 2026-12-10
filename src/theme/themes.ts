@@ -5,7 +5,7 @@ import type { Key } from "../i18n/core.ts";
 import { BUILTIN } from "./builtin.ts";
 import { styleToTheme } from "./stylemap.ts";
 
-export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
+export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "holo" | "holo-light" | "marshmallow" | "marshmallow-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
 /** "auto", a built-in theme, or a loaded theme file's theme ("style:" and its id) */
 export type ThemePick = ThemeId | "auto" | `style:${string}`;
 
@@ -118,7 +118,10 @@ export function applyTheme(th: Theme) {
   const root = document.documentElement;
   root.dataset.theme = th.id;
   // a theme's light and dark versions share one family name for the stylesheet
-  root.dataset.family = th.id.replace(/-dark$/, "");
+  root.dataset.family = th.id.replace(/-(dark|light)$/, "");
+  // Android's three design languages share Material's layout rules (data-kin); each restyles them
+  if (/^(material|holo|marshmallow)/.test(th.id)) root.dataset.kin = "android";
+  else delete root.dataset.kin;
   if (th.kit) root.dataset.kit = "";
   else delete root.dataset.kit;
   root.dataset.mode = th.dark ? "dark" : "light";

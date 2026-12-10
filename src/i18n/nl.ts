@@ -1087,6 +1087,8 @@ export const nl: Catalog = {
   "tpl.credits": "Bronnen van partijlogo's (Wikimedia Commons)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Spekje",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nieuwe generatie",
   "theme.aero": "Aero",

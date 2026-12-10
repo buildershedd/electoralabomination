@@ -1087,6 +1087,8 @@ export const pt: Catalog = {
   "tpl.credits": "Créditos dos logotipos dos partidos (Wikimedia Commons)",
   "theme.glass": "Vidro líquido",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nova geração",
   "theme.aero": "Aero",

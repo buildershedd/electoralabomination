@@ -1072,6 +1072,8 @@ export const gul: Catalog = {
   "tpl.credits": "Paaty logo credit dem (Wikimedia Commons)",
   "theme.glass": "De liquid glass",
   "theme.material": "Material, oona own",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nyew Generation",
   "theme.aero": "Aero",

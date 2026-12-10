@@ -125,7 +125,7 @@ function onPress(e: PointerEvent) {
   // Metro tilts a pressed tile toward the finger: -1…1 across each axis
   el.style.setProperty("--tx", ((x / Math.max(1, b.width)) * 2 - 1).toFixed(2));
   el.style.setProperty("--ty", ((y / Math.max(1, b.height)) * 2 - 1).toFixed(2));
-  if (family === "material" && !el.matches("select, summary")) {
+  if ((family === "material" || family === "marshmallow") && !el.matches("select, summary")) {
     // a ripple grows from the touch point to the farthest corner
     const r = Math.hypot(Math.max(x, b.width - x), Math.max(y, b.height - y)) * 2;
     el.style.setProperty("--rs", `${r}px`);

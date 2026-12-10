@@ -110,10 +110,10 @@
 :root[data-theme="terminal"] .bd-row.on { border: 0; background: #00aaaa; color: #000; }
 
 /* ---------- windows: a title bar over a tool bar ---------- */
-:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-head { display: block; padding: 0; border: 0; }
-:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-titlebar { position: relative; display: flex; align-items: center; gap: 6px; }
-:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-titlebar h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-theme="metro"]) .bd-head { display: block; padding: 0; border: 0; }
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-theme="metro"]) .bd-titlebar { position: relative; display: flex; align-items: center; gap: 6px; }
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-theme="metro"]) .bd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-theme="metro"]) .bd-titlebar h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* Windows 7: a glass window, a command bar, an Explorer navigation pane */
 :root:is([data-theme="aero"], [data-theme="view"]) .bd-root { background: rgba(0, 0, 0, 0.18); }
@@ -296,23 +296,23 @@
 :root[data-family="glass"] .bd-foot { padding: 12px 18px 16px; border: 0; }
 
 /* Material 3: a full-screen dialog, filter chips for the tools, an active-indicator pill */
-:root[data-family="material"] .bd-root { padding: 0; background: rgba(0, 0, 0, 0.32); }
-:root[data-family="material"] .bd-panel { height: 100vh; height: 100dvh; border: 0; border-radius: 0; background: var(--md-surface, var(--bg)); }
-:root[data-family="material"] .bd-titlebar { height: 64px; padding: 0 16px 0 4px; gap: 4px; }
-:root[data-family="material"] .bd-close { order: -1; margin: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 26px; color: var(--md-on-surface, var(--ink)); }
-:root[data-family="material"] .bd-close:hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
-:root[data-family="material"] .bd-titlebar h2 { font: 400 22px/28px var(--font-head); color: var(--md-on-surface, var(--ink)); }
-:root[data-family="material"] .bd-bar { padding: 0 16px 12px; }
-:root[data-family="material"] .bd-tools .chip { min-height: 32px; padding: 0 16px; border: 1px solid var(--md-outline, var(--line)); border-radius: 8px; background: transparent; color: var(--md-on-variant, var(--ink)); font: 500 14px/20px var(--font); }
-:root[data-family="material"] .bd-tools .chip[aria-pressed="true"] { border-color: transparent; padding-inline-start: 8px; background: var(--md-secondary-container, var(--selected)); color: var(--md-on-secondary-container, var(--ink)); }
-:root[data-family="material"] .bd-tools .chip[aria-pressed="true"]::before { content: "\2713"; display: inline-block; margin-inline-end: 8px; }
-:root[data-family="material"] .bd-side { background: var(--md-s-low, var(--panel)); border: 0; }
-:root[data-family="material"] .bd-row { border: 0; border-radius: 28px; padding: 6px 14px; }
-:root[data-family="material"] .bd-row:not(.on):hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
-:root[data-family="material"] .bd-row.on { background: var(--md-secondary-container, var(--selected)); color: var(--md-on-secondary-container, var(--ink)); }
-:root[data-family="material"] :is(.bd-find input, .bd-rename input, .bd-merge select, .bd-auto select) { min-height: 48px; border: 0; border-bottom: 1px solid var(--md-on-variant, var(--line)); border-radius: 4px 4px 0 0; background: var(--md-s-highest, var(--panel)); }
-:root[data-family="material"] :is(.bd-find input, .bd-rename input):focus { outline: 0; border-bottom: 2px solid var(--md-primary, var(--focus)); }
-:root[data-family="material"] .bd-foot { padding: 12px 24px; border: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .bd-root { padding: 0; background: rgba(0, 0, 0, 0.32); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-panel { height: 100vh; height: 100dvh; border: 0; border-radius: 0; background: var(--md-surface, var(--bg)); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-titlebar { height: 64px; padding: 0 16px 0 4px; gap: 4px; }
+:root:is([data-family="material"], [data-kin="android"]) .bd-close { order: -1; margin: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 26px; color: var(--md-on-surface, var(--ink)); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-close:hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-titlebar h2 { font: 400 22px/28px var(--font-head); color: var(--md-on-surface, var(--ink)); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-bar { padding: 0 16px 12px; }
+:root:is([data-family="material"], [data-kin="android"]) .bd-tools .chip { min-height: 32px; padding: 0 16px; border: 1px solid var(--md-outline, var(--line)); border-radius: 8px; background: transparent; color: var(--md-on-variant, var(--ink)); font: 500 14px/20px var(--font); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-tools .chip[aria-pressed="true"] { border-color: transparent; padding-inline-start: 8px; background: var(--md-secondary-container, var(--selected)); color: var(--md-on-secondary-container, var(--ink)); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-tools .chip[aria-pressed="true"]::before { content: "\2713"; display: inline-block; margin-inline-end: 8px; }
+:root:is([data-family="material"], [data-kin="android"]) .bd-side { background: var(--md-s-low, var(--panel)); border: 0; }
+:root:is([data-family="material"], [data-kin="android"]) .bd-row { border: 0; border-radius: 28px; padding: 6px 14px; }
+:root:is([data-family="material"], [data-kin="android"]) .bd-row:not(.on):hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-row.on { background: var(--md-secondary-container, var(--selected)); color: var(--md-on-secondary-container, var(--ink)); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.bd-find input, .bd-rename input, .bd-merge select, .bd-auto select) { min-height: 48px; border: 0; border-bottom: 1px solid var(--md-on-variant, var(--line)); border-radius: 4px 4px 0 0; background: var(--md-s-highest, var(--panel)); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.bd-find input, .bd-rename input):focus { outline: 0; border-bottom: 2px solid var(--md-primary, var(--focus)); }
+:root:is([data-family="material"], [data-kin="android"]) .bd-foot { padding: 12px 24px; border: 0; }
 
 /* phones: the map on top, the list below, the tool bar scrolls sideways */
 @media (max-width: 720px) {
@@ -320,8 +320,8 @@
   /* the bar scrolls sideways; its groups keep their width instead of squeezing over each other */
   .bd-bar > :is(.bd-modes, .bd-tools) { flex: none; }
   .bd-bar .bd-modes > button, .bd-bar .bd-tools > button { flex: none; white-space: nowrap; }
-  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], [data-family="material"], [data-theme="metro"]) .bd-tools { flex-wrap: nowrap; flex: none; }
+  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-theme="metro"]) .bd-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"], [data-family="adwaita"], [data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-theme="metro"]) .bd-tools { flex-wrap: nowrap; flex: none; }
   :root:is([data-theme="aero"], [data-theme="view"]) .bd-panel { padding: 0 4px 4px; border-radius: 0; }
   :root[data-family="glass"] .bd-root { padding: 0; }
   :root[data-family="glass"] .bd-panel { border-radius: 0; }

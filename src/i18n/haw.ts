@@ -1072,6 +1072,8 @@ export const haw: Catalog = {
   "tpl.credits": "Kumu o nā lōkō (Wikimedia Commons)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Hanauna Hou",
   "theme.aero": "Aero",

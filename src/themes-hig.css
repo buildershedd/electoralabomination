@@ -75,39 +75,39 @@
    group the chosen button turns fully round while the rest keep small inner corners. The top app
    bar takes a container colour once content scrolls under it. Snackbars give feedback. The loading
    indicator is a morphing shape. */
-:root[data-family="material"] { --md-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9); --md-spring-slow: cubic-bezier(0.38, 1.21, 0.22, 1); }
-:root[data-family="material"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill, .chip, .co-chip) {
+:root:is([data-family="material"], [data-kin="android"]) { --md-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9); --md-spring-slow: cubic-bezier(0.38, 1.21, 0.22, 1); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill, .chip, .co-chip) {
   transition: border-radius 0.35s var(--md-spring), background-color 0.2s var(--md-ease), box-shadow 0.2s;
 }
-:root[data-family="material"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill):active { border-radius: 10px; }
-:root[data-family="material"] :is(.chip, .co-chip):active { border-radius: 16px; }
-:root[data-family="material"] .night-btn { transition: border-radius 0.35s var(--md-spring), box-shadow 0.2s, background-color 0.2s; }
-:root[data-family="material"] .night-btn:active { border-radius: 28px; }
-:root[data-family="material"] .zoom-btns button { transition: border-radius 0.35s var(--md-spring); }
-:root[data-family="material"] .zoom-btns button:active { border-radius: 20px; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill):active { border-radius: 10px; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.chip, .co-chip):active { border-radius: 16px; }
+:root:is([data-family="material"], [data-kin="android"]) .night-btn { transition: border-radius 0.35s var(--md-spring), box-shadow 0.2s, background-color 0.2s; }
+:root:is([data-family="material"], [data-kin="android"]) .night-btn:active { border-radius: 28px; }
+:root:is([data-family="material"], [data-kin="android"]) .zoom-btns button { transition: border-radius 0.35s var(--md-spring); }
+:root:is([data-family="material"], [data-kin="android"]) .zoom-btns button:active { border-radius: 20px; }
 /* connected button group */
-:root[data-family="material"] .seg[role="radiogroup"] { gap: 2px; }
-:root[data-family="material"] .seg[role="radiogroup"] button { margin: 0; border: 0; border-radius: 8px; background: var(--md-s-highest); color: var(--md-on-variant); transition: border-radius 0.4s var(--md-spring), background-color 0.25s var(--md-ease); }
-:root[data-family="material"] .seg[role="radiogroup"] button:first-child { border-radius: 20px 8px 8px 20px; }
-:root[data-family="material"] .seg[role="radiogroup"] button:last-child { border-radius: 8px 20px 20px 8px; }
-:root[data-family="material"] .seg[role="radiogroup"] button:dir(rtl):first-child { border-radius: 8px 20px 20px 8px; }
-:root[data-family="material"] .seg[role="radiogroup"] button:dir(rtl):last-child { border-radius: 20px 8px 8px 20px; }
-:root[data-family="material"] .seg[role="radiogroup"] button:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, var(--md-s-highest)); }
-:root[data-family="material"] .seg[role="radiogroup"] button[aria-checked="true"] { border-radius: 20px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
-:root[data-family="material"] .seg[role="radiogroup"] button:active { border-radius: 6px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] { gap: 2px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button { margin: 0; border: 0; border-radius: 8px; background: var(--md-s-highest); color: var(--md-on-variant); transition: border-radius 0.4s var(--md-spring), background-color 0.25s var(--md-ease); }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:first-child { border-radius: 20px 8px 8px 20px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:last-child { border-radius: 8px 20px 20px 8px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:dir(rtl):first-child { border-radius: 8px 20px 20px 8px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:dir(rtl):last-child { border-radius: 20px 8px 8px 20px; }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:hover { background: color-mix(in srgb, var(--md-on-surface) 8%, var(--md-s-highest)); }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button[aria-checked="true"] { border-radius: 20px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button:active { border-radius: 6px; }
 /* top app bar: the small bar slides in on scroll in a container colour */
-:root[data-family="material"] .sticky-bar {
+:root:is([data-family="material"], [data-kin="android"]) .sticky-bar {
   display: flex !important; position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 64px; box-sizing: border-box; padding: 0 max(16px, 2.2vw); border: 0;
   background: var(--md-s-high); color: var(--md-on-surface); font: 500 16px/24px var(--font); letter-spacing: 0.009em;
   transform: translateY(-100%); transition: transform 0.45s var(--md-decel);
 }
-:root[data-family="material"][data-scrolled] .sticky-bar { transform: none; }
+:root:is([data-family="material"], [data-kin="android"])[data-scrolled] .sticky-bar { transform: none; }
 @media (min-width: 1000px) {
-  :root[data-family="material"] .ballot { transition: top 0.45s var(--md-decel); }
-  :root[data-family="material"][data-scrolled] .ballot { top: 80px; max-height: calc(100dvh - 96px); }
+  :root:is([data-family="material"], [data-kin="android"]) .ballot { transition: top 0.45s var(--md-decel); }
+  :root:is([data-family="material"], [data-kin="android"])[data-scrolled] .ballot { top: 80px; max-height: calc(100dvh - 96px); }
 }
 /* loading indicator: a shape that morphs as it turns */
-:root[data-family="material"] :is(.map-loading, .page-loader)::before { content: ""; display: block; width: 38px; height: 38px; margin: 0 auto 12px; background: var(--md-primary); animation: md-morph 2.4s var(--md-spring-slow) infinite; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.map-loading, .page-loader)::before { content: ""; display: block; width: 38px; height: 38px; margin: 0 auto 12px; background: var(--md-primary); animation: md-morph 2.4s var(--md-spring-slow) infinite; }
 @keyframes md-morph {
   0% { border-radius: 50%; transform: rotate(0deg) scale(1); }
   25% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(90deg) scale(0.9); }
@@ -116,15 +116,15 @@
   100% { border-radius: 50%; transform: rotate(360deg) scale(1); }
 }
 /* snackbar */
-:root[data-family="material"] .ea-toast {
+:root:is([data-family="material"], [data-kin="android"]) .ea-toast {
   bottom: 24px; left: 24px; min-width: min(344px, calc(100vw - 48px)); max-width: calc(100vw - 48px); box-sizing: border-box; padding: 14px 16px; border-radius: 4px;
   background: #322f35; color: #f5eff7; font: 400 14px/20px var(--font); letter-spacing: 0.018em; box-shadow: var(--md-e3);
   transform: translateY(16px); transition: transform 0.3s var(--md-decel), opacity 0.2s;
 }
-:root[data-family="material"][data-mode="dark"] .ea-toast { background: #e6e0e9; color: #322f35; }
-:root[data-family="material"] .ea-toast:dir(rtl) { left: auto; right: 24px; }
-:root[data-family="material"] .ea-toast.show { opacity: 1; transform: none; }
-@media (max-width: 600px) { :root[data-family="material"] .ea-toast { left: 12px; right: 12px; bottom: 12px; min-width: 0; } }
+:root:is([data-family="material"], [data-kin="android"])[data-mode="dark"] .ea-toast { background: #e6e0e9; color: #322f35; }
+:root:is([data-family="material"], [data-kin="android"]) .ea-toast:dir(rtl) { left: auto; right: 24px; }
+:root:is([data-family="material"], [data-kin="android"]) .ea-toast.show { opacity: 1; transform: none; }
+@media (max-width: 600px) { :root:is([data-family="material"], [data-kin="android"]) .ea-toast { left: 12px; right: 12px; bottom: 12px; min-width: 0; } }
 
 /* ═══ LIBADWAITA ═════════════════════════════════════════════════════════════════
    Header bar buttons carry icons (label-only buttons don't belong there); one suggested action

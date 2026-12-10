@@ -1088,6 +1088,8 @@ export const sco: Catalog = {
   "tpl.credits": "Pairty logo credits (Wikimedia Commons)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "New Generation",
   "theme.aero": "Aero",

@@ -1072,6 +1072,8 @@ export const tl: Catalog = {
   "tpl.credits": "Pinagmulan ng mga logo (Wikimedia Commons)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Marshmallow",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Bagong Henerasyon",
   "theme.aero": "Aero",

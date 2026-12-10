@@ -1085,6 +1085,8 @@ export const oe: Catalog = {
   "tpl.credits": "Hwanon þā tācn cōmon (Wikimedia Commons)",
   "theme.glass": "Flōwende glæs",
   "theme.material": "Andweorc þīn",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Merscmealwe",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nīwe Cynren",
   "theme.aero": "Lyft",

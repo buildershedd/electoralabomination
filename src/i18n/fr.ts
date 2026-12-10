@@ -1084,6 +1084,8 @@ export const fr: Catalog = {
   "tpl.credits": "Crédits des logos (Wikimedia Commons)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "Holo",
+  "theme.marshmallow": "Guimauve",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "Nouvelle Génération",
   "theme.aero": "Aero",

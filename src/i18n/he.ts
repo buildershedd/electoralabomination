@@ -1084,6 +1084,8 @@ export const he: Catalog = {
   "tpl.credits": "קרדיט ללוגואים (ויקישיתוף)",
   "theme.glass": "Liquid Glass",
   "theme.material": "Material You",
+  "theme.holo": "הולו",
+  "theme.marshmallow": "מרשמלו",
   "theme.adwaita": "Libadwaita",
   "theme.newgen": "הדור החדש",
   "theme.aero": "Aero",
