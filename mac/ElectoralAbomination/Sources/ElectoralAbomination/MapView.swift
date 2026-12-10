@@ -214,6 +214,15 @@ struct MapView: View {
             }
         default:
             for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
+            // an opened state shows its districts
+            if layer == .states, let sel = snap.selected, states[sel] != nil, let ds = snap.districts?.byPlace[sel] {
+                for d in ds {
+                    var dpath = d.path
+                    if sel == "AK" && expanded, let moved = { var tt = geo.akTransform; return d.path.copy(using: &tt) }() { dpath = moved }
+                    ctx.fill(path(dpath), with: .color(pal.margin(d.winner, d.margin, parties).color))
+                    ctx.stroke(path(dpath), with: .color(pal.line.opacity(0.7)), lineWidth: 0.4)
+                }
+            }
         }
         // the open state's precincts, coloured by their winner and margin
         if let pp = snap.precincts, snap.selected == pp.place, snap.precinctColors.count == pp.paths.count * 2, !(expanded && pp.place == "AK") {

@@ -401,6 +401,8 @@ function planPieces(plan: Plan) {
   const pieces: { d: number; polys: number[][][] }[] = [];
   for (const [c, idx] of byCounty) {
     const k = geo.counties[c];
+    // a plan for a place outside the US counties (an Expanded place) has no county shapes here
+    if (!k) continue;
     const d0 = plan.district[idx[0]];
     if (idx.every((i) => plan.district[i] === d0)) {
       pieces.push({ d: d0, polys: k.polys.map((p) => p.map(flat)) });
@@ -438,7 +440,8 @@ function districtGeometry() {
     .filter((e) => e.districts && e.planKey)
     .map((e) => {
       const plan = getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined);
-      return plan ? { place: e.id, pieces: planPieces(plan), results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
+      const pieces = plan ? planPieces(plan) : [];
+      return pieces.length ? { place: e.id, pieces, results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
     })
     .filter(Boolean);
 }

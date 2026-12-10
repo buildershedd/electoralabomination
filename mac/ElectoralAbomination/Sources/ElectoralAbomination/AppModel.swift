@@ -216,7 +216,8 @@ final class AppModel {
             let iss = eng.decode(IssuesModel.self, "issues") ?? .empty
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
-            let dp = wantDistricts ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
+            // the districts also draw inside an opened state, on the States layer
+            let dp = (wantDistricts || (layer0 == .states && st?.selected != nil)) ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
             // the selection may have changed in this very refresh: read it from the new state
             let pPlace = layer0 == .precincts ? st?.selected : nil
             var pShapes: (place: String, paths: [CGPath])?? = nil
