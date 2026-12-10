@@ -99,12 +99,28 @@ export type DarkMode = "auto" | "on" | "off";
  * (`night`) and leaves the rest as they are; "on" and "off" pick the dark or light half of a pair.
  */
 export function resolveTheme(pick: ThemePick, osDark: boolean, mode: DarkMode = "auto"): Theme {
-  if (pick === "auto") pick = (mode === "auto" ? osDark : mode === "on") ? "ballot-dark" : "ballot";
+  if (pick === "auto") {
+    // in the apps, "Match device" is the system's own look; on the website, the ballot
+    const sys = systemTheme();
+    pick = sys ?? ((mode === "auto" ? osDark : mode === "on") ? "ballot-dark" : "ballot");
+  }
   const th = themeByKey(pick) ?? THEMES[0];
   const wantDark = mode === "auto" ? (th.night ? osDark : th.dark) : mode === "on";
   if (wantDark && !th.dark) return themeByKey(th.night ?? th.pair) ?? th;
   if (!wantDark && th.dark) return themeByKey(th.pair) ?? th;
   return th;
+}
+/** The app's own system look (Android: Material You, Windows: Fluent, Linux: Libadwaita, macOS: Liquid
+ *  Glass); null on the website. The apps add " EAApp/" to their user agent. */
+export function systemTheme(): ThemeId | null {
+  if (typeof navigator === "undefined") return null;
+  const ua = navigator.userAgent;
+  if (!/\bEAApp\//.test(ua)) return null;
+  if (/Android/i.test(ua)) return "material";
+  if (/Windows/i.test(ua)) return "fluent";
+  if (/Macintosh|Mac OS X/i.test(ua)) return "glass";
+  if (/Linux|X11|CrOS/i.test(ua)) return "adwaita";
+  return null;
 }
 /** Whether a picked theme changes with the device's light or dark mode. */
 export const followsDevice = (pick: ThemePick) => pick === "auto" || !!themeByKey(pick)?.night;

@@ -1,7 +1,7 @@
 // Display preferences: language and theme, kept in this browser.
 import { useSyncExternalStore } from "react";
 import { detectLang, LANGS, setLang, setScript, type Lang } from "../i18n/core.ts";
-import { applyTheme, followsDevice, isThemePick, resolveTheme, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
+import { applyTheme, followsDevice, isThemePick, resolveTheme, systemTheme, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
 import { initStyles, openStyleFile, setStyleMessage, STYLE_EXT } from "../theme/elabstyle.ts";
 
 export interface Prefs {
@@ -47,7 +47,9 @@ function read(): Prefs {
     pinyin,
     zhNum: saved.zhNum === true,
     inscription: saved.inscription !== false,
-    theme: isThemePick(saved.theme) ? saved.theme : "auto",
+    // the apps start in their system's own look (Android Material You, Windows Fluent, Linux
+    // Libadwaita, macOS Liquid Glass), light or dark as the device is; the website, "Match device"
+    theme: isThemePick(saved.theme) ? saved.theme : (systemTheme() ?? "auto"),
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
   };
