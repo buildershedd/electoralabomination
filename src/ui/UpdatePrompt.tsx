@@ -4,6 +4,8 @@
 import { useEffect, useState } from "react";
 import { checkForUpdate, type HostInfo, type UpdateOffer } from "../state/update.ts";
 import { fmt, t } from "../i18n/core.ts";
+import { useTheme } from "../state/prefs.ts";
+import { wizKind } from "./Wizard.tsx";
 
 type Progress = (pct: number) => void;
 interface Host {
@@ -68,6 +70,8 @@ export function UpdatePrompt() {
   const [state, setState] = useState<"ask" | "loading" | "installing" | "failed" | "permission">("ask");
   const [pct, setPct] = useState(0);
   const h = host();
+  // the prompt is a small window in the theme's own system style (the Set up window's frames)
+  const kind = wizKind(useTheme().id);
 
   useEffect(() => {
     if (!h) return;
@@ -110,30 +114,45 @@ export function UpdatePrompt() {
   };
   const busy = state === "loading" || state === "installing";
   return (
-    <div className="ib-root up-root" role="dialog" aria-modal="true" aria-labelledby="up-title">
-      <div className="ib-panel up-panel">
-        <h2 id="up-title">{t("up.title")}</h2>
-        <p>{t("up.body", { new: offer.version, cur: offer.current })}</p>
-        {state === "loading" && (
-          <p role="status">
-            {t("up.downloading", { pct: `${fmt(Math.round(pct))}%` })}
-            <progress max={100} value={pct} />
-          </p>
-        )}
-        {state === "installing" && <p role="status">{t("up.installing")}</p>}
-        {state === "failed" && <p role="alert">{t("up.failed")}</p>}
-        {state === "permission" && <p role="alert">{t("up.permission")}</p>}
-        <div className="up-actions">
+    <div className={`wiz-back up-back wk-${kind}`}>
+      <div className={`wiz up-wiz wk-${kind}`} role="alertdialog" aria-modal="true" aria-labelledby="up-title" aria-describedby="up-body">
+        <div className="wiz-titlebar">
+          <span className="wiz-mark" aria-hidden="true" />
+          <span id="wiz-title">{t("app.title")}</span>
+          <button type="button" className="wiz-x" aria-label={t("chrome.close")} disabled={state === "installing"} onClick={() => setOffer(null)} />
+        </div>
+        <div className="wiz-frame">
+          <div className="wiz-page">
+            <header className="wiz-head">
+              <h2 id="up-title">{t("up.title")}</h2>
+              <p id="up-body">{t("up.body", { new: offer.version, cur: offer.current })}</p>
+            </header>
+            {state !== "ask" && (
+              <div className="wiz-body up-status">
+                {state === "loading" && (
+                  <p role="status">
+                    {t("up.downloading", { pct: `${fmt(Math.round(pct))}%` })}
+                    <progress max={100} value={pct} />
+                  </p>
+                )}
+                {state === "installing" && <p role="status">{t("up.installing")}</p>}
+                {state === "failed" && <p role="alert">{t("up.failed")}</p>}
+                {state === "permission" && <p role="alert">{t("up.permission")}</p>}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="wiz-cmd">
           {state === "failed" ? (
-            <button type="button" className="ib-btn" onClick={() => h.openPage(offer.page)}>
+            <button type="button" className="wiz-btn default" onClick={() => h.openPage(offer.page)}>
               {t("up.page")}
             </button>
           ) : (
-            <button type="button" className="ib-btn up-go" disabled={busy} onClick={update}>
+            <button type="button" className="wiz-btn default up-go" disabled={busy} onClick={update}>
               {t("up.update")}
             </button>
           )}
-          <button type="button" className="ib-btn" disabled={state === "installing"} onClick={() => setOffer(null)}>
+          <button type="button" className="wiz-btn wiz-cancel" disabled={state === "installing"} onClick={() => setOffer(null)}>
             {t("up.later")}
           </button>
         </div>

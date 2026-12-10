@@ -29,7 +29,7 @@ const WIZ_KIND: Record<string, WizKind> = {
   aero: "aero", view: "aero", redmond: "win97", metro: "metro", fluent: "fluent", aqua: "aqua",
   glass: "glass", adwaita: "adwaita", material: "material", holo: "material", marshmallow: "material", terminal: "dos",
 };
-const wizKind = (id: string): WizKind => WIZ_KIND[id.replace(/-(dark|light)$/, "")] ?? "paper";
+export const wizKind = (id: string): WizKind => WIZ_KIND[id.replace(/-(dark|light)$/, "")] ?? "paper";
 
 type Step = "welcome" | "chamber" | "decade" | "system" | "size" | "places" | "base" | "parties" | "issues" | "tickets" | "review";
 

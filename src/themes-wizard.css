@@ -1204,3 +1204,46 @@
 .wk-dos .wiz-seg button::before { content: "[ "; }
 .wk-dos .wiz-seg button::after { content: " ]"; }
 .wk-dos .wiz-seg button[aria-checked="true"] { background: #aaaaaa; color: #0000aa; }
+
+/* ---------- the apps' update prompt (ui/UpdatePrompt.tsx) ----------
+   A small message window in each system's style: the Set up window's frame, title bar and buttons,
+   without its steps, art or progress, as tall as its text. */
+.wiz-back.up-back { z-index: 2100; }
+.wiz.up-wiz { width: min(460px, 100%); height: auto; max-height: calc(100dvh - 32px); }
+.wiz.up-wiz :is(.wiz-steps, .wiz-art, .wiz-progress, .wiz-up, .wiz-lights, .wiz-count, .wiz-icon) { display: none !important; }
+.wiz.up-wiz .wiz-frame { flex: none; }
+.wiz.up-wiz .wiz-page { flex: 1 1 auto; }
+.wk-fluent.wiz.up-wiz .wiz-frame { grid-template-columns: minmax(0, 1fr); }
+.wk-adwaita.wiz.up-wiz { width: min(540px, 100%); }
+/* the text console's setup screen fills the screen, as the Set up window does */
+.wk-dos.wiz.up-wiz { width: 100%; height: 100%; max-height: none; }
+.wiz.up-wiz .wiz-head { border-bottom: 0; }
+.wiz.up-wiz .up-status { flex: none; overflow: visible; padding-top: 0; }
+.wiz.up-wiz .up-status p { margin: 0; }
+.wiz.up-wiz progress { display: block; width: 100%; height: 14px; margin-top: 8px; accent-color: var(--accent, var(--focus)); }
+/* Windows 8 asks in a band across the whole screen */
+.wiz-back.up-back.wk-metro { padding: 0; place-items: center stretch; background: rgba(0, 0, 0, 0.6); }
+.wk-metro.wiz.up-wiz { width: 100%; height: auto; }
+.wk-metro.wiz.up-wiz .wiz-frame { padding: 0 max(20px, calc(50% - 300px)); }
+.wk-metro.wiz.up-wiz .wiz-cmd { padding-inline: max(20px, calc(50% - 300px)); }
+/* the text console keeps its blue screen; the others float over the page */
+@media (max-width: 560px) {
+  .wiz-back.up-back { padding: 16px; }
+  .wiz.up-wiz { width: 100%; height: auto; }
+  .wiz-back.up-back.wk-dos .wiz.up-wiz, .wiz-back.up-back.wk-metro .wiz.up-wiz { border-radius: 0; }
+}
+/* Liquid Glass: "Not now" as the alert's second, gray glass capsule under the blue one */
+.wk-glass.wiz.up-wiz .wiz-cancel {
+  display: block; position: relative; width: 100%; min-height: 52px; margin-top: 8px; padding: 0 20px; border: 0; border-radius: 999px;
+  color: var(--accent, #007aff); font: 600 17px/22px var(--font);
+  background-color: rgba(120, 120, 128, 0.16); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+}
+:root[data-theme="glass-dark"] .wk-glass.wiz.up-wiz .wiz-cancel { background-color: rgba(120, 120, 128, 0.3); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); color: #0a84ff; }
+.wk-glass.wiz.up-wiz .wiz-cancel:hover:not(:disabled) { background-color: rgba(120, 120, 128, 0.26); }
+.wk-glass.wiz.up-wiz .wiz-cmd { flex-direction: column; align-items: stretch; }
+/* GNOME: an alert dialog, its buttons along the bottom rather than in a header bar */
+.wk-adwaita.wiz.up-wiz .wiz-cmd { position: static; height: auto; padding: 6px 18px 18px; justify-content: stretch; box-shadow: none; pointer-events: auto; }
+.wk-adwaita.wiz.up-wiz .wiz-cmd > .wiz-btn { flex: 1; margin: 0; }
+.wk-adwaita.wiz.up-wiz .wiz-cancel { order: 0; }
+.wk-adwaita.wiz.up-wiz .up-go, .wk-adwaita.wiz.up-wiz .wiz-btn.default { order: 1; }
+.wk-adwaita.wiz.up-wiz #wiz-title { inset: 0 48px; }
