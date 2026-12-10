@@ -39,7 +39,7 @@ import { RunCtx, sim } from "./context.ts";
 import { countyPaths, editedStateLines } from "./mapdraw.ts";
 import { editedShapes } from "./editedShapes.ts";
 import { usWorld } from "./GeoMap.tsx";
-import { fmt, localParty, pct, placeName, t } from "../i18n/core.ts";
+import { fmt, localParty, pct, placeNameOwn, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
 import { useTheme } from "../state/prefs.ts";
@@ -207,7 +207,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const realIds = useMemo(() => new Set(real.map((e) => e.id)), [real]);
   const homeOfFips = useMemo(() => new Map(real.filter((e) => e.fips).map((e) => [e.fips!, e.id])), [real]);
   const map = useMemo(() => borderMap(geo, real, draft), [geo, real, draft]);
-  const ownColors = useMemo(() => new Map(draft.added.filter((a) => a.color).map((a) => [a.id, a.color!])), [draft.added]);
+  const ownColors = useMemo(
+    () => new Map([...draft.added.filter((a) => a.color).map((a) => [a.id, a.color!] as const), ...Object.entries(draft.renamed ?? {}).filter(([, l]) => l.color).map(([id, l]) => [id, l.color!] as const)]),
+    [draft.added, draft.renamed],
+  );
   const colors = useMemo(() => stateColors(geo, map, ownColors), [geo, map, ownColors]);
   const th = useTheme();
   const ink2 = useMemo(() => edInk(th), [th]);
@@ -234,9 +237,15 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     const a = draft.added.find((x) => x.id === id);
     if (a) return a.name;
     const e = real.find((x) => x.id === id);
-    return e ? placeName(e.id, e.name) : id;
+    const own = draft.renamed?.[id]?.name;
+    return own ?? (e ? placeNameOwn(e.id, e.name) : id);
   };
-  const shortOf = (id: string) => draft.added.find((x) => x.id === id)?.short ?? id;
+  const shortOf = (id: string) => draft.added.find((x) => x.id === id)?.short ?? draft.renamed?.[id]?.short ?? id;
+  /** a real state's own name and abbreviation (what an emptied field goes back to) */
+  const ownOf = (id: string) => {
+    const e = real.find((x) => x.id === id);
+    return { name: e ? placeNameOwn(e.id, e.name) : id, short: id };
+  };
 
   // ── states on the edited map, with people and seats ──
   const rows = useMemo(() => {
@@ -691,6 +700,9 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     mode: "paint" | "pan";
     lastX: number;
     lastY: number;
+    /** a drag pan so far: the drawn map slides with CSS and is drawn again where it lands */
+    dx?: number;
+    dy?: number;
     pinch?: number;
     base: Borders;
     done: Set<number>;
@@ -734,6 +746,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     pointers.current.set(e.pointerId, p);
     canvas.current?.setPointerCapture(e.pointerId);
     if (pointers.current.size === 2) {
+      landPan(drag.current);
       const [a, b] = [...pointers.current.values()];
       drag.current = { mode: "pan", lastX: (a.x + b.x) / 2, lastY: (a.y + b.y) / 2, pinch: Math.hypot(a.x - b.x, a.y - b.y), base: draft, done: new Set() };
       return;
@@ -820,6 +833,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const onMove = (e: RPointerEvent) => {
     const p = local(e);
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, p);
+    // the right (or middle) button held down mid-stroke: pan from here
+    if (drag.current?.mode === "paint" && e.pointerType === "mouse" && ((e as unknown as { buttons?: number }).buttons ?? 0) & 6) {
+      const was = drag.current;
+      if (JSON.stringify(was.base) === JSON.stringify(draft)) setPast((h) => h.slice(0, -1));
+      drag.current = { mode: "pan", lastX: p.x, lastY: p.y, base: draft, done: new Set() };
+    }
     const d = drag.current;
     if (d && d.mode === "pan") {
       if (d.pinch !== undefined && pointers.current.size === 2) {
@@ -832,9 +851,11 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         d.lastX = mx;
         d.lastY = my;
       } else {
-        setView((v) => ({ ...v, x: v.x + p.x - d.lastX, y: v.y + p.y - d.lastY }));
+        d.dx = (d.dx ?? 0) + p.x - d.lastX;
+        d.dy = (d.dy ?? 0) + p.y - d.lastY;
         d.lastX = p.x;
         d.lastY = p.y;
+        if (canvas.current) canvas.current.style.transform = `translate(${d.dx}px, ${d.dy}px)`;
       }
       return;
     }
@@ -849,9 +870,18 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     }
     if (d && d.mode === "paint") setDraft((cur) => paintAt(wx, wy, cur, d));
   };
+  /** a drag pan ends: the slid picture becomes the view */
+  const landPan = (d: Drag | null) => {
+    if (!d || d.mode !== "pan" || (!d.dx && !d.dy)) return;
+    const dx = d.dx ?? 0, dy = d.dy ?? 0;
+    d.dx = d.dy = 0;
+    setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
+    if (canvas.current) canvas.current.style.transform = "";
+  };
   const onUp = (e: RPointerEvent) => {
     pointers.current.delete(e.pointerId);
     const d = drag.current;
+    landPan(d);
     if (d?.mode === "paint" && pointers.current.size === 0 && JSON.stringify(d.base) === JSON.stringify(draft)) setPast((h) => h.slice(0, -1));
     if (pointers.current.size < 2 && d?.pinch !== undefined) drag.current = null;
     if (pointers.current.size === 0) drag.current = null;
@@ -1021,20 +1051,25 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                       <span>{r.pop ? t("bd.people", { n: fmt(r.pop) }) : t("bd.empty")}</span>
                       {r.extra && <span className="bd-warn">⚠ {t("bd.pieces", { n: fmt(pieces.get(r.id) ?? 0) })}</span>}
                     </div>
-                    {r.added && active === r.id && (
+                    {active === r.id && (
                       <div className="bd-rename">
                         <label>
                           <span>{t("bd.name")}</span>
-                          <input key={`n${r.id}`} defaultValue={nameOf(r.id)} maxLength={40} onBlur={(e) => commit(renameState(draft, r.id, e.target.value, shortOf(r.id)))} />
+                          <input key={`n${r.id}${nameOf(r.id)}`} defaultValue={nameOf(r.id)} maxLength={40} onBlur={(e) => commit(renameState(draft, r.id, e.target.value, shortOf(r.id), r.added ? undefined : ownOf(r.id)))} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
                         </label>
                         <label>
                           <span>{t("bd.short")}</span>
-                          <input key={`s${r.id}`} defaultValue={shortOf(r.id)} maxLength={4} size={4} onBlur={(e) => commit(renameState(draft, r.id, nameOf(r.id), e.target.value))} />
+                          <input key={`s${r.id}${shortOf(r.id)}`} defaultValue={shortOf(r.id)} maxLength={4} size={4} onBlur={(e) => commit(renameState(draft, r.id, nameOf(r.id), e.target.value, r.added ? undefined : ownOf(r.id)))} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
                         </label>
                         <label>
                           <span>{t("bd.color")}</span>
                           <input type="color" value={colors.get(r.id) ?? "#999999"} onChange={(e) => commit(colorState(draft, r.id, e.target.value))} />
                         </label>
+                        {!r.added && draft.renamed?.[r.id] && (
+                          <button type="button" className="ib-btn bd-act" onClick={() => commit(colorState(renameState(draft, r.id, "", "", ownOf(r.id)), r.id, null))}>
+                            {t("bd.ownLabel")}
+                          </button>
+                        )}
                       </div>
                     )}
                     {active === r.id &&
