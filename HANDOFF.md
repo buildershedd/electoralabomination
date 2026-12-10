@@ -10,6 +10,11 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: documentation
+
+- `docs/README.md` indexes 19 new pages: `docs/guide/` (getting-started, elections, parties, maps, borders-editor, election-night, themes, languages, sharing, apps) and `docs/dev/` (architecture, engine, data, themes, i18n, formats, apps, testing, workflow), plus the existing `docs/elabstyle.md`. The README links to it at the top.
+- Written from the code as it stands (25 visible themes, 21 languages + Pinyin, decades 1930–2030, the borders editor with Fill). Please keep these pages in step when you change a feature: the user guide for what people see, `docs/dev/` for where it lives.
+
 ## 2026-12-10 — Claude: place-name translations
 
 - States (places.ts): German -ien/-karolina/-dakota forms, Italian Pensilvania, Dutch -ië, Old English coinages. Spanish, French, Russian, Japanese etc. already used established exonyms.
