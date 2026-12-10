@@ -62,3 +62,26 @@ Gradle), Desktop (site → `electron-builder`). Launchers for macOS, Windows and
 
 A separate C program for a Linux terminal: the state-level model (no precincts), with a full-screen
 setup (`./ea`) and a one-shot printed election (`./ea run`). See `tty/README.md`.
+
+## Updates (Electron, Android, native Mac)
+
+Each app checks GitHub at start (`https://api.github.com/repos/buildershedd/electoralabomination/releases/latest`).
+If the latest release (not a draft or pre-release) has a later version than the app's own and a file for
+that exact platform, the app asks whether to update; otherwise nothing shows. The website never checks.
+
+| App | Its file in the release | How it updates |
+|---|---|---|
+| Windows (Electron) | `electoral-abomination-<v>-win-x64.zip` | unpacks, a batch script copies it over the app's folder after it quits, restarts |
+| macOS (Electron) | `-mac-x64.zip` (or `-mac-arm64.zip` on Apple silicon) | ditto unpacks, a script replaces the `.app`, clears quarantine, reopens |
+| Linux (Electron) | `-linux-x86_64.AppImage` | replaces the running AppImage (`$APPIMAGE`) and starts it |
+| Android | any `.apk` (`-debug.apk` today) | downloads to the app's cache and opens Android's installer (first time: allow installing apps) |
+| Mac (native) | `-mac-native.zip` (or `-mac-native.dmg`) | unpacks (or mounts the image), a script swaps the `.app`, clears quarantine, reopens |
+
+Versions compare by number (`v3.3.1`, `3.2.2_3` = 3.2.2 build 3). Where an app can't replace itself
+(a folder it can't write to, a development run, Linux not from an AppImage) it opens the release page.
+The Android APK only installs over the old one when both are signed with the same key.
+
+Code: `src/state/update.ts` (check and file choice, tested in `test-ea/update.test.ts`) and
+`src/ui/UpdatePrompt.tsx` (the prompt, in `mobile/web/main.tsx`, so Electron and Android), `desktop/updater.cjs`,
+`mobile/android/.../UpdaterPlugin.java`, `mac/.../Updater.swift`. Strings: `up.*` in every catalog.
+**Keep the release file names** above when packaging, or the apps won't find their update.

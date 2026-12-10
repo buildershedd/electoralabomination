@@ -26,3 +26,10 @@ build with a log.
 
 Details for developers: [The native apps](../dev/apps.md), and the READMEs in `mac/`, `mobile/`,
 `desktop/`, `tty/` and `tools/builder/`.
+
+## Updates
+
+The apps (Windows, macOS, Linux, Android and the native Mac app) check for a new release each time they
+open. If there is one for your system, you're asked whether to update now or stay on your version. Updating
+downloads it, installs it and reopens the app; on Android, the system installer asks you to confirm (and the
+first time, to allow Electoral Abomination to install apps).
