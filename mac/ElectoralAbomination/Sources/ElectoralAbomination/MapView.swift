@@ -13,6 +13,7 @@ struct MapView: View {
     @State private var dragStart: CGSize? = nil
     @State private var pinchStart: CGFloat? = nil
     @State private var hover: (id: String, at: CGPoint)? = nil
+    @State private var viewSize: CGSize = .zero
 
     init(override: Results? = nil, interactive: Bool = true, zoom: Binding<CGFloat> = .constant(1)) {
         self.override = override
@@ -61,6 +62,8 @@ struct MapView: View {
                     }
                 }
                 .overlay(alignment: .topLeading) { tooltip(proxy.size) }
+                .onAppear { viewSize = proxy.size }
+                .onChange(of: proxy.size) { _, sz in viewSize = sz }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.t("map.region"))
                 .accessibilityValue(results.headline)
@@ -69,6 +72,43 @@ struct MapView: View {
             }
         }
         .onChange(of: zoom) { _, z in if z <= 1.001 { pan = .zero } }
+        // opening a place (on the map or from the results) flies to it; closing it goes back to the whole map
+        .onChange(of: model.selected) { _, id in
+            guard interactive, override == nil else { return }
+            fly(to: id)
+        }
+    }
+
+    /// a place's outer outline (its shape is all its counties, whose inner edges shouldn't be stroked)
+    @MainActor private static var outlines: [ObjectIdentifier: CGPath] = [:]
+    @MainActor static func outline(_ p: CGPath) -> CGPath {
+        let k = ObjectIdentifier(p)
+        if let o = outlines[k] { return o }
+        let o = p.normalized(using: .winding)
+        if outlines.count > 200 { outlines.removeAll() }
+        outlines[k] = o
+        return o
+    }
+
+    /// zoom and pan so a place fills most of the map
+    private func fly(to id: String?) {
+        guard let geo = model.geometry, viewSize.width > 0 else { return }
+        let states = model.borders.map { expanded ? $0.statePathsExpanded : $0.statePaths } ?? (expanded ? geo.statePathsExpanded : geo.statePaths)
+        guard let id, let p = states[id] ?? geo.expandedPaths[id] else {
+            withAnimation(.easeInOut(duration: 0.45)) { zoom = 1; pan = .zero }
+            return
+        }
+        let box = p.boundingBoxOfPath.insetBy(dx: -2, dy: -2)
+        let world = expanded ? geo.world : geo.frame.insetBy(dx: -4, dy: -4)
+        let base = min(viewSize.width / world.width, viewSize.height / world.height)
+        let k = min(40, max(1, 0.8 * min(viewSize.width / (box.width * base), viewSize.height / (box.height * base))))
+        let s = base * k
+        let tx0 = (viewSize.width - world.width * s) / 2 - world.minX * s
+        let ty0 = (viewSize.height - world.height * s) / 2 - world.minY * s
+        withAnimation(.easeInOut(duration: 0.45)) {
+            zoom = k
+            pan = CGSize(width: viewSize.width / 2 - box.midX * s - tx0, height: viewSize.height / 2 - box.midY * s - ty0)
+        }
     }
 
     private var drag: some Gesture {
@@ -198,10 +238,10 @@ struct MapView: View {
 
         // the open place, and the one under the pointer
         if let sel = snap.selected, let p = states[sel] ?? geo.expandedPaths[sel] {
-            ctx.stroke(path(p), with: .color(.accentColor), lineWidth: 2.5)
+            ctx.stroke(path(MapView.outline(p)), with: .color(.accentColor), lineWidth: 2.5)
         }
         if let h = snap.hover, let p = states[h] ?? geo.expandedPaths[h] {
-            ctx.stroke(path(p), with: .color(.primary.opacity(0.7)), lineWidth: 1.4)
+            ctx.stroke(path(MapView.outline(p)), with: .color(.primary.opacity(0.7)), lineWidth: 1.4)
         }
 
         let showPlaces = (snap.cities || snap.towns) && snap.overlay != nil

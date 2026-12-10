@@ -91,12 +91,14 @@ struct ContentView: View {
                 Button { zoom = 1 } label: { Label(model.t("mac.zoomFit"), systemImage: "arrow.up.left.and.down.right.magnifyingglass") }
                 Button { zoom = min(40, zoom * 1.5) } label: { Label(model.t("mac.zoomIn"), systemImage: "plus.magnifyingglass") }
             }
-            Button { openWindow(id: "night") } label: { Label(model.t("mac.night"), systemImage: "moon.stars") }
-                .help(model.t("mac.night"))
-            Button { openWindow(id: "infobox") } label: { Label(model.t("ib.button"), systemImage: "list.bullet.rectangle") }
-                .help(model.t("ib.button"))
-            Button { openWindow(id: "borders") } label: { Label(model.t("bd.button"), systemImage: "map") }
-                .help(model.t("bd.button"))
+            // election night, the infobox and the borders editor in one menu, so the toolbar fits
+            Menu {
+                Button { openWindow(id: "night") } label: { Label(model.t("mac.night"), systemImage: "moon.stars") }
+                Button { openWindow(id: "infobox") } label: { Label(model.t("ib.button"), systemImage: "list.bullet.rectangle") }
+                Button { openWindow(id: "borders") } label: { Label(model.t("bd.button"), systemImage: "map") }
+            } label: {
+                Label(model.t("mac.night"), systemImage: "ellipsis.circle")
+            }
             ShareLink(item: model.shareCode()) { Label(model.t("mac.share"), systemImage: "square.and.arrow.up") }
                 .help(model.t("mac.share"))
             Button { showInspector.toggle() } label: { Label(model.t("mac.results"), systemImage: "sidebar.trailing") }

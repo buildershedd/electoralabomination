@@ -5,7 +5,6 @@ import UniformTypeIdentifiers
 struct ElectoralAbominationApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel.shared
-    @AppStorage("seeThrough") private var seeThrough = true
 
     var body: some Scene {
         Window(model.t("app.title"), id: "main") {
@@ -13,7 +12,6 @@ struct ElectoralAbominationApp: App {
                 .environment(model)
                 .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
                 .frame(minWidth: 980, minHeight: 620)
-                .seeThroughWindow(seeThrough)
         }
         .defaultSize(width: 1380, height: 860)
         .commands { AppCommands(model: model) }
@@ -127,7 +125,6 @@ enum FilePanels {
 /// Settings (⌘,): the app's language.
 struct PreferencesView: View {
     @Environment(AppModel.self) private var model
-    @AppStorage("seeThrough") private var seeThrough = true
 
     var body: some View {
         Form {
@@ -142,7 +139,6 @@ struct PreferencesView: View {
                 Toggle(model.t("disp.latinSpell"), isOn: Binding(get: { model.inscription }, set: { model.setInscription($0) }))
             }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
-            Toggle(model.t("mac.seeThrough"), isOn: $seeThrough)
         }
         .formStyle(.grouped)
         .frame(width: 420)
