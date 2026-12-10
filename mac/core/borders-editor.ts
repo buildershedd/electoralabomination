@@ -9,8 +9,8 @@ import {
   deleteState,
   editedEntities,
   encodeAssign,
-  floodCounties,
-  floodPrecincts,
+  floodCountiesInside,
+  floodPrecinctsInside,
   hasBorders,
   moveCounties,
   movePrecincts,
@@ -24,7 +24,7 @@ import {
   type BorderMap,
   type Borders,
 } from "../../src/engine/borders.ts";
-import { balanceAssign, districtStats, expectedSeats, fillUnassigned, floodUnits, gerrymanderAssign, worstDeviation } from "../../src/engine/handplan.ts";
+import { balanceAssign, districtStats, expectedSeats, fillUnassigned, floodInside, gerrymanderAssign, worstDeviation } from "../../src/engine/handplan.ts";
 import { huntingtonHill } from "../../src/engine/apportion.ts";
 import type { GeoData, Polygon, Units } from "../../src/engine/geo.ts";
 import { buildPlan, unitDistricts } from "../../src/engine/redistrict.ts";
@@ -108,6 +108,8 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
     gmPct: number;
     dark: boolean;
     stroke: Stroke | null;
+    /** the last fill found no closed-in area */
+    note: boolean;
   }
   let ed: Ed | null = null;
   const real = () => sim.entities.filter((e) => e.kind === "state" || e.kind === "district");
@@ -269,7 +271,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
   const api = {
     bdOpen(dark: boolean) {
       ensure();
-      ed = { draft: getState().settings.borders ?? NO_BORDERS, past: [], future: [], mode: "states", tool: "paint", bucketBy: "counties", bucketCounty: false, active: "", dState: "", dActive: 0, gmSide: 1, gmPct: 0, dark: !!dark, stroke: null };
+      ed = { draft: getState().settings.borders ?? NO_BORDERS, past: [], future: [], mode: "states", tool: "paint", bucketBy: "counties", bucketCounty: false, active: "", dState: "", dActive: 0, gmSide: 1, gmPct: 0, dark: !!dark, stroke: null, note: false };
       return true;
     },
     bdClose() {
@@ -288,6 +290,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         ed.tool = "paint";
       }
       if (v.tool) ed.tool = v.tool;
+      if (v.tool || v.mode) ed.note = false;
       if (v.bucketBy) ed.bucketBy = v.bucketBy;
       if (typeof v.bucketCounty === "boolean") ed.bucketCounty = v.bucketCounty;
       if (typeof v.active === "string") ed.active = v.active;
@@ -315,6 +318,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
       });
       const realIds = new Set(real().map((x) => x.id));
       const out: Record<string, unknown> = {
+        note: e.note ? t("bd.notClosed") : "",
         mode: e.mode, tool: e.tool, bucketBy: e.bucketBy, bucketCounty: e.bucketCounty, active: e.active,
         activeName: nameOf(e, e.active), activeColor: e.active ? (colors.get(e.active) ?? "#999999") : null,
         canUndo: e.past.length > 0, canRedo: e.future.length > 0,
@@ -502,9 +506,13 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
           e.dActive = ds.assign[unit];
           e.tool = "paint";
         } else if (e.tool === "bucket") {
+          // fill inside the lines the chosen district's own precincts draw
+          const area = floodInside(ds.u, ds.assign, unit, e.dActive, e.bucketCounty);
+          e.note = area === null;
+          if (!area) return;
           const work = Int32Array.from(ds.assign);
           let changed = false;
-          for (const j of floodUnits(ds.u, ds.assign, unit, e.bucketCounty))
+          for (const j of area)
             if (work[j] !== e.dActive) {
               work[j] = e.dActive;
               changed = true;
@@ -521,13 +529,18 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         e.active = (kk >= 0 && h ? unitOwner(map, h, kk, ci) : map.stateOf[ci]) ?? NO_STATE;
         e.tool = "paint";
       } else if (e.tool === "bucket") {
+        // fill inside the lines the chosen state's own counties (or precincts) draw
         if (e.bucketBy === "precincts") {
           const u = h ? unitsOfHome(h) : undefined;
           if (!h || !u || k < 0 || unitOwner(map, h, k, ci) === (e.active || null)) return;
-          commit(movePrecincts(e.draft, map, h, u, floodPrecincts(map, h, u, k), e.active));
+          const area = floodPrecinctsInside(map, h, u, k, e.active || null);
+          e.note = area === null;
+          if (area?.length) commit(movePrecincts(e.draft, map, h, u, area, e.active));
         } else {
           if ((map.stateOf[ci] ?? null) === (e.active || null) && !splitCounties(e).has(ci)) return;
-          commit(moveCounties(e.draft, geo, real(), floodCounties(geo, map, ci).map((j) => geo.counties[j].fips), e.active, unitsOfHome));
+          const area = floodCountiesInside(geo, map, ci, e.active || null);
+          e.note = area === null;
+          if (area?.length) commit(moveCounties(e.draft, geo, real(), area.map((j) => geo.counties[j].fips), e.active, unitsOfHome));
         }
       } else if (e.tool === "fill") {
         const from = map.stateOf[ci];

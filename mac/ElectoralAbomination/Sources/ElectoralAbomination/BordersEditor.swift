@@ -22,6 +22,7 @@ struct BDDistricts: Codable {
     var strength: String; var autoNote: String; var carried: String; var stats: [BDStat]
 }
 struct BDModel: Codable {
+    var note: String?
     var mode: String; var tool: String; var bucketBy: String; var bucketCounty: Bool; var active: String
     var activeName: String; var activeColor: String?
     var canUndo: Bool; var canRedo: Bool; var dirty: Bool; var hasBorders: Bool; var canAdd: Bool
@@ -426,6 +427,7 @@ struct BordersSidebar: View {
 
     @ViewBuilder private var states: some View {
         Text(model.t(m.tool == "bucket" ? "bd.bucketHelp" : m.tool == "precinct" ? "bd.pHelp" : "bd.help")).font(.callout).foregroundStyle(.secondary)
+        if let n = m.note, !n.isEmpty { Label(n, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.callout) }
         HStack { swatch(m.activeColor); Text(model.t("bd.painting", ["name": m.activeName])).font(.callout.weight(.semibold)) }
         HStack {
             Text(model.t("bd.find"))
@@ -501,6 +503,7 @@ struct BordersSidebar: View {
 
     @ViewBuilder private var districts: some View {
         Text(model.t(m.tool == "bucket" ? "bd.dBucketHelp" : "bd.dHelp")).font(.callout).foregroundStyle(.secondary)
+        if let n = m.note, !n.isEmpty { Label(n, systemImage: "exclamationmark.triangle").foregroundStyle(.orange).font(.callout) }
         if let d = m.districts {
             Picker(model.t("bd.dState"), selection: Binding(get: { d.dState }, set: { bd.set(["dState": $0]) })) {
                 ForEach(d.drawable) { x in Text(x.label).tag(x.id) }

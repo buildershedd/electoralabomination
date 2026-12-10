@@ -345,6 +345,32 @@ function packAndCrack(u: Units, start: ArrayLike<number>, n: number, sign: numbe
  * share its district (the contiguous piece it sits in). With `sameCounty` the fill also stops at
  * the clicked unit's county line.
  */
+/** The paint bucket's "fill inside the lines": the precincts connected to `start` that aren't
+ *  already in district `wall` (the district being painted), so a gap closed in by what has been
+ *  drawn fills up to those lines. null when the area isn't closed in: it would take over half of
+ *  the people not yet in `wall` (with `sameCounty`, the fill stays in the county and is always allowed). */
+export function floodInside(u: Units, assign: ArrayLike<number>, start: number, wall: number, sameCounty = false): number[] | null {
+  if (start < 0 || start >= u.n || assign[start] === wall) return [];
+  const c = u.county[start];
+  const seen = new Uint8Array(u.n);
+  const out = [start];
+  seen[start] = 1;
+  for (let s = 0; s < out.length; s++) {
+    const i = out[s];
+    for (let a = u.adj0[i]; a < u.adj0[i + 1]; a++) {
+      const j = u.adj[a];
+      if (seen[j] || assign[j] === wall || (sameCounty && u.county[j] !== c)) continue;
+      seen[j] = 1;
+      out.push(j);
+    }
+  }
+  if (sameCounty) return out;
+  let rest = 0;
+  for (let i = 0; i < u.n; i++) if (assign[i] !== wall) rest += u.pop[i];
+  const got = out.reduce((a, i) => a + u.pop[i], 0);
+  return rest > 0 && got > rest / 2 ? null : out;
+}
+
 export function floodUnits(u: Units, assign: ArrayLike<number>, start: number, sameCounty = false): number[] {
   if (start < 0 || start >= u.n) return [];
   const d = assign[start];

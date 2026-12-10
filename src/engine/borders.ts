@@ -639,6 +639,52 @@ export function floodCounties(geo: GeoData, map: BorderMap, start: number): numb
   return out;
 }
 
+/** The paint bucket's "fill inside the lines" for states: the counties connected to `start` that
+ *  aren't already in state `wall` (the state being painted), so land closed in by that state's own
+ *  counties fills up to them. null when it isn't closed in (over half the people not yet in `wall`). */
+export function floodCountiesInside(geo: GeoData, map: BorderMap, start: number, wall: string | null): number[] | null {
+  if (start < 0 || start >= geo.counties.length || (map.stateOf[start] ?? null) === wall) return [];
+  const seen = new Set<number>([start]);
+  const out = [start];
+  for (let s = 0; s < out.length; s++) {
+    for (const j of geo.countyNb[out[s]] ?? []) {
+      if (seen.has(j) || (map.stateOf[j] ?? null) === wall) continue;
+      seen.add(j);
+      out.push(j);
+    }
+  }
+  let rest = 0;
+  map.stateOf.forEach((s, i) => {
+    if ((s ?? null) !== wall) rest += geo.counties[i].pop;
+  });
+  const got = out.reduce((a, i) => a + geo.counties[i].pop, 0);
+  return rest > 0 && got > rest / 2 ? null : out;
+}
+
+/** The same with precincts, inside one real state's voting units: closed in by `wall`'s precincts
+ *  (or the state's edge), and no more than half of that state's people not yet in `wall`. */
+export function floodPrecinctsInside(map: BorderMap, home: string, u: Units, start: number, wall: string | null): number[] | null {
+  if (start < 0 || start >= u.n) return [];
+  const own = (k: number) => unitOwner(map, home, k, u.county[k]);
+  if (own(start) === wall) return [];
+  const seen = new Uint8Array(u.n);
+  const out = [start];
+  seen[start] = 1;
+  for (let s = 0; s < out.length; s++) {
+    const i = out[s];
+    for (let a = u.adj0[i]; a < u.adj0[i + 1]; a++) {
+      const j = u.adj[a];
+      if (seen[j] || own(j) === wall) continue;
+      seen[j] = 1;
+      out.push(j);
+    }
+  }
+  let rest = 0;
+  for (let k = 0; k < u.n; k++) if (own(k) !== wall) rest += u.pop[k];
+  const got = out.reduce((a, k) => a + u.pop[k], 0);
+  return rest > 0 && got > rest / 2 ? null : out;
+}
+
 /** The same at precinct level, inside one real state's voting units: the precincts connected to
  *  unit `start` (by unit borders) that have the same owner under the edit. */
 export function floodPrecincts(map: BorderMap, home: string, u: Units, start: number): number[] {

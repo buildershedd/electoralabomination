@@ -518,3 +518,30 @@ test("borders: the paint bucket fills one connected piece and stops at other dis
   const ps2 = floodPrecincts(borderMap(geo, real, moved), "RI", pr, 0);
   assert.ok(!ps2.includes(ps[ps.length - 1]));
 });
+
+test("the fill tool fills inside the drawn lines, and refuses when they leave a gap", async () => {
+  const { floodInside } = await import("../src/engine/handplan.ts");
+  // a 5x5 grid of precincts; district 1 is a ring around the middle one
+  const N = 5;
+  const adj0: number[] = [0];
+  const adj: number[] = [];
+  for (let r = 0; r < N; r++)
+    for (let c = 0; c < N; c++) {
+      for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < N && cc >= 0 && cc < N) adj.push(rr * N + cc);
+      }
+      adj0.push(adj.length);
+    }
+  const u = { n: N * N, adj0: Int32Array.from(adj0), adj: Int32Array.from(adj), county: new Int32Array(N * N), pop: new Float64Array(N * N).fill(100) } as unknown as Parameters<typeof floodInside>[0];
+  const ring = new Set([6, 7, 8, 11, 13, 16, 17, 18]);
+  const assign = Array.from({ length: N * N }, (_, i) => (ring.has(i) ? 1 : 0));
+  assert.deepEqual(floodInside(u, assign, 12, 1), [12]);
+  // clicking outside the ring would take everything else: not closed in
+  assert.equal(floodInside(u, assign, 0, 1), null);
+  // a gap in the ring: the middle leaks out, so nothing fills
+  assign[7] = 0;
+  assert.equal(floodInside(u, assign, 12, 1), null);
+  // a precinct already in the district: nothing to do
+  assert.deepEqual(floodInside(u, assign, 6, 1), []);
+});
