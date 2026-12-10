@@ -225,3 +225,196 @@
 :root[data-kin][data-family="holo"] input[type="checkbox"] { accent-color: var(--holo); }
 :root[data-kin][data-family="marshmallow"] input[type="checkbox"] { accent-color: var(--mm-accent); }
 :root[data-family="marshmallow"] .wiz input[type="radio"] { accent-color: var(--mm-accent); }
+
+/* ═══ Closer to the guidelines ══════════════════════════════════════════════════════════
+   Holo: Android Design (2012) and the framework's Holo resources. 48dp touch rhythm, 8dp gaps,
+   Roboto, holo blue #33b5e5 with its darker #0099cc; background_holo_dark is a gradient from black
+   to #272d33, background_holo_light from #e8e8e8 to white; buttons are 2dp-rounded grey blocks;
+   spinners have the corner triangle; text fields the end ticks; checkboxes a grey box with a blue
+   tick; tabs a thin blue rule with a thick bar under the chosen tab; dialogs a blue title over a
+   blue divider and a button bar split by hairlines; pressed is holo blue at 60%.
+   Marshmallow: Material Design 1 (m1.material.io). Buttons 36dp, min 88dp wide, 2dp corners,
+   14sp Medium capitals; flat pressed #999 at 40%; raised 2dp, lifting on press. Tabs 48dp, 14sp
+   Medium capitals, inactive white at 70%, 2dp accent indicator. Switch: on thumb Pink A200 and
+   track at 50% (dark: Pink 200), off thumb Grey 50 and track black 38% (dark: Grey 400, white 30%).
+   Checkbox and radio off at black 54% (dark: white 70%). Text field line 1dp black 42%, 2dp
+   primary when focused. Dialogs 24dp padding, 20sp Medium title, 52dp action area right-aligned,
+   24dp elevation. Shadows are the standard 2/4/6/8/24dp key and ambient pairs. */
+
+/* ── Holo ───────────────────────────────────────────────────────────────────── */
+:root[data-kin][data-family="holo"] { --holo-press: rgba(51, 181, 229, 0.6); --holo-act: rgba(0, 153, 204, 0.6); --holo-div: #333333; --size: 15px; }
+:root[data-kin][data-family="holo"][data-mode="light"] { --holo-press: rgba(51, 181, 229, 0.6); --holo-act: rgba(51, 181, 229, 0.45); --holo-div: #d4d4d4; }
+:root[data-kin][data-family="holo"] body { background: linear-gradient(#000000, #272d33) fixed; }
+:root[data-kin][data-family="holo"][data-mode="light"] body { background: linear-gradient(#e8e8e8, #ffffff) fixed; }
+/* buttons keep Holo's slight 2dp rounding (everything else stays square) */
+:root[data-kin][data-family="holo"] :is(button, .wiz-btn, .ib-btn, .chip):not(.seg[role="radiogroup"] button, .wk-material .wiz-btn) { border-radius: 2px !important; }
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
+  min-height: 40px; padding: 0 16px; border: 0; background: linear-gradient(#3e3e3e, #333333); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.6); color: #ffffff;
+}
+:root[data-kin][data-family="holo"][data-mode="light"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
+  background: linear-gradient(#ebebeb, #dcdcdc); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 1px rgba(0, 0, 0, 0.25); color: #000000;
+}
+:root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo-press) !important; color: inherit !important; box-shadow: none !important; }
+:root[data-kin][data-family="holo"] :is(button, .wiz-btn):focus-visible { outline: 2px solid var(--holo); outline-offset: 0; box-shadow: 0 0 6px rgba(51, 181, 229, 0.8) !important; }
+:root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .wiz-btn.default) { color: var(--holo); }
+/* the action bar: solid #222 on Holo Dark, light grey with a grey rule on Holo Light, title 18sp */
+:root[data-kin][data-family="holo"] .masthead { background: #222222; border-bottom: 0; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7); }
+:root[data-kin][data-family="holo"][data-mode="light"] .masthead { background: #e4e4e4; border-bottom: 1px solid #c6c6c6; box-shadow: none; }
+:root[data-kin][data-family="holo"] .masthead h1 { font: 400 20px/28px var(--font-head); }
+:root[data-kin][data-family="holo"] .sticky-bar { background: #222222; border-bottom: 0; }
+:root[data-kin][data-family="holo"][data-mode="light"] .sticky-bar { background: #e4e4e4; border-bottom: 1px solid #c6c6c6; }
+/* panels: Holo surfaces are flat, divided by list dividers */
+:root[data-kin][data-family="holo"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .ballot) { background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px var(--holo-div); }
+:root[data-kin][data-family="holo"][data-mode="light"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .ballot) { background: #ffffff; }
+/* list rows: hairline dividers, pressed holo blue at 60%, the chosen row activated in the darker blue */
+:root[data-kin][data-family="holo"] .opts .opt { border-bottom: 1px solid var(--holo-div); min-height: 48px; }
+:root[data-kin][data-family="holo"] .opt:active { background: var(--holo-press); }
+:root[data-kin][data-family="holo"] .opts .opt:has(input[type="radio"]:checked) { background: var(--holo-act); }
+/* tabs: a thin blue rule under the strip, a thick bar under the chosen tab, hairline separators */
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] { border-bottom: 2px solid var(--holo-dk); gap: 0; }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button { min-height: 48px; border-bottom: 0; box-shadow: none; position: relative; border-radius: 0 !important; }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button + button::after { content: ""; position: absolute; inset-inline-start: 0; top: 12px; bottom: 12px; width: 1px; background: var(--holo-div); }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button[aria-checked="true"] { box-shadow: inset 0 -6px 0 var(--holo); }
+:root[data-kin][data-family="holo"] .seg[role="radiogroup"] button:active { background: var(--holo-press); }
+/* spinners: a rule along the bottom with the little triangle in the bottom-right corner */
+:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .wiz select, select) {
+  -webkit-appearance: none; appearance: none; min-height: 40px; padding: 0 24px 0 8px; border: 0;
+  background: linear-gradient(135deg, transparent 50%, var(--md-on-variant) 50%) right 2px bottom 4px / 8px 8px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) bottom / 100% 1px no-repeat;
+  color: var(--md-on-surface);
+}
+:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .wiz select, select):focus { outline: 0; background: linear-gradient(135deg, transparent 50%, var(--holo) 50%) right 2px bottom 4px / 8px 8px no-repeat, linear-gradient(var(--holo), var(--holo)) bottom / 100% 2px no-repeat; }
+/* checkboxes: a grey-rimmed dark box; checked, a holo-blue tick that overshoots it */
+:root[data-kin][data-family="holo"] input[type="checkbox"]:not(.opt input) {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 0 6px; flex: none; border: 1px solid #8a8a8a; border-radius: 2px !important; background: rgba(0, 0, 0, 0.4); vertical-align: middle; cursor: pointer;
+}
+:root[data-kin][data-family="holo"][data-mode="light"] input[type="checkbox"]:not(.opt input) { border-color: #9a9a9a; background: #ffffff; }
+:root[data-kin][data-family="holo"] input[type="checkbox"]:not(.opt input):checked {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L22 3' fill='none' stroke='%2333b5e5' stroke-width='3.4' stroke-linecap='square'/%3E%3C/svg%3E") 3px -3px / 22px 22px no-repeat, rgba(0, 0, 0, 0.4);
+  filter: drop-shadow(0 0 2px rgba(51, 181, 229, 0.6));
+}
+:root[data-kin][data-family="holo"][data-mode="light"] input[type="checkbox"]:not(.opt input):checked { background-color: #ffffff; }
+/* radio buttons outside the option lists */
+:root[data-kin][data-family="holo"] input[type="radio"]:not(.opt input) {
+  -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 0 6px; flex: none; border: 2px solid #8a8a8a; border-radius: 50% !important; background: transparent; vertical-align: middle;
+}
+:root[data-kin][data-family="holo"] input[type="radio"]:not(.opt input):checked { background: radial-gradient(circle, var(--holo) 0 5px, transparent 5.5px); box-shadow: 0 0 6px rgba(51, 181, 229, 0.7); }
+/* dialogs: dark #282828 (white on Holo Light), blue 22sp title over a 2dp blue divider */
+:root[data-family="holo"] .wk-material.wiz { background: #282828; }
+:root[data-family="holo"][data-mode="light"] .wk-material.wiz { background: #ffffff; }
+:root[data-family="holo"] .wk-material :is(.wiz-head h2, .wiz-welcome-body h2) { font: 400 22px/30px var(--font-head); }
+:root[data-family="holo"] .wk-material .wiz-btn { min-height: 48px; border-radius: 0 !important; }
+:root[data-family="holo"] .wk-material .wiz-btn:active:not(:disabled) { background: var(--holo-press) !important; }
+:root[data-kin][data-family="holo"] .tip { background: #282828; border: 0; box-shadow: 0 0 0 1px #000, 0 4px 12px rgba(0, 0, 0, 0.7); }
+:root[data-kin][data-family="holo"][data-mode="light"] .tip { background: #ffffff; box-shadow: 0 0 0 1px #c6c6c6, 0 4px 12px rgba(0, 0, 0, 0.25); }
+/* scroll bars: Holo's 4dp grey bars */
+:root[data-kin][data-family="holo"] ::-webkit-scrollbar { width: 4px; height: 4px; }
+:root[data-kin][data-family="holo"] ::-webkit-scrollbar-thumb { background: rgba(190, 190, 190, 0.5); border-radius: 0; }
+/* the results table: list dividers */
+:root[data-kin][data-family="holo"] table.tally :is(th, td) { border-bottom: 1px solid var(--holo-div); }
+:root[data-kin][data-family="holo"] table.tally thead th { color: var(--holo); font-weight: 700; text-transform: uppercase; font-size: 12px; border-bottom: 2px solid var(--holo-dk); }
+
+/* ── Marshmallow ────────────────────────────────────────────────────────────── */
+:root[data-kin][data-family="marshmallow"] {
+  --size: 14px;
+  --md-e1: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+  --md-e2: 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --md-e6: 0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12), 0 3px 5px -1px rgba(0, 0, 0, 0.2);
+  --md-e3: 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2);
+  --md-e5: 0 24px 38px 3px rgba(0, 0, 0, 0.14), 0 9px 46px 8px rgba(0, 0, 0, 0.12), 0 11px 15px -7px rgba(0, 0, 0, 0.2);
+  --mm-off: rgba(0, 0, 0, 0.54); --mm-line: rgba(0, 0, 0, 0.42); --mm-track-off: rgba(0, 0, 0, 0.26); --mm-press: rgba(153, 153, 153, 0.4); --mm-hover: rgba(158, 158, 158, 0.2);
+  --mm-row: #eeeeee; --mm-thumb-on: #ff4081;
+}
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] {
+  --mm-off: rgba(255, 255, 255, 0.7); --mm-line: rgba(255, 255, 255, 0.7); --mm-track-off: rgba(255, 255, 255, 0.3); --mm-press: rgba(204, 204, 204, 0.25); --mm-hover: rgba(204, 204, 204, 0.15);
+  --mm-row: rgba(255, 255, 255, 0.1); --mm-thumb-on: #f48fb1;
+  --md-e1: 0 2px 2px 0 rgba(0, 0, 0, 0.3), 0 3px 1px -2px rgba(0, 0, 0, 0.4), 0 1px 5px 0 rgba(0, 0, 0, 0.3);
+  --md-e5: 0 24px 38px 3px rgba(0, 0, 0, 0.4), 0 9px 46px 8px rgba(0, 0, 0, 0.3), 0 11px 15px -7px rgba(0, 0, 0, 0.5);
+}
+/* the app bar: 64dp on desktop under the 24dp status bar, Title type (20sp Medium) */
+:root[data-kin][data-family="marshmallow"] .masthead { min-height: 64px; box-shadow: inset 0 24px 0 var(--mm-status), var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] .masthead h1 { font: 500 20px/28px var(--font-head); letter-spacing: 0.02em; }
+:root[data-kin][data-family="marshmallow"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .canvass summary, .ballot-top) { font: 400 24px/32px var(--font-head); }
+:root[data-kin][data-family="marshmallow"] .contest-head { color: var(--md-on-variant); font: 500 14px/20px var(--font); }
+/* buttons: 36dp high, at least 88dp wide, 2dp corners, 14sp Medium capitals */
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button, .view-btns button, .night-btn) {
+  min-height: 36px; min-width: 88px; padding: 0 16px; border-radius: 2px !important; font: 500 14px/36px var(--font); letter-spacing: 0.01em; text-transform: uppercase;
+}
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button) { min-width: 64px; padding: 0 8px; }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):hover:not(:disabled) { background: var(--mm-hover); }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):active:not(:disabled) { background: var(--mm-press); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .ib-btn, .night-btn):hover:not(:disabled) { box-shadow: var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .ib-btn, .night-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
+:root[data-kin][data-family="marshmallow"] button:disabled { color: rgba(0, 0, 0, 0.26) !important; }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] button:disabled { color: rgba(255, 255, 255, 0.3) !important; }
+/* election night: a raised button in the accent colour (Material 1 had no extended FAB) */
+:root[data-kin][data-family="marshmallow"] .night-btn { border-radius: 2px !important; background: var(--mm-accent); color: #fff; box-shadow: var(--md-e1); }
+:root[data-kin][data-family="marshmallow"] .night-btn:hover { background: #f50057; }
+/* map zoom: white 2dp squares with a 2dp shadow, as maps drew them */
+:root[data-kin][data-family="marshmallow"] .zoom-btns button { width: 40px; min-width: 0; height: 40px; padding: 0; border-radius: 2px !important; background: var(--md-s-lowest); color: var(--mm-off); box-shadow: var(--md-e1); }
+/* tabs: a primary-coloured strip, 48dp, white capitals (inactive at 70%), 2dp accent indicator */
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] { background: var(--mm-bar); box-shadow: var(--md-e1); gap: 0; }
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] button { min-height: 48px; padding: 0 12px; color: rgba(255, 255, 255, 0.7); font: 500 13px/20px var(--font); white-space: nowrap; border-radius: 0 !important; }
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] button:hover { background: rgba(255, 255, 255, 0.1); }
+:root[data-kin][data-family="marshmallow"] .seg[role="radiogroup"] button[aria-checked="true"] { color: #fff; border-bottom-color: var(--mm-accent); }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] .seg[role="radiogroup"] button[aria-checked="true"] { color: #fff; }
+/* switch: the 34 × 14 track, a 20dp thumb, Material 1's colours */
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"] + .oval { width: 34px; background: var(--mm-track-off); }
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"]:checked + .oval { background: color-mix(in srgb, var(--mm-thumb-on) 50%, transparent); }
+:root[data-kin][data-family="marshmallow"] .opt input[type="checkbox"]:checked + .oval::after, :root[data-kin][data-family="marshmallow"] .opt:active input[type="checkbox"]:checked + .oval::after { left: 18px; background: var(--mm-thumb-on); }
+/* radio buttons and checkboxes: off at black 54% (white 70%), on in the accent */
+:root[data-kin][data-family="marshmallow"] .opts .opt input[type="radio"] + .oval { border-color: var(--mm-off); }
+:root[data-kin][data-family="marshmallow"] input[type="checkbox"]:not(.opt input) {
+  -webkit-appearance: none; appearance: none; position: relative; width: 18px; height: 18px; margin: 0 8px; flex: none; border: 2px solid var(--mm-off); border-radius: 2px !important; background: transparent; vertical-align: middle; cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+}
+:root[data-kin][data-family="marshmallow"] .masthead input[type="checkbox"]:not(.opt input) { border-color: rgba(255, 255, 255, 0.7); }
+:root[data-kin][data-family="marshmallow"] input[type="checkbox"]:not(.opt input):checked {
+  border-color: var(--mm-accent); background: var(--mm-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+}
+/* list rows: the selected row in Grey 200 (white 10% on dark), the label in the primary colour */
+:root[data-kin][data-family="marshmallow"] .opts .opt:has(input[type="radio"]:checked) { background: var(--mm-row); }
+:root[data-kin][data-family="marshmallow"] .opts .opt:has(input[type="radio"]:checked) > :not(.oval, input) { color: var(--md-primary); }
+:root[data-kin][data-family="marshmallow"] .opt:hover { background: var(--mm-row); }
+/* text fields: 1dp line at black 42%, 2dp on hover (87%), 2dp primary when focused */
+:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) { border-bottom: 1px solid var(--mm-line); font-size: 16px; padding-block: 8px; }
+:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):hover { border-bottom: 2px solid color-mix(in srgb, var(--md-on-surface) 87%, transparent); margin-bottom: -1px; }
+:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus { border-bottom: 2px solid var(--md-primary); margin-bottom: -1px; }
+/* drop-downs: the arrow_drop_down triangle on the right */
+:root[data-kin][data-family="marshmallow"] select { -webkit-appearance: none; appearance: none; padding-inline-end: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23757575'/%3E%3C/svg%3E") right 0 center / 24px 24px no-repeat transparent; }
+:root[data-kin][data-family="marshmallow"] .masthead select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23ffffff'/%3E%3C/svg%3E"); }
+/* sliders: the off part of the track at black 26% */
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(var(--fill-dir), var(--mm-accent) 0 var(--v, 50%), var(--mm-track-off) var(--v, 50%)); }
+:root[data-kin][data-family="marshmallow"] input[type="range"]::-moz-range-track { background: var(--mm-track-off); }
+/* tooltips with results are cards: white, 2dp corners, 8dp elevation */
+:root[data-kin][data-family="marshmallow"] .tip { background: var(--md-s-lowest); color: var(--md-on-surface); border: 0; box-shadow: var(--md-e3); padding: 16px; }
+:root[data-kin][data-family="marshmallow"] .tip * { color: inherit; }
+:root[data-kin][data-family="marshmallow"] .tip b:first-child { font: 500 16px/24px var(--font); }
+/* data tables: 12sp Medium headers at 54%, 48dp rows of 13sp, 12% dividers, Grey 200 on hover */
+:root[data-kin][data-family="marshmallow"] table.tally thead th { color: var(--md-on-variant); font: 500 12px/16px var(--font); height: 56px; }
+:root[data-kin][data-family="marshmallow"] table.tally :is(th, td) { border-bottom: 1px solid var(--md-outline-variant); }
+:root[data-kin][data-family="marshmallow"] table.tally tbody tr { height: 48px; font-size: 13px; }
+:root[data-kin][data-family="marshmallow"] table.tally tbody tr:hover { background: var(--mm-row); }
+/* dialogs: 24dp padding, 20sp Medium title, a 52dp action area with right-aligned flat buttons, 24dp elevation, black 50% scrim */
+:root[data-family="marshmallow"] .wiz-back.wk-material { background: rgba(0, 0, 0, 0.5); }
+:root[data-family="marshmallow"] .wk-material.wiz { border-radius: 2px !important; box-shadow: var(--md-e5); }
+:root[data-family="marshmallow"] .wk-material .wiz-head { padding: 24px 24px 0; }
+:root[data-family="marshmallow"] .wk-material :is(.wiz-head h2, .wiz-welcome-body h2) { margin: 0 0 20px; font: 500 20px/28px var(--font-head); }
+:root[data-family="marshmallow"] .wk-material .wiz-cmd { justify-content: flex-end; min-height: 52px; gap: 8px; padding: 8px; }
+:root[data-family="marshmallow"] .wk-material .wiz-btn { min-width: 64px; padding: 0 8px; background: transparent; color: var(--md-primary); box-shadow: none; }
+:root[data-family="marshmallow"] .wk-material .wiz-btn:hover:not(:disabled) { background: var(--mm-hover); }
+:root[data-family="marshmallow"] .wk-material .wiz-btn:active:not(:disabled) { background: var(--mm-press); }
+:root[data-family="marshmallow"][data-mode="dark"] .wk-material .wiz-btn { color: #ff4081; }
+/* the bars' own buttons are borderless: Holo's action-bar text actions (12sp bold capitals), Material 1's flat app-bar actions in white */
+:root[data-kin][data-family="holo"] .masthead button { min-height: 48px; padding: 0 12px; background: transparent !important; box-shadow: none !important; color: var(--md-on-surface) !important; font: 700 12px/48px var(--font) !important; text-transform: uppercase !important; letter-spacing: 0.02em; border-radius: 0 !important; }
+:root[data-kin][data-family="holo"] .masthead button + button { box-shadow: inset 1px 0 0 var(--holo-div) !important; }
+:root[data-kin][data-family="holo"] .masthead button:active { background: var(--holo-press) !important; }
+:root[data-kin][data-family="marshmallow"] .masthead button { background: transparent !important; box-shadow: none !important; color: #fff !important; min-width: 64px; padding: 0 8px; }
+:root[data-kin][data-family="marshmallow"] .masthead button:hover { background: rgba(255, 255, 255, 0.12) !important; }
+:root[data-kin][data-family="marshmallow"] .masthead button:active { background: rgba(255, 255, 255, 0.24) !important; }
+/* the masthead's drop-downs too */
+:root[data-kin][data-family="holo"] .masthead select { -webkit-appearance: none; appearance: none; padding: 0 24px 0 8px; border: 0 !important; background: linear-gradient(135deg, transparent 50%, var(--md-on-variant) 50%) right 2px bottom 4px / 8px 8px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) bottom / 100% 1px no-repeat !important; }
+:root[data-kin][data-family="marshmallow"] .masthead select { -webkit-appearance: none; appearance: none; padding-inline-end: 28px; border: 0 !important; border-bottom: 1px solid rgba(255, 255, 255, 0.7) !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23ffffff'/%3E%3C/svg%3E") right 0 center / 24px 24px no-repeat transparent !important; color: #fff; }
+/* the Set up dialog's radio buttons: 20dp ring at 54% (white 70%), accent ring and dot when on */
+:root[data-family="marshmallow"] .wk-material .wiz input[type="radio"] { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; flex: none; border: 2px solid var(--mm-off); border-radius: 50% !important; background: transparent; }
+:root[data-family="marshmallow"] .wk-material .wiz input[type="radio"]:checked { border-color: var(--mm-accent) !important; background: radial-gradient(circle, var(--mm-accent) 0 5px, transparent 5.5px) !important; box-shadow: none !important; }
+:root[data-family="marshmallow"] .wk-material .wiz input[type="radio"]::before, :root[data-family="marshmallow"] .wk-material .wiz input[type="radio"]::after { content: none !important; }
+:root[data-family="marshmallow"][data-mode="dark"] .wk-material .wiz-btn, :root[data-family="marshmallow"][data-mode="dark"] .wk-material .wiz-btn.default { color: #ff4081; }

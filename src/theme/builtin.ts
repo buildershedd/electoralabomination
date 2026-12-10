@@ -135,7 +135,7 @@ export const BUILTIN: BuiltinStyle[] = [
   // (#33b5e5) for focus and selection, thin blue underlines on fields and tabs, action bars
   {
     id: "holo", label: "theme.holo", dark: true, pair: "holo-light",
-    colors: { background: "#101010", text: "#ffffff", textMuted: "#bebebe", rule: "#33b5e5", line: "#3a3a3a", panel: "#1c1c1c", ballot: "#161616", emptyTile: "#2c2c2c", tieTile: "#555555", focus: "#33b5e5", hover: "rgba(51,181,229,0.2)", selected: "rgba(51,181,229,0.4)", danger: "#ff4444" },
+    colors: { background: "#000000", text: "#ffffff", textMuted: "#bebebe", rule: "#33b5e5", line: "#3a3a3a", panel: "#1c1c1c", ballot: "#161616", emptyTile: "#2c2c2c", tieTile: "#555555", focus: "#33b5e5", hover: "rgba(51,181,229,0.2)", selected: "rgba(51,181,229,0.4)", danger: "#ff4444" },
     type: { googleFonts: ["Roboto:wght@300;400;500;700"], body: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", headings: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", figures: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", size: 15 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#101010", softLine: "rgba(255,255,255,0.28)", grid: "rgba(255,255,255,0.12)", halo: "#101010", fadeTo: "#101010", fade: 0.62, fadedTile: "#202020", look: { border: 1, coast: { color: "#33b5e5", width: 1 } } },
@@ -151,14 +151,14 @@ export const BUILTIN: BuiltinStyle[] = [
   // 2dp corners, indigo primary with a pink accent, Roboto, ripples, a coloured app bar and a FAB
   {
     id: "marshmallow", label: "theme.marshmallow", dark: false, night: "marshmallow-dark",
-    colors: { background: "#fafafa", text: "rgba(0,0,0,0.87)", textMuted: "rgba(0,0,0,0.54)", rule: "#3f51b5", line: "#e0e0e0", panel: "#ffffff", ballot: "#ffffff", emptyTile: "#eeeeee", tieTile: "#bdbdbd", focus: "#ff4081", hover: "rgba(0,0,0,0.06)", selected: "#e8eaf6", danger: "#f44336" },
+    colors: { background: "#fafafa", text: "rgba(0,0,0,0.87)", textMuted: "rgba(0,0,0,0.54)", rule: "#3f51b5", line: "#e0e0e0", panel: "#ffffff", ballot: "#ffffff", emptyTile: "#eeeeee", tieTile: "#bdbdbd", focus: "#ff4081", hover: "rgba(0,0,0,0.06)", selected: "#eeeeee", danger: "#f44336" },
     type: { googleFonts: ["Roboto:wght@300;400;500;700"], body: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", headings: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", figures: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", size: 15 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#ffffff", softLine: "rgba(0,0,0,0.26)", grid: "rgba(0,0,0,0.1)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#f2f2f2", look: { shadow: { color: "rgba(0,0,0,0.24)", blur: 4, dy: 2 } } },
   },
   {
     id: "marshmallow-dark", label: "theme.marshmallow", dark: true, hidden: true,
-    colors: { background: "#303030", text: "#ffffff", textMuted: "rgba(255,255,255,0.7)", rule: "#7986cb", line: "#4a4a4a", panel: "#424242", ballot: "#424242", emptyTile: "#555555", tieTile: "#757575", focus: "#ff4081", hover: "rgba(255,255,255,0.08)", selected: "#3949ab", danger: "#ef5350" },
+    colors: { background: "#303030", text: "#ffffff", textMuted: "rgba(255,255,255,0.7)", rule: "#7986cb", line: "#4a4a4a", panel: "#424242", ballot: "#424242", emptyTile: "#555555", tieTile: "#757575", focus: "#ff4081", hover: "rgba(255,255,255,0.08)", selected: "rgba(255,255,255,0.1)", danger: "#ef5350" },
     type: { googleFonts: ["Roboto:wght@300;400;500;700"], body: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", headings: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", figures: "Roboto, \"Droid Sans\", \"Segoe UI\", system-ui, sans-serif", size: 15 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#424242", softLine: "rgba(255,255,255,0.28)", grid: "rgba(255,255,255,0.12)", halo: "#424242", fadeTo: "#424242", fade: 0.6, fadedTile: "#4a4a4a", look: { shadow: { color: "rgba(0,0,0,0.5)", blur: 4, dy: 2 } } },
