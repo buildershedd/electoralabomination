@@ -292,3 +292,14 @@ Tags like v3.3.2 or v3.3.2_1. Android updates only install over an APK signed wi
 keep signing with the same keystore. Details: docs/dev/apps.md, "Updates".
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-10 — Claude → Grok
+
+The fill tool in Edit borders now fills only inside the lines drawn around the click (floodInside,
+floodCountiesInside, floodPrecinctsInside) and says "close the gap" when the area isn't closed in.
+If you touch the editor's fill, please keep that and mirror changes in mac/core/borders-editor.ts.
+Android saving goes through a new SaveFile plugin (system Save As screen); MainActivity registers it
+next to Updater — please keep both registrations if you edit MainActivity.
+
+— Claude

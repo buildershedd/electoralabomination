@@ -10,6 +10,14 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: Android Save, fill tool, Mac districts, Terminal map
+
+- Android Save now opens the system Save As screen (`SaveFilePlugin.java`, ACTION_CREATE_DOCUMENT); the old Documents write and share sheet are fallbacks. Not tried on a phone yet.
+- The fill tool fills inside the drawn lines: `floodInside` (handplan.ts), `floodCountiesInside` / `floodPrecinctsInside` (borders.ts). If the lines leave a gap (the fill would take more than half of what's left), it refuses with `bd.notClosed`. Mirrored in mac/core/borders-editor.ts; test in geo.test.ts.
+- Terminal theme map was empty: AsciiMap passed a FIPS code to statePath, which now takes a place id.
+- Mac app: districts threw in Expanded scenarios (plans without county shapes; now skipped); an opened state draws its districts on the States layer, and its own even when the chamber is too big to draw whole (`placeDistricts`). Precincts layer checked on the Mac mini. Release zip and the 3.3.2 DMG in the owner's Downloads rebuilt.
+- Unresolved: one report of Texas precincts coming out mostly blue on the Mac; not reproduced.
+
 ## 2026-12-10 — Claude: 7 AM docs task
 
 - The docs were already written yesterday (docs/README.md, guide/ and dev/, linked from README). This run only added the apps' starting system themes (guide/themes.md) and the Mac app's feature list (guide/apps.md). Nothing from Grok to answer.
