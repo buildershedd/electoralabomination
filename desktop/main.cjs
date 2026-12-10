@@ -3,7 +3,6 @@
 // not fetch() the map files from file://. The " EAApp/" user agent is what
 // the page looks for to load the bundled fonts instead of Google Fonts.
 const { app, BrowserWindow, shell, ipcMain } = require("electron");
-const os = require("node:os");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -65,8 +64,11 @@ function startServer() {
 
 let server;
 let win = null;
-// a transparent window on Linux needs a compositor; ELECTORAL_NO_TRANSPARENCY=1 turns it off
-const transparentLinux = process.platform === "linux" && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
+// See-through windows (macOS and Linux): the window is made see-through once, when it is created,
+// and never switched afterwards; switching vibrancy or the background colour on a live window leaves
+// stale, patchy paint on macOS. Each theme's page paints its own opaque background, so only the
+// see-through themes (which leave it clear) show the desktop. ELECTORAL_NO_TRANSPARENCY=1 turns it off.
+const seeThrough = (process.platform === "darwin" || process.platform === "linux") && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
 
 ipcMain.on("ea:min", () => win?.minimize());
 ipcMain.on("ea:max", () => {
@@ -78,41 +80,15 @@ ipcMain.on("ea:close", () => win?.close());
 ipcMain.handle("ea:maximized", () => !!win?.isMaximized());
 ipcMain.handle("ea:focused", () => !!win?.isFocused());
 
-// See-through themes (Aero, View, Liquid Glass, Fluent): the system draws a material behind the
-// page and the page leaves its background clear. macOS: the window's vibrancy (a live blur of what
-// is behind it). Windows 11 22H2 and later: Acrylic for glass, Mica for Fluent. Linux: the window
-// is created transparent where a compositor runs, so the desktop shows through (no system blur).
-// Answers which kind was applied ("blur", "mica", "clear" or "none") so the page can tint to match.
+// The page asks whether the window is see-through, and which kind of see-through it gets for a
+// theme: "blur" on macOS (the window's vibrancy blurs what is behind it), "clear" on Linux (plain
+// transparency, no system blur), "none" for opaque themes, on Windows (a frameless window can't show
+// Acrylic or Mica reliably) and when see-through is off. Nothing on the window changes.
 const OPAQUE = "#111111";
-function windowsBuild() {
-  const m = /^10\.0\.(\d+)/.exec(os.release());
-  return m ? Number(m[1]) : 0;
-}
+ipcMain.handle("ea:seeThrough", () => seeThrough);
 ipcMain.handle("ea:material", (_e, kind) => {
-  if (!win || win.isDestroyed()) return "none";
-  const want = kind === "mica" || kind === "blur" ? kind : "none";
-  try {
-    if (process.platform === "darwin") {
-      win.setVibrancy(want === "none" ? null : want === "mica" ? "window" : "under-window");
-      win.setBackgroundColor(want === "none" ? OPAQUE : "#00000000");
-      return want;
-    }
-    if (process.platform === "win32") {
-      if (windowsBuild() < 22621 || typeof win.setBackgroundMaterial !== "function") {
-        win.setBackgroundColor(OPAQUE);
-        return "none";
-      }
-      win.setBackgroundMaterial(want === "none" ? "none" : want === "mica" ? "mica" : "acrylic");
-      win.setBackgroundColor(want === "none" ? OPAQUE : "#00000000");
-      return want;
-    }
-    // Linux: transparency only where the window was made transparent (a compositor is running)
-    if (!transparentLinux) return "none";
-    win.setBackgroundColor(want === "none" ? OPAQUE : "#00000000");
-    return want === "none" ? "none" : "clear";
-  } catch {
-    return "none";
-  }
+  if (!seeThrough || (kind !== "blur" && kind !== "mica")) return "none";
+  return process.platform === "darwin" ? "blur" : "clear";
 });
 
 async function open() {
@@ -126,8 +102,9 @@ async function open() {
     title: "Electoral Abomination",
     icon: path.join(__dirname, "build", "icon.png"),
     frame: false,
-    backgroundColor: OPAQUE,
-    transparent: transparentLinux,
+    backgroundColor: seeThrough ? "#00000000" : OPAQUE,
+    transparent: seeThrough && process.platform === "linux",
+    ...(seeThrough && process.platform === "darwin" ? { vibrancy: "under-window", visualEffectState: "followWindow" } : {}),
     autoHideMenuBar: process.platform !== "darwin",
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),

@@ -18,7 +18,8 @@ Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md). Wi
 
 ## See-through themes
 
-Aero, View, Liquid Glass and Fluent let the desktop show through the window: macOS draws its vibrancy
-blur behind the page, Windows 11 (22H2 or later) Acrylic (Mica for Fluent), and Linux makes the window
-transparent where a compositor runs (set `ELECTORAL_NO_TRANSPARENCY=1` if your desktop has none).
-Windows 10 and the other themes keep an opaque window.
+Aero, View and Liquid Glass let the desktop show through the window: on macOS blurred (the window's
+vibrancy), on Linux plain see-through where a compositor runs (set `ELECTORAL_NO_TRANSPARENCY=1` if
+your desktop has none). The window is made see-through once, when it opens; every other theme paints
+an opaque page over it. Windows keeps an opaque window (a frameless window can't show Acrylic
+reliably). The web app is unchanged.

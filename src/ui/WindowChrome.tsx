@@ -14,15 +14,14 @@ interface EaWindow {
   setOnMaximized: (fn: (v: boolean) => void) => void;
   setOnFocus?: (fn: (v: boolean) => void) => void;
   material?: (kind: string) => Promise<string>;
+  seeThrough?: () => Promise<boolean>;
 }
 
-/** Which system material a theme wants behind the window: glass themes a blur, Fluent Mica. */
-function materialFor(root: HTMLElement): "blur" | "mica" | "none" {
+/** Which themes show the desktop through the window: the glass ones (Aero, View, Liquid Glass). */
+function materialFor(root: HTMLElement): "blur" | "none" {
   const theme = root.dataset.theme ?? "";
   const family = root.dataset.family ?? "";
-  if (theme === "aero" || theme === "view" || family === "glass") return "blur";
-  if (family === "fluent") return "mica";
-  return "none";
+  return theme === "aero" || theme === "view" || family === "glass" ? "blur" : "none";
 }
 
 function api(): EaWindow | null {
@@ -46,10 +45,11 @@ export function WindowChrome() {
     };
   }, [win]);
   // see-through themes: ask the window for its material whenever the theme changes, and mark the
-  // page with what the system gave (desk-blur, desk-mica or desk-clear) so it leaves its own backdrop clear
+  // page with what it gets (desk-blur on macOS, desk-clear on Linux) so it leaves its own backdrop clear
   useEffect(() => {
     if (!win?.material) return;
     const root = document.documentElement;
+    void win.seeThrough?.().then((on) => root.classList.toggle("ea-see", !!on), () => {});
     let asked = "";
     const sync = () => {
       const want = materialFor(root);
@@ -57,8 +57,8 @@ export function WindowChrome() {
       asked = want;
       void win.material!(want).then((got) => {
         if (asked !== want) return;
-        root.classList.remove("desk-blur", "desk-mica", "desk-clear");
-        if (got === "blur" || got === "mica" || got === "clear") root.classList.add(`desk-${got}`);
+        root.classList.remove("desk-blur", "desk-clear");
+        if (got === "blur" || got === "clear") root.classList.add(`desk-${got}`);
       }, () => {});
     };
     sync();

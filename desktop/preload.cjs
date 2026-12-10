@@ -25,7 +25,9 @@ contextBridge.exposeInMainWorld("eaWindow", {
   setOnMaximized(fn) {
     onMax = typeof fn === "function" ? fn : () => {};
   },
-  /** Ask for a system material behind the page: "blur", "mica" or "none". Resolves to the kind applied. */
+  /** Whether the window was made see-through (macOS, Linux). */
+  seeThrough() { return ipcRenderer.invoke("ea:seeThrough"); },
+  /** Which see-through a theme gets ("blur", "clear" or "none"); the window itself never changes. */
   material(kind) {
     return ipcRenderer.invoke("ea:material", String(kind));
   },

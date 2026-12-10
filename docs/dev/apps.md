@@ -37,11 +37,13 @@ A Capacitor app around the static site, with all data and every theme's fonts in
 
 Electron around the same offline site (`mobile/www`): `main.cjs` opens a frameless window,
 `preload.cjs` exposes window controls, and `ui/WindowChrome.tsx` draws the title bar and window
-buttons in the current theme's style. See-through themes ask for a system material behind the page
-(`eaWindow.material`): Aero, View and Liquid Glass a blur (macOS vibrancy, Windows 11 Acrylic),
-Fluent Mica; on Linux the window is transparent where a compositor runs (no blur;
-`ELECTORAL_NO_TRANSPARENCY=1` turns it off). The page then marks `<html>` with `desk-blur`,
-`desk-mica` or `desk-clear` and swaps its own backdrop for a tint (`themes-chrome.css`). `npm run pack` makes a Linux AppImage and a macOS zip;
+buttons in the current theme's style. The window is made see-through once, at start: macOS vibrancy, Linux transparency where a
+compositor runs (`ELECTORAL_NO_TRANSPARENCY=1` turns it off), Windows stays opaque. It is never
+switched afterwards (switching on a live window left stale, patchy paint). The page marks `<html>`
+`ea-see`, every theme paints its own opaque page, and Aero, View and Liquid Glass ask
+`eaWindow.material` and get `desk-blur` (macOS) or `desk-clear` (Linux): they swap their backdrop
+for a tint and drop backdrop filters, which can't see the desktop (`themes-chrome.css`). The web app
+never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
 `npm run pack:win` makes the Windows installer and zip.
 
 ## The builder (`tools/builder/`)
