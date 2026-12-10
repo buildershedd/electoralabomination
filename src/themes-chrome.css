@@ -252,3 +252,21 @@
 :root[data-theme="contrast"] .ea-chrome button:hover { background: #fff; color: #000; }
 :root[data-theme="contrast"] .ea-chrome .ea-close { background: #ffe500; color: #000; }
 :root[data-theme="contrast"] .ea-chrome .ea-close:hover { background: #fff; color: #000; }
+
+/* ── The desktop window seen through (desktop/main.cjs, WindowChrome.tsx) ──
+   desk-blur: the system blurs what is behind the window (macOS vibrancy, Windows 11 Acrylic);
+   desk-mica: Windows 11 Mica (macOS: the window material); desk-clear: plain transparency (Linux).
+   The page drops its own backdrop for a light tint, so the desktop shows through the glass; panels,
+   cards and text keep their own surfaces. */
+:root:is(.desk-blur, .desk-mica, .desk-clear):is([data-theme="aero"], [data-theme="view"], [data-family="glass"], [data-family="fluent"]) { background: transparent !important; }
+:root.desk-blur:is([data-theme="aero"], [data-theme="view"]) body { background: linear-gradient(rgba(64, 120, 180, 0.18), rgba(20, 60, 110, 0.28)) fixed !important; }
+:root.desk-blur[data-theme="glass"] body { background: rgba(238, 241, 248, 0.32) !important; }
+:root.desk-blur[data-theme="glass-dark"] body { background: rgba(5, 6, 9, 0.36) !important; }
+:root.desk-mica[data-family="fluent"] body { background: transparent !important; }
+/* without a system blur (Linux), more tint so text stays readable over a busy desktop */
+:root.desk-clear:is([data-theme="aero"], [data-theme="view"]) body { background: linear-gradient(rgba(64, 120, 180, 0.62), rgba(20, 60, 110, 0.72)) fixed !important; }
+:root.desk-clear[data-theme="glass"] body { background: rgba(238, 241, 248, 0.78) !important; }
+:root.desk-clear[data-theme="glass-dark"] body { background: rgba(5, 6, 9, 0.8) !important; }
+:root.desk-clear[data-family="fluent"] body { background: color-mix(in srgb, var(--fl-mica, #f3f3f3) 88%, transparent) !important; }
+/* Liquid Glass's colour blobs belong to its own backdrop: with the desktop behind, they go */
+:root:is(.desk-blur, .desk-clear)[data-family="glass"] body::after { content: none !important; }

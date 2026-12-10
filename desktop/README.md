@@ -15,3 +15,10 @@ The window has no system frame. Minimize, maximize and close are drawn in the pa
 colours of whichever theme is on.
 
 Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md). Windows builds: `npm run pack:win` (the installer needs Wine off Windows; the zip doesn't).
+
+## See-through themes
+
+Aero, View, Liquid Glass and Fluent let the desktop show through the window: macOS draws its vibrancy
+blur behind the page, Windows 11 (22H2 or later) Acrylic (Mica for Fluent), and Linux makes the window
+transparent where a compositor runs (set `ELECTORAL_NO_TRANSPARENCY=1` if your desktop has none).
+Windows 10 and the other themes keep an opaque window.

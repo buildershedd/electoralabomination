@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld("eaWindow", {
   setOnMaximized(fn) {
     onMax = typeof fn === "function" ? fn : () => {};
   },
+  /** Ask for a system material behind the page: "blur", "mica" or "none". Resolves to the kind applied. */
+  material(kind) {
+    return ipcRenderer.invoke("ea:material", String(kind));
+  },
   setOnFocus(fn) {
     onFocus = typeof fn === "function" ? fn : () => {};
   },

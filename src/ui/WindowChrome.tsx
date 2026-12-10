@@ -13,6 +13,16 @@ interface EaWindow {
   focused?: () => Promise<boolean>;
   setOnMaximized: (fn: (v: boolean) => void) => void;
   setOnFocus?: (fn: (v: boolean) => void) => void;
+  material?: (kind: string) => Promise<string>;
+}
+
+/** Which system material a theme wants behind the window: glass themes a blur, Fluent Mica. */
+function materialFor(root: HTMLElement): "blur" | "mica" | "none" {
+  const theme = root.dataset.theme ?? "";
+  const family = root.dataset.family ?? "";
+  if (theme === "aero" || theme === "view" || family === "glass") return "blur";
+  if (family === "fluent") return "mica";
+  return "none";
 }
 
 function api(): EaWindow | null {
@@ -34,6 +44,27 @@ export function WindowChrome() {
       win.setOnMaximized(() => {});
       win.setOnFocus?.(() => {});
     };
+  }, [win]);
+  // see-through themes: ask the window for its material whenever the theme changes, and mark the
+  // page with what the system gave (desk-blur, desk-mica or desk-clear) so it leaves its own backdrop clear
+  useEffect(() => {
+    if (!win?.material) return;
+    const root = document.documentElement;
+    let asked = "";
+    const sync = () => {
+      const want = materialFor(root);
+      if (want === asked) return;
+      asked = want;
+      void win.material!(want).then((got) => {
+        if (asked !== want) return;
+        root.classList.remove("desk-blur", "desk-mica", "desk-clear");
+        if (got === "blur" || got === "mica" || got === "clear") root.classList.add(`desk-${got}`);
+      }, () => {});
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-family", "data-mode"] });
+    return () => mo.disconnect();
   }, [win]);
   useEffect(() => {
     if (!win) return;
