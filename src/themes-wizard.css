@@ -1138,3 +1138,69 @@
 .wiz-party { grid-template-columns: minmax(7.5em, 1fr) auto minmax(110px, 150px); }
 :root[data-family="glass"] .wk-glass .wiz-party { gap: 8px; grid-template-columns: minmax(8.5em, 1fr) auto minmax(100px, 140px); }
 :root[data-family="glass"] .wk-glass .wiz-party > label:first-child { gap: 10px; }
+
+/* ── The formula picker (.wiz-seg) in each system's own idiom ──
+   (the generic look, a black block for the chosen one, was showing through in every theme) */
+.wiz-seg button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; z-index: 2; }
+/* Windows 7: joined command buttons; the chosen one stays pressed (deep blue) */
+.wk-aero .wiz-seg button { height: 23px; min-height: 0; padding: 0 10px; border: 1px solid #707070; border-radius: 0; color: #000; font: 400 12px/1 var(--font); background: linear-gradient(#f2f2f2, #ebebeb 48%, #dddddd 50%, #cfcfcf); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); }
+.wk-aero .wiz-seg button:first-child { border-radius: 3px 0 0 3px; }
+.wk-aero .wiz-seg button:last-child { border-radius: 0 3px 3px 0; }
+.wk-aero .wiz-seg button:hover { border-color: #3c7fb1; background: linear-gradient(#eaf6fd, #d9f0fc 48%, #bee6fd 50%, #a7d9f5); }
+.wk-aero .wiz-seg button[aria-checked="true"] { border-color: #2c628b; color: #000; background: linear-gradient(#e5f4fc, #c4e5f6 48%, #98d1ef 50%, #68b3db); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3); }
+.wk-aero .wiz-seg button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+/* Windows 98/2000: toggle buttons; the chosen one sunk in on the light checker */
+.wk-win97 .wiz-seg button { height: 23px; min-height: 0; padding: 0 8px; border: 0; background: #d4d0c8; color: #000; font: 400 11px/1 var(--font); box-shadow: inset -1px -1px #404040, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #d4d0c8; }
+.wk-win97 .wiz-seg button[aria-checked="true"] { color: #000; background: repeating-conic-gradient(#fff 0 25%, #d4d0c8 0 50%) 0 0 / 2px 2px; box-shadow: inset 1px 1px #404040, inset -1px -1px #fff, inset 2px 2px #808080; padding: 1px 7px 0 9px; }
+.wk-win97 .wiz-seg button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+/* Windows 8: square outlined buttons; the chosen one filled white */
+.wk-metro .wiz-seg { gap: 8px; }
+.wk-metro .wiz-seg button { min-height: 32px; margin: 0; padding: 0 14px; border: 2px solid #fff; background: transparent; color: #fff; font: 600 14px/1 var(--font); }
+.wk-metro .wiz-seg button:hover { background: rgba(255, 255, 255, 0.2); }
+.wk-metro .wiz-seg button[aria-checked="true"] { border-color: #fff; background: #fff; color: var(--mt-accent, #1ba1e2); }
+/* Windows 11: a segmented control: a quiet track with the chosen segment raised as a card */
+.wk-fluent .wiz-seg { gap: 2px; padding: 2px; border: 1px solid var(--fl-stroke, rgba(0, 0, 0, 0.08)); border-radius: 6px; background: var(--fl-subtle, rgba(0, 0, 0, 0.04)); }
+.wk-fluent .wiz-seg button { min-height: 28px; margin: 0; padding: 0 12px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--ink); font: 400 14px/20px var(--font); }
+.wk-fluent .wiz-seg button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.wk-fluent .wiz-seg button[aria-checked="true"] { border-color: var(--fl-stroke, rgba(0, 0, 0, 0.06)); background: var(--fl-card, #fff); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 -2px 0 var(--fl-accent, #005fb8); }
+/* Mac OS X: joined gel segments; the chosen one in blue gel */
+.wk-aqua .wiz-seg button { height: 21px; min-height: 0; padding: 0 12px; border: 1px solid #7d7d7d; border-radius: 0; color: #000; font: 400 13px/19px var(--font); background: linear-gradient(#fefefe, #f0f0f0 40%, #d8d8d8 52%, #e6e6e6 75%, #fff); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95); }
+.wk-aqua .wiz-seg button:first-child { border-radius: 11px 0 0 11px; padding-inline-start: 14px; }
+.wk-aqua .wiz-seg button:last-child { border-radius: 0 11px 11px 0; padding-inline-end: 14px; }
+.wk-aqua .wiz-seg button[aria-checked="true"] { border-color: #2c5fb3; color: #000; background: linear-gradient(#bfdcff, #7db3ff 45%, #3d86f2 55%, #8cc4ff); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+/* iOS 26: a gray capsule track with the chosen segment as a raised glass capsule */
+:root[data-family="glass"] .wk-glass .wiz-seg { gap: 0; padding: 2px; border-radius: 999px; background: rgba(120, 120, 128, 0.16); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.4); }
+:root[data-theme="glass-dark"] .wk-glass .wiz-seg { background: rgba(120, 120, 128, 0.3); }
+:root[data-family="glass"] .wk-glass .wiz-seg button { min-height: 30px; margin: 0; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 590 14px/18px var(--font); transition: background-color 0.25s, box-shadow 0.25s, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+:root[data-family="glass"] .wk-glass .wiz-seg button[aria-checked="true"] { background: rgba(255, 255, 255, 0.92); color: var(--ink); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 0 1px 1px #fff, 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04); }
+:root[data-theme="glass-dark"] .wk-glass .wiz-seg button[aria-checked="true"] { background: rgba(120, 120, 128, 0.6); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 3px 8px rgba(0, 0, 0, 0.3); }
+:root[data-family="glass"] .wk-glass .wiz-seg button:active { transform: scale(1.06); }
+/* GNOME: linked buttons; the chosen one checked (darker) */
+.wk-adwaita .wiz-seg button { min-height: 34px; margin: 0; padding: 0 14px; border: 0; border-radius: 0; background: var(--adw-btn, rgba(0, 0, 6, 0.1)); color: var(--adw-fg, var(--ink)); font: 700 14px/34px var(--font); box-shadow: inset -1px 0 0 color-mix(in srgb, var(--adw-fg, #000) 8%, transparent); }
+.wk-adwaita .wiz-seg button:first-child { border-radius: 6px 0 0 6px; }
+.wk-adwaita .wiz-seg button:last-child { border-radius: 0 6px 6px 0; box-shadow: none; }
+.wk-adwaita .wiz-seg button:hover { background: var(--adw-btn-hover, rgba(0, 0, 6, 0.15)); }
+.wk-adwaita .wiz-seg button[aria-checked="true"] { background: var(--adw-btn-on, rgba(0, 0, 6, 0.25)); color: var(--adw-fg, var(--ink)); }
+/* Material You: outlined segmented buttons; the chosen one tonal with a check */
+.wk-material .wiz-seg button { min-height: 40px; padding: 0 14px; border: 1px solid var(--md-outline, #79747e); border-radius: 0; background: transparent; color: var(--md-on-surface, var(--ink)); font: 500 14px/20px var(--font); }
+.wk-material .wiz-seg button:first-child { border-radius: 20px 0 0 20px; }
+.wk-material .wiz-seg button:last-child { border-radius: 0 20px 20px 0; }
+.wk-material .wiz-seg button[aria-checked="true"] { border-color: var(--md-outline, #79747e); background: var(--md-secondary-container, #e8def8); color: var(--md-on-secondary-container, #1d192b); }
+.wk-material .wiz-seg button[aria-checked="true"]::before { content: "✓ "; }
+/* Holo: borderless tabs with the blue bar under the chosen one */
+:root[data-family="holo"] .wk-material .wiz-seg { border-bottom: 1px solid var(--holo, #33b5e5); }
+:root[data-family="holo"] .wk-material .wiz-seg button { min-height: 40px; border: 0; border-radius: 0 !important; background: transparent; color: var(--md-on-variant); font: 700 12px/20px var(--font); text-transform: uppercase; }
+:root[data-family="holo"] .wk-material .wiz-seg button[aria-checked="true"] { background: transparent; color: var(--md-on-surface); box-shadow: inset 0 -4px 0 var(--holo, #33b5e5); }
+:root[data-family="holo"] .wk-material .wiz-seg button[aria-checked="true"]::before { content: none; }
+/* Material 1: flat toggle buttons in capitals; the chosen one tinted in the primary colour */
+:root[data-family="marshmallow"] .wk-material .wiz-seg { box-shadow: var(--md-e1); border-radius: 2px; }
+:root[data-family="marshmallow"] .wk-material .wiz-seg button { min-height: 36px; border: 0; border-radius: 0 !important; background: var(--md-s-lowest); color: var(--md-on-variant); font: 500 13px/20px var(--font); text-transform: uppercase; }
+:root[data-family="marshmallow"] .wk-material .wiz-seg button + button { border-inline-start: 1px solid var(--md-outline-variant); }
+:root[data-family="marshmallow"] .wk-material .wiz-seg button[aria-checked="true"] { background: color-mix(in srgb, var(--md-primary) 14%, var(--md-s-lowest)); color: var(--md-primary); }
+:root[data-family="marshmallow"] .wk-material .wiz-seg button[aria-checked="true"]::before { content: none; }
+/* DOS setup: bracketed choices; the chosen one in reverse video */
+.wk-dos .wiz-seg { gap: 1ch; }
+.wk-dos .wiz-seg button { min-height: 0; height: auto; margin: 0; padding: 0 1ch; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; }
+.wk-dos .wiz-seg button::before { content: "[ "; }
+.wk-dos .wiz-seg button::after { content: " ]"; }
+.wk-dos .wiz-seg button[aria-checked="true"] { background: #aaaaaa; color: #0000aa; }
