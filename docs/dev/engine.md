@@ -1,0 +1,112 @@
+# The engine
+
+[Documentation home](../README.md)
+
+Everything in `src/engine/` is pure TypeScript with no DOM, so it runs in the browser, in Node tests
+and in the Mac app's JavaScriptCore.
+
+| File | What it does |
+|---|---|
+| `types.ts` | Shared types: `Settings`, `PartyDef`, `EntityDef`, `EntityResult`, `RunResult`, tickets |
+| `simulate.ts` | `Simulator`: runs a scenario for every place, hooks up drawn districts, counts precincts |
+| `apportion.ts` | Huntington–Hill apportionment and the size rules (Wyoming, cube root, 1 per 30,000) |
+| `votes.ts` | The anchored spatial vote model |
+| `issues.ts` | Advanced mode's issue and voter-group model |
+| `allocate.ts` | D'Hondt, Sainte-Laguë, largest remainder, thresholds, plurality |
+| `districts.ts` | Statistical districts (before a map is loaded, and for places without one) |
+| `redistrict.ts` | The precinct graph and the districting algorithm; unit-level swings |
+| `premade.ts` | The binary format of premade plans, and decoding one to a `Plan` |
+| `geo.ts` | County and precinct-unit decoding, polygon helpers |
+| `borders.ts` | Edited state borders: moves, new and deleted states, the border map, flood fills |
+| `handplan.ts` | Hand-drawn districts: figures, balancing, gerrymandering, flood fill |
+| `night.ts` | The election-night count |
+| `tickets.ts` | Presidential tickets: home-state bonuses and divergence |
+| `math.ts` | Inverse normal, Halton sequence, hashing |
+| `defaults.ts` | Default settings and the house-size presets |
+
+## Apportionment
+
+Huntington–Hill: every state gets one seat, then seats go by priority pop / √(n(n+1)).
+Implemented as a divisor method with geometric-mean rounding and a bisection search on the divisor,
+so 100,000 seats cost the same as 435. The presets come from the size rules in `sizeRules`.
+
+## The vote model
+
+`votes.ts` is a spatial mixed-logit model anchored to real results:
+
+- Each state is a cloud of quasi-random voters (a Halton sequence) around its ideology centre.
+- A voter's utility for a party falls with the importance-weighted squared distance on the three axes,
+  plus a per-state party constant α.
+- The α's are fitted so the default parties reproduce the certified 2024 result exactly. Any change
+  (moving, removing or adding a party, the two-party squeeze) then moves votes the way the spatial
+  model says, starting from reality.
+- Removing a party drops it from every voter's choice set: its voters go to whichever parties they
+  are closest to.
+- **Ideology only** drops the per-state constants: one national constant per party, each place on
+  the line between the two big parties where its lean puts it. Expanded places always work this way.
+- **2026 midterms** fits the constants to each state's 2026 House vote.
+- A new party's strength in a state uses the state's own third-party openness, held within one logit
+  step of the typical state (`NEW_PARTY_BAND`), so one odd year doesn't decide it.
+
+**Advanced mode** (`issues.ts`) replaces the axes: each place votes as a mix of voter groups, each
+choosing by issue appeal (squared distance between stances and the group's preferences, weighted by
+the era's importance and the user's weights) plus the place's party constants, fitted so the era's
+default parties reproduce the place's result.
+
+## Below the state
+
+Districts, counties and precincts each vote by their own ideology position (`areaIdeology`,
+`fitAreas`): placed between the two big parties by their own 2024 vote, nudged progressive or
+traditional by density, fitted to their own result, then re-balanced so they add up to the state.
+
+**Precinct counting**: once a state's precinct units are loaded, the simulator gives every precinct
+whole votes per party (from its share and ballots), and district and statewide totals become the sums
+of their precincts (`counted` in `EntityResult`).
+
+## Seat allocation
+
+`allocate.ts`: highest averages (D'Hondt, Sainte-Laguë) or largest remainder (Hare), with a statewide
+threshold (nobody below it gets list seats unless nobody clears it). MMP tops up district seats to a
+proportional total and counts overhang; parallel adds a separate proportional tier.
+
+## Drawing districts
+
+`redistrict.ts`, the method of the 393-seat Arkansas map:
+
+1. Precincts are joined where their shapes share a border (or come within ~1 km across a county seam;
+   islands link to the nearest precinct). A precinct holding more than 4–15% of a district is cut into
+   equal pieces sharing its people and ballots.
+2. Each region is split along a random spanning tree (Kruskal on noisy weights: +1.6 across a county
+   line, −1.2 inside one precinct, −0.5 between two strongly Democratic precincts) into two connected
+   parts sized for whole districts. Among balanced cuts from many trees, the one splitting the fewest
+   counties with the shortest border is kept.
+3. A balancing pass re-splits neighbouring pairs; a polishing pass hands single precincts across
+   borders; the best of up to 8 candidate maps is kept.
+4. The party that controlled the state's 2021 redistricting chooses among the few tidiest cuts, and
+   among the candidate maps, the ones worth most seats on 2024 votes.
+
+At 435 seats every district is within 2% and contiguous. Premade plans for every preset are drawn
+ahead of time by `tools/premake.ts`; the real districts come from the Census (`tools/real-cd.ts`).
+
+## Edited borders
+
+`borders.ts` stores an edit as the difference from the real map (`Settings.borders`): counties moved
+to another state (or to none), single precincts moved (`pmoves`), states added (name, abbreviation,
+colour), states deleted, and hand-drawn plans (`plans`, one character per precinct). From it the
+simulator builds the states in play: a changed state's population is its counties' people, seats are
+apportioned from that, its precincts are its counties' precincts, and its vote is their sum.
+
+`handplan.ts` serves the editor's Districts mode: `districtStats` (population, deviation,
+compactness, lean), `balanceAssign` (evens populations keeping districts whole), `countPieces`,
+`fillUnassigned`, `gerrymanderAssign` (pack-and-crack on 2024 votes with an annealed margin width,
+keeping districts contiguous and balanced) and `floodUnits` (the Fill tool). `borders.ts` has
+`floodCounties` and `floodPrecincts` for Fill in States mode.
+
+## The election-night count
+
+`night.ts` builds a seeded, deterministic count from 6 PM to 2 AM Eastern from a finished Electoral
+College run. Every contest (a state, or Maine's and Nebraska's districts) closes at its real time;
+its reported share climbs in batches to 100%; early votes, election-day votes and late mail lean
+their real ways. The polling miss moves the final result from the scenario (national, lopsided,
+regional and state errors). A state is projected only when the remaining vote can no longer change
+the winner.

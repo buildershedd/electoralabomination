@@ -1,0 +1,47 @@
+# Languages
+
+[Documentation home](../README.md)
+
+The page speaks 21 languages: English, Spanish, German, French, Italian, Russian, Hebrew (right to
+left), Latin, Old English, Korean, Japanese, Tagalog, Hawaiian, Chinese, Portuguese, Dutch, Scots,
+Cherokee, Jamaican Patois, Gullah and AAVE.
+
+The language is picked from the browser, from `?lang=xx` in the address, or from the masthead
+picker, and kept with the theme. Numbers, percentages and plurals follow each language's own rules.
+
+## Chinese: Pinyin and Chinese numerals
+
+Chinese has two switches beside the language picker:
+
+- **Pinyin**: the page in tone-marked romanisation instead of characters.
+- **Chinese numerals**: 〇一二三 with 十百千万, 点 for the decimal point, and ＋ － ％.
+
+Both start off.
+
+## Latin
+
+Latin can show its text in inscription capitals with interpuncts (V for U, I for J): NOVVM·EBORACVM.
+That switch starts on; turning it off shows the catalog's own spelling. Latin numbers are Roman
+either way (with a bar over numbers above 3,999, and S for halves).
+
+## Place names
+
+States, counties, cities, towns and precincts are shown the way each language names them:
+
+- **Established names first**: Carolina del Norte, Caroline du Nord, Северная Каролина,
+  ノースカロライナ, Nueva York, Novum Eboracum.
+- **Adapted state names** where a language has the pattern: German Kalifornien, Nordkarolina,
+  Pennsylvanien, Virginien; Dutch Californië, Virginië.
+- **Descriptive words translated** in the language's own word order and grammar: Red River is
+  Río Rojo, Rivière Rouge, Flumen Rubrum; Lake County's "Lake" is Lago, Lac, Lacus; "Poll 184" is
+  Mesa 184, Wahllokal 184, 第184投票所; County, Parish, Municipality, District, Saint, Fort and the
+  compass points are translated too. Languages whose maps keep geographical words in names
+  (German, Dutch, Russian, Hebrew, Japanese, Korean, Chinese) translate only the administrative ones.
+- **Descriptive city names translated** where speakers would: Little Rock is Petite-Roche in French,
+  Rupes Parva in Latin, Lȳtel Stān in Old English; Salt Lake City is Ciudad del Lago Salado.
+- **Latin** gives other names natural Latin endings (Tocium for Tokyo, Sevolum for Seoul, Denverium,
+  Nashvilla, Pittsburgum); **Old English** turns English endings back into Old English words
+  (-tūn, -burg, -feld) and coins names (Pennesweald for Pennsylvania).
+- **Other scripts** write names as they sound in English: Литл-Рок, Лейк-Чарлз, リトルロック, デンバー.
+
+Built-in party names follow the language until you rename them.

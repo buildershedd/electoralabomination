@@ -1,0 +1,66 @@
+# Themes
+
+[Documentation home](../README.md)
+
+## Where a theme lives
+
+| File | What it holds |
+|---|---|
+| `src/theme/builtin.ts` | Every built-in theme as a `BuiltinStyle`: id, label key, light/dark, pair or night variant, colours, type (fonts), layout, map colours |
+| `src/theme/themes.ts` | The `Theme` type, `applyTheme` (CSS variables and `<html>` attributes), `resolveTheme` (dark mode) |
+| `src/theme/elabstyle.ts`, `src/theme/stylemap.ts` | The `.elabstyle` file format: parse, validate, export; mapping between a style and a `Theme` |
+| `src/theme/fx.ts` | Effects run in script: Liquid Glass refraction and light, Material ripples, Metro press tilt, Material You's seed palette |
+| `src/themes.css` | Per-theme layout, backgrounds and details for the page |
+| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `wizard` (the Set up wizard), `editor` (the borders editor) |
+| `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
+
+Every stylesheet must be linked in `src/routes/__root.tsx` **and** listed in `mobile/build-web.mjs`
+(and in any other static build), or the apps will miss it.
+
+## The attributes on `<html>`
+
+`applyTheme` sets:
+
+- `data-theme`: the theme id (`glass-dark`, `holo-light`…).
+- `data-family`: the id without `-dark` / `-light` (`glass`, `holo`), so one rule covers both halves.
+- `data-mode`: `light` or `dark`.
+- `data-kit`: present for themes built on the shared control kit.
+- `data-kin="android"`: Material You, Holo and Marshmallow, which share Material's layout rules.
+  Material rules are written `:is([data-family="material"], [data-kin="android"])`; Holo and
+  Marshmallow re-skin them in `themes-android.css`, which loads last.
+- `data-style`: set when a loaded `.elabstyle` theme is active (its `data-theme` stays its base).
+
+Colours and fonts reach CSS as variables (`--bg`, `--ink`, `--rule`, `--line`, `--panel`, `--ballot`,
+`--focus`, `--hover`, `--selected`, `--danger`, `--font`, `--font-head`, `--font-fig`, `--size`…) and the canvas reads the theme's `map` colours directly.
+
+## Effects
+
+- **Liquid Glass**: elements matching the `GLASS` list in `fx.ts` get an SVG displacement filter
+  (`--lg-f`) for refraction, and a rim light that follows the pointer (`--lg-angle`).
+- **Ripples**: Material You and Marshmallow add an expanding ripple on press.
+- **Metro tilt**: pressed tiles and buttons tilt toward the pointer (`--tx`, `--ty`).
+- **The Set up wizard**: each page is keyed by step with `data-dir="next|back"`, so each theme
+  animates it its own way (Metro turnstile and staggered entrance, iOS push and pop, Material shared
+  axis, GNOME slide, Aqua's sheet and throbbing button, Aero's open zoom and pulsing default button).
+  Everything respects reduced motion.
+
+## The wizard and window frames
+
+`ui/Wizard.tsx` maps each theme to a wizard kind (`aero`, `win97`, `metro`, `fluent`, `aqua`, `glass`,
+`adwaita`, `material`, `dos`, `paper`), drawn with `.wk-*` classes in `themes-wizard.css`.
+`ui/WindowChrome.tsx` draws the desktop app's frame (title bar and window buttons) per theme in
+`themes-chrome.css`.
+
+## Adding a theme
+
+1. Add its id to `ThemeId` in `theme/themes.ts`.
+2. Add a `BuiltinStyle` in `theme/builtin.ts` (with a dark half as `night` or `pair` if it has one).
+3. Add `theme.<name>` to every catalog in `src/i18n/` (including `py.ts`).
+4. Style it in a stylesheet keyed on `:root[data-family="<name>"]`, link that stylesheet everywhere
+   (see above), and give it a wizard kind in `Wizard.tsx`.
+5. Check every part with screenshots: page, map, segmented buttons, dialogs, the borders editor, the
+   wizard, the infobox, phone width.
+
+## The `.elabstyle` format
+
+See [elabstyle.md](../elabstyle.md).

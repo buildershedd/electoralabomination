@@ -1,0 +1,52 @@
+# The native apps
+
+[Documentation home](../README.md)
+
+## Mac (`mac/`)
+
+A native SwiftUI app for macOS 15 or later (universal: Apple silicon and Intel). It is not a web view:
+every window, control and the map are drawn by SwiftUI and Core Graphics. The election engine is the
+web app's own code, run in JavaScriptCore, so results match the website exactly.
+
+- `mac/core/`: the bridge. `core.ts` exposes the engine as a JSON API (`globalThis.EA`), `data.ts`
+  reads the map files from the app bundle (and follows `@<group>` plan pointers), `env.ts` supplies
+  what JavaScriptCore lacks, `strings.ts` holds the Mac-only menu and window strings in every language.
+  `build-core.mjs` bundles `src/engine`, `src/state`, `src/i18n` and the bridge into `core.js`.
+- `mac/ElectoralAbomination/`: the Swift package: `Engine.swift` (the JavaScriptCore host),
+  `AppModel.swift`, the windows (`ContentView`, `SettingsSidebar`, `MapView`, `ResultsInspector`,
+  `Editors`, `NightAndInfobox`), `Elabs.swift` (the same `.elabs` format), `Glass.swift` (Liquid Glass
+  behind `#available(macOS 26, *)`).
+
+Build: `mac/prepare.sh` (bundles the engine and copies the data into `Resources/`), then on a Mac with
+Xcode `mac/ElectoralAbomination/build.sh` (builds both architectures, joins them with `lipo`, signs ad
+hoc). Run `prepare.sh` again after any change under `src/engine`, `src/state`, `src/i18n` or `mac/core`.
+
+## Android (`mobile/`)
+
+A Capacitor app around the static site, with all data and every theme's fonts inside the APK.
+
+- `build-web.mjs` bundles `src/` with `web/main.tsx` (a static entry) into `dist/` and copies the data
+  from `public/`. Every stylesheet must be in its list.
+- `build-app.mjs` copies `dist/` into `www/` and downloads each theme's Google Fonts into `www/gf/`.
+- `npx cap sync android` copies `www/` into the Android project; `npm run apk` does all of it and
+  builds a debug APK (needs Java 21 and the Android SDK).
+- In the app the page carries the `native-app` class (bundled fonts, safe-area padding in
+  `themes-mobile.css`). `.elabs` files use `@capacitor/filesystem` and `@capacitor/share`.
+
+## Desktop (`desktop/`)
+
+Electron around the same offline site (`mobile/www`): `main.cjs` opens a frameless window,
+`preload.cjs` exposes window controls, and `ui/WindowChrome.tsx` draws the title bar and window
+buttons in the current theme's style. `npm run pack` makes a Linux AppImage and a macOS zip;
+`npm run pack:win` makes the Windows installer and zip.
+
+## The builder (`tools/builder/`)
+
+A local web app (`server.mjs`, `index.html`) that checks each build's requirements and runs it with a
+live log: Mac (`prepare.sh` → `build.sh` → zip), Android (`build-web` → `build-app` → `cap sync` →
+Gradle), Desktop (site → `electron-builder`). Launchers for macOS, Windows and Linux sit beside it.
+
+## TTY (`tty/`)
+
+A separate C program for a Linux terminal: the state-level model (no precincts), with a full-screen
+setup (`./ea`) and a one-shot printed election (`./ea run`). See `tty/README.md`.

@@ -1,0 +1,70 @@
+# Data and maps
+
+[Documentation home](../README.md)
+
+## What is in `public/`
+
+| Path | What it holds |
+|---|---|
+| `geo.json` | County shapes (TopoJSON, Albers USA), 2020 population, 2024 county presidential votes |
+| `p/XX.json` | A state's (or Expanded place's) precinct units: county, position, population, ballots and votes, and adjacency |
+| `g/XX.json` | Precinct shapes (TopoJSON) |
+| `xd/XX.json` | Expanded places' level-1 ("counties") and level-2 ("precincts") divisions, with names and shapes |
+| `m/`, `mb/` | Premade district plans; `mb/<group>.json` bundles them per House setting (served as `m/…`) |
+| `h/<year>.json` | Historic results for the decades and past elections |
+| `reference.json` | Cities, towns and roads for the map (Natural Earth) |
+| `settle.json` | Rural, suburban or urban class of every voting unit (one letter each) |
+| `logos/` | Default party logos (`<id>.webp`, from Wikimedia Commons) |
+| `cand/` | Candidate portraits for the past-election templates |
+| `night/` | Election-night sounds (the studio audience's laughs and more) |
+| `sfx/` | Sound effects |
+| `fonts/` | Bundled fonts (W95FA, BigBlueTerminal, EA Pixel Sans) with their licences |
+| `tty/` | Data for the TTY program |
+
+The big folders (`mb/`, `g/`, `p/`, `xd/`, `h/`) are also published to GitHub Pages
+(`buildershedd/electoralabomination-data`, under `v1/`), which the deployed site reads first. After
+changing them, run `node tools/publish-data.mjs`; bump `v1` (and `.env.production`) when a format
+changes.
+
+## Sources
+
+- US Census Bureau: county shapes (us-atlas), 2020 population estimates base, the real
+  congressional districts (cd119 and historic maps).
+- 2024 county presidential results: tonmcg's county-level results.
+- 2024 precinct results: The New York Times precinct map data (cite them if you publish).
+- 2026 House vote by state: The Green Papers (unofficial).
+- Expanded places: Elections Canada (2021 polling divisions and the 44th general election poll-by-poll
+  results), Census TIGER 2023 county subdivisions (Puerto Rico, Virgin Islands, Guam, Northern Mariana
+  Islands, American Samoa), geoBoundaries gbOpen (Japan, the Koreas, the Philippines, Cuba, Venezuela,
+  Greenland), Kontur Population 2023.
+- Cities, towns and roads: Natural Earth (public domain).
+- Party logos: Wikimedia Commons, credited in the app.
+
+## The tools
+
+In this repository:
+
+| Tool | What it does |
+|---|---|
+| `tools/prep-reference.mjs` | Builds `reference.json`: cities and towns with population (`c`/`cp`, `t`/`tp`), and roads as runs with a class per run (`r`/`rt`: trunk, major, minor) |
+| `tools/prep-admin.py`, `tools/xd-project.mjs` | Expanded places' divisions (`xd/`), projected onto the Expanded map |
+| `tools/bundle-plans.ts` | Packs premade plans into one file per House setting (`mb/`) |
+| `tools/dedupe-bundles.ts` | Keeps each plan once across bundles; repeats become `@<group>` pointers |
+| `tools/decades/` | The decade tables (`gen-decades.py`), historic congressional districts (`hist-cd.ts`), and decade plans (`premake-decades.ts`) |
+| `tools/demog/` | Demographic tables for Advanced mode |
+| `tools/fonts/` | Font preparation |
+| `tools/publish-data.mjs` | Pushes the big folders to the GitHub Pages data repository |
+
+The original preparation tools (`prep-geo.ts`, `prep-precincts.ts`, `prep-adjacency.ts`,
+`prep-expanded.ts`, `prep-xunits.ts`, `real-cd.ts`, `premake.ts`, `xlean.ts`, `shp.ts`) built the
+county, precinct and plan data the first time; the commands and download list are in the main
+[README](../../README.md#regenerating-the-data-public). Rebuilding everything takes several hours and
+several gigabytes of memory.
+
+## Map references
+
+`reference.json` holds, per place, `c` and `t` (cities and towns as `[x, y, name]` in map tenths,
+least important first) with `cp` and `tp` (population in thousands), `r` (road runs) and `rt` (a
+class per run). `ui/maproads.ts` draws them: roads clipped to land, with casing and widths by class
+and zoom; cities sized by population with collision-free haloed labels. Names go through
+`featureName` for the current language (see [Translations](i18n.md#place-names)).

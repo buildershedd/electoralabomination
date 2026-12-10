@@ -1,5 +1,7 @@
 # Electoral Abomination (rebuild)
 
+**Documentation:** [docs/](docs/README.md): a user guide for every feature, and how the code works.
+
 Interactive simulator for the US House, Senate and Electoral College: eight preset house
 sizes (50 to 100,000), five electoral systems, editable parties on a three-axis ideology
 model, and premade district maps: the real 2024 districts at 435 seats, and maps drawn from

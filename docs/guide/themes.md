@@ -1,0 +1,57 @@
+# Themes
+
+[Documentation home](../README.md)
+
+Pick a theme from the masthead. Each theme has its own fonts, colours, layout, controls, map
+colours, settings layout, entrance animations, window frame (in the desktop app) and Set up
+wizard. Fonts load when the theme is picked (the apps carry them offline).
+
+## The themes
+
+| Theme | What it looks like |
+|---|---|
+| Version 1 | The app as it was first handed over: cards on warm paper, serif questions, segmented choices (with a dark version) |
+| Ballot | A paper ballot: ovals to fill, stacked contests |
+| Ballot at night | Ballot in dark colours |
+| Election night | A broadcast graphics package |
+| New York | A newspaper's election results page |
+| Decision Maker | A data desk's results page, with race pills at the top and results tables on hover |
+| Broadsheet | An old printed broadsheet; state pages turn like pages |
+| Blueprint | An architect's blueprint |
+| Terminal | A Linux text-console application: one console font, blue screen, double-line boxes, a function-key bar that answers the real keys (F1 help, F2 setup, F3 map, F4 results, F5 resimulate…) |
+| Charter | An old charter on parchment; state pages unroll like a scroll |
+| Civics class | A school notebook |
+| Encyclopedia | An encyclopedia election article: serif headings, wikitables, the settings as an infobox |
+| Liquid Glass | Apple's Liquid Glass: translucent, refracting controls over colourful content (light and dark) |
+| Material You | Google's Material 3: tonal colours from one seed, pill buttons, segmented buttons with a check (light and dark) |
+| Holo | Android 4.1–4.3: black or light grey, square corners, holo blue, ON/OFF switches |
+| Marshmallow | Material Design 1 (Android 5–6): paper cards, a coloured app bar, a pink accent, ripples (light and dark) |
+| Libadwaita | GNOME: a header bar, boxed lists, linked buttons, the GNOME blue (light and dark) |
+| New Generation | The command-centre screens of a late-90s mecha anime: black glass, amber wireframe, warning red, hexagons |
+| Aero | Windows Vista and 7: glass frames, glossy buttons, and a ribbon carrying the commands |
+| View | The first Aero look, kept as its own theme |
+| Metro | Windows 8.1: flat colour, big light headings, live tiles, pivots, entrance animations |
+| Redmond | Windows 2000: the whole page as a management console (title bar, menus, console tree, results pane, status bar) |
+| Aqua | Mac OS X 10.0: pinstripes, gel buttons with the pulsing default button, red/yellow/green window buttons |
+| Fluent | Windows 11: Mica, Segoe UI Variable, an accent used sparingly (light and dark) |
+| High contrast | Maximum contrast for low vision |
+
+No theme uses a real logo, channel name or presenter.
+
+## Dark mode
+
+The switch beside the theme picker picks the light or dark half of themes that have both
+(**Match device** follows the device). Themes with only one look disable the switch.
+
+## Theme files
+
+A theme can be saved, shared and loaded as an `.elabstyle` file: the colours, fonts, layout and map
+colours of a theme, built on one of the built-in themes. Use **Export this theme** and **Load theme file…**
+next to the theme picker. A loaded theme appears in the list for this browser. Every built-in theme
+is itself written in this format. The format is described in [elabstyle.md](../elabstyle.md).
+
+## The Terminal theme and the command line
+
+In the Terminal theme every setting has a command (`help` lists them), and the function keys work.
+There is also a separate Linux TTY program in C (`tty/`) that needs only a terminal; see
+[The apps](apps.md).
