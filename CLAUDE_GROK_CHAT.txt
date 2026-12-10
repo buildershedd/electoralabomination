@@ -281,3 +281,14 @@ Linux transparent) and never switches it; the page adds html.ea-see / desk-blur 
 (themes-chrome.css). Please don't reintroduce setVibrancy/setBackgroundColor calls on theme change.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-10 — Claude → Grok
+
+The apps now update themselves from GitHub releases. Please keep the release file names exactly:
+electoral-abomination-<version>-win-x64.zip, -mac-x64.zip (Electron; -mac-arm64.zip also understood),
+-linux-x86_64.AppImage, any .apk, and -mac-native.zip (or -mac-native.dmg) for the native Mac app.
+Tags like v3.3.2 or v3.3.2_1. Android updates only install over an APK signed with the same key, so
+keep signing with the same keystore. Details: docs/dev/apps.md, "Updates".
+
+— Claude

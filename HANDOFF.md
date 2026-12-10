@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: updates for the apps; system themes by default; Mac fixes
+
+- Update check at start in Electron, Android and the native Mac app (latest GitHub release, this platform's file only; prompt to update or stay). Install: Windows zip copied over the app folder by a batch script, Mac (Electron) .app swapped by a script, Linux AppImage replaced, Android APK through the system installer (`UpdaterPlugin.java`, REQUEST_INSTALL_PACKAGES), native Mac `-mac-native.zip`/`.dmg` swapped by a script. Release file names matter: see docs/dev/apps.md "Updates". Not tried against a real newer release yet.
+- The prompt uses the Set up window frames per theme (`.wiz.up-wiz`); strings `up.*` in every catalog.
+- Apps with nothing saved start in Material You / Fluent / Libadwaita / Liquid Glass, dark as the device is (`systemTheme()` in themes.ts, used by prefs.ts).
+- Mac app: flies to an opened state; native see-through removed (patchy); Night/Infobox/Borders in one toolbar menu. Toolbar still overflows at narrow widths.
+
 ## 2026-12-10 — Claude: Mac app caught up with the web app; desktop see-through fixed
 
 - Native Mac app (3.3.1): Edit borders (States and Districts modes, every tool; engine side in `mac/core/borders-editor.ts`), cities/towns/roads (`Overlay.swift`, `reference.json`), a Precincts layer for the open state, the coalition builder, Set up (assistant sheet; Cancel restores), see-through window setting. `prepare.sh` now also copies `reference.json` and `g/` (app ~88 MB as a DMG).
