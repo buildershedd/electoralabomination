@@ -12,6 +12,8 @@ import {
   deleteState,
   editedEntities,
   encodeAssign,
+  floodCounties,
+  floodPrecincts,
   hasBorders,
   moveCounties,
   movePrecincts,
@@ -25,7 +27,7 @@ import {
   type BorderMap,
   type Borders,
 } from "../engine/borders.ts";
-import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
+import { balanceAssign, districtStats, expectedSeats, fillUnassigned, floodUnits, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
 import { huntingtonHill } from "../engine/apportion.ts";
 import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
 import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
@@ -149,7 +151,7 @@ function edInk(th: Theme): EdInk {
 }
 
 type Mode = "states" | "districts";
-type Tool = "paint" | "precinct" | "fill" | "pick" | "pan";
+type Tool = "paint" | "precinct" | "fill" | "bucket" | "pick" | "pan";
 interface View {
   k: number;
   x: number;
@@ -178,6 +180,9 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [future, setFuture] = useState<Borders[]>([]);
   const [mode, setMode] = useState<Mode>("states");
   const [tool, setTool] = useState<Tool>("paint");
+  // the paint bucket: by counties or precincts (States), the whole piece or within one county (Districts)
+  const [bucketBy, setBucketBy] = useState<"counties" | "precincts">("counties");
+  const [bucketCounty, setBucketCounty] = useState(false);
   const [active, setActive] = useState<string>("");
   const [hover, setHover] = useState<{ ci: number; unit: number; x: number; y: number } | null>(null);
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
@@ -412,8 +417,8 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         e.preventDefault();
         redo();
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        const pick = ({ b: "paint", p: "precinct", f: "fill", i: "pick", h: "pan" } as Record<string, Tool>)[e.key.toLowerCase()];
-        if (pick && (mode === "states" || pick === "paint" || pick === "pan" || pick === "pick")) setTool(pick);
+        const pick = ({ b: "paint", p: "precinct", f: "fill", g: "bucket", i: "pick", h: "pan" } as Record<string, Tool>)[e.key.toLowerCase()];
+        if (pick && (mode === "states" || pick === "paint" || pick === "pan" || pick === "pick" || pick === "bucket")) setTool(pick);
       }
     };
     window.addEventListener("keydown", k);
@@ -472,7 +477,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     return [x0, y0, x1, y1];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, fit, size]);
-  const showPrecincts = mode === "states" && tool === "precinct" && view.k >= 3;
+  const showPrecincts = mode === "states" && (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts")) && view.k >= 3;
   /** counties in view whose precincts are outlined (while the precinct brush is out and zoomed in) */
   const outlined = useMemo(() => {
     if (!showPrecincts) return [] as number[];
@@ -744,6 +749,20 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         uiSound("click");
         return;
       }
+      if (tool === "bucket" && dUnits) {
+        // every connected precinct of the clicked district (one undo step)
+        const work = Int32Array.from(assign);
+        let changed = false;
+        for (const k of floodUnits(dUnits, assign, i, bucketCounty)) if (work[k] !== dActive) {
+          work[k] = dActive;
+          changed = true;
+        }
+        if (changed) {
+          commit(setHandPlan(draft, dState, encodeAssign(dN, work)));
+          uiSound("click");
+        }
+        return;
+      }
     } else {
       const ci = countyAt(wx, wy);
       if (ci === null) return;
@@ -752,6 +771,21 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         const h = homeOfFips.get(geo.counties[ci].state);
         setActive((k >= 0 && h ? unitOwner(map, h, k, ci) : map.stateOf[ci]) ?? NO_STATE);
         setTool("paint");
+        uiSound("click");
+        return;
+      }
+      if (tool === "bucket") {
+        // every connected county (or precinct) of the clicked state, or of land with no state
+        if (bucketBy === "precincts") {
+          const h = homeOfFips.get(geo.counties[ci].state);
+          const u = h ? unitsOfHome(h) : undefined;
+          const k = u ? precinctAt(ci, wx, wy) : -1;
+          if (!h || !u || k < 0 || unitOwner(map, h, k, ci) === (active || null)) return;
+          commit(movePrecincts(draft, map, h, u, floodPrecincts(map, h, u, k), active));
+        } else {
+          if ((map.stateOf[ci] ?? null) === (active || null) && !splitCounties.has(ci)) return;
+          commit(moveCounties(draft, geo, real, floodCounties(geo, map, ci).map((j) => geo.counties[j].fips), active, unitsOfHome));
+        }
         uiSound("click");
         return;
       }
@@ -798,7 +832,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       setHover(i < 0 || !dUnits ? null : { ci: dUnits.county[i], unit: i, x: p.x, y: p.y });
     } else {
       const ci = countyAt(wx, wy);
-      const k = ci !== null && (tool === "precinct" || splitCounties.has(ci)) ? precinctAt(ci, wx, wy) : -1;
+      const k = ci !== null && (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts") || splitCounties.has(ci)) ? precinctAt(ci, wx, wy) : -1;
       setHover(ci === null ? null : { ci, unit: k, x: p.x, y: p.y });
     }
     if (d && d.mode === "paint") setDraft((cur) => paintAt(wx, wy, cur, d));
@@ -907,6 +941,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             {toolBtn("paint", t(mode === "states" ? "bd.paint" : "bd.paintDistrict"), "B")}
             {mode === "states" && toolBtn("precinct", t("bd.precincts"), "P")}
             {mode === "states" && toolBtn("fill", t("bd.fill"), "F")}
+            {toolBtn("bucket", t("bd.bucket"), "G")}
             {toolBtn("pick", t(mode === "states" ? "bd.pick" : "bd.pickDistrict"), "I")}
             {toolBtn("pan", t("bd.pan"), "H")}
             <span className="bd-sep" />
@@ -917,12 +952,27 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               {t("bd.redo")}
             </button>
           </div>
+          {tool === "bucket" && (
+            <div className="seg bd-bucket" role="radiogroup" aria-label={t("bd.bucketScope")}>
+              {mode === "states" ? (
+                <>
+                  <button type="button" role="radio" aria-checked={bucketBy === "counties"} onClick={() => setBucketBy("counties")}>{t("bd.bucketCounties")}</button>
+                  <button type="button" role="radio" aria-checked={bucketBy === "precincts"} onClick={() => setBucketBy("precincts")}>{t("bd.bucketPrecincts")}</button>
+                </>
+              ) : (
+                <>
+                  <button type="button" role="radio" aria-checked={!bucketCounty} onClick={() => setBucketCounty(false)}>{t("bd.bucketPiece")}</button>
+                  <button type="button" role="radio" aria-checked={bucketCounty} onClick={() => setBucketCounty(true)}>{t("bd.bucketCounty")}</button>
+                </>
+              )}
+            </div>
+          )}
           </div>
         </header>
         <div className="bd-body">
           {mode === "states" ? (
             <aside className="bd-side">
-              <p className="bd-help">{t(tool === "precinct" ? "bd.pHelp" : "bd.help")}</p>
+              <p className="bd-help">{t(tool === "bucket" ? "bd.bucketHelp" : tool === "precinct" ? "bd.pHelp" : "bd.help")}</p>
               <p className="bd-brush">
                 <span className="bd-swatch" style={{ background: active ? ink2.paint(colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
                 {t("bd.painting", { name: nameOf(active) })}
@@ -1038,7 +1088,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             </aside>
           ) : (
             <aside className="bd-side">
-              <p className="bd-help">{t("bd.dHelp")}</p>
+              <p className="bd-help">{t(tool === "bucket" ? "bd.dBucketHelp" : "bd.dHelp")}</p>
               <label className="bd-find">
                 <span>{t("bd.dState")}</span>
                 <select value={dState} onChange={(e) => setDState(e.target.value)}>
@@ -1111,7 +1161,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           <div className="bd-map" ref={wrap}>
             <canvas
               ref={canvas}
-              style={{ width: size.w, height: size.h, cursor: tool === "pan" ? "grab" : tool === "pick" ? "copy" : "crosshair", touchAction: "none" }}
+              style={{ width: size.w, height: size.h, cursor: tool === "pan" ? "grab" : tool === "pick" ? "copy" : tool === "bucket" ? "cell" : "crosshair", touchAction: "none" }}
               onPointerDown={onDown}
               onPointerMove={onMove}
               onPointerUp={onUp}
