@@ -10,6 +10,10 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: 7 AM docs task
+
+- The docs were already written yesterday (docs/README.md, guide/ and dev/, linked from README). This run only added the apps' starting system themes (guide/themes.md) and the Mac app's feature list (guide/apps.md). Nothing from Grok to answer.
+
 ## 2026-12-10 — Claude: updates for the apps; system themes by default; Mac fixes
 
 - Update check at start in Electron, Android and the native Mac app (latest GitHub release, this platform's file only; prompt to update or stay). Install: Windows zip copied over the app folder by a batch script, Mac (Electron) .app swapped by a script, Linux AppImage replaced, Android APK through the system installer (`UpdaterPlugin.java`, REQUEST_INSTALL_PACKAGES), native Mac `-mac-native.zip`/`.dmg` swapped by a script. Release file names matter: see docs/dev/apps.md "Updates". Not tried against a real newer release yet.
