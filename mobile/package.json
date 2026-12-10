@@ -1,6 +1,6 @@
 {
   "name": "electoral-abomination-android",
-  "version": "3.3.2-2",
+  "version": "3.3.2-3",
   "private": true,
   "type": "module",
   "description": "Electoral Abomination as an Android app: a Capacitor wrapper around the static site, with its data and fonts bundled for offline use.",

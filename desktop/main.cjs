@@ -37,6 +37,44 @@ function inside(root, file) {
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
 
+// A fixed port, remembered if that one is taken. The page keeps its theme (and the rest of
+// its settings) in localStorage, which is tied to the address. A fresh port every launch
+// looked like a new site, so a theme other than the device's own was forgotten on quit.
+const PORT_FILE = () => path.join(app.getPath("userData"), "listen-port");
+function rememberedPort() {
+  try {
+    const n = Number(fs.readFileSync(PORT_FILE(), "utf8").trim());
+    if (Number.isInteger(n) && n >= 1024 && n <= 65535) return n;
+  } catch {
+    /* first run */
+  }
+  return 47321;
+}
+function rememberPort(port) {
+  try {
+    fs.mkdirSync(app.getPath("userData"), { recursive: true });
+    fs.writeFileSync(PORT_FILE(), String(port));
+  } catch {
+    /* settings still last for this run */
+  }
+}
+function listen(server, port) {
+  return new Promise((resolve, reject) => {
+    const onError = (err) => {
+      server.removeListener("error", onError);
+      if (err && err.code === "EADDRINUSE" && port !== 0) resolve(listen(server, 0));
+      else reject(err);
+    };
+    server.on("error", onError);
+    server.listen(port, "127.0.0.1", () => {
+      server.removeListener("error", onError);
+      const got = server.address().port;
+      rememberPort(got);
+      resolve({ server, port: got });
+    });
+  });
+}
+
 function startServer() {
   const server = http.createServer((req, res) => {
     let file = path.resolve(WWW, "." + decodeURIComponent((req.url || "/").split("?")[0]));
@@ -57,10 +95,7 @@ function startServer() {
     res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
   });
-  return new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => resolve({ server, port: server.address().port }));
-  });
+  return listen(server, rememberedPort());
 }
 
 let server;
@@ -126,7 +161,7 @@ async function open() {
   };
   win.on("focus", () => tellFocus(true));
   win.on("blur", () => tellFocus(false));
-  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/3.3.2_2`);
+  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/3.3.2_3`);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url)) return { action: "allow" };
     shell.openExternal(url);
