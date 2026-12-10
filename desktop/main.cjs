@@ -6,6 +6,7 @@ const { app, BrowserWindow, shell, ipcMain } = require("electron");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const { registerUpdater } = require("./updater.cjs");
 
 const WWW = path.resolve(
   app.isPackaged ? path.join(process.resourcesPath, "www") : path.join(__dirname, "..", "mobile", "www"),
@@ -86,6 +87,8 @@ ipcMain.handle("ea:focused", () => !!win?.isFocused());
 // Acrylic or Mica reliably) and when see-through is off. Nothing on the window changes.
 const OPAQUE = "#111111";
 ipcMain.handle("ea:seeThrough", () => seeThrough);
+// updates from GitHub releases (updater.cjs; the page asks and shows the prompt)
+registerUpdater(ipcMain, () => win);
 ipcMain.handle("ea:material", (_e, kind) => {
   if (!seeThrough || (kind !== "blur" && kind !== "mica")) return "none";
   return process.platform === "darwin" ? "blur" : "clear";

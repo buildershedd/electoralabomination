@@ -3,6 +3,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 let onMax = () => {};
 let onFocus = () => {};
+let onUpdate = () => {};
+ipcRenderer.on("ea:updateProgress", (_e, v) => onUpdate(Number(v) || 0));
 ipcRenderer.on("ea:maximized", (_e, v) => onMax(!!v));
 ipcRenderer.on("ea:focus", (_e, v) => onFocus(!!v));
 
@@ -24,6 +26,17 @@ contextBridge.exposeInMainWorld("eaWindow", {
   },
   setOnMaximized(fn) {
     onMax = typeof fn === "function" ? fn : () => {};
+  },
+  /** This app's version and platform, for the update check. */
+  appInfo() {
+    return ipcRenderer.invoke("ea:appInfo");
+  },
+  /** Download and install a release file; resolves "ok" (the app restarts), "manual" or "error: …". */
+  update(url, name) {
+    return ipcRenderer.invoke("ea:update", String(url), String(name));
+  },
+  setOnUpdateProgress(fn) {
+    onUpdate = typeof fn === "function" ? fn : () => {};
   },
   /** Whether the window was made see-through (macOS, Linux). */
   seeThrough() { return ipcRenderer.invoke("ea:seeThrough"); },
