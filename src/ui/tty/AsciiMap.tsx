@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { EntityResult, RunResult } from "../../engine/types.ts";
 import { useGeo } from "../../state/geostore.ts";
 import { EXP_BY_ID } from "../GeoMap.tsx";
-import { fitFrame, ID_TO_FIPS, placeBox, statePath } from "../night/maps.ts";
+import { fitFrame, placeBox, statePath } from "../night/maps.ts";
 import { vgaPair } from "../../theme/themes.ts";
 import { t } from "../../i18n/core.ts";
 
@@ -82,8 +82,8 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
   const code = (i: number) => `rgb(${rgb(i).join(",")})`;
   ents.forEach((e, i) => {
     const ex = expanded ? EXP_BY_ID.get(e.id) : undefined;
-    const fips = ID_TO_FIPS.get(e.id);
-    const p = ex ? ex.path : fips ? statePath(fips) : null;
+    // statePath takes the place's id (it follows edited borders), not its FIPS code
+    const p = ex ? ex.path : statePath(e.id);
     if (!p) return;
     g.fillStyle = code(i);
     g.fill(p);
