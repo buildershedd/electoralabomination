@@ -7,10 +7,12 @@ import { loadPictures, loadSharedPictures } from "../../src/state/pictures.ts";
 import { loadNightPrefs } from "../../src/ui/night/Night.tsx";
 import { startThemeFx } from "../../src/theme/fx.ts";
 import { registerPlugin } from "@capacitor/core";
+import { UpdatePrompt } from "../../src/ui/UpdatePrompt.tsx";
 
 // the native plugins the site reaches through window.Capacitor.Plugins (saving .elabs files)
 registerPlugin("Filesystem");
 registerPlugin("Share");
+registerPlugin("Updater");
 
 initPrefs();
 loadPictures();
@@ -23,6 +25,11 @@ startThemeFx();
 /** A new language re-renders the whole page so every label and number follows it. */
 function Root() {
   const { lang } = usePrefs();
-  return <App key={lang} />;
+  return (
+    <>
+      <App key={lang} />
+      <UpdatePrompt />
+    </>
+  );
 }
 createRoot(document.getElementById("root")!).render(<Root />);

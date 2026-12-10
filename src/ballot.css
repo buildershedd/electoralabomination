@@ -1127,3 +1127,11 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 /* which way a slider's filled part runs (themes draw the fill with linear-gradient(var(--fill-dir), …)) */
 :root { --fill-dir: to right; }
 :root[dir="rtl"] { --fill-dir: to left; }
+
+/* the apps' update prompt (ui/UpdatePrompt.tsx): an infobox-style dialog, centred */
+.up-root { place-items: center; }
+.up-panel { justify-items: stretch; max-width: min(440px, 100%); text-align: start; }
+.up-panel h2 { margin: 0; font-size: 1.2em; }
+.up-panel p { margin: 0; }
+.up-panel progress { display: block; width: 100%; margin-top: 6px; accent-color: var(--accent, var(--focus)); }
+.up-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

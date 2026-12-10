@@ -1,0 +1,25 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { assetFor, newer, parseVersion } from "../src/state/update.ts";
+
+test("versions compare by number, with the _N build suffix last", () => {
+  assert.deepEqual(parseVersion("v3.3.1"), [3, 3, 1, 0]);
+  assert.deepEqual(parseVersion("3.2.2_3"), [3, 2, 2, 3]);
+  assert.ok(newer("v3.3.2", "3.3.1"));
+  assert.ok(newer("v3.10.0", "3.9.9"));
+  assert.ok(newer("v3.2.2_3", "3.2.2"));
+  assert.ok(!newer("v3.3.1", "3.3.1"));
+  assert.ok(!newer("v3.3.0", "3.3.1"));
+  assert.ok(!newer("nightly", "3.3.1"));
+});
+
+test("each platform takes only its own release file", () => {
+  const a = (n: string) => ({ name: n, browser_download_url: `https://github.com/x/${n}`, size: 1 });
+  const assets = ["electoral-abomination-3.3.2-debug.apk", "electoral-abomination-3.3.2-linux-x86_64.AppImage", "electoral-abomination-3.3.2-mac-native.zip", "electoral-abomination-3.3.2-mac-x64.zip", "electoral-abomination-3.3.2-win-x64.zip"].map(a);
+  assert.equal(assetFor(assets, { version: "3.3.1", platform: "win" })?.name, "electoral-abomination-3.3.2-win-x64.zip");
+  assert.equal(assetFor(assets, { version: "3.3.1", platform: "linux" })?.name, "electoral-abomination-3.3.2-linux-x86_64.AppImage");
+  assert.equal(assetFor(assets, { version: "3.3.1", platform: "android" })?.name, "electoral-abomination-3.3.2-debug.apk");
+  // the Electron Mac app never takes the native app's file
+  assert.equal(assetFor(assets, { version: "3.3.1", platform: "mac", arch: "arm64" })?.name, "electoral-abomination-3.3.2-mac-x64.zip");
+  assert.equal(assetFor(assets.filter((x) => !x.name.includes("win")), { version: "3.3.1", platform: "win" }), null);
+});
