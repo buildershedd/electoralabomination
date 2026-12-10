@@ -673,6 +673,14 @@
   background: radial-gradient(circle at 50% 35%, #ffffff, #f1f1f1 55%, #d4d4d4);
 }
 :root[data-theme="aero"] input[type="radio"]:not(.opt > input):checked { background: radial-gradient(circle at 50% 50%, #d8f6ff 0 0.8px, #49b5ef 2.2px, #1b67b0 3.6px, rgba(27,103,176,0) 4.2px), radial-gradient(circle at 50% 35%, #ffffff, #f1f1f1 55%, #d4d4d4); }
+/* Windows 7 draws no glow round a focused radio or checkbox: the focus is a dotted rectangle round its label;
+   hovered, the button turns light blue with a blue rim, pressed a deeper blue */
+:root:is([data-theme="aero"], [data-theme="view"]) :is(input[type="radio"], input[type="checkbox"]):not(.opt > input):focus { outline: 0; box-shadow: none; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(label, .wiz-choice):has(> :is(input[type="radio"], input[type="checkbox"]):focus-visible) > :is(span, b):first-of-type { outline: 1px dotted #000; outline-offset: 1px; }
+:root[data-theme="aero"] input[type="radio"]:not(.opt > input):hover:not(:checked) { border-color: #3c7fb1; background: radial-gradient(circle at 50% 35%, #f2fbff, #d8f0fd 55%, #b1dffd); }
+:root[data-theme="aero"] input[type="radio"]:not(.opt > input):hover:checked { border-color: #3c7fb1; }
+:root[data-theme="aero"] input[type="radio"]:not(.opt > input):active { border-color: #2c628b; background: radial-gradient(circle at 50% 35%, #e5f4fc, #c4e5f6 55%, #98d1ef); }
+:root[data-theme="aero"] .wiz input[type="radio"]:not(.opt > input) { flex: none; margin-top: 2px; }
 /* trackbars */
 :root[data-theme="aero"] input[type="range"] { appearance: none; -webkit-appearance: none; height: 22px; background: transparent; accent-color: auto; }
 :root[data-theme="aero"] input[type="range"]::-webkit-slider-runnable-track { height: 4px; border: 1px solid; border-color: #b0b0b0 #d6d6d6 #e7eaea #d6d6d6; border-radius: 0; background: #e7eaea; box-shadow: inset 0 1px 0 #d6d6d6; }
@@ -859,7 +867,7 @@
 }
 /* The wizard's frame and pages for every theme are in themes-wizard.css. */
 /* Set up on Aero lives in the Quick Access Toolbar, the same 22px row as Save and Undo. */
-:root[data-theme="aero"] .qat button.qat-wiz span { font: 400 12px/1 "Segoe UI", Selawik, sans-serif; color: #1e395b; text-shadow: 0 0 6px #fff; }
+:root[data-theme="aero"] .qat button.qat-wiz span { font: 400 12px/1 var(--font); color: #1e395b; text-shadow: 0 0 6px #fff; }
 
 /* Wizard radios, checks and combo boxes follow the theme instead of the browser's widgets. */
 :root { --wiz-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -1013,3 +1021,60 @@
 :root[data-theme="civics"] .wiz select { border-radius: 255px 12px 225px 12px / 12px 225px 12px 255px; background-color: #fff; }
 
 
+
+/* ── Fluent sliders (Windows 11): 4px track, the filled part in the accent, a white 20px thumb with an
+   accent dot that grows on hover and shrinks while dragged ── */
+:root[data-family="fluent"] input[type="range"] { -webkit-appearance: none; appearance: none; height: 32px; background: transparent; accent-color: auto; }
+:root[data-family="fluent"] input[type="range"]::-webkit-slider-runnable-track { height: 4px; border: 0; border-radius: 2px; background: linear-gradient(var(--fill-dir, 90deg), var(--fl-accent, #005fb8) 0 var(--v, 50%), rgba(0, 0, 0, 0.45) var(--v, 50%)); box-shadow: none; }
+:root[data-family="fluent"][data-mode="dark"] input[type="range"]::-webkit-slider-runnable-track { background: linear-gradient(var(--fill-dir, 90deg), var(--fl-accent, #60cdff) 0 var(--v, 50%), rgba(255, 255, 255, 0.54) var(--v, 50%)); }
+:root[data-family="fluent"] input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--fl-accent, #005fb8) 0 6px, #ffffff 6.5px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: background 0.1s;
+}
+:root[data-family="fluent"][data-mode="dark"] input[type="range"]::-webkit-slider-thumb { background: radial-gradient(circle, var(--fl-accent, #60cdff) 0 6px, #454545 6.5px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.3); }
+:root[data-family="fluent"] input[type="range"]:hover::-webkit-slider-thumb { background: radial-gradient(circle, var(--fl-accent, #005fb8) 0 7px, #ffffff 7.5px); }
+:root[data-family="fluent"] input[type="range"]:active::-webkit-slider-thumb { background: radial-gradient(circle, var(--fl-accent, #005fb8) 0 5px, #ffffff 5.5px); }
+:root[data-family="fluent"][data-mode="dark"] input[type="range"]:hover::-webkit-slider-thumb { background: radial-gradient(circle, var(--fl-accent, #60cdff) 0 7px, #454545 7.5px); }
+:root[data-family="fluent"][data-mode="dark"] input[type="range"]:active::-webkit-slider-thumb { background: radial-gradient(circle, var(--fl-accent, #60cdff) 0 5px, #454545 5.5px); }
+:root[data-family="fluent"] input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.45); }
+:root[data-family="fluent"] input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--fl-accent, #005fb8); }
+:root[data-family="fluent"] input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--fl-accent, #005fb8) 0 6px, #ffffff 6.5px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.18); }
+
+/* ── Aqua: the window grows with the screen; the Set up sheet's controls are Aqua's gel ── */
+@media (min-width: 1500px) { :root[data-theme="aqua"] .layout { max-width: min(calc(100vw - 64px), 3000px); } }
+:root[data-theme="aqua"] .wiz :is(input[type="radio"], input[type="checkbox"]) { -webkit-appearance: none; appearance: none; flex: none; outline: 0; }
+:root[data-theme="aqua"] .wiz input[type="checkbox"] {
+  width: 14px; height: 14px; border: 1px solid #6e6e6e; border-radius: 3px;
+  background: linear-gradient(#ffffff, #f2f2f2 45%, #d7d7d7 55%, #eeeeee); box-shadow: inset 0 1px 0 #fff, 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+:root[data-theme="aqua"] .wiz input[type="checkbox"]:checked {
+  border-color: #2c5fb3;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.4 8.3l3 3.2L13.6 3' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 1px -2px / 14px no-repeat,
+    linear-gradient(#bfdcff, #7db3ff 45%, #3d86f2 55%, #8cc4ff);
+}
+:root[data-theme="aqua"] .wiz input[type="radio"] {
+  width: 15px; height: 15px; border: 1px solid #6e6e6e; border-radius: 50%;
+  background: radial-gradient(circle at 50% 22%, #ffffff 0 2px, transparent 4px), radial-gradient(circle at 50% 80%, #f6f6f6, #cfcfcf 70%, #e6e6e6); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+}
+:root[data-theme="aqua"] .wiz input[type="radio"]:checked {
+  border-color: #2c5fb3;
+  background: radial-gradient(circle, #10224a 0 2.4px, transparent 2.9px), radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.9) 0 2px, transparent 4px), radial-gradient(circle at 50% 80%, #a9d1ff, #3d86f2 70%, #6aa8ff);
+}
+:root[data-theme="aqua"] .wiz :is(input[type="radio"], input[type="checkbox"]):focus-visible { box-shadow: 0 0 0 3px rgba(80, 140, 230, 0.55); }
+/* pop-up menus: a white gel button with the blue cap and its double arrow */
+:root[data-theme="aqua"] .wiz select {
+  -webkit-appearance: none; appearance: none; min-height: 22px; padding: 1px 28px 1px 9px; border: 1px solid #7c7c7c; border-radius: 5px; color: #000; font: 400 13px/18px var(--font); outline: 0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 5.5 5 2.5 8 5.5M2 8.5 5 11.5 8 8.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") right 5px center / 9px 13px no-repeat,
+    linear-gradient(#bfdcff, #7db3ff 45%, #3d86f2 55%, #8cc4ff) right / 19px 100% no-repeat,
+    linear-gradient(#ffffff, #f2f2f2 45%, #dedede 55%, #f4f4f4);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+/* sliders: a grooved track and the blue gel knob */
+:root[data-theme="aqua"] .wiz input[type="range"] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; }
+:root[data-theme="aqua"] .wiz input[type="range"]::-webkit-slider-runnable-track { height: 5px; border: 1px solid #8a8a8a; border-radius: 3px; background: linear-gradient(#b8b8b8, #e6e6e6); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25); }
+:root[data-theme="aqua"] .wiz input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border: 1px solid #2c5fb3; border-radius: 50%;
+  background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.95) 0 2.5px, transparent 5px), radial-gradient(circle at 50% 80%, #a9d1ff, #3d86f2 70%, #6aa8ff); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}

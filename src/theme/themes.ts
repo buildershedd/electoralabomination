@@ -164,8 +164,13 @@ export function applyTheme(th: Theme) {
     loadedFonts.add(key);
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    // the Android app carries its fonts (mobile/build-app.mjs); the web page asks Google Fonts
-    link.href = document.documentElement.classList.contains("native-app") ? `gf/${fontFile(th.fonts)}.css` : googleFontsUrl(th.fonts);
+    // the apps carry their fonts (mobile/build-app.mjs); the web page asks Google Fonts, and where
+    // that is blocked or offline (a page under a strict content policy) falls back to a bundled copy
+    const local = new URL(`gf/${fontFile(th.fonts)}.css`, document.baseURI).href;
+    link.href = document.documentElement.classList.contains("native-app") ? local : googleFontsUrl(th.fonts);
+    link.onerror = () => {
+      if (link.href !== local) link.href = local;
+    };
     document.head.appendChild(link);
   }
   // canvases draw text with these fonts: redraw once they arrive

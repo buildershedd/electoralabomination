@@ -775,7 +775,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 :root[data-family="v1"] .ea-option.active { background: var(--hover); color: var(--ink); }
 :root[data-family="v1"] .ea-option[aria-selected="true"] { font-weight: 600; }
 
-:root:is([data-theme="aero"], [data-theme="view"]) .ea-listbox { padding: 1px; border: 1px solid #646464; border-radius: 0; background: #fff; color: #000; font: 400 12px/1.25 "Segoe UI", Tahoma, sans-serif; box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
+:root:is([data-theme="aero"], [data-theme="view"]) .ea-listbox { padding: 1px; border: 1px solid #646464; border-radius: 0; background: #fff; color: #000; font: 400 12px/1.25 var(--font); box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); }
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-option { padding: 3px 6px; border: 1px solid transparent; border-radius: 2px; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-option.active { border-color: #7da2ce; background: linear-gradient(#ebf4fd, #dbeafc); color: #000; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ea-option[aria-selected="true"] { font-weight: 400; }
@@ -1123,3 +1123,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .bd-auto input[type="range"] { width: 100%; }
 /* the theme picker's note after loading, exporting or refusing a theme file */
 .style-msg { display: inline-block; max-width: 34ch; margin-inline-start: 8px; color: var(--ink-2); font-size: 12.5px; line-height: 1.3; white-space: normal; }
+
+/* which way a slider's filled part runs (themes draw the fill with linear-gradient(var(--fill-dir), …)) */
+:root { --fill-dir: to right; }
+:root[dir="rtl"] { --fill-dir: to left; }
