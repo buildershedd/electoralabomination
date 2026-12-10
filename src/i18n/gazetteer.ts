@@ -2,6 +2,7 @@
 // else is transliterated into the scripts that don't use the Latin alphabet. Latin goes
 // through the inscription style. English is the name on the map.
 import { latinInscription, romanise, t, textLang, type Key, type Lang, type ReadAs } from "./core.ts";
+import { describeName, latinise, oeName } from "./descnames.ts";
 
 type Row = Partial<Record<Lang, string>>;
 
@@ -55,7 +56,7 @@ const EX: Record<string, Row> = {
   Tampa: { ru: "Та́мпа", ko: "탬파", ja: "タンパ" },
   Honolulu: { ru: "Гонолу́лу", he: "הונולולו", ko: "호놀룰루", ja: "ホノルル" },
   Anchorage: { ru: "Анко́ридж", ko: "앵커리지", ja: "アンカレッジ" },
-  "St. Louis": { fr: "Saint-Louis", es: "San Luis", ru: "Сент-Лу́ис", ko: "세인트루이스", ja: "セントルイス" },
+  "St. Louis": { fr: "Saint-Louis", es: "San Luis", de: "St. Louis", nl: "St. Louis", it: "Saint Louis", pt: "Saint Louis", la: "Fanum Sancti Ludovici", oe: "Sanct Hlūdwīg", ru: "Сент-Лу́ис", ko: "세인트루이스", ja: "セントルイス" },
   Pittsburgh: { ru: "Питтсбу́рг", ko: "피츠버그", ja: "ピッツバーグ" },
   Cincinnati: { ru: "Цинцинна́ти", ko: "신시내티", ja: "シンシナティ" },
   Newark: { ru: "Ньюа́рк", ko: "뉴어크", ja: "ニューアーク" },
@@ -216,8 +217,33 @@ const PY: Record<string, string> = {
 
 const RU_CAP: Record<string, string> = { а: "А", б: "Б", в: "В", г: "Г", д: "Д", е: "Е", ё: "Ё", ж: "Ж", з: "З", и: "И", й: "Й", к: "К", л: "Л", м: "М", н: "Н", о: "О", п: "П", р: "Р", с: "С", т: "Т", у: "У", ф: "Ф", х: "Х", ц: "Ц", ч: "Ч", ш: "Ш", щ: "Щ", ъ: "Ъ", ы: "Ы", ь: "Ь", э: "Э", ю: "Ю", я: "Я" };
 
-function toRu(s: string): string {
-  const dig: [string, string][] = [["shch", "щ"], ["sch", "щ"], ["yo", "ё"], ["zh", "ж"], ["kh", "х"], ["ts", "ц"], ["ch", "ч"], ["sh", "ш"], ["yu", "ю"], ["ya", "я"], ["ye", "е"], ["th", "т"], ["ph", "ф"], ["qu", "кв"], ["ck", "к"], ["ee", "и"], ["oo", "у"]];
+/**
+ * English spelling turned toward how a name is said, before it is written in another script:
+ * silent final e, magic e, -ville, -le, double letters, ee/ea/oo, ck, ph, soft c (Little Rock →
+ * litl rok, Lake → leik, Nashville → neshvil, Denver stays denver).
+ */
+export function anglo(raw: string): string {
+  return raw.toLowerCase().split(/(\s+|-)/).map((w) => {
+    if (!/^[a-z']+$/.test(w) || w.length < 3) return w;
+    let x = w.replace(/'s$/, "s").replace(/'/g, "");
+    const said: Record<string, string> = { george: "jorj", saint: "seint", louis: "luis", charles: "charlz", sioux: "su", st: "seint", mount: "maunt", fort: "fort", city: "siti", county: "kaunti" };
+    if (said[x]) return said[x];
+    if (x.endsWith("s") && said[x.slice(0, -1)]) return said[x.slice(0, -1)] + "s";
+    x = x.replace(/ville$/, "vil").replace(/burgh$/, "burg").replace(/^kn/, "n").replace(/^wr/, "r").replace(/^wh/, "w").replace(/igh/g, "ai")
+      .replace(/ck/g, "k").replace(/ph/g, "f").replace(/x/g, "ks").replace(/ch/g, "\u0001").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/\u0001/g, "ch").replace(/qu/g, "kw");
+    x = x.replace(/([^aeiou])le$/, "$1l");
+    // magic e: a consonant then a final e lengthens the vowel before it
+    x = x.replace(/([^aeiou]|^)a([^aeiouwy])e$/, "$1ei$2").replace(/([^aeiou]|^)i([^aeiouwy])e$/, "$1ai$2").replace(/([^aeiou]|^)o([^aeiouwy])e$/, "$1ou$2").replace(/([^aeiou]|^)u([^aeiouwy])e$/, "$1yu$2");
+    x = x.replace(/([^aeiou])e$/, "$1");
+    x = x.replace(/ee|ea|ie(?=.)/g, "i").replace(/oo/g, "u").replace(/ai|ay(?![aeiou])/g, "ei").replace(/ey$/, "i").replace(/(?<=[^aeiou])y$/, "i").replace(/aw|au/g, "o");
+    x = x.replace(/([bdfgklmnprstvz])\1/g, "$1");
+    return x;
+  }).join("");
+}
+
+function toRu(raw: string): string {
+  const s = /^[A-Za-z' -]+$/.test(raw) ? anglo(raw).replace(/\s+/g, "-").replace(/ei/g, "ey").replace(/ai/g, "ay").replace(/oi/g, "oy") : raw;
+  const dig: [string, string][] = [["ey", "ей"], ["ay", "ай"], ["oy", "ой"], ["shch", "щ"], ["sch", "щ"], ["yo", "ё"], ["zh", "ж"], ["kh", "х"], ["ts", "ц"], ["ch", "ч"], ["sh", "ш"], ["yu", "ю"], ["ya", "я"], ["ye", "е"], ["th", "т"], ["ph", "ф"], ["qu", "кв"], ["ck", "к"], ["ee", "и"], ["oo", "у"]];
   let src = s.toLowerCase();
   let out = "";
   while (src.length) {
@@ -238,7 +264,8 @@ function toRu(s: string): string {
 }
 
 const HE_FIN: Record<string, string> = { כ: "ך", מ: "ם", נ: "ן", פ: "ף", צ: "ץ" };
-function toHe(s: string): string {
+function toHe(raw: string): string {
+  const s = /^[A-Za-z' -]+$/.test(raw) ? anglo(raw) : raw;
   const dig: [string, string][] = [["sh", "ש"], ["ch", "צ'"], ["th", "ת"], ["ph", "פ"], ["kh", "ח"], ["ts", "צ"], ["oo", "ו"], ["ee", "י"]];
   let src = s.toLowerCase();
   let out = "";
@@ -267,7 +294,8 @@ function hangul(ini: string, med: string, fin = ""): string {
   if (i < 0 || m < 0 || f < 0) return ini + med + fin;
   return String.fromCharCode(0xac00 + (i * 21 + m) * 28 + f);
 }
-function toKo(s: string): string {
+function toKo(raw: string): string {
+  const s = /^[A-Za-z' -]+$/.test(raw) ? anglo(raw).replace(/th/g, "s").replace(/f/g, "p").replace(/v/g, "b").replace(/z/g, "j").replace(/x/g, "ks").replace(/w(?=[aeiou])/g, "w").replace(/sh/g, "si").replace(/[\s-]+/g, "") : raw;
   const vowels: [string, string][] = [["yae", "ㅒ"], ["yeo", "ㅕ"], ["wae", "ㅙ"], ["ya", "ㅑ"], ["ye", "ㅖ"], ["yo", "ㅛ"], ["yu", "ㅠ"], ["wa", "ㅘ"], ["wo", "ㅝ"], ["wi", "ㅟ"], ["we", "ㅞ"], ["oe", "ㅚ"], ["ae", "ㅐ"], ["eo", "ㅓ"], ["eu", "ㅡ"], ["ui", "ㅢ"], ["a", "ㅏ"], ["e", "ㅔ"], ["i", "ㅣ"], ["o", "ㅗ"], ["u", "ㅜ"]];
   const cons: [string, string][] = [["ng", "ㅇ"], ["ch", "ㅊ"], ["kk", "ㄲ"], ["tt", "ㄸ"], ["pp", "ㅃ"], ["ss", "ㅆ"], ["k", "ㅋ"], ["g", "ㄱ"], ["n", "ㄴ"], ["d", "ㄷ"], ["t", "ㅌ"], ["r", "ㄹ"], ["l", "ㄹ"], ["m", "ㅁ"], ["b", "ㅂ"], ["p", "ㅍ"], ["s", "ㅅ"], ["j", "ㅈ"], ["h", "ㅎ"], ["c", "ㅋ"]];
   let src = s.toLowerCase().replace(/[^a-z\s\-']/g, " ");
@@ -314,16 +342,39 @@ function toJa(s: string): string {
   if (JA[s]) return JA[s];
   return toJaRaw(s);
 }
-function toJaRaw(s: string): string {
-  let src = s.toLowerCase();
+function toJaRaw(raw: string): string {
+  // English names are said first (anglo), then spelled in katakana with the vowels Japanese adds
+  const english = /^[A-Za-z' -]+$/.test(raw);
+  let src = (english ? anglo(raw) : raw.toLowerCase())
+    .replace(/th/g, "s").replace(/v/g, "b").replace(/x/g, "ks").replace(/ch/g, "\u0001").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/\u0001/g, "ch").replace(/q/g, "k");
+  if (english) {
+    src = src.split(/[\s-]+/).map((w) => w
+      .replace(/er$|ar$|or$/, (m) => (m[0] === "o" ? "oR" : "aR"))
+      .replace(/(^|[^aeiou])([aeiou])([kptdg])$/, "$1$2Q$3")
+      .replace(/([aeiou])r(?![aeiouy])/g, "$1ー").replace(/R/g, "ー")
+      .replace(/l(?=[aeiouy])/g, "r").replace(/l/g, "ru")).join("|");
+  }
+  const extra: [string, string][] = [["ti", "ティ"], ["tu", "トゥ"], ["di", "ディ"], ["du", "ドゥ"], ["fa", "ファ"], ["fi", "フィ"], ["fe", "フェ"], ["fo", "フォ"], ["wi", "ウィ"], ["we", "ウェ"], ["she", "シェ"], ["je", "ジェ"], ["che", "チェ"], ["ye", "イエ"], ["sh", "シュ"], ["ch", "チ"]];
   let out = "";
+  let prevVowel = false;
   while (src.length) {
-    if (/\s|-/.test(src[0])) { out += "・"; src = src.slice(1); continue; }
-    if (src.length >= 2 && src[0] === src[1] && /[bcdfghjklmpqrstvz]/.test(src[0])) { out += "ッ"; src = src.slice(1); continue; }
+    if (src[0] === "|") { src = src.slice(1); prevVowel = false; continue; }
+    if (src[0] === "Q") { out += "ッ"; src = src.slice(1); continue; }
+    if (src[0] === "ー") { out += "ー"; src = src.slice(1); prevVowel = false; continue; }
+    if (/\s|-/.test(src[0])) { out += "・"; src = src.slice(1); prevVowel = false; continue; }
+    if (src.length >= 2 && src[0] === src[1] && /[bcdfghjkmpqrstvz]/.test(src[0])) { out += "ッ"; src = src.slice(1); continue; }
     let hit = "";
-    for (const [a, b] of KANA) if (src.startsWith(a)) { hit = b; src = src.slice(a.length); break; }
-    if (hit) out += hit;
-    else src = src.slice(1);
+    let len = 0;
+    for (const [a, b] of english ? [...extra.slice(0, -2), ...KANA, ...extra.slice(-2)] : KANA) if (src.startsWith(a) && (a.length > 1 || /[aeioun]/.test(a))) { if (a === "n" && /^n[aeiouy]/.test(src)) continue; hit = b; len = a.length; break; }
+    if (hit) { out += hit; src = src.slice(len); prevVowel = /[aeiou]$/.test(hit) || /[アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポィェォャュョ]$/.test(hit); continue; }
+    const c = src[0];
+    src = src.slice(1);
+    if (c === "r" && prevVowel) { out += "ー"; prevVowel = false; continue; }
+    if (c === "y") { out += "イ"; continue; }
+    // a consonant with no vowel after it takes u (o after t and d)
+    const syl = c + (c === "t" || c === "d" ? "o" : "u");
+    const k = KANA.find(([a]) => a === syl);
+    if (k) { out += k[1]; prevVowel = true; }
   }
   return out;
 }
@@ -336,6 +387,7 @@ function toHaw(s: string): string {
     const c = ch.toLowerCase();
     if ("aeiouāēīōū".includes(c)) { out += c; prevCons = false; continue; }
     if (c === " " || c === "-" || c === "'") { out += c === " " ? " " : "-"; prevCons = false; continue; }
+    if (/\d/.test(c)) { if (prevCons) out += "a"; out += c; prevCons = false; continue; }
     const k = map[c];
     if (!k) continue;
     if (prevCons) out += "a";
@@ -346,7 +398,8 @@ function toHaw(s: string): string {
   return out.replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase());
 }
 
-function toOe(s: string): string {
+// (kept for reference: the plain orthographic pass; oeName in descnames.ts adds the endings)
+export function toOe(s: string): string {
   return s
     .replace(/th/gi, (m) => (m[0] === "T" ? "Þ" : "þ"))
     .replace(/sh/gi, "sc")
@@ -376,6 +429,9 @@ export function featureName(raw: string): string {
   const show = (s: string) => (latinInscription() ? romanise(s) : s);
   const direct = baseOf(name, id);
   if (direct) return show(direct);
+  // a descriptive word in the name (Lake, River, County, Saint, North, Poll 12 …) in the language's own words
+  const described = describeName(name, id, (s) => spell(s, id));
+  if (described && !((id === "zh" || id === "py") && /[A-Za-z]{2}/.test(described.replace(/\b(Dì|Shì|Xiàn|Qū|Zhèn|Fēnqū|Xiǎoqū|Tángqū|Zhènqū|Tóupiàozhàn|Dìkuài)\b/g, "")))) return show(described);
   for (const [suf, key] of SUFFIX) {
     if (!name.endsWith(suf)) continue;
     const base = name.slice(0, -suf.length);
@@ -420,7 +476,8 @@ function spell(name: string, id: ReadAs): string {
   if (id === "ko") return toKo(name);
   if (id === "ja") return toJa(name);
   if (id === "haw") return toHaw(name);
-  if (id === "oe") return toOe(name);
+  if (id === "oe") return oeName(name);
+  if (id === "la") return latinise(name);
   if (id === "chr") return toChr(name);
   return name;
 }
