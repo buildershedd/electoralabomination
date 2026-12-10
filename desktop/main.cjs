@@ -6,6 +6,7 @@ const { app, BrowserWindow, shell, ipcMain } = require("electron");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFile } = require("node:child_process");
 const { registerUpdater } = require("./updater.cjs");
 
 const WWW = path.resolve(
@@ -104,7 +105,24 @@ let win = null;
 // and never switched afterwards; switching vibrancy or the background colour on a live window leaves
 // stale, patchy paint on macOS. Each theme's page paints its own opaque background, so only the
 // see-through themes (which leave it clear) show the desktop. ELECTORAL_NO_TRANSPARENCY=1 turns it off.
-const seeThrough = (process.platform === "darwin" || process.platform === "linux") && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
+// Linux has no system blur Electron can ask for, except KDE's KWin, which blurs behind any X11 window
+// carrying _KDE_NET_WM_BLUR_BEHIND_REGION (XWayland windows too, so on a Wayland session the app runs
+// under XWayland). Elsewhere (GNOME and the rest) the window stays opaque and the glass themes blur
+// their own page, as in the browser, rather than showing an unblurred desktop.
+const xprop = process.platform === "linux" ? (process.env.PATH ?? "/usr/bin").split(":").map((d) => path.join(d, "xprop")).find((f) => { try { fs.accessSync(f, fs.constants.X_OK); return true; } catch { return false; } }) : undefined;
+const kdeBlur = process.platform === "linux" && /kde/i.test(process.env.XDG_CURRENT_DESKTOP ?? "") && !!xprop && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
+if (kdeBlur && process.env.WAYLAND_DISPLAY) app.commandLine.appendSwitch("ozone-platform", "x11");
+const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.platform === "darwin" || kdeBlur);
+/** ask KWin to blur what is behind the window (all of it) */
+function askKdeBlur(w) {
+  try {
+    const h = w.getNativeWindowHandle();
+    const id = h.length >= 8 ? Number(h.readBigUInt64LE(0)) : h.readUInt32LE(0);
+    execFile(xprop, ["-id", String(id), "-f", "_KDE_NET_WM_BLUR_BEHIND_REGION", "32c", "-set", "_KDE_NET_WM_BLUR_BEHIND_REGION", "0"], () => {});
+  } catch {
+    /* no blur: the tint still reads */
+  }
+}
 
 ipcMain.on("ea:min", () => win?.minimize());
 ipcMain.on("ea:max", () => {
@@ -117,8 +135,8 @@ ipcMain.handle("ea:maximized", () => !!win?.isMaximized());
 ipcMain.handle("ea:focused", () => !!win?.isFocused());
 
 // The page asks whether the window is see-through, and which kind of see-through it gets for a
-// theme: "blur" on macOS (the window's vibrancy blurs what is behind it), "clear" on Linux (plain
-// transparency, no system blur), "none" for opaque themes, on Windows (a frameless window can't show
+// theme: "blur" on macOS (the window's vibrancy blurs what is behind it) and on KDE (KWin blurs it),
+// "none" for opaque themes, on other Linux desktops (no system blur; the page blurs itself), on Windows (a frameless window can't show
 // Acrylic or Mica reliably) and when see-through is off. Nothing on the window changes.
 const OPAQUE = "#111111";
 ipcMain.handle("ea:seeThrough", () => seeThrough);
@@ -126,7 +144,7 @@ ipcMain.handle("ea:seeThrough", () => seeThrough);
 registerUpdater(ipcMain, () => win);
 ipcMain.handle("ea:material", (_e, kind) => {
   if (!seeThrough || (kind !== "blur" && kind !== "mica")) return "none";
-  return process.platform === "darwin" ? "blur" : "clear";
+  return "blur";
 });
 
 async function open() {
@@ -154,6 +172,10 @@ async function open() {
   const tell = () => {
     if (win && !win.isDestroyed()) win.webContents.send("ea:maximized", win.isMaximized());
   };
+  if (kdeBlur) {
+    win.once("ready-to-show", () => askKdeBlur(win));
+    win.webContents.once("did-finish-load", () => askKdeBlur(win));
+  }
   win.on("maximize", tell);
   win.on("unmaximize", tell);
   const tellFocus = (v) => {
