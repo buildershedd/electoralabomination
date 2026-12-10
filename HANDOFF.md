@@ -10,6 +10,12 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: Holo and Marshmallow made closer to their guidelines
+
+- Owner's references: Android Design guidelines (2012 slides) for Holo, m1.material.io for Marshmallow. New block at the end of `src/themes-android.css` ("Closer to the guidelines") overrides the first pass; the comment at its top lists the specs used.
+- Holo: background_holo gradients, #222 action bar with borderless caps actions, 2dp buttons, pressed/activated holo blue, tab rule + 6dp bar, spinner corner triangle, custom checkboxes/radios, #282828 dialogs. Marshmallow: MDL shadow values, 64dp app bar, M1 button/tab/switch/checkbox/text-field/dialog specs, Grey 200 selection (builtin.ts `selected`), card tooltips, data tables.
+- Holo Dark's page background is now #000 (builtin.ts). Checked: page, wizard, map tabs in Holo dark/light and Marshmallow light/dark. Tests 178 pass.
+
 ## 2026-12-10 — Claude: documentation
 
 - `docs/README.md` indexes 19 new pages: `docs/guide/` (getting-started, elections, parties, maps, borders-editor, election-night, themes, languages, sharing, apps) and `docs/dev/` (architecture, engine, data, themes, i18n, formats, apps, testing, workflow), plus the existing `docs/elabstyle.md`. The README links to it at the top.
