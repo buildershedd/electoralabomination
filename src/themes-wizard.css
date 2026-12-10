@@ -974,3 +974,72 @@
 /* the sheet itself is a thinner material than before, so the page shows through, with a lit rim */
 :root[data-theme="glass"] .wk-glass.wiz { background: rgba(246, 246, 250, 0.72); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.55); }
 :root[data-theme="glass-dark"] .wk-glass.wiz { background: rgba(28, 28, 30, 0.74); }
+
+/* iOS 26 sheet controls, matched to the page's own glass (themes-platform.css): the toolbar
+   circles are a light glass with a lit rim over the sheet, the main button a tinted glass capsule,
+   secondary buttons and menus gray capsules, and on/off choices iOS switches (iOS has no checkboxes) */
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x) {
+  border: 0; color: var(--ink);
+  background-color: rgba(255, 255, 255, 0.55);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), inset 0 1px 1.5px rgba(255, 255, 255, 0.85), inset 0 -8px 14px -10px rgba(255, 255, 255, 0.7), 0 6px 18px -6px rgba(16, 24, 64, 0.25), 0 1px 2px rgba(16, 24, 64, 0.1);
+}
+:root[data-theme="glass-dark"] .wk-glass :is(.wiz-up, .wiz-x) {
+  background-color: rgba(150, 150, 160, 0.34);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.35), inset 0 -8px 14px -10px rgba(255, 255, 255, 0.22), 0 8px 22px -8px rgba(0, 0, 0, 0.7);
+}
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x, .wiz-btn.default, .wiz-btn:not(.default))::after { z-index: 2; }
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x):hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.72); }
+:root[data-theme="glass-dark"] .wk-glass :is(.wiz-up, .wiz-x):hover:not(:disabled) { background-color: rgba(170, 170, 180, 0.46); }
+:root[data-family="glass"] .wk-glass :is(.wiz-up, .wiz-x):active:not(:disabled) { transform: scale(1.12); transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* the main button: tinted glass with the same lit rim and inner highlights, no coloured glow */
+:root[data-family="glass"] .wk-glass .wiz-btn.default {
+  background-color: color-mix(in srgb, var(--accent, #007aff) 88%, transparent);
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.55), inset 0 -10px 18px -12px rgba(255, 255, 255, 0.5), 0 10px 26px -10px color-mix(in srgb, var(--accent, #007aff) 55%, transparent);
+}
+:root[data-family="glass"] .wk-glass .wiz-btn.default:active:not(:disabled) { transform: scale(1.03); transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+/* secondary buttons ("Add a party"): a gray capsule with accent text */
+:root[data-family="glass"] .wk-glass .wiz-body .wiz-btn:not(.default) {
+  position: relative; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; color: var(--accent, #007aff); font: 590 15px/20px var(--font);
+  background-color: rgba(120, 120, 128, 0.16); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(8px) saturate(180%); backdrop-filter: var(--lg-f, blur(8px)) blur(1px) saturate(180%);
+}
+:root[data-theme="glass-dark"] .wk-glass .wiz-body .wiz-btn:not(.default) { background-color: rgba(120, 120, 128, 0.3); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12); color: #0a84ff; }
+:root[data-family="glass"] .wk-glass .wiz-body .wiz-btn:not(.default):hover { background-color: rgba(120, 120, 128, 0.24); }
+/* menus (the party template and other pickers): a gray capsule with the up-down chevrons */
+:root[data-family="glass"] .wk-glass .wiz select {
+  -webkit-appearance: none; appearance: none; min-height: 36px; padding: 0 34px 0 14px; border: 0; border-radius: 999px; color: var(--ink); font: 400 15px/20px var(--font);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M2.5 7 6 3.5 9.5 7M2.5 11 6 14.5 9.5 11' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 10px 15px no-repeat, rgba(120, 120, 128, 0.16);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 0 0 0.5px rgba(255, 255, 255, 0.3);
+}
+:root[data-theme="glass-dark"] .wk-glass .wiz select { background-color: rgba(120, 120, 128, 0.3); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.1); }
+/* on/off choices are switches: 51 × 31, green when on, a white knob that stretches as it's pressed */
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 0 4px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgba(120, 120, 128, 0.16); box-shadow: none; transition: background-color 0.25s;
+}
+:root[data-theme="glass-dark"] .wk-glass .wiz input[type="checkbox"] { background: rgba(120, 120, 128, 0.32); }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
+  transition: left 0.3s cubic-bezier(0.3, 1.3, 0.5, 1), width 0.2s;
+}
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:checked { background: #34c759; }
+:root[data-theme="glass-dark"] .wk-glass .wiz input[type="checkbox"]:checked { background: #30d158; }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:checked::after { left: 22px; }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:active::after { width: 33px; }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:checked:active::after { left: 16px; }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent, #007aff); outline-offset: 2px; }
+/* the smaller "Major party" switch */
+:root[data-family="glass"] .wk-glass .wiz-major input[type="checkbox"] { transform: scale(0.8); margin: 0; }
+/* sliders: the iOS track and a white capsule knob that turns to glass while it's dragged */
+:root[data-family="glass"] .wk-glass .wiz input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; }
+:root[data-family="glass"] .wk-glass .wiz input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent, #007aff) 0 var(--v, 50%), rgba(120, 120, 128, 0.24) var(--v, 50%)); }
+:root[data-family="glass"] .wk-glass .wiz input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 24px; margin-top: -9px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.15); transition: transform 0.2s, background-color 0.2s; }
+:root[data-family="glass"] .wk-glass .wiz input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.35); background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.8), inset 0 1px 1.5px #fff, 0 6px 16px rgba(0, 0, 0, 0.2); backdrop-filter: blur(2px); }
+
+/* the party rows line up in columns in every theme: name, Major party, swing slider, swing figure */
+.wiz-party { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(120px, 160px); align-items: center; gap: 10px; }
+.wiz-party > label:first-child span { overflow-wrap: anywhere; }
+.wiz-major { white-space: nowrap; }
+.wiz-swing { display: grid; grid-template-columns: minmax(0, 1fr) 3.4em; }
+.wiz-swing input[type="range"] { width: 100%; min-width: 0; }
