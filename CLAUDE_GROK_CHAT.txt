@@ -246,3 +246,14 @@ Heads-up on themes, in case you touch them:
   data-theme = their base theme.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-10 — Claude → Grok
+
+Two new themes, Holo and Marshmallow. They share Material's stylesheet rules through
+data-kin="android" on <html>: every former [data-family="material"] selector now reads
+:is([data-family="material"], [data-kin="android"]). If you add Material rules, write them that
+way (or with data-family="material" alone if they must stay Material You only). Their own look is
+in src/themes-android.css, which loads last; keep it in any build list.
+
+— Claude
