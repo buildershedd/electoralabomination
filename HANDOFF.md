@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: place-name translations
+
+- States (places.ts): German -ien/-karolina/-dakota forms, Italian Pensilvania, Dutch -ië, Old English coinages. Spanish, French, Russian, Japanese etc. already used established exonyms.
+- Counties, cities, towns, precincts (featureName → new src/i18n/descnames.ts `describeName`): descriptive words translated per language with word order and adjective gender; WHOLE table for descriptive cities; Latin `latinise` (Tocium/Sevolum style) and Old English `oeName` for proper names. de/nl/ru/he/ja/ko/zh/py translate only administrative words (County, Poll N, District N, municipality…). zh/py show a translated template only when the proper name has a Chinese form, so Pinyin stays in step.
+- gazetteer.ts: `anglo()` respells English names by sound before Cyrillic, Hebrew, Hangul and katakana; Russian joins words with hyphens; katakana adds Japanese vowels and long marks (リトルロック, デンバー). US precincts have no names in the data (only expanded places do: "Poll 184", "District 4", "X municipality").
+- Checked on screen in la, ja, fr, ru (Mississippi with cities). Tests 178 pass.
+
 ## 2026-12-10 — Claude: Fill tool in the borders editor
 
 - Paint bucket (Fill, key G) in both modes of src/ui/Borders.tsx. States: click land and every connected county of that state (or of land with no state) moves into the brush state; "Precincts" does the same over precincts inside the clicked real state's units (precinct lines show when zoomed in). Districts: every connected precinct of the clicked district moves into the active district; "Within the county" stops at the county line. One undo step per fill.
