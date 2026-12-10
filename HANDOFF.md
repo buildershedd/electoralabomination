@@ -10,6 +10,11 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: desktop app see-through windows
+
+- desktop/main.cjs `ea:material` (preload `eaWindow.material(kind)`): macOS `setVibrancy`, Windows 11 22H2+ `setBackgroundMaterial` (acrylic / mica), Linux transparent window (created with `transparent: true` unless ELECTORAL_NO_TRANSPARENCY=1). WindowChrome.tsx asks on theme change; themes-chrome.css swaps body backdrops for tints under `desk-blur` / `desk-mica` / `desk-clear`.
+- Not yet tried in a real Electron window (no desktop build run here): check Aero, Glass, Fluent on a Mac and on Windows 11, and window resizing on Linux with transparency.
+
 ## 2026-12-10 — Claude: native Mac app built, in mac/release/
 
 - `mac/release/Electoral Abomination.zip` (57 MB, force-added: `*.zip` is ignored): universal arm64 + x86_64, macOS 15+, ad-hoc signed, built from this commit's code. `mac/prepare.sh` ran here; the bundle went to the owner's Mac mini (`~/src/ea-mac-new`), where `Build Mac app.command` runs `build.sh` and zips the result (log in `build.log`).
