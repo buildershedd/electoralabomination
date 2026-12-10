@@ -20,7 +20,10 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - **Roads and cities** (ui/maproads.ts, MapView drawRoads/drawOverlay): road classes inferred from strokes (reference.json has none), smoothed, cased, zoom-scaled, under borders, clipped to land; places tiered from Natural Earth's order, collision-free haloed labels, only on land. `tools/prep-reference.mjs` now writes `rt`/`cp`/`tp` (true road class and population) for the next regeneration — the source data (/tmp/ne) isn't here.
 - Infobox title readable in dark themes; Glass tooltip uses a thicker frost.
 - New CSS files are linked in `routes/__root.tsx`, `mobile/build-web.mjs` and (locally) ea3's build. Strings: rib.tools, wiz.stepIntro/stepReview, 15 style.* keys, all 22 catalogs. Tests 177 pass.
-- OWNER NOTE for the Holo/Marshmallow session: the Set up wizard's title bar in Aero (Vista) looks wonky next to the other Aero title bars (infobox, borders editor). Make it match them.
+- OWNER NOTES for the Holo/Marshmallow session. Do these AFTER the two new themes are finished:
+  1. Redo the Aero/Vista Set up wizard window. It looks out of whack, and its title bar must match the real Windows 7 Aero title bar in docs/ref/aero-titlebar-reference.png: glass frame, small grouped min/max buttons, red close button. It should also match the other Aero title bars (infobox, borders editor).
+  2. Several themes' Set up windows don't load that theme's font. Fix the font in every theme.
+  3. Every Set up window must use its theme's effects. Examples: the Liquid Glass material in Glass, the signature Metro animations (tiles, slide/turnstile transitions) used elsewhere in Metro, and the same for each other theme.
 - Known left: Aero on a phone (390px) still overflows the page by ~760px (pre-existing ribbon/layout, not the table).
 - Artifact republished (1796859826-c848), now including reference.json, which the artifact was missing (cities and roads never loaded there before).
 
