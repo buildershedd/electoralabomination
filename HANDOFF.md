@@ -10,6 +10,15 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: owner's screenshot fixes (Glass, Aero, Aqua, Fluent, Set up window)
+
+- Glass Set up sheet: toolbar circles and main button match the page's glass (themes-wizard.css, end); secondary buttons and menus as gray capsules; checkboxes as iOS switches; iOS sliders; fx GLASS covers `.wk-glass .wiz-btn`.
+- Aero: QAT "Set up" and list boxes use var(--font) (Noto Sans where Segoe UI is missing); radios/checkboxes without browser focus glow, dotted focus round the label, Win7 hover/pressed.
+- Aqua: window grows past 1360px on wide screens; Set up sheet gel checkboxes (the tick was white on white), radios, pop-ups, sliders.
+- Fluent: Windows 11 sliders everywhere. `--fill-dir` was never defined, so slider fills using it (Holo, Marshmallow) didn't draw; now set in ballot.css.
+- Parties step in every theme laid out in columns.
+- themes.ts: if the Google Fonts stylesheet errors, falls back to `gf/<fontFile>.css` (the apps' bundled copy). The published preview allows Google Fonts, so it doesn't need gf/ (and it is at its 512-file limit). Holo/Marshmallow now use Roboto Flex like Material You.
+
 ## 2026-12-10 — Claude: Holo and Marshmallow made closer to their guidelines
 
 - Owner's references: Android Design guidelines (2012 slides) for Holo, m1.material.io for Marshmallow. New block at the end of `src/themes-android.css` ("Closer to the guidelines") overrides the first pass; the comment at its top lists the specs used.
