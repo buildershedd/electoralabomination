@@ -432,6 +432,15 @@ function districtsAvailable(run: RunResult): boolean {
   const total = withD.reduce((a, e) => a + (e.districts?.length ?? 0), 0);
   return total <= 5000 && withD.every((e) => e.drawn);
 }
+/** one place's districts (an opened place), whether or not the whole map can draw its districts */
+function placeDistrictGeometry(id: string) {
+  const { run } = current();
+  const e = run.entities.find((x) => x.id === id);
+  if (!e?.districts || !e.planKey) return null;
+  const plan = getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan;
+  const pieces = plan ? planPieces(plan) : [];
+  return pieces.length ? [{ place: e.id, pieces, results: e.districts.map((d) => [d.winner, d.margin]) }] : null;
+}
 /** the districts layer: per place, its pieces (district index + polygons); null when the run has no drawn districts */
 function districtGeometry() {
   const { run } = current();
@@ -807,6 +816,7 @@ const EA = {
   geometry: () => J(geometry()),
   countyColors: () => J(countyColors()),
   districts: () => J(districtGeometry()),
+  placeDistricts: (id: string) => J(placeDistrictGeometry(id)),
   overlay: (expanded: boolean) => J(mapOverlay(!!expanded)),
   precinctShapes: (id: string) => J(precinctShapes(id)),
   precinctColors: (id: string) => J(precinctColors(id)),
