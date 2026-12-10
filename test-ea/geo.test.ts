@@ -477,3 +477,44 @@ test("gerrymandering: stronger settings win more for the chosen side, districts 
   assert.ok(la.planKey?.startsWith("H"), "the gerrymandered map is the one in use");
   assert.ok(expectedSeats(units, gm, seats, -1, 0.01) > expectedSeats(units, start, seats, -1, 0.01), "Republicans gain in the LA state");
 });
+
+import { floodCounties, floodPrecincts } from "../src/engine/borders.ts";
+import { floodUnits } from "../src/engine/handplan.ts";
+
+test("borders: the paint bucket fills one connected piece and stops at other districts and states", () => {
+  // districts: Kansas cut into two longitude bands; a fill from the west takes exactly the west band
+  const u = byId.get("KS")!;
+  const mid = [...u.x].sort((a, b) => a - b)[Math.floor(u.n / 2)];
+  const bands = Int32Array.from({ length: u.n }, (_, i) => (u.x[i] > mid ? 1 : 0));
+  const west = bands.indexOf(0);
+  const got = floodUnits(u, bands, west);
+  assert.ok(got.every((k) => bands[k] === 0), "never leaves its district");
+  const pieces = countPieces(u, bands, 2);
+  if (pieces[0] === 1) assert.equal(got.length, bands.filter((d) => d === 0).length, "the whole (one-piece) district");
+  assert.equal(new Set(got).size, got.length, "no unit twice");
+  // within the county: never crosses the clicked unit's county line
+  const inCounty = floodUnits(u, bands, west, true);
+  assert.ok(inCounty.length <= got.length && inCounty.every((k) => u.county[k] === u.county[west]));
+  // counties: a fill from a Rhode Island county takes all of Rhode Island and nothing else
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  const map = borderMap(geo, real, NO_BORDERS);
+  const ri = map.counties.get("RI")!;
+  // (by county borders Rhode Island may be more than one piece: fill every piece)
+  const filled: number[] = [];
+  for (const c of ri) if (!filled.includes(c)) filled.push(...floodCounties(geo, map, c));
+  assert.ok(floodCounties(geo, map, ri[0]).every((c) => map.stateOf[c] === "RI"), "stays inside the state");
+  assert.deepEqual([...filled].sort((a, b) => a - b), [...ri].sort((a, b) => a - b));
+  const providence = ri.reduce((a, c) => (geo.counties[c].pop > geo.counties[a].pop ? c : a));
+  assert.ok(floodCounties(geo, map, providence).length >= 2, "connected counties come together");
+  // after the fill moves them, Rhode Island is gone into Massachusetts
+  const b = moveCounties(NO_BORDERS, geo, real, filled.map((i) => geo.counties[i].fips), "MA");
+  assert.ok(!borderMap(geo, real, b).counties.get("RI")?.length);
+  // precincts: inside Rhode Island every precinct is one owner and connected to the first
+  const pr = byId.get("RI")!;
+  const ps = floodPrecincts(map, "RI", pr, 0);
+  assert.ok(ps.length > pr.n * 0.9, `${ps.length} of ${pr.n} precincts`);
+  // a moved precinct is left out of a fill of its old state's land
+  const moved = movePrecincts(NO_BORDERS, map, "RI", pr, [ps[ps.length - 1]], "MA");
+  const ps2 = floodPrecincts(borderMap(geo, real, moved), "RI", pr, 0);
+  assert.ok(!ps2.includes(ps[ps.length - 1]));
+});

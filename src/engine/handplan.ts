@@ -339,3 +339,27 @@ function packAndCrack(u: Units, start: ArrayLike<number>, n: number, sign: numbe
   }
   return assign;
 }
+
+/**
+ * The paint bucket in Districts mode: the units connected to `start` through unit borders that
+ * share its district (the contiguous piece it sits in). With `sameCounty` the fill also stops at
+ * the clicked unit's county line.
+ */
+export function floodUnits(u: Units, assign: ArrayLike<number>, start: number, sameCounty = false): number[] {
+  if (start < 0 || start >= u.n) return [];
+  const d = assign[start];
+  const c = u.county[start];
+  const seen = new Uint8Array(u.n);
+  const out = [start];
+  seen[start] = 1;
+  for (let s = 0; s < out.length; s++) {
+    const i = out[s];
+    for (let a = u.adj0[i]; a < u.adj0[i + 1]; a++) {
+      const j = u.adj[a];
+      if (seen[j] || assign[j] !== d || (sameCounty && u.county[j] !== c)) continue;
+      seen[j] = 1;
+      out.push(j);
+    }
+  }
+  return out;
+}

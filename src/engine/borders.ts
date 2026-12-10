@@ -619,3 +619,43 @@ export function colorState(b: Borders, id: string, color: string | null): Border
 export function renameState(b: Borders, id: string, name: string, short: string): Borders {
   return tidy({ ...b, added: b.added.map((a) => (a.id === id ? { ...a, name: name.trim().slice(0, 40) || a.name, short: short.trim().slice(0, 4) || a.short } : a)) });
 }
+
+// ── the paint bucket in States mode ───────────────────────────────────────────────
+
+/** The counties connected to `start` (by county borders) that belong to the same state, or that
+ *  have no state when `start` has none: the contiguous piece of land a fill recolours. */
+export function floodCounties(geo: GeoData, map: BorderMap, start: number): number[] {
+  if (start < 0 || start >= geo.counties.length) return [];
+  const owner = map.stateOf[start] ?? null;
+  const seen = new Set<number>([start]);
+  const out = [start];
+  for (let s = 0; s < out.length; s++) {
+    for (const j of geo.countyNb[out[s]] ?? []) {
+      if (seen.has(j) || (map.stateOf[j] ?? null) !== owner) continue;
+      seen.add(j);
+      out.push(j);
+    }
+  }
+  return out;
+}
+
+/** The same at precinct level, inside one real state's voting units: the precincts connected to
+ *  unit `start` (by unit borders) that have the same owner under the edit. */
+export function floodPrecincts(map: BorderMap, home: string, u: Units, start: number): number[] {
+  if (start < 0 || start >= u.n) return [];
+  const own = (k: number) => unitOwner(map, home, k, u.county[k]);
+  const owner = own(start);
+  const seen = new Uint8Array(u.n);
+  const out = [start];
+  seen[start] = 1;
+  for (let s = 0; s < out.length; s++) {
+    const i = out[s];
+    for (let a = u.adj0[i]; a < u.adj0[i + 1]; a++) {
+      const j = u.adj[a];
+      if (seen[j] || own(j) !== owner) continue;
+      seen[j] = 1;
+      out.push(j);
+    }
+  }
+  return out;
+}
