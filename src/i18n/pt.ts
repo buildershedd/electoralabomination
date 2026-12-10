@@ -1461,6 +1461,7 @@ export const pt: Catalog = {
   "bd.pickDistrict": "Escolher um distrito",
   "bd.fillEmpty": "Dar o território sem estado aos vizinhos",
   "bd.color": "Cor",
+  "bd.ownLabel": "Voltar ao nome e à cor originais",
   "bd.dHelp": "Escolha um distrito na lista e clique ou arraste sobre seções para passá-las a ele.",
   "bd.dState": "Estado a desenhar",
   "bd.district": "Distrito {n}",

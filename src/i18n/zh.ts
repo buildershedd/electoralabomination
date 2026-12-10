@@ -1477,6 +1477,7 @@ export const zh: Catalog = {
   "bd.pickDistrict": "选择选区",
   "bd.fillEmpty": "把无州土地交给邻州",
   "bd.color": "颜色",
+  "bd.ownLabel": "恢复原名称和颜色",
   "bd.dHelp": "在列表中选一个选区，然后点击或拖过投票区，把它们划入该选区。",
   "bd.dState": "要绘制的州",
   "bd.district": "第{n}选区",

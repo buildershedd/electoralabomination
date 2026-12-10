@@ -37,6 +37,15 @@ export interface Borders {
   pmoves?: Record<string, string>;
   /** district maps drawn by hand: state → seats and one district per voting unit (see encodeAssign) */
   plans?: Record<string, HandPlan>;
+  /** the real states' own names, abbreviations and editor colours, where the user changed them */
+  renamed?: Record<string, StateLabel>;
+}
+
+/** A real state's name, abbreviation (two to four letters) and editor colour, each only where changed. */
+export interface StateLabel {
+  name?: string;
+  short?: string;
+  color?: string;
 }
 
 /** A hand-drawn district map: `d` holds each voting unit's district, in the state's unit order. */
@@ -50,7 +59,7 @@ export const NO_BORDERS: Borders = { moves: {}, added: [], removed: [] };
 /** True when the borders differ from the real map. */
 export function hasBorders(b: Borders | undefined | null): b is Borders {
   if (!b) return false;
-  return hasLandEdits(b) || (!!b.plans && Object.keys(b.plans).length > 0);
+  return hasLandEdits(b) || (!!b.plans && Object.keys(b.plans).length > 0) || (!!b.renamed && Object.keys(b.renamed).length > 0);
 }
 
 /** True when the edit changes which land belongs to which state (hand-drawn districts alone don't). */
@@ -128,10 +137,17 @@ export function sanitizeBorders(raw: unknown, stateIds: ReadonlySet<string>): Bo
     if (!Number.isInteger(n) || n < 2 || n > MAX_HAND_SEATS || typeof d !== "string" || d.length > 400000 || !/^[0-9A-Za-z_-]*$/.test(d)) continue;
     plans[id] = { n, d };
   }
+  const renamed: Record<string, StateLabel> = {};
+  for (const [id, l] of Object.entries(r.renamed && typeof r.renamed === "object" ? r.renamed : {})) {
+    if (!stateIds.has(id) || gone.has(id) || !l || typeof l !== "object") continue;
+    const lab = cleanLabel(l as StateLabel);
+    if (lab) renamed[id] = lab;
+  }
   // a deleted new state is simply gone
   const out: Borders = { moves, added: added.filter((a) => !gone.has(a.id)), removed: removed.filter((id) => !seen.has(id)) };
   if (Object.keys(pmoves).length) out.pmoves = pmoves;
   if (Object.keys(plans).length) out.plans = plans;
+  if (Object.keys(renamed).length) out.renamed = renamed;
   return hasBorders(out) ? out : undefined;
 }
 
@@ -580,7 +596,33 @@ function tidy(b: Borders): Borders {
   const out: Borders = { moves: b.moves, added: b.added, removed: b.removed };
   if (b.pmoves && Object.keys(b.pmoves).length) out.pmoves = b.pmoves;
   if (b.plans && Object.keys(b.plans).length) out.plans = b.plans;
+  const renamed = b.renamed ? Object.fromEntries(Object.entries(b.renamed).filter(([id]) => !b.removed.includes(id))) : {};
+  if (Object.keys(renamed).length) out.renamed = renamed;
   return out;
+}
+
+/** a label with only its usable parts, or null when nothing is left */
+function cleanLabel(l: StateLabel): StateLabel | null {
+  const out: StateLabel = {};
+  if (typeof l.name === "string" && l.name.trim()) out.name = l.name.trim().slice(0, 40);
+  if (typeof l.short === "string" && l.short.trim()) out.short = l.short.trim().slice(0, 4);
+  if (typeof l.color === "string" && /^#[0-9a-f]{6}$/i.test(l.color)) out.color = l.color.toLowerCase();
+  return Object.keys(out).length ? out : null;
+}
+const isAdded = (b: Borders, id: string) => b.added.some((a) => a.id === id);
+/** a real state's label after a change; `null` parts go back to the state's own */
+function relabel(b: Borders, id: string, patch: { name?: string | null; short?: string | null; color?: string | null }): Borders {
+  const cur: StateLabel = { ...(b.renamed?.[id] ?? {}) };
+  for (const k of ["name", "short", "color"] as const) if (k in patch) {
+    const v = patch[k];
+    if (v === null || v === undefined || !String(v).trim()) delete cur[k];
+    else cur[k] = v;
+  }
+  const lab = cleanLabel(cur);
+  const renamed = { ...(b.renamed ?? {}) };
+  if (lab) renamed[id] = lab;
+  else delete renamed[id];
+  return tidy({ ...b, renamed });
 }
 
 /** A new state made of these counties. */
@@ -612,11 +654,17 @@ export function restoreState(b: Borders, id: string): Borders {
 
 /** Set (or with null clear) a new state's colour. */
 export function colorState(b: Borders, id: string, color: string | null): Borders {
+  if (!isAdded(b, id)) return relabel(b, id, { color });
   return { ...b, added: b.added.map((a) => (a.id !== id ? a : color && /^#[0-9a-f]{6}$/i.test(color) ? { ...a, color: color.toLowerCase() } : { id: a.id, name: a.name, short: a.short })) };
 }
 
-/** Rename a new state. */
-export function renameState(b: Borders, id: string, name: string, short: string): Borders {
+/** Rename a state: a new one, or a real one (its own name and abbreviation come back when left empty,
+ *  or when set back to them: pass the real ones as `own`). */
+export function renameState(b: Borders, id: string, name: string, short: string, own?: { name: string; short: string }): Borders {
+  if (!isAdded(b, id)) {
+    const n = name.trim(), sh = short.trim();
+    return relabel(b, id, { name: !n || (own && n === own.name) ? null : n, short: !sh || (own && sh.toUpperCase() === own.short.toUpperCase() && sh === own.short) ? null : sh });
+  }
   return tidy({ ...b, added: b.added.map((a) => (a.id === id ? { ...a, name: name.trim().slice(0, 40) || a.name, short: short.trim().slice(0, 4) || a.short } : a)) });
 }
 

@@ -1463,6 +1463,7 @@ export const jam: Catalog = {
   "bd.pickDistrict": "Pik a districk",
   "bd.fillEmpty": "Gi di lan weh no ave stiet to di neba dem",
   "bd.color": "Kolor",
+  "bd.ownLabel": "Go back to fi-im own name an culla",
   "bd.dHelp": "Pik a districk outa di lis, den klik ar jrag kraas prisink fi muuv dem ina it.",
   "bd.dState": "Stiet fi jraa",
   "bd.district": "Districk {n}",

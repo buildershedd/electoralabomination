@@ -8,7 +8,7 @@ import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan } from "../state/geostore.ts";
-import { fmt, lang, localParty, num, pct, placeName, shownName, t } from "../i18n/core.ts";
+import { fmt, lang, localParty, num, pct, placeName, placeShort, shownName, t } from "../i18n/core.ts";
 import { RunCtx, sim } from "./context.ts";
 import { Avatar } from "./Tickets.tsx";
 import { Symbol } from "./Symbol.tsx";
@@ -138,7 +138,7 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
     }
     if (!split || !ds) continue;
     ds.forEach((d, i) => {
-      if (d.winner === j && d.winner !== statewide) extra.push(`${e.id}-${String(i + 1).padStart(2, "0")}`);
+      if (d.winner === j && d.winner !== statewide) extra.push(`${placeShort(e.id)}-${String(i + 1).padStart(2, "0")}`);
     });
   }
   const districts = extra.filter((x) => x.includes("-"));

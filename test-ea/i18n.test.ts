@@ -191,3 +191,26 @@ test("Latin inscription spelling can be turned off; the numbers stay Roman", () 
   setLang("en");
   setScript({ pinyin: false, zhNumerals: false, inscription: true });
 });
+
+test("real states can be renamed, given an abbreviation and a colour, and go back to their own", async () => {
+  const { renameState, colorState, sanitizeBorders, NO_BORDERS, hasBorders } = await import("../src/engine/borders.ts");
+  const { setPlaceLabels, placeName, placeShort, setLang } = await import("../src/i18n/core.ts");
+  setLang("en");
+  let b = renameState(NO_BORDERS, "AR", "Natural State", "NS", { name: "Arkansas", short: "AR" });
+  b = colorState(b, "AR", "#AA3300");
+  assert.deepEqual(b.renamed, { AR: { name: "Natural State", short: "NS", color: "#aa3300" } });
+  assert.ok(hasBorders(b));
+  const kept = sanitizeBorders(JSON.parse(JSON.stringify(b)), new Set(["AR", "TX"]));
+  assert.deepEqual(kept?.renamed, b.renamed);
+  setPlaceLabels(kept);
+  assert.equal(placeName("AR", "Arkansas"), "Natural State");
+  assert.equal(placeShort("AR"), "NS");
+  assert.equal(placeName("TX", "Texas"), "Texas");
+  // emptied fields and the reset bring the state's own back
+  b = colorState(renameState(b, "AR", "", "", { name: "Arkansas", short: "AR" }), "AR", null);
+  assert.equal(b.renamed, undefined);
+  assert.ok(!hasBorders(b));
+  setPlaceLabels(b);
+  assert.equal(placeName("AR", "Arkansas"), "Arkansas");
+  assert.equal(placeShort("AR"), "AR");
+});

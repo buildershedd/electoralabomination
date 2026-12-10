@@ -1458,6 +1458,7 @@ export const fr: Catalog = {
   "bd.pickDistrict": "Choisir une circonscription",
   "bd.fillEmpty": "Donner le territoire sans État à ses voisins",
   "bd.color": "Couleur",
+  "bd.ownLabel": "Revenir à son nom et sa couleur",
   "bd.dHelp": "Choisissez une circonscription dans la liste, puis cliquez ou glissez sur des bureaux pour les y rattacher.",
   "bd.dState": "État à dessiner",
   "bd.district": "Circonscription {n}",

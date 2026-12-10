@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
 import { sanitizeBorders } from "../engine/borders.ts";
+import { setPlaceLabels } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
 const STATE_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind !== "expanded").map((e) => e.id));
 import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
@@ -23,7 +24,10 @@ const STORAGE_KEY = "electoral-abomination:v2";
 
 let state: AppState = { settings: DEFAULT_SETTINGS, selected: null, past: [], nonce: 0 };
 const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((l) => l());
+const emit = () => {
+  setPlaceLabels(state.settings.borders);
+  listeners.forEach((l) => l());
+};
 
 export function getState() {
   return state;
@@ -301,6 +305,7 @@ export function loadInitial() {
     }
   }
   if (loaded) state = { ...state, settings: loaded };
+  setPlaceLabels(state.settings.borders);
 }
 
 /** Keep the address bar's hash in step (debounced) so the URL is always shareable. */

@@ -1461,6 +1461,7 @@ export const nl: Catalog = {
   "bd.pickDistrict": "Een district kiezen",
   "bd.fillEmpty": "Land zonder staat aan de buren geven",
   "bd.color": "Kleur",
+  "bd.ownLabel": "Terug naar eigen naam en kleur",
   "bd.dHelp": "Kies een district in de lijst en klik of sleep over stembureaus om ze erbij te voegen.",
   "bd.dState": "Staat om te tekenen",
   "bd.district": "District {n}",

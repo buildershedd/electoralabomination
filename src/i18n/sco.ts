@@ -1462,6 +1462,7 @@ export const sco: Catalog = {
   "bd.pickDistrict": "Wale a district",
   "bd.fillEmpty": "Gie laund wi nae state tae its neebors",
   "bd.color": "Colour",
+  "bd.ownLabel": "Back tae its ain name an colour",
   "bd.dHelp": "Wale a district frae the list, syne click or drag ower precincts tae shift them intae it.",
   "bd.dState": "State tae draw",
   "bd.district": "District {n}",

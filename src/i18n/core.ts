@@ -281,9 +281,27 @@ export function zhClock(h24: number, minute: number): string {
 
 // ---------- names ----------
 
+/** Names and abbreviations the user gave states in the borders editor (new states, and real ones renamed). */
+let LABELS = new Map<string, { name?: string; short?: string }>();
+export function setPlaceLabels(b: { added?: readonly { id: string; name: string; short: string }[]; renamed?: Record<string, { name?: string; short?: string }> } | undefined): void {
+  const m = new Map<string, { name?: string; short?: string }>();
+  for (const a of b?.added ?? []) m.set(a.id, { name: a.name, short: a.short });
+  for (const [id, l] of Object.entries(b?.renamed ?? {})) if (l.name || l.short) m.set(id, { name: l.name, short: l.short });
+  LABELS = m;
+}
+/** A state's abbreviation: the one the user gave it, or its id ("AR"). */
+export function placeShort(id: string): string {
+  const s = LABELS.get(id)?.short;
+  return s ? (latinInscription() ? romanise(s) : s) : id;
+}
 export function placeName(id: string, english: string): string {
-  const n = PLACE_NAMES[textLang()]?.[id];
+  const own = LABELS.get(id)?.name;
+  return own ? (latinInscription() ? romanise(own) : own) : placeNameOwn(id, english);
+}
+/** A place's own name in the language, whatever the user renamed it. */
+export function placeNameOwn(id: string, english: string): string {
   const show = (s: string) => (latinInscription() ? romanise(s) : s);
+  const n = PLACE_NAMES[textLang()]?.[id];
   return n ? show(n) : L.id === "la" ? show(english) : english;
 }
 

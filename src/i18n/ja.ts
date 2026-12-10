@@ -1446,6 +1446,7 @@ export const ja: Catalog = {
   "bd.pickDistrict": "選挙区を選ぶ",
   "bd.fillEmpty": "州のない土地を隣の州へ",
   "bd.color": "色",
+  "bd.ownLabel": "元の名前と色に戻す",
   "bd.dHelp": "一覧で選挙区を選び、投票区をクリックまたはドラッグしてその選挙区に移します。",
   "bd.dState": "描く州",
   "bd.district": "第{n}区",

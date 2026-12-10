@@ -1446,6 +1446,7 @@ export const aave: Catalog = {
   "bd.pickDistrict": "Pick a district",
   "bd.fillEmpty": "Give land with no state to the neighbors",
   "bd.color": "Color",
+  "bd.ownLabel": "Back to its own name and color",
   "bd.dHelp": "Pick a district off the list, then click or drag cross precincts to move em in.",
   "bd.dState": "State to draw",
   "bd.district": "District {n}",

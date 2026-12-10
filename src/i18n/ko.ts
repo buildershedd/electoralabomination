@@ -1446,6 +1446,7 @@ export const ko: Catalog = {
   "bd.pickDistrict": "선거구 고르기",
   "bd.fillEmpty": "주 없는 땅을 이웃 주에 주기",
   "bd.color": "색",
+  "bd.ownLabel": "원래 이름과 색으로 되돌리기",
   "bd.dHelp": "목록에서 선거구를 고른 뒤 투표구를 클릭하거나 끌어서 그 선거구로 옮기세요.",
   "bd.dState": "그릴 주",
   "bd.district": "제{n}선거구",

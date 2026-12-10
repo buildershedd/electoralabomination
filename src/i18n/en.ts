@@ -1481,6 +1481,7 @@ export const en = {
   "bd.pickDistrict": "Pick a district",
   "bd.fillEmpty": "Give land with no state to its neighbours",
   "bd.color": "Colour",
+  "bd.ownLabel": "Back to its own name and colour",
   "bd.dHelp": "Pick a district in the list, then click or drag across precincts to move them into it.",
   "bd.dState": "State to draw",
   "bd.district": "District {n}",

@@ -1446,6 +1446,7 @@ export const haw: Catalog = {
   "bd.pickDistrict": "Koho i ʻāpana",
   "bd.fillEmpty": "Hāʻawi i ka ʻāina ʻaʻohe mokuʻāina i nā hoalauna",
   "bd.color": "Waihoʻoluʻu",
+  "bd.ownLabel": "Hoʻi i kona inoa a me kona waihoʻoluʻu ponoʻī",
   "bd.dHelp": "E koho i ʻāpana ma ka papa inoa, a laila kaomi a kauō ma luna o nā kalana koho e hoʻoneʻe iā lākou i loko.",
   "bd.dState": "Mokuʻāina e kaha ai",
   "bd.district": "ʻĀpana {n}",

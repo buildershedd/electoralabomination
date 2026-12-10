@@ -1458,6 +1458,7 @@ export const de: Catalog = {
   "bd.pickDistrict": "Wahlkreis wählen",
   "bd.fillEmpty": "Land ohne Staat an die Nachbarn geben",
   "bd.color": "Farbe",
+  "bd.ownLabel": "Eigenen Namen und Farbe zurückholen",
   "bd.dHelp": "Wählen Sie einen Wahlkreis in der Liste und klicken oder ziehen Sie über Wahlbezirke, um sie ihm zuzuschlagen.",
   "bd.dState": "Staat zum Zeichnen",
   "bd.district": "Wahlkreis {n}",

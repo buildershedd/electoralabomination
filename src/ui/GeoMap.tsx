@@ -21,7 +21,7 @@ import { editedShapes } from "./editedShapes.ts";
 import { clipRing, countyPaths, editedStateLines, ownedLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
-import { t, type Key } from "../i18n/core.ts";
+import { placeShort, t, type Key } from "../i18n/core.ts";
 import { usePrefs, useTheme } from "../state/prefs.ts";
 import { useMapRef } from "./mapref.tsx";
 import { uiSound } from "./uiSound.ts";
@@ -887,7 +887,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         <>
           <b>
             {featureName(xc.name)}
-            {e ? `, ${e.id}` : ""}
+            {e ? `, ${placeShort(e.id)}` : ""}
           </b>
           {xc.pop > 0 ? <span>{t("gm.people", { n: xc.pop })}</span> : null}
           {xc.votes ? <span>{t("gm.ballots", { n: xc.cast })}</span> : null}
@@ -913,7 +913,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return r ? (
         <>
           <b>
-            {featureName(c.name)}, {e.id}
+            {featureName(c.name)}, {placeShort(e.id)}
           </b>
           <span>{t("gm.people2020", { n: c.pop })}</span>
           {r.ballots != null ? <span>{t("gm.ballots", { n: r.ballots })}</span> : null}

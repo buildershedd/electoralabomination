@@ -1446,6 +1446,7 @@ export const py: Catalog = {
   "bd.pickDistrict": "Xuǎn zé xuǎn qū",
   "bd.fillEmpty": "Bǎ wú zhōu tǔ dì jiāo gěi lín zhōu",
   "bd.color": "Yán sè",
+  "bd.ownLabel": "Huīfù yuán míngchēng hé yánsè",
   "bd.dHelp": "Zài liè biǎo zhōng xuǎn yí gè xuǎn qū, rán hòu diǎn jī huò tuō guò tóu piào qū, bǎ tā men huà rù gāi xuǎn qū.",
   "bd.dState": "Yào huì zhì de zhōu",
   "bd.district": "Dì {n} xuǎn qū",

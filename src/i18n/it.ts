@@ -1458,6 +1458,7 @@ export const it: Catalog = {
   "bd.pickDistrict": "Scegli un collegio",
   "bd.fillEmpty": "Dai il territorio senza stato ai vicini",
   "bd.color": "Colore",
+  "bd.ownLabel": "Torna al suo nome e colore",
   "bd.dHelp": "Scegli un collegio nell'elenco, poi fai clic o trascina sulle sezioni per spostarle lì.",
   "bd.dState": "Stato da disegnare",
   "bd.district": "Collegio {n}",

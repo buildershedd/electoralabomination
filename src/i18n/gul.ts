@@ -1446,6 +1446,7 @@ export const gul: Catalog = {
   "bd.pickDistrict": "Pick a district",
   "bd.fillEmpty": "Gim de lan wid no state ta e neighbor",
   "bd.color": "Color",
+  "bd.ownLabel": "Back tuh e own name an color",
   "bd.dHelp": "Pick a district fom de list, den click or drag cross precinct fa move um een.",
   "bd.dState": "State fa draw",
   "bd.district": "District {n}",

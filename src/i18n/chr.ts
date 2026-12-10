@@ -1447,6 +1447,7 @@ export const chr: Catalog = {
   "bd.pickDistrict": "ᎤᏓᏓᎴᏛ ᏑᎦᏑᎲ",
   "bd.fillEmpty": "ᎦᏙᎯ ᎤᎬᏩᏓᏍᏗ ᏂᎨᏒᎾ ᎾᎥ ᏗᏁᎶᏗ ᏩᏚᏓ",
   "bd.color": "ᎤᏓᏟᎶᏍᏛ",
+  "bd.ownLabel": "Back to its own name and colour",
   "bd.dHelp": "ᎤᏓᏓᎴᏛ ᏩᏛᏗ, ᎿᏉ ᏓᏂᏑᎵᏰᏍᎩ ᏗᏟᎶᏍᏙᏗ.",
   "bd.dState": "ᎤᎬᏩᏓᏍᏗ ᏗᏟᎶᏍᏙᏗ",
   "bd.district": "ᎤᏓᏓᎴᏛ {n}",

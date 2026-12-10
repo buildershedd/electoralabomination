@@ -1446,6 +1446,7 @@ export const tl: Catalog = {
   "bd.pickDistrict": "Pumili ng distrito",
   "bd.fillEmpty": "Ibigay ang lupang walang estado sa mga kapitbahay",
   "bd.color": "Kulay",
+  "bd.ownLabel": "Ibalik ang sariling pangalan at kulay",
   "bd.dHelp": "Pumili ng distrito sa listahan, saka i-click o i-drag sa mga presinto para ilipat ang mga ito roon.",
   "bd.dState": "Estadong guguhitan",
   "bd.district": "Distrito {n}",

@@ -1460,6 +1460,7 @@ export const la: Catalog = {
   "bd.pickDistrict": "Regionem eligere",
   "bd.fillEmpty": "Terram sine civitate vicinis dare",
   "bd.color": "Color",
+  "bd.ownLabel": "Nomen colorque proprium redde",
   "bd.dHelp": "Regionem ex indice elige, deinde curias preme vel trahe ut in eam transeant.",
   "bd.dState": "Civitas pingenda",
   "bd.district": "Regio {n}",

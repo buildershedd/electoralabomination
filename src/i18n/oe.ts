@@ -1459,6 +1459,7 @@ export const oe: Catalog = {
   "bd.pickDistrict": "Dǣl cēosan",
   "bd.fillEmpty": "Land būtan rīce þǣm nēahgebūrum sellan",
   "bd.color": "Blēo",
+  "bd.ownLabel": "Edcier tō his āgnum naman and blēo",
   "bd.dHelp": "Cēos dǣl on þǣm getæle, þonne cnoca oþþe drag ofer hundredas þæt hīe þǣrin faran.",
   "bd.dState": "Rīce tō tēonne",
   "bd.district": "Dǣl {n}",

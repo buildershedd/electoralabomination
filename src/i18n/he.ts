@@ -1458,6 +1458,7 @@ export const he: Catalog = {
   "bd.pickDistrict": "בחירת מחוז",
   "bd.fillEmpty": "מסירת שטח ללא מדינה לשכנותיו",
   "bd.color": "צבע",
+  "bd.ownLabel": "חזרה לשם ולצבע המקוריים",
   "bd.dHelp": "בחרו מחוז ברשימה, ואז לחצו או גררו על קלפיות כדי להעביר אותן אליו.",
   "bd.dState": "מדינה לשרטוט",
   "bd.district": "מחוז {n}",
