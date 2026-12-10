@@ -10,6 +10,7 @@
 // Russian, Hebrew, Japanese, Korean and Chinese, keep geographical words in names and
 // translate only administrative ones (county, district, polling place, municipality).
 import type { ReadAs } from "./core.ts";
+import { ADAPTED, saintName } from "./adapted.ts";
 
 /** A template: {x} is the rest of the name, spelled for the language. */
 type Tpl = string;
@@ -152,11 +153,13 @@ const PT: Words = {
   upper: "Alto {x}", lower: "Baixo {x}",
 };
 const DE: Words = {
-  county: "{x} County", parish: "{x} Parish", municipality: "Gemeinde {x}", district: "Bezirk {x}", division: "Division {x}", subdivision: "Unterbezirk {x}", ward: "Stadtbezirk {x}",
+  county: "Kreis {x}", parish: "Kirchspiel {x}", borough: "Bezirk {x}", lake: "{x}see", river: "{x}fluss", islands: "{x}inseln", island: "{x}insel", bay: "{x}bucht",
+  municipality: "Gemeinde {x}", district: "Distrikt {x}", division: "Division {x}", subdivision: "Unterbezirk {x}", ward: "Stadtbezirk {x}",
   township: "Township {x}", poll: "Wahllokal {x}", lot: "Parzelle {x}", census: "Zensusgebiet {x}",
   north: "Nord-{x}", south: "Süd-{x}", east: "Ost-{x}", west: "West-{x}", city: "{x} City",
 };
 const NL: Words = {
+  county: "Graafschap {x}", parish: "Kerspel {x}", borough: "Arrondissement {x}", lake: "{x}meer", river: "{x}rivier", islands: "{x}eilanden", island: "{x}eiland", bay: "{x}baai",
   municipality: "Gemeente {x}", district: "District {x}", division: "Divisie {x}", subdivision: "Subdivisie {x}", ward: "Wijk {x}", township: "Township {x}",
   poll: "Stembureau {x}", lot: "Kavel {x}", census: "Censusgebied {x}", north: "Noord-{x}", south: "Zuid-{x}", east: "Oost-{x}", west: "West-{x}",
 };
@@ -200,23 +203,23 @@ const RU: Words = {
   ward: "квартал {x}", township: "тауншип {x}", poll: "участок {x}", lot: "лот {x}", census: "зона переписи {x}",
 };
 const HE: Words = {
-  county: "מחוז {x}", parish: "קהילה {x}", municipality: "עיריית {x}", district: "אזור {x}", division: "אגף {x}", subdivision: "תת־אזור {x}", ward: "רובע {x}",
+  borough: "בורו {x}", county: "מחוז {x}", parish: "קהילה {x}", municipality: "עיריית {x}", district: "אזור {x}", division: "אגף {x}", subdivision: "תת־אזור {x}", ward: "רובע {x}",
   township: "טאונשיפ {x}", poll: "קלפי {x}", lot: "חלקה {x}", census: "אזור מפקד {x}",
 };
 const JA: Words = {
-  city: "{x}市", county: "{x}郡", parish: "{x}郡", municipality: "{x}町", district: "第{x}区", division: "第{x}区画", subdivision: "{x}小区", ward: "{x}区",
+  borough: "{x}バラ", city: "{x}市", county: "{x}郡", parish: "{x}郡", municipality: "{x}町", district: "第{x}区", division: "第{x}区画", subdivision: "{x}小区", ward: "{x}区",
   township: "{x}タウンシップ", poll: "第{x}投票所", lot: "{x}番区画",
 };
 const KO: Words = {
-  city: "{x}시", county: "{x} 군", parish: "{x} 군", municipality: "{x} 읍", district: "제{x}구", division: "제{x}구획", subdivision: "{x} 소구역", ward: "{x}구",
+  borough: "{x} 버러", city: "{x}시", county: "{x} 군", parish: "{x} 군", municipality: "{x} 읍", district: "제{x}구", division: "제{x}구획", subdivision: "{x} 소구역", ward: "{x}구",
   township: "{x} 타운십", poll: "제{x}투표소", lot: "{x}번 구획",
 };
 const ZH: Words = {
-  city: "{x}市", county: "{x}县", parish: "{x}堂区", municipality: "{x}镇", district: "第{x}区", division: "第{x}分区", subdivision: "{x}小区", ward: "{x}区",
+  borough: "{x}自治市", city: "{x}市", county: "{x}县", parish: "{x}堂区", municipality: "{x}镇", district: "第{x}区", division: "第{x}分区", subdivision: "{x}小区", ward: "{x}区",
   township: "{x}镇区", poll: "第{x}投票站", lot: "第{x}地块",
 };
 const PY: Words = {
-  city: "{x} Shì", county: "{x} Xiàn", parish: "{x} Tángqū", municipality: "{x} Zhèn", district: "Dì {x} Qū", division: "Dì {x} Fēnqū", subdivision: "{x} Xiǎoqū", ward: "{x} Qū",
+  borough: "{x} Zìzhìshì", city: "{x} Shì", county: "{x} Xiàn", parish: "{x} Tángqū", municipality: "{x} Zhèn", district: "Dì {x} Qū", division: "Dì {x} Fēnqū", subdivision: "{x} Xiǎoqū", ward: "{x} Qū",
   township: "{x} Zhènqū", poll: "Dì {x} Tóupiàozhàn", lot: "Dì {x} Dìkuài",
 };
 
@@ -228,7 +231,10 @@ function fill(tpl: Tpl, x: string, id: ReadAs): string {
   let out = tpl.replace("{x}", x);
   // Old English compounds join the name and the word; give the word a capital if it starts the name
   if (id === "oe") out = out.replace(/^(\S)/, (c) => c.toUpperCase());
-  if (id === "fr") out = out.replace(/\bde (?=[AEIOUYÉÈÎÔaeiouy])/g, "d'");
+  if (id === "fr") out = out.replace(/\bde le /g, "du ").replace(/\bde les /g, "des ").replace(/\bde (?=[AEIOUYÉÈÎÔaeiouy])/g, "d'");
+  if (id === "es") out = out.replace(/\bde el /g, "del ");
+  if (id === "pt") out = out.replace(/\bde o /g, "do ").replace(/\bde a /g, "da ");
+  if (id === "it") out = out.replace(/\bdi il /g, "del ").replace(/\bdi la /g, "della ").replace(/\bdi l'/g, "dell'");
   return out.replace(/\s+/g, " ").trim();
 }
 
@@ -237,7 +243,7 @@ function fill(tpl: Tpl, x: string, id: ReadAs): string {
  * `spell` writes the proper-name part the language's way (and is called recursively).
  */
 export function describeName(name: string, id: ReadAs, spell: (s: string) => string): string {
-  const whole = WHOLE[name]?.[id];
+  const whole = ADAPTED[name]?.[id] || WHOLE[name]?.[id] || saintName(name, id);
   if (whole) return whole;
   const words = BY[id];
   if (!words) return "";
@@ -267,8 +273,19 @@ export function describeName(name: string, id: ReadAs, spell: (s: string) => str
   return "";
 }
 
+const ARTICLE: Partial<Record<ReadAs, [string, string, string]>> = { es: ["el ", "la ", "la "], pt: ["o ", "a ", "a "], it: ["il ", "la ", "l'"], fr: ["le ", "la ", "l'"] };
 function spellPart(rest: string, id: ReadAs, spell: (s: string) => string, noun?: Word): string {
   if (/^[\d\s.,/-]+$/.test(rest)) return rest;
+  const art = ARTICLE[id];
+  const geo = POST[rest.toLowerCase()];
+  if (noun && art && geo && !NUMBERED.has(geo) && BY[id]?.[geo]) {
+    const word = describeName(rest, id, spell);
+    if (word && !/\s/.test(word)) {
+      const g = GENDER[id]?.[geo] ?? 0;
+      const a = /^[AEIOUÉÎH]/.test(word) && art[2].endsWith("'") ? art[2] : art[g === 1 ? 1 : 0];
+      return a + word;
+    }
+  }
   const adj = noun ? adjective(rest, id, noun) : "";
   if (adj) return adj;
   return describeName(rest, id, spell) || spell(rest);
@@ -284,6 +301,8 @@ const ADJ: Partial<Record<ReadAs, Record<(typeof ADJ_EN)[number], string[]>>> = 
   la: { red: ["Ruber", "Rubra", "Rubrum"], white: ["Albus", "Alba", "Album"], black: ["Niger", "Nigra", "Nigrum"], green: ["Viridis", "Viridis", "Viride"], big: ["Magnus", "Magna", "Magnum"], little: ["Parvus", "Parva", "Parvum"], clear: ["Clarus", "Clara", "Clarum"], salt: ["Salsus", "Salsa", "Salsum"], grand: ["Magnus", "Magna", "Magnum"], yellow: ["Flavus", "Flava", "Flavum"], blue: ["Caeruleus", "Caerulea", "Caeruleum"], long: ["Longus", "Longa", "Longum"] },
   tl: { red: ["Pula"], white: ["Puti"], black: ["Itim"], green: ["Berde"], big: ["Malaki"], little: ["Munti"], clear: ["Malinaw"], salt: ["Maalat"], grand: ["Dakila"], yellow: ["Dilaw"], blue: ["Asul"], long: ["Mahaba"] },
   haw: { red: ["ʻUlaʻula"], white: ["Keʻokeʻo"], black: ["ʻEleʻele"], green: ["ʻŌmaʻomaʻo"], big: ["Nui"], little: ["Liʻiliʻi"], clear: ["Maʻemaʻe"], salt: ["Paʻakai"], grand: ["Nui"], yellow: ["Melemele"], blue: ["Polū"], long: ["Lōʻihi"] },
+  de: { red: ["Rot"], white: ["Weiß"], black: ["Schwarz"], green: ["Grün"], big: ["Groß"], little: ["Klein"], clear: ["Klar"], salt: ["Salz"], grand: ["Groß"], yellow: ["Gelb"], blue: ["Blau"], long: ["Lang"] },
+  nl: { red: ["Rood"], white: ["Wit"], black: ["Zwart"], green: ["Groen"], big: ["Groot"], little: ["Klein"], clear: ["Helder"], salt: ["Zout"], grand: ["Groot"], yellow: ["Geel"], blue: ["Blauw"], long: ["Lang"] },
   oe: { red: ["Rēad"], white: ["Hwīt"], black: ["Blæc"], green: ["Grēne"], big: ["Micel"], little: ["Lȳtel"], clear: ["Hlūtor"], salt: ["Sealt"], grand: ["Grēat"], yellow: ["Geolu"], blue: ["Hǣwen"], long: ["Lang"] },
 };
 /** Grammatical gender of each geographical word's translation: 0 masculine, 1 feminine, 2 neuter. */

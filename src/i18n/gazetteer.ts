@@ -3,6 +3,7 @@
 // through the inscription style. English is the name on the map.
 import { latinInscription, romanise, t, textLang, type Key, type Lang, type ReadAs } from "./core.ts";
 import { describeName, latinise, oeName } from "./descnames.ts";
+import { ADAPTED, accented, saintName } from "./adapted.ts";
 
 type Row = Partial<Record<Lang, string>>;
 
@@ -223,10 +224,12 @@ const RU_CAP: Record<string, string> = { а: "А", б: "Б", в: "В", г: "Г",
  * litl rok, Lake → leik, Nashville → neshvil, Denver stays denver).
  */
 export function anglo(raw: string): string {
-  return raw.toLowerCase().split(/(\s+|-)/).map((w) => {
+  return raw.toLowerCase().replace(/\b(st|ste|mt|ft)\.\s*/g, (m, a) => ({ st: "saint ", ste: "saint ", mt: "mount ", ft: "fort " })[a as "st"]).split(/(\s+|-)/).map((w) => {
     if (!/^[a-z']+$/.test(w) || w.length < 3) return w;
     let x = w.replace(/'s$/, "s").replace(/'/g, "");
-    const said: Record<string, string> = { george: "jorj", saint: "seint", louis: "luis", charles: "charlz", sioux: "su", st: "seint", mount: "maunt", fort: "fort", city: "siti", county: "kaunti" };
+    const said: Record<string, string> = { george: "jorj", saint: "sent", louis: "luis", charles: "charlz", sioux: "su", st: "sent", mount: "maunt", fort: "fort", city: "siti", county: "kaunti",
+      island: "ailand", isle: "ail", prairie: "preri", valley: "veli", borough: "boro", mary: "meri", marys: "meriz", john: "jon", johns: "jonz", joseph: "jozef", genevieve: "zhenevyev",
+      clair: "kler", lucie: "lusi", croix: "kroi", augustine: "ogastin", paul: "pol", petersburg: "pitersburg", cloud: "klaud", james: "jeimz", lawrence: "lorens", helena: "helena", clear: "klir" };
     if (said[x]) return said[x];
     if (x.endsWith("s") && said[x.slice(0, -1)]) return said[x.slice(0, -1)] + "s";
     x = x.replace(/ville$/, "vil").replace(/burgh$/, "burg").replace(/^kn/, "n").replace(/^wr/, "r").replace(/^wh/, "w").replace(/igh/g, "ai")
@@ -242,7 +245,7 @@ export function anglo(raw: string): string {
 }
 
 function toRu(raw: string): string {
-  const s = /^[A-Za-z' -]+$/.test(raw) ? anglo(raw).replace(/\s+/g, "-").replace(/ei/g, "ey").replace(/ai/g, "ay").replace(/oi/g, "oy") : raw;
+  const s = /^[A-Za-z' .-]+$/.test(raw) ? anglo(raw).replace(/\s+/g, "-").replace(/ei/g, "ey").replace(/ai/g, "ay").replace(/oi/g, "oy") : raw;
   const dig: [string, string][] = [["ey", "ей"], ["ay", "ай"], ["oy", "ой"], ["shch", "щ"], ["sch", "щ"], ["yo", "ё"], ["zh", "ж"], ["kh", "х"], ["ts", "ц"], ["ch", "ч"], ["sh", "ш"], ["yu", "ю"], ["ya", "я"], ["ye", "е"], ["th", "т"], ["ph", "ф"], ["qu", "кв"], ["ck", "к"], ["ee", "и"], ["oo", "у"]];
   let src = s.toLowerCase();
   let out = "";
@@ -265,7 +268,7 @@ function toRu(raw: string): string {
 
 const HE_FIN: Record<string, string> = { כ: "ך", מ: "ם", נ: "ן", פ: "ף", צ: "ץ" };
 function toHe(raw: string): string {
-  const s = /^[A-Za-z' -]+$/.test(raw) ? anglo(raw) : raw;
+  const s = /^[A-Za-z' .-]+$/.test(raw) ? anglo(raw) : raw;
   const dig: [string, string][] = [["sh", "ש"], ["ch", "צ'"], ["th", "ת"], ["ph", "פ"], ["kh", "ח"], ["ts", "צ"], ["oo", "ו"], ["ee", "י"]];
   let src = s.toLowerCase();
   let out = "";
@@ -295,7 +298,7 @@ function hangul(ini: string, med: string, fin = ""): string {
   return String.fromCharCode(0xac00 + (i * 21 + m) * 28 + f);
 }
 function toKo(raw: string): string {
-  const s = /^[A-Za-z' -]+$/.test(raw) ? anglo(raw).replace(/th/g, "s").replace(/f/g, "p").replace(/v/g, "b").replace(/z/g, "j").replace(/x/g, "ks").replace(/w(?=[aeiou])/g, "w").replace(/sh/g, "si").replace(/[\s-]+/g, "") : raw;
+  const s = /^[A-Za-z' .-]+$/.test(raw) ? anglo(raw).replace(/th/g, "s").replace(/f/g, "p").replace(/v/g, "b").replace(/z/g, "j").replace(/x/g, "ks").replace(/w(?=[aeiou])/g, "w").replace(/sh/g, "si").replace(/[\s-]+/g, "") : raw;
   const vowels: [string, string][] = [["yae", "ㅒ"], ["yeo", "ㅕ"], ["wae", "ㅙ"], ["ya", "ㅑ"], ["ye", "ㅖ"], ["yo", "ㅛ"], ["yu", "ㅠ"], ["wa", "ㅘ"], ["wo", "ㅝ"], ["wi", "ㅟ"], ["we", "ㅞ"], ["oe", "ㅚ"], ["ae", "ㅐ"], ["eo", "ㅓ"], ["eu", "ㅡ"], ["ui", "ㅢ"], ["a", "ㅏ"], ["e", "ㅔ"], ["i", "ㅣ"], ["o", "ㅗ"], ["u", "ㅜ"]];
   const cons: [string, string][] = [["ng", "ㅇ"], ["ch", "ㅊ"], ["kk", "ㄲ"], ["tt", "ㄸ"], ["pp", "ㅃ"], ["ss", "ㅆ"], ["k", "ㅋ"], ["g", "ㄱ"], ["n", "ㄴ"], ["d", "ㄷ"], ["t", "ㅌ"], ["r", "ㄹ"], ["l", "ㄹ"], ["m", "ㅁ"], ["b", "ㅂ"], ["p", "ㅍ"], ["s", "ㅅ"], ["j", "ㅈ"], ["h", "ㅎ"], ["c", "ㅋ"]];
   let src = s.toLowerCase().replace(/[^a-z\s\-']/g, " ");
@@ -307,8 +310,10 @@ function toKo(raw: string): string {
   while (src.length) {
     const c = src[0];
     if (c === " " || c === "-" || c === "'") { out += c === " " ? " " : c; src = src.slice(1); continue; }
+    const before = src.length;
     const ini = take(cons) || "ㅇ";
     const med = take(vowels) || "ㅡ";
+    if (src.length === before) { src = src.slice(1); continue; }
     let fin = "";
     // a following consonant is a final only when another vowel doesn't need it
     const saved = src;
@@ -321,7 +326,7 @@ function toKo(raw: string): string {
     }
     out += hangul(ini, med, fin);
   }
-  return out.replace(/\s+/g, " ").trim();
+  return out.replace(/\s+/g, " ").trim().replace(/(^|\s)센트/g, "$1세인트");
 }
 
 const KANA: [string, string][] = [
@@ -344,7 +349,7 @@ function toJa(s: string): string {
 }
 function toJaRaw(raw: string): string {
   // English names are said first (anglo), then spelled in katakana with the vowels Japanese adds
-  const english = /^[A-Za-z' -]+$/.test(raw);
+  const english = /^[A-Za-z' .-]+$/.test(raw);
   let src = (english ? anglo(raw) : raw.toLowerCase())
     .replace(/th/g, "s").replace(/v/g, "b").replace(/x/g, "ks").replace(/ch/g, "\u0001").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/\u0001/g, "ch").replace(/q/g, "k");
   if (english) {
@@ -427,6 +432,8 @@ export function featureName(raw: string): string {
   const id = textLang();
   if (id === "en") return name;
   const show = (s: string) => (latinInscription() ? romanise(s) : s);
+  const adapted = ADAPTED[name]?.[id as Lang] || saintName(name, id);
+  if (adapted) return show(adapted);
   const direct = baseOf(name, id);
   if (direct) return show(direct);
   // a descriptive word in the name (Lake, River, County, Saint, North, Poll 12 …) in the language's own words
@@ -469,7 +476,7 @@ function toChr(name: string): string {
 }
 
 function spell(name: string, id: ReadAs): string {
-  const known = baseOf(name, id);
+  const known = ADAPTED[name]?.[id as Lang] || baseOf(name, id) || accented(name, id);
   if (known) return known;
   if (id === "ru") return toRu(name);
   if (id === "he") return toHe(name);
