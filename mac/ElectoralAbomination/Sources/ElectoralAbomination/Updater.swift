@@ -4,8 +4,9 @@ import AppKit
 // Updates from GitHub releases, for the native Mac app (the web-based apps use src/state/update.ts,
 // with the same rules). At launch the app asks GitHub for the latest release; if it is newer than
 // this version and has a native Mac file (electoral-abomination-<version>-mac-native.zip, or .dmg),
-// the user is asked whether to update. Updating downloads the file, unpacks the new app, and a small
-// shell script swaps it in once this app has quit, clears the download quarantine and opens it.
+// the user is asked whether to update. Updating downloads the file, takes the new app out of the DMG
+// (or zip), and a small shell script puts it in Applications once this app has quit (replacing the copy
+// there), clears the download quarantine and opens it.
 // Where the app can't replace itself (a folder it can't write to), the release page opens instead.
 
 struct UpdateOffer: Identifiable, Equatable {
@@ -61,10 +62,16 @@ enum Updater {
         return UpdateOffer(version: v, current: currentVersion, url: url, name: a.name, page: page)
     }
 
-    /// this app's bundle, if the folder it sits in can be written to
+    /// Where the new app goes: Applications ("/Applications/Electoral Abomination.app", replacing the copy
+    /// there), or, when Applications can't be written to, this app's own place if that can be.
     static var replaceable: URL? {
+        let fm = FileManager.default
         let bundle = Bundle.main.bundleURL
-        guard bundle.pathExtension == "app", FileManager.default.isWritableFile(atPath: bundle.deletingLastPathComponent().path) else { return nil }
+        let name = bundle.pathExtension == "app" ? bundle.lastPathComponent : "Electoral Abomination.app"
+        let apps = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        let there = apps.appendingPathComponent(name)
+        if fm.isWritableFile(atPath: apps.path) && (!fm.fileExists(atPath: there.path) || fm.isWritableFile(atPath: there.path)) { return there }
+        guard bundle.pathExtension == "app", fm.isWritableFile(atPath: bundle.deletingLastPathComponent().path) else { return nil }
         return bundle
     }
 
