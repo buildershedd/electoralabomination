@@ -1069,3 +1069,72 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 10px center / 14px no-repeat, var(--adw-btn);
 }
 :root[data-family="adwaita"] .wk-adwaita .wiz select:hover { background-color: var(--adw-btn-hover); }
+
+/* ── iOS 26 Liquid Glass, all the way through the Set up sheet ──
+   The sheet is itself Liquid Glass: clear, refracting (fx.ts gives it --lg-f), with a rim that
+   catches the pointer's light. Grouped lists sit in it as a lighter frosted layer. Switches are the
+   iOS 26 kind: a wide capsule knob that turns into a clear glass lens, magnifying the track, while
+   it's held; sliders' knobs do the same. */
+:root[data-family="glass"] .wk-glass.wiz {
+  position: relative; isolation: isolate;
+  background-color: rgba(250, 250, 252, 0.42) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%); backdrop-filter: var(--lg-f, blur(28px)) blur(18px) saturate(190%) brightness(1.04);
+  box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.9), inset 0 -18px 30px -24px rgba(255, 255, 255, 0.8), 0 30px 80px rgba(16, 24, 64, 0.3), 0 2px 6px rgba(16, 24, 64, 0.1) !important;
+}
+:root[data-theme="glass-dark"] .wk-glass.wiz {
+  background-color: rgba(40, 40, 46, 0.48) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3), inset 0 -18px 30px -24px rgba(255, 255, 255, 0.18), 0 30px 80px rgba(0, 0, 0, 0.65) !important;
+}
+:root[data-family="glass"] .wk-glass.wiz::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(var(--lg-angle, 150deg), var(--rim-hi), transparent 26%, transparent 64%, var(--rim-lo));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* grouped lists and the party list: a lighter frosted layer with hairline separators */
+:root[data-family="glass"] .wk-glass :is(.wiz-choices, .wiz-parties) {
+  margin: 6px 0 14px; padding: 0; border: 0; border-radius: 26px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.55) !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+:root[data-theme="glass-dark"] .wk-glass :is(.wiz-choices, .wiz-parties) { background: rgba(255, 255, 255, 0.07) !important; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.14); }
+:root[data-family="glass"] .wk-glass .wiz-party { position: relative; margin: 0; padding: 10px 16px; min-height: 52px; }
+:root[data-family="glass"] .wk-glass .wiz-party + .wiz-party::before { content: ""; position: absolute; top: 0; inset-inline: 16px 0; border-top: 0.5px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+:root[data-family="glass"] .wk-glass .wiz-major { color: var(--ink-2); font-size: 13px; }
+/* iOS 26 switches: 64 × 28 track, a 38 × 24 capsule knob */
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"] {
+  width: 64px; height: 28px; background: rgba(120, 120, 128, 0.16); overflow: visible;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+:root[data-theme="glass-dark"] .wk-glass .wiz input[type="checkbox"] { background: rgba(120, 120, 128, 0.36); }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:checked { background: #34c759; }
+:root[data-theme="glass-dark"] .wk-glass .wiz input[type="checkbox"]:checked { background: #30d158; }
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]::after {
+  top: 2px; left: 2px; width: 38px; height: 24px; border-radius: 999px; background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 3px 8px rgba(0, 0, 0, 0.15), 0 3px 1px rgba(0, 0, 0, 0.06);
+  transition: left 0.35s cubic-bezier(0.3, 1.35, 0.5, 1), transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.2s, box-shadow 0.2s;
+}
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:checked::after { left: 24px; }
+/* held: the knob becomes a clear glass lens, bigger than the track, refracting and lit at its rim */
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:active::after {
+  width: 38px; transform: scale(1.45, 1.6);
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(1px) saturate(180%) brightness(1.15) contrast(1.1); backdrop-filter: blur(1px) saturate(180%) brightness(1.15) contrast(1.1);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.6), 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+:root[data-family="glass"] .wk-glass .wiz input[type="checkbox"]:checked:active::after { left: 24px; }
+/* the "Major party" switch, smaller */
+:root[data-family="glass"] .wk-glass .wiz-major input[type="checkbox"] { transform: scale(0.75); transform-origin: center; margin: 0 -6px; }
+/* slider: the iOS 26 track and capsule knob that turns to glass when held */
+:root[data-family="glass"] .wk-glass .wiz input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--fill-dir, to right), var(--accent, #007aff) 0 var(--v, 50%), rgba(120, 120, 128, 0.22) var(--v, 50%)); }
+:root[data-family="glass"] .wk-glass .wiz input[type="range"]::-webkit-slider-thumb { width: 38px; height: 24px; margin-top: -9px; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), background-color 0.2s, box-shadow 0.2s; }
+:root[data-family="glass"] .wk-glass .wiz input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.45, 1.6); background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset 0 -4px 6px -3px rgba(255, 255, 255, 0.6), 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+/* the menu and secondary buttons get the glass rim too */
+:root[data-family="glass"] .wk-glass .wiz select { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), inset 0 1px 1.5px rgba(255, 255, 255, 0.85) !important; }
+:root[data-theme="glass-dark"] .wk-glass .wiz select { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important; }
+/* names wrap between words, never inside one */
+.wiz-party > label:first-child span { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.wiz-party { grid-template-columns: minmax(7.5em, 1fr) auto minmax(110px, 150px); }
+:root[data-family="glass"] .wk-glass .wiz-party { gap: 8px; grid-template-columns: minmax(8.5em, 1fr) auto minmax(100px, 140px); }
+:root[data-family="glass"] .wk-glass .wiz-party > label:first-child { gap: 10px; }

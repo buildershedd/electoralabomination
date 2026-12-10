@@ -169,7 +169,7 @@ const GLASS = [
   ".ballot", ".sticky-bar", ".tip", ".view-btns", ".display select", ".zoom-btns button", '.seg[role="radiogroup"]',
   ".map-mode .back", ".hemi-tools button", ".night-btn", ".ballot-reopen", ".close",
   // the Set up sheet's toolbar buttons and its main button
-  ".wk-glass .wiz-up", ".wk-glass .wiz-x", ".wk-glass .wiz-btn",
+  ".wk-glass.wiz", ".wk-glass .wiz-up", ".wk-glass .wiz-x", ".wk-glass .wiz-btn",
 ].join(",");
 const chromium = typeof navigator !== "undefined" && /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent) && !/Firefox\//.test(navigator.userAgent);
 let svg: SVGSVGElement | null = null;
