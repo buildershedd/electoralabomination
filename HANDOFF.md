@@ -10,6 +10,12 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: place names adapted, not spelled out
+
+- New `src/i18n/adapted.ts`: whole names per language (attested Latin and Old English names, translated descriptive names, established ru/ja/ko forms), saints in St. X names, and accents on Spanish/French names. Checked first by `featureName` and `describeName`. Owner's Latin Tocium/Sevolum now show (EX used to win with Tokium/Seulum).
+- German/Dutch counties: Kreis, Kirchspiel, Bezirk / Graafschap, Kerspel, Arrondissement; lake, river, island, bay as compounds. Romance: Condado del Lago, Comté du Lac. "St." read as Saint before transliterating; Korean speller could loop forever on letters it didn't know (fixed).
+- States: Tagalog Bagong York/Jersey/Hampshire/Brunswick; Cherokee uses its own words for north/south/west/new and Tanasi for Tennessee. Chinese/Pinyin untouched (still in step). UI strings still say "County" in German and Dutch, as German speakers do; only place names changed.
+
 ## 2026-12-10 — Claude: version 3.3.2_1
 
 - Version is 3.3.2_1 everywhere: npm packages 3.3.2-1 (npm rejects "_"), desktop UA, Android versionName 3.3.2_1 / code 13, Mac Info.plist 3.3.2_1 / build 10. Mac app rebuilt; DMG in the owner's Downloads as "Electoral Abomination 3.3.2_1.dmg".
