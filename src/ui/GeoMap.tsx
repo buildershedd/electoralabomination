@@ -195,6 +195,11 @@ function splitParts(geo: GeoData, bm: BorderMap, ci: number): { state: string; p
   if (!u || !home) return null;
   const owners = new Set<string>();
   for (let k = 0; k < u.n; k++) if (u.county[k] === ci) { const o = unitOwner(bm, home, k, ci); if (o) owners.add(o); }
+  // every precinct moved to one other state: the whole county is that state's
+  if (owners.size === 1) {
+    const [only] = owners;
+    return only !== (bm.stateOf[ci] ?? null) ? [{ state: only, path: countyPaths(geo)[ci] }] : null;
+  }
   const out: { state: string; path: Path2D }[] = [];
   for (const state of owners) {
     const path = countyPiece(geo, bm, ci, state);
@@ -541,16 +546,15 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         }
         if (layer === "counties" && counties) {
           // a county split between states: one county per state's part, drawn from its precincts
-          const split = bm && counties.split?.get(ci);
-          if (split) {
-            const drawn = split.map((pc) => ({ pc, path: countyPiece(geo, bm, ci, pc.state) }));
-            if (drawn.every((d) => d.path)) {
-              for (const d of drawn) {
-                pieces.push({ ci, state: d.pc.state, r: d.pc.r });
-                items.push({ path: atAK(c.state, d.path!), id: PIECE0 + pieces.length - 1, fill: marginShade(run.parties[d.pc.r.win], d.pc.r.margin, th) });
-              }
-              return;
+          const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
+          if (parts) {
+            const res = counties.split?.get(ci);
+            for (const d of parts) {
+              const r = res?.find((x) => x.state === d.state)?.r ?? (parts.length === 1 ? counties.get(ci) : undefined);
+              pieces.push({ ci, state: d.state, r });
+              items.push({ path: atAK(c.state, d.path), id: PIECE0 + pieces.length - 1, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
             }
+            return;
           }
           const r = counties.get(ci);
           items.push({ path, id: ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
@@ -622,6 +626,20 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version, bm]);
 
+  /** the open state's part of a split county: its precincts there, the whole county when it holds them
+   *  all, nothing when it holds none (the shapes still loading: the whole county) */
+  const ownPart = (ci: number): Path2D | null => {
+    const parts = bm ? splitParts(geo, bm, ci) : null;
+    if (parts) return parts.find((p) => p.state === selected)?.path ?? null;
+    const home = FIPS_TO_ID.get(geo.counties[ci]?.state ?? "");
+    const u = home ? getUnits(home) : undefined;
+    if (u && home && bm) {
+      let mine = false;
+      for (let k = 0; k < u.n && !mine; k++) if (u.county[k] === ci && unitOwner(bm, home, k, ci) === selected) mine = true;
+      if (!mine) return null;
+    }
+    return countyPaths(geo)[ci];
+  };
   // ── the open state's detail ──
   const detailRaw = useMemo(() => {
     if (!sel || !mapped) return null;
@@ -665,11 +683,12 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const cPaths = countyPaths(geo);
         // a county split with another state: only this state's part of it
         const split = bm ? splitCounties(bm) : null;
-        const items: MapItem[] = edCounties.map((ci) => {
+        const items: MapItem[] = [];
+        for (const ci of edCounties) {
           const r = cres.get(ci);
-          const path = split?.has(ci) ? (countyPiece(geo, bm!, ci, selected!) ?? cPaths[ci]) : cPaths[ci];
-          return { path, id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
-        });
+          const path = split?.has(ci) ? ownPart(ci) : cPaths[ci];
+          if (path) items.push({ path, id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
+        }
         return { items, kind: "counties" as const, cres };
       }
       if (isUS && selFips) {
@@ -752,11 +771,12 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const cPaths = countyPaths(geo);
     // a county split with another state: only this state's part of it
     const split = edCounties && bm ? splitCounties(bm) : null;
-    const items: MapItem[] = (edCounties ?? geo.byState.get(selFips!) ?? []).map((ci) => {
+    const items: MapItem[] = [];
+    for (const ci of edCounties ?? geo.byState.get(selFips!) ?? []) {
       const r = cres.get(ci);
-      const path = split?.has(ci) ? (countyPiece(geo, bm!, ci, selected!) ?? cPaths[ci]) : cPaths[ci];
-      return { path, id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
-    });
+      const path = split?.has(ci) ? ownPart(ci) : cPaths[ci];
+      if (path) items.push({ path, id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
+    }
     return { items, kind: "counties" as const, cres };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel, isUS, mapped, selFips, effView, plan, shapes, polys, units, run, settings, th, geo, g.version, edSel, edCounties, bm]);
