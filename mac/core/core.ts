@@ -394,7 +394,63 @@ function clipRing(ring: Ring, cell: [number, number][]): Ring {
   return out;
 }
 const pieceCache = new WeakMap<Plan, { d: number; polys: number[][][] }[]>();
-function planPieces(plan: Plan) {
+/** An edited state's units' precinct shapes (borrowed from the real states its land comes from), by unit. */
+function editedUnitPolys(id: string): Polygon[][] | null {
+  const { settings: s } = current();
+  const bm = s.borders ? sim.borderMapFor(withTickets(s)) : null;
+  if (!bm?.changed.has(id) || !geo) return null;
+  const info = sim.unitsFor(id, withTickets(s));
+  if (!info?.from || !info.parts) return null;
+  const donors = info.parts.map((p) => (p.units.precinct ? getShapePolys(p.state) : []));
+  if (donors.some((x) => !x)) return null;
+  const u = info.units;
+  return info.from.map((f, i) => {
+    const g = info.parts![f.part].units.geom[f.unit];
+    const po = donors[f.part]!;
+    return g >= 0 && po[g] ? po[g] : (geo!.counties[u.county[i]]?.polys ?? []);
+  });
+}
+/** counties an edit splits between states (their precincts moved) */
+function partCounties(): Set<number> {
+  const { settings: s } = current();
+  const bm = s.borders ? sim.borderMapFor(withTickets(s)) : null;
+  const out = new Set<number>();
+  if (!bm) return out;
+  for (const [home, moved] of bm.pmoves) {
+    const u = getUnits(home);
+    if (u) for (const [k, to] of moved) if (k < u.n && to !== (bm.stateOf[u.county[k]] ?? null)) out.add(u.county[k]);
+  }
+  return out;
+}
+const unitPieceCache = new WeakMap<Plan, { d: number; polys: number[][][] }[]>();
+/** A plan's pieces, with an edited state's precinct shapes where a county is split (between districts,
+ *  or with another state): whole counties elsewhere. */
+function planPieces(plan: Plan, unitPolys: Polygon[][] | null = null) {
+  if (unitPolys && unitPolys.length > 0 && geo && plan.unit.every((un) => un < unitPolys.length)) {
+    const hit = unitPieceCache.get(plan);
+    if (hit) return hit;
+    const parted = partCounties();
+    const byCounty = new Map<number, number[]>();
+    for (let i = 0; i < plan.county.length; i++) (byCounty.get(plan.county[i]) ?? byCounty.set(plan.county[i], []).get(plan.county[i])!).push(i);
+    const pieces: { d: number; polys: number[][][] }[] = [];
+    for (const [c, idx] of byCounty) {
+      const k = geo.counties[c];
+      const d0 = plan.district[idx[0]];
+      if (k && !parted.has(c) && idx.every((i) => plan.district[i] === d0)) {
+        pieces.push({ d: d0, polys: k.polys.map((p) => p.map(flat)) });
+        continue;
+      }
+      const byD = new Map<number, Set<number>>();
+      for (const i of idx) (byD.get(plan.district[i]) ?? byD.set(plan.district[i], new Set()).get(plan.district[i])!).add(plan.unit[i]);
+      for (const [d, units] of byD) {
+        const polys: number[][][] = [];
+        for (const un of units) for (const p of unitPolys[un] ?? []) polys.push(p.map(flat));
+        if (polys.length) pieces.push({ d, polys });
+      }
+    }
+    unitPieceCache.set(plan, pieces);
+    return pieces;
+  }
   const hit = pieceCache.get(plan);
   if (hit || !geo) return hit ?? [];
   const byCounty = new Map<number, number[]>();
@@ -439,7 +495,7 @@ function placeDistrictGeometry(id: string) {
   const e = run.entities.find((x) => x.id === id);
   if (!e?.districts || !e.planKey) return null;
   const plan = getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan;
-  const pieces = plan ? planPieces(plan) : [];
+  const pieces = plan ? planPieces(plan, editedUnitPolys(e.id)) : [];
   return pieces.length ? [{ place: e.id, pieces, results: e.districts.map((d) => [d.winner, d.margin]) }] : null;
 }
 /** the districts layer: per place, its pieces (district index + polygons); null when the run has no drawn districts */
@@ -450,7 +506,7 @@ function districtGeometry() {
     .filter((e) => e.districts && e.planKey)
     .map((e) => {
       const plan = getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined);
-      const pieces = plan ? planPieces(plan) : [];
+      const pieces = plan ? planPieces(plan, editedUnitPolys(e.id)) : [];
       return pieces.length ? { place: e.id, pieces, results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
     })
     .filter(Boolean);

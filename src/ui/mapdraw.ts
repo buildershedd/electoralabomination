@@ -104,7 +104,35 @@ export interface Piece {
 
 const pieceCache = new WeakMap<Plan, Piece[]>();
 /** Shapes for a plan: whole counties where a county sits in one district, Voronoi slices of the county otherwise. */
-export function planPieces(geo: GeoData, plan: Plan): Piece[] {
+const unitPieceCache = new WeakMap<Plan, Piece[]>();
+/** A plan's pieces: whole counties, Voronoi slices where a county is split between districts. With an
+ *  edited state's unit shapes, those shapes instead wherever a county is split (between districts, or
+ *  with another state: `parted`). */
+export function planPieces(geo: GeoData, plan: Plan, unitShapes?: readonly Path2D[] | null, parted?: ReadonlySet<number>): Piece[] {
+  if (unitShapes && unitShapes.length && plan.unit.every((un) => un < unitShapes.length)) {
+    const hit = unitPieceCache.get(plan);
+    if (hit) return hit;
+    const paths = countyPaths(geo);
+    const byCounty = new Map<number, number[]>();
+    for (let i = 0; i < plan.county.length; i++) (byCounty.get(plan.county[i]) ?? byCounty.set(plan.county[i], []).get(plan.county[i])!).push(i);
+    const pieces: Piece[] = [];
+    for (const [c, idx] of byCounty) {
+      const d0 = plan.district[idx[0]];
+      if (!parted?.has(c) && idx.every((i) => plan.district[i] === d0) && paths[c]) {
+        pieces.push({ path: paths[c], district: d0, county: c });
+        continue;
+      }
+      const byD = new Map<number, Set<number>>();
+      for (const i of idx) (byD.get(plan.district[i]) ?? byD.set(plan.district[i], new Set()).get(plan.district[i])!).add(plan.unit[i]);
+      for (const [d, units] of byD) {
+        const path = new Path2D();
+        for (const un of units) if (unitShapes[un]) path.addPath(unitShapes[un]);
+        pieces.push({ path, district: d, county: c });
+      }
+    }
+    unitPieceCache.set(plan, pieces);
+    return pieces;
+  }
   const hit = pieceCache.get(plan);
   if (hit) return hit;
   const byCounty = new Map<number, number[]>();

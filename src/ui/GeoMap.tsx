@@ -516,7 +516,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (!p || !e.districts || !(ID_TO_FIPS.has(e.id) || bm?.changed.has(e.id))) continue;
         const b = index.length;
         e.districts.forEach((_, d) => index.push({ e, d }));
-        for (const pc of planPieces(geo, p)) {
+        // an edited state: its own precinct shapes where a county is split
+        const edInfoHere = bm?.changed.has(e.id) ? sim.unitsFor(e.id, withTickets(settings)) : null;
+        const edShapesHere = edInfoHere ? editedShapes(geo, edInfoHere) : null;
+        for (const pc of planPieces(geo, p, edShapesHere?.shapes, bm ? splitCounties(bm) : undefined)) {
           const dr = e.districts[pc.district];
           items.push({ path: atAK(bm?.changed.has(e.id) ? undefined : ID_TO_FIPS.get(e.id), pc.path), id: b + pc.district, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th) });
         }
@@ -659,9 +662,12 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (edSel && edCounties) {
         const cres = allCountyResults(geo, { ...run, entities: [sel] }, settings);
         const cPaths = countyPaths(geo);
+        // a county split with another state: only this state's part of it
+        const split = bm ? splitCounties(bm) : null;
         const items: MapItem[] = edCounties.map((ci) => {
           const r = cres.get(ci);
-          return { path: cPaths[ci], id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
+          const path = split?.has(ci) ? (countyPiece(geo, bm!, ci, selected!) ?? cPaths[ci]) : cPaths[ci];
+          return { path, id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
         });
         return { items, kind: "counties" as const, cres };
       }
