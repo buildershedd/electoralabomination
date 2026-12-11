@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: fill bucket redone, deeper editor zoom, edited districts from precincts
+
+- Fill bucket (`src/engine/fill.ts`, web and Mac editors): draws the land into a grid, the chosen state's/district's land plus off-map is the wall (thickened a cell so corner contacts don't leak), floods from the click point, fills units whose centres it reaches; refuses an area with more than half the people not in the wall. Mac `bdClick` takes the click point.
+- Editors zoom to 400x (was 60).
+- Edited states' districts use their own precinct shapes where a county is split (web `planPieces(…, unitShapes, parted)`, Mac `editedUnitPolys`); open edited state's county view shows only its part of split counties.
+- Mac 3.3.3_1 rebuilt; DMG in the owner's Downloads.
+
 ## 2026-12-10 — Claude: 3.3.3_1 — split counties, moved-precinct outlines, renamed-state names, window buttons
 
 - A county split between states by moved precincts is drawn as one county per state, each from the precincts it holds there (web GeoMap `splitParts`/`countyPiece`, `allCountyResults().split`; Mac core `splitPieces`, `borderView().pieces`, `pieceColors`).
