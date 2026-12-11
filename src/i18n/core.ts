@@ -351,7 +351,11 @@ const BASIS: Record<string, Key> = {
 
 /** Names in a finished run, in the current language. */
 export function localizeRun(run: RunResult): RunResult {
-  if (L.id === "en") return run;
+  if (L.id === "en") {
+    // English names are the run's own, except states the user renamed in the borders editor
+    if (!LABELS.size) return run;
+    return { ...run, entities: run.entities.map((e) => (LABELS.get(e.id)?.name ? { ...e, name: placeName(e.id, e.name) } : e)) };
+  }
   return {
     ...run,
     parties: run.parties.map(localParty),

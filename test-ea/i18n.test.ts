@@ -214,3 +214,12 @@ test("real states can be renamed, given an abbreviation and a colour, and go bac
   assert.equal(placeName("AR", "Arkansas"), "Arkansas");
   assert.equal(placeShort("AR"), "AR");
 });
+
+test("a renamed state shows its new name in an English run too", async () => {
+  const { setPlaceLabels, localizeRun, setLang } = await import("../src/i18n/core.ts");
+  setLang("en");
+  setPlaceLabels({ added: [], renamed: { AR: { name: "Natural State" } } });
+  const run = { parties: [], entities: [{ id: "AR", name: "Arkansas" }, { id: "TX", name: "Texas" }] } as unknown as Parameters<typeof localizeRun>[0];
+  assert.deepEqual(localizeRun(run).entities.map((e) => e.name), ["Natural State", "Texas"]);
+  setPlaceLabels(undefined);
+});
