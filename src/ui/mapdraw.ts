@@ -1,4 +1,5 @@
 import { Delaunay } from "d3-delaunay";
+import type { SplitLineData } from "../engine/splitlines.ts";
 import type { GeoData, Polygon, Ring } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
 import { mesh } from "../engine/topojson.ts";
@@ -213,14 +214,22 @@ let borderLineCache: { geo: GeoData; key: string; noAk: boolean; path: Path2D } 
  * State lines under edited borders: drawn wherever two counties belong to different states (or one
  * to no state). `stateOf` is per global county index; `key` names the edit, for the cache.
  */
-export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, noAk = false): Path2D {
-  if (borderLineCache && borderLineCache.geo === geo && borderLineCache.key === key && borderLineCache.noAk === noAk) return borderLineCache.path;
+/** The lines between states under an edit: the county mesh, and where precincts split a county between
+ *  states, lines drawn from the precincts (`split`; the county mesh leaves those counties out). */
+export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, noAk = false, split?: SplitLineData | null): Path2D {
+  const k = `${key}|${split ? split.segs.length : -1}`;
+  if (borderLineCache && borderLineCache.geo === geo && borderLineCache.key === k && borderLineCache.noAk === noAk) return borderLineCache.path;
   const topo = geo.topo as { objects: { counties: unknown } };
   const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
   const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
+  const cut = (a: { id: string }) => !!split?.split.has(idx.get(a.id) ?? -1);
   const ak = (a: { id: string }) => noAk && a.id.startsWith("02");
-  const path = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b)) as { coordinates: number[][][] });
-  borderLineCache = { geo, key, noAk, path };
+  const path = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] });
+  for (const [x1, y1, x2, y2] of split?.segs ?? []) {
+    path.moveTo(x1, y1);
+    path.lineTo(x2, y2);
+  }
+  borderLineCache = { geo, key: k, noAk, path };
   return path;
 }
 

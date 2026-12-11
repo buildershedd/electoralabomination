@@ -22,6 +22,7 @@ import { liveRun, liveClock } from "../../src/ui/live/live.ts";
 import { countyComposition, stateComposition } from "../../src/data/demography.ts";
 import { mesh } from "../../src/engine/topojson.ts";
 import { unitOwner, type BorderMap } from "../../src/engine/borders.ts";
+import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
@@ -649,8 +650,15 @@ function borderView() {
   const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
   const owner = (a: { id: string }) => bm.stateOf[idx.get(a.id) ?? -1] ?? "";
   const ak = (x: { id: string }) => x.id.startsWith("02");
+  // where precincts split counties between states, the lines come from the precincts
+  const idOf = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
+  const sl = bm.pmoves.size ? splitStateLines(geo, bm, (ci) => idOf.get(geo!.counties[ci]?.state ?? ""), getUnits, getShapePolys) : null;
+  const cut = (a: { id: string }) => !!sl?.split.has(idx.get(a.id) ?? -1);
+  const extra = (sl?.segs ?? []).map(([x1, y1, x2, y2]) => [x1, y1, x2, y2].map((v) => Math.round(v * 100) / 100));
   const lines = (f: (a: { id: string }, b: { id: string }) => boolean) =>
-    (mesh(topo, topo.objects.counties, f) as { coordinates: number[][][] }).coordinates.map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
+    (mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => f(a, b) && !cut(a) && !cut(b)) as { coordinates: number[][][] }).coordinates
+      .map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]))
+      .concat(extra);
   // names for the new states (the map labels and tooltips come from the results)
   return {
     key: bm.key,

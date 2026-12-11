@@ -29,6 +29,7 @@ import { ResultTable } from "./ResultTable.tsx";
 import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
 import { mesh } from "../engine/topojson.ts";
 import { unitOwner, type BorderMap } from "../engine/borders.ts";
+import { splitStateLines } from "../engine/splitlines.ts";
 
 export type Layer = "states" | "counties" | "districts";
 /** Canada's provinces and territories: their units carry real poll results (2021) */
@@ -768,12 +769,20 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   /** precincts moved between states: an open state drawn from its precincts is outlined round them
    *  (a halo), since its county outline no longer follows its edge */
   const pHalo = (detailLayer?.kind === "precincts" || detailLayer?.kind === "districts") && isUS && !!settings.borders?.pmoves && Object.keys(settings.borders.pmoves).length > 0;
+  /** where precincts split counties between states: the state lines through and round them */
+  const splitLines = useMemo(() => {
+    if (!bm || !bm.pmoves.size) return null;
+    return splitStateLines(geo, bm, (ci) => FIPS_TO_ID.get(geo.counties[ci]?.state ?? ""), getUnits, (h) => {
+      getShapes(h);
+      return getShapePolys(h);
+    });
+  }, [bm, geo, g.version]);
   const lines = useMemo(() => {
     const look = th.map.look;
     const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? (look?.border ?? 1.2) : 0.7 };
     const coast = look?.coast ?? { color: inkA(th, 0.45), width: 0.7 };
     const l = [
-      { path: bm ? editedStateLines(geo, bm.stateOf, bm.key, !!akM) : m.states, ...border },
+      { path: bm ? editedStateLines(geo, bm.stateOf, bm.key, !!akM, splitLines) : m.states, ...border },
       { path: m.nation, ...coast },
     ];
     if (expanded) {
@@ -792,7 +801,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace, pHalo]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace, pHalo, splitLines]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
