@@ -16,7 +16,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - An open state with moved precincts is outlined round its precincts (halo) instead of its counties; Mac draws the state lines under the open state's precincts.
 - Renamed states show the new name in English too (`localizeRun` returned English runs untouched).
 - Desktop window buttons: WindowChrome renders last, so a later drag area (the masthead) can't swallow their clicks.
-- Version 3.3.3_1 (Android 17, Mac build 13). Mac source synced to the owner's ~/src/ea-mac-build; its build is waiting (the Mac went offline).
+- Version 3.3.3_1 (Android 17, Mac build 13). Mac source synced to the owner's ~/src/ea-mac-build; built; DMG in the owner's Downloads.
 - Mac: the precinct layer still shows nothing once borders are edited (precinctShapes returns null with borders) — not done.
 
 ## 2026-12-10 — Claude: 3.3.3 — Mac updater, editor panning, renaming real states, Linux blur
