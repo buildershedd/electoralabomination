@@ -659,6 +659,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   );
 
   const m = akM ? meshesWithoutAlaska(geo) : meshes(geo);
+  /** precincts moved between states: an open state drawn from its precincts is outlined round them
+   *  (a halo), since its county outline no longer follows its edge */
+  const pHalo = (detailLayer?.kind === "precincts" || detailLayer?.kind === "districts") && isUS && !!settings.borders?.pmoves && Object.keys(settings.borders.pmoves).length > 0;
   const lines = useMemo(() => {
     const look = th.map.look;
     const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? (look?.border ?? 1.2) : 0.7 };
@@ -676,21 +679,22 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       }
     }
     if (akM) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
-    if (selFips && isUS) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
-    if (edSel && bm) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!).outline, color: inkRGB(th), width: 2 });
+    if (selFips && isUS && !pHalo) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
+    if (edSel && bm && !pHalo) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!).outline, color: inkRGB(th), width: 2 });
     // an open Expanded place without precinct data keeps its simple outline
     const ex = selected && expanded && !xPlace ? EXP_BY_ID.get(selected) : undefined;
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace, pHalo]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
   const xClip = xDetail && CLIP_TO_LAND.has(selected!) ? (EXP_BY_ID.get(selected!)?.path ?? null) : null;
   const detailLines = useMemo(() => {
-    if (selFips && isUS) return [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
+    if (selFips && isUS) return pHalo ? [] : [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
     if (edSel && bm) {
+      if (pHalo) return [];
       const o = ownedLines(geo, bm.stateOf, bm.key, selected!);
       return [{ path: o.inner, color: th.map.soft, width: 0.6 }, { path: o.outline, color: inkRGB(th), width: 1.6 }];
     }
@@ -711,7 +715,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const ex = xPlace && (!xDetail || xClip) && selected ? EXP_BY_ID.get(selected) : undefined;
     return ex ? [{ path: ex.path, color: inkRGB(th), width: 1.2 }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version, edSel, bm]);
+  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version, edSel, bm, pHalo]);
 
   const focus: Rect | null = useMemo(() => {
     if (!selected) return null;
@@ -1031,7 +1035,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       focus={focus}
       lines={lines}
       detailLines={detailLines}
-      detailHalo={xDetail && !xClip ? { color: inkRGB(th), width: 1.3 } : null}
+      detailHalo={(xDetail && !xClip) || pHalo ? { color: inkRGB(th), width: 1.3 } : null}
       detailClip={xClip}
       borders={borders}
       highlight={highlight}

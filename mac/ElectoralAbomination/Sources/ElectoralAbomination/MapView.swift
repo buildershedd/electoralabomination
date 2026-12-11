@@ -224,12 +224,26 @@ struct MapView: View {
                 }
             }
         }
-        // the open state's precincts, coloured by their winner and margin
-        if let pp = snap.precincts, snap.selected == pp.place, snap.precinctColors.count == pp.paths.count * 2, !(expanded && pp.place == "AK") {
-            for (i, p) in pp.paths.enumerated() {
+        // the open state's precincts, coloured by their winner and margin. The state lines go under them and
+        // the state is outlined by a halo round its precincts: with precincts moved between states, its
+        // county outline (and the lines between states) no longer follow its edge.
+        let openPrecincts: (place: String, paths: [CGPath])? = {
+            guard let pp = snap.precincts, snap.selected == pp.place, snap.precinctColors.count == pp.paths.count * 2, !(expanded && pp.place == "AK") else { return nil }
+            return pp
+        }()
+        if let pp = openPrecincts {
+            ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+            for p in pp.paths { ctx.stroke(path(p), with: .color(.accentColor), lineWidth: 4.6) }
+            var cols: [Color] = []
+            cols.reserveCapacity(pp.paths.count)
+            for i in pp.paths.indices {
                 let w = Int(snap.precinctColors[i * 2])
-                let c = w >= 0 ? pal.margin(w, snap.precinctColors[i * 2 + 1], parties).color : pal.tile.color
-                ctx.fill(path(p), with: .color(c))
+                cols.append(w >= 0 ? pal.margin(w, snap.precinctColors[i * 2 + 1], parties).color : pal.tile.color)
+            }
+            // a stroke in each precinct's own colour closes the hairline gaps between simplified shapes
+            for (i, p) in pp.paths.enumerated() { ctx.stroke(path(p), with: .color(cols[i]), lineWidth: 1.2) }
+            for (i, p) in pp.paths.enumerated() {
+                ctx.fill(path(p), with: .color(cols[i]))
                 if s > 3 { ctx.stroke(path(p), with: .color(pal.line.opacity(0.35)), lineWidth: 0.25) }
             }
         }
@@ -242,11 +256,13 @@ struct MapView: View {
             }
         }
         if snap.roads, let o = snap.overlay { OverlayDraw.roads(ctx, o, t, land: expanded ? geo.landExpanded : geo.land, dark: snap.dark) }
-        ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+        if openPrecincts == nil {
+            ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+        }
         ctx.stroke(path(expanded ? geo.nationExpanded : geo.nation), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
 
         // the open place, and the one under the pointer
-        if let sel = snap.selected, let p = states[sel] ?? geo.expandedPaths[sel] {
+        if openPrecincts == nil, let sel = snap.selected, let p = states[sel] ?? geo.expandedPaths[sel] {
             ctx.stroke(path(MapView.outline(p)), with: .color(.accentColor), lineWidth: 2.5)
         }
         if let h = snap.hover, let p = states[h] ?? geo.expandedPaths[h] {
