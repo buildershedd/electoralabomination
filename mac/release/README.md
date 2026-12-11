@@ -1,6 +1,6 @@
 # Electoral Abomination for macOS: the built app
 
-`Electoral Abomination.zip` holds the native Mac app, version 3.3.3, built from this repository on
+`Electoral Abomination.zip` holds the native Mac app, version 3.3.3_1, built from this repository on
 10 December 2026 (commit before this one), with the borders editor, cities/towns/roads, the precincts
 layer, the coalition builder and Set up: universal (Apple silicon and Intel), macOS 15 or later, with the map
 data, district plans and party symbols inside.
