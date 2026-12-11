@@ -27,6 +27,8 @@ final class AppModel {
     var layer: MapLayer = .states
     /// county index → (winner, margin), for the counties layer; recomputed lazily
     var countyColors: [Double] = []
+    /// the parts of split counties: winner and margin pairs, in the border overlay's pieces' order
+    var pieceColors: [Double] = []
     /// edited borders in force (nil: the real map)
     var borders: BorderOverlay?
     var districts: DistrictPaths?
@@ -216,6 +218,7 @@ final class AppModel {
             let iss = eng.decode(IssuesModel.self, "issues") ?? .empty
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
+            let pc = wantCounties ? (eng.decode([Double].self, "pieceColors") ?? []) : nil
             // the districts also draw inside an opened state, on the States layer
             var dp = (wantDistricts || (layer0 == .states && st?.selected != nil)) ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
             // too many districts to draw them all (a very large chamber): an opened place still shows its own
@@ -252,6 +255,7 @@ final class AppModel {
                 self.detail = d
                 self.version += 1
                 if let cc { self.countyColors = cc; self.countyVersion = self.version }
+                if let pc { self.pieceColors = pc }
                 if let dp { self.districts = dp; self.districtVersion = self.version }
                 if let ps = pShapes { self.precinctPaths = ps }
                 if let pc = pCols { self.precinctColors = pc }

@@ -21,6 +21,7 @@ import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/nig
 import { liveRun, liveClock } from "../../src/ui/live/live.ts";
 import { countyComposition, stateComposition } from "../../src/data/demography.ts";
 import { mesh } from "../../src/engine/topojson.ts";
+import { unitOwner, type BorderMap } from "../../src/engine/borders.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
@@ -539,6 +540,51 @@ function borderKey(): string {
   const { settings: s } = current();
   return s.borders ? (sim.borderMapFor(withTickets(s))?.key ?? "") : "";
 }
+/** Counties split between states by moved precincts: each state's part, from the precincts it holds there. */
+function splitPieces(bm: BorderMap): { ci: number; state: string; polys: Polygon[] }[] {
+  const out: { ci: number; state: string; polys: Polygon[] }[] = [];
+  if (!geo) return out;
+  for (const [home, moved] of bm.pmoves) {
+    const u = getUnits(home);
+    const po = getShapePolys(home);
+    if (!u || !po) continue;
+    const split = new Set<number>();
+    for (const [k, to] of moved) if (k < u.n && to !== (bm.stateOf[u.county[k]] ?? null)) split.add(u.county[k]);
+    for (const ci of split) {
+      const by = new Map<string, Polygon[]>();
+      for (let k = 0; k < u.n; k++) {
+        if (u.county[k] !== ci || u.geom[k] < 0 || !po[u.geom[k]]) continue;
+        const o = unitOwner(bm, home, k, ci);
+        if (o) (by.get(o) ?? by.set(o, []).get(o)!).push(...po[u.geom[k]]);
+      }
+      if (by.size > 1) for (const [state, polys] of by) out.push({ ci, state, polys });
+    }
+  }
+  return out;
+}
+/** each split part's winner and margin ([winner, margin] pairs, in splitPieces' order) */
+function pieceColors() {
+  const { run, settings: s } = current();
+  const bm = s.borders ? sim.borderMapFor(withTickets(s)) : null;
+  if (!bm || !geo) return [];
+  const pieces = splitPieces(bm);
+  if (!pieces.length) return [];
+  const eff = withTickets(s);
+  const res = new Map<string, [number, number]>();
+  for (const st of new Set(pieces.map((p) => p.state))) {
+    const e = run.entities.find((x) => x.id === st);
+    const def = sim.defFor(st);
+    if (!e || !def) continue;
+    for (const [ci, v] of sim.countyShares(def, eff, e.shares, geo)) {
+      let win = 0, top = -1, second = 0;
+      v.s.forEach((x, j) => {
+        if (x > top) { second = Math.max(second, top); top = x; win = j; } else if (x > second) second = x;
+      });
+      res.set(`${st}|${ci}`, [win, Math.round((top - second) * 1000) / 1000]);
+    }
+  }
+  return pieces.flatMap((p) => res.get(`${p.state}|${p.ci}`) ?? [-1, -1]);
+}
 function borderView() {
   const { settings: s } = current();
   const bm = s.borders ? sim.borderMapFor(withTickets(s)) : null;
@@ -553,6 +599,7 @@ function borderView() {
   return {
     key: bm.key,
     owners: bm.stateOf,
+    pieces: splitPieces(bm).map((p) => ({ ci: p.ci, state: p.state, polys: p.polys.map((poly) => poly.map(flat)) })),
     lines: lines((a, b) => a !== b && owner(a) !== owner(b)),
     linesNoAK: lines((a, b) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b)),
   };
@@ -822,6 +869,7 @@ const EA = {
   precinctColors: (id: string) => J(precinctColors(id)),
   borderKey: () => borderKey(),
   borderView: () => J(borderView()),
+  pieceColors: () => J(pieceColors()),
   parties: () => J(partiesModel()),
   tickets: () => J(ticketsModel()),
   issues: () => J(issuesModel()),

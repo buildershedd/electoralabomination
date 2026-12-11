@@ -40,7 +40,8 @@ struct MapView: View {
                                     districts: model.districts, selected: override == nil ? model.selected : nil, hover: hover?.id,
                                     expanded: expanded, zoom: zoom, pan: pan, dark: scheme == .dark, version: model.version, borders: model.borders,
                                     overlay: model.overlay, cities: model.showCities, towns: model.showTowns, roads: model.showRoads,
-                                    precincts: override == nil && model.layer == .precincts ? model.precinctPaths : nil, precinctColors: model.precinctColors)
+                                    precincts: override == nil && model.layer == .precincts ? model.precinctPaths : nil, precinctColors: model.precinctColors,
+                                    pieceColors: model.pieceColors)
                 Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
                     draw(ctx, size, geo, snap)
                 }
@@ -149,6 +150,7 @@ struct MapView: View {
         let roads: Bool
         let precincts: (place: String, paths: [CGPath])?
         let precinctColors: [Double]
+        let pieceColors: [Double]
     }
 
     private func draw(_ ctx: GraphicsContext, _ size: CGSize, _ geo: MapGeometry, _ snap: Snapshot) {
@@ -199,6 +201,13 @@ struct MapView: View {
                 if w >= 0 { ctx.fill(path(p), with: .color(pal.margin(w, snap.counties[i * 2 + 1], parties).color)) }
                 else if let id = ov.map({ i < $0.owners.count ? $0.owners[i] : nil }) ?? geo.fipsToId[geo.countyState[i]] { fill(p, pal.entity(byId[id], parties)) }
             }
+            // a county split between states: each state's part, with its own result
+            if let ov, ov.pieces.count * 2 == snap.pieceColors.count {
+                for (i, pc) in ov.pieces.enumerated() where !(expanded && geo.countyState[pc.ci] == "02") {
+                    let w = Int(snap.pieceColors[i * 2])
+                    ctx.fill(path(pc.path), with: .color(w >= 0 ? pal.margin(w, snap.pieceColors[i * 2 + 1], parties).color : pal.tile.color))
+                }
+            }
             ctx.stroke(path(geo.countyLines), with: .color(pal.line.opacity(0.55)), lineWidth: max(0.25, 0.35 * s / 2))
         case .districts where snap.districts != nil && !(snap.districts!.byPlace.isEmpty):
             let dp = snap.districts!
@@ -214,6 +223,8 @@ struct MapView: View {
             }
         default:
             for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
+            // a county split between states: each state's part in that state's colour
+            for pc in ov?.pieces ?? [] where !(expanded && geo.countyState[pc.ci] == "02") { fill(pc.path, pal.entity(byId[pc.state], parties)) }
             // an opened state shows its districts
             if layer == .states, let sel = snap.selected, states[sel] != nil, let ds = snap.districts?.byPlace[sel] {
                 for d in ds {

@@ -212,10 +212,13 @@ final class BorderOverlay: @unchecked Sendable {
     let statePathsExpanded: [String: CGPath]
     let lines: CGPath
     let linesExpanded: CGPath
+    /// counties split between states by moved precincts: each state's part
+    let pieces: [(ci: Int, state: String, path: CGPath)]
 
     init(_ v: BorderView, _ geo: MapGeometry) {
         key = v.key
         owners = v.owners
+        pieces = (v.pieces ?? []).map { ($0.ci, $0.state, MapGeometry.polys($0.polys)) }
         var by: [String: CGMutablePath] = [:]
         var byX: [String: CGMutablePath] = [:]
         func into(_ d: inout [String: CGMutablePath], _ k: String) -> CGMutablePath {

@@ -28,6 +28,7 @@ import { uiSound } from "./uiSound.ts";
 import { ResultTable } from "./ResultTable.tsx";
 import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
 import { mesh } from "../engine/topojson.ts";
+import { unitOwner, type BorderMap } from "../engine/borders.ts";
 
 export type Layer = "states" | "counties" | "districts";
 /** Canada's provinces and territories: their units carry real poll results (2021) */
@@ -151,8 +152,11 @@ function faded(f: MapItem["fill"], th: Theme): MapItem["fill"] {
 }
 
 /** Current-scenario shares for every county (fractions), plus plurality index and margin, by each county's own ideology. */
-export function allCountyResults(geo: GeoData, run: RunResult, s: Settings) {
-  const out = new Map<number, { s: number[]; w: number; win: number; margin: number; ballots?: number }>();
+type CountyResult = { s: number[]; w: number; win: number; margin: number; ballots?: number };
+/** A county's results, and for counties split between states by moved precincts, each state's part. */
+export function allCountyResults(geo: GeoData, run: RunResult, s: Settings): Map<number, CountyResult> & { split?: Map<number, { state: string; r: CountyResult }[]> } {
+  const out: Map<number, CountyResult> & { split?: Map<number, { state: string; r: CountyResult }[]> } = new Map();
+  const parts = new Map<number, { state: string; r: CountyResult }[]>();
   const eff = withTickets(s);
   const bm = sim.borderMapFor(eff);
   for (const e of run.entities) {
@@ -172,10 +176,75 @@ export function allCountyResults(geo: GeoData, run: RunResult, s: Settings) {
           win = j;
         } else if (x > second) second = x;
       });
-      out.set(ci, { ...v, win, margin: top - second });
+      const r = { ...v, win, margin: top - second };
+      (parts.get(ci) ?? parts.set(ci, []).get(ci)!).push({ state: e.id, r });
+      // the county as a whole goes to the state that holds it
+      if (!out.has(ci) || (bm?.stateOf[ci] ?? null) === e.id) out.set(ci, r);
     }
   }
+  for (const [ci, list] of parts) if (list.length > 1) (out.split ??= new Map()).set(ci, list);
   return out;
+}
+
+const PIECE0 = 6500; // the parts of counties split between states
+/** each state's part of a split county (null until its precincts' shapes load) */
+function splitParts(geo: GeoData, bm: BorderMap, ci: number): { state: string; path: Path2D }[] | null {
+  const home = FIPS_TO_ID.get(geo.counties[ci]?.state ?? "");
+  const u = home ? getUnits(home) : undefined;
+  if (!u || !home) return null;
+  const owners = new Set<string>();
+  for (let k = 0; k < u.n; k++) if (u.county[k] === ci) { const o = unitOwner(bm, home, k, ci); if (o) owners.add(o); }
+  const out: { state: string; path: Path2D }[] = [];
+  for (const state of owners) {
+    const path = countyPiece(geo, bm, ci, state);
+    if (!path) return null;
+    out.push({ state, path });
+  }
+  return out.length > 1 ? out : null;
+}
+const splitCache = new Map<string, Set<number>>();
+/** counties whose precincts moved states are split: some of them belong to another state */
+function splitCounties(bm: BorderMap): Set<number> {
+  const hit = splitCache.get(bm.key);
+  if (hit) return hit;
+  const out = new Set<number>();
+  let complete = true;
+  for (const [home, moved] of bm.pmoves) {
+    const u = getUnits(home);
+    if (!u) {
+      complete = false;
+      continue;
+    }
+    for (const [k, to] of moved) if (k < u.n && to !== (bm.stateOf[u.county[k]] ?? null)) out.add(u.county[k]);
+  }
+  if (complete) {
+    if (splitCache.size > 20) splitCache.clear();
+    splitCache.set(bm.key, out);
+  }
+  return out;
+}
+const pieceCache = new Map<string, Path2D | null>();
+/** The part of a county a state holds, drawn from the precincts it holds there (null until they load). */
+function countyPiece(geo: GeoData, bm: BorderMap, ci: number, state: string): Path2D | null {
+  const home = FIPS_TO_ID.get(geo.counties[ci]?.state ?? "");
+  if (!home) return null;
+  const key = `${bm.key}|${ci}|${state}`;
+  if (pieceCache.has(key)) return pieceCache.get(key)!;
+  const u = getUnits(home);
+  const shapes = getShapes(home);
+  if (!u || !shapes) return null;
+  const p = new Path2D();
+  let any = false;
+  for (let k = 0; k < u.n; k++) {
+    if (u.county[k] !== ci || unitOwner(bm, home, k, ci) !== state) continue;
+    const gi = u.geom[k];
+    if (gi < 0 || !shapes[gi]) continue;
+    p.addPath(shapes[gi]);
+    any = true;
+  }
+  if (pieceCache.size > 400) pieceCache.clear();
+  pieceCache.set(key, any ? p : null);
+  return any ? p : null;
 }
 
 const outlineCache = new Map<string, Path2D>();
@@ -439,6 +508,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const paths = countyPaths(geo);
     const items: MapItem[] = [];
     const index: { e: EntityResult; d: number }[] = [];
+    const pieces: { ci: number; state: string; r?: CountyResult }[] = [];
     const openNational = !selected;
     if (openNational && layer === "districts" && districtsAvailable(run)) {
       for (const e of run.entities) {
@@ -457,14 +527,41 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const e = byId.get(st);
         const path = atAK(c.state, paths[ci]);
         if (!openNational) {
-          const f = entityFill(e, run.parties, th);
-          items.push({ path, id: GROUP0 + Math.max(0, groupIds.indexOf(st)), fill: st === selected ? f : faded(f, th) });
+          // a county split between states: each state's part in that state's colour
+          const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
+          for (const { state, path: pp } of parts ?? [{ state: st, path }]) {
+            const f = entityFill(byId.get(state), run.parties, th);
+            items.push({ path: parts ? atAK(c.state, pp) : pp, id: GROUP0 + Math.max(0, groupIds.indexOf(state)), fill: state === selected ? f : faded(f, th) });
+          }
           return;
         }
         if (layer === "counties" && counties) {
+          // a county split between states: one county per state's part, drawn from its precincts
+          const split = bm && counties.split?.get(ci);
+          if (split) {
+            const drawn = split.map((pc) => ({ pc, path: countyPiece(geo, bm, ci, pc.state) }));
+            if (drawn.every((d) => d.path)) {
+              for (const d of drawn) {
+                pieces.push({ ci, state: d.pc.state, r: d.pc.r });
+                items.push({ path: atAK(c.state, d.path!), id: PIECE0 + pieces.length - 1, fill: marginShade(run.parties[d.pc.r.win], d.pc.r.margin, th) });
+              }
+              return;
+            }
+          }
           const r = counties.get(ci);
           items.push({ path, id: ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
-        } else items.push({ path, id: ci, fill: entityFill(e, run.parties, th) });
+          return;
+        }
+        // the states map: a split county shows each state's part in that state's colour
+        const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
+        if (parts) {
+          for (const d of parts) {
+            pieces.push({ ci, state: d.state });
+            items.push({ path: atAK(c.state, d.path), id: PIECE0 + pieces.length - 1, fill: entityFill(byId.get(d.state), run.parties, th) });
+          }
+          return;
+        }
+        items.push({ path, id: ci, fill: entityFill(e, run.parties, th) });
       });
     }
     if (expanded) {
@@ -515,11 +612,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const f = entityFill(e, run.parties, th);
         items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === p.id ? f : faded(f, th) });
       });
-      return { items, index, xCounties };
+      return { items, index, xCounties, pieces };
     }
-    return { items, index, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
+    return { items, index, pieces, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version]);
+  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version, bm]);
 
   // ── the open state's detail ──
   const detailRaw = useMemo(() => {
@@ -646,13 +743,16 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if ((!selFips || !isUS) && !edCounties) return null;
     const cres = allCountyResults(geo, { ...run, entities: [sel] }, settings);
     const cPaths = countyPaths(geo);
+    // a county split with another state: only this state's part of it
+    const split = edCounties && bm ? splitCounties(bm) : null;
     const items: MapItem[] = (edCounties ?? geo.byState.get(selFips!) ?? []).map((ci) => {
       const r = cres.get(ci);
-      return { path: cPaths[ci], id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
+      const path = split?.has(ci) ? (countyPiece(geo, bm!, ci, selected!) ?? cPaths[ci]) : cPaths[ci];
+      return { path, id: DETAIL0 + ci, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) };
     });
     return { items, kind: "counties" as const, cres };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sel, isUS, mapped, selFips, effView, plan, shapes, polys, units, run, settings, th, geo, g.version, edSel, edCounties]);
+  }, [sel, isUS, mapped, selFips, effView, plan, shapes, polys, units, run, settings, th, geo, g.version, edSel, edCounties, bm]);
   const detailLayer = useMemo(
     () => (detailRaw && akM && selFips === "02" ? { ...detailRaw, items: detailRaw.items.map((it) => ({ ...it, path: movePath(it.path, akM) })) } : detailRaw),
     [detailRaw, akM, selFips],
@@ -879,6 +979,25 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       }
       return null;
     }
+    if (id >= PIECE0 && id < DETAIL0 && !selected) {
+      const pc = baseLayer.pieces[id - PIECE0];
+      const c = pc && geo.counties[pc.ci];
+      if (!pc || !c) return null;
+      const r = pc.r;
+      if (!r) {
+        const e = byId.get(pc.state);
+        return e ? stateTip(e) : null;
+      }
+      return (
+        <>
+          <b>
+            {featureName(c.name)}, {placeShort(pc.state)}
+          </b>
+          {r.ballots != null ? <span>{t("gm.ballots", { n: r.ballots })}</span> : null}
+          {rows(r.s, 0, r.s.length, r.ballots != null ? r.s.map((x) => x * r.ballots!) : null)}
+        </>
+      );
+    }
     if (id >= GROUP0) {
       const e = byId.get(ENTITIES[id - GROUP0]?.id ?? "");
       return e ? stateTip(e) : null;
@@ -938,7 +1057,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return;
     }
     let st: string | undefined;
-    if (id >= GROUP0) st = groupIds[id - GROUP0];
+    if (id >= PIECE0 && !selected) st = baseLayer.pieces[id - PIECE0]?.state;
+    else if (id >= GROUP0) st = groupIds[id - GROUP0];
     else if (id >= XCO0) st = baseLayer.xCounties[id - XCO0]?.place;
     else if (id >= EXP0) st = EXP[id - EXP0]?.id;
     else if (!selected && layer === "districts" && districtsAvailable(run)) st = baseLayer.index[id]?.e.id;
