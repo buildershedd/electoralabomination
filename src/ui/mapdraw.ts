@@ -235,15 +235,23 @@ export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)
 
 const ownedCache = new Map<string, { outline: Path2D; inner: Path2D }>();
 /** One state's outline and its inner county lines under edited borders (county level). */
-export function ownedLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, id: string): { outline: Path2D; inner: Path2D } {
-  const ck = `${key}|${id}`;
+export function ownedLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, id: string, split?: SplitLineData | null): { outline: Path2D; inner: Path2D } {
+  const ck = `${key}|${id}|${split ? split.segs.length : -1}`;
   const hit = ownedCache.get(ck);
   if (hit) return hit;
   const topo = geo.topo as { objects: { counties: unknown } };
   const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
   const mine = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] === id;
-  const outline = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => (a === b ? mine(a) : mine(a) !== mine(b))) as { coordinates: number[][][] });
-  const inner = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && mine(a) && mine(b)) as { coordinates: number[][][] });
+  // counties split between states by moved precincts: their part of the outline comes from the precincts
+  const cut = (a: { id: string }) => !!split?.split.has(idx.get(a.id) ?? -1);
+  const outline = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => (a === b ? mine(a) && !cut(a) : mine(a) !== mine(b) && !cut(a) && !cut(b))) as { coordinates: number[][][] });
+  if (split) split.segs.forEach(([x1, y1, x2, y2], i) => {
+    const [s1, s2] = split.sides[i];
+    if (s1 !== id && s2 !== id) return;
+    outline.moveTo(x1, y1);
+    outline.lineTo(x2, y2);
+  });
+  const inner = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && mine(a) && mine(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] });
   if (ownedCache.size > 40) ownedCache.clear();
   const out = { outline, inner };
   ownedCache.set(ck, out);

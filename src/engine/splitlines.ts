@@ -11,6 +11,8 @@ export interface SplitLineData {
   split: Set<number>;
   /** state-line segments round and through them: [x1, y1, x2, y2] */
   segs: number[][];
+  /** the states on the two sides of each segment */
+  sides: [string | null, string | null][];
 }
 
 /** Precinct-level state lines for the counties an edit splits, or null while units or shapes load. */
@@ -32,7 +34,7 @@ export function splitStateLines(
         homes.add(home);
       }
   }
-  if (!split.size) return { split, segs: [] };
+  if (!split.size) return { split, segs: [], sides: [] };
   // each split county's precincts: owner and shape
   const byCounty = new Map<number, { home: string; k: number; owner: string | null; polys: Polygon[] }[]>();
   for (const home of homes) {
@@ -64,6 +66,7 @@ export function splitStateLines(
             else edges.set(key, { a: a as [number, number], b: b as [number, number], owners: [p.owner], ci });
           }
   const segs: number[][] = [];
+  const sides: [string | null, string | null][] = [];
   const ownerAt = (x: number, y: number, from: number): string | null | undefined => {
     for (const nb of [...(geo.countyNb[from] ?? []), from]) {
       const c = geo.counties[nb];
@@ -86,7 +89,10 @@ export function splitStateLines(
   };
   for (const e of edges.values()) {
     if (e.owners.length >= 2) {
-      if (e.owners[0] !== e.owners[1]) segs.push([e.a[0], e.a[1], e.b[0], e.b[1]]);
+      if (e.owners[0] !== e.owners[1]) {
+        segs.push([e.a[0], e.a[1], e.b[0], e.b[1]]);
+        sides.push([e.owners[0], e.owners[1]]);
+      }
       continue;
     }
     // an edge along the county's edge: look a little way past it on both sides
@@ -98,9 +104,12 @@ export function splitStateLines(
     const s1 = ownerAt(mx + nx, my + ny, e.ci), s2 = ownerAt(mx - nx, my - ny, e.ci);
     const mine = e.owners[0];
     const other = s1 !== undefined && s1 !== mine ? s1 : s2 !== undefined && s2 !== mine ? s2 : mine;
-    if (other !== mine) segs.push([e.a[0], e.a[1], e.b[0], e.b[1]]);
+    if (other !== mine) {
+      segs.push([e.a[0], e.a[1], e.b[0], e.b[1]]);
+      sides.push([mine, other ?? null]);
+    }
   }
-  return { split, segs };
+  return { split, segs, sides };
 }
 
 function inPolys(polys: readonly Polygon[], x: number, y: number): boolean {

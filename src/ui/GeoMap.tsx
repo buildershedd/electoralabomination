@@ -788,7 +788,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const m = akM ? meshesWithoutAlaska(geo) : meshes(geo);
   /** precincts moved between states: an open state drawn from its precincts is outlined round them
    *  (a halo), since its county outline no longer follows its edge */
-  const pHalo = (detailLayer?.kind === "precincts" || detailLayer?.kind === "districts") && isUS && !!settings.borders?.pmoves && Object.keys(settings.borders.pmoves).length > 0;
+  const pHalo = false; // the open edited state's outline comes from its precincts (ownedLines with splitLines)
   /** where precincts split counties between states: the state lines through and round them */
   const splitLines = useMemo(() => {
     if (!bm || !bm.pmoves.size) return null;
@@ -815,7 +815,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     if (akM) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
     if (selFips && isUS && !pHalo) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
-    if (edSel && bm && !pHalo) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!).outline, color: inkRGB(th), width: 2 });
+    if (edSel && bm) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines).outline, color: inkRGB(th), width: 2 });
     // an open Expanded place without precinct data keeps its simple outline
     const ex = selected && expanded && !xPlace ? EXP_BY_ID.get(selected) : undefined;
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
@@ -829,8 +829,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const detailLines = useMemo(() => {
     if (selFips && isUS) return pHalo ? [] : [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
     if (edSel && bm) {
-      if (pHalo) return [];
-      const o = ownedLines(geo, bm.stateOf, bm.key, selected!);
+      const o = ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines);
       return [{ path: o.inner, color: th.map.soft, width: 0.6 }, { path: o.outline, color: inkRGB(th), width: 1.6 }];
     }
     if (xPlace && selected && effView !== "districts") {
@@ -850,7 +849,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const ex = xPlace && (!xDetail || xClip) && selected ? EXP_BY_ID.get(selected) : undefined;
     return ex ? [{ path: ex.path, color: inkRGB(th), width: 1.2 }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version, edSel, bm, pHalo]);
+  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version, edSel, bm, pHalo, splitLines]);
 
   const focus: Rect | null = useMemo(() => {
     if (!selected) return null;
