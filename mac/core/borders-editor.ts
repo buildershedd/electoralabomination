@@ -9,8 +9,6 @@ import {
   deleteState,
   editedEntities,
   encodeAssign,
-  floodCountiesInside,
-  floodPrecinctsInside,
   hasBorders,
   moveCounties,
   movePrecincts,
@@ -24,7 +22,8 @@ import {
   type BorderMap,
   type Borders,
 } from "../../src/engine/borders.ts";
-import { balanceAssign, districtStats, expectedSeats, fillUnassigned, floodInside, gerrymanderAssign, worstDeviation } from "../../src/engine/handplan.ts";
+import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../../src/engine/handplan.ts";
+import { fillCounties, fillDistrict, fillPrecincts } from "../../src/engine/fill.ts";
 import { huntingtonHill } from "../../src/engine/apportion.ts";
 import type { GeoData, Polygon, Units } from "../../src/engine/geo.ts";
 import { buildPlan, unitDistricts } from "../../src/engine/redistrict.ts";
@@ -502,7 +501,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
       }
     },
     /** a click with the pick, fill or bucket tool */
-    bdClick(ci: number, k: number, unit: number) {
+    bdClick(ci: number, k: number, unit: number, wx = NaN, wy = NaN) {
       const geo = geoOf();
       if (!ed || !geo) return;
       const e = ed;
@@ -514,7 +513,10 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
           e.tool = "paint";
         } else if (e.tool === "bucket") {
           // fill inside the lines the chosen district's own precincts draw
-          const area = floodInside(ds.u, ds.assign, unit, e.dActive, e.bucketCounty);
+          const polys = ds.info ? unitPolys(ds.info, geo) : null;
+          if (!polys || ds.assign[unit] === e.dActive) return;
+          const at: [number, number] = Number.isFinite(wx) ? [wx, wy] : [ds.u.x[unit], ds.u.y[unit]];
+          const area = fillDistrict(ds.u, polys, ds.assign, e.dActive, at, e.bucketCounty ? ds.u.county[unit] : undefined);
           e.note = area === null;
           if (!area) return;
           const work = Int32Array.from(ds.assign);
@@ -540,12 +542,12 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         if (e.bucketBy === "precincts") {
           const u = h ? unitsOfHome(h) : undefined;
           if (!h || !u || k < 0 || unitOwner(map, h, k, ci) === (e.active || null)) return;
-          const area = floodPrecinctsInside(map, h, u, k, e.active || null);
+          const area = fillPrecincts(geo, map, h, u, getShapePolys(h), Number.isFinite(wx) ? [wx, wy] : [u.x[k], u.y[k]], e.active || null);
           e.note = area === null;
           if (area?.length) commit(movePrecincts(e.draft, map, h, u, area, e.active));
         } else {
           if ((map.stateOf[ci] ?? null) === (e.active || null) && !splitCounties(e).has(ci)) return;
-          const area = floodCountiesInside(geo, map, ci, e.active || null);
+          const area = fillCounties(geo, map, Number.isFinite(wx) ? [wx, wy] : [geo.counties[ci].cx, geo.counties[ci].cy], e.active || null);
           e.note = area === null;
           if (area?.length) commit(moveCounties(e.draft, geo, real(), area.map((j) => geo.counties[j].fips), e.active, unitsOfHome));
         }

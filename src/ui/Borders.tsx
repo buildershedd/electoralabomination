@@ -12,8 +12,6 @@ import {
   deleteState,
   editedEntities,
   encodeAssign,
-  floodCountiesInside,
-  floodPrecinctsInside,
   hasBorders,
   moveCounties,
   movePrecincts,
@@ -27,7 +25,8 @@ import {
   type BorderMap,
   type Borders,
 } from "../engine/borders.ts";
-import { balanceAssign, districtStats, expectedSeats, fillUnassigned, floodInside, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
+import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
+import { fillCounties, fillDistrict, fillPrecincts } from "../engine/fill.ts";
 import { huntingtonHill } from "../engine/apportion.ts";
 import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
 import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
@@ -767,7 +766,8 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       }
       if (tool === "bucket" && dUnits) {
         // fill inside the lines: the gap the chosen district's own precincts close in (one undo step)
-        const area = floodInside(dUnits, assign, i, dActive, bucketCounty);
+        if (!dShapes || assign[i] === dActive) return;
+        const area = fillDistrict(dUnits, dShapes.polys, assign, dActive, [wx, wy], bucketCounty ? dUnits.county[i] : undefined);
         setBucketNote(area === null);
         if (!area) return;
         const work = Int32Array.from(assign);
@@ -800,13 +800,13 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           const u = h ? unitsOfHome(h) : undefined;
           const k = u ? precinctAt(ci, wx, wy) : -1;
           if (!h || !u || k < 0 || unitOwner(map, h, k, ci) === (active || null)) return;
-          const area = floodPrecinctsInside(map, h, u, k, active || null);
+          const area = fillPrecincts(geo, map, h, u, getShapePolys(h), [wx, wy], active || null);
           setBucketNote(area === null);
           if (!area?.length) return;
           commit(movePrecincts(draft, map, h, u, area, active));
         } else {
           if ((map.stateOf[ci] ?? null) === (active || null) && !splitCounties.has(ci)) return;
-          const area = floodCountiesInside(geo, map, ci, active || null);
+          const area = fillCounties(geo, map, [wx, wy], active || null);
           setBucketNote(area === null);
           if (!area?.length) return;
           commit(moveCounties(draft, geo, real, area.map((j) => geo.counties[j].fips), active, unitsOfHome));
@@ -888,7 +888,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   };
   const zoomAt = (sx: number, sy: number, f: number, dx = 0, dy = 0) => {
     setView((v) => {
-      const k = Math.min(60, Math.max(1, v.k * f));
+      const k = Math.min(400, Math.max(1, v.k * f));
       const r = k / v.k;
       const x = sx - (sx - (fit.ox * v.k + v.x)) * r - fit.ox * k + dx;
       const y = sy - (sy - (fit.oy * v.k + v.y)) * r - fit.oy * k + dy;

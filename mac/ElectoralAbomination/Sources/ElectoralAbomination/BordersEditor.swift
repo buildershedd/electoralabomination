@@ -233,8 +233,8 @@ final class BordersController {
         eng.queue.sync { _ = eng.call("bdEnd") }
         reload()
     }
-    func click(_ t: (ci: Int, k: Int, unit: Int)) {
-        eng.queue.sync { _ = eng.call("bdClick", t.ci, t.k, t.unit) }
+    func click(_ t: (ci: Int, k: Int, unit: Int), at w: CGPoint) {
+        eng.queue.sync { _ = eng.call("bdClick", t.ci, t.k, t.unit, Double(w.x), Double(w.y)) }
         reload()
     }
 
@@ -267,7 +267,7 @@ final class BordersController {
         return CGAffineTransform(a: f.a * zoom, b: 0, c: 0, d: f.a * zoom, tx: f.tx * zoom + pan.width, ty: f.ty * zoom + pan.height)
     }
     func zoomBy(_ f: CGFloat, at pt: CGPoint) {
-        let k = min(60, max(1, zoom * f))
+        let k = min(400, max(1, zoom * f))
         let r = k / zoom
         // keep the point under the cursor where it is
         let f0 = BordersController.fit(canvasSize, app.geometry!)
@@ -659,10 +659,11 @@ struct BordersCanvas: View {
             NSCursor.closedHand.push()
             return
         }
-        let target = bd.target(world(pt, size), geo)
+        let w = world(pt, size)
+        let target = bd.target(w, geo)
         if ["pick", "bucket", "fill"].contains(m.tool) {
             stroke = .click
-            bd.click(target)
+            bd.click(target, at: w)
             return
         }
         stroke = .paint

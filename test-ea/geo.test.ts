@@ -545,3 +545,23 @@ test("the fill tool fills inside the drawn lines, and refuses when they leave a 
   // a precinct already in the district: nothing to do
   assert.deepEqual(floodInside(u, assign, 6, 1), []);
 });
+
+test("the fill bucket fills what the lines close in, even where they only touch at corners", async () => {
+  const { fillInside } = await import("../src/engine/fill.ts");
+  const N = 7;
+  const polys = Array.from({ length: N * N }, (_, i) => {
+    const x = i % N, y = Math.floor(i / N);
+    return [[[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]]] as [number, number][][][];
+  });
+  const cx = Float64Array.from({ length: N * N }, (_, i) => (i % N) + 0.5);
+  const cy = Float64Array.from({ length: N * N }, (_, i) => Math.floor(i / N) + 0.5);
+  const at = (x: number, y: number) => y * N + x;
+  // a diamond of wall cells round the middle: its sides only touch at corners
+  const wall = new Set([at(3, 1), at(4, 2), at(5, 3), at(4, 4), at(3, 5), at(2, 4), at(1, 3), at(2, 2)]);
+  const got = fillInside({ polys, wall: (i) => wall.has(i), cx, cy, at: [3.5, 3.5], res: 70 });
+  assert.ok(got);
+  assert.deepEqual([...got!].sort((a, b) => a - b), [at(3, 2), at(2, 3), at(3, 3), at(4, 3), at(3, 4)]);
+  // clicking outside the diamond fills the outside (bounded by the edge of the land)
+  const out = fillInside({ polys, wall: (i) => wall.has(i), cx, cy, at: [0.5, 0.5], res: 70 });
+  assert.ok(out && out.includes(at(0, 0)) && !out.includes(at(3, 3)));
+});
