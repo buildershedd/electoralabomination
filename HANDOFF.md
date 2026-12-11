@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: 3.3.3_2 — split-county drawing finished, themed update bars
+
+- State lines through counties split by moved precincts come from the precincts (`src/engine/splitlines.ts`; web `editedStateLines`/`ownedLines` with `splitLines`, Mac `borderView().lines`). The open edited state's outline uses them too; the black halo is gone.
+- A county whose precincts all moved to one other state is drawn (and coloured, and its results shown) as that state's; web `splitParts`, Mac `splitPieces`.
+- Update prompt download bars dressed per wizard frame (`.up-bar`, `.up-tbar` for the console) in themes-wizard.css.
+- Version 3.3.3_2 (Android 18, Mac build 14). Mac built; DMG in the owner's Downloads.
+
 ## 2026-12-10 — Claude: fill bucket redone, deeper editor zoom, edited districts from precincts
 
 - Fill bucket (`src/engine/fill.ts`, web and Mac editors): draws the land into a grid, the chosen state's/district's land plus off-map is the wall (thickened a cell so corner contacts don't leak), floods from the click point, fills units whose centres it reaches; refuses an area with more than half the people not in the wall. Mac `bdClick` takes the click point.
