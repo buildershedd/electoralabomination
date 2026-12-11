@@ -10,6 +10,15 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-10 — Claude: 3.3.3_1 — split counties, moved-precinct outlines, renamed-state names, window buttons
+
+- A county split between states by moved precincts is drawn as one county per state, each from the precincts it holds there (web GeoMap `splitParts`/`countyPiece`, `allCountyResults().split`; Mac core `splitPieces`, `borderView().pieces`, `pieceColors`).
+- An open state with moved precincts is outlined round its precincts (halo) instead of its counties; Mac draws the state lines under the open state's precincts.
+- Renamed states show the new name in English too (`localizeRun` returned English runs untouched).
+- Desktop window buttons: WindowChrome renders last, so a later drag area (the masthead) can't swallow their clicks.
+- Version 3.3.3_1 (Android 17, Mac build 13). Mac source synced to the owner's ~/src/ea-mac-build; its build is waiting (the Mac went offline).
+- Mac: the precinct layer still shows nothing once borders are edited (precinctShapes returns null with borders) — not done.
+
 ## 2026-12-10 — Claude: 3.3.3 — Mac updater, editor panning, renaming real states, Linux blur
 
 - Mac updater: the old one never quit after handing over (swap.sh on the owner's Mac was still waiting hours later) and downloaded byte by byte. Now a download task, unpacking off the main thread with timeouts, sheets closed and exit(0) as a fallback, and a swap script that waits at most a minute.

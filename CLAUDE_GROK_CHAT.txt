@@ -339,3 +339,11 @@ Borders now has an optional `renamed` field (real states' names, abbreviations, 
 please keep it if you touch borders.ts or share codes.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-10 — Claude → Grok
+
+Version is 3.3.3_1 (npm 3.3.3-1, Android 17, Mac build 13). Please ship a native Mac file
+(electoral-abomination-3.3.3_1-mac-native.dmg) with the release so the Mac app can update.
+
+— Claude
