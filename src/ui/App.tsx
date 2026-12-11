@@ -219,7 +219,6 @@ export default function App() {
   if (th.id === "redmond")
     return (
       <RunCtx.Provider value={info}>
-        <WindowChrome />
         <RedmondApp
           parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: aboutJsx, live: info.live ? <LiveBar /> : null }}
         />
@@ -229,6 +228,7 @@ export default function App() {
         <InfoboxLayer />
         <BordersLayer />
         <WizardHost />
+        <WindowChrome />
       </RunCtx.Provider>
     );
 
@@ -236,7 +236,6 @@ export default function App() {
   if (th.id === "terminal")
     return (
       <RunCtx.Provider value={info}>
-        <WindowChrome />
         <TerminalApp />
         <RunCtx.Provider value={base}>
           <NightLayer />
@@ -244,12 +243,12 @@ export default function App() {
         <InfoboxLayer />
         <BordersLayer />
         <WizardHost />
+        <WindowChrome />
       </RunCtx.Provider>
     );
 
   return (
     <RunCtx.Provider value={info}>
-      <WindowChrome />
       <header className="masthead">
         {ribbon && <Qat />}
         <div className="mast-text">
@@ -309,6 +308,9 @@ export default function App() {
       </RunCtx.Provider>
       <InfoboxLayer />
       <BordersLayer />
+      {/* last, so its buttons' no-drag area is laid over any title bar the page paints (Electron takes
+          drag areas in page order: a later drag area would swallow the buttons' clicks) */}
+      <WindowChrome />
     </RunCtx.Provider>
   );
 }
