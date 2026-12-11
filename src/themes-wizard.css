@@ -1220,7 +1220,48 @@
 .wiz.up-wiz .wiz-head { border-bottom: 0; }
 .wiz.up-wiz .up-status { flex: none; overflow: visible; padding-top: 0; }
 .wiz.up-wiz .up-status p { margin: 0; }
-.wiz.up-wiz progress { display: block; width: 100%; height: 14px; margin-top: 8px; accent-color: var(--accent, var(--focus)); }
+/* the download bar, in each frame's own manner */
+.wiz.up-wiz .up-bar { display: block; position: relative; overflow: hidden; width: 100%; height: 8px; margin-top: 10px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.wiz.up-wiz .up-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent, var(--focus)); transition: width 0.25s ease; }
+.wiz.up-wiz .up-tbar { display: none; }
+/* Windows Vista and 7: the green glossy bar in a pale sunken track, a sheen sliding along it */
+.wk-aero.wiz.up-wiz .up-bar { height: 15px; border-radius: 3px; border: 1px solid #b2b2b2; background: linear-gradient(#f3f3f3, #e2e2e2 45%, #d6d6d6 50%, #e8e8e8); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.12); }
+.wk-aero.wiz.up-wiz .up-bar > span { border-radius: 2px; background: linear-gradient(#bdf5b0, #6fd35a 45%, #2fae1e 50%, #49c534 80%, #79e05f); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); position: relative; overflow: hidden; }
+.wk-aero.wiz.up-wiz .up-bar > span::after { content: ""; position: absolute; inset: 0 auto 0 -40%; width: 40%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent); animation: up-sheen 2.2s linear infinite; }
+@keyframes up-sheen { to { left: 110%; } }
+/* Windows 98 and 2000: navy blocks in a sunken box */
+.wk-win97.wiz.up-wiz .up-bar { height: 18px; border-radius: 0; background: #fff; border: 1px solid; border-color: #808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #404040; padding: 2px; box-sizing: border-box; }
+.wk-win97.wiz.up-wiz .up-bar > span { border-radius: 0; background: repeating-linear-gradient(90deg, #000080 0 8px, transparent 8px 10px); transition: none; }
+/* Windows 8: a flat strip of the accent on grey */
+.wk-metro.wiz.up-wiz .up-bar { height: 6px; border-radius: 0; background: rgba(255, 255, 255, 0.25); }
+.wk-metro.wiz.up-wiz .up-bar > span { border-radius: 0; background: #fff; }
+/* Windows 11: a hairline track and a rounded accent bar */
+.wk-fluent.wiz.up-wiz .up-bar { height: 3px; border-radius: 2px; overflow: visible; background: color-mix(in srgb, var(--ink) 30%, transparent); margin-top: 14px; }
+.wk-fluent.wiz.up-wiz .up-bar > span { height: 3px; border-radius: 2px; background: var(--accent, #005fb8); }
+/* Mac OS X: the blue gel bar with its moving stripes, in a white groove */
+.wk-aqua.wiz.up-wiz .up-bar { height: 14px; border-radius: 7px; background: linear-gradient(#cfcfcf, #f4f4f4 40%, #fff); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.8); }
+.wk-aqua.wiz.up-wiz .up-bar > span {
+  border-radius: 7px; transition: width 0.25s linear;
+  background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.15) 50%, rgba(0, 0, 0, 0) 51%, rgba(255, 255, 255, 0.35)), repeating-linear-gradient(-45deg, #3b88e8 0 8px, #6aaaf5 8px 16px), #3b88e8;
+  background-size: 100% 100%, 22.6px 22.6px; animation: up-pole 0.6s linear infinite;
+}
+@keyframes up-pole { to { background-position: 0 0, 22.6px 0; } }
+/* macOS 26: a thin capsule in the system blue */
+.wk-glass.wiz.up-wiz .up-bar { height: 6px; border-radius: 3px; background: rgba(120, 120, 128, 0.2); }
+.wk-glass.wiz.up-wiz .up-bar > span { border-radius: 3px; background: #0a84ff; }
+/* GNOME: a slim rounded bar in the accent blue */
+.wk-adwaita.wiz.up-wiz .up-bar { height: 4px; border-radius: 99px; background: color-mix(in srgb, currentColor 15%, transparent); margin-top: 14px; }
+.wk-adwaita.wiz.up-wiz .up-bar > span { border-radius: 99px; background: var(--accent, #3584e4); }
+/* Material: the linear indicator, a gap before the track and the stop dot at its end */
+.wk-material.wiz.up-wiz .up-bar { height: 4px; border-radius: 2px; overflow: visible; background: var(--md-secondary-container, rgba(0, 0, 0, 0.12)); margin-top: 16px; }
+.wk-material.wiz.up-wiz .up-bar > span { border-radius: 2px; background: var(--md-primary, var(--focus)); box-shadow: 4px 0 0 var(--md-surface, var(--bg)); }
+.wk-material.wiz.up-wiz .up-bar::after { content: ""; position: absolute; inset-inline-end: 0; top: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--md-primary, var(--focus)); }
+/* the console: a bar of block characters */
+.wk-dos.wiz.up-wiz .up-bar { display: none; }
+.wk-dos.wiz.up-wiz .up-tbar { display: block; margin-top: 8px; white-space: pre; font: inherit; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .wiz.up-wiz .up-bar > span, .wiz.up-wiz .up-bar > span::after { animation: none !important; transition: none !important; }
+}
 /* Windows 8 asks in a band across the whole screen */
 .wiz-back.up-back.wk-metro { padding: 0; place-items: center stretch; background: rgba(0, 0, 0, 0.6); }
 .wk-metro.wiz.up-wiz { width: 100%; height: auto; }

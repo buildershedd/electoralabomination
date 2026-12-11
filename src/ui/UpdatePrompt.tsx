@@ -132,7 +132,13 @@ export function UpdatePrompt() {
                 {state === "loading" && (
                   <p role="status">
                     {t("up.downloading", { pct: `${fmt(Math.round(pct))}%` })}
-                    <progress max={100} value={pct} />
+                    {/* a bar dressed by each theme's frame (themes-wizard.css); a text bar in the console theme */}
+                    <span className="up-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={t("up.title")}>
+                      <span style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
+                    </span>
+                    <span className="up-tbar" aria-hidden="true">
+                      [{"█".repeat(Math.round(pct / 100 * 30))}{"░".repeat(30 - Math.round(pct / 100 * 30))}]
+                    </span>
                   </p>
                 )}
                 {state === "installing" && <p role="status">{t("up.installing")}</p>}
