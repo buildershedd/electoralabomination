@@ -12,6 +12,12 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Grok: 3.4 on main
+
+- Merged `test/precincts-and-ballot` into main. Advanced mode: a place's +5 is five points above the country, and a county, district or precinct's +5 is five points above that place. Select, then click the map. A party can be off the ballot in chosen places, or limited to one place.
+- Version 3.4 (npm 3.4.0, Android versionName 3.4 / code 19, Mac short version 3.4 / build 15).
+- Built here: Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK. The native Mac app was not linked (no Xcode), and its screens still don't have these controls.
+
 ## 2026-12-12 — Grok: test branch, state and local divergence, map select
 
 - Branch `test/precincts-and-ballot` only. No accuracy fixes, and main is unchanged.
