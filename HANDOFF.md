@@ -11,6 +11,12 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-12 — Grok: test branch, party editor loop and no independent tickets
+
+- Editing a party no longer loops: the ballot checklist was handing React a new list on every render.
+- Independent presidential tickets are gone. State ballot access, one-state parties, and precinct divergence stay.
+
 ## 2026-12-11 — Grok: test branch, precinct divergence and state ballots
 
 - Branch `test/precincts-and-ballot` only. No accuracy fixes, and main is unchanged.

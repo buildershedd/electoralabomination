@@ -109,7 +109,6 @@ function sameParty(p: PartyDef, base: PartyDef, template?: string): boolean {
     !!p.custom === !!base.custom &&
     JSON.stringify(p.stances ?? {}) === JSON.stringify(base.stances ?? {}) &&
     (p.onlyIn ?? "") === (base.onlyIn ?? "") &&
-    !!p.independent === !!base.independent &&
     namesMatch(p, base, template)
   );
 }
@@ -126,7 +125,6 @@ function partyDelta(p: PartyDef, base: PartyDef): Record<string, unknown> | null
   if (!!p.custom !== !!base.custom) d.u = p.custom ? 1 : 0;
   if (JSON.stringify(p.stances ?? {}) !== JSON.stringify(base.stances ?? {})) d.a = p.stances ?? {};
   if ((p.onlyIn ?? "") !== (base.onlyIn ?? "")) d.y = p.onlyIn ?? "";
-  if (!!p.independent !== !!base.independent) d.I = p.independent ? 1 : 0;
   return Object.keys(d).length ? d : null;
 }
 
@@ -134,9 +132,9 @@ function packParty(p: PartyDef): unknown[] {
   const row: unknown[] = [p.id, p.name, p.short, p.color, p.pos, p.imp];
   if (p.plural || p.colorDark || p.custom) row.push(p.plural ?? "");
   if (p.colorDark || p.custom) row.push(p.colorDark ?? "");
-  if (p.custom || p.stances || p.onlyIn || p.independent) row.push(p.custom ? 1 : 0);
+  if (p.custom || p.stances || p.onlyIn) row.push(p.custom ? 1 : 0);
   if (p.stances) row.push(p.stances);
-  if (p.onlyIn || p.independent) row.push({ ...(p.onlyIn ? { onlyIn: p.onlyIn } : {}), ...(p.independent ? { independent: 1 } : {}) });
+  if (p.onlyIn) row.push({ onlyIn: p.onlyIn });
   return row;
 }
 
@@ -153,12 +151,11 @@ function unpackParty(row: unknown[]): PartyDef {
   if (typeof plural === "string" && plural) p.plural = plural;
   if (typeof colorDark === "string" && colorDark) p.colorDark = colorDark;
   if (custom === 1) p.custom = true;
-  if (stances && typeof stances === "object" && !("onlyIn" in stances) && !("independent" in stances)) p.stances = stances as Record<string, number>;
+  if (stances && typeof stances === "object" && !("onlyIn" in stances)) p.stances = stances as Record<string, number>;
   for (const cell of row) {
     if (!cell || typeof cell !== "object" || Array.isArray(cell)) continue;
-    const f = cell as { onlyIn?: unknown; independent?: unknown };
+    const f = cell as { onlyIn?: unknown };
     if (typeof f.onlyIn === "string") p.onlyIn = f.onlyIn;
-    if (f.independent === 1) p.independent = true;
   }
   return p;
 }
@@ -176,8 +173,6 @@ function applyDelta(base: PartyDef, d: Record<string, unknown>): PartyDef {
   if (d.u === 0) delete p.custom;
   if (d.a && typeof d.a === "object") p.stances = d.a as Record<string, number>;
   if (typeof d.y === "string") p.onlyIn = d.y || undefined;
-  if (d.I === 1) p.independent = true;
-  if (d.I === 0) delete p.independent;
   return p;
 }
 

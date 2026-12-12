@@ -139,7 +139,6 @@ function sanitize(raw: unknown): Settings | null {
       const builtin = DEFAULT_SETTINGS.parties.find((b) => b.id === p.id) ?? ERA_PARTIES.get(p.id);
       const extra: Partial<PartyDef> = {};
       if (typeof p.onlyIn === "string" && PLACE_IDS.has(p.onlyIn)) extra.onlyIn = p.onlyIn;
-      if (p.independent === true && p.custom) extra.independent = true;
       if (typeof p.emblem === "string" && p.emblem in EMBLEMS) extra.emblem = p.emblem;
       const issueMap = (o: unknown) => {
         const m = Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([k, v]) => (ISSUES as readonly string[]).includes(k) && typeof v === "number" && Number.isFinite(v)).map(([k, v]) => [k, Math.max(-3, Math.min(3, v as number))]));
@@ -161,7 +160,6 @@ function sanitize(raw: unknown): Settings | null {
         stances: undefined,
         issueBase: undefined,
         onlyIn: undefined,
-        independent: undefined,
         ...extra,
       };
     });

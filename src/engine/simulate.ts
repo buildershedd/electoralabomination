@@ -131,7 +131,7 @@ export class Simulator {
     const ckey = this.countKey(e);
     const adj = s.advanced ? `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}` : "";
     // the same statewide vote, the same precincts and the same round: the same count
-    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.independent ? 1 : 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}`;
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? ""]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     const u = this.unitsIn(got.units);

@@ -10,7 +10,6 @@ import { Contest } from "./Ballot.tsx";
 import { fmt, nationalBallots, num, pct } from "./util.ts";
 import { lang, localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
-import { emptyTicket } from "../engine/tickets.ts";
 import { NATIVE, TEMPLATES } from "../data/templates.ts";
 import { eraParties } from "../data/eras.ts";
 import { decadeOf } from "../data/decades.ts";
@@ -77,7 +76,7 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
     onDone();
   };
   const expanded = useApp((st) => st.settings.expanded);
-  const ballotOff = useApp((st) => st.settings.ballotOff?.[p.id] ?? []);
+  const offHere = useApp((st) => st.settings.ballotOff?.[p.id]);
   const places = ENTITIES.filter((e) => e.kind === "state" || e.kind === "district" || (expanded && e.kind === "expanded"));
   const setOnly = (id: string) =>
     update((s) => {
@@ -163,7 +162,6 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
         </div>
       ))}
       {!advanced && <p className="sub-note">{t("ed.note")}</p>}
-      {p.independent && <p className="sub-note">{t("ed.indNote")}</p>}
       <div className="ed-row">
         <label htmlFor={`only-${p.id}`}>{t("ed.onlyIn")}</label>
         <select id={`only-${p.id}`} value={p.onlyIn ?? ""} onChange={(e) => setOnly(e.target.value)}>
@@ -181,7 +179,7 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
           <div className="ballot-grid">
             {places.map((e) => (
               <label key={e.id}>
-                <input type="checkbox" checked={!ballotOff.includes(e.id)} onChange={() => togglePlace(e.id)} />
+                <input type="checkbox" checked={!offHere?.includes(e.id)} onChange={() => togglePlace(e.id)} />
                 {placeName(e.id, e.name)}
               </label>
             ))}
@@ -255,14 +253,6 @@ export default function Parties() {
     update((st) => ({ parties: [...st.parties, p] }));
     setEditing(id);
   };
-  const addInd = () => {
-    const used = new Set(s.parties.map((p) => p.color));
-    const id = `I${Date.now().toString(36)}`;
-    const color = CUSTOM_COLORS.find((c) => !used.has(c)) ?? CUSTOM_COLORS[0];
-    const p: PartyDef = { id, name: t("ind.newName"), short: t("ind.newShort"), color, pos: [0, 0, 0], imp: [2, 2, 2], custom: true, independent: true };
-    update((st) => ({ parties: [...st.parties, p], tickets: { ...st.tickets, [id]: emptyTicket() } }));
-    setEditing(id);
-  };
 
   return (
     <Contest id="parties" title={t("parties.q")} note={t("parties.note")}>
@@ -287,7 +277,6 @@ export default function Parties() {
           const p = localParty(raw);
           const on = !removed.has(p.id);
           const swing = s.tweaks[p.id] ?? 0;
-          const presOnly = !!raw.independent && s.chamber !== "president";
           // Aero: each party is one large ribbon button (logo over name over figures); the window holds the rest
           if (aero)
             return (
@@ -317,8 +306,8 @@ export default function Parties() {
                         {t("win.onBallot")}
                       </label>
                       <label className="win-check" title={t("parties.majorTitle")}>
-                        <input type="checkbox" checked={majors.has(p.id)} disabled={!!raw.independent} onChange={() => toggleMajor(p.id)} />
-                        {raw.independent ? t("ind.tag") : t("win.major")}
+                        <input type="checkbox" checked={majors.has(p.id)} onChange={() => toggleMajor(p.id)} />
+                        {t("win.major")}
                       </label>
                     </div>
                     {on && (
@@ -341,14 +330,14 @@ export default function Parties() {
                   <Symbol party={p} />
                   <span className="party-name">{p.name}</span>
                 </label>
-                <span className="party-fig" title={ballots ? fmt(ballots[j]) : undefined}>{on ? (presOnly ? t("ind.presOnly") : ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j] ?? 0)}` : pct(run.votes[j] ?? 0)) : t("parties.off")}</span>
+                <span className="party-fig" title={ballots ? fmt(ballots[j]) : undefined}>{on ? (ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j] ?? 0)}` : pct(run.votes[j] ?? 0)) : t("parties.off")}</span>
                 <span className="party-fig seats">{on ? fmt(run.totals[j] ?? 0) : ""}</span>
               </div>
               {on && (
                 <div className="party-ctl">
                   {swingCtl(p, swing)}
-                  <button type="button" className="chip" aria-pressed={majors.has(p.id)} disabled={!!raw.independent} onClick={() => toggleMajor(p.id)} title={raw.independent ? t("ed.indNote") : t("parties.majorTitle")}>
-                    {raw.independent ? t("ind.tag") : t("parties.major")}
+                  <button type="button" className="chip" aria-pressed={majors.has(p.id)} onClick={() => toggleMajor(p.id)} title={t("parties.majorTitle")}>
+                    {t("parties.major")}
                   </button>
                   <button type="button" className="chip" aria-expanded={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>
                     {t("parties.edit")}
@@ -367,11 +356,6 @@ export default function Parties() {
       {s.parties.length < 27 && (
         <button type="button" className="add-party" onClick={add}>
           {t("parties.add")}
-        </button>
-      )}
-      {s.parties.length < 27 && (
-        <button type="button" className="add-party" onClick={addInd}>
-          {t("parties.addInd")}
         </button>
       )}
       <p className="sub-note">{t("parties.seatsTotal", { n: run.totalSeats })}</p>

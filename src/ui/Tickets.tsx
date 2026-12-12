@@ -217,7 +217,7 @@ export function TicketEditor() {
                     </span>
                     <span className="rib-party-name">{label}</span>
                     <span className="rib-party-figs">
-                      <span>{raw.independent ? t("ind.tag") : p.name}</span>
+                      <span>{p.name}</span>
                     </span>
                   </button>
                   {open === p.id && (
@@ -245,7 +245,7 @@ export function TicketEditor() {
                   </span>
                   <span className="ticket-names">
                     <b>{label}</b>
-                    <span>{raw.independent ? t("ind.tag") : p.name}</span>
+                    <span>{p.name}</span>
                   </span>
                   <button type="button" className="chip" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
                     {t("parties.edit")}

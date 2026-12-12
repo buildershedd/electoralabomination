@@ -1,4 +1,4 @@
-// State ballot access, one-state parties, independent presidential tickets, and precinct divergence.
+// State ballot access, one-state parties, and precinct divergence.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
@@ -44,16 +44,4 @@ test("taking a party off one state's ballot leaves the others alone", () => {
   assert.equal(shut.entities.find((e) => e.id === "CA")!.shares[j], 0);
   assert.ok(shut.entities.find((e) => e.id === "NY")!.shares[j] > 0);
   assert.ok(Math.abs(open.entities.find((e) => e.id === "NY")!.shares[j] - shut.entities.find((e) => e.id === "NY")!.shares[j]) < 1e-9);
-});
-
-test("an independent ticket is a presidential candidate, not a party", () => {
-  const p = party({ id: "IND1", name: "Jane Roe", short: "Roe", independent: true, pos: [0, 0, 0] });
-  const s = S({ parties: [...DEFAULT_SETTINGS.parties, p], tickets: { IND1: { pres: { name: "Jane Roe", home: "VT", div: [0, 0, 0] }, vp: { name: "Jon Doe", home: null, div: [0, 0, 0] } } } });
-  const house = sim.run(s, { count: false });
-  const j = house.parties.findIndex((x) => x.id === "IND1");
-  assert.ok(house.entities.every((e) => e.shares[j] === 0));
-  assert.equal(house.totals[j], 0);
-  const pres = sim.run({ ...s, chamber: "president", system: "wta" }, { count: false });
-  const votes = pres.entities.reduce((a, e) => a + e.shares[j], 0);
-  assert.ok(votes > 0, `presidential share sum ${votes}`);
 });

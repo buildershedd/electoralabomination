@@ -35,8 +35,6 @@ export interface PartyDef {
   custom?: boolean;
   /** on the ballot in this place only */
   onlyIn?: string;
-  /** an independent presidential ticket: not a party, and not on the House or Senate ballot */
-  independent?: boolean;
   /** its real national vote share (%) in its slate's year: shares each state's starting third-party vote among the minor parties */
   seed?: number;
   /** a historic ballot emblem (data/emblems.ts), shown instead of the bundled symbol */
