@@ -33,6 +33,10 @@ export interface PartyDef {
   pos: Vec3;
   imp: Vec3;
   custom?: boolean;
+  /** on the ballot in this place only */
+  onlyIn?: string;
+  /** an independent presidential ticket: not a party, and not on the House or Senate ballot */
+  independent?: boolean;
   /** its real national vote share (%) in its slate's year: shares each state's starting third-party vote among the minor parties */
   seed?: number;
   /** a historic ballot emblem (data/emblems.ts), shown instead of the bundled symbol */
@@ -105,6 +109,18 @@ export interface Settings {
   template?: string;
   /** national uniform swing per party, percentage points */
   tweaks: Record<string, number>;
+  /** places where a party or ticket is off the ballot (party id → place ids) */
+  ballotOff?: Record<string, string[]>;
+  /**
+   * Advanced mode. A precinct's vote-share divergence from its state's share, in points
+   * (place id → precinct index → party id → points). +5 means five points above the state.
+   */
+  precinctDiv?: Record<string, Record<string, Record<string, number>>>;
+  /**
+   * Advanced mode. How far a precinct's preferences sit from its state's, on the three axes
+   * (place id → precinct index → [economic, diplomatic, cultural]).
+   */
+  precinctPref?: Record<string, Record<string, Vec3>>;
   /** presidential tickets by party id (names, home states, divergences) */
   tickets: Record<string, Ticket>;
   /** edited state borders (counties moved, states added or deleted); absent = the real map */

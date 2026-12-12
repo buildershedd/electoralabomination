@@ -10,6 +10,14 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+
+## 2026-12-11 — Grok: test branch, precinct divergence and state ballots
+
+- Branch `test/precincts-and-ballot` only. No accuracy fixes, and main is unchanged.
+- Advanced mode: open a place and set a precinct's vote-share divergence from that place's share (+5 is five points above the place, which can already differ from the country) and a preference offset on the three axes.
+- Both modes: each party can be taken off the ballot in chosen places, or limited to one place. An independent presidential ticket is not a party and does not run for the House or Senate.
+- The native Mac app's own screens don't have these controls yet.
+
 ## 2026-12-10 — Claude: 3.3.3_2 — split-county drawing finished, themed update bars
 
 - State lines through counties split by moved precincts come from the precincts (`src/engine/splitlines.ts`; web `editedStateLines`/`ownedLines` with `splitLines`, Mac `borderView().lines`). The open edited state's outline uses them too; the black halo is gone.

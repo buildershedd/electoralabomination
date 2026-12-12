@@ -1,6 +1,7 @@
 import { affinityMatrix, appeal, applyBaseTurnout, groupShares, groupTurnoutTouched, issueScale, reweightComp, stanceDistance } from "./issues.ts";
 import { ISSUES, NCAT } from "../data/issues.ts";
 import { stateComposition } from "../data/demography.ts";
+import { barredIn } from "./ballot.ts";
 import { decadeOf } from "../data/decades.ts";
 import { slateKey } from "../data/eras.ts";
 import { issueWeight as issueWeightOf } from "./issues.ts";
@@ -352,6 +353,7 @@ export class VoteModel {
     const ref = base === this.ideologyAlpha || adv ? undefined : this.minorRef.get(s.baseline);
     const customAlpha = ref === undefined ? med : ref + Math.max(-NEW_PARTY_BAND, Math.min(NEW_PARTY_BAND, med - ref));
     const removed = new Set(s.removed);
+    for (const p of s.parties) if (!removed.has(p.id) && barredIn(p, e.id, s)) removed.add(p.id);
     const active = s.parties.filter((p) => !removed.has(p.id));
     const { majors, inherits } = effectiveMajors(s.parties, s.majors, removed, s.heirs, adv ? stanceDistance : undefined);
     const alpha = active.map((p) => {

@@ -67,6 +67,9 @@ const KEY: Record<string, string> = {
   tweaks: "w",
   tickets: "k",
   borders: "d",
+  ballotOff: "q",
+  precinctDiv: "i",
+  precinctPref: "l",
 };
 const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]));
 
@@ -105,6 +108,8 @@ function sameParty(p: PartyDef, base: PartyDef, template?: string): boolean {
     sameVec(p.imp, base.imp) &&
     !!p.custom === !!base.custom &&
     JSON.stringify(p.stances ?? {}) === JSON.stringify(base.stances ?? {}) &&
+    (p.onlyIn ?? "") === (base.onlyIn ?? "") &&
+    !!p.independent === !!base.independent &&
     namesMatch(p, base, template)
   );
 }
@@ -120,6 +125,8 @@ function partyDelta(p: PartyDef, base: PartyDef): Record<string, unknown> | null
   if (!sameVec(p.imp, base.imp)) d.i = p.imp;
   if (!!p.custom !== !!base.custom) d.u = p.custom ? 1 : 0;
   if (JSON.stringify(p.stances ?? {}) !== JSON.stringify(base.stances ?? {})) d.a = p.stances ?? {};
+  if ((p.onlyIn ?? "") !== (base.onlyIn ?? "")) d.y = p.onlyIn ?? "";
+  if (!!p.independent !== !!base.independent) d.I = p.independent ? 1 : 0;
   return Object.keys(d).length ? d : null;
 }
 
@@ -127,8 +134,9 @@ function packParty(p: PartyDef): unknown[] {
   const row: unknown[] = [p.id, p.name, p.short, p.color, p.pos, p.imp];
   if (p.plural || p.colorDark || p.custom) row.push(p.plural ?? "");
   if (p.colorDark || p.custom) row.push(p.colorDark ?? "");
-  if (p.custom || p.stances) row.push(p.custom ? 1 : 0);
+  if (p.custom || p.stances || p.onlyIn || p.independent) row.push(p.custom ? 1 : 0);
   if (p.stances) row.push(p.stances);
+  if (p.onlyIn || p.independent) row.push({ ...(p.onlyIn ? { onlyIn: p.onlyIn } : {}), ...(p.independent ? { independent: 1 } : {}) });
   return row;
 }
 
@@ -145,7 +153,13 @@ function unpackParty(row: unknown[]): PartyDef {
   if (typeof plural === "string" && plural) p.plural = plural;
   if (typeof colorDark === "string" && colorDark) p.colorDark = colorDark;
   if (custom === 1) p.custom = true;
-  if (stances && typeof stances === "object") p.stances = stances as Record<string, number>;
+  if (stances && typeof stances === "object" && !("onlyIn" in stances) && !("independent" in stances)) p.stances = stances as Record<string, number>;
+  for (const cell of row) {
+    if (!cell || typeof cell !== "object" || Array.isArray(cell)) continue;
+    const f = cell as { onlyIn?: unknown; independent?: unknown };
+    if (typeof f.onlyIn === "string") p.onlyIn = f.onlyIn;
+    if (f.independent === 1) p.independent = true;
+  }
   return p;
 }
 
@@ -161,6 +175,9 @@ function applyDelta(base: PartyDef, d: Record<string, unknown>): PartyDef {
   if (d.u === 1) p.custom = true;
   if (d.u === 0) delete p.custom;
   if (d.a && typeof d.a === "object") p.stances = d.a as Record<string, number>;
+  if (typeof d.y === "string") p.onlyIn = d.y || undefined;
+  if (d.I === 1) p.independent = true;
+  if (d.I === 0) delete p.independent;
   return p;
 }
 
@@ -224,6 +241,9 @@ export function packSettings(s: Settings): Record<string, unknown> {
 
   const tweaks = Object.fromEntries(Object.entries(s.tweaks).filter(([, v]) => v));
   if (Object.keys(tweaks).length) put("tweaks", tweaks);
+  if (s.ballotOff && Object.keys(s.ballotOff).length) put("ballotOff", s.ballotOff);
+  if (s.precinctDiv && Object.keys(s.precinctDiv).length) put("precinctDiv", s.precinctDiv);
+  if (s.precinctPref && Object.keys(s.precinctPref).length) put("precinctPref", s.precinctPref);
 
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
   if (s.tickets && Object.keys(s.tickets).length) {

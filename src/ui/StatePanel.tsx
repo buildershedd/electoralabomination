@@ -12,6 +12,7 @@ import { Symbol } from "./Symbol.tsx";
 import IdeologyChart from "./IdeologyChart.tsx";
 import { getPlan, getUnits, useGeo } from "../state/geostore.ts";
 import { ENTITIES } from "../data/base.ts";
+import Precincts from "./Precincts.tsx";
 
 const EXPANDED = new Set(ENTITIES.filter((x) => x.kind === "expanded").map((x) => x.id));
 
@@ -345,6 +346,7 @@ export default function StatePanel() {
           ))}
         </div>
       </div>
+      {settings.advanced && <Precincts place={e.id} shares={e.shares} />}
       <h4 className="sp-sub">{t("sp.howVoted", { name: e.name })}</h4>
       <table className="sp-table">
         <thead>

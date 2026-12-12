@@ -3,6 +3,8 @@ import { huntingtonHill } from "./apportion.ts";
 import { VoteModel } from "./votes.ts";
 import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./districts.ts";
 import { pluralityIndex, proportional } from "./allocate.ts";
+import { divergeFromState } from "./diverge.ts";
+import { barredIn } from "./ballot.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
 import type { GeoData, Units } from "./geo.ts";
@@ -127,8 +129,9 @@ export class Simulator {
     if (!got) return null;
     const P = s.parties.length;
     const ckey = this.countKey(e);
+    const adj = s.advanced ? `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}` : "";
     // the same statewide vote, the same precincts and the same round: the same count
-    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos]))}|${modelShares.join(",")}|${tf.toFixed(5)}`;
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.independent ? 1 : 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     const u = this.unitsIn(got.units);
@@ -168,6 +171,28 @@ export class Simulator {
         let tot = 0;
         for (let j = 0; j < P; j++) tot += fit[k * P + j];
         if (tot > 0) for (let j = 0; j < P; j++) fit[k * P + j] /= tot;
+      }
+    }
+    // a precinct the user has moved sits that far from the state's share, not from its old lean
+    if (s.advanced && (s.precinctDiv?.[e.id] || s.precinctPref?.[e.id])) {
+      const divs = s.precinctDiv?.[e.id];
+      const prefs = s.precinctPref?.[e.id];
+      const prep = this.model.prepare(e, s);
+      const atState = this.model.evaluate(prep, [...e.pos]);
+      for (let k = 0; k < u.n; k++) {
+        const pts = divs?.[String(k)];
+        const pref = prefs?.[String(k)];
+        if (!pts && !pref) continue;
+        let prefDelta: number[] | undefined;
+        if (pref && pref.some((v) => v)) {
+          const shifted = e.pos.map((v, i) => Math.max(-3.5, Math.min(3.5, v + pref[i])));
+          const moved = this.model.evaluate(prep, shifted);
+          prefDelta = moved.map((v, j) => v - atState[j]);
+        }
+        const pcts = divergeFromState(modelShares, s.parties, pts, prefDelta);
+        for (let j = 0; j < P; j++) if (barredIn(s.parties[j], e.id, s)) pcts[j] = 0;
+        const pt = pcts.reduce((a, b) => a + b, 0);
+        for (let j = 0; j < P; j++) fit[k * P + j] = pt > 0 ? pcts[j] / pt : 0;
       }
     }
     const fitted = { s: fit, w: wt };

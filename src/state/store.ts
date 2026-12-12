@@ -5,6 +5,7 @@ import { sanitizeBorders } from "../engine/borders.ts";
 import { setPlaceLabels } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
 const STATE_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind !== "expanded").map((e) => e.id));
+const PLACE_IDS: ReadonlySet<string> = new Set(ENTITIES.map((e) => e.id));
 import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
 import { EMBLEMS } from "../data/emblems.ts";
 import { ISSUES, CATEGORIES } from "../data/issues.ts";
@@ -137,7 +138,8 @@ function sanitize(raw: unknown): Settings | null {
     .map((p) => {
       const builtin = DEFAULT_SETTINGS.parties.find((b) => b.id === p.id) ?? ERA_PARTIES.get(p.id);
       const extra: Partial<PartyDef> = {};
-      if (typeof p.seed === "number" && Number.isFinite(p.seed) && p.seed >= 0 && p.seed <= 100) extra.seed = p.seed;
+      if (typeof p.onlyIn === "string" && PLACE_IDS.has(p.onlyIn)) extra.onlyIn = p.onlyIn;
+      if (p.independent === true && p.custom) extra.independent = true;
       if (typeof p.emblem === "string" && p.emblem in EMBLEMS) extra.emblem = p.emblem;
       const issueMap = (o: unknown) => {
         const m = Object.fromEntries(Object.entries(o && typeof o === "object" ? o : {}).filter(([k, v]) => (ISSUES as readonly string[]).includes(k) && typeof v === "number" && Number.isFinite(v)).map(([k, v]) => [k, Math.max(-3, Math.min(3, v as number))]));
@@ -158,6 +160,8 @@ function sanitize(raw: unknown): Settings | null {
         emblem: undefined,
         stances: undefined,
         issueBase: undefined,
+        onlyIn: undefined,
+        independent: undefined,
         ...extra,
       };
     });
@@ -170,6 +174,41 @@ function sanitize(raw: unknown): Settings | null {
   } else merged.heirs = undefined;
   if (typeof merged.template !== "string" || !merged.template) merged.template = undefined;
   merged.tweaks = Object.fromEntries(Object.entries(merged.tweaks && typeof merged.tweaks === "object" ? merged.tweaks : {}).filter(([id, v]) => ids.has(id) && typeof v === "number" && Number.isFinite(v)).map(([id, v]) => [id, Math.max(-50, Math.min(50, v as number))]));
+  {
+    const places = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((x): x is string => typeof x === "string" && PLACE_IDS.has(x)))] : []);
+    const off = Object.fromEntries(Object.entries(merged.ballotOff && typeof merged.ballotOff === "object" ? merged.ballotOff : {}).map(([id, list]) => [id, places(list)]).filter(([id, list]) => ids.has(id as string) && (list as string[]).length));
+    merged.ballotOff = Object.keys(off).length ? off : undefined;
+    const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-50, Math.min(50, Math.round((v as number) * 10) / 10)) : 0);
+    const div: Settings["precinctDiv"] = {};
+    for (const [place, units] of Object.entries(merged.precinctDiv && typeof merged.precinctDiv === "object" ? merged.precinctDiv : {})) {
+      if (!PLACE_IDS.has(place) || !units || typeof units !== "object") continue;
+      const rows: Record<string, Record<string, number>> = {};
+      for (const [idx, parties] of Object.entries(units as Record<string, unknown>)) {
+        if (!/^\d+$/.test(idx) || !parties || typeof parties !== "object") continue;
+        const row: Record<string, number> = {};
+        for (const [id, v] of Object.entries(parties as Record<string, unknown>)) {
+          const n = num(v);
+          if (ids.has(id) && n) row[id] = n;
+        }
+        if (Object.keys(row).length) rows[idx] = row;
+      }
+      if (Object.keys(rows).length) div[place] = rows;
+    }
+    merged.precinctDiv = Object.keys(div).length ? div : undefined;
+    const axis = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-3, Math.min(3, Math.round((v as number) * 10) / 10)) : 0);
+    const pref: Settings["precinctPref"] = {};
+    for (const [place, units] of Object.entries(merged.precinctPref && typeof merged.precinctPref === "object" ? merged.precinctPref : {})) {
+      if (!PLACE_IDS.has(place) || !units || typeof units !== "object") continue;
+      const rows: Record<string, [number, number, number]> = {};
+      for (const [idx, vec] of Object.entries(units as Record<string, unknown>)) {
+        if (!/^\d+$/.test(idx) || !Array.isArray(vec)) continue;
+        const row = [0, 1, 2].map((k) => axis(vec[k])) as [number, number, number];
+        if (row.some((v) => v)) rows[idx] = row;
+      }
+      if (Object.keys(rows).length) pref[place] = rows;
+    }
+    merged.precinctPref = Object.keys(pref).length ? pref : undefined;
+  }
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
   if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";
