@@ -473,6 +473,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const view = useUi((u) => u.view);
   const hoverD = useUi((u) => u.hover);
   const zoomed = useUi((u) => u.zoomed);
+  const selecting = useUi((u) => u.selecting);
+  const picked = useUi((u) => u.focus);
   const g = useGeo();
   const th = useTheme();
   const refs = useMapRef();
@@ -873,7 +875,21 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, effView, edSel, edCounties]);
 
   const hlD = hoverD ?? zoomed;
-  const highlight = useMemo(() => (hlD !== null && detailLayer?.kind === "districts" ? { ids: new Set([DETAIL0 + hlD]), color: inkRGB(th) } : null), [hlD, detailLayer, th]);
+  const focusId = (() => {
+    if (!picked || !selected || !detailLayer) return null;
+    if (picked.kind === "district" && detailLayer.kind === "districts") return DETAIL0 + picked.n;
+    if (picked.kind === "county" && (detailLayer.kind === "counties" || detailLayer.kind === "xcounties")) return DETAIL0 + picked.n;
+    if (picked.kind === "precinct" && detailLayer.kind === "precincts" && picked.n >= 0) return DETAIL0 + picked.n;
+    // an expanded place's precinct is a group of voting units; its focus index is -(group + 2)
+    if (picked.kind === "precinct" && detailLayer.kind === "admins" && picked.n <= -2) return DETAIL0 + (-picked.n - 2);
+    return null;
+  })();
+  const highlight = useMemo(() => {
+    const ids = new Set<number>();
+    if (hlD !== null && detailLayer?.kind === "districts") ids.add(DETAIL0 + hlD);
+    if (focusId !== null) ids.add(focusId);
+    return ids.size ? { ids, color: inkRGB(th) } : null;
+  }, [hlD, focusId, detailLayer, th]);
   const borders = (detailLayer?.kind === "districts" || detailLayer?.kind === "admins" || detailLayer?.kind === "xcounties" || (!selected && layer === "districts" && districtsAvailable(run))) ? { color: th.map.gap } : null;
 
   /** Decision Maker: a results table per state (candidates or parties, votes, share, seats). */
@@ -1083,6 +1099,69 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   };
 
   const onPick = (id: number) => {
+    if (settings.advanced && selecting) {
+      // same id ranges as the ordinary click below, highest first
+      if (selecting === "state" && id < DETAIL0) {
+        let st: string | undefined;
+        if (id >= PIECE0) st = baseLayer.pieces[id - PIECE0]?.state;
+        else if (id >= GROUP0) st = groupIds[id - GROUP0];
+        else if (id >= XCO0) st = baseLayer.xCounties[id - XCO0]?.place;
+        else if (id >= EXP0) st = EXP[id - EXP0]?.id;
+        else if (!selected) st = ownerOf(id) || undefined;
+        if (st && byId.has(st)) {
+          uiSound("click");
+          setUi({ zoomed: null, hover: null, focus: { kind: "state", n: 0 }, selecting: null });
+          select(st);
+          return;
+        }
+      }
+      if (id >= DETAIL0 && selected) {
+        const n = id - DETAIL0;
+        const kind = detailLayer?.kind;
+        const hit =
+          (selecting === "district" && kind === "districts") ||
+          (selecting === "county" && (kind === "counties" || kind === "xcounties")) ||
+          (selecting === "precinct" && (kind === "precincts" || kind === "admins"));
+        if (hit) {
+          uiSound("click");
+          // an expanded precinct shape covers several voting units; remember the shape, not one unit
+          const pickedN = kind === "admins" ? -(n + 2) : n;
+          setUi({ focus: { kind: selecting, n: pickedN }, hover: selecting === "district" ? n : null });
+          return;
+        }
+      }
+      if (!selected && selecting === "county" && layer === "counties") {
+        let st: string | undefined;
+        let ci: number | undefined;
+        if (id >= PIECE0 && id < DETAIL0) {
+          const pc = baseLayer.pieces[id - PIECE0];
+          st = pc?.state;
+          ci = pc?.ci;
+        } else if (id >= XCO0 && id < GROUP0) {
+          const xc = baseLayer.xCounties[id - XCO0];
+          st = xc?.place;
+          ci = id - XCO0;
+        } else if (id < EXP0) {
+          st = ownerOf(id) || undefined;
+          ci = id;
+        }
+        if (st && ci !== undefined && byId.has(st)) {
+          uiSound("click");
+          setUi({ focus: { kind: "county", n: ci }, view: "counties", zoomed: null, hover: null });
+          select(st);
+          return;
+        }
+      }
+      if (!selected && selecting === "district" && layer === "districts" && districtsAvailable(run) && id < EXP0) {
+        const it = baseLayer.index[id];
+        if (it) {
+          uiSound("click");
+          setUi({ focus: { kind: "district", n: it.d }, view: "districts", zoomed: null, hover: it.d });
+          select(it.e.id);
+          return;
+        }
+      }
+    }
     if (id >= DETAIL0) {
       if (detailLayer?.kind === "districts") {
         uiSound(id - DETAIL0 === zoomed ? "back" : "click");
@@ -1143,6 +1222,19 @@ export default function GeoMap({ layer }: { layer: Layer }) {
             </button>
           )}
         </div>
+      )}
+      {settings.advanced && (
+        <button
+          type="button"
+          className={selecting === (effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct") ? "px-select on" : "px-select"}
+          aria-pressed={selecting === (effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct")}
+          onClick={() => {
+            const kind = effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct";
+            setUi({ selecting: selecting === kind ? null : kind });
+          }}
+        >
+          {t("px.select")}
+        </button>
       )}
     </div>
   ) : null;

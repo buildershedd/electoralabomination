@@ -109,9 +109,27 @@ export interface Settings {
   tweaks: Record<string, number>;
   /** places where a party or ticket is off the ballot (party id → place ids) */
   ballotOff?: Record<string, string[]>;
+  /** Advanced mode. Points a place sits off the national share (place id → party id → points). */
+  stateDiv?: Record<string, Record<string, number>>;
+  /** Advanced mode. A place's preference offset from its own position. */
+  statePref?: Record<string, Vec3>;
   /**
-   * Advanced mode. A precinct's vote-share divergence from its state's share, in points
-   * (place id → precinct index → party id → points). +5 means five points above the state.
+   * Advanced mode. A county's vote-share divergence from its place's share
+   * (place id → county index → party id → points).
+   */
+  countyDiv?: Record<string, Record<string, Record<string, number>>>;
+  /** Advanced mode. A county's preference offset from its place. */
+  countyPref?: Record<string, Record<string, Vec3>>;
+  /**
+   * Advanced mode. A district's vote-share divergence from its place's share
+   * (place id → district index → party id → points).
+   */
+  districtDiv?: Record<string, Record<string, Record<string, number>>>;
+  /** Advanced mode. A district's preference offset from its place. */
+  districtPref?: Record<string, Record<string, Vec3>>;
+  /**
+   * Advanced mode. A precinct's vote-share divergence from its place's share, in points
+   * (place id → precinct index → party id → points). +5 means five points above the place.
    */
   precinctDiv?: Record<string, Record<string, Record<string, number>>>;
   /**
@@ -181,4 +199,6 @@ export interface RunResult {
   pending: number;
   /** votes counted nationally, per party, from every counted place */
   counted?: number[];
+  /** pop-weighted model shares before any place is moved off the country */
+  national?: number[];
 }

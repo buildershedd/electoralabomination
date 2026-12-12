@@ -12,6 +12,12 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Grok: test branch, state and local divergence, map select
+
+- Branch `test/precincts-and-ballot` only. No accuracy fixes, and main is unchanged.
+- Advanced mode: a place's +5 is five points above the country. A county, district, or precinct's +5 is five points above that place. The most specific one wins, and they are not stacked.
+- Select, above each list and on the map, then click the map to pick a state, county, district, or precinct. Choosing a place from inside one returns to the country map.
+
 ## 2026-12-12 — Grok: test branch, party editor loop and no independent tickets
 
 - Editing a party no longer loops: the ballot checklist was handing React a new list on every render.

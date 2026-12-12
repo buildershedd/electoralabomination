@@ -206,6 +206,73 @@ function sanitize(raw: unknown): Settings | null {
       if (Object.keys(rows).length) pref[place] = rows;
     }
     merged.precinctPref = Object.keys(pref).length ? pref : undefined;
+    const points = (raw: unknown): Record<string, number> | undefined => {
+      if (!raw || typeof raw !== "object") return undefined;
+      const row: Record<string, number> = {};
+      for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+        const n = num(v);
+        if (ids.has(id) && n) row[id] = n;
+      }
+      return Object.keys(row).length ? row : undefined;
+    };
+    const nested = (raw: unknown): Record<string, Record<string, Record<string, number>>> | undefined => {
+      if (!raw || typeof raw !== "object") return undefined;
+      const places: Record<string, Record<string, Record<string, number>>> = {};
+      for (const [place, units] of Object.entries(raw as Record<string, unknown>)) {
+        if (!PLACE_IDS.has(place) || !units || typeof units !== "object") continue;
+        const rows: Record<string, Record<string, number>> = {};
+        for (const [idx, parties] of Object.entries(units as Record<string, unknown>)) {
+          if (!/^\d+$/.test(idx)) continue;
+          const row = points(parties);
+          if (row) rows[idx] = row;
+        }
+        if (Object.keys(rows).length) places[place] = rows;
+      }
+      return Object.keys(places).length ? places : undefined;
+    };
+    const onePref = (raw: unknown): [number, number, number] | undefined => {
+      if (!Array.isArray(raw)) return undefined;
+      const row = [0, 1, 2].map((k) => axis(raw[k])) as [number, number, number];
+      return row.some((v) => v) ? row : undefined;
+    };
+    const prefMap = (raw: unknown): Record<string, [number, number, number]> | undefined => {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+      const rows: Record<string, [number, number, number]> = {};
+      for (const [idx, vec] of Object.entries(raw as Record<string, unknown>)) {
+        if (!/^\d+$/.test(idx)) continue;
+        const row = onePref(vec);
+        if (row) rows[idx] = row;
+      }
+      return Object.keys(rows).length ? rows : undefined;
+    };
+    const prefPlaces = (raw: unknown): Record<string, Record<string, [number, number, number]>> | undefined => {
+      if (!raw || typeof raw !== "object") return undefined;
+      const places: Record<string, Record<string, [number, number, number]>> = {};
+      for (const [place, units] of Object.entries(raw as Record<string, unknown>)) {
+        if (!PLACE_IDS.has(place)) continue;
+        const rows = prefMap(units);
+        if (rows) places[place] = rows;
+      }
+      return Object.keys(places).length ? places : undefined;
+    };
+    const statePoints: Record<string, Record<string, number>> = {};
+    for (const [place, parties] of Object.entries(merged.stateDiv && typeof merged.stateDiv === "object" ? merged.stateDiv : {})) {
+      if (!PLACE_IDS.has(place)) continue;
+      const row = points(parties);
+      if (row) statePoints[place] = row;
+    }
+    merged.stateDiv = Object.keys(statePoints).length ? statePoints : undefined;
+    const stateLean: Record<string, [number, number, number]> = {};
+    for (const [place, vec] of Object.entries(merged.statePref && typeof merged.statePref === "object" ? merged.statePref : {})) {
+      if (!PLACE_IDS.has(place)) continue;
+      const row = onePref(vec);
+      if (row) stateLean[place] = row;
+    }
+    merged.statePref = Object.keys(stateLean).length ? stateLean : undefined;
+    merged.countyDiv = nested(merged.countyDiv);
+    merged.districtDiv = nested(merged.districtDiv);
+    merged.countyPref = prefPlaces(merged.countyPref);
+    merged.districtPref = prefPlaces(merged.districtPref);
   }
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;

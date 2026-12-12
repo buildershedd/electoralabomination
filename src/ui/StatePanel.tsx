@@ -199,6 +199,8 @@ const UNIT_NOUN: Record<string, Key> = {
 function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDef[]; drawn: boolean }) {
   const ds = e.districts!;
   const plan = getPlan(e.planKey);
+  const focus = useUi((u) => u.focus);
+  const selecting = useUi((u) => u.selecting);
   const hover = useUi((u) => u.hover);
   const zoomed = useUi((u) => u.zoomed);
   const [sort, setSort] = useState<Sort>("number");
@@ -231,6 +233,9 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
   return (
     <div className="dlist">
       <div className="dlist-head">
+        <button type="button" className={selecting === "district" ? "px-select on" : "px-select"} aria-pressed={selecting === "district"} onClick={() => setUi({ selecting: selecting === "district" ? null : "district", view: "districts" })}>
+          {t("px.select")}
+        </button>
         <label>
           {t("sp.order")}{" "}
           <select value={sort} onChange={(ev) => setSort(ev.target.value as Sort)}>
@@ -251,13 +256,17 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
                 .sort((a, b) => b[0] - a[0])
             : [];
           return (
-            <li key={i} data-d={i} className={(hover === i ? "hot " : "") + (zoomed === i ? "on" : "")}>
+            <li key={i} data-d={i} className={(hover === i || (focus?.kind === "district" && focus.n === i) ? "hot " : "") + (zoomed === i ? "on" : "")}>
               <button
                 type="button"
                 disabled={!drawn}
                 onMouseEnter={() => drawn && setUi({ hover: i })}
                 onFocus={() => drawn && setUi({ hover: i })}
-                onClick={() => drawn && setUi({ zoomed: zoomed === i ? null : i })}
+                onClick={() => {
+                  if (!drawn) return;
+                  if (selecting === "district") setUi({ focus: { kind: "district", n: i }, view: "districts", hover: i });
+                  else setUi({ zoomed: zoomed === i ? null : i });
+                }}
                 aria-label={d.winner >= 0 ? t("sp.distAria", { n: i + 1, party: parties[d.winner].name, m: num(d.margin * 100) }) : t("sp.distAriaNone", { n: i + 1 })}
               >
                 <span className="dl-num">{drawn ? fmt(i + 1) : "·"}</span>

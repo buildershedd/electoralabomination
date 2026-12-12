@@ -8,7 +8,7 @@ import { barredIn } from "./ballot.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
 import type { GeoData, Units } from "./geo.ts";
-import { buildPlan, type Plan } from "./redistrict.ts";
+import { buildPlan, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type UnitPart } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
@@ -129,9 +129,12 @@ export class Simulator {
     if (!got) return null;
     const P = s.parties.length;
     const ckey = this.countKey(e);
-    const adj = s.advanced ? `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}` : "";
+    const adj = s.advanced
+      ? `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}|${JSON.stringify(s.countyDiv?.[e.id] ?? null)}|${JSON.stringify(s.countyPref?.[e.id] ?? null)}|${JSON.stringify(s.districtDiv?.[e.id] ?? null)}|${JSON.stringify(s.districtPref?.[e.id] ?? null)}`
+      : "";
     // the same statewide vote, the same precincts and the same round: the same count
-    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? ""]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}`;
+    const dkey = s.advanced && (s.districtDiv?.[e.id] || s.districtPref?.[e.id]) ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : "";
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? ""]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     const u = this.unitsIn(got.units);
@@ -173,23 +176,43 @@ export class Simulator {
         if (tot > 0) for (let j = 0; j < P; j++) fit[k * P + j] /= tot;
       }
     }
-    // a precinct the user has moved sits that far from the state's share, not from its old lean
-    if (s.advanced && (s.precinctDiv?.[e.id] || s.precinctPref?.[e.id])) {
+    // a precinct, county, or district the user has moved sits that far from the place's share
+    if (s.advanced && (s.precinctDiv?.[e.id] || s.precinctPref?.[e.id] || s.countyDiv?.[e.id] || s.countyPref?.[e.id] || s.districtDiv?.[e.id] || s.districtPref?.[e.id])) {
       const divs = s.precinctDiv?.[e.id];
       const prefs = s.precinctPref?.[e.id];
+      const cDiv = s.countyDiv?.[e.id];
+      const cPref = s.countyPref?.[e.id];
+      const dDiv = s.districtDiv?.[e.id];
+      const dPref = s.districtPref?.[e.id];
+      let distOf: Int32Array | null = null;
+      if (dDiv || dPref) {
+        const n = this.curHouse[e.id] ?? 0;
+        const drawn = n > 1 ? this.drawnPlan(e, n, s) : undefined;
+        if (drawn && drawn.units.n === u.n) distOf = unitDistricts(drawn.plan, u.n);
+      }
       const prep = this.model.prepare(e, s);
       const atState = this.model.evaluate(prep, [...e.pos]);
+      const shift = (pref?: Vec3) => {
+        if (!pref || !pref.some((v) => v)) return undefined;
+        const moved = this.model.evaluate(prep, e.pos.map((v, i) => Math.max(-3.5, Math.min(3.5, v + pref[i]))));
+        return moved.map((v, j) => v - atState[j]);
+      };
       for (let k = 0; k < u.n; k++) {
-        const pts = divs?.[String(k)];
-        const pref = prefs?.[String(k)];
-        if (!pts && !pref) continue;
-        let prefDelta: number[] | undefined;
-        if (pref && pref.some((v) => v)) {
-          const shifted = e.pos.map((v, i) => Math.max(-3.5, Math.min(3.5, v + pref[i])));
-          const moved = this.model.evaluate(prep, shifted);
-          prefDelta = moved.map((v, j) => v - atState[j]);
+        let pts = divs?.[String(k)];
+        let pref = prefs?.[String(k)];
+        if (!pts && !pref) {
+          const raw = u.county[k];
+          const alt = raw <= -2 ? String(-2 - raw) : "";
+          pts = cDiv?.[String(raw)] ?? (alt ? cDiv?.[alt] : undefined);
+          pref = cPref?.[String(raw)] ?? (alt ? cPref?.[alt] : undefined);
         }
-        const pcts = divergeFromState(modelShares, s.parties, pts, prefDelta);
+        if (!pts && !pref && distOf && distOf[k] >= 0) {
+          const d = String(distOf[k]);
+          pts = dDiv?.[d];
+          pref = dPref?.[d];
+        }
+        if (!pts && !pref) continue;
+        const pcts = divergeFromState(modelShares, s.parties, pts, shift(pref));
         for (let j = 0; j < P; j++) if (barredIn(s.parties[j], e.id, s)) pcts[j] = 0;
         const pt = pcts.reduce((a, b) => a + b, 0);
         for (let j = 0; j < P; j++) fit[k * P + j] = pt > 0 ? pcts[j] / pt : 0;
@@ -550,7 +573,22 @@ export class Simulator {
       }
     }
     const sh = this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.countyComps(ids, geo) : null);
-    ids.forEach((ci, q) => out.set(ci, { s: Array.from(sh.subarray(q * P, q * P + P)), w: ideo.w[q] }));
+    ids.forEach((ci, q) => {
+      let row = Array.from(sh.subarray(q * P, q * P + P), (x) => x * 100);
+      const pts = s.advanced ? s.countyDiv?.[e.id]?.[String(ci)] : undefined;
+      const pref = s.advanced ? s.countyPref?.[e.id]?.[String(ci)] : undefined;
+      if (pts || pref) {
+        let delta: number[] | undefined;
+        if (pref?.some((v) => v)) {
+          const prep = this.model.prepare(e, s);
+          const at = this.model.evaluate(prep, [...e.pos]);
+          const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
+          delta = moved.map((v, j) => v - at[j]);
+        }
+        row = divergeFromState(stateShares, s.parties, pts, delta);
+      }
+      out.set(ci, { s: row.map((x) => x / 100), w: ideo.w[q] });
+    });
     return out;
   }
 
@@ -1008,6 +1046,17 @@ export class Simulator {
     return { a, b, sign };
   }
 
+  /** The premade or real district plan for this place, if it is already loaded. */
+  private drawnPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | undefined {
+    if (!this.plans || n < 1) return undefined;
+    const seats = this.seatsAt435[e.id] ?? -1;
+    const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, seats);
+    const congress = DECADES[this.decade].congress;
+    const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
+    const group = planGroup(s.expanded, s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
+    return this.plans.get(e.id, n, real, group);
+  }
+
   private districts(e: EntityDef, n: number, shares: number[], s: Settings, drawer: "R" | "D" | null, keep: boolean): { list: DistrictResult[]; drawn: boolean; key: string | null; pending: boolean } {
     const { a, b, sign } = this.axis(shares, s, drawer);
     if (a === b) return { list: Array.from({ length: n }, () => ({ shares: [], winner: a, margin: 1 })), drawn: true, key: null, pending: false };
@@ -1028,14 +1077,43 @@ export class Simulator {
           const counted = this.countFor(e, got.units, shares);
           if (counted) return { list: this.districtsFromCount(got.plan, counted, ideo, keep), drawn: true, key: got.plan.key, pending: false };
           const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
-          return { list: this.districtsByIdeology(e, ideo, s, shares, keep, comps), drawn: true, key: got.plan.key, pending: false };
+          return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
         }
         // one district for the whole place: its vote is the statewide vote
-        return { list: [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)], drawn: true, key: got.plan.key, pending: false };
+        return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)]), drawn: true, key: got.plan.key, pending: false };
       }
-      return { list: districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep), drawn: false, key: null, pending: true };
+      return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep)), drawn: false, key: null, pending: true };
     }
-    return { list: districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep), drawn: false, key: null, pending: false };
+    return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep)), drawn: false, key: null, pending: false };
+  }
+
+  /** Where a district was given its own divergence and the precinct count didn't already carry it. */
+  private stampDistricts(e: EntityDef, shares: number[], s: Settings, list: DistrictResult[]): DistrictResult[] {
+    if (!s.advanced || (!s.districtDiv?.[e.id] && !s.districtPref?.[e.id])) return list;
+    const prep = this.model.prepare(e, s);
+    const at = this.model.evaluate(prep, [...e.pos]);
+    return list.map((d, i) => {
+      const pts = s.districtDiv?.[e.id]?.[String(i)];
+      const pref = s.districtPref?.[e.id]?.[String(i)];
+      if (!pts && !pref) return d;
+      let delta: number[] | undefined;
+      if (pref?.some((v) => v)) {
+        const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
+        delta = moved.map((v, j) => v - at[j]);
+      }
+      const pcts = divergeFromState(shares, s.parties, pts, delta);
+      let win = -1;
+      let top = -1;
+      let second = 0;
+      pcts.forEach((v, j) => {
+        if (v > top) {
+          second = Math.max(second, top);
+          top = v;
+          win = j;
+        } else if (v > second) second = v;
+      });
+      return { ...d, shares: pcts.map((v) => v / 100), winner: top > 0 ? win : -1, margin: Math.max(0, (top - second) / 100) };
+    });
   }
 
   /**
@@ -1063,11 +1141,34 @@ export class Simulator {
     const districtTotal = entities.reduce((a, e) => a + sizeOf(e), 0);
     const keep = districtTotal <= KEEP_SHARES_LIMIT;
 
+    // the country's share before any place is moved off it, so a state's +5 is five points above the country
+    const rawShare = new Map<string, number[]>();
+    const nation = new Array<number>(P).fill(0);
+    let nationPop = 0;
+    for (const e of entities) {
+      const raw = this.modelShares(e, s);
+      rawShare.set(e.id, raw);
+      nationPop += e.pop;
+      raw.forEach((v, j) => (nation[j] += v * e.pop));
+    }
+    const national = nation.map((v) => (nationPop > 0 ? v / nationPop : 0));
+
     const counted = new Array<number>(P).fill(0);
     let anyCounted = false;
     for (const e of entities) {
       // the model's statewide vote, then the precincts' own count of it when they're loaded
-      let shares = this.modelShares(e, s);
+      let shares = rawShare.get(e.id) ?? this.modelShares(e, s);
+      if (s.advanced && (s.stateDiv?.[e.id] || s.statePref?.[e.id])) {
+        const pref = s.statePref?.[e.id];
+        let delta: number[] | undefined;
+        if (pref?.some((v) => v)) {
+          const prep = this.model.prepare(e, s);
+          const at = this.model.evaluate(prep, [...e.pos]);
+          const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
+          delta = moved.map((v, j) => v - at[j]);
+        }
+        shares = divergeFromState(national, s.parties, s.stateDiv?.[e.id], delta);
+      }
       const tf = this.edited(e) ? 1 : this.model.ballotScale(e, s);
       const count = doCount ? this.countPlace(e, s, shares, tf) : null;
       if (count) {
@@ -1190,6 +1291,7 @@ export class Simulator {
       votes: votes.map((v) => v / popSum),
       pending,
       ...(anyCounted ? { counted } : {}),
+      national,
     };
   }
 }

@@ -108,6 +108,7 @@ export default function App() {
   }, [liveNow, base.key]);
   useEffect(installScenarioDrop, []);
   const [layer, setLayer] = useState<Layer>("states");
+  const selecting = useUi((u) => u.selecting);
   const selected = useApp((s) => s.selected);
   const stateView = useUi((u) => u.view);
   const selHasDistricts = !!info.run.entities.find((e) => e.id === selected)?.districts;
@@ -147,6 +148,19 @@ export default function App() {
                     <button type="button" role="radio" aria-checked={effLayer === "counties"} onClick={() => setLayer("counties")}>{t("map.counties")}</button>
                     <button type="button" role="radio" aria-checked={effLayer === "districts"} onClick={() => setLayer("districts")} disabled={!canDistricts}>{t("map.districts")}</button>
                   </div>
+                )}
+                {settings.advanced && !selected && geoOk && (
+                  <button
+                    type="button"
+                    className={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state") ? "px-select on" : "px-select"}
+                    aria-pressed={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state")}
+                    onClick={() => {
+                      const kind = effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state";
+                      setUi({ selecting: selecting === kind ? null : kind });
+                    }}
+                  >
+                    {t("px.select")}
+                  </button>
                 )}
                 {geoOk && <MapRefToggles />}
                 {info.run.pending > 0 ? (

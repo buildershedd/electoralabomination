@@ -159,7 +159,7 @@ td.strong { font-weight: 800; }
 .statepanel h4 { margin-top: 18px; font-size: 20px; font-weight: var(--head-weight); }
 .statepanel h4.sp-sub { margin-top: 14px; font-size: 17px; }
 .dlist { margin-top: 8px; }
-.dlist-head { display: flex; justify-content: flex-end; font-size: 13.5px; color: var(--ink-2); margin-bottom: 4px; }
+.dlist-head { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); margin-bottom: 4px; }
 .dlist-head select { border: 1.5px solid var(--rule); background: var(--bg); padding: 4px 6px; min-height: 34px; }
 .dlist ol { list-style: none; margin: 0; padding: 0; max-height: min(52vh, 560px); overflow-y: auto; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); overscroll-behavior: contain; }
 .dlist li button { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; grid-template-areas: "num bar win" "num sh sh"; gap: 2px 10px; align-items: center; width: 100%; padding: 7px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: start; min-height: 44px; }
@@ -1131,6 +1131,11 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .ballot-grid { display: grid; grid-template-columns: 1fr 1fr; max-height: 11rem; overflow: auto; gap: 2px 10px; }
 .ballot-grid label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .px-find { width: 100%; margin: 4px 0; }
+.px-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.px-head h5 { margin: 0; font-size: 14px; }
+.px-select { min-height: 28px; padding: 2px 10px; }
+.px-select.on { outline: 2px solid var(--ink); }
+.px-picked { margin: 4px 0 0; font-weight: 650; }
 .px-list { list-style: none; margin: 0; padding: 0; max-height: 9rem; overflow: auto; }
 .px-list button { width: 100%; text-align: start; background: none; border: 0; padding: 3px 4px; cursor: pointer; }
 .px-list button.on { background: color-mix(in srgb, var(--ink) 12%, transparent); }

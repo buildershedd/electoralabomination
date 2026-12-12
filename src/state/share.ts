@@ -70,6 +70,12 @@ const KEY: Record<string, string> = {
   ballotOff: "q",
   precinctDiv: "i",
   precinctPref: "l",
+  stateDiv: "sd",
+  statePref: "sp",
+  countyDiv: "cd",
+  countyPref: "cp",
+  districtDiv: "dd",
+  districtPref: "dp",
 };
 const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]));
 
@@ -239,6 +245,12 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.ballotOff && Object.keys(s.ballotOff).length) put("ballotOff", s.ballotOff);
   if (s.precinctDiv && Object.keys(s.precinctDiv).length) put("precinctDiv", s.precinctDiv);
   if (s.precinctPref && Object.keys(s.precinctPref).length) put("precinctPref", s.precinctPref);
+  if (s.stateDiv && Object.keys(s.stateDiv).length) put("stateDiv", s.stateDiv);
+  if (s.statePref && Object.keys(s.statePref).length) put("statePref", s.statePref);
+  if (s.countyDiv && Object.keys(s.countyDiv).length) put("countyDiv", s.countyDiv);
+  if (s.countyPref && Object.keys(s.countyPref).length) put("countyPref", s.countyPref);
+  if (s.districtDiv && Object.keys(s.districtDiv).length) put("districtDiv", s.districtDiv);
+  if (s.districtPref && Object.keys(s.districtPref).length) put("districtPref", s.districtPref);
 
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
   if (s.tickets && Object.keys(s.tickets).length) {

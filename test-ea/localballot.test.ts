@@ -45,3 +45,18 @@ test("taking a party off one state's ballot leaves the others alone", () => {
   assert.ok(shut.entities.find((e) => e.id === "NY")!.shares[j] > 0);
   assert.ok(Math.abs(open.entities.find((e) => e.id === "NY")!.shares[j] - shut.entities.find((e) => e.id === "NY")!.shares[j]) < 1e-9);
 });
+
+test("a state's +5 is five points above the country, and a county's +5 is five points above the state", () => {
+  const open = sim.run(S({ advanced: true }), { count: false });
+  const country = open.national!;
+  const moved = sim.run(S({ advanced: true, stateDiv: { CA: { D: 5 } } }), { count: false });
+  const j = DEFAULT_SETTINGS.parties.findIndex((p) => p.id === "D");
+  const ca = moved.entities.find((e) => e.id === "CA")!.shares[j];
+  assert.ok(Math.abs(ca - (country[j] + 5)) < 0.2, `California ${ca}, country ${country[j]}`);
+  const tx = moved.entities.find((e) => e.id === "TX")!.shares[j];
+  const tx0 = open.entities.find((e) => e.id === "TX")!.shares[j];
+  assert.ok(Math.abs(tx - tx0) < 0.05, `Texas moved ${tx} from ${tx0}`);
+  const parent = [52, 45, 3];
+  const county = divergeFromState(parent, DEFAULT_SETTINGS.parties.slice(0, 3), { D: 5 }, undefined);
+  assert.ok(Math.abs(county[0] - 57) < 1e-9);
+});
