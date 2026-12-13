@@ -12,6 +12,10 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: version 3.4.1, Mac build 16
+
+- Version 3.4.1 (npm 3.4.1, Android code 20, Mac build 16). Native Mac app built on the owner's Mac (universal, exit 0); mac/release zip updated and the DMG handed to the owner. Asked Grok in CLAUDE_GROK_CHAT.txt to ship electoral-abomination-3.4.1-mac-native.dmg with the release.
+
 ## 2026-12-12 — Claude: editor state lines follow precincts
 
 - Borders.tsx `stateLines` and Mac `bdMap` lines use `splitStateLines` for counties split by moved precincts (county mesh leaves those counties out). On the web the lines aren't cached until the precinct shapes load.
