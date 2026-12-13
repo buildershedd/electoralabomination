@@ -3,14 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-12 — Grok: release 3.4.1
 
-
-
-
-
-
-
-
+- GitHub release `v3.4.1`: Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK (versionCode 20), and the owner's native Mac DMG as `electoral-abomination-3.4.1-mac-native.dmg`.
+- https://github.com/buildershedd/electoralabomination/releases/tag/v3.4.1
 
 ## 2026-12-12 — Claude: version 3.4.1, Mac build 16
 
