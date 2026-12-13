@@ -1414,6 +1414,7 @@ export const ja: Catalog = {
   "bd.newState": "新しい州",
   "bd.newName": "新しい州 {n}",
   "bd.noState": "州なし",
+  "bd.sea": "地図上で水域として表示（海岸線が州の端に沿う）",
   "bd.painting": "塗る州：{name}",
   "bd.people": "人口 {n}人",
   "bd.seats": "議席：{n}",

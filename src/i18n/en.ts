@@ -1469,6 +1469,7 @@ export const en = {
   "bd.newState": "New state",
   "bd.newName": "New State {n}",
   "bd.noState": "No state",
+  "bd.sea": "On the map, show it as water (the coast follows the states' edges)",
   "bd.painting": "Painting with: {name}",
   "bd.people": "{n} people",
   "bd.seats": "Seats: {n}",

@@ -233,6 +233,32 @@ export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)
   return path;
 }
 
+let seaCache: { geo: GeoData; key: string; noAk: boolean; out: { borders: Path2D; coast: Path2D } } | null = null;
+/** With land in no state drawn as water: the lines between states, and the coast, which runs round
+ *  the land that is in a state (its edge with no-state land included). */
+export function seaLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, noAk = false, split?: SplitLineData | null): { borders: Path2D; coast: Path2D } {
+  const k = `${key}|${split ? split.segs.length : -1}`;
+  if (seaCache && seaCache.geo === geo && seaCache.key === k && seaCache.noAk === noAk) return seaCache.out;
+  const topo = geo.topo as { objects: { counties: unknown } };
+  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
+  const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
+  const cut = (a: { id: string }) => !!split?.split.has(idx.get(a.id) ?? -1);
+  const ak = (a: { id: string }) => noAk && a.id.startsWith("02");
+  type A = { id: string };
+  const borders = linesPath(mesh(topo, topo.objects.counties, (a: A, b: A) => a !== b && !!owner(a) && !!owner(b) && owner(a) !== owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] });
+  const coast = linesPath(mesh(topo, topo.objects.counties, (a: A, b: A) => (a === b ? !!owner(a) && !ak(a) && !cut(a) : !owner(a) !== !owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b))) as { coordinates: number[][][] });
+  split?.segs.forEach(([x1, y1, x2, y2], i) => {
+    const [s1, s2] = split.sides[i];
+    if (!s1 && !s2) return;
+    const p = s1 && s2 ? borders : coast;
+    p.moveTo(x1, y1);
+    p.lineTo(x2, y2);
+  });
+  const out = { borders, coast };
+  seaCache = { geo, key: k, noAk, out };
+  return out;
+}
+
 const ownedCache = new Map<string, { outline: Path2D; inner: Path2D }>();
 /** One state's outline and its inner county lines under edited borders (county level). */
 export function ownedLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, id: string, split?: SplitLineData | null): { outline: Path2D; inner: Path2D } {

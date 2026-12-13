@@ -214,6 +214,9 @@ final class BorderOverlay: @unchecked Sendable {
     let linesExpanded: CGPath
     /// counties split between states by moved precincts: each state's part
     let pieces: [(ci: Int, state: String, path: CGPath)]
+    /// with land in no state drawn as water: the coast round the land that is in a state
+    let coast: CGPath?
+    let coastExpanded: CGPath?
 
     init(_ v: BorderView, _ geo: MapGeometry) {
         key = v.key
@@ -237,5 +240,15 @@ final class BorderOverlay: @unchecked Sendable {
         lx.addPath(MapGeometry.lines(v.linesNoAK))
         lx.addPath(geo.akOutlineExpanded)
         linesExpanded = lx
+        if let c = v.coast, let cx = v.coastNoAK {
+            coast = MapGeometry.lines(c)
+            let x = CGMutablePath()
+            x.addPath(MapGeometry.lines(cx))
+            x.addPath(geo.akOutlineExpanded)
+            coastExpanded = x
+        } else {
+            coast = nil
+            coastExpanded = nil
+        }
     }
 }

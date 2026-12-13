@@ -1430,6 +1430,7 @@ export const sco: Catalog = {
   "bd.newState": "New state",
   "bd.newName": "New State {n}",
   "bd.noState": "Nae state",
+  "bd.sea": "On the map, shaw it as watter (the coast follaes the states' edges)",
   "bd.painting": "Pentin wi: {name}",
   "bd.people": "{n} fowk",
   "bd.seats": "Seats: {n}",

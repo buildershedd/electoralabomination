@@ -18,7 +18,7 @@ import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
 import { addSmooth, cityTier, roadStrokes } from "./maproads.ts";
 import { editedShapes } from "./editedShapes.ts";
-import { clipRing, countyPaths, editedStateLines, ownedLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
+import { clipRing, countyPaths, editedStateLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { placeShort, t, type Key } from "../i18n/core.ts";
@@ -485,6 +485,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const sel = selected ? byId.get(selected) : undefined;
   // edited borders: who holds each county, and an id for every state on the map (new ones too)
   const bm = useMemo(() => sim.borderMapFor(withTickets(settings)), [settings, run]);
+  /** land in no state drawn as water (an option of the border editor) */
+  const sea = !!bm && !!settings.borders?.sea;
   const ownerOf = (ci: number) => (bm ? (bm.stateOf[ci] ?? "") : (FIPS_TO_ID.get(geo.counties[ci]?.state ?? "") ?? ""));
   const groupIds = useMemo(() => [...ENTITIES.map((e) => e.id), ...(settings.borders?.added ?? []).map((a) => a.id)], [settings.borders]);
   const planOf = (k: string | null) => getPlan(k) ?? (k ? sim.planByKey(k)?.plan : undefined);
@@ -537,12 +539,14 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       geo.counties.forEach((c, ci) => {
         const st = ownerOf(ci);
         const e = byId.get(st);
+        // water: a county wholly in no state isn't drawn
+        if (sea && !st && !splitCounties(bm!).has(ci)) return;
         const path = atAK(c.state, paths[ci]);
         if (!openNational) {
           // a county split between states: each state's part in that state's colour
           const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
           for (const { state, path: pp } of parts ?? [{ state: st, path }]) {
-            if (parts && !state) continue;
+            if (parts && !state && sea) continue;
             const f = entityFill(byId.get(state), run.parties, th);
             items.push({ path: parts ? atAK(c.state, pp) : pp, id: GROUP0 + Math.max(0, groupIds.indexOf(state)), fill: state === selected ? f : faded(f, th) });
           }
@@ -554,7 +558,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           if (parts) {
             const res = counties.split?.get(ci);
             for (const d of parts) {
-              if (!d.state) continue;
+              if (!d.state) {
+                // the part in no state: grey like a county in none, or water
+                if (!sea) items.push({ path: atAK(c.state, d.path), id: ci, fill: bgTile(th) });
+                continue;
+              }
               const r = res?.find((x) => x.state === d.state)?.r ?? (parts.length === 1 ? counties.get(ci) : undefined);
               pieces.push({ ci, state: d.state, r });
               items.push({ path: atAK(c.state, d.path), id: PIECE0 + pieces.length - 1, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
@@ -569,7 +577,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
         if (parts) {
           for (const d of parts) {
-            if (!d.state) continue; // the part in no state stays bare, like a county in none
+            if (!d.state) {
+              // the part in no state: grey like a county in none, or water
+              if (!sea) items.push({ path: atAK(c.state, d.path), id: ci, fill: entityFill(undefined, run.parties, th) });
+              continue;
+            }
             pieces.push({ ci, state: d.state });
             items.push({ path: atAK(c.state, d.path), id: PIECE0 + pieces.length - 1, fill: entityFill(byId.get(d.state), run.parties, th) });
           }
@@ -630,7 +642,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     return { items, index, pieces, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version, bm]);
+  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version, bm, sea]);
 
   /** the open state's part of a split county: its precincts there, the whole county when it holds them
    *  all, nothing when it holds none (the shapes still loading: the whole county) */
@@ -811,9 +823,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const look = th.map.look;
     const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? (look?.border ?? 1.2) : 0.7 };
     const coast = look?.coast ?? { color: inkA(th, 0.45), width: 0.7 };
+    const wet = sea ? seaLines(geo, bm!.stateOf, bm!.key, !!akM, splitLines) : null;
     const l = [
-      { path: bm ? editedStateLines(geo, bm.stateOf, bm.key, !!akM, splitLines) : m.states, ...border },
-      { path: m.nation, ...coast },
+      { path: wet ? wet.borders : bm ? editedStateLines(geo, bm.stateOf, bm.key, !!akM, splitLines) : m.states, ...border },
+      { path: wet ? wet.coast : m.nation, ...coast },
     ];
     if (expanded) {
       l.push({ path: EXP_ALL, ...border });
@@ -831,7 +844,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace, pHalo, splitLines]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace, pHalo, splitLines, sea]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */

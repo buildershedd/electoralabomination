@@ -1429,6 +1429,7 @@ export const nl: Catalog = {
   "bd.newState": "Nieuwe staat",
   "bd.newName": "Nieuwe staat {n}",
   "bd.noState": "Geen staat",
+  "bd.sea": "Op de kaart als water tonen (de kust volgt de randen van de staten)",
   "bd.painting": "Kleuren met: {name}",
   "bd.people": "{n} inwoners",
   "bd.seats": "Zetels: {n}",

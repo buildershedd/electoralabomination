@@ -197,6 +197,8 @@ struct MapView: View {
         switch layer {
         case .counties where snap.counties.count == counties.count * 2:
             for (i, p) in counties.enumerated() {
+                // water: a county in no state isn't drawn
+                if let ov, ov.coast != nil, i < ov.owners.count, ov.owners[i] == nil { continue }
                 let w = Int(snap.counties[i * 2])
                 if w >= 0 { ctx.fill(path(p), with: .color(pal.margin(w, snap.counties[i * 2 + 1], parties).color)) }
                 else if let id = ov.map({ i < $0.owners.count ? $0.owners[i] : nil }) ?? geo.fipsToId[geo.countyState[i]] { fill(p, pal.entity(byId[id], parties)) }
@@ -274,7 +276,7 @@ struct MapView: View {
         if openPrecincts == nil {
             ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
         }
-        ctx.stroke(path(expanded ? geo.nationExpanded : geo.nation), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
+        ctx.stroke(path((expanded ? ov?.coastExpanded : ov?.coast) ?? (expanded ? geo.nationExpanded : geo.nation)), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
 
         // the open place, and the one under the pointer
         if openPrecincts == nil, let sel = snap.selected, let p = states[sel] ?? geo.expandedPaths[sel] {

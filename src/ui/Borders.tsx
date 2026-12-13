@@ -17,6 +17,7 @@ import {
   movePrecincts,
   NO_BORDERS,
   renameState,
+  setSea,
   restoreState,
   setHandPlan,
   statePieces,
@@ -1060,6 +1061,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                     <span className="bd-name">{t("bd.noState")}</span>
                     <span className="bd-num">{unassigned ? t("bd.people", { n: fmt(unassigned) }) : ""}</span>
                   </button>
+                  <label className="bd-check">
+                    <input type="checkbox" checked={!!draft.sea} onChange={(e) => commit(setSea(draft, e.target.checked))} />
+                    <span>{t("bd.sea")}</span>
+                  </label>
                 </li>
                 {rows.map((r) => (
                   <li key={r.id} className={`bd-row${active === r.id ? " on" : ""}`}>

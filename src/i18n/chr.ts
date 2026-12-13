@@ -1415,6 +1415,7 @@ export const chr: Catalog = {
   "bd.newState": "ᎢᏤ ᎤᎬᏩᏓᏍᏗ",
   "bd.newName": "ᎢᏤ ᎤᎬᏩᏓᏍᏗ {n}",
   "bd.noState": "ᎤᎬᏩᏓᏍᏗ ᏂᎨᏒᎾ",
+  "bd.sea": "On the map, show it as water (the coast follows the states' edges)",
   "bd.painting": "ᏗᏟᎶᏍᏙᏗ: {name}",
   "bd.people": "{n} ᏴᏫ",
   "bd.seats": "ᏗᏂᏅᏗ: {n}",

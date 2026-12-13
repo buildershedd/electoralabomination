@@ -660,18 +660,28 @@ function borderView() {
   const idOf = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
   const sl = bm.pmoves.size ? splitStateLines(geo, bm, (ci) => idOf.get(geo!.counties[ci]?.state ?? ""), getUnits, getShapePolys) : null;
   const cut = (a: { id: string }) => !!sl?.split.has(idx.get(a.id) ?? -1);
-  const extra = (sl?.segs ?? []).map(([x1, y1, x2, y2]) => [x1, y1, x2, y2].map((v) => Math.round(v * 100) / 100));
-  const lines = (f: (a: { id: string }, b: { id: string }) => boolean) =>
+  // land in no state drawn as water: lines with no state on one side are coast
+  const sea = !!s.borders?.sea;
+  const segs = (wet: boolean) =>
+    (sl?.segs ?? []).filter((_, i) => {
+      const [a, b] = sl!.sides[i];
+      return !sea ? true : wet ? !a !== !b : !!a && !!b;
+    }).map(([x1, y1, x2, y2]) => [x1, y1, x2, y2].map((v) => Math.round(v * 100) / 100));
+  const lines = (f: (a: { id: string }, b: { id: string }) => boolean, wet = false) =>
     (mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => f(a, b) && !cut(a) && !cut(b)) as { coordinates: number[][][] }).coordinates
       .map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]))
-      .concat(extra);
+      .concat(segs(wet));
+  const between = (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && (!sea || (!!owner(a) && !!owner(b)));
+  const shore = (a: { id: string }, b: { id: string }) => (a === b ? !!owner(a) : !owner(a) !== !owner(b));
   // names for the new states (the map labels and tooltips come from the results)
   return {
     key: bm.key,
     owners: bm.stateOf,
     pieces: splitPieces(bm).map((p) => ({ ci: p.ci, state: p.state, polys: p.polys.map((poly) => poly.map(flat)) })),
-    lines: lines((a, b) => a !== b && owner(a) !== owner(b)),
-    linesNoAK: lines((a, b) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b)),
+    lines: lines(between),
+    linesNoAK: lines((a, b) => between(a, b) && !ak(a) && !ak(b)),
+    coast: sea ? lines(shore, true) : null,
+    coastNoAK: sea ? lines((a, b) => shore(a, b) && !ak(a) && !ak(b), true) : null,
   };
 }
 

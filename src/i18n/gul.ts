@@ -1414,6 +1414,7 @@ export const gul: Catalog = {
   "bd.newState": "New state",
   "bd.newName": "New State {n}",
   "bd.noState": "No state",
+  "bd.sea": "Pon de map, show um lik wata (de coast follow de state dem edge)",
   "bd.painting": "Da paint wid: {name}",
   "bd.people": "{n} people",
   "bd.seats": "Seat: {n}",

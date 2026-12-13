@@ -27,6 +27,7 @@ struct BDModel: Codable {
     var activeName: String; var activeColor: String?
     var canUndo: Bool; var canRedo: Bool; var dirty: Bool; var hasBorders: Bool; var canAdd: Bool
     var unassigned: Double; var unassignedText: String; var unassignedWarn: String
+    var sea: Bool?; var seaText: String?
     var states: [BDStateRow]; var deleted: [BDRef]; var districts: BDDistricts?
 }
 struct BDLabel: Codable, Hashable { var text: String; var x: Double; var y: Double }
@@ -442,6 +443,10 @@ struct BordersSidebar: View {
             .glassButton()
         VStack(spacing: 2) {
             row(id: "", name: model.t("bd.noState"), color: nil, right: m.unassignedText, meta: [], warn: "")
+            // land in no state drawn as water, with the coast along the states' edges
+            Toggle(m.seaText ?? "", isOn: Binding(get: { m.sea ?? false }, set: { _ in bd.act("sea") }))
+                .toggleStyle(.checkbox).font(.caption).foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 24)
             ForEach(m.states) { r in
                 row(id: r.id, name: r.name, color: r.color, right: r.seats, meta: [r.people], warn: r.pieces)
                 if m.active == r.id { activeExtras(r) }

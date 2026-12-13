@@ -39,6 +39,8 @@ export interface Borders {
   plans?: Record<string, HandPlan>;
   /** the real states' own names, abbreviations and editor colours, where the user changed them */
   renamed?: Record<string, StateLabel>;
+  /** land in no state is drawn as water: the coast follows the states' edges */
+  sea?: boolean;
 }
 
 /** A real state's name, abbreviation (two to four letters) and editor colour, each only where changed. */
@@ -148,6 +150,7 @@ export function sanitizeBorders(raw: unknown, stateIds: ReadonlySet<string>): Bo
   if (Object.keys(pmoves).length) out.pmoves = pmoves;
   if (Object.keys(plans).length) out.plans = plans;
   if (Object.keys(renamed).length) out.renamed = renamed;
+  if (r.sea === true) out.sea = true;
   return hasBorders(out) ? out : undefined;
 }
 
@@ -598,7 +601,13 @@ function tidy(b: Borders): Borders {
   if (b.plans && Object.keys(b.plans).length) out.plans = b.plans;
   const renamed = b.renamed ? Object.fromEntries(Object.entries(b.renamed).filter(([id]) => !b.removed.includes(id))) : {};
   if (Object.keys(renamed).length) out.renamed = renamed;
+  if (b.sea) out.sea = true;
   return out;
+}
+
+/** Draw land in no state as water (the coast following the states' edges), or as land again. */
+export function setSea(b: Borders, on: boolean): Borders {
+  return tidy({ ...b, sea: on });
 }
 
 /** a label with only its usable parts, or null when nothing is left */

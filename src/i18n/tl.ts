@@ -1414,6 +1414,7 @@ export const tl: Catalog = {
   "bd.newState": "Bagong estado",
   "bd.newName": "Bagong Estado {n}",
   "bd.noState": "Walang estado",
+  "bd.sea": "Ipakita ito bilang tubig sa mapa (sinusundan ng baybayin ang gilid ng mga estado)",
   "bd.painting": "Pangkulay: {name}",
   "bd.people": "{n} katao",
   "bd.seats": "Upuan: {n}",

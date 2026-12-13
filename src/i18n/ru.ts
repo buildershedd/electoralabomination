@@ -1426,6 +1426,7 @@ export const ru: Catalog = {
   "bd.newState": "Новый штат",
   "bd.newName": "Новый штат {n}",
   "bd.noState": "Без штата",
+  "bd.sea": "Показывать на карте как воду (берег идёт по краям штатов)",
   "bd.painting": "Кисть: {name}",
   "bd.people": "Население: {n}",
   "bd.seats": "Мест: {n}",

@@ -14,6 +14,7 @@ import {
   movePrecincts,
   NO_BORDERS,
   renameState,
+  setSea,
   restoreState,
   setHandPlan,
   statePieces,
@@ -330,6 +331,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         canUndo: e.past.length > 0, canRedo: e.future.length > 0,
         dirty: JSON.stringify(e.draft) !== JSON.stringify(getState().settings.borders ?? NO_BORDERS),
         hasBorders: hasBorders(e.draft), canAdd: e.draft.added.length < MAX_ADDED,
+        sea: !!e.draft.sea, seaText: t("bd.sea"),
         unassigned, unassignedText: unassigned ? t("bd.people", { n: fmt(unassigned) }) : "", unassignedWarn: unassigned ? t("bd.unassigned", { n: fmt(unassigned) }) : "",
         states: list.map((r) => ({
           id: r.id, name: nameOf(e, r.id), short: shortOf(e, r.id), color: colors.get(r.id) ?? "#999999", added: r.added, dc: r.dc, relabeled: !!e.draft.renamed?.[r.id],
@@ -612,6 +614,8 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
           return commit(colorState(renameState(e.draft, a.id ?? "", "", "", ownOf(a.id ?? "")), a.id ?? "", null));
         case "color":
           return commit(colorState(e.draft, a.id ?? "", a.color ?? null));
+        case "sea":
+          return commit(setSea(e.draft, !e.draft.sea));
         case "fillEmpty":
           return commit(fillUnassigned(e.draft, geo, real(), map));
         case "reset":

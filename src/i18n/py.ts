@@ -1414,6 +1414,7 @@ export const py: Catalog = {
   "bd.newState": "Xīn zhōu",
   "bd.newName": "Xīn zhōu {n}",
   "bd.noState": "Wú zhōu",
+  "bd.sea": "Zài dì tú shàng xiǎn shì wéi shuǐ yù (hǎi àn xiàn yán gè zhōu biān yuán)",
   "bd.painting": "Zhèng zài tú: {name}",
   "bd.people": "Rén kǒu {n}",
   "bd.seats": "Xí wèi: {n}",

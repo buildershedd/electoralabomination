@@ -1431,6 +1431,7 @@ export const jam: Catalog = {
   "bd.newState": "Nyuu stiet",
   "bd.newName": "Nyuu Stiet {n}",
   "bd.noState": "No stiet",
+  "bd.sea": "Pan di map, show it as wata (di coas follow di stiet dem edge)",
   "bd.painting": "A paint wid: {name}",
   "bd.people": "{n} smadi",
   "bd.seats": "Siit: {n}",

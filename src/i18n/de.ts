@@ -1426,6 +1426,7 @@ export const de: Catalog = {
   "bd.newState": "Neuer Staat",
   "bd.newName": "Neuer Staat {n}",
   "bd.noState": "Kein Staat",
+  "bd.sea": "Auf der Karte als Wasser zeigen (die Küste folgt den Rändern der Staaten)",
   "bd.painting": "Malen mit: {name}",
   "bd.people": "{n} Einwohner",
   "bd.seats": "Sitze: {n}",

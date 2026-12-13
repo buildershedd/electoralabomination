@@ -1445,6 +1445,7 @@ export const zh: Catalog = {
   "bd.newState": "新州",
   "bd.newName": "新州 {n}",
   "bd.noState": "无州",
+  "bd.sea": "在地图上显示为水域（海岸线沿各州边缘）",
   "bd.painting": "正在涂：{name}",
   "bd.people": "人口 {n}",
   "bd.seats": "席位：{n}",

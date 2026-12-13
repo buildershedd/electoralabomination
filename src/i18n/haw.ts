@@ -1414,6 +1414,7 @@ export const haw: Catalog = {
   "bd.newState": "Mokuʻāina hou",
   "bd.newName": "Mokuʻāina Hou {n}",
   "bd.noState": "ʻAʻohe mokuʻāina",
+  "bd.sea": "Ma ka palapala ʻāina, e hōʻike iā ia he wai (pili ke kahakai i nā lihi o nā mokuʻāina)",
   "bd.painting": "Pena me: {name}",
   "bd.people": "{n} kānaka",
   "bd.seats": "Noho: {n}",

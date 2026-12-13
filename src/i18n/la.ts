@@ -1428,6 +1428,7 @@ export const la: Catalog = {
   "bd.newState": "Civitas nova",
   "bd.newName": "Civitas Nova {n}",
   "bd.noState": "Nulla civitas",
+  "bd.sea": "In tabula ut aquam ostende (ora fines civitatum sequitur)",
   "bd.painting": "Pingitur: {name}",
   "bd.people": "{n} incolae",
   "bd.seats": "Sedes: {n}",

@@ -1414,6 +1414,7 @@ export const ko: Catalog = {
   "bd.newState": "새 주",
   "bd.newName": "새 주 {n}",
   "bd.noState": "주 없음",
+  "bd.sea": "지도에서 물로 표시 (해안선이 주 경계를 따름)",
   "bd.painting": "칠하는 주: {name}",
   "bd.people": "인구 {n}명",
   "bd.seats": "의석: {n}",

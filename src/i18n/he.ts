@@ -1426,6 +1426,7 @@ export const he: Catalog = {
   "bd.newState": "מדינה חדשה",
   "bd.newName": "מדינה חדשה {n}",
   "bd.noState": "ללא מדינה",
+  "bd.sea": "להציג במפה כמים (קו החוף עובר לאורך גבולות המדינות)",
   "bd.painting": "צובעים ב: {name}",
   "bd.people": "{n} תושבים",
   "bd.seats": "מושבים: {n}",

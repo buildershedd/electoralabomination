@@ -1427,6 +1427,7 @@ export const oe: Catalog = {
   "bd.newState": "Nīwe rīce",
   "bd.newName": "Nīwe Rīce {n}",
   "bd.noState": "Nān rīce",
+  "bd.sea": "On þǣm bōcfelle, īewe hit swā wæter (se strand folgaþ þāra rīca ecgum)",
   "bd.painting": "Mǣlþ mid: {name}",
   "bd.people": "{n} manna",
   "bd.seats": "Setl: {n}",

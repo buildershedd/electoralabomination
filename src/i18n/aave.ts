@@ -1414,6 +1414,7 @@ export const aave: Catalog = {
   "bd.newState": "New state",
   "bd.newName": "New State {n}",
   "bd.noState": "No state",
+  "bd.sea": "On the map, show it as water (the coast follow the states' edges)",
   "bd.painting": "Paintin with: {name}",
   "bd.people": "{n} people",
   "bd.seats": "Seats: {n}",
