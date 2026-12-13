@@ -205,6 +205,7 @@ struct MapView: View {
             if let ov, ov.pieces.count * 2 == snap.pieceColors.count {
                 for (i, pc) in ov.pieces.enumerated() where !(expanded && geo.countyState[pc.ci] == "02") {
                     let w = Int(snap.pieceColors[i * 2])
+                    if pc.state.isEmpty { var c = ctx; c.blendMode = .clear; c.fill(path(pc.path), with: .color(.black)); continue }
                     ctx.fill(path(pc.path), with: .color(w >= 0 ? pal.margin(w, snap.pieceColors[i * 2 + 1], parties).color : pal.tile.color))
                 }
             }
@@ -224,7 +225,10 @@ struct MapView: View {
         default:
             for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
             // a county split between states: each state's part in that state's colour
-            for pc in ov?.pieces ?? [] where !(expanded && geo.countyState[pc.ci] == "02") { fill(pc.path, pal.entity(byId[pc.state], parties)) }
+            for pc in ov?.pieces ?? [] where !(expanded && geo.countyState[pc.ci] == "02") {
+                // the part in no state is bare, like a county in none
+                if pc.state.isEmpty { var c = ctx; c.blendMode = .clear; c.fill(path(pc.path), with: .color(.black)) } else { fill(pc.path, pal.entity(byId[pc.state], parties)) }
+            }
             // an opened state shows its districts
             if layer == .states, let sel = snap.selected, states[sel] != nil, let ds = snap.districts?.byPlace[sel] {
                 for d in ds {

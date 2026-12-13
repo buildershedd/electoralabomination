@@ -194,11 +194,12 @@ function splitParts(geo: GeoData, bm: BorderMap, ci: number): { state: string; p
   const u = home ? getUnits(home) : undefined;
   if (!u || !home) return null;
   const owners = new Set<string>();
-  for (let k = 0; k < u.n; k++) if (u.county[k] === ci) { const o = unitOwner(bm, home, k, ci); if (o) owners.add(o); }
+  // "" is no state: its part stays empty rather than going to a state
+  for (let k = 0; k < u.n; k++) if (u.county[k] === ci) owners.add(unitOwner(bm, home, k, ci) ?? "");
   // every precinct moved to one other state: the whole county is that state's
   if (owners.size === 1) {
     const [only] = owners;
-    return only !== (bm.stateOf[ci] ?? null) ? [{ state: only, path: countyPaths(geo)[ci] }] : null;
+    return only !== (bm.stateOf[ci] ?? "") ? [{ state: only, path: countyPaths(geo)[ci] }] : null;
   }
   const out: { state: string; path: Path2D }[] = [];
   for (const state of owners) {
@@ -242,7 +243,7 @@ function countyPiece(geo: GeoData, bm: BorderMap, ci: number, state: string): Pa
   const p = new Path2D();
   let any = false;
   for (let k = 0; k < u.n; k++) {
-    if (u.county[k] !== ci || unitOwner(bm, home, k, ci) !== state) continue;
+    if (u.county[k] !== ci || (unitOwner(bm, home, k, ci) ?? "") !== state) continue;
     const gi = u.geom[k];
     if (gi < 0 || !shapes[gi]) continue;
     p.addPath(shapes[gi]);
@@ -541,6 +542,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           // a county split between states: each state's part in that state's colour
           const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
           for (const { state, path: pp } of parts ?? [{ state: st, path }]) {
+            if (parts && !state) continue;
             const f = entityFill(byId.get(state), run.parties, th);
             items.push({ path: parts ? atAK(c.state, pp) : pp, id: GROUP0 + Math.max(0, groupIds.indexOf(state)), fill: state === selected ? f : faded(f, th) });
           }
@@ -552,6 +554,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           if (parts) {
             const res = counties.split?.get(ci);
             for (const d of parts) {
+              if (!d.state) continue;
               const r = res?.find((x) => x.state === d.state)?.r ?? (parts.length === 1 ? counties.get(ci) : undefined);
               pieces.push({ ci, state: d.state, r });
               items.push({ path: atAK(c.state, d.path), id: PIECE0 + pieces.length - 1, fill: r ? marginShade(run.parties[r.win], r.margin, th) : bgTile(th) });
@@ -566,6 +569,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const parts = bm && splitCounties(bm).has(ci) ? splitParts(geo, bm, ci) : null;
         if (parts) {
           for (const d of parts) {
+            if (!d.state) continue; // the part in no state stays bare, like a county in none
             pieces.push({ ci, state: d.state });
             items.push({ path: atAK(c.state, d.path), id: PIECE0 + pieces.length - 1, fill: entityFill(byId.get(d.state), run.parties, th) });
           }

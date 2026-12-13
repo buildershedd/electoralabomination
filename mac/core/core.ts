@@ -612,13 +612,14 @@ function splitPieces(bm: BorderMap): { ci: number; state: string; polys: Polygon
       for (let k = 0; k < u.n; k++) {
         if (u.county[k] !== ci || u.geom[k] < 0 || !po[u.geom[k]]) continue;
         const o = unitOwner(bm, home, k, ci);
-        if (o) (by.get(o) ?? by.set(o, []).get(o)!).push(...po[u.geom[k]]);
+        const key = o ?? ""; // "" is no state
+        (by.get(key) ?? by.set(key, []).get(key)!).push(...po[u.geom[k]]);
       }
       if (by.size > 1) for (const [state, polys] of by) out.push({ ci, state, polys });
       // every precinct moved to one other state: the whole county is that state's
       else if (by.size === 1) {
         const [state] = by.keys();
-        if (state !== (bm.stateOf[ci] ?? null)) out.push({ ci, state, polys: geo.counties[ci].polys });
+        if (state !== (bm.stateOf[ci] ?? "")) out.push({ ci, state, polys: geo.counties[ci].polys });
       }
     }
   }
