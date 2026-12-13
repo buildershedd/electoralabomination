@@ -12,6 +12,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: fill bucket with coast and precinct lines; split counties drawn on top; edited districts by unit
+
+- `fillStates` (src/engine/fill.ts) replaces fillCounties/fillPrecincts: counties split by moved precincts (and, painting by precinct, the clicked state) take part precinct by precinct, so precinct-drawn lines are walls; the coast and map edge are walls; no more half-the-people limit. Web and Mac editors.
+- Editors draw whole counties first and precinct-split counties on top (own-colour strokes close hairlines).
+- Open edited state's districts are always drawn from its units' own shapes (`byUnit` in GeoMap), not whole counties.
+- Mac not rebuilt this round (code pushed).
+
 ## 2026-12-12 — Grok: 3.4 on main
 
 - Merged `test/precincts-and-ballot` into main. Advanced mode: a place's +5 is five points above the country, and a county, district or precinct's +5 is five points above that place. Select, then click the map. A party can be off the ballot in chosen places, or limited to one place.
