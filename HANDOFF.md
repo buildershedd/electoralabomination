@@ -12,6 +12,11 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: fill bucket works like a paint bucket
+
+- `fillInside` takes `group` (each unit's colour): the wall is every unit not the clicked unit's colour, so any other state or district line, the coast and the map edge are borders. `fillStates` and `fillDistrict` use it; a patch already the chosen colour gives null. The "not closed in" note is gone (Mac core sends `note: ""`), and `bd.bucketHelp`/`bd.dBucketHelp` are rewritten in every catalog (`bd.notClosed` removed). New test in test-ea/geo.test.ts.
+- Web artifact republished; Mac app not rebuilt.
+
 ## 2026-12-12 — Claude: split counties keep their no-state part empty
 
 - A county with some precincts in a state and the rest in no state was painted whole in that state's colour (jagged bits into the grey along coasts and edges). `splitParts`/`countyPiece` (GeoMap) and `splitPieces` (mac/core/core.ts) now key the no-state owner as `""`; that piece is skipped on the web and cleared on the Mac (MapView).
