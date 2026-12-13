@@ -22,7 +22,7 @@ function SelectButton({ kind, view }: { kind: MapFocus["kind"]; view?: "district
   return (
     <button
       type="button"
-      className={on ? "px-select on" : "px-select"}
+      className="chip px-select"
       aria-pressed={on}
       onClick={() => {
         if (kind === "state") {
