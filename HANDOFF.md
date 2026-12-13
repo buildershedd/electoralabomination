@@ -12,6 +12,10 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: editor state lines follow precincts
+
+- Borders.tsx `stateLines` and Mac `bdMap` lines use `splitStateLines` for counties split by moved precincts (county mesh leaves those counties out). On the web the lines aren't cached until the precinct shapes load.
+
 ## 2026-12-12 — Claude: no-state land as water
 
 - `Borders.sea` (setSea; kept by sanitize and tidy). Border editor checkbox under No state (`bd.sea`, every catalog); Mac editor too (`bdDo {type:"sea"}`, BDModel `sea`/`seaText`, a checkbox Toggle).
