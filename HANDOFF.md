@@ -12,6 +12,11 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: split counties keep their no-state part empty
+
+- A county with some precincts in a state and the rest in no state was painted whole in that state's colour (jagged bits into the grey along coasts and edges). `splitParts`/`countyPiece` (GeoMap) and `splitPieces` (mac/core/core.ts) now key the no-state owner as `""`; that piece is skipped on the web and cleared on the Mac (MapView).
+- Mac core.js rebuilt locally (it's git-ignored); the Mac app is not rebuilt. Web artifact republished.
+
 ## 2026-12-12 — Claude: fill bucket with coast and precinct lines; split counties drawn on top; edited districts by unit
 
 - `fillStates` (src/engine/fill.ts) replaces fillCounties/fillPrecincts: counties split by moved precincts (and, painting by precinct, the clicked state) take part precinct by precinct, so precinct-drawn lines are walls; the coast and map edge are walls; no more half-the-people limit. Web and Mac editors.
