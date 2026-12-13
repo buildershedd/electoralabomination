@@ -32,6 +32,7 @@ import type { Settings } from "../../src/engine/types.ts";
 import type { Simulator } from "../../src/engine/simulate.ts";
 import { withTickets } from "../../src/engine/tickets.ts";
 import { mesh } from "../../src/engine/topojson.ts";
+import { splitStateLines } from "../../src/engine/splitlines.ts";
 import { getState, update } from "../../src/state/store.ts";
 import { fmt, localParty, pct, placeNameOwn, t } from "../../src/i18n/core.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
@@ -382,7 +383,13 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
       const topo = geo.topo as { objects: { counties: unknown } };
       const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
       const owner = (a: { id: string }) => map.stateOf[idx.get(a.id) ?? -1] ?? "";
-      const lines = (mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b)) as { coordinates: number[][][] }).coordinates.map(flat);
+      // where precincts split a county between states, the state lines come from the precincts
+      const homeOf = new Map(real().filter((x) => x.fips).map((x) => [x.fips!, x.id]));
+      const sl = map.pmoves.size ? splitStateLines(geo, map, (ci) => homeOf.get(geo.counties[ci]?.state ?? ""), unitsOfHome, getShapePolys) : null;
+      const cut = (a: { id: string }) => !!sl?.split.has(idx.get(a.id) ?? -1);
+      const lines = (mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] }).coordinates
+        .map(flat)
+        .concat((sl?.segs ?? []).map(([x1, y1, x2, y2]) => [x1, y1, x2, y2].map((v) => Math.round(v * 100) / 100)));
       if (e.mode === "districts") {
         const ds = districtState(e);
         const acc = Array.from({ length: ds.n }, () => ({ x: 0, y: 0, w: 0 }));

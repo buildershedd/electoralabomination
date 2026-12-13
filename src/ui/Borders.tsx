@@ -33,6 +33,7 @@ import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
 import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
 import type { Settings } from "../engine/types.ts";
 import { withTickets } from "../engine/tickets.ts";
+import { splitStateLines } from "../engine/splitlines.ts";
 import { getState, useApp, update } from "../state/store.ts";
 import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
@@ -1278,12 +1279,20 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   );
 }
 
-// state lines for the editor, cached per edit
+// state lines for the editor, cached per edit. Where precincts split a county between states, the
+// lines come from the precincts (until their shapes load, from the counties, and not cached).
 let lineCache: { key: string; path: Path2D } | null = null;
 function stateLines(geo: GeoData, map: BorderMap): Path2D {
   if (lineCache?.key === map.key) return lineCache.path;
-  const path = editedStateLines(geo, map.stateOf, `ed|${map.key}`);
-  lineCache = { key: map.key, path };
+  const homeOf = new Map(sim.entities.filter((e) => (e.kind === "state" || e.kind === "district") && e.fips).map((e) => [e.fips!, e.id]));
+  const sl = map.pmoves.size
+    ? splitStateLines(geo, map, (ci) => homeOf.get(geo.counties[ci]?.state ?? ""), unitsOfHome, (h) => {
+        getShapes(h);
+        return getShapePolys(h);
+      })
+    : null;
+  const path = editedStateLines(geo, map.stateOf, `ed|${map.key}`, false, sl);
+  if (sl || !map.pmoves.size) lineCache = { key: map.key, path };
   return path;
 }
 
