@@ -23,7 +23,7 @@ import {
   type Borders,
 } from "../../src/engine/borders.ts";
 import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../../src/engine/handplan.ts";
-import { fillCounties, fillDistrict, fillPrecincts } from "../../src/engine/fill.ts";
+import { fillDistrict, fillStates, type PrecinctLayer } from "../../src/engine/fill.ts";
 import { huntingtonHill } from "../../src/engine/apportion.ts";
 import type { GeoData, Polygon, Units } from "../../src/engine/geo.ts";
 import { buildPlan, unitDistricts } from "../../src/engine/redistrict.ts";
@@ -538,18 +538,29 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
         e.active = (kk >= 0 && h ? unitOwner(map, h, kk, ci) : map.stateOf[ci]) ?? NO_STATE;
         e.tool = "paint";
       } else if (e.tool === "bucket") {
-        // fill inside the lines the chosen state's own counties (or precincts) draw
-        if (e.bucketBy === "precincts") {
-          const u = h ? unitsOfHome(h) : undefined;
-          if (!h || !u || k < 0 || unitOwner(map, h, k, ci) === (e.active || null)) return;
-          const area = fillPrecincts(geo, map, h, u, getShapePolys(h), Number.isFinite(wx) ? [wx, wy] : [u.x[k], u.y[k]], e.active || null);
-          e.note = area === null;
-          if (area?.length) commit(movePrecincts(e.draft, map, h, u, area, e.active));
-        } else {
-          if ((map.stateOf[ci] ?? null) === (e.active || null) && !splitCounties(e).has(ci)) return;
-          const area = fillCounties(geo, map, Number.isFinite(wx) ? [wx, wy] : [geo.counties[ci].cx, geo.counties[ci].cy], e.active || null);
-          e.note = area === null;
-          if (area?.length) commit(moveCounties(e.draft, geo, real(), area.map((j) => geo.counties[j].fips), e.active, unitsOfHome));
+        // fill inside the lines the chosen state's own counties and precincts (and the coast) draw
+        const at: [number, number] = Number.isFinite(wx) ? [wx, wy] : [geo.counties[ci].cx, geo.counties[ci].cy];
+        const split = splitCounties(e);
+        const fine = new Set<number>(split.keys());
+        if (e.bucketBy === "precincts" && h) for (const c of geo.byState.get(geo.counties[ci].state) ?? []) fine.add(c);
+        if ((map.stateOf[ci] ?? null) === (e.active || null) && !fine.has(ci)) return;
+        if (fine.has(ci) && h && k >= 0 && unitOwner(map, h, k, ci) === (e.active || null)) return;
+        const homes = new Set<string>([...split.values()]);
+        if (e.bucketBy === "precincts" && h) homes.add(h);
+        const layers: PrecinctLayer[] = [];
+        for (const hh of homes) {
+          const u = unitsOfHome(hh);
+          if (u) layers.push({ home: hh, u, polys: getShapePolys(hh) });
+        }
+        const area = fillStates(geo, map, at, e.active || null, fine, layers);
+        e.note = area === null;
+        if (area) {
+          let next = area.counties.length ? moveCounties(e.draft, geo, real(), area.counties.map((j) => geo.counties[j].fips), e.active, unitsOfHome) : e.draft;
+          for (const [hh, ks] of area.precincts) {
+            const u = unitsOfHome(hh);
+            if (u) next = movePrecincts(next, mapOf(geo, next), hh, u, ks, e.active);
+          }
+          commit(next);
         }
       } else if (e.tool === "fill") {
         const from = map.stateOf[ci];

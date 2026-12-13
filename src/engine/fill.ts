@@ -156,49 +156,63 @@ function scan(p: Polygon, g: Uint8Array, W: number, H: number, x0: number, y0: n
 
 // ── the three buckets ───────────────────────────────────────────────────────────
 
-const centres = new WeakMap<GeoData, { cx: Float64Array; cy: Float64Array; polys: Polygon[][] }>();
-function countyCentres(geo: GeoData) {
-  let c = centres.get(geo);
-  if (!c) centres.set(geo, (c = { cx: Float64Array.from(geo.counties, (k) => k.cx), cy: Float64Array.from(geo.counties, (k) => k.cy), polys: geo.counties.map((k) => k.polys) }));
-  return c;
+/** A real state's precincts, for counties drawn (and filled) precinct by precinct. */
+export interface PrecinctLayer {
+  home: string;
+  u: Units;
+  /** its precinct shapes, by unit geom */
+  polys: readonly Polygon[][] | null;
 }
 
-/** States, by county: the counties `wall`'s counties (and the coast) close in round `at`. Null when
- *  the lines leave a gap, or the area holds more than half the people not already in `wall`. */
-export function fillCounties(geo: GeoData, map: BorderMap, at: [number, number], wall: string | null): number[] | null {
-  const c = countyCentres(geo);
-  const isWall = (i: number) => (map.stateOf[i] ?? null) === wall;
-  const got = fillInside({ polys: c.polys, wall: isWall, cx: c.cx, cy: c.cy, at, res: 1400 });
-  if (!got) return null;
-  let rest = 0, mine = 0;
-  map.stateOf.forEach((s, i) => {
-    if ((s ?? null) !== wall) rest += geo.counties[i].pop;
+/**
+ * States: the land the chosen state (`wall`) closes in round `at`, together with the coast and the
+ * edge of the map. Counties in `fine` (split between states, or the whole of a state while painting by
+ * precinct) take part precinct by precinct, so a line drawn through them with precincts is a wall too.
+ * Returns the whole counties and the precincts (by real state) to move, or null with nothing to fill.
+ */
+export function fillStates(geo: GeoData, map: BorderMap, at: [number, number], wall: string | null, fine: ReadonlySet<number>, layers: readonly PrecinctLayer[]): { counties: number[]; precincts: Map<string, number[]> } | null {
+  const polys: (readonly Polygon[])[] = [];
+  const cx: number[] = [], cy: number[] = [];
+  const isWall: boolean[] = [];
+  const what: { ci: number; home?: string; k?: number }[] = [];
+  const done = new Set<number>();
+  for (const l of layers) {
+    if (!l.polys) continue;
+    for (let k = 0; k < l.u.n; k++) {
+      const ci = l.u.county[k];
+      if (!fine.has(ci)) continue;
+      const g = l.u.geom[k];
+      polys.push(g >= 0 && l.polys[g] ? l.polys[g] : geo.counties[ci].polys);
+      cx.push(l.u.x[k]);
+      cy.push(l.u.y[k]);
+      isWall.push(unitOwner(map, l.home, k, ci) === wall);
+      what.push({ ci, home: l.home, k });
+      done.add(ci);
+    }
+  }
+  geo.counties.forEach((c, ci) => {
+    if (done.has(ci)) return;
+    polys.push(c.polys);
+    cx.push(c.cx);
+    cy.push(c.cy);
+    isWall.push((map.stateOf[ci] ?? null) === wall);
+    what.push({ ci });
   });
-  for (const i of got) mine += geo.counties[i].pop;
-  return rest > 0 && mine > rest / 2 ? null : got;
-}
-
-/** States, by precinct, inside one real state: the precincts `wall`'s precincts (and the state's edge)
- *  close in round `at`. `shapes` are the state's precinct shapes (by unit geom). */
-export function fillPrecincts(geo: GeoData, map: BorderMap, home: string, u: Units, shapes: readonly Polygon[][] | null, at: [number, number], wall: string | null): number[] | null {
-  const polys = Array.from({ length: u.n }, (_, k) => (shapes && u.geom[k] >= 0 && shapes[u.geom[k]] ? shapes[u.geom[k]] : (geo.counties[u.county[k]]?.polys ?? [])));
-  const isWall = (k: number) => unitOwner(map, home, k, u.county[k]) === wall;
-  return notTooMuch(u, fillInside({ polys, wall: isWall, cx: u.x, cy: u.y, at }), isWall);
+  const got = fillInside({ polys, wall: (i) => isWall[i], cx, cy, at, res: 1600 });
+  if (!got) return null;
+  const counties: number[] = [];
+  const precincts = new Map<string, number[]>();
+  for (const i of got) {
+    const w = what[i];
+    if (w.home === undefined) counties.push(w.ci);
+    else (precincts.get(w.home) ?? precincts.set(w.home, []).get(w.home)!).push(w.k!);
+  }
+  return counties.length || precincts.size ? { counties, precincts } : null;
 }
 
 /** Districts: the units district `wall`'s units (and the state's edge) close in round `at`; with
  *  `county`, only that county's. */
 export function fillDistrict(u: Units, polys: readonly (readonly Polygon[] | undefined)[], assign: ArrayLike<number>, wall: number, at: [number, number], county?: number): number[] | null {
-  const isWall = (i: number) => assign[i] === wall;
-  const got = notTooMuch(u, fillInside({ polys, wall: isWall, cx: u.x, cy: u.y, at }), isWall);
+  const got = fillInside({ polys, wall: (i) => assign[i] === wall, cx: u.x, cy: u.y, at });
   return got && county !== undefined ? got.filter((i) => u.county[i] === county) : got;
-}
-
-/** an area holding more than half the people not already in the wall is a leak, not a gap filled */
-function notTooMuch(u: Units, got: number[] | null, isWall: (i: number) => boolean): number[] | null {
-  if (!got) return null;
-  let rest = 0, mine = 0;
-  for (let i = 0; i < u.n; i++) if (!isWall(i)) rest += u.pop[i];
-  for (const i of got) mine += u.pop[i];
-  return rest > 0 && mine > rest / 2 ? null : got;
 }

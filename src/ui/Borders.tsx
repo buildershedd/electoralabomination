@@ -26,7 +26,7 @@ import {
   type Borders,
 } from "../engine/borders.ts";
 import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
-import { fillCounties, fillDistrict, fillPrecincts } from "../engine/fill.ts";
+import { fillDistrict, fillStates, type PrecinctLayer } from "../engine/fill.ts";
 import { huntingtonHill } from "../engine/apportion.ts";
 import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
 import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
@@ -596,19 +596,14 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       return;
     }
 
+    // whole counties first, then the counties split between states precinct by precinct on top, so a
+    // whole county's slightly different outline never spills over a line drawn with precincts
+    const byPrecinct = new Set<number>();
     geo.counties.forEach((_, ci) => {
       const home = splitCounties.get(ci);
-      if (home) {
-        // a county split between states: its precincts, each in its own state's colour
-        const u = unitsOfHome(home);
-        const sh = getShapes(home);
-        if (u && sh) {
-          for (const k of unitsByCounty(u).get(ci) ?? []) {
-            ctx.fillStyle = fillOf(unitOwner(map, home, k, ci));
-            ctx.fill(u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci]);
-          }
-          return;
-        }
+      if (home && unitsOfHome(home) && getShapes(home)) {
+        byPrecinct.add(ci);
+        return;
       }
       const owner = map.stateOf[ci];
       ctx.fillStyle = fillOf(owner);
@@ -618,7 +613,29 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     ctx.globalAlpha = 1;
     ctx.strokeStyle = ink2.seam;
     ctx.lineWidth = 0.6 / scale;
-    geo.counties.forEach((_, ci) => ctx.stroke(paths[ci]));
+    geo.counties.forEach((_, ci) => byPrecinct.has(ci) || ctx.stroke(paths[ci]));
+    ctx.lineJoin = "round";
+    for (const ci of byPrecinct) {
+      const home = splitCounties.get(ci)!;
+      const u = unitsOfHome(home)!;
+      const sh = getShapes(home)!;
+      for (const k of unitsByCounty(u).get(ci) ?? []) {
+        const owner = unitOwner(map, home, k, ci);
+        const path = u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci];
+        const faint = !!(owner && active && owner !== active && tool !== "pick");
+        ctx.fillStyle = fillOf(owner);
+        ctx.globalAlpha = faint ? 0.72 : 1;
+        ctx.fill(path);
+        // a stroke in its own colour closes the hairline gaps between precincts (not on faded ones,
+        // where the overlap would show)
+        if (!faint) {
+          ctx.strokeStyle = ctx.fillStyle;
+          ctx.lineWidth = 1.2 / scale;
+          ctx.stroke(path);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
     // precinct lines in view while the precinct brush is out
     if (outlined.length) {
       ctx.strokeStyle = ink2.fine;
@@ -794,23 +811,32 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         return;
       }
       if (tool === "bucket") {
-        // fill inside the lines: the land the chosen state's own counties (or precincts) close in
-        if (bucketBy === "precincts") {
-          const h = homeOfFips.get(geo.counties[ci].state);
-          const u = h ? unitsOfHome(h) : undefined;
-          const k = u ? precinctAt(ci, wx, wy) : -1;
-          if (!h || !u || k < 0 || unitOwner(map, h, k, ci) === (active || null)) return;
-          const area = fillPrecincts(geo, map, h, u, getShapePolys(h), [wx, wy], active || null);
-          setBucketNote(area === null);
-          if (!area?.length) return;
-          commit(movePrecincts(draft, map, h, u, area, active));
-        } else {
-          if ((map.stateOf[ci] ?? null) === (active || null) && !splitCounties.has(ci)) return;
-          const area = fillCounties(geo, map, [wx, wy], active || null);
-          setBucketNote(area === null);
-          if (!area?.length) return;
-          commit(moveCounties(draft, geo, real, area.map((j) => geo.counties[j].fips), active, unitsOfHome));
+        // fill inside the lines: the land the chosen state's own counties and precincts (and the coast) close in
+        const h = homeOfFips.get(geo.counties[ci].state);
+        const fine = new Set(splitCounties.keys());
+        if (bucketBy === "precincts" && h) for (const c of geo.byState.get(geo.counties[ci].state) ?? []) fine.add(c);
+        const homes = new Set<string>([...splitCounties.values()]);
+        if (bucketBy === "precincts" && h) homes.add(h);
+        const layers: PrecinctLayer[] = [];
+        for (const hh of homes) {
+          const u = unitsOfHome(hh);
+          getShapes(hh);
+          if (u) layers.push({ home: hh, u, polys: getShapePolys(hh) });
         }
+        if ((map.stateOf[ci] ?? null) === (active || null) && !fine.has(ci)) return;
+        if (fine.has(ci) && h) {
+          const k = precinctAt(ci, wx, wy);
+          if (k >= 0 && unitOwner(map, h, k, ci) === (active || null)) return;
+        }
+        const area = fillStates(geo, map, [wx, wy], active || null, fine, layers);
+        setBucketNote(area === null);
+        if (!area) return;
+        let next = area.counties.length ? moveCounties(draft, geo, real, area.counties.map((j) => geo.counties[j].fips), active, unitsOfHome) : draft;
+        for (const [hh, ks] of area.precincts) {
+          const u = unitsOfHome(hh);
+          if (u) next = movePrecincts(next, borderMap(geo, real, next), hh, u, ks, active);
+        }
+        commit(next);
         uiSound("click");
         return;
       }
