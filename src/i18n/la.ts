@@ -1023,6 +1023,7 @@ export const la: Catalog = {
   "tpl.weimar": "Germania Vimariensis (MCMXXVIII–MCMXXXII)",
   "tpl.es26": "Hispania (MMXXVI)",
   "tpl.it24": "Italia (MCMXXIV)",
+  "tpl.blank": "Tabula Rasa",
   "ib.button": "Capsam facere",
   "ib.dialog": "Capsa comitiorum",
   "ib.titleLabel": "Titulus",

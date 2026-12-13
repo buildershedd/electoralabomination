@@ -1021,6 +1021,7 @@ export const it: Catalog = {
   "tpl.weimar": "Germania di Weimar (1928–1932)",
   "tpl.es26": "Spagna (2026)",
   "tpl.it24": "Italia (1924)",
+  "tpl.blank": "Lista vuota",
   "ib.button": "Crea infobox",
   "ib.dialog": "Infobox dell'elezione",
   "ib.titleLabel": "Titolo",

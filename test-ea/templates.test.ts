@@ -16,7 +16,7 @@ const apply = (id: string): Settings => {
 
 test("every template is well formed", () => {
   for (const tpl of TEMPLATES) {
-    if (tpl.id === "us") continue;
+    if (tpl.id === "us" || tpl.id === "blank") continue;
     const ids = new Set(tpl.parties.map((p) => p.id));
     assert.equal(ids.size, tpl.parties.length, tpl.id);
     assert.ok(ids.has(tpl.heirs.D) && ids.has(tpl.heirs.R), tpl.id);
@@ -27,7 +27,7 @@ test("every template is well formed", () => {
 
 test("each template's heirs win where the Democrats and Republicans are strongest", () => {
   for (const tpl of TEMPLATES) {
-    if (tpl.id === "us") continue;
+    if (tpl.id === "us" || tpl.id === "blank") continue;
     const s = apply(tpl.id);
     const run = sim.run(s);
     const ids = s.parties.map((p) => p.id);

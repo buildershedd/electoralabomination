@@ -25,6 +25,8 @@ const P = (id: string, name: string, short: string, color: string, pos: Vec3, im
 
 export const TEMPLATES: PartyTemplate[] = [
   { id: "us", parties: [], heirs: { D: "D", R: "R" } },
+  // no parties at all: the American ones stay in the list, off the ballot, for you to add your own
+  { id: "blank", parties: [], heirs: { D: "", R: "" } },
   {
     id: "de",
     heirs: { D: "de-spd", R: "de-cdu" },

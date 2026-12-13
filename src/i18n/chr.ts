@@ -1010,6 +1010,7 @@ export const chr: Catalog = {
   "tpl.weimar": "ᏩᎢᎹᎵ ᏤᎹᏂ (1928–1932)",
   "tpl.es26": "ᎡᏍᏆᏂᏯ (2026)",
   "tpl.it24": "ᎢᏔᎵ (1924)",
+  "tpl.blank": "Blank Slate",
   "ib.button": "ᎤᏍᏗ ᎪᏪᎵ ᏗᎧᏅᏍᏗ",
   "ib.dialog": "ᏓᎾᏓᏑᏰᏍᎬ ᎤᏍᏗ ᎪᏪᎵ",
   "ib.titleLabel": "ᎠᏙᎥ",

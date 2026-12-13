@@ -139,3 +139,14 @@ test("in Advanced mode tickets diverge on the issues and carry who the candidate
   assert.equal(back.D.pres.age, "young");
   assert.equal(back.D.pres.sex, "women");
 });
+
+test("the Blank Slate template takes every party off the ballot without breaking the run", async () => {
+  const { TEMPLATES } = await import("../src/data/templates.ts");
+  const tpl = TEMPLATES.find((x) => x.id === "blank")!;
+  assert.ok(tpl && tpl.parties.length === 0);
+  const blank: Settings = { ...DEFAULT_SETTINGS, removed: DEFAULT_SETTINGS.parties.map((p) => p.id), heirs: { ...tpl.heirs }, template: "blank", baseline: "ideology" };
+  for (const s of [blank, { ...blank, chamber: "president" as const }, { ...blank, advanced: true }]) {
+    const r = sim.run(s);
+    assert.ok(r.totals.every((x) => Number.isFinite(x)) && r.votes.every((x) => Number.isFinite(x)));
+  }
+});

@@ -1022,6 +1022,7 @@ export const oe: Catalog = {
   "tpl.weimar": "Wīmares Þēodland (1928–1932)",
   "tpl.es26": "Ispania (2026)",
   "tpl.it24": "Italia (1924)",
+  "tpl.blank": "Īdel Bred",
   "ib.button": "Cȳþbox wyrcan",
   "ib.dialog": "Cēosunge cȳþbox",
   "ib.titleLabel": "Tītul",
