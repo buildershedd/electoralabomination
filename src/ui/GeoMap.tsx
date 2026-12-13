@@ -652,22 +652,26 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         return dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th);
       };
       const items: MapItem[] = [];
-      if (plan.precinct && shapes && polys && units?.precinct) {
-        const ud = unitDistricts(plan, units.n);
+      // an edited state: every unit has a shape of its own (its precinct, or its county when it has
+      // none), so its districts follow the land it really holds, not whole counties
+      const byUnit = !!(edSel && shapes && polys && units && shapes.length === units.n);
+      if ((plan.precinct && shapes && polys && units?.precinct) || byUnit) {
+        const ud = unitDistricts(plan, units!.n);
         // split precincts: units in more than one district
-        const parts = new Uint16Array(units.n);
+        const parts = new Uint16Array(units!.n);
         for (let j = 0; j < plan.pDist.length; j++) parts[plan.pUnit[j]]++;
         const fallback = new Set<number>();
-        for (let i = 0; i < units.n; i++) {
-          if (units.geom[i] < 0) {
-            fallback.add(units.county[i]);
+        for (let i = 0; i < units!.n; i++) {
+          const g = byUnit ? i : units!.geom[i];
+          if (g < 0) {
+            fallback.add(units!.county[i]);
             continue;
           }
           if (parts[i] > 1) {
-            for (const sl of precinctSlices(plan, i, polys[units.geom[i]])) items.push({ path: sl.path, id: DETAIL0 + sl.district, fill: fill(sl.district) });
+            for (const sl of precinctSlices(plan, i, polys![g])) items.push({ path: sl.path, id: DETAIL0 + sl.district, fill: fill(sl.district) });
           } else {
             const d = ud[i] >= 0 ? ud[i] : 0;
-            items.push({ path: shapes[units.geom[i]], id: DETAIL0 + d, fill: fill(d) });
+            items.push({ path: shapes![g], id: DETAIL0 + d, fill: fill(d) });
           }
         }
         if (fallback.size) for (const pc of planPieces(geo, plan)) if (fallback.has(pc.county)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
