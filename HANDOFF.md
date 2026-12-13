@@ -12,6 +12,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: no-state land as water
+
+- `Borders.sea` (setSea; kept by sanitize and tidy). Border editor checkbox under No state (`bd.sea`, every catalog); Mac editor too (`bdDo {type:"sea"}`, BDModel `sea`/`seaText`, a checkbox Toggle).
+- Web: GeoMap skips counties wholly in no state; `seaLines` (mapdraw.ts) gives the state lines (no state on neither side) and the coast (round the land in a state, split-county precinct segments with one empty side included). Mac: borderView sends `coast`/`coastNoAK` when sea is on; MapView strokes them in place of the nation outline and skips no-state counties in the counties layer.
+- With sea off, the no-state part of a split county is now grey on the web, like other no-state land (it was blank).
+- Checked on the web with Florida removed, Texas coast counties in no state and half of Le Flore's precincts in no state. Mac core checked in Node; the Swift isn't compiled yet (next Mac build).
+
 ## 2026-12-12 — Claude: themed divergence menus; Blank Slate template
 
 - Divergence (Precincts.tsx): Select buttons are `chip px-select`; `.px-find` and `.px-list` join the editor's per-theme field and list rules in themes-editor.css (plus a few px-only fixes at its end: glass keeps scrolling, Redmond/Aero/View/contrast selected rows). Checked in all 26 themes.
