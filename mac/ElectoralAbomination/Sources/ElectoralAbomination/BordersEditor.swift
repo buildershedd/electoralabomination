@@ -787,12 +787,12 @@ struct BDMapLayer: View, Equatable {
 
         let fills = map.fills ?? []
         let split = Dictionary(grouping: map.split ?? [], by: \.ci)
+        // whole counties first; counties split between states go on top precinct by precinct, so a whole
+        // county's slightly different outline never spills over a line drawn with precincts
+        var byPrecinct: [(ci: Int, parts: [BDSplit], pp: BDPrecinctPaths)] = []
         for (ci, p) in geo.countyPaths.enumerated() {
             if let parts = split[ci], let home = parts.first?.home, let pp = bd.precincts[home] {
-                for part in parts {
-                    let pth = pp.byKey[part.k] ?? p
-                    ctx.fill(path(pth), with: .color(part.color.isEmpty ? none : bdPaint(part.color, dark: dark)))
-                }
+                byPrecinct.append((ci, parts, pp))
                 continue
             }
             let hex = ci < fills.count ? fills[ci] : ""
@@ -801,6 +801,14 @@ struct BDMapLayer: View, Equatable {
             c.fill(path(p), with: .color(hex.isEmpty ? none : bdPaint(hex, dark: dark)))
         }
         ctx.stroke(path(geo.countyLines), with: .color(seam), lineWidth: 0.6)
+        for (ci, parts, pp) in byPrecinct {
+            for part in parts {
+                let pth = path(pp.byKey[part.k] ?? geo.countyPaths[ci])
+                let col: Color = part.color.isEmpty ? none : bdPaint(part.color, dark: dark)
+                ctx.stroke(pth, with: .color(col), style: StrokeStyle(lineWidth: 1.2, lineJoin: .round))
+                ctx.fill(pth, with: .color(col))
+            }
+        }
         // precinct lines while the precinct brush (or precinct bucket) is out and the map is zoomed in
         let precinctTool = m.tool == "precinct" || (m.tool == "bucket" && m.bucketBy == "precincts")
         if precinctTool && bd.zoom >= 3 {
