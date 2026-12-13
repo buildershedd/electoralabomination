@@ -183,8 +183,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [bucketBy, setBucketBy] = useState<"counties" | "precincts">("counties");
   const [bucketCounty, setBucketCounty] = useState(false);
   // the last fill found no closed-in area (the lines have a gap)
-  const [bucketNote, setBucketNote] = useState(false);
-  useEffect(() => setBucketNote(false), [tool, mode]);
   const [active, setActive] = useState<string>("");
   const [hover, setHover] = useState<{ ci: number; unit: number; x: number; y: number } | null>(null);
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
@@ -785,7 +783,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         // fill inside the lines: the gap the chosen district's own precincts close in (one undo step)
         if (!dShapes || assign[i] === dActive) return;
         const area = fillDistrict(dUnits, dShapes.polys, assign, dActive, [wx, wy], bucketCounty ? dUnits.county[i] : undefined);
-        setBucketNote(area === null);
         if (!area) return;
         const work = Int32Array.from(assign);
         let changed = false;
@@ -829,7 +826,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           if (k >= 0 && unitOwner(map, h, k, ci) === (active || null)) return;
         }
         const area = fillStates(geo, map, [wx, wy], active || null, fine, layers);
-        setBucketNote(area === null);
         if (!area) return;
         let next = area.counties.length ? moveCounties(draft, geo, real, area.counties.map((j) => geo.counties[j].fips), active, unitsOfHome) : draft;
         for (const [hh, ks] of area.precincts) {
@@ -1041,7 +1037,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           {mode === "states" ? (
             <aside className="bd-side">
               <p className="bd-help">{t(tool === "bucket" ? "bd.bucketHelp" : tool === "precinct" ? "bd.pHelp" : "bd.help")}</p>
-              {tool === "bucket" && bucketNote && <p className="bd-help bd-warn" role="status">{t("bd.notClosed")}</p>}
               <p className="bd-brush">
                 <span className="bd-swatch" style={{ background: active ? ink2.paint(colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
                 {t("bd.painting", { name: nameOf(active) })}
@@ -1163,7 +1158,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           ) : (
             <aside className="bd-side">
               <p className="bd-help">{t(tool === "bucket" ? "bd.dBucketHelp" : "bd.dHelp")}</p>
-              {tool === "bucket" && bucketNote && <p className="bd-help bd-warn" role="status">{t("bd.notClosed")}</p>}
               <label className="bd-find">
                 <span>{t("bd.dState")}</span>
                 <select value={dState} onChange={(e) => setDState(e.target.value)}>

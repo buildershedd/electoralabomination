@@ -565,3 +565,22 @@ test("the fill bucket fills what the lines close in, even where they only touch 
   const out = fillInside({ polys, wall: (i) => wall.has(i), cx, cy, at: [0.5, 0.5], res: 70 });
   assert.ok(out && out.includes(at(0, 0)) && !out.includes(at(3, 3)));
 });
+
+test("the fill bucket fills one colour's patch, and any other colour is a border", async () => {
+  const { fillInside } = await import("../src/engine/fill.ts");
+  const N = 7;
+  const polys = Array.from({ length: N * N }, (_, i) => {
+    const x = i % N, y = Math.floor(i / N);
+    return [[[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]]] as [number, number][][][];
+  });
+  const cx = Float64Array.from({ length: N * N }, (_, i) => (i % N) + 0.5);
+  const cy = Float64Array.from({ length: N * N }, (_, i) => Math.floor(i / N) + 0.5);
+  const at = (x: number, y: number) => y * N + x;
+  // column 3 is state "B" from top to bottom, and column 5 is "C" from the middle down; the rest is "A"
+  const colour = (i: number) => (i % N === 3 ? "B" : i % N === 5 && Math.floor(i / N) >= 3 ? "C" : "A");
+  const left = fillInside({ polys, group: colour, cx, cy, at: [0.5, 0.5], res: 70 })!;
+  assert.deepEqual(new Set(left), new Set(Array.from({ length: N * N }, (_, i) => i).filter((i) => i % N < 3)));
+  // the right side is A too, and C only reaches part way: it fills round C, not over it
+  const right = fillInside({ polys, group: colour, cx, cy, at: [6.5, 6.5], res: 70 })!;
+  assert.ok(right.includes(at(4, 6)) && right.includes(at(6, 0)) && !right.includes(at(5, 4)) && !right.includes(at(0, 0)));
+});

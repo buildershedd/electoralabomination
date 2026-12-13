@@ -324,7 +324,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
       });
       const realIds = new Set(real().map((x) => x.id));
       const out: Record<string, unknown> = {
-        note: e.note ? t("bd.notClosed") : "",
+        note: "", // the bucket always fills (other lines are borders), so nothing to warn of
         mode: e.mode, tool: e.tool, bucketBy: e.bucketBy, bucketCounty: e.bucketCounty, active: e.active,
         activeName: nameOf(e, e.active), activeColor: e.active ? (colors.get(e.active) ?? "#999999") : null,
         canUndo: e.past.length > 0, canRedo: e.future.length > 0,
@@ -517,7 +517,6 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
           if (!polys || ds.assign[unit] === e.dActive) return;
           const at: [number, number] = Number.isFinite(wx) ? [wx, wy] : [ds.u.x[unit], ds.u.y[unit]];
           const area = fillDistrict(ds.u, polys, ds.assign, e.dActive, at, e.bucketCounty ? ds.u.county[unit] : undefined);
-          e.note = area === null;
           if (!area) return;
           const work = Int32Array.from(ds.assign);
           let changed = false;
@@ -553,7 +552,6 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
           if (u) layers.push({ home: hh, u, polys: getShapePolys(hh) });
         }
         const area = fillStates(geo, map, at, e.active || null, fine, layers);
-        e.note = area === null;
         if (area) {
           let next = area.counties.length ? moveCounties(e.draft, geo, real(), area.counties.map((j) => geo.counties[j].fips), e.active, unitsOfHome) : e.draft;
           for (const [hh, ks] of area.precincts) {

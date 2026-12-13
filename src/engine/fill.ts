@@ -1,16 +1,17 @@
-// The editors' fill bucket: fill what the chosen state's (or district's) own land closes in, the way a
-// paint program's bucket does. The land is drawn into a grid (the chosen land, plus everything off the
-// map, is the wall; it is thickened by a cell so corner-to-corner gaps between shapes don't leak), the
-// grid is flooded from the click, and every unit whose centre the flood reaches is filled. A flood that
-// runs off the grid means the lines leave a gap.
+// The editors' fill bucket, the way a paint program's works: it fills the patch of one colour round the
+// click, and any other colour (and the coast, and the edge of the map) is a border. The land is drawn
+// into a grid (the wall is thickened by a cell so corner-to-corner gaps between shapes don't leak), the
+// grid is flooded from the click, and every unit whose centre the flood reaches is filled.
 import type { GeoData, Polygon, Units } from "./geo.ts";
 import { unitOwner, type BorderMap } from "./borders.ts";
 
 export interface FillInput {
   /** each unit's shape (a list of polygons) */
   polys: readonly (readonly Polygon[] | undefined)[];
-  /** the units that make the wall (the chosen state's or district's) */
-  wall: (i: number) => boolean;
+  /** the units that make the wall; or, with `group`, leave it out */
+  wall?: (i: number) => boolean;
+  /** each unit's colour: the wall is every unit not the colour of the one clicked */
+  group?: (i: number) => unknown;
   /** each unit's centre */
   cx: ArrayLike<number>;
   cy: ArrayLike<number>;
@@ -41,25 +42,44 @@ export function fillInside(f: FillInput): number[] | null {
   y0 -= 2 * cell;
   const W = Math.ceil((x1 - x0) / cell) + 3;
   const H = Math.ceil((y1 - y0) / cell) + 3;
-  const land = new Uint8Array(W * H);
-  const wallG = new Uint8Array(W * H);
+  // which unit each cell is in (-1: none)
+  const id = new Int32Array(W * H).fill(-1);
   for (let i = 0; i < n; i++) {
     const ps = f.polys[i];
     if (!ps) continue;
-    const isWall = f.wall(i);
-    for (const p of ps) {
-      scan(p, land, W, H, x0, y0, cell);
-      if (isWall) scan(p, wallG, W, H, x0, y0, cell);
-    }
+    for (const p of ps) scan(p, id, W, H, x0, y0, cell, i);
   }
-  // units smaller than a cell still count: their centres are land (and wall, for the wall's)
+  // units smaller than a cell still count: their centres are theirs
   const cxy = (x: number, y: number) => [Math.floor((x - x0) / cell), Math.floor((y - y0) / cell)] as const;
   for (let i = 0; i < n; i++) {
     if (!f.polys[i]) continue;
     const [x, y] = cxy(f.cx[i], f.cy[i]);
     if (x < 0 || y < 0 || x >= W || y >= H) continue;
-    land[y * W + x] = 1;
-    if (f.wall(i)) wallG[y * W + x] = 1;
+    id[y * W + x] = i;
+  }
+  let wallOf = f.wall ?? (() => false);
+  if (f.group) {
+    // the colour clicked: the unit under the click, or the nearest one
+    let [qx, qy] = cxy(f.at[0], f.at[1]);
+    let hit = qx >= 0 && qy >= 0 && qx < W && qy < H ? id[qy * W + qx] : -1;
+    for (let r = 1; r <= 4 && hit < 0; r++)
+      for (let dy = -r; dy <= r && hit < 0; dy++)
+        for (let dx = -r; dx <= r && hit < 0; dx++) {
+          const xx = qx + dx, yy = qy + dy;
+          if (xx >= 0 && yy >= 0 && xx < W && yy < H) hit = id[yy * W + xx];
+        }
+    if (hit < 0) return null;
+    const g = f.group, want = g(hit);
+    wallOf = (i) => g(i) !== want;
+  }
+  const isWall = new Uint8Array(n);
+  for (let i = 0; i < n; i++) isWall[i] = wallOf(i) ? 1 : 0;
+  const land = new Uint8Array(W * H);
+  const wallG = new Uint8Array(W * H);
+  for (let k = 0; k < W * H; k++) {
+    if (id[k] < 0) continue;
+    land[k] = 1;
+    if (isWall[id[k]]) wallG[k] = 1;
   }
   // land closes its hairline gaps (one cell), and the wall thickens by one cell
   const landD = grow(land, W, H);
@@ -105,7 +125,7 @@ export function fillInside(f: FillInput): number[] | null {
   }
   const out: number[] = [];
   for (let i = 0; i < n; i++) {
-    if (f.wall(i) || !f.polys[i]) continue;
+    if (isWall[i] || !f.polys[i]) continue;
     const [x, y] = cxy(f.cx[i], f.cy[i]);
     if (x >= 0 && y >= 0 && x < W && y < H && reach[y * W + x]) out.push(i);
   }
@@ -128,7 +148,7 @@ function grow(g: Uint8Array, W: number, H: number): Uint8Array {
 }
 
 /** Fill one polygon (outer ring and holes, even-odd) into a grid, by cell centres. */
-function scan(p: Polygon, g: Uint8Array, W: number, H: number, x0: number, y0: number, cell: number) {
+function scan(p: Polygon, g: Int32Array, W: number, H: number, x0: number, y0: number, cell: number, v: number) {
   let ya = Infinity, yb = -Infinity;
   for (const r of p) for (const [, y] of r) {
     if (y < ya) ya = y;
@@ -149,7 +169,7 @@ function scan(p: Polygon, g: Uint8Array, W: number, H: number, x0: number, y0: n
     xs.sort((a, b) => a - b);
     for (let q = 0; q + 1 < xs.length; q += 2) {
       const a = Math.max(0, Math.ceil((xs[q] - x0) / cell - 0.5)), b = Math.min(W - 1, Math.floor((xs[q + 1] - x0) / cell - 0.5));
-      for (let x = a; x <= b; x++) g[row * W + x] = 1;
+      for (let x = a; x <= b; x++) g[row * W + x] = v;
     }
   }
 }
@@ -165,15 +185,16 @@ export interface PrecinctLayer {
 }
 
 /**
- * States: the land the chosen state (`wall`) closes in round `at`, together with the coast and the
- * edge of the map. Counties in `fine` (split between states, or the whole of a state while painting by
- * precinct) take part precinct by precinct, so a line drawn through them with precincts is a wall too.
+ * States: the patch of one state (or of no state) round `at`, up to any other state's line, the coast
+ * and the edge of the map. Counties in `fine` (split between states, or the whole of a state while
+ * painting by precinct) take part precinct by precinct, so a line drawn through them with precincts is
+ * a border too.
  * Returns the whole counties and the precincts (by real state) to move, or null with nothing to fill.
  */
 export function fillStates(geo: GeoData, map: BorderMap, at: [number, number], wall: string | null, fine: ReadonlySet<number>, layers: readonly PrecinctLayer[]): { counties: number[]; precincts: Map<string, number[]> } | null {
   const polys: (readonly Polygon[])[] = [];
   const cx: number[] = [], cy: number[] = [];
-  const isWall: boolean[] = [];
+  const own: (string | null)[] = [];
   const what: { ci: number; home?: string; k?: number }[] = [];
   const done = new Set<number>();
   for (const l of layers) {
@@ -185,7 +206,7 @@ export function fillStates(geo: GeoData, map: BorderMap, at: [number, number], w
       polys.push(g >= 0 && l.polys[g] ? l.polys[g] : geo.counties[ci].polys);
       cx.push(l.u.x[k]);
       cy.push(l.u.y[k]);
-      isWall.push(unitOwner(map, l.home, k, ci) === wall);
+      own.push(unitOwner(map, l.home, k, ci));
       what.push({ ci, home: l.home, k });
       done.add(ci);
     }
@@ -195,11 +216,11 @@ export function fillStates(geo: GeoData, map: BorderMap, at: [number, number], w
     polys.push(c.polys);
     cx.push(c.cx);
     cy.push(c.cy);
-    isWall.push((map.stateOf[ci] ?? null) === wall);
+    own.push(map.stateOf[ci] ?? null);
     what.push({ ci });
   });
-  const got = fillInside({ polys, wall: (i) => isWall[i], cx, cy, at, res: 1600 });
-  if (!got) return null;
+  const got = fillInside({ polys, group: (i) => own[i], cx, cy, at, res: 1600 });
+  if (!got || (got.length && own[got[0]] === wall)) return null;
   const counties: number[] = [];
   const precincts = new Map<string, number[]>();
   for (const i of got) {
@@ -210,9 +231,10 @@ export function fillStates(geo: GeoData, map: BorderMap, at: [number, number], w
   return counties.length || precincts.size ? { counties, precincts } : null;
 }
 
-/** Districts: the units district `wall`'s units (and the state's edge) close in round `at`; with
- *  `county`, only that county's. */
-export function fillDistrict(u: Units, polys: readonly (readonly Polygon[] | undefined)[], assign: ArrayLike<number>, wall: number, at: [number, number], county?: number): number[] | null {
-  const got = fillInside({ polys, wall: (i) => assign[i] === wall, cx: u.x, cy: u.y, at });
+/** Districts: the patch of one district (or of no district) round `at`, up to any other district's
+ *  line and the state's edge; with `county`, only that county's. Null when it's district `to` already. */
+export function fillDistrict(u: Units, polys: readonly (readonly Polygon[] | undefined)[], assign: ArrayLike<number>, to: number, at: [number, number], county?: number): number[] | null {
+  const got = fillInside({ polys, group: (i) => assign[i], cx: u.x, cy: u.y, at });
+  if (got?.length && assign[got[0]] === to) return null;
   return got && county !== undefined ? got.filter((i) => u.county[i] === county) : got;
 }
