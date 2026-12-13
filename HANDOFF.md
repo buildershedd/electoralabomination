@@ -12,6 +12,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 
 
+## 2026-12-12 — Claude: themed divergence menus; Blank Slate template
+
+- Divergence (Precincts.tsx): Select buttons are `chip px-select`; `.px-find` and `.px-list` join the editor's per-theme field and list rules in themes-editor.css (plus a few px-only fixes at its end: glass keeps scrolling, Redmond/Aero/View/contrast selected rows). Checked in all 26 themes.
+- Templates: `blank` (no parties, heirs empty) takes every party off the ballot; `tpl.blank` in every catalog. templates.test.ts skips it like `us`; advanced.test.ts checks a blank run stays finite.
+- Note: the divergence editor's reset chip says "Reset this precinct" at every level (`px.clear`); not changed.
+- Web artifact republished; Mac app not rebuilt.
+
 ## 2026-12-12 — Claude: fill bucket works like a paint bucket
 
 - `fillInside` takes `group` (each unit's colour): the wall is every unit not the clicked unit's colour, so any other state or district line, the coast and the map edge are borders. `fillStates` and `fillDistrict` use it; a patch already the chosen colour gives null. The "not closed in" note is gone (Mac core sends `note: ""`), and `bd.bucketHelp`/`bd.dBucketHelp` are rewritten in every catalog (`bd.notClosed` removed). New test in test-ea/geo.test.ts.
