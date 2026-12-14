@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-14 — Grok: publish was over the size limit
+
+- The raw district binaries in `public/m` (about 108MB) were still in the Vercel upload. The site never fetches them; it loads `mb/`. With them included the upload was about 122MB, over the 100MB publish limit, so deployment failed.
+- `.vercelignore` now leaves out `/public/m` as well. The files stay in the repo for local use. No app packages were built.
+
 ## 2026-12-14 — Grok: 3.5.0_1
 
 - Expanded mode draws districts with the borders editor's automatic map, instead of waiting on district and precinct shape files. States use their counties. Another place uses its regions once you open it.
