@@ -22,8 +22,11 @@ final class MapGeometry: @unchecked Sendable {
     let nationExpanded: CGPath
     let fipsToId: [String: String]
     let akTransform: CGAffineTransform
+    let hiTransform: CGAffineTransform
     /// Alaska's outline, moved into its box (the Expanded map draws it apart from the other lines)
     let akOutlineExpanded: CGPath
+    /// Hawaii's outline, moved out from under Mexico
+    let hiOutlineExpanded: CGPath
     /// all the land, for clipping roads (the simplified runs cut corners over bays and lakes)
     let land: CGPath
     let landExpanded: CGPath
@@ -32,6 +35,7 @@ final class MapGeometry: @unchecked Sendable {
         frame = CGRect(x: g.frame[0], y: g.frame[1], width: g.frame[2] - g.frame[0], height: g.frame[3] - g.frame[1])
         fipsToId = g.fipsToId
         akTransform = g.akMove.map { CGAffineTransform(a: $0.k, b: 0, c: 0, d: $0.k, tx: $0.tx, ty: $0.ty) } ?? .identity
+        hiTransform = g.hiMove.map { CGAffineTransform(a: $0.k, b: 0, c: 0, d: $0.k, tx: $0.tx, ty: $0.ty) } ?? .identity
         var paths: [CGPath] = []
         var pathsX: [CGPath] = []
         var states: [String] = []
@@ -48,8 +52,8 @@ final class MapGeometry: @unchecked Sendable {
             states.append(c.state)
             let id = g.fipsToId[c.state] ?? c.state
             into(&byState, id).addPath(p)
-            if c.state == "02" {
-                var t = akTransform
+            if c.state == "02" || c.state == "15" {
+                var t = c.state == "02" ? akTransform : hiTransform
                 let moved = p.copy(using: &t) ?? p
                 pathsX.append(moved)
                 into(&byStateX, id).addPath(moved)
@@ -91,14 +95,19 @@ final class MapGeometry: @unchecked Sendable {
         nation = MapGeometry.lines(g.nation)
         let ak = MapGeometry.lines(g.akLines)
         var t = akTransform
+        let hi = MapGeometry.lines(g.hiLines ?? [])
+        var ht = hiTransform
         let sx = CGMutablePath()
         sx.addPath(MapGeometry.lines(g.stateLinesNoAK))
         sx.addPath(ak, transform: t)
+        sx.addPath(hi, transform: ht)
         akOutlineExpanded = ak.copy(using: &t) ?? ak
+        hiOutlineExpanded = hi.copy(using: &ht) ?? hi
         stateLinesExpanded = sx
         let nx = CGMutablePath()
         nx.addPath(MapGeometry.lines(g.nationNoAK))
         nx.addPath(ak.copy(using: &t) ?? ak)
+        nx.addPath(hi.copy(using: &ht) ?? hi)
         nationExpanded = nx
     }
 
@@ -239,12 +248,14 @@ final class BorderOverlay: @unchecked Sendable {
         let lx = CGMutablePath()
         lx.addPath(MapGeometry.lines(v.linesNoAK))
         lx.addPath(geo.akOutlineExpanded)
+        lx.addPath(geo.hiOutlineExpanded)
         linesExpanded = lx
         if let c = v.coast, let cx = v.coastNoAK {
             coast = MapGeometry.lines(c)
             let x = CGMutablePath()
             x.addPath(MapGeometry.lines(cx))
             x.addPath(geo.akOutlineExpanded)
+            x.addPath(geo.hiOutlineExpanded)
             coastExpanded = x
         } else {
             coast = nil

@@ -51,15 +51,15 @@ export function meshes(geo: GeoData) {
 }
 
 const meshNoAkCache = new WeakMap<GeoData, { states: Path2D; nation: Path2D }>();
-/** The same borders without Alaska (the Expanded map moves Alaska into a box of its own). */
+/** The same borders without Alaska and Hawaii (the Expanded map moves both into boxes of their own). */
 export function meshesWithoutAlaska(geo: GeoData) {
   let m = meshNoAkCache.get(geo);
   if (!m) {
     const topo = geo.topo as { objects: { counties: unknown } };
-    const ak = (a: { id: string }) => a.id.startsWith("02");
+    const inset = (a: { id: string }) => a.id.startsWith("02") || a.id.startsWith("15");
     m = {
-      states: linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a.id.slice(0, 2) !== b.id.slice(0, 2) && !ak(a) && !ak(b)) as { coordinates: number[][][] }),
-      nation: linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a === b && !ak(a)) as { coordinates: number[][][] }),
+      states: linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a.id.slice(0, 2) !== b.id.slice(0, 2) && !inset(a) && !inset(b)) as { coordinates: number[][][] }),
+      nation: linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a === b && !inset(a)) as { coordinates: number[][][] }),
     };
     meshNoAkCache.set(geo, m);
   }
@@ -223,7 +223,7 @@ export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)
   const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
   const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
   const cut = (a: { id: string }) => !!split?.split.has(idx.get(a.id) ?? -1);
-  const ak = (a: { id: string }) => noAk && a.id.startsWith("02");
+  const ak = (a: { id: string }) => noAk && (a.id.startsWith("02") || a.id.startsWith("15"));
   const path = linesPath(mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] });
   for (const [x1, y1, x2, y2] of split?.segs ?? []) {
     path.moveTo(x1, y1);
@@ -243,7 +243,7 @@ export function seaLines(geo: GeoData, stateOf: readonly (string | null)[], key:
   const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
   const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
   const cut = (a: { id: string }) => !!split?.split.has(idx.get(a.id) ?? -1);
-  const ak = (a: { id: string }) => noAk && a.id.startsWith("02");
+  const ak = (a: { id: string }) => noAk && (a.id.startsWith("02") || a.id.startsWith("15"));
   type A = { id: string };
   const borders = linesPath(mesh(topo, topo.objects.counties, (a: A, b: A) => a !== b && !!owner(a) && !!owner(b) && owner(a) !== owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] });
   const coast = linesPath(mesh(topo, topo.objects.counties, (a: A, b: A) => (a === b ? !!owner(a) && !ak(a) && !cut(a) : !owner(a) !== !owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b))) as { coordinates: number[][][] });

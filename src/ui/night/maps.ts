@@ -11,7 +11,7 @@ import { colorOf } from "../util.ts";
 import { countyPaths, editedStateLines, meshes, meshesWithoutAlaska, mix, ownedLines } from "../mapdraw.ts";
 import { getState } from "../../state/store.ts";
 import type { BorderMap } from "../../engine/borders.ts";
-import { akMove, EXP_ALL, EXP_BY_ID, EXP_WORLD, FRAME, movePath, moveRect, SPECKS } from "../GeoMap.tsx";
+import { akMove, hiMove, EXP_ALL, EXP_BY_ID, EXP_WORLD, FRAME, movePath, moveRect, SPECKS } from "../GeoMap.tsx";
 import type { Rect } from "../MapView.tsx";
 
 export const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
@@ -127,13 +127,19 @@ export function stateOutline(fips: string): Path2D | null {
 }
 
 /** With the expanded map on, the night's maps show the same extra places as the main map
- *  (Canada, the territories and the rest), with Alaska moved into its box as there. */
+ *  (Canada, the territories and the rest), with Alaska and Hawaii moved into their boxes as there. */
 export const isExp = (place: string) => EXP_BY_ID.has(place);
 /** the map's extent in map units */
 export const worldOf = (expanded: boolean): Rect => (expanded ? EXP_WORLD : FRAME);
-/** a place's path as drawn (Alaska, left alone by any edit, moved on the expanded map) */
+function insetMove(place: string, expanded: boolean) {
+  if (!expanded || !geo || !plain(place)) return null;
+  if (place === "AK") return akMove(geo);
+  if (place === "HI") return hiMove(geo);
+  return null;
+}
+/** a place's path as drawn (Alaska and Hawaii, left alone by any edit, moved on the expanded map) */
 const moved = (place: string, p: Path2D, expanded: boolean) => {
-  const m = expanded && place === "AK" && plain("AK") && geo ? akMove(geo) : null;
+  const m = insetMove(place, expanded);
   return m ? movePath(p, m) : p;
 };
 /** a place's land and outline as drawn on a map of the whole country */
@@ -162,7 +168,7 @@ export function placeBox(place: string, expanded: boolean): Rect | null {
   if (ex) return expanded ? ex.bbox : null;
   const b = landBox(place);
   if (!b) return null;
-  const m = expanded && place === "AK" && plain("AK") && geo ? akMove(geo) : null;
+  const m = insetMove(place, expanded);
   return m ? moveRect(b, m) : b;
 }
 /** frame (map units) → canvas transform */
@@ -224,10 +230,12 @@ export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, ni
     g.lineWidth = 0.9;
     g.stroke(EXP_ALL);
     const ak = stateOutline("02");
-    if (ak) {
+    const hi = stateOutline("15");
+    if (ak || hi) {
       g.strokeStyle = "rgba(255,255,255,0.8)";
       g.lineWidth = 1.1;
-      g.stroke(moved("AK", ak, true));
+      if (ak) g.stroke(moved("AK", ak, true));
+      if (hi) g.stroke(moved("HI", hi, true));
     }
   }
   g.lineJoin = "round";

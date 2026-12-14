@@ -288,9 +288,11 @@ struct Move: Codable { var k: Double; var tx: Double; var ty: Double }
 struct Geometry: Codable {
     var frame: [Double]
     var akMove: Move?
+    var hiMove: Move?
     var stateLinesNoAK: [[Double]]
     var nationNoAK: [[Double]]
     var akLines: [[Double]]
+    var hiLines: [[Double]]?
     var counties: [GeoCounty]
     var stateLines: [[Double]]
     var countyLines: [[Double]]

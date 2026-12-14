@@ -373,21 +373,38 @@ export function usWorld(geo: GeoData): Rect {
 
 // Alaska on the Expanded map: in its true place it would dwarf everything (and
 // cross the date line), so its usual inset moves into a box at the top left,
-// beside the Yukon. A scale and a shift, applied to every Alaska shape.
+// beside the Yukon. Hawaii's usual inset now lies on top of Mexico, so it moves
+// into a box under the other Pacific insets. A scale and a shift, applied to every shape.
 const AK_BOX = EXP_BOXES.find((b) => b.label === "Alaska")?.rect;
+const HI_BOX = EXP_BOXES.find((b) => b.label === "Hawaii")?.rect;
 /** room for a box's label, in map units (as in tools/prep-expanded.ts) */
 const BOX_LABEL = 64;
 type Move = { k: number; tx: number; ty: number };
-let akMoveCache: { geo: GeoData; m: Move } | null = null;
-export function akMove(geo: GeoData): Move | null {
-  if (!AK_BOX) return null;
-  if (akMoveCache?.geo === geo) return akMoveCache.m;
-  const b = geo.stateBBox.get("02");
+function fitBox(geo: GeoData, fips: string, box: Rect | undefined): Move | null {
+  if (!box) return null;
+  const b = geo.stateBBox.get(fips);
   if (!b) return null;
-  const [x0, y0, x1, y1] = [AK_BOX[0] + 8, AK_BOX[1] + BOX_LABEL, AK_BOX[2] - 8, AK_BOX[3] - 8];
+  const [x0, y0, x1, y1] = [box[0] + 8, box[1] + BOX_LABEL, box[2] - 8, box[3] - 8];
   const k = Math.min((x1 - x0) / (b[2] - b[0]), (y1 - y0) / (b[3] - b[1]));
-  const m = { k, tx: (x0 + x1) / 2 - (k * (b[0] + b[2])) / 2, ty: (y0 + y1) / 2 - (k * (b[1] + b[3])) / 2 };
+  return { k, tx: (x0 + x1) / 2 - (k * (b[0] + b[2])) / 2, ty: (y0 + y1) / 2 - (k * (b[1] + b[3])) / 2 };
+}
+let akMoveCache: { geo: GeoData; m: Move } | null = null;
+let hiMoveCache: { geo: GeoData; m: Move } | null = null;
+/** Alaska on the Expanded map, moved into its box at the top left. */
+export function akMove(geo: GeoData): Move | null {
+  if (akMoveCache?.geo === geo) return akMoveCache.m;
+  const m = fitBox(geo, "02", AK_BOX);
+  if (!m) return null;
   akMoveCache = { geo, m };
+  return m;
+}
+/** Hawaii on the Expanded map. Its usual inset sits on top of Mexico, so it moves
+ *  into a box of its own under the other Pacific insets. */
+export function hiMove(geo: GeoData): Move | null {
+  if (hiMoveCache?.geo === geo) return hiMoveCache.m;
+  const m = fitBox(geo, "15", HI_BOX);
+  if (!m) return null;
+  hiMoveCache = { geo, m };
   return m;
 }
 const movedPaths = new WeakMap<Path2D, Path2D>();
@@ -504,7 +521,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const world = expanded ? EXP_WORLD : usWorld(geo);
   /** Alaska's move into its box (Expanded map only) */
   const akM = expanded ? akMove(geo) : null;
-  const atAK = (fips: string | undefined, p: Path2D) => (akM && fips === "02" ? movePath(p, akM) : p);
+  const hiM = expanded ? hiMove(geo) : null;
+  const atAK = (fips: string | undefined, p: Path2D) => {
+    const m = fips === "02" ? akM : fips === "15" ? hiM : null;
+    return m ? movePath(p, m) : p;
+  };
   const counties = useMemo(() => (layer === "counties" && !selected ? allCountyResults(geo, run, settings) : null), [layer, geo, run, settings, selected]);
   const plan = sel ? planOf(sel.planKey) : undefined;
   const units = edSel ? edInfo?.units : selected && mapped ? getUnits(selected) : undefined;
@@ -642,7 +663,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     return { items, index, pieces, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, g.version, bm, sea]);
+  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, hiM, g.version, bm, sea]);
 
   /** the open state's part of a split county: its precincts there, the whole county when it holds them
    *  all, nothing when it holds none (the shapes still loading: the whole county) */
@@ -802,9 +823,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     return { items, kind: "counties" as const, cres };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sel, isUS, mapped, selFips, effView, plan, shapes, polys, units, run, settings, th, geo, g.version, edSel, edCounties, bm]);
+  const insetM = selFips === "02" ? akM : selFips === "15" ? hiM : null;
   const detailLayer = useMemo(
-    () => (detailRaw && akM && selFips === "02" ? { ...detailRaw, items: detailRaw.items.map((it) => ({ ...it, path: movePath(it.path, akM) })) } : detailRaw),
-    [detailRaw, akM, selFips],
+    () => (detailRaw && insetM ? { ...detailRaw, items: detailRaw.items.map((it) => ({ ...it, path: movePath(it.path, insetM) })) } : detailRaw),
+    [detailRaw, insetM],
   );
 
   const m = akM ? meshesWithoutAlaska(geo) : meshes(geo);
@@ -837,6 +859,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       }
     }
     if (akM) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
+    if (hiM) l.push({ path: movePath(stateOutline(geo, "15"), hiM), ...coast });
     if (selFips && isUS && !pHalo) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
     if (edSel && bm) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines).outline, color: inkRGB(th), width: 2 });
     // an open Expanded place without precinct data keeps its simple outline
@@ -844,7 +867,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, byId, run, xPlace, pHalo, splitLines, sea]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
@@ -872,7 +895,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const ex = xPlace && (!xDetail || xClip) && selected ? EXP_BY_ID.get(selected) : undefined;
     return ex ? [{ path: ex.path, color: inkRGB(th), width: 1.2 }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, effView, g.version, edSel, bm, pHalo, splitLines]);
+  }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, hiM, effView, g.version, edSel, bm, pHalo, splitLines]);
 
   const focus: Rect | null = useMemo(() => {
     if (!selected) return null;
@@ -888,12 +911,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (isUS && selFips) {
       const zoomDistrict = effView === "districts" && zoomed !== null && plan && zoomed < plan.n;
       const r: Rect = zoomDistrict ? districtBoxes(plan!)[zoomed!] : (geo.stateBBox.get(selFips)!.slice(0, 4) as Rect);
-      return akM && selFips === "02" ? moveRect(r, akM) : r;
+      const m = selFips === "02" ? akM : selFips === "15" ? hiM : null;
+      return m ? moveRect(r, m) : r;
     }
     if (xPlace && effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
     const ex = EXP_BY_ID.get(selected);
     return ex && expanded ? ex.bbox : null;
-  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, effView, edSel, edCounties]);
+  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, hiM, effView, edSel, edCounties]);
 
   const hlD = hoverD ?? zoomed;
   const focusId = (() => {
@@ -1266,12 +1290,15 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const ref = getMapRef();
     if (!ref) return null;
     const akBox = geo.stateBBox.get("02");
+    const hiBox = geo.stateBBox.get("15");
     const roads: [Path2D, Path2D, Path2D] | null = refs.roads ? [new Path2D(), new Path2D(), new Path2D()] : null;
     const cities: MapOverlay["cities"] = [];
     const towns: MapOverlay["towns"] = [];
     const placePt = (x: number, y: number): [number, number, boolean] => {
       const ak = !!(akM && akBox && x >= akBox[0] && x <= akBox[2] && y >= akBox[1] && y <= akBox[3]);
       if (ak && akM) return [x * akM.k + akM.tx, y * akM.k + akM.ty, true];
+      const hi = !!(hiM && hiBox && x >= hiBox[0] && x <= hiBox[2] && y >= hiBox[1] && y <= hiBox[3]);
+      if (hi && hiM) return [x * hiM.k + hiM.tx, y * hiM.k + hiM.ty, true];
       return [x, y, false];
     };
     for (const [id, place] of Object.entries(ref)) {
@@ -1292,7 +1319,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     return { roads, cities, towns, ink: th.c.ink, halo: th.map.halo, dark: th.dark };
     // lang: featureName reads the current language, which is not otherwise a dependency
-  }, [refs, expanded, akM, g.version, lang, pinyin, inscription, geo, th]);
+  }, [refs, expanded, akM, hiM, g.version, lang, pinyin, inscription, geo, th]);
 
   return (
     <MapView

@@ -14,7 +14,7 @@ import { Avatar } from "./Tickets.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { colorOf } from "./util.ts";
 import { planPieces } from "./mapdraw.ts";
-import { akMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
+import { akMove, hiMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
 import { fitFrame, onMap, placeBox, placeEdge, placeShape, plainPlace } from "./night/maps.ts";
 import { decadeOf } from "../data/decades.ts";
 
@@ -419,8 +419,9 @@ function InfoboxMap({ run, expanded }: { run: RunResult; expanded: boolean }) {
     x.setTransform(s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr);
     const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
     const ak = expanded ? akMove(data) : null;
-    // Alaska moves into its box on the expanded map (unless an edit changed it)
-    const placed = (id: string, p: Path2D) => (ak && id === "AK" && plainPlace("AK") ? movePath(p, ak) : p);
+    const hi = expanded ? hiMove(data) : null;
+    // Alaska and Hawaii move into their boxes on the expanded map (unless an edit changed them)
+    const placed = (id: string, p: Path2D) => (id === "AK" && ak && plainPlace("AK") ? movePath(p, ak) : id === "HI" && hi && plainPlace("HI") ? movePath(p, hi) : p);
     const shape = (id: string) => {
       const ex = expanded ? EXP_BY_ID.get(id) : undefined;
       if (ex) return ex.path;

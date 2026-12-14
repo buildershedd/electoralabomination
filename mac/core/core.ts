@@ -309,16 +309,22 @@ function place(id: string) {
 
 // ── map geometry: computed once, drawn by Swift (Albers USA, 975 × 610 units) ──
 const flat = (r: Ring) => r.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]);
-/** Alaska on the Expanded map moves into its box at the top left (as in the web app's akMove). */
-function akMoveOf(): { k: number; tx: number; ty: number } | null {
+/** Alaska and Hawaii on the Expanded map move into their boxes (as in the web app). */
+function insetMoveOf(label: string, fips: string): { k: number; tx: number; ty: number } | null {
   if (!geo) return null;
   const xmap = EXPANDED_MAP as unknown as { boxes: [number, number, number, number, string][] };
-  const akBox = xmap.boxes.find((x) => x[4] === "Alaska");
-  const ab = geo.stateBBox.get("02");
-  if (!akBox || !ab) return null;
-  const [x0, y0, x1, y1] = [akBox[0] + 8, akBox[1] + 64, akBox[2] - 8, akBox[3] - 8];
-  const k = Math.min((x1 - x0) / (ab[2] - ab[0]), (y1 - y0) / (ab[3] - ab[1]));
-  return { k, tx: (x0 + x1) / 2 - (k * (ab[0] + ab[2])) / 2, ty: (y0 + y1) / 2 - (k * (ab[1] + ab[3])) / 2 };
+  const box = xmap.boxes.find((x) => x[4] === label);
+  const b = geo.stateBBox.get(fips);
+  if (!box || !b) return null;
+  const [x0, y0, x1, y1] = [box[0] + 8, box[1] + 64, box[2] - 8, box[3] - 8];
+  const k = Math.min((x1 - x0) / (b[2] - b[0]), (y1 - y0) / (b[3] - b[1]));
+  return { k, tx: (x0 + x1) / 2 - (k * (b[0] + b[2])) / 2, ty: (y0 + y1) / 2 - (k * (b[1] + b[3])) / 2 };
+}
+function akMoveOf() {
+  return insetMoveOf("Alaska", "02");
+}
+function hiMoveOf() {
+  return insetMoveOf("Hawaii", "15");
 }
 function geometry() {
   if (!geo) return null;
@@ -327,13 +333,18 @@ function geometry() {
     (mesh(topo, topo.objects.counties, f) as { coordinates: number[][][] }).coordinates.map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
   const xmap = EXPANDED_MAP as unknown as { places: { id: string; rings: number[][] }[]; boxes: [number, number, number, number, string][] };
   const akMove = akMoveOf();
+  const hiMove = hiMoveOf();
   const ak = (x: { id: string }) => x.id.startsWith("02");
+  const hi = (x: { id: string }) => x.id.startsWith("15");
+  const inset = (x: { id: string }) => ak(x) || hi(x);
   return {
     frame: [0, 0, 975, 610],
     akMove,
-    stateLinesNoAK: lines((a, b) => a.id.slice(0, 2) !== b.id.slice(0, 2) && !ak(a) && !ak(b)),
-    nationNoAK: lines((a, b) => a === b && !ak(a)),
+    hiMove,
+    stateLinesNoAK: lines((a, b) => a.id.slice(0, 2) !== b.id.slice(0, 2) && !inset(a) && !inset(b)),
+    nationNoAK: lines((a, b) => a === b && !inset(a)),
     akLines: lines((a, b) => (a === b ? ak(a) : ak(a) !== ak(b))),
+    hiLines: lines((a, b) => (a === b ? hi(a) : hi(a) !== hi(b))),
     counties: geo.counties.map((c) => ({ fips: c.fips, state: c.state, name: c.name, polys: c.polys.map((p) => p.map(flat)) })),
     stateLines: lines((a, b) => a.id.slice(0, 2) !== b.id.slice(0, 2)),
     countyLines: lines((a, b) => a !== b && a.id.slice(0, 2) === b.id.slice(0, 2)),
@@ -550,11 +561,16 @@ function precinctColors(id: string) {
 function mapOverlay(expanded: boolean) {
   const ref = getReference();
   if (!ref || !geo) return null;
-  const mv = expanded ? akMoveOf() : null;
+  const akMv = expanded ? akMoveOf() : null;
+  const hiMv = expanded ? hiMoveOf() : null;
   const akBox = geo.stateBBox.get("02");
+  const hiBox = geo.stateBBox.get("15");
   const at = (x: number, y: number): [number, number, boolean] => {
-    const ak = !!(mv && akBox && x >= akBox[0] && x <= akBox[2] && y >= akBox[1] && y <= akBox[3]);
-    return ak && mv ? [x * mv.k + mv.tx, y * mv.k + mv.ty, true] : [x, y, false];
+    const ak = !!(akMv && akBox && x >= akBox[0] && x <= akBox[2] && y >= akBox[1] && y <= akBox[3]);
+    if (ak && akMv) return [x * akMv.k + akMv.tx, y * akMv.k + akMv.ty, true];
+    const hi = !!(hiMv && hiBox && x >= hiBox[0] && x <= hiBox[2] && y >= hiBox[1] && y <= hiBox[3]);
+    if (hi && hiMv) return [x * hiMv.k + hiMv.tx, y * hiMv.k + hiMv.ty, true];
+    return [x, y, false];
   };
   const r2 = (v: number) => Math.round(v * 100) / 100;
   const roads: number[][][] = [[], [], []];
@@ -655,7 +671,7 @@ function borderView() {
   const topo = geo.topo as { objects: { counties: unknown } };
   const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
   const owner = (a: { id: string }) => bm.stateOf[idx.get(a.id) ?? -1] ?? "";
-  const ak = (x: { id: string }) => x.id.startsWith("02");
+  const inset = (x: { id: string }) => x.id.startsWith("02") || x.id.startsWith("15");
   // where precincts split counties between states, the lines come from the precincts
   const idOf = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
   const sl = bm.pmoves.size ? splitStateLines(geo, bm, (ci) => idOf.get(geo!.counties[ci]?.state ?? ""), getUnits, getShapePolys) : null;
@@ -679,9 +695,9 @@ function borderView() {
     owners: bm.stateOf,
     pieces: splitPieces(bm).map((p) => ({ ci: p.ci, state: p.state, polys: p.polys.map((poly) => poly.map(flat)) })),
     lines: lines(between),
-    linesNoAK: lines((a, b) => between(a, b) && !ak(a) && !ak(b)),
+    linesNoAK: lines((a, b) => between(a, b) && !inset(a) && !inset(b)),
     coast: sea ? lines(shore, true) : null,
-    coastNoAK: sea ? lines((a, b) => shore(a, b) && !ak(a) && !ak(b), true) : null,
+    coastNoAK: sea ? lines((a, b) => shore(a, b) && !inset(a) && !inset(b), true) : null,
   };
 }
 
