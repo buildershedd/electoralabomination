@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-14 — Grok: release 3.5.1
+
+- GitHub release `v3.5.1` (latest): Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK (versionName 3.5.1, versionCode 23), and the owner's native Mac DMG as `electoral-abomination-3.5.1-mac-native.dmg`.
+- https://github.com/buildershedd/electoralabomination/releases/tag/v3.5.1
+
 ## 2026-12-14 — Grok: publish was over the size limit
 
 - The raw district binaries in `public/m` (about 108MB) were still in the Vercel upload. The site never fetches them; it loads `mb/`. With them included the upload was about 122MB, over the 100MB publish limit, so deployment failed.
