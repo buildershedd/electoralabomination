@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { assetFor, newer, parseVersion } from "../src/state/update.ts";
+import { RELEASE_VERSION, releaseUnseen } from "../src/state/release.ts";
 
 test("versions compare by number, with the _N build suffix last", () => {
   assert.deepEqual(parseVersion("v3.3.1"), [3, 3, 1, 0]);
@@ -22,4 +23,12 @@ test("each platform takes only its own release file", () => {
   // the Electron Mac app never takes the native app's file
   assert.equal(assetFor(assets, { version: "3.3.1", platform: "mac", arch: "arm64" })?.name, "electoral-abomination-3.3.2-mac-x64.zip");
   assert.equal(assetFor(assets.filter((x) => !x.name.includes("win")), { version: "3.3.1", platform: "win" }), null);
+});
+
+test("what's new shows the first time a version is opened, then not again", () => {
+  assert.equal(RELEASE_VERSION, "3.5");
+  assert.equal(releaseUnseen(null), true);
+  assert.equal(releaseUnseen("3.4.1"), true);
+  assert.equal(releaseUnseen("3.4"), true);
+  assert.equal(releaseUnseen(RELEASE_VERSION), false);
 });

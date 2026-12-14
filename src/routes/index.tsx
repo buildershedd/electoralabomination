@@ -7,6 +7,7 @@ import { initPrefs, usePrefs } from "@/state/prefs.ts";
 import { loadPictures, loadSharedPictures } from "@/state/pictures.ts";
 import { loadNightPrefs } from "@/ui/night/Night.tsx";
 import { startThemeFx } from "@/theme/fx.ts";
+import { ReleaseNotes } from "@/ui/ReleaseNotes.tsx";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -23,5 +24,10 @@ function Home() {
     startThemeFx();
   }, []);
   const { lang } = usePrefs();
-  return <App key={lang} />;
+  return (
+    <>
+      <App key={lang} />
+      <ReleaseNotes />
+    </>
+  );
 }

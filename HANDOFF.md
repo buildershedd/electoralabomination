@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-13 — Grok: 3.5 on main
+
+- Merged `test/mexico-caribbean` into main. Expanded US adds Central America, the rest of the Caribbean, Britain split into England, Scotland, Wales, Northern Ireland and Cornwall, Ireland, and Iceland.
+- The first time the site or an app opens on a new version, it says which version you're on and what's new. This one: "Added the rest of North America and the British Isles to Expanded Mode."
+- Version 3.5 (npm 3.5.0, Android versionName 3.5 / code 21, Mac short version 3.5 / build 17).
+- The native Mac app was not linked (no Xcode). Its own screens don't show the note; the site, Android and desktop do.
+
 ## 2026-12-13 — Grok: Mexico and the Caribbean on the Expanded map
 
 - Test branch `test/mexico-caribbean` (not main). Mexico is 32 places, the states plus Mexico City, not one country. The Dominican Republic, Haiti, Jamaica and the Bahamas are one place each.

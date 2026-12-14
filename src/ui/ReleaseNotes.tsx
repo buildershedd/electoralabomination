@@ -1,0 +1,69 @@
+// The first time the site or an app opens on a version, say which version it is and what changed.
+// Dismissing stores the version; the next version shows its own notes.
+import { useCallback, useEffect, useState } from "react";
+import { t } from "../i18n/core.ts";
+import { RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/release.ts";
+import { useTheme } from "../state/prefs.ts";
+import { wizKind } from "./Wizard.tsx";
+
+export function ReleaseNotes() {
+  const [open, setOpen] = useState(false);
+  const kind = wizKind(useTheme().id);
+
+  useEffect(() => {
+    let seen: string | null = null;
+    try {
+      seen = localStorage.getItem(RELEASE_SEEN_KEY);
+    } catch {
+      seen = null;
+    }
+    if (releaseUnseen(seen)) setOpen(true);
+  }, []);
+
+  const dismiss = useCallback(() => {
+    try {
+      localStorage.setItem(RELEASE_SEEN_KEY, RELEASE_VERSION);
+    } catch {
+      /* private mode: closed for this load either way */
+    }
+    setOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") dismiss();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, dismiss]);
+
+  if (!open) return null;
+  return (
+    <div className={`wiz-back up-back wk-${kind}`}>
+      <div className={`wiz up-wiz wk-${kind}`} role="dialog" aria-modal="true" aria-labelledby="rel-title" aria-describedby="rel-body">
+        <div className="wiz-titlebar">
+          <span className="wiz-mark" aria-hidden="true" />
+          <span id="wiz-title">{t("app.title")}</span>
+          <button type="button" className="wiz-x" aria-label={t("chrome.close")} onClick={dismiss} />
+        </div>
+        <div className="wiz-frame">
+          <div className="wiz-page">
+            <header className="wiz-head">
+              <h2 id="rel-title">{t("rel.title")}</h2>
+              <p id="rel-body">{t("rel.version", { version: RELEASE_VERSION })}</p>
+            </header>
+            <div className="wiz-body">
+              <p>{t("rel.notes")}</p>
+            </div>
+          </div>
+        </div>
+        <div className="wiz-cmd">
+          <button type="button" className="wiz-btn default" onClick={dismiss}>
+            {t("rel.ok")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
