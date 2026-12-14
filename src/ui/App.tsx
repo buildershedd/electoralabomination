@@ -315,6 +315,9 @@ export default function App() {
         </div>
         )}
       </main>
+      <footer className="site-dl">
+        <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
+      </footer>
       {th.vga && <TtyBar />}
       <WizardHost />
       <RunCtx.Provider value={base}>

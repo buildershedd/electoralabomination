@@ -91,6 +91,7 @@ export default function TerminalApp() {
           {ascii(t("tty.scanlines"))}
         </button>
         <span className="tty-leave">{ascii(t("tty.leave"))}</span>
+        <a className="tty-dl" href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{ascii(t("dl.releases"))}</a>
       </footer>
     </div>
   );

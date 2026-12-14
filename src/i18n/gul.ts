@@ -1412,6 +1412,7 @@ export const gul: Catalog = {
   "rel.version": "Oona de pan version {version}.",
   "rel.notes": "De rest uh Nort America an de British Isles add tuh Expanded Mode.",
   "rel.ok": "OK",
+  "dl.releases": "Git um off de GitHub release",
   "bd.pick": "Pick a state",
   "bd.pan": "Move de map",
   "bd.undo": "Tek um back",

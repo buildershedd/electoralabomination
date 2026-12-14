@@ -1425,6 +1425,7 @@ export const oe: Catalog = {
   "rel.version": "Þū eart on ūtgefene {version}.",
   "rel.notes": "Þæt oferige Norðamerica and þā Bryttiscan īegland geīcedum mode geīced wǣron.",
   "rel.ok": "Wel",
+  "dl.releases": "Hladan of þæm GitHub ūtgifum",
   "bd.pick": "Rīce cēosan",
   "bd.pan": "Landbōc styrian",
   "bd.undo": "Undōn",

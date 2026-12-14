@@ -1424,6 +1424,7 @@ export const it: Catalog = {
   "rel.version": "Sei alla versione {version}.",
   "rel.notes": "Il resto del Nord America e le isole britanniche sono stati aggiunti alla modalità allargata.",
   "rel.ok": "OK",
+  "dl.releases": "Scarica dalle release di GitHub",
   "bd.pick": "Scegli uno stato",
   "bd.pan": "Sposta la mappa",
   "bd.undo": "Annulla",

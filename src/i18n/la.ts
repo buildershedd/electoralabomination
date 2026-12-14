@@ -1426,6 +1426,7 @@ export const la: Catalog = {
   "rel.version": "Editione {version} uteris.",
   "rel.notes": "Reliqua America Septentrionalis et insulae Britannicae modo aucto additae sunt.",
   "rel.ok": "Fiat",
+  "dl.releases": "Ex editionibus GitHub deducere",
   "bd.pick": "Civitatem eligere",
   "bd.pan": "Tabulam movere",
   "bd.undo": "Rescindere",

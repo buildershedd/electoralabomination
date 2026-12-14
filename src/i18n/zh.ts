@@ -1443,6 +1443,7 @@ export const zh: Catalog = {
   "rel.version": "你正在使用版本 {version}。",
   "rel.notes": "扩大模式加入了北美洲其余国家和不列颠群岛。",
   "rel.ok": "好",
+  "dl.releases": "从 GitHub 发布页下载",
   "bd.pick": "选择州",
   "bd.pan": "移动地图",
   "bd.undo": "撤销",

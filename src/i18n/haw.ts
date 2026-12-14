@@ -1412,6 +1412,7 @@ export const haw: Catalog = {
   "rel.version": "Aia ʻoe ma ka mana {version}.",
   "rel.notes": "Ua hoʻohui ʻia ke koena o ʻAmelika ʻĀkau a me nā mokupuni Pelekania i ke ʻano i hoʻonui ʻia.",
   "rel.ok": "Hiki",
+  "dl.releases": "Kiʻi mai nā hoʻopuka GitHub",
   "bd.pick": "Koho i mokuʻāina",
   "bd.pan": "Hoʻoneʻe i ka palapala ʻāina",
   "bd.undo": "Hoʻihoʻi",

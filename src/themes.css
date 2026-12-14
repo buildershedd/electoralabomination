@@ -854,6 +854,7 @@
 :root[data-theme="terminal"] body .tty-app .tty-keys button { color: #000; background: var(--tty-cyan); padding: 0 0.5ch; }
 :root[data-theme="terminal"] body .tty-app .tty-keys button b { background: #000; padding: 0 0.5ch; margin-inline-start: -0.5ch; }
 :root[data-theme="terminal"] body .tty-app .tty-leave { margin-inline-start: auto; color: var(--tty-gray); }
+:root[data-theme="terminal"] body .tty-app .tty-dl { margin-inline-start: 1ch; color: #55ffff; text-decoration: underline; text-underline-offset: 2px; align-self: center; cursor: pointer; }
 :root[data-theme="terminal"] body .tty-app .tty-keys button::before, :root[data-theme="terminal"] body .tty-app .tty-keys button::after { content: none; }
 :root[data-theme="terminal"] body .tty-app .tty-keys .tty-scan { margin-inline-start: 1ch; background: #000; color: var(--tty-gray); }
 :root[data-theme="terminal"] body .tty-app .tty-keys .tty-scan[aria-pressed="true"] { background: var(--tty-gray); color: #000; }

@@ -1412,6 +1412,7 @@ export const ko: Catalog = {
   "rel.version": "버전 {version}입니다.",
   "rel.notes": "확장 모드에 북아메리카의 나머지와 브리튼 제도를 넣었습니다.",
   "rel.ok": "확인",
+  "dl.releases": "GitHub 릴리스에서 받기",
   "bd.pick": "주 고르기",
   "bd.pan": "지도 옮기기",
   "bd.undo": "실행 취소",

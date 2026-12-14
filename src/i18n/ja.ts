@@ -1412,6 +1412,7 @@ export const ja: Catalog = {
   "rel.version": "バージョン {version} です。",
   "rel.notes": "拡大モードに、北米の残りとブリテン諸島を追加しました。",
   "rel.ok": "OK",
+  "dl.releases": "GitHubのリリースからダウンロード",
   "bd.pick": "州を選ぶ",
   "bd.pan": "地図を動かす",
   "bd.undo": "元に戻す",

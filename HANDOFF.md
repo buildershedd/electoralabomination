@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-14 — Grok: download link
+
+- The bottom of the page links to the GitHub releases, so you can download the app from there.
+
 ## 2026-12-13 — Grok: 3.5 on main
 
 - Merged `test/mexico-caribbean` into main. Expanded US adds Central America, the rest of the Caribbean, Britain split into England, Scotland, Wales, Northern Ireland and Cornwall, Ireland, and Iceland.

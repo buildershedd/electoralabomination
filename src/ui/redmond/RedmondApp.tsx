@@ -489,6 +489,9 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
         <span>{status || `${chamberName(settings)}: ${t("app.needed", { n: run.majority })}`}</span>
         <span>{run.pending > 0 ? t("map.loadingPlansShort") : ""}</span>
       </div>
+      <footer className="site-dl">
+        <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
+      </footer>
     </div>
   );
 }

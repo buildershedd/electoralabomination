@@ -1429,6 +1429,7 @@ export const jam: Catalog = {
   "rel.version": "Yu de pan version {version}.",
   "rel.notes": "Di rest a Nort Amoerka an di British Isles add eena Iksand Mood.",
   "rel.ok": "OK",
+  "dl.releases": "Download fram di GitHub release dem",
   "bd.pick": "Pik a stiet",
   "bd.pan": "Muuv di map",
   "bd.undo": "Andu",

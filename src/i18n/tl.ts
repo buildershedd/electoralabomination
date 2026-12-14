@@ -1412,6 +1412,7 @@ export const tl: Catalog = {
   "rel.version": "Nasa bersyon {version} ka.",
   "rel.notes": "Idinagdag ang iba pang Hilagang Amerika at ang British Isles sa pinalawak na moda.",
   "rel.ok": "OK",
+  "dl.releases": "I-download mula sa mga release sa GitHub",
   "bd.pick": "Pumili ng estado",
   "bd.pan": "Ilipat ang mapa",
   "bd.undo": "I-undo",

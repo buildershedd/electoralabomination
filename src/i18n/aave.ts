@@ -1412,6 +1412,7 @@ export const aave: Catalog = {
   "rel.version": "You on version {version}.",
   "rel.notes": "Added the rest of North America and the British Isles to Expanded Mode.",
   "rel.ok": "OK",
+  "dl.releases": "Download from the GitHub releases",
   "bd.pick": "Pick a state",
   "bd.pan": "Move the map",
   "bd.undo": "Undo",

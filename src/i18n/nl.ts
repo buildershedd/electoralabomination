@@ -1427,6 +1427,7 @@ export const nl: Catalog = {
   "rel.version": "Je gebruikt versie {version}.",
   "rel.notes": "De rest van Noord-Amerika en de Britse Eilanden zijn toegevoegd aan de uitgebreide modus.",
   "rel.ok": "OK",
+  "dl.releases": "Downloaden via de GitHub-releases",
   "bd.pick": "Een staat kiezen",
   "bd.pan": "Kaart verschuiven",
   "bd.undo": "Ongedaan maken",

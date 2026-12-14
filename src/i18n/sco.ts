@@ -1428,6 +1428,7 @@ export const sco: Catalog = {
   "rel.version": "Ye're on version {version}.",
   "rel.notes": "The rest o North Americae an the British Isles is addit tae Expanded Mode.",
   "rel.ok": "OK",
+  "dl.releases": "Doonload fae the GitHub releases",
   "bd.pick": "Wale a state",
   "bd.pan": "Shift the map",
   "bd.undo": "Unda",

@@ -1424,6 +1424,7 @@ export const he: Catalog = {
   "rel.version": "אתם בגרסה {version}.",
   "rel.notes": "שאר אמריקה הצפונית והאיים הבריטיים נוספו למצב המורחב.",
   "rel.ok": "אישור",
+  "dl.releases": "הורדה מהגרסאות ב-GitHub",
   "bd.pick": "בחירת מדינה",
   "bd.pan": "הזזת המפה",
   "bd.undo": "ביטול",

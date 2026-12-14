@@ -1412,6 +1412,7 @@ export const py: Catalog = {
   "rel.version": "Nǐ zhèng zài shǐ yòng bǎn běn {version}.",
   "rel.notes": "Kuò dà mó shì jiā rù le běi měi zhōu qí yú guó jiā hé bù liè diān qún dǎo.",
   "rel.ok": "Hǎo",
+  "dl.releases": "Cóng GitHub fā bù yè xià zài",
   "bd.pick": "Xuǎn zé zhōu",
   "bd.pan": "Yí dòng dì tú",
   "bd.undo": "Chè xiāo",

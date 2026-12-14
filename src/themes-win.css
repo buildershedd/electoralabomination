@@ -146,6 +146,8 @@
 .mmc-status { display: flex; gap: 2px; padding-top: 3px; }
 .mmc-status span { flex: 1; min-height: 16px; padding: 1px 3px; box-shadow: inset 1px 1px var(--rd-sh), inset -1px -1px var(--rd-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mmc-status span:last-child { flex: 0 0 160px; }
+.mmc > .site-dl { flex: none; max-width: none; margin: 0; padding: 3px 2px 0; text-align: end; font-size: 11px; }
+.mmc > .site-dl a { color: #000080; }
 @media (max-width: 760px) {
   .mmc { height: auto; min-height: 100dvh; }
   .mmc-rebar { flex-wrap: wrap; }

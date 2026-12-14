@@ -1427,6 +1427,7 @@ export const pt: Catalog = {
   "rel.version": "Você está na versão {version}.",
   "rel.notes": "O resto da América do Norte e as Ilhas Britânicas foram adicionados ao modo ampliado.",
   "rel.ok": "OK",
+  "dl.releases": "Baixar nas versões do GitHub",
   "bd.pick": "Escolher um estado",
   "bd.pan": "Mover o mapa",
   "bd.undo": "Desfazer",

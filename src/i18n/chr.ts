@@ -1413,6 +1413,7 @@ export const chr: Catalog = {
   "rel.version": "ᎯᎠ ᎠᏓᏁᎸ {version}.",
   "rel.notes": "ᎤᏴᏢ ᎠᎺᎵᎨ ᎠᎴ ᎩᎵᏏ ᎠᏰᎵ ᎤᏔᎾ ᎠᎺᎵᎨ ᎤᎵᏍᏓᏅᏅ.",
   "rel.ok": "ᎣᏏᏊ",
+  "dl.releases": "GitHub ᎤᏩᏒ ᎠᏓᏅᏖᏍᏗ",
   "bd.pick": "ᎤᎬᏩᏓᏍᏗ ᏑᎦᏑᎲ",
   "bd.pan": "ᎪᏪᎵ ᏗᎧᏃᎩᏍᏗ ᏗᏅᏍᏗ",
   "bd.undo": "ᏗᎬᏩᏍᏓ",
