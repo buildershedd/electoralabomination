@@ -35,6 +35,43 @@ export const EXP_POP: Record<string, Record<DecadeId, number>> = {
   KP: row(7000000, 8000000, 9700000, 10800000, 20300000, 24500000, 25778816, 26400000),
   PH: row(13500000, 16400000, 19600000, 27100000, 60700000, 92300000, 113880328, 125000000),
   GL: row(17000, 18900, 23600, 33100, 55600, 56500, 56081, 56000),
+  // Mexican states: 2020 census scaled by Mexico's national population. Caribbean: rounded national estimates.
+  BJ: row(497511, 587967, 772649, 1044019, 2427249, 3358197, 3769020, 4070542),
+  SO: row(388719, 459395, 603692, 815721, 1896477, 2623852, 2944840, 3180427),
+  CH: row(493927, 583732, 767083, 1036498, 2409764, 3334005, 3741869, 4041219),
+  CF: row(415374, 490896, 645088, 871656, 2026521, 2803773, 3146771, 3398513),
+  NX: row(763546, 902373, 1185811, 1602290, 3725181, 5153938, 5784442, 6247197),
+  TM: row(465661, 550327, 723186, 977183, 2271861, 3143212, 3527735, 3809954),
+  BS: row(105395, 124558, 163682, 221170, 514200, 711416, 798447, 862323),
+  SI: row(399556, 472203, 620523, 838463, 1949351, 2697006, 3026943, 3269098),
+  DG: row(241910, 285893, 375693, 507644, 1180227, 1632891, 1832650, 1979262),
+  ZA: row(214122, 253054, 332538, 449332, 1044657, 1445325, 1622138, 1751909),
+  NA: row(163080, 192731, 253268, 342221, 795634, 1100791, 1235456, 1334292),
+  AG: row(188180, 222395, 292249, 394893, 918091, 1270216, 1425607, 1539656),
+  JA: row(1101956, 1302312, 1711371, 2312438, 5376209, 7438203, 8348151, 9016003),
+  CL: row(96544, 114097, 149935, 202595, 471016, 651669, 731391, 789902),
+  MC: row(626848, 740820, 973513, 1315430, 3058257, 4231222, 4748846, 5128754),
+  SP: row(372538, 440272, 578562, 781765, 1817532, 2514629, 2822255, 3048035),
+  GT: row(814035, 962042, 1264221, 1708241, 3971505, 5494738, 6166934, 6660289),
+  QT: row(312638, 369481, 485536, 656065, 1525293, 2110304, 2368467, 2557944),
+  HG: row(406935, 480923, 631982, 853947, 1985350, 2746811, 3082841, 3329468),
+  MX: row(2242999, 2650817, 3483446, 4706900, 10943117, 15140244, 16992418, 18351811),
+  CX: row(1215713, 1436751, 1888039, 2551154, 5931204, 8206060, 9209944, 9946740),
+  ML: row(260241, 307557, 404162, 546111, 1269659, 1756624, 1971520, 2129242),
+  TL: row(177273, 209504, 275310, 372005, 864877, 1196593, 1342977, 1450415),
+  PU: row(868993, 1026991, 1349572, 1823568, 4239631, 5865701, 6583278, 7109940),
+  VZ: row(1064260, 1257762, 1652829, 2233334, 5192301, 7183758, 8062579, 8707585),
+  GR: row(467370, 552347, 725840, 980770, 2280201, 3154750, 3540685, 3823940),
+  OA: row(545444, 644615, 847090, 1144605, 2661103, 3681744, 4132148, 4462720),
+  TB: row(317153, 374817, 492548, 665540, 1547321, 2140781, 2402672, 2594886),
+  CS: row(731785, 864837, 1136485, 1535640, 3570225, 4939551, 5543828, 5987334),
+  CP: row(122544, 144825, 190314, 257157, 597866, 827171, 928363, 1002632),
+  YU: row(306359, 362060, 475784, 642889, 1494658, 2067920, 2320898, 2506570),
+  QR: row(245254, 289846, 380887, 514662, 1196542, 1655465, 1857985, 2006624),
+  DR: row(1400000, 1700000, 2140000, 3040000, 7170000, 9445000, 10771504, 11400000),
+  HT: row(2420000, 2750000, 3097000, 3868000, 7010000, 10012000, 11402528, 12500000),
+  JM: row(1010000, 1240000, 1403000, 1629000, 2390000, 2705000, 2825544, 2800000),
+  BH: row(60000, 70000, 79000, 110000, 255000, 353000, 398165, 420000),
 };
 
 /** Alaska and Hawaii before statehood: territory populations (US census) and a lean from their first state results (1960) */
@@ -45,7 +82,8 @@ export const TERRITORY_STATES: Record<string, { pop: Partial<Record<DecadeId, nu
 
 export type ExpStatus =
   | "usTerritory" | "usCommonwealth" | "phCommonwealth" | "independent" | "province" | "nlDominion" | "caTerritories"
-  | "guamMandate" | "guamTrust" | "japanRule" | "occupied" | "empire" | "danishColony" | "danish";
+  | "guamMandate" | "guamTrust" | "japanRule" | "occupied" | "empire" | "danishColony" | "danish"
+  | "mxState" | "mxTerritory" | "britishColony";
 
 /** what a place really was in a decade (null: nothing to say beyond its name) */
 export function statusOf(id: string, decade: DecadeId): ExpStatus | null {
@@ -77,7 +115,48 @@ export function statusOf(id: string, decade: DecadeId): ExpStatus | null {
       return y < 1953 ? "danishColony" : "danish";
     case "CU":
     case "VE":
+    case "DR":
+    case "HT":
       return "independent";
+    case "JM":
+      return y < 1962 ? "britishColony" : "independent";
+    case "BH":
+      return y < 1973 ? "britishColony" : "independent";
+    case "BJ":
+      return y < 1952 ? "mxTerritory" : "mxState";
+    case "BS":
+    case "QR":
+      return y < 1974 ? "mxTerritory" : "mxState";
+    case "AG":
+    case "CP":
+    case "CS":
+    case "CH":
+    case "CF":
+    case "CL":
+    case "DG":
+    case "GT":
+    case "GR":
+    case "HG":
+    case "JA":
+    case "MC":
+    case "ML":
+    case "NA":
+    case "NX":
+    case "OA":
+    case "PU":
+    case "QT":
+    case "SP":
+    case "SI":
+    case "SO":
+    case "TB":
+    case "TM":
+    case "TL":
+    case "VZ":
+    case "YU":
+    case "ZA":
+    case "CX":
+    case "MX":
+      return "mxState";
   }
   return null;
 }

@@ -13,6 +13,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Portus Dives et Insulae Virginum", QC: "Quebecum", RI: "Insula Rhodensis", SC: "Carolina Australis", SD: "Dacota Australis",
     SK: "Saskatcheuania", TN: "Tennessea", TX: "Texia", UT: "Utahia", VA: "Virginia", VE: "Venetiola", VT: "Viridimontium", WA: "Vasingtonia",
     WI: "Visconsinia", WV: "Virginia Occidentalis", WY: "Vyomingia",
+    AG: "Aguascalientes", BJ: "California Inferior", BS: "California Inferior Australis", CP: "Campechia", CS: "Chiapa", CH: "Chihuahua", CX: "Urbs Mexici", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Xalisco", MX: "Civitas Mexici", MC: "Michoacana", ML: "Morelos", NA: "Nayarit", NX: "Nova Legionis", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "Sanctus Ludovicus Potosiensis", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Vera Crux", YU: "Iucatana", ZA: "Zacatecas", DR: "Respublica Dominicana", HT: "Haiti", JM: "Iamaica", BH: "Bahamae"
   },
   es: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Samoa Americana", AZ: "Arizona", BC: "Columbia Británica", CA: "California",
@@ -25,6 +26,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PA: "Pensilvania", PE: "Isla del Príncipe Eduardo", PH: "Filipinas", PR: "Puerto Rico e Islas Vírgenes", QC: "Quebec", RI: "Rhode Island",
     SC: "Carolina del Sur", SD: "Dakota del Sur", SK: "Saskatchewan", TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginia", VE: "Venezuela",
     VT: "Vermont", WA: "Washington", WI: "Wisconsin", WV: "Virginia Occidental", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Baja California", BS: "Baja California Sur", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Ciudad de México", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Estado de México", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "República Dominicana", HT: "Haití", JM: "Jamaica", BH: "Bahamas"
   },
   de: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Amerikanisch-Samoa", AZ: "Arizona", BC: "Britisch-Kolumbien", CA: "Kalifornien",
@@ -37,6 +39,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Puerto Rico und Jungferninseln", QC: "Québec", RI: "Rhode Island", SC: "Südkarolina", SD: "Süddakota", SK: "Saskatchewan",
     TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginien", VE: "Venezuela", VT: "Vermont", WA: "Washington", WI: "Wisconsin", WV: "Westvirginien",
     WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Niederkalifornien", BS: "Süd-Niederkalifornien", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexiko-Stadt", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Mexiko (Bundesstaat)", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "Dominikanische Republik", HT: "Haiti", JM: "Jamaika", BH: "Bahamas"
   },
   fr: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Samoa américaines", AZ: "Arizona", BC: "Colombie-Britannique", CA: "Californie",
@@ -49,6 +52,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PA: "Pennsylvanie", PE: "Île-du-Prince-Édouard", PH: "Philippines", PR: "Porto Rico et Îles Vierges", QC: "Québec", RI: "Rhode Island",
     SC: "Caroline du Sud", SD: "Dakota du Sud", SK: "Saskatchewan", TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginie", VE: "Venezuela",
     VT: "Vermont", WA: "Washington", WI: "Wisconsin", WV: "Virginie-Occidentale", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Basse-Californie", BS: "Basse-Californie du Sud", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexico", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "État de Mexico", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "République dominicaine", HT: "Haïti", JM: "Jamaïque", BH: "Bahamas"
   },
   it: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Samoa Americane", AZ: "Arizona", BC: "Columbia Britannica", CA: "California",
@@ -61,6 +65,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PE: "Isola del Principe Edoardo", PH: "Filippine", PR: "Porto Rico e Isole Vergini", QC: "Québec", RI: "Rhode Island", SC: "Carolina del Sud",
     SD: "Dakota del Sud", SK: "Saskatchewan", TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginia", VE: "Venezuela", VT: "Vermont",
     WA: "Washington", WI: "Wisconsin", WV: "Virginia Occidentale", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Bassa California", BS: "Bassa California del Sud", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Città del Messico", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Stato del Messico", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "Repubblica Dominicana", HT: "Haiti", JM: "Giamaica", BH: "Bahamas"
   },
   ru: {
     AB: "Альбе́рта", AK: "Аля́ска", AL: "Алаба́ма", AR: "Арка́нзас", AS: "Америка́нское Само́а", AZ: "Аризо́на", BC: "Брита́нская Колу́мбия", CA: "Калифо́рния",
@@ -73,6 +78,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PA: "Пенсильва́ния", PE: "О́стров При́нца Эдуа́рда", PH: "Филиппи́ны", PR: "Пуэ́рто-Ри́ко и Вирги́нские острова́", QC: "Квебе́к", RI: "Род-А́йленд",
     SC: "Ю́жная Кароли́на", SD: "Ю́жная Дако́та", SK: "Саска́чеван", TN: "Теннесси́", TX: "Теха́с", UT: "Ю́та", VA: "Вирги́ния", VE: "Венесуэ́ла",
     VT: "Вермо́нт", WA: "Вашингто́н", WI: "Виско́нсин", WV: "За́падная Вирги́ния", WY: "Вайо́минг",
+    AG: "Агуаскалье́нтес", BJ: "Ни́жняя Калифо́рния", BS: "Ю́жная Ни́жняя Калифо́рния", CP: "Кампе́че", CS: "Чья́пас", CH: "Чиуа́уа", CX: "Ме́хико", CF: "Коауи́ла", CL: "Коли́ма", DG: "Дура́нго", GT: "Гуанахуа́то", GR: "Герре́ро", HG: "Ида́льго", JA: "Хали́ско", MX: "Ме́хико (штат)", MC: "Мичоака́н", ML: "Море́лос", NA: "Наяри́т", NX: "Нуэ́во-Лео́н", OA: "Оаха́ка", PU: "Пуэ́бла", QT: "Кере́таро", QR: "Кинта́на-Ро́о", SP: "Сан-Луи́с-Потоси́", SI: "Синало́а", SO: "Соно́ра", TB: "Таба́ско", TM: "Тамаули́пас", TL: "Тласка́ла", VZ: "Веракру́с", YU: "Юката́н", ZA: "Сакате́кас", DR: "Доминика́нская Респу́блика", HT: "Гаи́ти", JM: "Яма́йка", BH: "Бага́мские острова́"
   },
   he: {
     AB: "אלברטה", AK: "אלסקה", AL: "אלבמה", AR: "ארקנסו", AS: "סמואה האמריקנית", AZ: "אריזונה", BC: "קולומביה הבריטית", CA: "קליפורניה",
@@ -84,6 +90,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     NY: "ניו יורק", OH: "אוהיו", OK: "אוקלהומה", ON: "אונטריו", OR: "אורגון", PA: "פנסילבניה", PE: "האי הנסיך אדוארד", PH: "הפיליפינים",
     PR: "פוארטו ריקו ואיי הבתולה", QC: "קוויבק", RI: "רוד איילנד", SC: "דרום קרוליינה", SD: "דרום דקוטה", SK: "סקצ׳ואן", TN: "טנסי", TX: "טקסס",
     UT: "יוטה", VA: "וירג׳יניה", VE: "ונצואלה", VT: "ורמונט", WA: "וושינגטון", WI: "ויסקונסין", WV: "מערב וירג׳יניה", WY: "ויומינג",
+    AG: "אגואסקליינטס", BJ: "באחה קליפורניה", BS: "באחה קליפורניה הדרומית", CP: "קמפצ׳ה", CS: "צ׳יאפס", CH: "צ׳יוואווה", CX: "מקסיקו סיטי", CF: "קואאווילה", CL: "קולימה", DG: "דורנגו", GT: "גואנחואטו", GR: "גררו", HG: "אידלגו", JA: "חליסקו", MX: "מדינת מקסיקו", MC: "מיצ׳ואקאן", ML: "מורלוס", NA: "נאיאריט", NX: "נואבו לאון", OA: "אואחאקה", PU: "פואבלה", QT: "קרטרו", QR: "קינטנה רו", SP: "סן לואיס פוטוסי", SI: "סינלואה", SO: "סונורה", TB: "טבסקו", TM: "טמאוליפס", TL: "טלסקלה", VZ: "וראקרוס", YU: "יוקטן", ZA: "סקטקס", DR: "הרפובליקה הדומיניקנית", HT: "האיטי", JM: "ג׳מייקה", BH: "איי בהאמה"
   },
   oe: {
     AB: "Albeorta", AK: "Alasca", AL: "Alabama", AR: "Arcansæs", AS: "Americanisc Samoa", AZ: "Arizona", BC: "Brytisc Columbia", CA: "Californea",
@@ -96,6 +103,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PH: "Filippinas", PR: "Rīce Port and Mædenīegland", QC: "Cwebec", RI: "Rōd Ieg", SC: "Sūð Carolin", SD: "Sūð Dacota", SK: "Saskatcewan",
     TN: "Tennessea", TX: "Texas", UT: "Utahia", VA: "Fǣmnland", VE: "Venesuela", VT: "Grēnedūn", WA: "Wæscingtūn", WI: "Visconsinia",
     WV: "Westfǣmnland", WY: "Wyominga",
+    AG: "Aguascalientes", BJ: "California Niþera", BS: "California Niþera Sūþ", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexicoburg", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Mexicorīce", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nīwe Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "Sanctus Ludovicus Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominicanisc Cynewīse", HT: "Haiti", JM: "Iamaica", BH: "Bahamaīeg"
   },
   ko: {
     AB: "앨버타", AK: "알래스카", AL: "앨라배마", AR: "아칸소", AS: "아메리칸사모아", AZ: "애리조나", BC: "브리티시컬럼비아", CA: "캘리포니아",
@@ -109,6 +117,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "푸에르토리코·버진아일랜드", QC: "퀘벡", RI: "로드아일랜드", SC: "사우스캐롤라이나", SD: "사우스다코타", SK: "서스캐처원",
     TN: "테네시", TX: "텍사스", UT: "유타", VA: "버지니아", VE: "베네수엘라", VT: "버몬트", WA: "워싱턴", WI: "위스콘신",
     WV: "웨스트버지니아", WY: "와이오밍",
+    AG: "아과스칼리엔테스", BJ: "바하칼리포르니아", BS: "바하칼리포르니아수르", CP: "캄페체", CS: "치아파스", CH: "치와와", CX: "멕시코시티", CF: "코아우일라", CL: "콜리마", DG: "두랑고", GT: "과나후아토", GR: "게레로", HG: "이달고", JA: "할리스코", MX: "멕시코주", MC: "미초아칸", ML: "모렐로스", NA: "나야리트", NX: "누에보레온", OA: "오아하카", PU: "푸에블라", QT: "케레타로", QR: "킨타나로오", SP: "산루이스포토시", SI: "시날로아", SO: "소노라", TB: "타바스코", TM: "타마울리파스", TL: "틀락스칼라", VZ: "베라크루스", YU: "유카탄", ZA: "사카테카스", DR: "도미니카 공화국", HT: "아이티", JM: "자메이카", BH: "바하마"
   },
   ja: {
     AB: "アルバータ", AK: "アラスカ", AL: "アラバマ", AR: "アーカンソー", AS: "アメリカ領サモア", AZ: "アリゾナ", BC: "ブリティッシュコロンビア", CA: "カリフォルニア",
@@ -122,6 +131,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "プエルトリコ・ヴァージン諸島", QC: "ケベック", RI: "ロードアイランド", SC: "サウスカロライナ", SD: "サウスダコタ", SK: "サスカチュワン",
     TN: "テネシー", TX: "テキサス", UT: "ユタ", VA: "バージニア", VE: "ベネズエラ", VT: "バーモント", WA: "ワシントン", WI: "ウィスコンシン",
     WV: "ウェストバージニア", WY: "ワイオミング",
+    AG: "アグアスカリエンテス", BJ: "バハ・カリフォルニア", BS: "バハ・カリフォルニア・スル", CP: "カンペチェ", CS: "チアパス", CH: "チワワ", CX: "メキシコシティ", CF: "コアウイラ", CL: "コリマ", DG: "ドゥランゴ", GT: "グアナフアト", GR: "ゲレーロ", HG: "イダルゴ", JA: "ハリスコ", MX: "メヒコ州", MC: "ミチョアカン", ML: "モレロス", NA: "ナヤリット", NX: "ヌエボ・レオン", OA: "オアハカ", PU: "プエブラ", QT: "ケレタロ", QR: "キンタナ・ロー", SP: "サン・ルイス・ポトシ", SI: "シナロア", SO: "ソノラ", TB: "タバスコ", TM: "タマウリパス", TL: "トラスカラ", VZ: "ベラクルス", YU: "ユカタン", ZA: "サカテカス", DR: "ドミニカ共和国", HT: "ハイチ", JM: "ジャマイカ", BH: "バハマ"
   },
   tl: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Amerikanong Samoa", AZ: "Arizona", BC: "British Columbia", CA: "California",
@@ -135,6 +145,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Puerto Rico at Kapuluang Birhen", QC: "Quebec", RI: "Rhode Island", SC: "Timog Carolina", SD: "Timog Dakota", SK: "Saskatchewan",
     TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginia", VE: "Venezuela", VT: "Vermont", WA: "Washington", WI: "Wisconsin",
     WV: "Kanlurang Virginia", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Baja California", BS: "Baja California Sur", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Lungsod ng Mexico", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Estado ng Mexico", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "Republika Dominikana", HT: "Haití", JM: "Jamaica", BH: "Bahamas"
   },
   haw: {
     AB: "ʻAlapeka", AK: "ʻAlaska", AL: "ʻAlapama", AR: "ʻAlekanekona", AS: "Kāmoa ʻAmelika", AZ: "ʻAlizona", BC: "Kolumepia Pelekāne", CA: "Kaleponi",
@@ -148,6 +159,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Pokoliko a me nā Mokupuni Wilikina", QC: "Kepeka", RI: "Lokaikana", SC: "Kalolaina Hema", SD: "Kakoka Hema", SK: "Kakakewana",
     TN: "Kenekī", TX: "Kekeka", UT: "ʻIuka", VA: "Wilikinia", VE: "Wenezuela", VT: "Wemona", WA: "Wakinekona", WI: "Wikonekina",
     WV: "Wilikinia Komohana", WY: "Waiomina",
+    AG: "ʻAkuasakalieneke", BJ: "Kaleponi Haʻahaʻa", BS: "Kaleponi Haʻahaʻa Hema", CP: "Kampeke", CS: "Kiapa", CH: "Kiwawa", CX: "Kulanakauhale Mekiko", CF: "Koahuila", CL: "Kolima", DG: "Dulanago", GT: "Guanahuato", GR: "Gerero", HG: "Hidalako", JA: "Haliko", MX: "Mokuʻāina Mekiko", MC: "Mikoakana", ML: "Morelo", NA: "Nayarita", NX: "Nuevo Leona", OA: "Oahaka", PU: "Puepela", QT: "Keretaro", QR: "Kintana Roo", SP: "San Lui Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabako", TM: "Tamaulipa", TL: "Talakala", VZ: "Welakulu", YU: "Iukatana", ZA: "Sakatekasa", DR: "Lepupalika Dominika", HT: "Haiki", JM: "Iameka", BH: "Bahama"
   },
   zh: {
     AB: "艾伯塔", AK: "阿拉斯加", AL: "亚拉巴马", AR: "阿肯色", AS: "美属萨摩亚", AZ: "亚利桑那", BC: "不列颠哥伦比亚", CA: "加利福尼亚",
@@ -161,6 +173,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "波多黎各和维尔京群岛", QC: "魁北克", RI: "罗得岛", SC: "南卡罗来纳", SD: "南达科他", SK: "萨斯喀彻温",
     TN: "田纳西", TX: "得克萨斯", UT: "犹他", VA: "弗吉尼亚", VE: "委内瑞拉", VT: "佛蒙特", WA: "华盛顿", WI: "威斯康星",
     WV: "西弗吉尼亚", WY: "怀俄明",
+    AG: "阿瓜斯卡连特斯", BJ: "下加利福尼亚", BS: "南下加利福尼亚", CP: "坎佩切", CS: "恰帕斯", CH: "奇瓦瓦", CX: "墨西哥城", CF: "科阿韦拉", CL: "科利马", DG: "杜兰戈", GT: "瓜纳华托", GR: "格雷罗", HG: "伊达尔戈", JA: "哈利斯科", MX: "墨西哥州", MC: "米却肯", ML: "莫雷洛斯", NA: "纳亚里特", NX: "新莱昂", OA: "瓦哈卡", PU: "普埃布拉", QT: "克雷塔罗", QR: "金塔纳罗奥", SP: "圣路易斯波托西", SI: "锡那罗亚", SO: "索诺拉", TB: "塔巴斯科", TM: "塔毛利帕斯", TL: "特拉斯卡拉", VZ: "韦拉克鲁斯", YU: "尤卡坦", ZA: "萨卡特卡斯", DR: "多米尼加共和国", HT: "海地", JM: "牙买加", BH: "巴哈马"
   },
   py: {
     AB: "Ài bó tǎ", AK: "Ā lā sī jiā", AL: "Yà lā bā mǎ", AR: "Ā kěn sè", AS: "Měi shǔ sà mó yà", AZ: "Yà lì sāng nà",
@@ -177,6 +190,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     RI: "Luó dé dǎo", SC: "Nán kǎ luó lái nà", SD: "Nán dá kē tā", SK: "Sà sī kā chè wēn", TN: "Tián nà xī",
     TX: "Dé kè sà sī", UT: "Yóu tā", VA: "Fú jí ní yà", VE: "Wěi nèi ruì lā", VT: "Fó méng tè", WA: "Huá shèng dùn",
     WI: "Wēi sī kāng xīng", WV: "Xī fú jí ní yà", WY: "Huái é míng",
+    AG: "Ā guā sī kǎ lián tè sī", BJ: "Xià jiā lì fú ní yà", BS: "Nán xià jiā lì fú ní yà", CP: "Kǎn pèi qiè", CS: "Qià pà sī", CH: "Qí wǎ wǎ", CX: "Mò xī gē chéng", CF: "Kē ā wéi lā", CL: "Kē lì mǎ", DG: "Dù lán gē", GT: "Guā nà huá tuō", GR: "Gé léi luó", HG: "Yī dá ěr gē", JA: "Hā lì sī kē", MX: "Mò xī gē zhōu", MC: "Mǐ què kěn", ML: "Mò léi luò sī", NA: "Nà yà lǐ tè", NX: "Xīn lái áng", OA: "Wǎ hā kǎ", PU: "Pǔ āi bù lā", QT: "Kè léi tǎ luó", QR: "Jīn tǎ nà luó ào", SP: "Shèng lù yì sī bō tuō xī", SI: "Xī nà luó yà", SO: "Suǒ nuò lā", TB: "Tǎ bā sī kē", TM: "Tǎ máo lì pà sī", TL: "Tè lā sī kǎ lā", VZ: "Wéi lā kè lǔ sī", YU: "Yóu kǎ tǎn", ZA: "Sà kǎ tè kǎ sī", DR: "Duō mǐ ní jiā gòng hé guó", HT: "Hǎi dì", JM: "Yá mǎi jiā", BH: "Bā hā mǎ"
   },
   pt: {
     AB: "Alberta", AK: "Alasca", AL: "Alabama", AR: "Arkansas", AS: "Samoa Americana", AZ: "Arizona",
@@ -192,6 +206,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Porto Rico e Ilhas Virgens", QC: "Quebec", RI: "Rhode Island", SC: "Carolina do Sul", SD: "Dakota do Sul",
     SK: "Saskatchewan", TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virgínia", VE: "Venezuela", VT: "Vermont",
     WA: "Washington", WI: "Wisconsin", WV: "Virgínia Ocidental", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Baixa Califórnia", BS: "Baixa Califórnia do Sul", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Cidade do México", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Estado do México", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "República Dominicana", HT: "Haiti", JM: "Jamaica", BH: "Bahamas"
   },
   nl: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Amerikaans-Samoa", AZ: "Arizona",
@@ -207,6 +222,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     RI: "Rhode Island", SC: "Zuid-Carolina", SD: "Zuid-Dakota", SK: "Saskatchewan", TN: "Tennessee", TX: "Texas",
     UT: "Utah", VA: "Virginië", VE: "Venezuela", VT: "Vermont", WA: "Washington", WI: "Wisconsin", WV: "West-Virginië",
     WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Neder-Californië", BS: "Zuid-Neder-Californië", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexico-Stad", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Mexico (staat)", MC: "Michoacán", ML: "Morelos", NA: "Nayarit", NX: "Nuevo León", OA: "Oaxaca", PU: "Puebla", QT: "Querétaro", QR: "Quintana Roo", SP: "San Luis Potosí", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatán", ZA: "Zacatecas", DR: "Dominicaanse Republiek", HT: "Haïti", JM: "Jamaica", BH: "Bahama's"
   },
   sco: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "American Samoa", AZ: "Arizona",
@@ -222,6 +238,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     QC: "Quebec", RI: "Rhode Island", SC: "Sooth Carolina", SD: "Sooth Dakota", SK: "Saskatchewan", TN: "Tennessee",
     TX: "Texas", UT: "Utah", VA: "Virginia", VE: "Venezuela", VT: "Vermont", WA: "Washington", WI: "Wisconsin",
     WV: "Wast Virginia", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Baja California", BS: "Baja California Sur", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexico Ceety", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "State o Mexico", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nuevo Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "San Luis Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominican Republic", HT: "Haiti", JM: "Jamaica", BH: "The Bahamas"
   },
   chr: {
     AB: "ᎠᎵᏇᎵᏔ", AK: "ᎠᎳᏍᎧ", AL: "ᎠᎳᏆᎹ", AR: "ᎠᎵᎧᏂᏐ", AS: "ᎠᎺᎵᎧᏂ ᏌᎼᎠ", AZ: "ᎠᎵᏐᎾ", BC: "ᏈᎵᏘᏏ ᎪᎳᎻᏈᎠ", CA: "ᎧᎵᏬᎵᏂᏯ",
@@ -234,6 +251,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "ᏇᎵᏙ ᎵᎪ ᎠᎴ ᏪᎵᏥᏂ ᎠᏱᎳᏂᏗᏍ", QC: "ᏈᏇᎩ", RI: "ᎶᏗ ᎠᏱᎳᏂᏗ", SC: "ᏧᎦᎾᏮ ᎧᎶᎳᏱᎾ", SD: "ᏧᎦᎾᏮ ᏓᎪᏔ", SK: "ᏌᏍᎧᏤᏩᏂ", TN: "ᏔᎾᏏ",
     TX: "ᏖᎧᏍ", UT: "ᏳᏔ", VA: "ᏪᎵᏥᏂᏯ", VE: "ᏪᏁᏑᏪᎳ", VT: "ᏪᎵᎼᏂᏘ", WA: "ᏩᏏᏂᏔᏂ", WI: "ᏫᏍᎧᏂᏏᏂ", WV: "ᏭᏕᎵᎬ ᏪᎵᏥᏂᏯ",
     WY: "ᏩᏱᎣᎻᏂ",
+    AG: "ᎠᏆᏍᎧᎵᏰᏂᏖᏍ", BJ: "ᏆᏣ ᎧᎵᏬᏂᏯ", BS: "ᏧᎦᎾᏮ ᏆᏣ ᎧᎵᏬᏂᏯ", CP: "ᎧᎻᏇᏤ", CS: "ᏥᎠᏆᏍ", CH: "ᏥᏩᏩ", CX: "ᎺᏏᎪ ᎦᏚᎲ", CF: "ᎪᎠᏫᎳ", CL: "ᎪᎵᎹ", DG: "ᏚᎳᏂᎪ", GT: "ᏆᎾᏩᏙ", GR: "ᎨᎴᎶ", HG: "ᎢᏓᎵᎪ", JA: "ᏣᎵᏍᎪ", MX: "ᎺᏏᎪ ᎠᏰᎵ", MC: "ᎻᏦᎠᎧᏂ", ML: "ᎼᎴᎶᏍ", NA: "ᎾᏯᎵᏘ", NX: "ᎢᏤ ᎴᎣᏂ", OA: "ᎣᎠᏩᎧ", PU: "ᏋᏪᏩ", QT: "ᎨᎴᏔᎶ", QR: "ᎩᏂᏔᎾ Ꮇ", SP: "ᏌᏂ ᎷᏫᏍ ᏉᏙᏏ", SI: "ᏏᎾᎶᎠ", SO: "ᏐᏃᎳ", TB: "ᏔᏆᏍᎪ", TM: "ᏔᎹᎤᎵᏆᏍ", TL: "ᏝᏍᎧᎳ", VZ: "ᏪᎳᎫᎵᏍ", YU: "ᏳᎧᏔᏂ", ZA: "ᏌᎧᏖᎧᏍ", DR: "ᏙᎻᏂᎧ ᏍᎦᏚᎩ", HT: "ᎭᏱᏘ", JM: "ᏣᎺᎢᎧ", BH: "ᏆᎭᎹ"
   },
   jam: {
     AB: "Alboerta", AK: "Alaska", AL: "Alabama", AR: "Aakansaa", AS: "Merikan Samowa", AZ: "Arizuona",
@@ -248,6 +266,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Puoto Riiko an Vojin Ailant", QC: "Kebek", RI: "Ruod Ailant", SC: "Sout Kyaralaina", SD: "Sout Dakuota",
     SK: "Saskachuan", TN: "Tenesii", TX: "Teksas", UT: "Yuuta", VA: "Vojinya", VE: "Veneswelia", VT: "Voermant",
     WA: "Washintan", WI: "Wiskansin", WV: "Wes Vojinya", WY: "Waioming",
+    AG: "Aguascalientes", BJ: "Baja Kalifoernya", BS: "Baja Kalifoernya Sout", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Meksiko Siti", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Stiet a Meksiko", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nuevo Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "San Luis Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominikan Ripoblik", HT: "Ayti", JM: "Jamieka", BH: "Di Bahama"
   },
   gul: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "American Samoa", AZ: "Arizona",
@@ -263,6 +282,7 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     PR: "Puerto Rico an de Virgin Islan dem", QC: "Quebec", RI: "Rhode Islan", SC: "Sout Carolina", SD: "Sout Dakota",
     SK: "Saskatchewan", TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginia", VE: "Venezuela", VT: "Vermont",
     WA: "Washington", WI: "Wisconsin", WV: "Wes Virginia", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Baja California", BS: "Baja California Sur", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexico City", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "State ob Mexico", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nuevo Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "San Luis Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominican Republic", HT: "Haiti", JM: "Jamaica", BH: "De Bahamas"
   },
   aave: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "American Samoa", AZ: "Arizona",
@@ -278,5 +298,6 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     QC: "Quebec", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", SK: "Saskatchewan", TN: "Tennessee",
     TX: "Texas", UT: "Utah", VA: "Virginia", VE: "Venezuela", VT: "Vermont", WA: "Washington", WI: "Wisconsin",
     WV: "West Virginia", WY: "Wyoming",
+    AG: "Aguascalientes", BJ: "Baja California", BS: "Baja California Sur", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexico City", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "State of Mexico", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nuevo Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "San Luis Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominican Republic", HT: "Haiti", JM: "Jamaica", BH: "The Bahamas"
   },
 };

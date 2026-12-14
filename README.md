@@ -6,7 +6,7 @@ Interactive simulator for the US House, Senate and Electoral College: eight pres
 sizes (50 to 100,000), five electoral systems, editable parties on a three-axis ideology
 model, and premade district maps: the real 2024 districts at 435 seats, and maps drawn from
 ~164,000 precincts (slight lean toward each state's 2021 redistricting party) for every other
-size, plus maps for the 21 Expanded-US places from their own precinct equivalents.
+size, plus maps for the 57 Expanded-US places from their own precinct equivalents.
 
 ## Languages and themes
 
@@ -113,7 +113,7 @@ and draws each surface as a texture cut into triangle strips, which looks like t
 `studio.ts` paints the set and the people (`people.ts`, from the same SVG drawings), `hud.ts` the
 graphics over it, `particles.ts` the confetti and fireworks. The camera flies between a wide shot, the
 wall, the floor map and the desk, following whoever is speaking. With **Expanded America** on, the
-floor map, the rising states and the wall include the 21 extra places. Over it: the electoral vote
+floor map, the rising states and the wall include the 57 extra places. Over it: the electoral vote
 race, the clock, the lower third, the results crawl, the **Theo Cam** (his face, up close, with a
 coffee counter) and the projection graphics: a big tilted panel that flies in with the race on a tab,
 a "projected winner" banner, the winner's name in huge type, party and flip tags, the portrait with a
@@ -235,7 +235,7 @@ src/
                  catalog, one file per language, places.ts place names
   theme/themes.ts  theme colours, fonts and canvas colours; applied as CSS variables
   data/
-    base.ts          states, DC, 21 Expanded-US places; built-in parties (generated)
+    base.ts          states, DC, 57 Expanded-US places; built-in parties (generated)
     redistricting.ts who controlled 2021 redistricting in each state
     midterm2026.ts   2026 House vote by state (The Green Papers, unofficial, read Dec 1, 2026)
     expandedGeo.json shapes for Expanded-US places (from the original app)
@@ -331,11 +331,18 @@ Expanded-US sources: Elections Canada (2021 polling divisions via ftp.maps.canad
 44th general election poll-by-poll results), US Census Bureau TIGER 2023 county subdivisions
 (Puerto Rico, Virgin Islands, Guam, Northern Mariana Islands, American Samoa), geoBoundaries
 gbOpen (Japan ADM2, South Korea ADM3, North Korea ADM2, Philippines ADM3, Cuba ADM2,
-Venezuela ADM2, Greenland ADM1; CC BY / ODbL as listed per file), Kontur Population 2023
+Venezuela ADM2, Greenland ADM1, Mexico ADM1 states and ADM2 municipios, Dominican Republic
+ADM1/ADM2, Haiti ADM1/ADM3, Jamaica ADM1/ADM2, the Bahamas ADM1/ADM2; CC BY / ODbL as listed
+per file), Kontur Population 2023
 (H3 hexagons, CC BY 4.0, via HDX). The map view of an expanded place draws level-1
 divisions as counties and level-2 as precincts (Canada: StatCan economic regions and
 census subdivisions, not the 293 census divisions; Greenland: municipalities only;
-American Samoa and the US Virgin Islands from the TIGER shapes already on the map).
+Mexico: each state is its own place, and its municipios are both the county and the
+precinct; the Dominican Republic, Jamaica and the Bahamas use the next admin level
+as precincts, Haiti its communes; American Samoa and the US Virgin Islands from the
+TIGER shapes already on the map). Mexican decade populations are the 2020 census
+scaled by Mexico's national population, not each state's own historical census, and
+the leans are modelled.
 Cities, towns and roads are Natural Earth 1:10m (public domain), toggled from the
 map and not part of a scenario. Votes stay on the existing units; district plans are
 not rebuilt.

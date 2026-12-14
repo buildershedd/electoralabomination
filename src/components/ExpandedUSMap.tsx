@@ -71,8 +71,14 @@ const MAIN_US_ABBRS = Array.from(
 const CANADA_ABBRS = [
   "AB", "BC", "MB", "NB", "NL", "NS", "NT", "ON", "PE", "QC", "SK",
 ];
-// Off-shore entities now drawn directly on the main map (no longer insets).
-const MAIN_OFFSHORE_ABBRS = ["CU", "PR", "GL"];
+// Off-shore entities drawn on the main map. Mexico's states and the Caribbean
+// sit in the same Albers frame; fitExtent scales the panel to include them.
+const MEXICO_ABBRS = [
+  "AG", "BJ", "BS", "CP", "CS", "CH", "CX", "CF", "CL", "DG", "GT", "GR", "HG", "JA", "MX", "MC",
+  "ML", "NA", "NX", "OA", "PU", "QT", "QR", "SP", "SI", "SO", "TB", "TM", "TL", "VZ", "YU", "ZA",
+];
+const CARIB_ABBRS = ["DR", "HT", "JM", "BH"];
+const MAIN_OFFSHORE_ABBRS = ["CU", "PR", "GL", ...MEXICO_ABBRS, ...CARIB_ABBRS];
 
 // ─── Panel definitions ────────────────────────────────────────────────────────
 

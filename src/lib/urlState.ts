@@ -208,7 +208,7 @@ const VALID_METHODS: readonly AllocationMethod[] = ["PR", "FPTP", "MIXED", "WTA"
 /** Valid language codes. */
 const VALID_LANGS: readonly Lang[] = ["en", "es", "de", "la", "fr", "it", "ru", "he", "oe"];
 /** Valid house sizes (standard + expanded-mode presets). */
-const VALID_HOUSE_SIZES: readonly number[] = [50, 71, 100, 435, 500, 538, 1000, 11048, EXPANDED_WYOMING_RULE_SIZE, 100000];
+const VALID_HOUSE_SIZES: readonly number[] = [50, 71, 107, 100, 435, 500, 538, 1000, 11048, EXPANDED_WYOMING_RULE_SIZE, 100000];
 const EQUAL_STATE_SIZES: readonly number[] = [100, 500, 1000];
 /** Ideology axis range. */
 const COORD_MIN = -3;

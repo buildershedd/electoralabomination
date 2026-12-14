@@ -54,10 +54,12 @@ squeeze, 1 is the real world, 2 is double.
 
 ## Places: Expanded America
 
-**Expanded America** adds 21 more places as if they had joined the Union: Canada's provinces and
-territories, Puerto Rico and the US Virgin Islands, Guam and the Northern Mariana Islands, American
-Samoa, Cuba, Greenland, Japan, North and South Korea, the Philippines and Venezuela. Each has its own
-population, ideology, precinct-equivalents and district maps, on an inset map.
+**Expanded America** adds 57 more places as if they had joined the Union: Canada's provinces and
+territories, Mexico's 32 states, Puerto Rico and the US Virgin Islands, Guam and the Northern Mariana
+Islands, American Samoa, Cuba, the Dominican Republic, Haiti, Jamaica, the Bahamas, Greenland, Japan,
+North and South Korea, the Philippines and Venezuela. Each has its own population, ideology, and
+counties and precincts. Premade district plans exist for the original places; Mexico and the
+Caribbean use modelled districts until a plan is drawn.
 
 ## Uniform swing
 

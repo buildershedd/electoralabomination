@@ -68,7 +68,8 @@ test("only preset House sizes: custom sizes snap to the nearest one", () => {
   assert.equal(nearestPreset(440, false), 435);
   assert.equal(nearestPreset(3000, false), 1000);
   assert.equal(nearestPreset(60000, false), 100000);
-  assert.equal(nearestPreset(80, true), 71);
+  assert.equal(sizePresets(true)[0].n, 107);
+  assert.equal(nearestPreset(80, true), 100);
 });
 
 test("PR, parallel and WTA sum to house size; MMP may add overhang", () => {
@@ -80,9 +81,9 @@ test("PR, parallel and WTA sum to house size; MMP may add overhang", () => {
   assert.equal(m.totalSeats, 435 + over);
 });
 
-test("Senate has 100 seats; with expanded US 142", () => {
+test("Senate has 100 seats; with expanded US 214", () => {
   assert.equal(sim.run(S({ chamber: "senate" })).totalSeats, 100);
-  assert.equal(sim.run(S({ chamber: "senate", expanded: true })).totalSeats, 142);
+  assert.equal(sim.run(S({ chamber: "senate", expanded: true })).totalSeats, 214);
 });
 
 test("divisor methods", () => {

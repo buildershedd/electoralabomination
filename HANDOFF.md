@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-13 — Grok: Mexico and the Caribbean on the Expanded map
+
+- Test branch `test/mexico-caribbean` (not main). Mexico is 32 places, the states plus Mexico City, not one country. The Dominican Republic, Haiti, Jamaica and the Bahamas are one place each.
+- Counties and precincts are geoBoundaries gbOpen, drawn on the same unclipped Albers as Cuba. A Mexican municipio is both the county and the precinct. The Dominican Republic, Jamaica and the Bahamas use the next admin level as precincts; Haiti uses its communes.
+- 2020 populations are the INEGI census and national counts. Earlier Mexican decades are that census scaled by Mexico's national population, not each state's own census. Caribbean decade figures are rounded national estimates. Leans are modelled, not a real election.
+- No premade district bundles for the new places, and the old Expanded bundles no longer match the new apportionment. The app uses modelled districts there. Data repo not published.
+
 ## 2026-12-12 — Grok: release 3.4.1
 
 - GitHub release `v3.4.1`: Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK (versionCode 20), and the owner's native Mac DMG as `electoral-abomination-3.4.1-mac-native.dmg`.

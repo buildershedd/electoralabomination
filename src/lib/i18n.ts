@@ -309,11 +309,11 @@ const en: Record<MessageKey, string> = {
   fullscreenEnter: "Fullscreen",
   fullscreenExit: "Exit fullscreen",
   expandedSection: "Expanded US",
-  expandedQuestion: "Include 71 entities?",
+  expandedQuestion: "Include 107 entities?",
   expandedDesc:
-    "Adds 10 Canadian provinces, the merged Northern Territories, Puerto Rico & Virgin Islands, American Samoa, Guam & CNMI, Venezuela, Cuba, South Korea, North Korea, Japan, the Philippines, and Greenland to all modes. Wyoming Rule becomes {wyoming} seats. Frozen (2024) baseline falls back to synthetic for non-US entities.",
+    "Adds 10 Canadian provinces, the merged Northern Territories, Mexico's 32 states, Puerto Rico & Virgin Islands, American Samoa, Guam & CNMI, Venezuela, Cuba, the Dominican Republic, Haiti, Jamaica, the Bahamas, South Korea, North Korea, Japan, the Philippines, and Greenland to all modes. Wyoming Rule becomes {wyoming} seats. Frozen (2024) baseline falls back to synthetic for non-US entities.",
   expandedTitleOn: "Switch to standard 50-state mode",
-  expandedTitleOff: "Switch to 71-entity Expanded US mode",
+  expandedTitleOff: "Switch to 107-entity Expanded US mode",
   footer:
     "Illustrative model · Statewide vote shares synthesized from each state's PVI plus regional third-party baselines. Demographic profiles are approximate.",
   seatSingular: "seat",
@@ -518,11 +518,11 @@ const es: Record<MessageKey, string> = {
   fullscreenEnter: "Pantalla completa",
   fullscreenExit: "Salir de pantalla completa",
   expandedSection: "EE. UU. ampliado",
-  expandedQuestion: "¿Incluir 71 entidades?",
+  expandedQuestion: "¿Incluir 107 entidades?",
   expandedDesc:
-    "Añade 10 provincias canadienses, los Territorios del Norte unificados, Puerto Rico e Islas Vírgenes, Samoa Americana, Guam y NMI, Venezuela, Cuba, Corea del Sur, Corea del Norte, Japón, Filipinas y Groenlandia a todos los modos. La Regla de Wyoming pasa a {wyoming} escaños. La base fija (2024) usa la sintética para entidades no estadounidenses.",
+    "Añade 10 provincias canadienses, los Territorios del Norte unificados, los 32 estados de México, Puerto Rico e Islas Vírgenes, Samoa Americana, Guam y NMI, Venezuela, Cuba, la República Dominicana, Haití, Jamaica, las Bahamas, Corea del Sur, Corea del Norte, Japón, Filipinas y Groenlandia a todos los modos. La Regla de Wyoming pasa a {wyoming} escaños. La base fija (2024) usa la sintética para entidades no estadounidenses.",
   expandedTitleOn: "Cambiar al modo estándar de 50 estados",
-  expandedTitleOff: "Cambiar al modo ampliado de 71 entidades",
+  expandedTitleOff: "Cambiar al modo ampliado de 107 entidades",
   footer:
     "Modelo ilustrativo · Cuotas estatales sintetizadas a partir del PVI más bases regionales de terceros partidos. Perfiles demográficos aproximados.",
   seatSingular: "escaño",
@@ -727,11 +727,11 @@ const de: Record<MessageKey, string> = {
   fullscreenEnter: "Vollbild",
   fullscreenExit: "Vollbild beenden",
   expandedSection: "Erweiterte USA",
-  expandedQuestion: "71 Einheiten einbeziehen?",
+  expandedQuestion: "107 Einheiten einbeziehen?",
   expandedDesc:
-    "Fügt allen Modi 10 kanadische Provinzen, die zusammengelegten Nordterritorien, Puerto Rico und Jungferninseln, Amerikanisch-Samoa, Guam und NMI, Venezuela, Kuba, Südkorea, Nordkorea, Japan, die Philippinen und Grönland hinzu. Die Wyoming-Regel ergibt {wyoming} Sitze. Die fixierte Basis (2024) fällt für Nicht-US-Einheiten auf die synthetische zurück.",
+    "Fügt allen Modi 10 kanadische Provinzen, die zusammengelegten Nordterritorien, die 32 Bundesstaaten Mexikos, Puerto Rico und Jungferninseln, Amerikanisch-Samoa, Guam und NMI, Venezuela, Kuba, die Dominikanische Republik, Haiti, Jamaika, die Bahamas, Südkorea, Nordkorea, Japan, die Philippinen und Grönland hinzu. Die Wyoming-Regel ergibt {wyoming} Sitze. Die fixierte Basis (2024) fällt für Nicht-US-Einheiten auf die synthetische zurück.",
   expandedTitleOn: "Zum Standardmodus mit 50 Staaten wechseln",
-  expandedTitleOff: "Zum erweiterten Modus mit 71 Einheiten wechseln",
+  expandedTitleOff: "Zum erweiterten Modus mit 107 Einheiten wechseln",
   footer:
     "Illustratives Modell · Stimmenanteile aus dem PVI jedes Staates und regionalen Drittparteienbasislinien synthetisiert. Demografische Profile sind Näherungen.",
   seatSingular: "Sitz",
@@ -936,11 +936,11 @@ const la: Record<MessageKey, string> = {
   fullscreenEnter: "Tota Tabula",
   fullscreenExit: "Tabulam Relinquere",
   expandedSection: "Civitates Ampliatae",
-  expandedQuestion: "LXXI res includere?",
+  expandedQuestion: "CVII res includere?",
   expandedDesc:
-    "Addit omnibus modis X provincias Canadenses, Territoria Septentrionalia coniuncta, Portum Divitem et Insulas Virginum, Samoam Americanam, Guamam et CNMI, Venetiolam, Cubam, Coream Australem, Coream Septentrionalem, Iaponiam, Philippinas, et Groenlandiam. Regula Vyomingiae fit {wyoming} sedes. Fundamentum fixum (MMXXIV) ad syntheticum recurrit pro rebus non Americanis.",
+    "Addit omnibus modis X provincias Canadenses, Territoria Septentrionalia coniuncta, XXXII civitates Mexici, Portum Divitem et Insulas Virginum, Samoam Americanam, Guamam et CNMI, Venetiolam, Cubam, Rempublicam Dominicanam, Haitiam, Iamaicam, Bahamas, Coream Australem, Coream Septentrionalem, Iaponiam, Philippinas, et Groenlandiam. Regula Vyomingiae fit {wyoming} sedes. Fundamentum fixum (MMXXIV) ad syntheticum recurrit pro rebus non Americanis.",
   expandedTitleOn: "Ad modum normalem L civitatum mutare",
-  expandedTitleOff: "Ad modum ampliatum LXXI rerum mutare",
+  expandedTitleOff: "Ad modum ampliatum CVII rerum mutare",
   footer:
     "Modellum illustrativum · Partes suffragiorum ex PVI cuiusque civitatis et basibus regionalibus partium tertiarum syntheticæ sunt. Profilia demographica approximata sunt.",
   seatSingular: "sedes",
@@ -1148,11 +1148,11 @@ const fr: Record<MessageKey, string> = {
   fullscreenEnter: "Plein écran",
   fullscreenExit: "Quitter le plein écran",
   expandedSection: "États-Unis élargis",
-  expandedQuestion: "Inclure 71 entités ?",
+  expandedQuestion: "Inclure 107 entités ?",
   expandedDesc:
-    "Ajoute à tous les modes 10 provinces canadiennes, les Territoires du Nord fusionnés, Porto Rico et Îles Vierges, Samoa américaines, Guam et CNMI, Venezuela, Cuba, Corée du Sud, Corée du Nord, Japon, Philippines et Groenland. La règle du Wyoming devient {wyoming} sièges. La base figée (2024) revient à la base synthétique pour les entités non américaines.",
+    "Ajoute à tous les modes 10 provinces canadiennes, les Territoires du Nord fusionnés, les 32 États du Mexique, Porto Rico et Îles Vierges, Samoa américaines, Guam et CNMI, Venezuela, Cuba, la République dominicaine, Haïti, la Jamaïque, les Bahamas, Corée du Sud, Corée du Nord, Japon, Philippines et Groenland. La règle du Wyoming devient {wyoming} sièges. La base figée (2024) revient à la base synthétique pour les entités non américaines.",
   expandedTitleOn: "Passer au mode standard à 50 États",
-  expandedTitleOff: "Passer au mode élargi à 71 entités",
+  expandedTitleOff: "Passer au mode élargi à 107 entités",
   footer:
     "Modèle illustratif · Parts de vote calculées à partir du PVI de chaque État et des bases régionales des tiers partis. Les profils démographiques sont approximatifs.",
   seatSingular: "siège",
@@ -1361,11 +1361,11 @@ const it: Record<MessageKey, string> = {
   fullscreenEnter: "Schermo intero",
   fullscreenExit: "Esci da schermo intero",
   expandedSection: "USA estesi",
-  expandedQuestion: "Includere 71 entità?",
+  expandedQuestion: "Includere 107 entità?",
   expandedDesc:
-    "Aggiunge a tutte le modalità 10 province canadesi, i Territori del Nord unificati, Porto Rico e Isole Vergini, Samoa Americane, Guam e CNMI, Venezuela, Cuba, Corea del Sud, Corea del Nord, Giappone, Filippine e Groenlandia. La Regola del Wyoming diventa {wyoming} seggi. La base fissa (2024) ripiega su quella sintetica per le entità non statunitensi.",
+    "Aggiunge a tutte le modalità 10 province canadesi, i Territori del Nord unificati, i 32 stati del Messico, Porto Rico e Isole Vergini, Samoa Americane, Guam e CNMI, Venezuela, Cuba, la Repubblica Dominicana, Haiti, la Giamaica, le Bahamas, Corea del Sud, Corea del Nord, Giappone, Filippine e Groenlandia. La Regola del Wyoming diventa {wyoming} seggi. La base fissa (2024) ripiega su quella sintetica per le entità non statunitensi.",
   expandedTitleOn: "Passa alla modalità standard a 50 stati",
-  expandedTitleOff: "Passa alla modalità estesa a 71 entità",
+  expandedTitleOff: "Passa alla modalità estesa a 107 entità",
   footer:
     "Modello illustrativo · Quote di voto statewide sintetizzate dal PVI di ogni stato più le basi regionali dei partiti terzi. I profili demografici sono approssimativi.",
   seatSingular: "seggio",
@@ -1575,11 +1575,11 @@ const ru: Record<MessageKey, string> = {
   fullscreenEnter: "Полный экран",
   fullscreenExit: "Выйти из полного экрана",
   expandedSection: "Расширенные США",
-  expandedQuestion: "Включить 71 субъект?",
+  expandedQuestion: "Включить 107 субъектов?",
   expandedDesc:
-    "Добавляет во все режимы 10 канадских провинций, объединённые Северные территории, Пуэрто-Рико и Виргинские острова, Американское Самоа, Гуам и СМО, Венесуэлу, Кубу, Южную Корею, Северную Корею, Японию, Филиппины и Гренландию. Правило Вайоминга становится {wyoming} мест. Фиксированная база (2024) для не-американских субъектов использует синтетическую.",
+    "Добавляет во все режимы 10 канадских провинций, объединённые Северные территории, 32 штата Мексики, Пуэрто-Рико и Виргинские острова, Американское Самоа, Гуам и СМО, Венесуэлу, Кубу, Доминиканскую Республику, Гаити, Ямайку, Багамы, Южную Корею, Северную Корею, Японию, Филиппины и Гренландию. Правило Вайоминга становится {wyoming} мест. Фиксированная база (2024) для не-американских субъектов использует синтетическую.",
   expandedTitleOn: "Переключить на стандартный режим 50 штатов",
-  expandedTitleOff: "Переключить на расширенный режим 71 субъекта",
+  expandedTitleOff: "Переключить на расширенный режим 107 субъектов",
   footer:
     "Иллюстративная модель · Доли голосов синтезированы по PVI каждого штата с региональными базами третьих партий. Демографические профили приближённые.",
   seatSingular: "место",
@@ -1789,11 +1789,11 @@ const he: Record<MessageKey, string> = {
   fullscreenEnter: "מסך מלא",
   fullscreenExit: "יציאה ממסך מלא",
   expandedSection: "ארה״ב מורחבת",
-  expandedQuestion: "לכלול 71 ישויות?",
+  expandedQuestion: "לכלול 107 ישויות?",
   expandedDesc:
-    "מוסיף לכל המצבים 10 פרובינציות קנדיות, הטריטוריות הצפוניות המאוחדות, פוארטו ריקו ואיי הבתולה, סמואה האמריקנית, גואם ואיי מריאנה, ונצואלה, קובה, קוריאה הדרומית, קוריאה הצפונית, יפן, הפיליפינים וגרינלנד. כלל ויומינג הופך ל-{wyoming} מושבים. בסיס 2024 הקבוע חוזר לסינתטי עבור ישויות שאינן אמריקניות.",
+    "מוסיף לכל המצבים 10 פרובינציות קנדיות, הטריטוריות הצפוניות המאוחדות, 32 מדינות של מקסיקו, פוארטו ריקו ואיי הבתולה, סמואה האמריקנית, גואם ואיי מריאנה, ונצואלה, קובה, הרפובליקה הדומיניקנית, האיטי, ג׳מייקה, איי בהאמה, קוריאה הדרומית, קוריאה הצפונית, יפן, הפיליפינים וגרינלנד. כלל ויומינג הופך ל-{wyoming} מושבים. בסיס 2024 הקבוע חוזר לסינתטי עבור ישויות שאינן אמריקניות.",
   expandedTitleOn: "מעבר למצב הרגיל של 50 מדינות",
-  expandedTitleOff: "מעבר למצב המורחב של 71 ישויות",
+  expandedTitleOff: "מעבר למצב המורחב של 107 ישויות",
   footer:
     "מודל המחשה · נתחי ההצבעה הממלכתיים מסונתזים מה-PVI של כל מדינה בתוספת בסיסות אזוריות של מפלגות שלישיות. הפרופילים הדמוגרפיים הם קירוביים.",
   seatSingular: "מושב",
@@ -2002,11 +2002,11 @@ const oe: Record<MessageKey, string> = {
   fullscreenEnter: "Fulle Brǣdu",
   fullscreenExit: "Fulle Brǣdu forlǣtan",
   expandedSection: "Geīecte US",
-  expandedQuestion: "Befōn 71 þing?",
+  expandedQuestion: "Befōn 107 þing?",
   expandedDesc:
-    "Īecþ tō eallum wīsum 10 Canadisce scīra, þā geanlǣhtan Norþernan Land, Rīce Port and Mædenīegland, Americanisc Samoa, Guam and CNMI, Venesuela, Cuba, Sūþ Corea, Norþ Corea, Iapan, Filippinas, and Grēnland. Wyoming-regol wierþ {wyoming} setl. Þæt fæste (2024) grund gæþ tō þām cræftlican for un-Americaniscum þingum.",
+    "Īecþ tō eallum wīsum 10 Canadisce scīra, þā geanlǣhtan Norþernan Land, XXXII Mexica rīcu, Rīce Port and Mædenīegland, Americanisc Samoa, Guam and CNMI, Venesuela, Cuba, Dominicanisce Cynewīsan, Haiti, Iamaican, Bahamaīeg, Sūþ Corea, Norþ Corea, Iapan, Filippinas, and Grēnland. Wyoming-regol wierþ {wyoming} setl. Þæt fæste (2024) grund gæþ tō þām cræftlican for un-Americaniscum þingum.",
   expandedTitleOn: "Hweorfan tō þām gewunelican 50-scīr-wīsan",
-  expandedTitleOff: "Hweorfan tō þām geīecten 71-þing-wīsan",
+  expandedTitleOff: "Hweorfan tō þām geīecten 107-þing-wīsan",
   footer:
     "Gescēawunglic gemete · Scīra cwiscuras of ǣlcre scīre PVI and scīrgemǣru þriddan geferrǣdena grundum geworht. Mennisclic gemetu synd tōweardlic.",
   seatSingular: "setl",

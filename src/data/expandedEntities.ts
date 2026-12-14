@@ -1,5 +1,5 @@
 /**
- * "Expanded US" mode — all 71 entities (50 states + DC + 21 new
+ * "Expanded US" mode — all 108 entities (50 states + DC + 57 new
  * territories / provinces / nations) with ideology positions, axis
  * importances, populations, demographics, and apportionment helpers.
  * The three Canadian northern territories (NWT + Nunavut + Yukon) are
@@ -50,10 +50,47 @@ export const EXPANDED_STATE_POSITIONS: Record<string, [number, number, number]> 
   KR: [ 1.0, -1.0,  0.5], JP: [ 1.5, -1.5,  0.5],
   // New entities (user-specified)
   GL: [ 0.5,  1.5,  1.0], PH: [ 0.5, -1.5, -0.5], KP: [-2.0,  2.5,  2.0],
+  // Mexico's states, modelled (not a certified election)
+  BJ: [-0.5, 0.0, -0.5],
+  SO: [0.5, 0.5, 0.5],
+  CH: [0.5, 0.5, 0.5],
+  CF: [0.5, 0.5, 0.5],
+  NX: [1.0, 0.5, 1.0],
+  TM: [0.5, 0.5, 0.5],
+  BS: [0.0, 0.0, 0.0],
+  SI: [0.0, 0.0, 0.0],
+  DG: [0.5, 0.5, 0.5],
+  ZA: [0.0, 0.0, 0.0],
+  NA: [0.0, 0.0, 0.0],
+  AG: [0.5, 0.5, 0.5],
+  JA: [0.5, 0.5, 0.5],
+  CL: [0.0, 0.0, 0.0],
+  MC: [-0.5, 0.0, -0.5],
+  SP: [0.5, 0.5, 0.5],
+  GT: [1.0, 0.5, 1.0],
+  QT: [1.0, 0.5, 1.0],
+  HG: [-0.5, 0.0, -0.5],
+  MX: [-1.0, -0.5, -1.0],
+  CX: [-2.0, -1.0, -2.0],
+  ML: [-1.0, -0.5, -1.0],
+  TL: [-0.5, 0.0, -0.5],
+  PU: [-0.5, 0.0, -0.5],
+  VZ: [-0.5, 0.0, -0.5],
+  GR: [-1.0, -0.5, -1.0],
+  OA: [-1.0, -0.5, -1.0],
+  TB: [-1.5, -0.5, -1.5],
+  CS: [-1.0, -0.5, -1.0],
+  CP: [-0.5, 0.0, -0.5],
+  YU: [0.0, 0.0, 0.0],
+  QR: [0.0, 0.0, 0.0],
+  DR: [-0.5, 0.0, -0.5],
+  HT: [-0.5, 0.0, -0.5],
+  JM: [0.0, 0.0, 0.0],
+  BH: [0.5, 0.5, 0.5],
 };
 
 // ---------------------------------------------------------------------------
-// Axis importances [econImp, diplImp, cultImp] for all 71 entities
+// Axis importances [econImp, diplImp, cultImp] for all 108 entities
 // ---------------------------------------------------------------------------
 export const EXPANDED_STATE_IMPORTANCES: Record<string, [number, number, number]> = {
   // US states — from the user's expandedUSImportances table
@@ -89,10 +126,46 @@ export const EXPANDED_STATE_IMPORTANCES: Record<string, [number, number, number]
   KR: [2.5, 2.5, 2.0], JP: [2.5, 2.5, 2.0],
   // New entities (user-specified; importances may be negative as given)
   GL: [2.0, 2.0, 2.5], PH: [2.0, -1.0, -0.5], KP: [-1.5, 2.5, 2.5],
+  BJ: [2.0, 1.5, 2.0],
+  SO: [2.0, 1.5, 2.0],
+  CH: [2.0, 1.5, 2.0],
+  CF: [2.0, 1.5, 2.0],
+  NX: [2.0, 1.5, 2.0],
+  TM: [2.0, 1.5, 2.0],
+  BS: [2.0, 1.5, 2.0],
+  SI: [2.0, 1.5, 2.0],
+  DG: [2.0, 1.5, 2.0],
+  ZA: [2.0, 1.5, 2.0],
+  NA: [2.0, 1.5, 2.0],
+  AG: [2.0, 1.5, 2.0],
+  JA: [2.0, 1.5, 2.0],
+  CL: [2.0, 1.5, 2.0],
+  MC: [2.0, 1.5, 2.0],
+  SP: [2.0, 1.5, 2.0],
+  GT: [2.0, 1.5, 2.0],
+  QT: [2.0, 1.5, 2.0],
+  HG: [2.0, 1.5, 2.0],
+  MX: [2.0, 1.5, 2.0],
+  CX: [2.0, 1.5, 2.0],
+  ML: [2.0, 1.5, 2.0],
+  TL: [2.0, 1.5, 2.0],
+  PU: [2.0, 1.5, 2.0],
+  VZ: [2.0, 1.5, 2.0],
+  GR: [2.0, 1.5, 2.0],
+  OA: [2.0, 1.5, 2.0],
+  TB: [2.0, 1.5, 2.0],
+  CS: [2.0, 1.5, 2.0],
+  CP: [2.0, 1.5, 2.0],
+  YU: [2.0, 1.5, 2.0],
+  QR: [2.0, 1.5, 2.0],
+  DR: [2.0, 1.5, 2.0],
+  HT: [2.0, 1.5, 2.0],
+  JM: [2.0, 1.5, 2.0],
+  BH: [2.0, 1.5, 2.0],
 };
 
 // ---------------------------------------------------------------------------
-// Populations for ALL 71 entities (used for Huntington–Hill apportionment).
+// Populations for ALL 108 entities (used for Huntington–Hill apportionment).
 // Sources: 2020 US Census (US states), 2021 Canada Census, various estimates.
 // DC is excluded — it still gets its 3 fixed electoral votes in Presidential
 // mode but doesn't participate in House apportionment.
@@ -125,10 +198,47 @@ export const EXPANDED_POPULATIONS: Record<string, number> = {
   GL:     56081,  // Greenland
   PH: 113880328,  // Philippines
   KP:  25778816,  // North Korea
+  // Mexico 2020 census (INEGI); Caribbean national counts
+  BJ: 3769020,
+  SO: 2944840,
+  CH: 3741869,
+  CF: 3146771,
+  NX: 5784442,
+  TM: 3527735,
+  BS: 798447,
+  SI: 3026943,
+  DG: 1832650,
+  ZA: 1622138,
+  NA: 1235456,
+  AG: 1425607,
+  JA: 8348151,
+  CL: 731391,
+  MC: 4748846,
+  SP: 2822255,
+  GT: 6166934,
+  QT: 2368467,
+  HG: 3082841,
+  MX: 16992418,
+  CX: 9209944,
+  ML: 1971520,
+  TL: 1342977,
+  PU: 6583278,
+  VZ: 8062579,
+  GR: 3540685,
+  OA: 4132148,
+  TB: 2402672,
+  CS: 5543828,
+  CP: 928363,
+  YU: 2320898,
+  QR: 1857985,
+  DR: 10771504,
+  HT: 11402528,
+  JM: 2825544,
+  BH: 398165,
 };
 
 /**
- * Total population of all 71 entities in expanded mode.
+ * Total population of all 108 entities in expanded mode.
  * Used to derive the Wyoming Rule seat count.
  */
 export const EXPANDED_TOTAL_POPULATION: number = Object.values(EXPANDED_POPULATIONS).reduce(
@@ -157,7 +267,7 @@ export const EXPANDED_WYOMING_RULE_SIZE: number = Math.round(
 
 /**
  * Huntington–Hill apportionment over all 70 expanded entities.
- * Minimum house size = 71 (one seat per entity).
+ * Minimum house size = 107 (one seat per entity; DC is not in the House).
  */
 export function apportionExpanded(houseSize: number): Record<string, number> {
   const entities = Object.keys(EXPANDED_POPULATIONS);
@@ -210,7 +320,7 @@ export function apportionEqualExpanded(houseSize: number): Record<string, number
 // (stored so the UI can display them instantly without recomputing)
 // ---------------------------------------------------------------------------
 export const EXPANDED_APPORTIONMENTS: Record<number, Record<string, number>> = (() => {
-  const sizes = [71, 100, 435, 500, 538, 1000, EXPANDED_WYOMING_RULE_SIZE, 100000];
+  const sizes = [107, 100, 435, 500, 538, 1000, EXPANDED_WYOMING_RULE_SIZE, 100000];
   const out: Record<number, Record<string, number>> = {};
   for (const s of sizes) out[s] = apportionExpanded(s);
   return out;
@@ -242,10 +352,46 @@ export const EXPANDED_DEMOGRAPHICS: Record<string, DemoProfile> = {
   GL: { urban: 87, college: 20, nonWhite: 90, senior: 11 },
   PH: { urban: 47, college: 24, nonWhite: 99, senior:  5 },
   KP: { urban: 62, college: 20, nonWhite:  2, senior: 10 },
+  BJ: { urban: 92, college: 22, nonWhite: 72, senior: 8 },
+  SO: { urban: 86, college: 22, nonWhite: 70, senior: 9 },
+  CH: { urban: 86, college: 22, nonWhite: 70, senior: 9 },
+  CF: { urban: 90, college: 24, nonWhite: 68, senior: 9 },
+  NX: { urban: 95, college: 32, nonWhite: 68, senior: 9 },
+  TM: { urban: 88, college: 22, nonWhite: 70, senior: 9 },
+  BS: { urban: 86, college: 22, nonWhite: 74, senior: 8 },
+  SI: { urban: 73, college: 20, nonWhite: 74, senior: 9 },
+  DG: { urban: 71, college: 20, nonWhite: 72, senior: 9 },
+  ZA: { urban: 59, college: 18, nonWhite: 72, senior: 9 },
+  NA: { urban: 69, college: 18, nonWhite: 74, senior: 9 },
+  AG: { urban: 80, college: 24, nonWhite: 72, senior: 9 },
+  JA: { urban: 88, college: 24, nonWhite: 74, senior: 10 },
+  CL: { urban: 90, college: 22, nonWhite: 74, senior: 9 },
+  MC: { urban: 70, college: 18, nonWhite: 76, senior: 10 },
+  SP: { urban: 64, college: 20, nonWhite: 72, senior: 10 },
+  GT: { urban: 70, college: 20, nonWhite: 72, senior: 9 },
+  QT: { urban: 80, college: 26, nonWhite: 70, senior: 8 },
+  HG: { urban: 52, college: 16, nonWhite: 74, senior: 9 },
+  MX: { urban: 87, college: 22, nonWhite: 76, senior: 8 },
+  CX: { urban: 99, college: 35, nonWhite: 78, senior: 12 },
+  ML: { urban: 84, college: 22, nonWhite: 76, senior: 10 },
+  TL: { urban: 80, college: 18, nonWhite: 74, senior: 9 },
+  PU: { urban: 72, college: 20, nonWhite: 76, senior: 9 },
+  VZ: { urban: 61, college: 18, nonWhite: 76, senior: 10 },
+  GR: { urban: 58, college: 16, nonWhite: 82, senior: 9 },
+  OA: { urban: 47, college: 14, nonWhite: 86, senior: 10 },
+  TB: { urban: 57, college: 18, nonWhite: 78, senior: 8 },
+  CS: { urban: 49, college: 14, nonWhite: 85, senior: 7 },
+  CP: { urban: 75, college: 20, nonWhite: 78, senior: 9 },
+  YU: { urban: 84, college: 22, nonWhite: 78, senior: 10 },
+  QR: { urban: 88, college: 22, nonWhite: 78, senior: 7 },
+  DR: { urban: 82, college: 22, nonWhite: 85, senior: 9 },
+  HT: { urban: 58, college: 10, nonWhite: 95, senior: 6 },
+  JM: { urban: 56, college: 12, nonWhite: 92, senior: 10 },
+  BH: { urban: 83, college: 18, nonWhite: 85, senior: 9 },
 };
 
 // ---------------------------------------------------------------------------
-// StateInfo entries for the 21 new entities
+// StateInfo entries for the 57 new entities
 // col / row place them in rows 7–9 to the right of the US hex-grid.
 // pvi is an approximate D/R lean (positive = D-leaning, negative = R-leaning)
 // derived from the ideology position vector.
@@ -277,7 +423,44 @@ export const EXPANDED_STATES: StateInfo[] = [
   { abbr: "PH", name: "Philippines",                   districts: 0, col: 9, row: 8, pvi:  2,  expandedOnly: true },
   // New off-shore entity drawn on the main map (row 9)
   { abbr: "GL", name: "Greenland",                     districts: 0, col: 0, row: 9, pvi: -3,  expandedOnly: true },
+  // Mexico, state by state, then the Caribbean (rows 10–13)
+  { abbr: "BJ", name: "Baja California", districts: 0, col: 0, row: 10, pvi: 3, expandedOnly: true },
+  { abbr: "SO", name: "Sonora", districts: 0, col: 1, row: 10, pvi: -2, expandedOnly: true },
+  { abbr: "CH", name: "Chihuahua", districts: 0, col: 2, row: 10, pvi: -4, expandedOnly: true },
+  { abbr: "CF", name: "Coahuila", districts: 0, col: 3, row: 10, pvi: -3, expandedOnly: true },
+  { abbr: "NX", name: "Nuevo Leon", districts: 0, col: 4, row: 10, pvi: -5, expandedOnly: true },
+  { abbr: "TM", name: "Tamaulipas", districts: 0, col: 5, row: 10, pvi: -2, expandedOnly: true },
+  { abbr: "BS", name: "Baja California Sur", districts: 0, col: 6, row: 10, pvi: 1, expandedOnly: true },
+  { abbr: "SI", name: "Sinaloa", districts: 0, col: 7, row: 10, pvi: -1, expandedOnly: true },
+  { abbr: "DG", name: "Durango", districts: 0, col: 8, row: 10, pvi: -4, expandedOnly: true },
+  { abbr: "ZA", name: "Zacatecas", districts: 0, col: 9, row: 10, pvi: -1, expandedOnly: true },
+  { abbr: "NA", name: "Nayarit", districts: 0, col: 0, row: 11, pvi: 0, expandedOnly: true },
+  { abbr: "AG", name: "Aguascalientes", districts: 0, col: 1, row: 11, pvi: -3, expandedOnly: true },
+  { abbr: "JA", name: "Jalisco", districts: 0, col: 2, row: 11, pvi: -4, expandedOnly: true },
+  { abbr: "CL", name: "Colima", districts: 0, col: 3, row: 11, pvi: 1, expandedOnly: true },
+  { abbr: "MC", name: "Michoacan", districts: 0, col: 4, row: 11, pvi: 2, expandedOnly: true },
+  { abbr: "SP", name: "San Luis Potosi", districts: 0, col: 5, row: 11, pvi: -2, expandedOnly: true },
+  { abbr: "GT", name: "Guanajuato", districts: 0, col: 6, row: 11, pvi: -6, expandedOnly: true },
+  { abbr: "QT", name: "Queretaro", districts: 0, col: 7, row: 11, pvi: -5, expandedOnly: true },
+  { abbr: "HG", name: "Hidalgo", districts: 0, col: 8, row: 11, pvi: 3, expandedOnly: true },
+  { abbr: "MX", name: "State of Mexico", districts: 0, col: 9, row: 11, pvi: 6, expandedOnly: true },
+  { abbr: "CX", name: "Mexico City", districts: 0, col: 0, row: 12, pvi: 11, expandedOnly: true },
+  { abbr: "ML", name: "Morelos", districts: 0, col: 1, row: 12, pvi: 5, expandedOnly: true },
+  { abbr: "TL", name: "Tlaxcala", districts: 0, col: 2, row: 12, pvi: 3, expandedOnly: true },
+  { abbr: "PU", name: "Puebla", districts: 0, col: 3, row: 12, pvi: 3, expandedOnly: true },
+  { abbr: "VZ", name: "Veracruz", districts: 0, col: 4, row: 12, pvi: 4, expandedOnly: true },
+  { abbr: "GR", name: "Guerrero", districts: 0, col: 5, row: 12, pvi: 6, expandedOnly: true },
+  { abbr: "OA", name: "Oaxaca", districts: 0, col: 6, row: 12, pvi: 7, expandedOnly: true },
+  { abbr: "TB", name: "Tabasco", districts: 0, col: 7, row: 12, pvi: 8, expandedOnly: true },
+  { abbr: "CS", name: "Chiapas", districts: 0, col: 8, row: 12, pvi: 7, expandedOnly: true },
+  { abbr: "CP", name: "Campeche", districts: 0, col: 9, row: 12, pvi: 3, expandedOnly: true },
+  { abbr: "YU", name: "Yucatan", districts: 0, col: 0, row: 13, pvi: -1, expandedOnly: true },
+  { abbr: "QR", name: "Quintana Roo", districts: 0, col: 1, row: 13, pvi: 1, expandedOnly: true },
+  { abbr: "DR", name: "Dominican Republic", districts: 0, col: 2, row: 13, pvi: 4, expandedOnly: true },
+  { abbr: "HT", name: "Haiti", districts: 0, col: 3, row: 13, pvi: 3, expandedOnly: true },
+  { abbr: "JM", name: "Jamaica", districts: 0, col: 4, row: 13, pvi: 1, expandedOnly: true },
+  { abbr: "BH", name: "The Bahamas", districts: 0, col: 5, row: 13, pvi: -2, expandedOnly: true },
 ];
 
-/** All 21 new entity abbreviations in display order. */
+/** All 57 new entity abbreviations in display order. */
 export const EXPANDED_ENTITY_ABBRS: readonly string[] = EXPANDED_STATES.map((s) => s.abbr);

@@ -36,7 +36,7 @@ changes.
 - Expanded places: Elections Canada (2021 polling divisions and the 44th general election poll-by-poll
   results), Census TIGER 2023 county subdivisions (Puerto Rico, Virgin Islands, Guam, Northern Mariana
   Islands, American Samoa), geoBoundaries gbOpen (Japan, the Koreas, the Philippines, Cuba, Venezuela,
-  Greenland), Kontur Population 2023.
+  Greenland, Mexico's states, the Dominican Republic, Haiti, Jamaica, the Bahamas), Kontur Population 2023.
 - Cities, towns and roads: Natural Earth (public domain).
 - Party logos: Wikimedia Commons, credited in the app.
 

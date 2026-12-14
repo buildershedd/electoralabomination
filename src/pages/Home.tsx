@@ -61,12 +61,12 @@ const HOUSE_SIZE_OPTIONS: Array<{ size: number; label: string; subKey: MessageKe
   { size: 100000, label: "100,000", subKey: "pureAbomination"},
 ];
 /**
- * House-size presets for Expanded US mode (71 entities).
- * 50 is replaced by 71 (entity minimum); Wyoming Rule is computed from the
+ * House-size presets for Expanded US mode (107 entities in the House).
+ * 50 is replaced by 107 (entity minimum); Wyoming Rule is computed from the
  * expanded populations (the label stays in sync with EXPANDED_WYOMING_RULE_SIZE).
  */
 const EXPANDED_HOUSE_SIZE_OPTIONS: Array<{ size: number; label: string; subKey: MessageKey }> = [
-  { size: 71,                     label: "71",       subKey: "mini"           },
+  { size: 107,                    label: "107",      subKey: "mini"           },
   { size: 100,                    label: "100",      subKey: "compact"        },
   { size: 435,                    label: "435",      subKey: "today"          },
   { size: 500,                    label: "500",      subKey: "rounded"        },
@@ -214,25 +214,26 @@ function HomePage({
   );
   const isFrozen = predictionMode === "frozen";
 
-  // Expanded US mode: adds 21 non-US entities (Canadian provinces, the merged
-  // Northern Territories, US territories, Venezuela, Cuba, the Koreas, Japan,
+  // Expanded US mode: adds 57 non-US entities (Canadian provinces, the merged
+  // Northern Territories, Mexico's states, US territories, Venezuela, Cuba,
+  // the Dominican Republic, Haiti, Jamaica, the Bahamas, the Koreas, Japan,
   // the Philippines, and Greenland) to the model.
   const [expandedMode, setExpandedMode] = useState<boolean>(
     INITIAL_URL_STATE?.expandedMode ?? false,
   );
   // When toggling expanded mode, auto-correct sizes that are specific to one
-  // mode: 50↔71 (entity minimum) and 11,048↔Wyoming Rule.
+  // mode: 50↔107 (entity minimum) and 11,048↔Wyoming Rule.
   const toggleExpandedMode = (next: boolean) => {
     setExpandedMode(next);
     if (next) {
-      if (houseSize === 50) setHouseSize(71);
+      if (houseSize === 50) setHouseSize(107);
       else if (houseSize === 11048) setHouseSize(EXPANDED_WYOMING_RULE_SIZE);
-      if (presidentialSize === 50) setPresidentialSize(71);
+      if (presidentialSize === 50) setPresidentialSize(107);
       else if (presidentialSize === 11048) setPresidentialSize(EXPANDED_WYOMING_RULE_SIZE);
     } else {
-      if (houseSize === 71) setHouseSize(50);
+      if (houseSize === 107) setHouseSize(50);
       else if (houseSize === EXPANDED_WYOMING_RULE_SIZE) setHouseSize(11048);
-      if (presidentialSize === 71) setPresidentialSize(50);
+      if (presidentialSize === 107) setPresidentialSize(50);
       else if (presidentialSize === EXPANDED_WYOMING_RULE_SIZE) setPresidentialSize(11048);
     }
   };
