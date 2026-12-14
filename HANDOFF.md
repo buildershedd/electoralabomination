@@ -8,6 +8,11 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - The raw district binaries in `public/m` (about 108MB) were still in the Vercel upload. The site never fetches them; it loads `mb/`. With them included the upload was about 122MB, over the 100MB publish limit, so deployment failed.
 - `.vercelignore` now leaves out `/public/m` as well. The files stay in the repo for local use. No app packages were built.
 
+## 2026-12-14 — Claude: version 3.5.1, Mac build 19
+
+- Version 3.5.1 (npm 3.5.1, Android versionName 3.5.1 / code 23, Mac 3.5.1 / build 19, RELEASE_VERSION "3.5.1"). Release notes are the same as 3.5.0_1.
+- Native Mac app built on the owner's Mac (exit 0); mac/release zip updated and the DMG handed over. Asked Grok to ship it with the release. The native app still doesn't show the release note.
+
 ## 2026-12-14 — Grok: 3.5.0_1
 
 - Expanded mode draws districts with the borders editor's automatic map, instead of waiting on district and precinct shape files. States use their counties. Another place uses its regions once you open it.
