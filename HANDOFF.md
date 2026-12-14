@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-14 — Grok: 3.5.0_1
+
+- Expanded mode draws districts with the borders editor's automatic map, instead of waiting on district and precinct shape files. States use their counties. Another place uses its regions once you open it.
+- What's new: "Temporary fix implemented for districts not loading with expanded mode."
+- Version 3.5.0_1 (npm 3.5.1, Android versionName 3.5.0_1 / code 22, Mac short version 3.5.1 / build 18). Native Mac app still not linked.
+
 ## 2026-12-14 — Grok: download link
 
 - The bottom of the page links to the GitHub releases, so you can download the app from there.

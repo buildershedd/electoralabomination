@@ -1425,7 +1425,7 @@ export const nl: Catalog = {
   "up.permission": "Sta Electoral Abomination toe apps te installeren en tik daarna opnieuw op Bijwerken.",
   "rel.title": "Wat is nieuw",
   "rel.version": "Je gebruikt versie {version}.",
-  "rel.notes": "De rest van Noord-Amerika en de Britse Eilanden zijn toegevoegd aan de uitgebreide modus.",
+  "rel.notes": "Tijdelijke oplossing omdat districten in de uitgebreide modus niet laadden.",
   "rel.ok": "OK",
   "dl.releases": "Downloaden via de GitHub-releases",
   "bd.pick": "Een staat kiezen",

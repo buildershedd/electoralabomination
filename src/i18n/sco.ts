@@ -1426,7 +1426,7 @@ export const sco: Catalog = {
   "up.permission": "Let Electoral Abomination instaw apps, syne tap Update again.",
   "rel.title": "Whit's new",
   "rel.version": "Ye're on version {version}.",
-  "rel.notes": "The rest o North Americae an the British Isles is addit tae Expanded Mode.",
+  "rel.notes": "A temporary fix for destricts no loadin in Expanded Mode.",
   "rel.ok": "OK",
   "dl.releases": "Doonload fae the GitHub releases",
   "bd.pick": "Wale a state",

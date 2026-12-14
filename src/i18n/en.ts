@@ -1465,7 +1465,7 @@ export const en = {
   "up.permission": "Allow Electoral Abomination to install apps, then tap Update again.",
   "rel.title": "What's new",
   "rel.version": "You're on version {version}.",
-  "rel.notes": "Added the rest of North America and the British Isles to Expanded Mode.",
+  "rel.notes": "Temporary fix implemented for districts not loading with expanded mode.",
   "rel.ok": "OK",
   "dl.releases": "Download from the GitHub releases",
   "bd.pick": "Pick a state",

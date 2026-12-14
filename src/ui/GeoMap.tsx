@@ -485,6 +485,47 @@ export function districtBoxes(plan: Plan): Rect[] {
   return b;
 }
 
+/** District shapes from the automatic plan's own points, so Expanded mode doesn't wait on precinct files. */
+function pointDistrictItems(plan: Plan, fill: (d: number) => MapItem["fill"]): MapItem[] {
+  const n = plan.x.length;
+  if (n < 1 || plan.n < 1) return [];
+  try {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const x = plan.x[i];
+      const y = plan.y[i];
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
+    }
+    const pad = Math.max(x1 - x0, y1 - y0, 1) * 0.08 + 1;
+    const vor = Delaunay.from(
+      Array.from({ length: n }, (_, i) => [plan.x[i], plan.y[i]] as [number, number]),
+    ).voronoi([x0 - pad, y0 - pad, x1 + pad, y1 + pad]);
+    const merged = new Map<number, Path2D>();
+    for (let i = 0; i < n; i++) {
+      const cell = vor.cellPolygon(i) as [number, number][] | null;
+      if (!cell || cell.length < 3) continue;
+      const d = plan.district[i];
+      let path = merged.get(d);
+      if (!path) {
+        path = new Path2D();
+        merged.set(d, path);
+      }
+      path.moveTo(cell[0][0], cell[0][1]);
+      for (let k = 1; k < cell.length; k++) path.lineTo(cell[k][0], cell[k][1]);
+      path.closePath();
+    }
+    return [...merged].map(([d, path]) => ({ path, id: DETAIL0 + d, fill: fill(d) }));
+  } catch {
+    return [];
+  }
+}
+
 export default function GeoMap({ layer }: { layer: Layer }) {
   const { run, settings } = useContext(RunCtx);
   const selected = useApp((s) => s.selected);
@@ -514,6 +555,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   // an Expanded-US place with its own precinct-equivalent units
   const xPlace = !!selected && !isUS && !edSel && settings.expanded && MAPPED_PLACES.has(selected);
   const mapped = isUS || xPlace || edSel;
+  // the one open expanded place: its voting units, not its precinct shapes (those files are what stick)
+  if (settings.expanded && xPlace && selected) ensurePlace(selected);
   const edInfo = useMemo(() => (edSel ? sim.unitsFor(selected!, withTickets(settings)) : null), [edSel, selected, settings, run, g.version]);
   const edCounties = useMemo(() => (edSel && bm ? [...(bm.counties.get(selected!) ?? []), ...(bm.partial.get(selected!) ?? [])] : null), [edSel, bm, selected]);
   const edShapes = useMemo(() => (edInfo ? editedShapes(geo, edInfo) : null), [edInfo, geo, g.version]);
@@ -529,7 +572,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const counties = useMemo(() => (layer === "counties" && !selected ? allCountyResults(geo, run, settings) : null), [layer, geo, run, settings, selected]);
   const plan = sel ? planOf(sel.planKey) : undefined;
   const units = edSel ? edInfo?.units : selected && mapped ? getUnits(selected) : undefined;
-  const shapes = edSel ? (edShapes?.shapes ?? null) : mapped && units?.precinct ? getShapes(sel!.id) : null;
+  // Expanded mode draws districts from the automatic plan, not from g/ precinct shape files.
+  const shapes = edSel ? (edShapes?.shapes ?? null) : settings.expanded ? null : mapped && units?.precinct ? getShapes(sel!.id) : null;
   const polys = edSel ? (edShapes?.polys ?? null) : shapes ? getShapePolys(sel!.id) : null;
   // every mapped place can be coloured by its counties or its precincts
   const hasResults = isUS || xPlace || edSel;
@@ -714,7 +758,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (fallback.size) for (const pc of planPieces(geo, plan)) if (fallback.has(pc.county)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
         return { items, kind: "districts" as const, level: "precincts" as const };
       }
-      if (!isUS && !edSel) return null; // shapes still loading
+      if (!isUS && !edSel) {
+        if (settings.expanded) {
+          for (const it of pointDistrictItems(plan, fill)) items.push(it);
+          if (items.length) return { items, kind: "districts" as const, level: "counties" as const };
+        }
+        return null; // shapes still loading
+      }
       for (const pc of planPieces(geo, plan)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
       return { items, kind: "districts" as const, level: "counties" as const };
     }
@@ -872,6 +922,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
   const xClip = xDetail && CLIP_TO_LAND.has(selected!) ? (EXP_BY_ID.get(selected!)?.path ?? null) : null;
+  const landClip = xClip ?? (settings.expanded && xPlace && effView === "districts" && plan ? (EXP_BY_ID.get(selected!)?.path ?? null) : null);
   const detailLines = useMemo(() => {
     if (selFips && isUS) return pHalo ? [] : [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
     if (edSel && bm) {
@@ -892,7 +943,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       }
     }
     // the simple outline only while the precincts load (it is coarser than they are)
-    const ex = xPlace && (!xDetail || xClip) && selected ? EXP_BY_ID.get(selected) : undefined;
+    const ex = xPlace && (!xDetail || landClip) && selected ? EXP_BY_ID.get(selected) : undefined;
     return ex ? [{ path: ex.path, color: inkRGB(th), width: 1.2 }] : [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, selFips, isUS, xPlace, xDetail, xClip, selected, th, akM, hiM, effView, g.version, edSel, bm, pHalo, splitLines]);
@@ -1229,8 +1280,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   };
 
   const adminView = xPlace && effView !== "districts";
-  const note =
-    sel && mapped && !units
+  const note = settings.expanded
+    ? null
+    : sel && mapped && !units
       ? t("gm.loadingUnits")
       : adminView && selected && !getAdmin(selected) && !adminFailed(selected)
         ? t("gm.loadingShapes")
@@ -1329,8 +1381,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       focus={focus}
       lines={lines}
       detailLines={detailLines}
-      detailHalo={(xDetail && !xClip) || pHalo ? { color: inkRGB(th), width: 1.3 } : null}
-      detailClip={xClip}
+      detailHalo={(xDetail && !landClip) || pHalo ? { color: inkRGB(th), width: 1.3 } : null}
+      detailClip={landClip}
       borders={borders}
       highlight={highlight}
       boxes={expanded ? EXP_BOXES : undefined}

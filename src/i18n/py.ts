@@ -1410,7 +1410,7 @@ export const py: Catalog = {
   "up.permission": "Qǐng yǔn xǔ Electoral Abomination ān zhuāng yìng yòng, rán hòu zài cì diǎn àn “gēng xīn”.",
   "rel.title": "Gēng xīn shuō míng",
   "rel.version": "Nǐ zhèng zài shǐ yòng bǎn běn {version}.",
-  "rel.notes": "Kuò dà mó shì jiā rù le běi měi zhōu qí yú guó jiā hé bù liè diān qún dǎo.",
+  "rel.notes": "Lín shí xiū fù le kuò dà mó shì xià xuǎn qū wú fǎ jiā zài de wèn tí.",
   "rel.ok": "Hǎo",
   "dl.releases": "Cóng GitHub fā bù yè xià zài",
   "bd.pick": "Xuǎn zé zhōu",

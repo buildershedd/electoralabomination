@@ -11,7 +11,8 @@ test("versions compare by number, with the _N build suffix last", () => {
   assert.ok(newer("v3.2.2_3", "3.2.2"));
   assert.ok(!newer("v3.3.1", "3.3.1"));
   assert.ok(!newer("v3.3.0", "3.3.1"));
-  assert.ok(!newer("nightly", "3.3.1"));
+  assert.ok(newer("v3.5.0_1", "3.5"));
+  assert.ok(!newer("v3.5.0_1", "3.5.1"));
 });
 
 test("each platform takes only its own release file", () => {
@@ -26,7 +27,7 @@ test("each platform takes only its own release file", () => {
 });
 
 test("what's new shows the first time a version is opened, then not again", () => {
-  assert.equal(RELEASE_VERSION, "3.5");
+  assert.equal(RELEASE_VERSION, "3.5.0_1");
   assert.equal(releaseUnseen(null), true);
   assert.equal(releaseUnseen("3.4.1"), true);
   assert.equal(releaseUnseen("3.4"), true);

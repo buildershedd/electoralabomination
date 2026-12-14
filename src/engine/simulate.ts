@@ -7,7 +7,7 @@ import { divergeFromState } from "./diverge.ts";
 import { barredIn } from "./ballot.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
-import type { GeoData, Units } from "./geo.ts";
+import { countyUnits, type GeoData, type Units } from "./geo.ts";
 import { buildPlan, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type UnitPart } from "./borders.ts";
@@ -28,6 +28,8 @@ export interface PlanProvider {
   get(place: string, n: number, real: boolean | string, group?: string | null): { plan: Plan; units: Units } | undefined;
   /** whether a premade plan exists at all (else the statistical districts are final) */
   has?(place: string, n: number, real: boolean | string, group?: string | null): boolean;
+  /** Units already in memory. Must not start a load. */
+  loaded?(place: string): Units | undefined;
 }
 
 /** Past elections' votes by county, for decades that start from them (loaded on demand). */
@@ -37,6 +39,128 @@ export interface HistoryProvider {
 }
 
 export const planKey = (place: string, n: number, real: boolean | string) => `${place}|${n}${real === true ? "|real" : real ? `|real-${real}` : ""}`;
+
+/** An expanded place's regions as one unit each, so the automatic map doesn't walk every precinct. */
+function collapseRegions(u: Units): Units {
+  if (!u.regions || u.regions.length < 2) return u;
+  const R = u.regions.length;
+  const regOf = (i: number) => (u.county[i] <= -2 ? -2 - u.county[i] : -1);
+  const pop = new Float64Array(R);
+  const d = new Float64Array(R);
+  const r = new Float64Array(R);
+  const t = new Float64Array(R);
+  const area = new Float32Array(R);
+  const sx = new Float64Array(R);
+  const sy = new Float64Array(R);
+  for (let i = 0; i < u.n; i++) {
+    const g = regOf(i);
+    if (g < 0 || g >= R) continue;
+    const w = Math.max(u.pop[i], 1);
+    pop[g] += u.pop[i];
+    d[g] += u.d[i];
+    r[g] += u.r[i];
+    t[g] += u.t[i];
+    area[g] += u.area[i];
+    sx[g] += u.x[i] * w;
+    sy[g] += u.y[i] * w;
+  }
+  const x = new Float32Array(R);
+  const y = new Float32Array(R);
+  for (let g = 0; g < R; g++) {
+    const w = Math.max(pop[g], 1);
+    x[g] = sx[g] / w;
+    y[g] = sy[g] / w;
+  }
+  const nb = Array.from({ length: R }, () => new Set<number>());
+  for (let i = 0; i < u.n; i++) {
+    const a = regOf(i);
+    if (a < 0) continue;
+    for (let k = u.adj0[i]; k < u.adj0[i + 1]; k++) {
+      const b = regOf(u.adj[k]);
+      if (b >= 0 && a !== b) {
+        nb[a].add(b);
+        nb[b].add(a);
+      }
+    }
+  }
+  for (let g = 0; g < R; g++) {
+    if (nb[g].size > 0 || pop[g] <= 0) continue;
+    let best = -1;
+    let bd = Infinity;
+    for (let h = 0; h < R; h++) {
+      if (h === g || pop[h] <= 0) continue;
+      const dx = x[g] - x[h];
+      const dy = y[g] - y[h];
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bd) {
+        bd = d2;
+        best = h;
+      }
+    }
+    if (best >= 0) {
+      nb[g].add(best);
+      nb[best].add(g);
+    }
+  }
+  // An empty region with no neighbours disconnects the graph, and then the draw puts every seat in one district.
+  const keep: number[] = [];
+  for (let g = 0; g < R; g++) if (pop[g] > 0 || nb[g].size > 0) keep.push(g);
+  const n = keep.length;
+  if (n < 2) return u;
+  const map = new Int32Array(R).fill(-1);
+  keep.forEach((g, i) => (map[g] = i));
+  const nx = new Float32Array(n);
+  const ny = new Float32Array(n);
+  const npop = new Float64Array(n);
+  const nd = new Float64Array(n);
+  const nr = new Float64Array(n);
+  const nt = new Float64Array(n);
+  const narea = new Float32Array(n);
+  const nnb = Array.from({ length: n }, () => new Set<number>());
+  for (let i = 0; i < n; i++) {
+    const g = keep[i];
+    nx[i] = x[g];
+    ny[i] = y[g];
+    npop[i] = pop[g];
+    nd[i] = d[g];
+    nr[i] = r[g];
+    nt[i] = t[g];
+    narea[i] = area[g];
+    for (const j of nb[g]) {
+      const k = map[j];
+      if (k >= 0 && k !== i) nnb[i].add(k);
+    }
+  }
+  const adj0 = new Int32Array(n + 1);
+  let edges = 0;
+  for (let i = 0; i < n; i++) {
+    adj0[i] = edges;
+    edges += nnb[i].size;
+  }
+  adj0[n] = edges;
+  const adj = new Int32Array(edges);
+  for (let i = 0; i < n; i++) {
+    let k = adj0[i];
+    for (const j of nnb[i]) adj[k++] = j;
+  }
+  return {
+    state: u.state,
+    precinct: false,
+    n,
+    x: nx,
+    y: ny,
+    area: narea,
+    pop: npop,
+    d: nd,
+    r: nr,
+    t: nt,
+    county: Int32Array.from({ length: n }, (_, i) => -2 - i),
+    geom: new Int32Array(n).fill(-1),
+    adj0,
+    adj,
+    regions: u.regions ? keep.map((g) => u.regions![g]) : u.regions,
+  };
+}
 
 /** Keep per-district vote shares only when the whole run has at most this many districts. */
 const KEEP_SHARES_LIMIT = 20000;
@@ -125,7 +249,9 @@ export class Simulator {
     if (this.edited(e)) return this.countEdited(e, s);
     if (!this.geo || !this.plans || (e.kind !== "state" && e.kind !== "expanded")) return null;
     if (e.kind === "state" && !(e.fips && this.geo.byState.has(e.fips))) return null;
-    const got = this.plans.get(e.id, 1, false, null);
+    // Expanded places load only when opened. plans.get would fetch all of them and stall the state you picked.
+    const ready = e.kind === "expanded" ? this.plans.loaded?.(e.id) : undefined;
+    const got = e.kind === "expanded" ? (ready ? { units: ready } : undefined) : this.plans.get(e.id, 1, false, null);
     if (!got) return null;
     const P = s.parties.length;
     const ckey = this.countKey(e);
@@ -864,6 +990,54 @@ export class Simulator {
   }
 
   private hPlans = new Map<string, { plan: Plan; units: Units }>();
+  /** County units for the temporary expanded-mode maps, built once per state. */
+  private countyCache = new Map<string, Units>();
+  /** Region units collapsed from an expanded place's precincts, once per units object. */
+  private regionCache = new WeakMap<Units, Units>();
+  /** Fair maps from the borders editor's automatic draw, keyed by place and seat count. */
+  private autoPlans = new Map<string, { plan: Plan; units: Units }>();
+
+  /**
+   * Temporary: while Expanded mode's premade district files and precinct shapes don't load,
+   * draw every place with the borders editor's automatic map (a fair spanning-tree plan).
+   * US states use their counties, which are already in memory. Expanded places use their
+   * regions once those units have loaded, not the precinct shape files.
+   */
+  private automaticPlan(e: EntityDef, n: number): { plan: Plan; units: Units } | null {
+    if (!this.geo || n < 1 || n > 2000) return null;
+    let units: Units | undefined;
+    if (e.kind === "state" && e.fips && this.geo.byState.has(e.fips)) {
+      units = this.countyCache.get(e.fips);
+      if (!units) {
+        units = countyUnits(this.geo, e.fips);
+        this.countyCache.set(e.fips, units);
+      }
+    } else if (e.kind === "expanded") {
+      const raw = this.plans?.loaded?.(e.id);
+      if (!raw) return null;
+      let collapsed = this.regionCache.get(raw);
+      if (!collapsed) {
+        collapsed = collapseRegions(raw);
+        this.regionCache.set(raw, collapsed);
+      }
+      units = collapsed;
+    }
+    // one seat is the whole place; more seats than pieces can't be cut
+    if (!units || units.n < 1 || (n > 1 && (units.n < 2 || n > units.n))) return null;
+    const key = `auto|${e.id}|${n}|${units.n}`;
+    const hit = this.autoPlans.get(key);
+    if (hit && hit.units === units) return hit;
+    try {
+      const plan = n <= 1 ? wholePlan(units, key) : buildPlan(this.geo, units, n, 0, 0, key, 1);
+      const out = { plan, units };
+      if (this.autoPlans.size > 400) this.autoPlans.clear();
+      this.autoPlans.set(key, out);
+      return out;
+    } catch {
+      return null;
+    }
+  }
+
   /** The hand-drawn map for a place, as a plan on these units (null: none, or it no longer fits). */
   private handPlan(id: string, n: number, units: Units, s: Settings): Plan | null {
     const hp = s.borders?.plans?.[id];
@@ -891,7 +1065,7 @@ export class Simulator {
 
   /** Any plan the engine made itself (edited states' and hand-drawn maps), by key. */
   planByKey(key: string): { plan: Plan; units: Units } | null {
-    return this.hPlans.get(key) ?? this.editedPlanByKey(key);
+    return this.hPlans.get(key) ?? this.autoPlans.get(key) ?? this.editedPlanByKey(key);
   }
 
   /**
@@ -1048,6 +1222,8 @@ export class Simulator {
 
   /** The premade or real district plan for this place, if it is already loaded. */
   private drawnPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | undefined {
+    // Expanded mode draws its own maps (see automaticPlan) instead of waiting on premade bundles.
+    if (s.expanded && !this.edited(e)) return this.automaticPlan(e, n) ?? undefined;
     if (!this.plans || n < 1) return undefined;
     const seats = this.seatsAt435[e.id] ?? -1;
     const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, seats);
@@ -1060,6 +1236,21 @@ export class Simulator {
   private districts(e: EntityDef, n: number, shares: number[], s: Settings, drawer: "R" | "D" | null, keep: boolean): { list: DistrictResult[]; drawn: boolean; key: string | null; pending: boolean } {
     const { a, b, sign } = this.axis(shares, s, drawer);
     if (a === b) return { list: Array.from({ length: n }, () => ({ shares: [], winner: a, margin: 1 })), drawn: true, key: null, pending: false };
+    // Expanded mode: the automatic map, never a premade bundle. Waiting on those files is what
+    // leaves a selected state on "loading districts" / "loading precinct shapes".
+    if (s.expanded && this.geo && (e.kind === "state" || e.kind === "expanded") && !this.edited(e)) {
+      const modelled = () => ({ list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep)), drawn: false, key: null, pending: false });
+      const auto = this.automaticPlan(e, n);
+      const hand = auto && n > 1 ? this.handPlan(e.id, n, auto.units, s) : null;
+      const got = auto ? { plan: hand ?? auto.plan, units: auto.units } : null;
+      if (got && got.plan.n > 1) {
+        const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
+        const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
+        return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
+      }
+      if (got) return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)]), drawn: true, key: got.plan.key, pending: false };
+      return modelled();
+    }
     const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
     const congress = DECADES[this.decade].congress;
     const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");

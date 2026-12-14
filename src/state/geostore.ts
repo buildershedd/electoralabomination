@@ -207,6 +207,9 @@ export const provider: PlanProvider = {
     if (n > 1 && missing(planKey(place, n, real), group) && (!real || missing(planKey(place, n, false), group))) return false;
     return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
   },
+  loaded(place) {
+    return units.get(place);
+  },
 };
 
 // ── past elections' county votes (h/<year>.json), for the older decades ─────────
@@ -338,7 +341,10 @@ export function getShapes(abbr: string): Path2D[] | null {
         shapePolys.set(abbr, all);
         emit({ version: snap.version + 1 });
       })
-      .catch(() => shapes.set(abbr, "failed"));
+      .catch(() => {
+        shapes.set(abbr, "failed");
+        bump();
+      });
   }
   return null;
 }
@@ -384,7 +390,10 @@ export function getAdmin(id: string): AdminDiv | null {
         // Mexican state arrives together) re-renders the map enough times to loop.
         bump();
       })
-      .catch(() => admins.set(id, "failed"));
+      .catch(() => {
+        admins.set(id, "failed");
+        bump();
+      });
   }
   return null;
 }

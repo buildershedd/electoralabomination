@@ -1422,7 +1422,7 @@ export const es: Catalog = {
   "up.permission": "Permite que Electoral Abomination instale aplicaciones y vuelve a tocar Actualizar.",
   "rel.title": "Novedades",
   "rel.version": "Estás en la versión {version}.",
-  "rel.notes": "Se añadió el resto de América del Norte y las islas británicas al modo ampliado.",
+  "rel.notes": "Corrección temporal para los distritos que no cargaban en el modo ampliado.",
   "rel.ok": "Aceptar",
   "dl.releases": "Descargar desde las versiones de GitHub",
   "bd.pick": "Elegir un estado",

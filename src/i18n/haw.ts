@@ -1410,7 +1410,7 @@ export const haw: Catalog = {
   "up.permission": "E ʻae iā Electoral Abomination e hoʻouka i nā polokalamu, a laila kaomi hou iā Hōʻano hou.",
   "rel.title": "He aha ka mea hou",
   "rel.version": "Aia ʻoe ma ka mana {version}.",
-  "rel.notes": "Ua hoʻohui ʻia ke koena o ʻAmelika ʻĀkau a me nā mokupuni Pelekania i ke ʻano i hoʻonui ʻia.",
+  "rel.notes": "Hoʻoponopono no ka manawa no nā ʻāpana i ʻaʻole i hoʻouka ʻia ma ke ʻano i hoʻonui ʻia.",
   "rel.ok": "Hiki",
   "dl.releases": "Kiʻi mai nā hoʻopuka GitHub",
   "bd.pick": "Koho i mokuʻāina",

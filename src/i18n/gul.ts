@@ -1410,7 +1410,7 @@ export const gul: Catalog = {
   "up.permission": "Leh Electoral Abomination install app, den tap Update again.",
   "rel.title": "Wuh new",
   "rel.version": "Oona de pan version {version}.",
-  "rel.notes": "De rest uh Nort America an de British Isles add tuh Expanded Mode.",
+  "rel.notes": "Temporary fix fuh de district dem wa ain' load een Expanded Mode.",
   "rel.ok": "OK",
   "dl.releases": "Git um off de GitHub release",
   "bd.pick": "Pick a state",

@@ -1441,7 +1441,7 @@ export const zh: Catalog = {
   "up.permission": "请允许 Electoral Abomination 安装应用，然后再次点按“更新”。",
   "rel.title": "更新说明",
   "rel.version": "你正在使用版本 {version}。",
-  "rel.notes": "扩大模式加入了北美洲其余国家和不列颠群岛。",
+  "rel.notes": "临时修复了扩大模式下选区无法加载的问题。",
   "rel.ok": "好",
   "dl.releases": "从 GitHub 发布页下载",
   "bd.pick": "选择州",

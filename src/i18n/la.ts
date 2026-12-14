@@ -1424,7 +1424,7 @@ export const la: Catalog = {
   "up.permission": "Sine Electoral Abomination applicationes instituere, deinde Renovare iterum preme.",
   "rel.title": "Quid novi",
   "rel.version": "Editione {version} uteris.",
-  "rel.notes": "Reliqua America Septentrionalis et insulae Britannicae modo aucto additae sunt.",
+  "rel.notes": "Correctio temporaria: regiones modo aucto non onerabantur.",
   "rel.ok": "Fiat",
   "dl.releases": "Ex editionibus GitHub deducere",
   "bd.pick": "Civitatem eligere",

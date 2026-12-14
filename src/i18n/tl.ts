@@ -1410,7 +1410,7 @@ export const tl: Catalog = {
   "up.permission": "Payagan ang Electoral Abomination na mag-install ng apps, saka i-tap muli ang I-update.",
   "rel.title": "Ano ang bago",
   "rel.version": "Nasa bersyon {version} ka.",
-  "rel.notes": "Idinagdag ang iba pang Hilagang Amerika at ang British Isles sa pinalawak na moda.",
+  "rel.notes": "Pansamantalang ayos sa mga distritong hindi naglo-load sa pinalawak na moda.",
   "rel.ok": "OK",
   "dl.releases": "I-download mula sa mga release sa GitHub",
   "bd.pick": "Pumili ng estado",

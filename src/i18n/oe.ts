@@ -1423,7 +1423,7 @@ export const oe: Catalog = {
   "up.permission": "Lǣt Electoral Abomination settan cræftas, and þonne hrīn Nīwian eft.",
   "rel.title": "Hwæt nīwe",
   "rel.version": "Þū eart on ūtgefene {version}.",
-  "rel.notes": "Þæt oferige Norðamerica and þā Bryttiscan īegland geīcedum mode geīced wǣron.",
+  "rel.notes": "Hwilwend bot: gemǣru on geīcedum mode ne hlōdon.",
   "rel.ok": "Wel",
   "dl.releases": "Hladan of þæm GitHub ūtgifum",
   "bd.pick": "Rīce cēosan",

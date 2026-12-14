@@ -1410,7 +1410,7 @@ export const aave: Catalog = {
   "up.permission": "Let Electoral Abomination install apps, then hit Update again.",
   "rel.title": "What's new",
   "rel.version": "You on version {version}.",
-  "rel.notes": "Added the rest of North America and the British Isles to Expanded Mode.",
+  "rel.notes": "Temporary fix for districts that wasn't loading in Expanded Mode.",
   "rel.ok": "OK",
   "dl.releases": "Download from the GitHub releases",
   "bd.pick": "Pick a state",
