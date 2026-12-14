@@ -72,6 +72,29 @@ export const EXP_POP: Record<string, Record<DecadeId, number>> = {
   HT: row(2420000, 2750000, 3097000, 3868000, 7010000, 10012000, 11402528, 12500000),
   JM: row(1010000, 1240000, 1403000, 1629000, 2390000, 2705000, 2825544, 2800000),
   BH: row(60000, 70000, 79000, 110000, 255000, 353000, 398165, 420000),
+  // Central America, the Caribbean, Britain, Ireland and Iceland, scaled to a recent count.
+  BZ: row(90420, 115080, 147960, 197280, 271260, 345240, 411000, 443880),
+  GM: row(3872440, 4928560, 6336720, 8448960, 11617320, 14785680, 17602000, 19010160),
+  SV: row(1394360, 1774640, 2281680, 3042240, 4183080, 5323920, 6338000, 6845040),
+  HN: row(2330460, 2966040, 3813480, 5084640, 6991380, 8898120, 10593000, 11440440),
+  NG: row(1521520, 1936480, 2489760, 3319680, 4564560, 5809440, 6916000, 7469280),
+  CR: row(1147960, 1461040, 1878480, 2504640, 3443880, 4383120, 5218000, 5635440),
+  PN: row(982960, 1251040, 1608480, 2144640, 2948880, 3753120, 4468000, 4825440),
+  AN: row(37600, 45120, 51700, 58280, 69560, 82720, 94000, 97760),
+  BB: row(112800, 135360, 155100, 174840, 208680, 248160, 282000, 293280),
+  DM: row(26800, 32160, 36850, 41540, 49580, 58960, 67000, 69680),
+  GD: row(50400, 60480, 69300, 78120, 93240, 110880, 126000, 131040),
+  KN: row(19200, 23040, 26400, 29760, 35520, 42240, 48000, 49920),
+  LC: row(72000, 86400, 99000, 111600, 133200, 158400, 180000, 187200),
+  VC: row(41200, 49440, 56650, 63860, 76220, 90640, 103000, 107120),
+  TT: row(613600, 736320, 843700, 951080, 1135160, 1349920, 1534000, 1595360),
+  EN: row(44101200, 45797400, 47493600, 49755200, 51451400, 54278400, 56540000, 58236200),
+  SL: row(4282200, 4446900, 4611600, 4831200, 4995900, 5270400, 5490000, 5654700),
+  WL: row(2442960, 2536920, 2630880, 2756160, 2850120, 3006720, 3132000, 3225960),
+  NI: row(1497600, 1555200, 1612800, 1689600, 1747200, 1843200, 1920000, 1977600),
+  CW: row(444600, 461700, 478800, 501600, 518700, 547200, 570000, 587100),
+  IE: row(4140240, 4299480, 4458720, 4671040, 4830280, 5095680, 5308000, 5467240),
+  IS: row(110320, 122140, 141840, 177300, 240340, 307320, 394000, 425520),
 };
 
 /** Alaska and Hawaii before statehood: territory populations (US census) and a lean from their first state results (1960) */
@@ -83,7 +106,7 @@ export const TERRITORY_STATES: Record<string, { pop: Partial<Record<DecadeId, nu
 export type ExpStatus =
   | "usTerritory" | "usCommonwealth" | "phCommonwealth" | "independent" | "province" | "nlDominion" | "caTerritories"
   | "guamMandate" | "guamTrust" | "japanRule" | "occupied" | "empire" | "danishColony" | "danish"
-  | "mxState" | "mxTerritory" | "britishColony";
+  | "mxState" | "mxTerritory" | "britishColony" | "ukCountry" | "englishCounty";
 
 /** what a place really was in a decade (null: nothing to say beyond its name) */
 export function statusOf(id: string, decade: DecadeId): ExpStatus | null {
@@ -157,6 +180,42 @@ export function statusOf(id: string, decade: DecadeId): ExpStatus | null {
     case "CX":
     case "MX":
       return "mxState";
+    case "BZ":
+      return y < 1981 ? "britishColony" : "independent";
+    case "AN":
+      return y < 1981 ? "britishColony" : "independent";
+    case "BB":
+      return y < 1966 ? "britishColony" : "independent";
+    case "DM":
+      return y < 1978 ? "britishColony" : "independent";
+    case "GD":
+      return y < 1974 ? "britishColony" : "independent";
+    case "KN":
+      return y < 1983 ? "britishColony" : "independent";
+    case "LC":
+      return y < 1979 ? "britishColony" : "independent";
+    case "VC":
+      return y < 1979 ? "britishColony" : "independent";
+    case "TT":
+      return y < 1962 ? "britishColony" : "independent";
+    case "GM":
+    case "SV":
+    case "HN":
+    case "NG":
+    case "CR":
+    case "PN":
+      return "independent";
+    case "IE":
+      return "independent";
+    case "IS":
+      return y < 1944 ? "danish" : "independent";
+    case "EN":
+    case "SL":
+    case "WL":
+    case "NI":
+      return "ukCountry";
+    case "CW":
+      return "englishCounty";
   }
   return null;
 }

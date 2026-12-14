@@ -175,13 +175,13 @@ static int menu(Config *c) {
 }
 
 static void draw_map(char lines[][LINEW], int *n, const Result *r) {
-  char cell[16][14][32];
+  char cell[17][14][32];
   int maxr = 0, maxc = 0, y, x, i;
   memset(cell, 0, sizeof cell);
   for (i = 0; i < r->nrows; i++) {
     const Place *p = &PLACES[r->rows[i].index];
     int w = r->rows[i].winner;
-    if (p->row < 0 || p->row >= 16 || p->col < 0 || p->col >= 14) continue;
+    if (p->row < 0 || p->row >= 17 || p->col < 0 || p->col >= 14) continue;
     if (p->row > maxr) maxr = p->row;
     if (p->col > maxc) maxc = p->col;
     if (w < 0) snprintf(cell[p->row][p->col], 32, "\033[37m%s\033[0m", p->id);

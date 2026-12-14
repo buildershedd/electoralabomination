@@ -345,7 +345,7 @@ export const EXP_BY_ID = new Map(EXP.map((p) => [p.id, p]));
  */
 const CLIP_TO_LAND = new Set(["NT", "PE", "AS"]);
 /** islands too small for a border line: drawn with a stroke of their own colour instead */
-export const SPECKS = new Set(["GU", "AS"]);
+export const SPECKS = new Set(["GU","AS","AN","BB","DM","GD","KN","LC","VC"]);
 /** every other Expanded place's outline, for the borders between provinces */
 export const EXP_ALL = (() => {
   if (!HAS_PATH) return null as unknown as Path2D;

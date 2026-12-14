@@ -1,5 +1,5 @@
 /**
- * "Expanded US" mode — all 108 entities (50 states + DC + 57 new
+ * "Expanded US" mode — all 130 entities (50 states + DC + 57 new
  * territories / provinces / nations) with ideology positions, axis
  * importances, populations, demographics, and apportionment helpers.
  * The three Canadian northern territories (NWT + Nunavut + Yukon) are
@@ -87,10 +87,33 @@ export const EXPANDED_STATE_POSITIONS: Record<string, [number, number, number]> 
   HT: [-0.5, 0.0, -0.5],
   JM: [0.0, 0.0, 0.0],
   BH: [0.5, 0.5, 0.5],
+  // Central America, the rest of the Caribbean, Britain, Ireland, Iceland (modelled)
+  BZ: [0.0, 0.0, 0.0],
+  GM: [-0.5, 0.0, -0.5],
+  SV: [0.0, 0.0, 0.0],
+  HN: [-0.5, 0.0, -0.5],
+  NG: [-0.5, 0.0, -0.5],
+  CR: [-0.5, 0.0, -0.5],
+  PN: [-0.5, 0.0, -0.5],
+  AN: [0.0, 0.0, 0.0],
+  BB: [-0.5, 0.0, -0.5],
+  DM: [-0.5, 0.0, -0.5],
+  GD: [0.0, 0.0, 0.0],
+  KN: [0.0, 0.0, 0.0],
+  LC: [-0.5, 0.0, -0.5],
+  VC: [0.0, 0.0, 0.0],
+  TT: [-0.5, 0.0, -0.5],
+  EN: [0.0, 0.0, 0.0],
+  SL: [-1.0, -0.5, -1.0],
+  WL: [-0.5, 0.0, -0.5],
+  NI: [0.5, 0.5, 0.5],
+  CW: [0.5, 0.5, 0.5],
+  IE: [-1.0, -0.5, -1.0],
+  IS: [-1.5, -0.5, -1.5],
 };
 
 // ---------------------------------------------------------------------------
-// Axis importances [econImp, diplImp, cultImp] for all 108 entities
+// Axis importances [econImp, diplImp, cultImp] for all 130 entities
 // ---------------------------------------------------------------------------
 export const EXPANDED_STATE_IMPORTANCES: Record<string, [number, number, number]> = {
   // US states — from the user's expandedUSImportances table
@@ -162,10 +185,32 @@ export const EXPANDED_STATE_IMPORTANCES: Record<string, [number, number, number]
   HT: [2.0, 1.5, 2.0],
   JM: [2.0, 1.5, 2.0],
   BH: [2.0, 1.5, 2.0],
+  BZ: [2.0, 1.5, 2.0],
+  GM: [2.0, 1.5, 2.0],
+  SV: [2.0, 1.5, 2.0],
+  HN: [2.0, 1.5, 2.0],
+  NG: [2.0, 1.5, 2.0],
+  CR: [2.0, 1.5, 2.0],
+  PN: [2.0, 1.5, 2.0],
+  AN: [2.0, 1.5, 2.0],
+  BB: [2.0, 1.5, 2.0],
+  DM: [2.0, 1.5, 2.0],
+  GD: [2.0, 1.5, 2.0],
+  KN: [2.0, 1.5, 2.0],
+  LC: [2.0, 1.5, 2.0],
+  VC: [2.0, 1.5, 2.0],
+  TT: [2.0, 1.5, 2.0],
+  EN: [2.0, 1.5, 2.0],
+  SL: [2.0, 1.5, 2.0],
+  WL: [2.0, 1.5, 2.0],
+  NI: [2.0, 1.5, 2.0],
+  CW: [2.0, 1.5, 2.0],
+  IE: [2.0, 1.5, 2.0],
+  IS: [2.0, 1.5, 2.0],
 };
 
 // ---------------------------------------------------------------------------
-// Populations for ALL 108 entities (used for Huntington–Hill apportionment).
+// Populations for ALL 130 entities (used for Huntington–Hill apportionment).
 // Sources: 2020 US Census (US states), 2021 Canada Census, various estimates.
 // DC is excluded — it still gets its 3 fixed electoral votes in Presidential
 // mode but doesn't participate in House apportionment.
@@ -235,10 +280,33 @@ export const EXPANDED_POPULATIONS: Record<string, number> = {
   HT: 11402528,
   JM: 2825544,
   BH: 398165,
+  // Central America, Caribbean, UK nations, Ireland, Iceland (recent estimates)
+  BZ: 411000,
+  GM: 17602000,
+  SV: 6338000,
+  HN: 10593000,
+  NG: 6916000,
+  CR: 5218000,
+  PN: 4468000,
+  AN: 94000,
+  BB: 282000,
+  DM: 67000,
+  GD: 126000,
+  KN: 48000,
+  LC: 180000,
+  VC: 103000,
+  TT: 1534000,
+  EN: 56540000,
+  SL: 5490000,
+  WL: 3132000,
+  NI: 1920000,
+  CW: 570000,
+  IE: 5308000,
+  IS: 394000,
 };
 
 /**
- * Total population of all 108 entities in expanded mode.
+ * Total population of all 130 entities in expanded mode.
  * Used to derive the Wyoming Rule seat count.
  */
 export const EXPANDED_TOTAL_POPULATION: number = Object.values(EXPANDED_POPULATIONS).reduce(
@@ -267,7 +335,7 @@ export const EXPANDED_WYOMING_RULE_SIZE: number = Math.round(
 
 /**
  * Huntington–Hill apportionment over all 70 expanded entities.
- * Minimum house size = 107 (one seat per entity; DC is not in the House).
+ * Minimum house size = 129 (one seat per entity; DC is not in the House).
  */
 export function apportionExpanded(houseSize: number): Record<string, number> {
   const entities = Object.keys(EXPANDED_POPULATIONS);
@@ -320,7 +388,7 @@ export function apportionEqualExpanded(houseSize: number): Record<string, number
 // (stored so the UI can display them instantly without recomputing)
 // ---------------------------------------------------------------------------
 export const EXPANDED_APPORTIONMENTS: Record<number, Record<string, number>> = (() => {
-  const sizes = [107, 100, 435, 500, 538, 1000, EXPANDED_WYOMING_RULE_SIZE, 100000];
+  const sizes = [129, 100, 435, 500, 538, 1000, EXPANDED_WYOMING_RULE_SIZE, 100000];
   const out: Record<number, Record<string, number>> = {};
   for (const s of sizes) out[s] = apportionExpanded(s);
   return out;
@@ -388,10 +456,32 @@ export const EXPANDED_DEMOGRAPHICS: Record<string, DemoProfile> = {
   HT: { urban: 58, college: 10, nonWhite: 95, senior: 6 },
   JM: { urban: 56, college: 12, nonWhite: 92, senior: 10 },
   BH: { urban: 83, college: 18, nonWhite: 85, senior: 9 },
+  BZ: { urban: 46, college: 15, nonWhite: 80, senior: 6 },
+  GM: { urban: 53, college: 8, nonWhite: 78, senior: 6 },
+  SV: { urban: 75, college: 12, nonWhite: 15, senior: 9 },
+  HN: { urban: 59, college: 10, nonWhite: 18, senior: 6 },
+  NG: { urban: 59, college: 12, nonWhite: 25, senior: 6 },
+  CR: { urban: 82, college: 25, nonWhite: 20, senior: 11 },
+  PN: { urban: 69, college: 18, nonWhite: 28, senior: 9 },
+  AN: { urban: 25, college: 20, nonWhite: 90, senior: 10 },
+  BB: { urban: 31, college: 22, nonWhite: 92, senior: 16 },
+  DM: { urban: 71, college: 12, nonWhite: 90, senior: 12 },
+  GD: { urban: 37, college: 14, nonWhite: 90, senior: 10 },
+  KN: { urban: 31, college: 16, nonWhite: 90, senior: 11 },
+  LC: { urban: 19, college: 12, nonWhite: 90, senior: 11 },
+  VC: { urban: 53, college: 12, nonWhite: 90, senior: 10 },
+  TT: { urban: 53, college: 15, nonWhite: 78, senior: 11 },
+  EN: { urban: 84, college: 35, nonWhite: 19, senior: 19 },
+  SL: { urban: 83, college: 32, nonWhite: 8, senior: 19 },
+  WL: { urban: 80, college: 30, nonWhite: 6, senior: 21 },
+  NI: { urban: 64, college: 28, nonWhite: 4, senior: 17 },
+  CW: { urban: 54, college: 28, nonWhite: 4, senior: 24 },
+  IE: { urban: 64, college: 40, nonWhite: 15, senior: 15 },
+  IS: { urban: 94, college: 40, nonWhite: 10, senior: 15 },
 };
 
 // ---------------------------------------------------------------------------
-// StateInfo entries for the 57 new entities
+// StateInfo entries for the 79 new entities
 // col / row place them in rows 7–9 to the right of the US hex-grid.
 // pvi is an approximate D/R lean (positive = D-leaning, negative = R-leaning)
 // derived from the ideology position vector.
@@ -460,7 +550,30 @@ export const EXPANDED_STATES: StateInfo[] = [
   { abbr: "HT", name: "Haiti", districts: 0, col: 3, row: 13, pvi: 3, expandedOnly: true },
   { abbr: "JM", name: "Jamaica", districts: 0, col: 4, row: 13, pvi: 1, expandedOnly: true },
   { abbr: "BH", name: "The Bahamas", districts: 0, col: 5, row: 13, pvi: -2, expandedOnly: true },
+  // Central America, the rest of the Caribbean, then Britain, Ireland and Iceland (rows 14–16)
+  { abbr: "BZ", name: "Belize", districts: 0, col: 0, row: 14, pvi: 0, expandedOnly: true },
+  { abbr: "GM", name: "Guatemala", districts: 0, col: 1, row: 14, pvi: 3, expandedOnly: true },
+  { abbr: "SV", name: "El Salvador", districts: 0, col: 2, row: 14, pvi: 1, expandedOnly: true },
+  { abbr: "HN", name: "Honduras", districts: 0, col: 3, row: 14, pvi: 2, expandedOnly: true },
+  { abbr: "NG", name: "Nicaragua", districts: 0, col: 4, row: 14, pvi: 3, expandedOnly: true },
+  { abbr: "CR", name: "Costa Rica", districts: 0, col: 5, row: 14, pvi: 4, expandedOnly: true },
+  { abbr: "PN", name: "Panama", districts: 0, col: 6, row: 14, pvi: 2, expandedOnly: true },
+  { abbr: "AN", name: "Antigua and Barbuda", districts: 0, col: 7, row: 14, pvi: 0, expandedOnly: true },
+  { abbr: "BB", name: "Barbados", districts: 0, col: 0, row: 15, pvi: 3, expandedOnly: true },
+  { abbr: "DM", name: "Dominica", districts: 0, col: 1, row: 15, pvi: 3, expandedOnly: true },
+  { abbr: "GD", name: "Grenada", districts: 0, col: 2, row: 15, pvi: 2, expandedOnly: true },
+  { abbr: "KN", name: "Saint Kitts and Nevis", districts: 0, col: 3, row: 15, pvi: -1, expandedOnly: true },
+  { abbr: "LC", name: "Saint Lucia", districts: 0, col: 4, row: 15, pvi: 2, expandedOnly: true },
+  { abbr: "VC", name: "Saint Vincent and the Grenadines", districts: 0, col: 5, row: 15, pvi: 2, expandedOnly: true },
+  { abbr: "TT", name: "Trinidad and Tobago", districts: 0, col: 6, row: 15, pvi: 3, expandedOnly: true },
+  { abbr: "EN", name: "England", districts: 0, col: 7, row: 15, pvi: 0, expandedOnly: true },
+  { abbr: "SL", name: "Scotland", districts: 0, col: 0, row: 16, pvi: 6, expandedOnly: true },
+  { abbr: "WL", name: "Wales", districts: 0, col: 1, row: 16, pvi: 4, expandedOnly: true },
+  { abbr: "NI", name: "Northern Ireland", districts: 0, col: 2, row: 16, pvi: -2, expandedOnly: true },
+  { abbr: "CW", name: "Cornwall", districts: 0, col: 3, row: 16, pvi: -3, expandedOnly: true },
+  { abbr: "IE", name: "Ireland", districts: 0, col: 4, row: 16, pvi: 5, expandedOnly: true },
+  { abbr: "IS", name: "Iceland", districts: 0, col: 5, row: 16, pvi: 8, expandedOnly: true },
 ];
 
-/** All 57 new entity abbreviations in display order. */
+/** All 79 new entity abbreviations in display order. */
 export const EXPANDED_ENTITY_ABBRS: readonly string[] = EXPANDED_STATES.map((s) => s.abbr);

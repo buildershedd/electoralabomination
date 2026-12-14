@@ -77,8 +77,9 @@ const MEXICO_ABBRS = [
   "AG", "BJ", "BS", "CP", "CS", "CH", "CX", "CF", "CL", "DG", "GT", "GR", "HG", "JA", "MX", "MC",
   "ML", "NA", "NX", "OA", "PU", "QT", "QR", "SP", "SI", "SO", "TB", "TM", "TL", "VZ", "YU", "ZA",
 ];
-const CARIB_ABBRS = ["DR", "HT", "JM", "BH"];
-const MAIN_OFFSHORE_ABBRS = ["CU", "PR", "GL", ...MEXICO_ABBRS, ...CARIB_ABBRS];
+const CARIB_ABBRS = ["DR", "HT", "JM", "BH", "AN", "BB", "DM", "GD", "KN", "LC", "VC", "TT"];
+const CENTRAL_ABBRS = ["BZ", "GM", "SV", "HN", "NG", "CR", "PN"];
+const MAIN_OFFSHORE_ABBRS = ["CU", "PR", "GL", ...MEXICO_ABBRS, ...CARIB_ABBRS, ...CENTRAL_ABBRS];
 
 // ─── Panel definitions ────────────────────────────────────────────────────────
 
