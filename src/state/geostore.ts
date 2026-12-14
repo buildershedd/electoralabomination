@@ -380,7 +380,9 @@ export function getAdmin(id: string): AdminDiv | null {
             units,
           })),
         });
-        emit({ version: snap.version + 1 });
+        // One notice for the whole batch. A separate update per place (every
+        // Mexican state arrives together) re-renders the map enough times to loop.
+        bump();
       })
       .catch(() => admins.set(id, "failed"));
   }

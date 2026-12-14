@@ -289,7 +289,7 @@ export default function MapView(props: Props) {
   const hl = useRef<HTMLCanvasElement>(null);
   /** decoded id per device pixel from the last finished frame (-1 = none) */
   const idBuf = useRef<{ ids: Int16Array; w: number; h: number; dpr: number } | null>(null);
-  const [frameNo, setFrameNo] = useState(0);
+  const drawHighlightRef = useRef<() => void>(() => {});
   const cache = useRef<{ img: HTMLCanvasElement; rect: Rect } | null>(null);
   const [size, setSize] = useState({ W: 800, H: 500 });
   const size$ = useRef(size);
@@ -608,13 +608,14 @@ export default function MapView(props: Props) {
       snap.height = c.height;
       snap.getContext("2d")!.drawImage(c, 0, 0);
       cache.current = { img: snap, rect: [...rect.current] as Rect };
-      setFrameNo((f) => f + 1);
+      // redraw the highlight from the id raster without a state update (a setState
+      // here retriggers this effect while county shapes are streaming in)
+      drawHighlightRef.current();
     },
     [size, xform],
   );
 
-  // highlight overlay: outline the chosen ids from the decoded id raster (no full redraw)
-  useEffect(() => {
+  drawHighlightRef.current = () => {
     const c = hl.current;
     const buf = idBuf.current;
     if (!c) return;
@@ -651,7 +652,11 @@ export default function MapView(props: Props) {
         if (!set.has(ids[i + 1]) || !set.has(ids[i - 1]) || !set.has(ids[i + w]) || !set.has(ids[i - w])) for (let dy = -t; dy <= t; dy++) for (let dx = -t; dx <= t; dx++) mark(i + dy * w + dx);
       }
     g.putImageData(out, 0, 0);
-  }, [highlight, frameNo, settled, size]);
+  };
+  // highlight overlay: outline the chosen ids from the decoded id raster (no full redraw)
+  useEffect(() => {
+    drawHighlightRef.current();
+  }, [highlight, settled, size]);
 
   const settle = useCallback(
     (delay: number) => {
