@@ -28,7 +28,7 @@ import { uiSound } from "./uiSound.ts";
 import { ResultTable } from "./ResultTable.tsx";
 import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
 import { mesh } from "../engine/topojson.ts";
-import { unitOwner, type BorderMap } from "../engine/borders.ts";
+import { unitOwner, expandedOwner, type BorderMap } from "../engine/borders.ts";
 import { splitStateLines } from "../engine/splitlines.ts";
 
 export type Layer = "states" | "counties" | "districts";
@@ -671,6 +671,30 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         return hit;
       };
       EXP.forEach((p, j) => {
+        const borders = settings.borders;
+        const own = (region: number | "*") => (borders ? expandedOwner(borders, p.id, region) : p.id);
+        const split = !!borders?.xmoves && Object.keys(borders.xmoves).some((k) => k.startsWith(`${p.id}:`) && !k.endsWith(":*"));
+        if (split) {
+          const ad = getAdmin(p.id);
+          if (ad?.counties.length) {
+            ad.counties.forEach((c, ci) => {
+              const id = own(ci);
+              const ee = id ? byId.get(id) : undefined;
+              const f = entityFill(ee, run.parties, th);
+              items.push({ path: c.path, id: XCO0 + xn, fill: !selected || selected === id ? f : faded(f, th) });
+              xCounties.push({ place: id, name: c.name, shares: null, pop: 0, cast: 0, votes: null });
+              xn++;
+            });
+            return;
+          }
+        }
+        const holder = own("*");
+        if (holder !== p.id) {
+          const ee = holder ? byId.get(holder) : undefined;
+          const f = entityFill(ee, run.parties, th);
+          items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === holder ? f : faded(f, th) });
+          return;
+        }
         const e = byId.get(p.id);
         if (countyLayer) {
           const ad = getAdmin(p.id);
@@ -1166,7 +1190,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       );
     }
     if (id >= EXP0) {
-      const e = byId.get(EXP[id - EXP0]?.id ?? "");
+      const pid = EXP[id - EXP0]?.id ?? "";
+      const own = pid && settings.borders ? expandedOwner(settings.borders, pid, "*") : pid;
+      const e = byId.get(own || "");
       return e ? stateTip(e) : null;
     }
     if (!selected && layer === "districts" && districtsAvailable(run)) {
@@ -1202,7 +1228,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (id >= PIECE0) st = baseLayer.pieces[id - PIECE0]?.state;
         else if (id >= GROUP0) st = groupIds[id - GROUP0];
         else if (id >= XCO0) st = baseLayer.xCounties[id - XCO0]?.place;
-        else if (id >= EXP0) st = EXP[id - EXP0]?.id;
+        else if (id >= EXP0) {
+          const pid = EXP[id - EXP0]?.id;
+          st = pid && settings.borders ? expandedOwner(settings.borders, pid, "*") || undefined : pid;
+        }
         else if (!selected) st = ownerOf(id) || undefined;
         if (st && byId.has(st)) {
           uiSound("click");
@@ -1269,7 +1298,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (id >= PIECE0 && !selected) st = baseLayer.pieces[id - PIECE0]?.state;
     else if (id >= GROUP0) st = groupIds[id - GROUP0];
     else if (id >= XCO0) st = baseLayer.xCounties[id - XCO0]?.place;
-    else if (id >= EXP0) st = EXP[id - EXP0]?.id;
+    else if (id >= EXP0) {
+      const pid = EXP[id - EXP0]?.id;
+      st = pid && settings.borders ? expandedOwner(settings.borders, pid, "*") || undefined : pid;
+    }
     else if (!selected && layer === "districts" && districtsAvailable(run)) st = baseLayer.index[id]?.e.id;
     else st = ownerOf(id) || undefined;
     if (st && byId.has(st)) {

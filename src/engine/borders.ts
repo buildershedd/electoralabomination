@@ -9,9 +9,11 @@
  * votes (each counted as part of the state it came from, then regrouped) — so a carved-out state
  * votes the way its own land votes.
  *
- * Only the 50 states and DC are editable here: their counties are the units of an edit. A deleted
- * state's counties belong to no state unless they were moved to one; land in no state is off the
- * map and votes nowhere. Expanded places can be deleted but not reshaped.
+ * Only the 50 states and DC are edited as counties. Expanded places (Canada, Mexico, the
+ * Caribbean, the British Isles and the rest) are edited as whole places or as their admin
+ * counties: `xmoves` keys are `PLACE:*` or `PLACE:countyIndex` (the index in the place's
+ * admin file, not its voting-unit regions). A deleted state's counties belong to no state
+ * unless they were moved to one; land in no state is off the map and votes nowhere.
  */
 import type { EntityDef, Vec3 } from "./types.ts";
 import type { GeoData, Units } from "./geo.ts";
@@ -41,6 +43,12 @@ export interface Borders {
   renamed?: Record<string, StateLabel>;
   /** land in no state is drawn as water: the coast follows the states' edges */
   sea?: boolean;
+  /**
+   * Expanded admin counties (or a whole place) that left home.
+   * `PLACE:*` is the whole place; `PLACE:n` is one admin county (index into the place's
+   * admin counties, not its voting-unit regions). The value is the place that holds it, or "" for no state.
+   */
+  xmoves?: Record<string, string>;
 }
 
 /** A real state's name, abbreviation (two to four letters) and editor colour, each only where changed. */
@@ -66,7 +74,7 @@ export function hasBorders(b: Borders | undefined | null): b is Borders {
 
 /** True when the edit changes which land belongs to which state (hand-drawn districts alone don't). */
 export function hasLandEdits(b: Borders | undefined | null): boolean {
-  return !!b && (Object.keys(b.moves).length > 0 || b.added.length > 0 || b.removed.length > 0 || (!!b.pmoves && Object.keys(b.pmoves).length > 0));
+  return !!b && (Object.keys(b.moves).length > 0 || b.added.length > 0 || b.removed.length > 0 || (!!b.pmoves && Object.keys(b.pmoves).length > 0) || (!!b.xmoves && Object.keys(b.xmoves).length > 0));
 }
 
 // ── hand-drawn districts: one character per unit (two when there are more than 64 districts) ──
@@ -104,7 +112,7 @@ const ADDED_ID = /^N\d{1,3}$/;
  * A saved or shared edit, checked: unknown states, bad FIPS, moves into deleted states and moves
  * that put a county back where it started are dropped. Undefined when nothing is left.
  */
-export function sanitizeBorders(raw: unknown, stateIds: ReadonlySet<string>): Borders | undefined {
+export function sanitizeBorders(raw: unknown, stateIds: ReadonlySet<string>, expandedIds: ReadonlySet<string> = new Set()): Borders | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const r = raw as Partial<Borders>;
   const added: AddedState[] = [];
@@ -118,9 +126,9 @@ export function sanitizeBorders(raw: unknown, stateIds: ReadonlySet<string>): Bo
     added.push(color ? { id: a.id, name, short, color } : { id: a.id, name, short });
     if (added.length >= MAX_ADDED) break;
   }
-  const removed = (Array.isArray(r.removed) ? r.removed : []).filter((id): id is string => typeof id === "string" && (stateIds.has(id) || seen.has(id)));
+  const removed = (Array.isArray(r.removed) ? r.removed : []).filter((id): id is string => typeof id === "string" && (stateIds.has(id) || expandedIds.has(id) || seen.has(id)));
   const gone = new Set(removed);
-  const valid = (id: string) => id === "" || ((stateIds.has(id) || seen.has(id)) && !gone.has(id));
+  const valid = (id: string) => id === "" || ((stateIds.has(id) || expandedIds.has(id) || seen.has(id)) && !gone.has(id));
   const moves: Record<string, string> = {};
   for (const [fips, to] of Object.entries(r.moves && typeof r.moves === "object" ? r.moves : {})) {
     if (!/^\d{5}$/.test(fips) || typeof to !== "string" || !valid(to)) continue;
@@ -134,22 +142,30 @@ export function sanitizeBorders(raw: unknown, stateIds: ReadonlySet<string>): Bo
   }
   const plans: Record<string, HandPlan> = {};
   for (const [id, p] of Object.entries(r.plans && typeof r.plans === "object" ? r.plans : {})) {
-    if (!(stateIds.has(id) || seen.has(id)) || gone.has(id) || !p || typeof p !== "object") continue;
+    if (!(stateIds.has(id) || expandedIds.has(id) || seen.has(id)) || gone.has(id) || !p || typeof p !== "object") continue;
     const { n, d } = p as HandPlan;
     if (!Number.isInteger(n) || n < 2 || n > MAX_HAND_SEATS || typeof d !== "string" || d.length > 400000 || !/^[0-9A-Za-z_-]*$/.test(d)) continue;
     plans[id] = { n, d };
   }
   const renamed: Record<string, StateLabel> = {};
   for (const [id, l] of Object.entries(r.renamed && typeof r.renamed === "object" ? r.renamed : {})) {
-    if (!stateIds.has(id) || gone.has(id) || !l || typeof l !== "object") continue;
+    if (!(stateIds.has(id) || expandedIds.has(id)) || gone.has(id) || !l || typeof l !== "object") continue;
     const lab = cleanLabel(l as StateLabel);
     if (lab) renamed[id] = lab;
+  }
+  const xmoves: Record<string, string> = {};
+  for (const [key, to] of Object.entries(r.xmoves && typeof r.xmoves === "object" ? r.xmoves : {})) {
+    const m = /^([A-Z]{2,4}):(\*|\d{1,4})$/.exec(key);
+    if (!m || !expandedIds.has(m[1]) || typeof to !== "string" || !valid(to)) continue;
+    if (m[2] === "*" && to === m[1]) continue;
+    xmoves[key] = to;
   }
   // a deleted new state is simply gone
   const out: Borders = { moves, added: added.filter((a) => !gone.has(a.id)), removed: removed.filter((id) => !seen.has(id)) };
   if (Object.keys(pmoves).length) out.pmoves = pmoves;
   if (Object.keys(plans).length) out.plans = plans;
   if (Object.keys(renamed).length) out.renamed = renamed;
+  if (Object.keys(xmoves).length) out.xmoves = xmoves;
   if (r.sea === true) out.sea = true;
   return hasBorders(out) ? out : undefined;
 }
@@ -170,6 +186,27 @@ export interface BorderMap {
   pmoves: Map<string, Map<number, string | null>>;
   /** counties a state holds only some precincts of (besides `counties`) */
   partial: Map<string, number[]>;
+  /**
+   * Expanded land blended into a place's vote, in raw people (the same units as a US county's pop).
+   * A US state's `own` stays 0: its counties are already blended. An expanded place's `own` is the
+   * raw population it still holds.
+   */
+  xweight: Map<string, XWeight>;
+}
+
+/** Raw population of an expanded place's admin counties, once both files have loaded. */
+export interface XLand {
+  n: number;
+  pop: number[];
+  d: number[];
+  r: number[];
+  t: number[];
+}
+
+/** How much of an expanded donor a place still holds or has taken, in raw people. */
+export interface XWeight {
+  own: number;
+  take: Map<string, number>;
 }
 
 /** Which state a voting unit belongs to under an edit. */
@@ -226,16 +263,15 @@ export function borderMap(geo: GeoData, entities: readonly EntityDef[], b: Borde
   // counties where a state holds moved precincts but not the county itself
   const partial = new Map<string, number[]>();
   // (filled in by the engine, which knows each unit's county; see notePartial)
-  return { key: JSON.stringify([b.moves, b.added.map((a) => a.id), b.removed, b.pmoves ?? null]), stateOf, counties, changed, donors, pmoves, partial };
+  return { key: JSON.stringify([b.moves, b.added.map((a) => a.id), b.removed, b.pmoves ?? null, b.xmoves ?? null]), stateOf, counties, changed, donors, pmoves, partial, xweight: new Map() };
 }
 
 /**
  * The states in play under an edit: unchanged states as they are, changed and added states rebuilt
  * from their counties (population, ideology centre and 2024 result from the land they hold),
- * deleted and emptied states left out. Expanded places and anything else pass through, minus any
- * deleted ones.
+ * deleted and emptied states left out. Expanded places are rebuilt when their land moves.
  */
-export function editedEntities(original: readonly EntityDef[], geo: GeoData, map: BorderMap, b: Borders, unitsOf?: (id: string) => Units | undefined): EntityDef[] {
+export function editedEntities(original: readonly EntityDef[], geo: GeoData, map: BorderMap, b: Borders, unitsOf?: (id: string) => Units | undefined, xOf?: (id: string) => XLand | undefined): EntityDef[] {
   const removed = new Set(b.removed);
   const byId = new Map(original.map((e) => [e.id, e]));
   // each real state's share of its own counties' people, for scaling a decade's population
@@ -316,7 +352,7 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
     return {
       id,
       name,
-      kind: base?.kind === "district" ? "district" : "state",
+      kind: base?.kind === "district" ? "district" : base?.kind === "expanded" ? "expanded" : "state",
       fips: base?.fips ?? null,
       pop: Math.max(0, Math.round(pop)),
       col: anchor?.col ?? 0,
@@ -324,32 +360,182 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
       pos,
       imp,
       r2024,
+      ...(base?.lean != null ? { lean: base.lean } : {}),
     };
   };
+  // expanded land: whole places can move before their admin files load; a split waits for those files
+  interface Gain { pop: number; d: number; r: number; t: number; w: number; pos: Vec3; imp: Vec3 }
+  const gains = new Map<string, Gain>();
+  const xweight = new Map<string, XWeight>();
+  const gainOf = (id: string): Gain => gains.get(id) ?? gains.set(id, { pop: 0, d: 0, r: 0, t: 0, w: 0, pos: [0, 0, 0], imp: [0, 0, 0] }).get(id)!;
+  const weightOf = (id: string): XWeight => xweight.get(id) ?? xweight.set(id, { own: 0, take: new Map() }).get(id)!;
+  const addPeople = (id: string, src: EntityDef, people: number, vd: number, vr: number, vt: number) => {
+    if (!(people > 0) && !(vt > 0)) return;
+    const g = gainOf(id);
+    g.pop += people;
+    g.d += vd;
+    g.r += vr;
+    g.t += vt;
+    g.w += Math.max(0, people);
+    for (let k = 0; k < 3; k++) {
+      g.pos[k] += src.pos[k] * Math.max(0, people);
+      g.imp[k] += src.imp[k] * Math.max(0, people);
+    }
+  };
+  const takeRaw = (dest: string, donor: string, raw: number) => {
+    if (!dest || dest === donor || !(raw > 0)) return;
+    const w = weightOf(dest);
+    w.take.set(donor, (w.take.get(donor) ?? 0) + raw);
+  };
+  const votesOf = (e: EntityDef) => {
+    const tot = Math.max(e.pop, 1);
+    if (e.r2024 && e.r2024[0] + e.r2024[1] + e.r2024[2] > 0) return { d: (e.r2024[0] / 100) * tot, r: (e.r2024[1] / 100) * tot, t: tot };
+    if (typeof e.lean === "number") return { d: e.lean * tot, r: (1 - e.lean) * tot, t: tot };
+    return { d: 0, r: 0, t: 0 };
+  };
+  const splitDone = new Set<string>();
   for (const e of original) {
+    if (e.kind !== "expanded") continue;
+    const prefix = `${e.id}:`;
+    let star: string | undefined;
+    let partial = false;
+    for (const [k, v] of Object.entries(b.xmoves ?? {})) {
+      if (!k.startsWith(prefix)) continue;
+      if (k.slice(prefix.length) === "*") star = v;
+      else partial = true;
+    }
+    const gone = removed.has(e.id);
+    const stats = xOf?.(e.id);
+    if (stats && (star !== undefined || partial || gone)) {
+      let sum = 0;
+      for (let i = 0; i < stats.n; i++) sum += stats.pop[i];
+      const scale = sum > 0 ? e.pop / sum : 0;
+      const syn = votesOf(e);
+      for (let i = 0; i < stats.n; i++) {
+        const to = expandedOwner(b, e.id, i);
+        const raw = stats.pop[i];
+        const people = raw * scale;
+        let vd = stats.d[i], vr = stats.r[i], vt = stats.t[i];
+        if (!(vt > 0) && sum > 0) {
+          const f = raw / sum;
+          vd = syn.d * f;
+          vr = syn.r * f;
+          vt = syn.t * f;
+        }
+        if (to === e.id) {
+          addPeople(e.id, e, people, vd, vr, vt);
+          weightOf(e.id).own += raw;
+        } else if (to) {
+          addPeople(to, e, people, vd, vr, vt);
+          takeRaw(to, e.id, raw);
+        }
+      }
+      splitDone.add(e.id);
+    } else if (!stats && !partial && (star !== undefined || gone)) {
+      const to = expandedOwner(b, e.id, "*");
+      const syn = votesOf(e);
+      if (to && to !== e.id) {
+        addPeople(to, e, e.pop, syn.d, syn.r, syn.t);
+        takeRaw(to, e.id, e.pop);
+      } else if (to === e.id) {
+        addPeople(e.id, e, e.pop, syn.d, syn.r, syn.t);
+        weightOf(e.id).own += e.pop;
+      }
+      splitDone.add(e.id);
+    }
+  }
+  const fold = (ed: EntityDef, g: Gain | undefined) => {
+    if (!g || (!(g.pop > 0) && !(g.t > 0))) return;
+    const w0 = Math.max(0, ed.pop);
+    if (g.w > 0) {
+      const w = w0 + g.w;
+      for (let k = 0; k < 3; k++) {
+        ed.pos[k] = (ed.pos[k] * w0 + g.pos[k]) / w;
+        ed.imp[k] = (ed.imp[k] * w0 + g.imp[k]) / w;
+      }
+    }
+    if (g.t > 0) {
+      const prevT = ed.r2024 ? w0 : 0;
+      const vd = (ed.r2024 ? (ed.r2024[0] / 100) * prevT : 0) + g.d;
+      const vr = (ed.r2024 ? (ed.r2024[1] / 100) * prevT : 0) + g.r;
+      const vt = prevT + g.t;
+      if (vt > 0) ed.r2024 = [(vd / vt) * 100, (vr / vt) * 100, Math.max(0, 100 - ((vd + vr) / vt) * 100)];
+    }
+    ed.pop = Math.max(0, Math.round(w0 + g.pop));
+  };
+  const blankOf = (e: EntityDef, name: string): EntityDef => ({ ...e, name, pop: 0, pos: [0, 0, 0], imp: [0, 0, 0], r2024: null });
+  for (const e of original) {
+    if (e.kind === "expanded") {
+      const us = map.counties.get(e.id) ?? [];
+      const g = gains.get(e.id);
+      const keepNative = !splitDone.has(e.id) && !removed.has(e.id);
+      const touched = splitDone.has(e.id) || removed.has(e.id) || us.length > 0 || !!(g && g.pop > 0);
+      if (!touched) {
+        out.push(e);
+        continue;
+      }
+      if (removed.has(e.id) && !keepNative && !us.length && !(g && g.pop > 0)) continue;
+      const name = e.name;
+      let ed = us.length ? build(e.id, name, e) : null;
+      if (!ed) ed = blankOf(e, name);
+      if (keepNative) {
+        const syn = votesOf(e);
+        fold(ed, { pop: e.pop, d: syn.d, r: syn.r, t: syn.t, w: e.pop, pos: e.pos.map((v) => v * e.pop) as Vec3, imp: e.imp.map((v) => v * e.pop) as Vec3 });
+        weightOf(e.id).own += e.pop;
+      }
+      fold(ed, g);
+      ed.kind = "expanded";
+      ed.fips = null;
+      if (ed.pop <= 0 && !us.length) continue;
+      map.changed.add(e.id);
+      if (!map.donors.has(e.id)) map.donors.set(e.id, [e.id]);
+      out.push(ed);
+      continue;
+    }
     if (removed.has(e.id)) continue;
-    if (e.kind === "expanded" || !e.fips) {
+    if (!e.fips) {
       out.push(e);
       continue;
     }
-    if (!map.changed.has(e.id)) {
+    const g = gains.get(e.id);
+    if (!map.changed.has(e.id) && !(g && g.pop > 0)) {
       if (map.counties.get(e.id)?.length) out.push(e);
       continue;
     }
-    const ed = build(e.id, e.name, e);
-    if (ed) out.push(ed);
+    const name = e.name;
+    let ed = map.changed.has(e.id) ? build(e.id, name, e) : null;
+    if (!ed) ed = g && g.pop > 0 ? { ...e, name, pos: [...e.pos] as Vec3, imp: [...e.imp] as Vec3, r2024: e.r2024 ? [e.r2024[0], e.r2024[1], e.r2024[2]] : null } : null;
+    if (!ed) continue;
+    if (!map.changed.has(e.id)) {
+      ed = { ...ed, pos: [...ed.pos] as Vec3, imp: [...ed.imp] as Vec3, r2024: ed.r2024 ? [ed.r2024[0], ed.r2024[1], ed.r2024[2]] : null };
+    }
+    fold(ed, g);
+    if (g && g.pop > 0) {
+      map.changed.add(e.id);
+      if (!map.donors.has(e.id)) map.donors.set(e.id, [e.id]);
+    }
+    if (ed.pop > 0) out.push(ed);
   }
   for (const a of b.added) {
-    const ed = build(a.id, a.name, undefined);
-    if (ed) out.push(ed);
+    const g = gains.get(a.id);
+    let ed = build(a.id, a.name, undefined);
+    if (!ed && g && g.pop > 0) ed = { id: a.id, name: a.name, kind: "state", fips: null, pop: 0, col: 0, row: 0, pos: [0, 0, 0], imp: [0, 0, 0], r2024: null };
+    if (!ed) continue;
+    fold(ed, g);
+    if (g && g.pop > 0) {
+      map.changed.add(a.id);
+      if (!map.donors.has(a.id)) map.donors.set(a.id, [a.id]);
+    }
+    if (ed.pop > 0) out.push(ed);
   }
+  map.xweight = xweight;
   // new states sit on free tiles next to where their land came from
   placeTiles(out, byId);
   return out;
 }
 
 function placeTiles(list: EntityDef[], real: Map<string, EntityDef>) {
-  const taken = new Set(list.filter((e) => real.get(e.id) === e || (real.has(e.id) && e.fips)).map((e) => `${e.col},${e.row}`));
+  const taken = new Set(list.filter((e) => real.has(e.id)).map((e) => `${e.col},${e.row}`));
   for (const e of list) {
     if (real.has(e.id)) continue;
     const spots: [number, number][] = [];
@@ -600,7 +786,8 @@ function tidy(b: Borders): Borders {
   if (b.pmoves && Object.keys(b.pmoves).length) out.pmoves = b.pmoves;
   if (b.plans && Object.keys(b.plans).length) out.plans = b.plans;
   const renamed = b.renamed ? Object.fromEntries(Object.entries(b.renamed).filter(([id]) => !b.removed.includes(id))) : {};
-  if (Object.keys(renamed).length) out.renamed = renamed;
+  if (b.renamed && Object.keys(renamed).length) out.renamed = renamed;
+  if (b.xmoves && Object.keys(b.xmoves).length) out.xmoves = b.xmoves;
   if (b.sea) out.sea = true;
   return out;
 }
@@ -641,8 +828,71 @@ export function addState(b: Borders, geo: GeoData, entities: readonly EntityDef[
   return { borders: moveCounties(next, geo, entities, fipsList, id), id };
 }
 
+/** Who holds an expanded place, or one of its admin counties. "" is no state. */
+export function expandedOwner(b: Borders, place: string, region: number | "*"): string {
+  const spec = region === "*" ? undefined : b.xmoves?.[`${place}:${region}`];
+  const raw = spec !== undefined ? spec : b.xmoves?.[`${place}:*`];
+  const dest = raw !== undefined ? raw : b.removed.includes(place) ? "" : place;
+  if (!dest) return "";
+  if (dest !== place && b.removed.includes(dest)) return "";
+  if (dest === place && b.removed.includes(place) && raw === undefined) return "";
+  return dest;
+}
+
+/**
+ * Paint expanded land. `*` clears that place's keys and moves the whole place
+ * (back to itself clears the edit). A county index overrides the whole-place move,
+ * which is how one county is painted back onto a place that was given away.
+ */
+export function moveExpanded(b: Borders, place: string, parts: (number | "*")[], to: string): Borders {
+  const xmoves = { ...(b.xmoves ?? {}) };
+  let removed = b.removed;
+  const clear = () => {
+    for (const k of Object.keys(xmoves)) if (k.startsWith(`${place}:`)) delete xmoves[k];
+  };
+  if (parts.includes("*")) {
+    clear();
+    if (to === place) removed = removed.filter((id) => id !== place);
+    else if (to === "") {
+      removed = [...new Set([...removed, place])];
+    } else {
+      xmoves[`${place}:*`] = to;
+      removed = removed.filter((id) => id !== place);
+    }
+  } else {
+    const fallback = xmoves[`${place}:*`] !== undefined ? xmoves[`${place}:*`] : removed.includes(place) ? "" : place;
+    for (const p of parts) {
+      if (typeof p !== "number" || p < 0) continue;
+      const key = `${place}:${p}`;
+      if (to === fallback) delete xmoves[key];
+      else xmoves[key] = to;
+    }
+  }
+  return tidy({ ...b, xmoves, removed });
+}
+
 /** Delete a state: its land goes to `into` (merge) or to no state. */
 export function deleteState(b: Borders, map: BorderMap, geo: GeoData, entities: readonly EntityDef[], id: string, into = ""): Borders {
+  const ent = entities.find((e) => e.id === id);
+  const expanded = ent?.kind === "expanded" || (!ent && !b.added.some((a) => a.id === id));
+  if (expanded) {
+    let next = moveExpanded(b, id, ["*"], into);
+    const fipsList = (map.counties.get(id) ?? []).map((ci) => geo.counties[ci].fips);
+    if (into && fipsList.length) next = moveCounties(next, geo, entities, fipsList, into);
+    if (next.pmoves) next = { ...next, pmoves: Object.fromEntries(Object.entries(next.pmoves).map(([k, to]) => [k, to === id ? into : to])) };
+    next = setHandPlan(next, id, null);
+    const xmoves = { ...(next.xmoves ?? {}) };
+    for (const k of Object.keys(xmoves)) if (xmoves[k] === id) delete xmoves[k];
+    if (!into) {
+      next = {
+        ...next,
+        xmoves,
+        removed: [...new Set([...next.removed, id])],
+        moves: Object.fromEntries(Object.entries(next.moves).filter(([, to]) => to !== id)),
+      };
+    } else next = { ...next, xmoves };
+    return tidy(next);
+  }
   const fipsList = (map.counties.get(id) ?? []).map((ci) => geo.counties[ci].fips);
   let next = into ? moveCounties(b, geo, entities, fipsList, into) : b;
   // its single precincts go the same way, and its hand-drawn districts are gone

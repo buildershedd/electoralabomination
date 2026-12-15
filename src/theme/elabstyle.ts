@@ -332,7 +332,9 @@ export function initStyles() {
 export const loadedStyles = () => loaded;
 export function onStyles(f: () => void) {
   subs.add(f);
-  return () => subs.delete(f);
+  return () => {
+    subs.delete(f);
+  };
 }
 
 /** Add a file's themes (a file with the same theme ids replaces the older one). Returns the first theme's pick. */

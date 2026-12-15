@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: expanded land in the borders editor
+
+- With Expanded mode on, States mode in the borders editor fits the expanded map and paints those places (`Borders.xmoves`, `moveExpanded` / `expandedOwner`). A place is one piece until its admin counties load, then each county paints on its own. Alaska and Hawaii move into their boxes. Giving a place away moves its people and its vote; the main map recolors to the new owner.
+- The paint tool was skipping that land because it has no US county index, and the stroke's state update was throwing the edit away under React strict mode (dev). County, precinct and district strokes use the same pure update, so a drag is not dropped in dev either.
+- `onStyles` no longer returns the boolean from `Set.delete`, which was failing `tsc` on `Display.tsx`.
+- Checked with `tsc --noEmit` and `test-ea/geo.test.ts` (34 tests, including painting one expanded place onto another). In the editor, Ontario painted onto Quebec (people and seats moved) and a Wyoming county painted onto Alabama; the map was then put back.
+- The native Mac canvas still draws only US land. Its state list and delete do include the expanded places. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: the TTY is the Terminal theme
 
 - `ea` and `ea tui` draw the Terminal theme on a real terminal: status line, `tty1` command frame, ASCII map, function keys. `theme ballot` or `quit` leaves. Still no ncurses.

@@ -281,7 +281,7 @@ test("the count: places, districts and the nation add up from whole precinct vot
 });
 
 // ── edited borders ───────────────────────────────────────────────────────────
-import { addState, borderMap, deleteState, moveCounties, NO_BORDERS, sanitizeBorders, statePieces } from "../src/engine/borders.ts";
+import { addState, borderMap, deleteState, editedEntities, expandedOwner, moveCounties, moveExpanded, NO_BORDERS, sanitizeBorders, statePieces } from "../src/engine/borders.ts";
 
 test("borders: setup", () => {
   lenient = true;
@@ -403,6 +403,55 @@ test("borders: an edit works in the Expanded United States", () => {
   assert.ok(seats[id] > 0 && Object.keys(seats).some((k) => ENTITIES.find((e) => e.id === k)?.kind === "expanded"));
   const r = sim.run(s);
   assert.ok(r.entities.some((e) => e.id === id) && r.entities.some((e) => e.id === "ON"));
+});
+
+test("borders: expanded places can be painted onto each other", () => {
+  const states = new Set(ENTITIES.filter((e) => e.kind !== "expanded").map((e) => e.id));
+  const exp = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
+  let b = moveExpanded(NO_BORDERS, "PE", ["*"], "NB");
+  assert.equal(expandedOwner(b, "PE", "*"), "NB");
+  assert.equal(expandedOwner(b, "PE", 2), "NB");
+  b = moveExpanded(b, "PE", [0], "PE");
+  assert.equal(expandedOwner(b, "PE", 0), "PE");
+  assert.equal(expandedOwner(b, "PE", 1), "NB");
+  const kept = sanitizeBorders(JSON.parse(JSON.stringify(b)), states, exp);
+  assert.equal(kept?.xmoves?.["PE:*"], "NB");
+  assert.equal(kept?.xmoves?.["PE:0"], "PE");
+  assert.equal(sanitizeBorders(b, states)?.xmoves, undefined);
+  const preset = sizePresets(true, "2020")[0].n;
+  const moved = moveExpanded(NO_BORDERS, "ON", ["*"], "QC");
+  const s = S({ borders: moved, expanded: true, houseSize: preset });
+  const play = sim.inPlay(s);
+  const qc0 = ENTITIES.find((e) => e.id === "QC")!;
+  const on0 = ENTITIES.find((e) => e.id === "ON")!;
+  const qc = play.find((e) => e.id === "QC");
+  assert.ok(qc && qc.pop > qc0.pop + on0.pop * 0.9, `QC pop ${qc?.pop}`);
+  assert.equal(play.find((e) => e.id === "ON"), undefined);
+  const back = moveExpanded(moved, "ON", ["*"], "ON");
+  const restored = sim.inPlay(S({ borders: back, expanded: true, houseSize: preset }));
+  assert.ok(restored.some((e) => e.id === "ON"));
+  assert.ok(Math.abs((restored.find((e) => e.id === "QC")?.pop ?? 0) - qc0.pop) < 2);
+  // a single admin county waits until those files load, so the place isn't emptied early
+  const pe0 = ENTITIES.find((e) => e.id === "PE")!;
+  const partial = moveExpanded(NO_BORDERS, "PE", [0], "NB");
+  const pe = sim.inPlay(S({ borders: partial, expanded: true, houseSize: preset })).find((e) => e.id === "PE");
+  assert.ok(pe && Math.abs(pe.pop - pe0.pop) < 2);
+  // a US county can be given to an expanded place
+  const real = ENTITIES.filter((e) => e.kind !== "expanded");
+  const onto = moveCounties(NO_BORDERS, geo, real, ["06037"], "ON");
+  const onLA = sim.inPlay(S({ borders: onto, expanded: true, houseSize: preset })).find((e) => e.id === "ON");
+  assert.ok(onLA && onLA.pop > on0.pop + 5_000_000, `ON with Los Angeles ${onLA?.pop}`);
+  // once admin populations are known, one county can move without taking the rest
+  const nb0 = ENTITIES.find((e) => e.id === "NB")!;
+  const split = moveExpanded(NO_BORDERS, "PE", [0], "NB");
+  const map = borderMap(geo, real, split);
+  const xOf = (id: string) => (id === "PE" ? { n: 2, pop: [100, 300], d: [10, 20], r: [30, 40], t: [50, 80] } : undefined);
+  const list = editedEntities(ENTITIES, geo, map, split, undefined, xOf);
+  const pe2 = list.find((e) => e.id === "PE");
+  const nb2 = list.find((e) => e.id === "NB");
+  const scale = pe0.pop / 400;
+  assert.ok(pe2 && Math.abs(pe2.pop - Math.round(300 * scale)) < 2, `PE kept ${pe2?.pop}`);
+  assert.ok(nb2 && nb2.pop > nb0.pop + 100 * scale * 0.5, `NB took ${nb2?.pop}`);
 });
 
 test("borders: hand-drawn maps pack small in share codes", async () => {

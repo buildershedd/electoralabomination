@@ -5,6 +5,7 @@ import { sanitizeBorders } from "../engine/borders.ts";
 import { setPlaceLabels } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
 const STATE_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind !== "expanded").map((e) => e.id));
+const EXPANDED_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
 const PLACE_IDS: ReadonlySet<string> = new Set(ENTITIES.map((e) => e.id));
 import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
 import { EMBLEMS } from "../data/emblems.ts";
@@ -306,7 +307,7 @@ function sanitize(raw: unknown): Settings | null {
   // the 2026 House vote only exists in the 2020s
   if (merged.decade && merged.baseline === "2026") merged.baseline = "2024";
   merged.tickets = sanitizeTickets(merged.tickets);
-  merged.borders = sanitizeBorders(merged.borders, STATE_IDS);
+  merged.borders = sanitizeBorders(merged.borders, STATE_IDS, EXPANDED_IDS);
   if (!merged.borders) delete merged.borders;
   delete merged.homeSwing;
   // custom sizes and the map controls are gone: old links snap to the nearest offered size

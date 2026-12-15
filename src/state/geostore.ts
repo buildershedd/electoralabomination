@@ -11,6 +11,7 @@ import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "
 import type { Plan } from "../engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../engine/premade.ts";
 import { planKey, type HistoryProvider, type PlanProvider } from "../engine/simulate.ts";
+import type { XLand } from "../engine/borders.ts";
 import { feature } from "../engine/topojson.ts";
 import { ENTITIES } from "../data/base.ts";
 
@@ -210,6 +211,30 @@ export const provider: PlanProvider = {
   loaded(place) {
     return units.get(place);
   },
+  xland(place) {
+    const ad = getAdmin(place);
+    const u = units.get(place);
+    if (!u) ensureUnits(place);
+    if (!ad || !u) return undefined;
+    const n = ad.counties.length;
+    const pop = new Array<number>(n).fill(0);
+    const d = new Array<number>(n).fill(0);
+    const r = new Array<number>(n).fill(0);
+    const t = new Array<number>(n).fill(0);
+    for (let ci = 0; ci < n; ci++) {
+      const seen = new Set<number>();
+      for (const i of ad.countyUnits[ci] ?? []) {
+        if (seen.has(i) || i < 0 || i >= u.n) continue;
+        seen.add(i);
+        pop[ci] += u.pop[i];
+        d[ci] += u.d[i];
+        r[ci] += u.r[i];
+        t[ci] += u.t[i];
+      }
+    }
+    const land: XLand = { n, pop, d, r, t };
+    return land;
+  },
 };
 
 // ── past elections' county votes (h/<year>.json), for the older decades ─────────
@@ -351,8 +376,10 @@ export function getShapes(abbr: string): Path2D[] | null {
 
 // ── expanded admin divisions (xd/) and the rural / suburban / urban classes ──
 export interface AdminDiv {
-  counties: { name: string; path: Path2D }[];
+  counties: { name: string; path: Path2D; bbox: [number, number, number, number] }[];
   precincts: { name: string; county: number; kind: "r" | "s" | "u"; path: Path2D; units: number[] }[];
+  /** voting-unit indexes in each admin county, from that county's precincts (duplicates possible) */
+  countyUnits: number[][];
 }
 const admins = new Map<string, AdminDiv | "loading" | "failed">();
 
@@ -367,6 +394,20 @@ function ringsPath(rings: number[][]): Path2D {
   return p;
 }
 
+function ringsBox(rings: number[][]): [number, number, number, number] {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const ring of rings) {
+    for (let i = 0; i < ring.length; i += 2) {
+      const x = ring[i] / 10, y = ring[i + 1] / 10;
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
+    }
+  }
+  return [x0, y0, x1, y1];
+}
+
 /** Level-1 counties and level-2 precincts of an Expanded place. Null while loading. */
 export function getAdmin(id: string): AdminDiv | null {
   const hit = admins.get(id);
@@ -376,15 +417,23 @@ export function getAdmin(id: string): AdminDiv | null {
     dataFetch(`xd/${id}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
+        const precincts = raw.p.map(([name, county, kind, rings, list]) => ({
+          name,
+          county,
+          kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u",
+          path: ringsPath(rings),
+          units: list,
+        }));
+        const countyUnits = raw.c.map(() => [] as number[]);
+        for (const pr of precincts) {
+          const list = countyUnits[pr.county];
+          if (!list) continue;
+          for (const i of pr.units) list.push(i);
+        }
         admins.set(id, {
-          counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings) })),
-          precincts: raw.p.map(([name, county, kind, rings, units]) => ({
-            name,
-            county,
-            kind: kind === "u" || kind === "s" ? kind : "r",
-            path: ringsPath(rings),
-            units,
-          })),
+          counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings), bbox: ringsBox(rings) })),
+          precincts,
+          countyUnits,
         });
         // One notice for the whole batch. A separate update per place (every
         // Mexican state arrives together) re-renders the map enough times to loop.

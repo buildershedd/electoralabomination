@@ -177,13 +177,13 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
     if (id === NO_STATE) return t("bd.noState");
     const a = e.draft.added.find((x) => x.id === id);
     if (a) return a.name;
-    const r = real().find((x) => x.id === id);
+    const r = sim.entities.find((x) => x.id === id);
     return e.draft.renamed?.[id]?.name ?? (r ? placeNameOwn(r.id, r.name) : id);
   };
   const shortOf = (e: Ed, id: string) => e.draft.added.find((x) => x.id === id)?.short ?? e.draft.renamed?.[id]?.short ?? id;
   /** a real state's own name and abbreviation (what an emptied field goes back to) */
   const ownOf = (id: string) => {
-    const r = real().find((x) => x.id === id);
+    const r = sim.entities.find((x) => x.id === id);
     return { name: r ? placeNameOwn(r.id, r.name) : id, short: id };
   };
   const ownColorsOf = (b: Borders) =>
@@ -207,7 +207,7 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
     } catch {
       seats = {};
     }
-    const listed = ents.filter((x) => x.kind === "state" || x.kind === "district");
+    const listed = ents.filter((x) => x.kind === "state" || x.kind === "district" || (s.expanded && x.kind === "expanded"));
     const ids = new Set(listed.map((x) => x.id));
     for (const a of e.draft.added) if (!ids.has(a.id)) listed.push({ id: a.id, name: a.name, pop: 0, kind: "state" } as unknown as (typeof listed)[number]);
     const pieces = statePieces(geo, map);

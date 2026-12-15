@@ -14,6 +14,7 @@ import {
   encodeAssign,
   hasBorders,
   moveCounties,
+  moveExpanded,
   movePrecincts,
   NO_BORDERS,
   renameState,
@@ -22,6 +23,7 @@ import {
   setHandPlan,
   statePieces,
   unitOwner,
+  expandedOwner,
   MAX_ADDED,
   type BorderMap,
   type Borders,
@@ -35,11 +37,11 @@ import type { Settings } from "../engine/types.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { splitStateLines } from "../engine/splitlines.ts";
 import { getState, useApp, update } from "../state/store.ts";
-import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes } from "../state/geostore.ts";
+import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes, getAdmin, ensurePlace, provider } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
 import { countyPaths, editedStateLines } from "./mapdraw.ts";
 import { editedShapes } from "./editedShapes.ts";
-import { usWorld } from "./GeoMap.tsx";
+import { akMove, EXP, EXP_WORLD, hiMove, movePath, moveRect, SPECKS, usWorld } from "./GeoMap.tsx";
 import { fmt, localParty, pct, placeNameOwn, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
@@ -186,7 +188,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [bucketCounty, setBucketCounty] = useState(false);
   // the last fill found no closed-in area (the lines have a gap)
   const [active, setActive] = useState<string>("");
-  const [hover, setHover] = useState<{ ci: number; unit: number; x: number; y: number } | null>(null);
+  const [hover, setHover] = useState<{ ci: number; unit: number; x: number; y: number; xp?: { place: string; region: number; name: string; path: Path2D } } | null>(null);
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
   const [merging, setMerging] = useState<string | null>(null);
   const [mergeTo, setMergeTo] = useState<string>("");
@@ -210,17 +212,27 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     () => new Map([...draft.added.filter((a) => a.color).map((a) => [a.id, a.color!] as const), ...Object.entries(draft.renamed ?? {}).filter(([, l]) => l.color).map(([id, l]) => [id, l.color!] as const)]),
     [draft.added, draft.renamed],
   );
-  const colors = useMemo(() => stateColors(geo, map, ownColors), [geo, map, ownColors]);
+  const colors = useMemo(() => {
+    const c = stateColors(geo, map, ownColors);
+    if (settings.expanded) {
+      for (const e of sim.entities) if (e.kind === "expanded" && !c.has(e.id)) {
+        let h = 0;
+        for (let k = 0; k < e.id.length; k++) h = (h * 31 + e.id.charCodeAt(k)) >>> 0;
+        c.set(e.id, PALETTE[h % PALETTE.length]);
+      }
+    }
+    return c;
+  }, [geo, map, ownColors, settings.expanded]);
   const th = useTheme();
   const ink2 = useMemo(() => edInk(th), [th]);
   const pieces = useMemo(() => statePieces(geo, map), [geo, map]);
   // islands make some real states several pieces already; only warn about pieces the edit made
   const realPieces = useMemo(() => statePieces(geo, borderMap(geo, real, NO_BORDERS)), [geo, real]);
   const paths = useMemo(() => countyPaths(geo), [geo]);
-  const world = useMemo(() => usWorld(geo), [geo]);
+  const world = useMemo(() => (settings.expanded && mode === "states" ? EXP_WORLD : usWorld(geo)), [geo, settings.expanded, mode]);
   const dirty = JSON.stringify(draft) !== JSON.stringify(settings.borders ?? NO_BORDERS);
   /** the land part of the draft (what moves precincts between states) */
-  const landKey = JSON.stringify({ m: draft.moves, a: draft.added.map((a) => a.id), r: draft.removed, p: draft.pmoves });
+  const landKey = JSON.stringify({ m: draft.moves, a: draft.added.map((a) => a.id), r: draft.removed, p: draft.pmoves, x: draft.xmoves });
   const draftSettings: Settings = useMemo(() => withTickets({ ...settings, borders: hasBorders(draft) ? draft : undefined }), [settings, draft]);
 
   // leave the engine on the applied settings when the editor closes
@@ -230,25 +242,33 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     },
     [],
   );
+  // expanded land is paintable once its admin counties and voting units are in
+  useEffect(() => {
+    if (!settings.expanded) return;
+    for (const e of sim.entities) if (e.kind === "expanded") {
+      getAdmin(e.id);
+      ensurePlace(e.id);
+    }
+  }, [settings.expanded]);
 
   const nameOf = (id: string) => {
     if (id === NO_STATE) return t("bd.noState");
     const a = draft.added.find((x) => x.id === id);
     if (a) return a.name;
-    const e = real.find((x) => x.id === id);
+    const e = sim.entities.find((x) => x.id === id);
     const own = draft.renamed?.[id]?.name;
     return own ?? (e ? placeNameOwn(e.id, e.name) : id);
   };
   const shortOf = (id: string) => draft.added.find((x) => x.id === id)?.short ?? draft.renamed?.[id]?.short ?? id;
   /** a real state's own name and abbreviation (what an emptied field goes back to) */
   const ownOf = (id: string) => {
-    const e = real.find((x) => x.id === id);
+    const e = sim.entities.find((x) => x.id === id);
     return { name: e ? placeNameOwn(e.id, e.name) : id, short: id };
   };
 
   // ── states on the edited map, with people and seats ──
   const rows = useMemo(() => {
-    const ents = editedEntities(sim.entities, geo, map, draft, unitsOfHome);
+    const ents = editedEntities(sim.entities, geo, map, draft, unitsOfHome, (id) => provider.xland?.(id));
     const voting = ents.filter((e) => e.kind === "state" || (settings.expanded && e.kind === "expanded"));
     let seats: Record<string, number> = {};
     try {
@@ -256,12 +276,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     } catch {
       seats = {};
     }
-    const listed = ents.filter((e) => e.kind === "state" || e.kind === "district");
+    const listed = ents.filter((e) => e.kind === "state" || e.kind === "district" || (settings.expanded && e.kind === "expanded"));
     const ids = new Set(listed.map((e) => e.id));
     for (const a of draft.added) if (!ids.has(a.id)) listed.push({ id: a.id, name: a.name, pop: 0, kind: "state" } as unknown as (typeof listed)[number]);
     return listed
-      .map((e) => ({ id: e.id, pop: e.pop, seats: seats[e.id] ?? 0, dc: e.kind === "district", added: draft.added.some((a) => a.id === e.id), extra: (pieces.get(e.id) ?? 0) > Math.max(1, realPieces.get(e.id) ?? 1) }))
-      .sort((a, b) => Number(b.added) - Number(a.added) || nameOf(a.id).localeCompare(nameOf(b.id)));
+      .map((e) => ({ id: e.id, pop: e.pop, seats: seats[e.id] ?? 0, dc: e.kind === "district", added: draft.added.some((a) => a.id === e.id), expanded: e.kind === "expanded", extra: (pieces.get(e.id) ?? 0) > Math.max(1, realPieces.get(e.id) ?? 1) }))
+      .sort((a, b) => Number(b.added) - Number(a.added) || Number(a.expanded) - Number(b.expanded) || nameOf(a.id).localeCompare(nameOf(b.id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [geo, map, draft, pieces, realPieces, settings.expanded, settings.houseSize, g.version]);
   const unassigned = useMemo(() => {
@@ -269,9 +289,20 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     map.stateOf.forEach((s, i) => {
       if (!s) p += geo.counties[i].pop;
     });
+    if (settings.expanded) {
+      for (const e of sim.entities) {
+        if (e.kind !== "expanded") continue;
+        const land = provider.xland?.(e.id);
+        if (land && land.n) {
+          const sum = land.pop.reduce((a, b) => a + b, 0) || 1;
+          const scale = e.pop / sum;
+          for (let i = 0; i < land.n; i++) if (!expandedOwner(draft, e.id, i)) p += land.pop[i] * scale;
+        } else if (!expandedOwner(draft, e.id, "*")) p += e.pop;
+      }
+    }
     return p;
-  }, [geo, map]);
-  const deletedReal = draft.removed.filter((id) => realIds.has(id));
+  }, [geo, map, settings.expanded, draft, g.version]);
+  const deletedReal = draft.removed.filter((id) => realIds.has(id) || (settings.expanded && sim.entities.some((e) => e.id === id && e.kind === "expanded")));
 
   // ── history ──
   const commit = (next: Borders) => {
@@ -510,19 +541,39 @@ function BordersEditor({ geo }: { geo: GeoData }) {
 
   // ── draw ──
   const labels = useMemo(() => {
+    const ak = settings.expanded ? akMove(geo) : null;
+    const hi = settings.expanded ? hiMove(geo) : null;
+    const at = (fips: string, x: number, y: number): [number, number] => {
+      const m = fips === "02" ? ak : fips === "15" ? hi : null;
+      return m ? [x * m.k + m.tx, y * m.k + m.ty] : [x, y];
+    };
     const out: { id: string; x: number; y: number }[] = [];
     for (const [id, list] of map.counties) {
       let x = 0, y = 0, w = 0;
       for (const ci of list) {
         const c = geo.counties[ci];
-        x += c.cx * c.area;
-        y += c.cy * c.area;
+        const [cx, cy] = at(c.state, c.cx, c.cy);
+        x += cx * c.area;
+        y += cy * c.area;
         w += c.area;
       }
       if (w > 0) out.push({ id, x: x / w, y: y / w });
     }
+    if (settings.expanded && mode === "states") {
+      for (const p of EXP) {
+        const ad = getAdmin(p.id);
+        let owner = expandedOwner(draft, p.id, "*");
+        let uniform = true;
+        if (ad?.counties.length && Object.keys(draft.xmoves ?? {}).some((k) => k.startsWith(`${p.id}:`) && !k.endsWith(":*"))) {
+          owner = expandedOwner(draft, p.id, 0);
+          for (let i = 1; i < ad.counties.length; i++) if (expandedOwner(draft, p.id, i) !== owner) uniform = false;
+        }
+        if (!uniform || !owner) continue;
+        out.push({ id: owner, x: (p.bbox[0] + p.bbox[2]) / 2, y: (p.bbox[1] + p.bbox[3]) / 2 });
+      }
+    }
     return out;
-  }, [geo, map]);
+  }, [geo, map, settings.expanded, mode, draft, g.version]);
   const dLabels = useMemo(() => {
     if (!dUnits || !assign) return [];
     const acc = Array.from({ length: dN }, () => ({ x: 0, y: 0, w: 0 }));
@@ -597,7 +648,16 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     }
 
     // whole counties first, then the counties split between states precinct by precinct on top, so a
-    // whole county's slightly different outline never spills over a line drawn with precincts
+    // whole county's slightly different outline never spills over a line drawn with precincts.
+    // Expanded mode moves Alaska and Hawaii into their boxes, then draws the other countries on top.
+    const expOn = settings.expanded;
+    const ak = expOn ? akMove(geo) : null;
+    const hi = expOn ? hiMove(geo) : null;
+    const moved = (fips: string | undefined, path: Path2D) => {
+      const m = fips === "02" ? ak : fips === "15" ? hi : null;
+      return m ? movePath(path, m) : path;
+    };
+    const countyPath = (ci: number) => moved(geo.counties[ci].state, paths[ci]);
     const byPrecinct = new Set<number>();
     geo.counties.forEach((_, ci) => {
       const home = splitCounties.get(ci);
@@ -608,20 +668,21 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       const owner = map.stateOf[ci];
       ctx.fillStyle = fillOf(owner);
       ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
-      ctx.fill(paths[ci]);
+      ctx.fill(countyPath(ci));
     });
     ctx.globalAlpha = 1;
     ctx.strokeStyle = ink2.seam;
     ctx.lineWidth = 0.6 / scale;
-    geo.counties.forEach((_, ci) => byPrecinct.has(ci) || ctx.stroke(paths[ci]));
+    geo.counties.forEach((_, ci) => byPrecinct.has(ci) || ctx.stroke(countyPath(ci)));
     ctx.lineJoin = "round";
     for (const ci of byPrecinct) {
       const home = splitCounties.get(ci)!;
       const u = unitsOfHome(home)!;
       const sh = getShapes(home)!;
+      const fips = geo.counties[ci].state;
       for (const k of unitsByCounty(u).get(ci) ?? []) {
         const owner = unitOwner(map, home, k, ci);
-        const path = u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci];
+        const path = moved(fips, u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci]);
         const faint = !!(owner && active && owner !== active && tool !== "pick");
         ctx.fillStyle = fillOf(owner);
         ctx.globalAlpha = faint ? 0.72 : 1;
@@ -637,7 +698,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     }
     ctx.globalAlpha = 1;
     // precinct lines in view while the precinct brush is out
-    if (outlined.length) {
+    if (outlined.length && !expOn) {
       ctx.strokeStyle = ink2.fine;
       ctx.lineWidth = 0.35 / scale;
       for (const ci of outlined) {
@@ -648,21 +709,44 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         for (const k of unitsByCounty(u).get(ci) ?? []) if (u.geom[k] >= 0) ctx.stroke(sh[u.geom[k]]);
       }
     }
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.6 / scale;
-    ctx.stroke(stateLines(geo, map));
+    if (expOn) {
+      for (const p of EXP) {
+        const ad = getAdmin(p.id);
+        const paint = (path: Path2D, owner: string, speck: boolean) => {
+          ctx.fillStyle = fillOf(owner || null);
+          ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
+          ctx.fill(path);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = ink2.seam;
+          ctx.lineWidth = (speck ? 2.2 : 0.55) / scale;
+          ctx.stroke(path);
+        };
+        if (ad?.counties.length) ad.counties.forEach((c, i) => paint(c.path, expandedOwner(draft, p.id, i), false));
+        else paint(p.path, expandedOwner(draft, p.id, "*"), SPECKS.has(p.id));
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (!expOn) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6 / scale;
+      ctx.stroke(stateLines(geo, map));
+    }
     if (hover) {
       ctx.strokeStyle = ink;
       ctx.lineWidth = 2.5 / scale;
-      const h = hover.unit >= 0 ? homeOfFips.get(geo.counties[hover.ci].state) : undefined;
-      const u = h ? unitsOfHome(h) : undefined;
-      const sh = h ? getShapes(h) : null;
-      ctx.stroke(u && sh && u.geom[hover.unit] >= 0 ? sh[u.geom[hover.unit]] : paths[hover.ci]);
+      if (hover.xp) ctx.stroke(hover.xp.path);
+      else if (hover.ci >= 0) {
+        const h = hover.unit >= 0 ? homeOfFips.get(geo.counties[hover.ci].state) : undefined;
+        const u = h ? unitsOfHome(h) : undefined;
+        const sh = h ? getShapes(h) : null;
+        const path = u && sh && u.geom[hover.unit] >= 0 ? sh[u.geom[hover.unit]] : paths[hover.ci];
+        ctx.stroke(moved(geo.counties[hover.ci].state, path));
+      }
     }
-    if (flash !== null) {
+    if (flash !== null && flash >= 0 && flash < paths.length) {
       ctx.strokeStyle = "#ff3b30";
       ctx.lineWidth = 3 / scale;
-      ctx.stroke(paths[flash]);
+      ctx.stroke(countyPath(flash));
     }
     ctx.font = `700 ${12 / scale}px system-ui, sans-serif`;
     ctx.textAlign = "center";
@@ -676,17 +760,64 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       ctx.fillText(text, l.x, l.y);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version, ink2]);
+  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version, ink2, settings.expanded, draft]);
 
   // ── hit testing ──
   const hitCtx = useMemo(() => document.createElement("canvas").getContext("2d")!, []);
+  const akM = settings.expanded ? akMove(geo) : null;
+  const hiM = settings.expanded ? hiMove(geo) : null;
+  const usBox = (ci: number): [number, number, number, number] => {
+    const b = geo.counties[ci].bbox;
+    const m = geo.counties[ci].state === "02" ? akM : geo.counties[ci].state === "15" ? hiM : null;
+    return m ? moveRect(b, m) : b;
+  };
+  const usPath = (ci: number) => {
+    const m = geo.counties[ci].state === "02" ? akM : geo.counties[ci].state === "15" ? hiM : null;
+    return m ? movePath(paths[ci], m) : paths[ci];
+  };
   const countyAt = (wx: number, wy: number): number | null => {
     for (let ci = 0; ci < geo.counties.length; ci++) {
-      const b = geo.counties[ci].bbox;
+      const b = usBox(ci);
       if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) continue;
-      if (hitCtx.isPointInPath(paths[ci], wx, wy)) return ci;
+      if (hitCtx.isPointInPath(usPath(ci), wx, wy)) return ci;
     }
     return null;
+  };
+  /** an expanded place's admin county under the point, or the whole place when its counties aren't loaded yet */
+  const xAt = (wx: number, wy: number): { place: string; region: number; name: string; path: Path2D } | null => {
+    if (!settings.expanded || mode !== "states") return null;
+    let best: { place: string; region: number; name: string; path: Path2D } | null = null;
+    let bestA = Infinity;
+    const consider = (b: [number, number, number, number], path: Path2D, hit: { place: string; region: number; name: string; path: Path2D }) => {
+      if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) return;
+      const a = Math.max(1, (b[2] - b[0]) * (b[3] - b[1]));
+      if (a >= bestA) return;
+      if (!hitCtx.isPointInPath(path, wx, wy)) return;
+      bestA = a;
+      best = hit;
+    };
+    for (const p of EXP) {
+      const ad = getAdmin(p.id);
+      if (ad?.counties.length) {
+        ad.counties.forEach((c, i) => consider(c.bbox, c.path, { place: p.id, region: i, name: c.name, path: c.path }));
+      } else {
+        const b = SPECKS.has(p.id) ? [p.bbox[0] - 4, p.bbox[1] - 4, p.bbox[2] + 4, p.bbox[3] + 4] as [number, number, number, number] : p.bbox;
+        consider(b, p.path, { place: p.id, region: -1, name: p.id, path: p.path });
+      }
+    }
+    return best;
+  };
+  /** expanded land wins a tie when its piece is the smaller one, so Alaska's box doesn't hide the Yukon */
+  const landAt = (wx: number, wy: number): { xp: { place: string; region: number; name: string; path: Path2D } | null; ci: number | null } => {
+    const xp = xAt(wx, wy);
+    const ci = countyAt(wx, wy);
+    if (!xp) return { xp: null, ci };
+    if (ci === null) return { xp, ci: null };
+    const xb = xp.region < 0 ? EXP.find((p) => p.id === xp.place)?.bbox : getAdmin(xp.place)?.counties[xp.region]?.bbox;
+    const ub = usBox(ci);
+    const xa = xb ? Math.abs((xb[2] - xb[0]) * (xb[3] - xb[1])) : Infinity;
+    const ua = Math.abs((ub[2] - ub[0]) * (ub[3] - ub[1]));
+    return xa <= ua ? { xp, ci: null } : { xp: null, ci };
   };
   /** a real state's precinct under the point, in a county (its home state's unit index; -1 = none or not loaded) */
   const precinctAt = (ci: number, wx: number, wy: number): number => {
@@ -730,30 +861,35 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     const r = canvas.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
-  /** one county, precinct or (districts mode) unit painted during a stroke */
+  /** one county, precinct or (districts mode) unit painted during a stroke.
+   *  Must stay pure: React strict mode runs the state updater twice, so a flag
+   *  set on the first pass must not make the second pass drop the edit. */
   const paintAt = (wx: number, wy: number, cur: Borders, d: Drag): Borders => {
     if (mode === "districts") {
       const i = unitAt(wx, wy);
-      if (i < 0 || d.done.has(i) || !d.work) return cur;
-      d.done.add(i);
-      if (d.work[i] === dActive) return cur;
-      d.work[i] = dActive;
-      return setHandPlan(cur, dState, encodeAssign(dN, d.work));
+      if (i < 0 || !d.work) return cur;
+      if (d.work[i] !== dActive) d.work[i] = dActive;
+      const plan = encodeAssign(dN, d.work);
+      const have = cur.plans?.[dState];
+      if (have && have.n === plan.n && have.d === plan.d) return cur;
+      return setHandPlan(cur, dState, plan);
     }
-    const ci = countyAt(wx, wy);
+    const { xp, ci } = landAt(wx, wy);
+    if (xp) {
+      const part: number | "*" = xp.region < 0 ? "*" : xp.region;
+      if (expandedOwner(cur, xp.place, part) === (active || "")) return cur;
+      return moveExpanded(cur, xp.place, [part], active);
+    }
     if (ci === null) return cur;
     if (tool === "precinct") {
       const k = precinctAt(ci, wx, wy);
       const h = homeOfFips.get(geo.counties[ci].state);
       const u = h ? unitsOfHome(h) : undefined;
-      if (k < 0 || !h || !u || d.done.has(100000 * ci + k)) return cur;
-      d.done.add(100000 * ci + k);
+      if (k < 0 || !h || !u) return cur;
       const m = borderMap(geo, real, cur);
       if (unitOwner(m, h, k, ci) === (active || null)) return cur;
       return movePrecincts(cur, m, h, u, [k], active);
     }
-    if (d.done.has(ci)) return cur;
-    d.done.add(ci);
     if (borderMap(geo, real, cur).stateOf[ci] === (active || null) && !splitCounties.has(ci)) return cur;
     return moveCounties(cur, geo, real, [geo.counties[ci].fips], active, unitsOfHome);
   };
@@ -799,17 +935,40 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         return;
       }
     } else {
-      const ci = countyAt(wx, wy);
-      if (ci === null) return;
-      if (tool === "pick") {
+      const { xp, ci } = landAt(wx, wy);
+      if (xp && (tool === "pick" || tool === "fill" || tool === "bucket" || tool === "precinct")) {
+        const part: number | "*" = xp.region < 0 ? "*" : xp.region;
+        const owner = expandedOwner(draft, xp.place, part);
+        if (tool === "pick") {
+          setActive(owner || NO_STATE);
+          setTool("paint");
+          uiSound("click");
+          return;
+        }
+        if ((owner || "") === (active || "")) return;
+        if (tool === "fill") {
+          const ad = getAdmin(xp.place);
+          if (!ad || xp.region < 0) commit(moveExpanded(draft, xp.place, ["*"], active));
+          else {
+            const parts: number[] = [];
+            for (let i = 0; i < ad.counties.length; i++) if (expandedOwner(draft, xp.place, i) === owner) parts.push(i);
+            if (parts.length) commit(moveExpanded(draft, xp.place, parts, active));
+          }
+        } else commit(moveExpanded(draft, xp.place, [part], active));
+        uiSound("click");
+        return;
+      }
+      // expanded land has no US county index; the stroke below paints it
+      if (ci === null) {
+        if (!xp) return;
+      } else if (tool === "pick") {
         const k = splitCounties.has(ci) ? precinctAt(ci, wx, wy) : -1;
         const h = homeOfFips.get(geo.counties[ci].state);
         setActive((k >= 0 && h ? unitOwner(map, h, k, ci) : map.stateOf[ci]) ?? NO_STATE);
         setTool("paint");
         uiSound("click");
         return;
-      }
-      if (tool === "bucket") {
+      } else if (tool === "bucket") {
         // fill inside the lines: the land the chosen state's own counties and precincts (and the coast) close in
         const h = homeOfFips.get(geo.counties[ci].state);
         const fine = new Set(splitCounties.keys());
@@ -837,8 +996,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         commit(next);
         uiSound("click");
         return;
-      }
-      if (tool === "fill") {
+      } else if (tool === "fill") {
         const from = map.stateOf[ci];
         if (from === (active || null)) return;
         const list = (from ? (map.counties.get(from) ?? []) : map.stateOf.map((s, i) => (s ? -1 : i)).filter((i) => i >= 0)).map((i) => geo.counties[i].fips);
@@ -888,9 +1046,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       const i = unitAt(wx, wy);
       setHover(i < 0 || !dUnits ? null : { ci: dUnits.county[i], unit: i, x: p.x, y: p.y });
     } else {
-      const ci = countyAt(wx, wy);
-      const k = ci !== null && (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts") || splitCounties.has(ci)) ? precinctAt(ci, wx, wy) : -1;
-      setHover(ci === null ? null : { ci, unit: k, x: p.x, y: p.y });
+      const { xp, ci } = landAt(wx, wy);
+      if (xp) setHover({ ci: -1, unit: -1, x: p.x, y: p.y, xp });
+      else {
+        const k = ci !== null && (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts") || splitCounties.has(ci)) ? precinctAt(ci, wx, wy) : -1;
+        setHover(ci === null ? null : { ci, unit: k, x: p.x, y: p.y });
+      }
     }
     if (d && d.mode === "paint") setDraft((cur) => paintAt(wx, wy, cur, d));
   };
@@ -944,6 +1105,20 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   // ── the tooltip ──
   const tip = (() => {
     if (!hover) return null;
+    if (hover.xp) {
+      const part: number | "*" = hover.xp.region < 0 ? "*" : hover.xp.region;
+      const owner = expandedOwner(draft, hover.xp.place, part);
+      const home = sim.entities.find((e) => e.id === hover.xp!.place);
+      return (
+        <>
+          <b>
+            {featureName(hover.xp.name)}
+            {home ? `, ${placeNameOwn(home.id, home.name)}` : ""}
+          </b>
+          <span>{nameOf(owner || NO_STATE)}</span>
+        </>
+      );
+    }
     const c = geo.counties[hover.ci];
     if (!c) return null;
     if (mode === "districts" && dUnits && assign && hover.unit >= 0 && hover.unit < dUnits.n) {

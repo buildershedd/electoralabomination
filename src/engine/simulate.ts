@@ -10,7 +10,7 @@ import { MAP_LEAN, planGroup } from "./defaults.ts";
 import { countyUnits, type GeoData, type Units } from "./geo.ts";
 import { buildPlan, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
-import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type UnitPart } from "./borders.ts";
+import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type UnitPart, type XLand } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -30,6 +30,11 @@ export interface PlanProvider {
   has?(place: string, n: number, real: boolean | string, group?: string | null): boolean;
   /** Units already in memory. Must not start a load. */
   loaded?(place: string): Units | undefined;
+  /**
+   * Admin-county population of an expanded place (raw people and 2024-style votes).
+   * Undefined until both the admin file and the voting units are loaded. May start those loads.
+   */
+  xland?(place: string): XLand | undefined;
 }
 
 /** Past elections' votes by county, for decades that start from them (loaded on demand). */
@@ -901,16 +906,21 @@ export class Simulator {
       this.bcur = null;
       return null;
     }
-    const land = { moves: s.borders.moves, added: s.borders.added, removed: s.borders.removed, pmoves: s.borders.pmoves };
-    // single moved precincts need their home state's units; the edit is rebuilt once they load
+    const land = { moves: s.borders.moves, added: s.borders.added, removed: s.borders.removed, pmoves: s.borders.pmoves, xmoves: s.borders.xmoves };
+    // single moved precincts need their home state's units; expanded splits need admin counties. Rebuilt once they load.
     const homes = Object.keys(land.pmoves ?? {}).map((k) => k.split(":")[0]);
     const unitsOf = (id: string) => this.plans?.get(id, 1, false, null)?.units;
-    const loaded = [...new Set(homes)].filter((h) => !!unitsOf(h)).join(",");
-    const key = `${this.worldKey}|${JSON.stringify(land)}|${loaded}`;
+    const xOf = (id: string) => this.plans?.xland?.(id);
+    const xids = new Set<string>();
+    for (const k of Object.keys(land.xmoves ?? {})) xids.add(k.split(":")[0]);
+    for (const id of land.removed) if (this.entities.some((e) => e.id === id && e.kind === "expanded")) xids.add(id);
+    const loaded = [...new Set(homes)].filter((h) => !!unitsOf(h)).sort().join(",");
+    const xloaded = [...xids].filter((id) => !!xOf(id)).sort().join(",");
+    const key = `${this.worldKey}|${JSON.stringify(land)}|${loaded}|${xloaded}`;
     if (this.bcur?.key === key) return this.bcur;
     const real = this.entities.filter((e) => e.kind !== "expanded");
     const map = borderMap(this.geo, real, land);
-    const list = editedEntities(this.entities, this.geo, map, land, unitsOf);
+    const list = editedEntities(this.entities, this.geo, map, land, unitsOf, xOf);
     this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])) };
     return this.bcur;
   }
@@ -948,6 +958,22 @@ export class Simulator {
       const sh = this.model.shares(donor, s);
       for (let j = 0; j < P; j++) out[j] += sh[j] * people;
       w += people;
+    }
+    const xw = this.bcur!.map.xweight.get(e.id);
+    if (xw) {
+      if (xw.own > 0) {
+        const base = this.realState(e.id) ?? e;
+        const sh = this.model.shares(base, s);
+        for (let j = 0; j < P; j++) out[j] += sh[j] * xw.own;
+        w += xw.own;
+      }
+      for (const [donorId, people] of xw.take) {
+        const donor = this.realState(donorId);
+        if (!donor || !(people > 0)) continue;
+        const sh = this.model.shares(donor, s);
+        for (let j = 0; j < P; j++) out[j] += sh[j] * people;
+        w += people;
+      }
     }
     return w > 0 ? out.map((v) => v / w) : this.model.shares(e, s);
   }
@@ -1362,7 +1388,15 @@ export class Simulator {
       }
       const tf = this.edited(e) ? 1 : this.model.ballotScale(e, s);
       const count = doCount ? this.countPlace(e, s, shares, tf) : null;
-      if (count) {
+      // A precinct count only covers the place's own units. Expanded land blended in
+      // (xweight) is not in that count, so the blended model stands.
+      const xw = this.bcur?.map.xweight.get(e.id);
+      let xtra = 0;
+      if (xw) {
+        xtra += xw.own;
+        for (const n of xw.take.values()) xtra += n;
+      }
+      if (count && !(xtra > 0)) {
         shares = count.shares;
         anyCounted = true;
         count.counted.forEach((v, j) => (counted[j] += v));
