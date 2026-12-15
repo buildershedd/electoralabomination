@@ -171,23 +171,44 @@ function collapseRegions(u: Units): Units {
 
 /** original region index → collapsed unit index, for the units `collapseRegions` just built */
 const regionOf = new WeakMap<Units, Int32Array>();
-/** per plan-unit vote fractions (nUnits × parties) from the precinct rollup that built these districts */
-const unitSharesOf = new WeakMap<Plan, Float64Array>();
 
-/** Fractions for each unit of a plan drawn from a precinct count. Null when the districts were modelled instead. */
-export function planUnitShares(plan: Plan): Float64Array | null {
-  return unitSharesOf.get(plan) ?? null;
-}
-
-function rememberUnitShares(plan: Plan, votes: Float64Array, n: number, P: number) {
-  const sh = new Float64Array(n * P);
-  for (let u = 0; u < n; u++) {
-    let tot = 0;
-    const o = u * P;
-    for (let p = 0; p < P; p++) tot += votes[o + p];
-    if (tot > 0) for (let p = 0; p < P; p++) sh[o + p] = votes[o + p] / tot;
+/**
+ * D/R odds factor for a place whose file gave every unit the same lean.
+ * People were shared out by area, so a compact unit is a city and a large one is countryside:
+ * the city votes left of the place, the countryside right. Null when the file already varies,
+ * or the units are all about the same size.
+ */
+function urbanFactor(u: Units): Float32Array | null {
+  if (u.n < 2) return null;
+  let n = 0;
+  let mean = 0;
+  for (let k = 0; k < u.n; k++) {
+    const t = u.d[k] + u.r[k];
+    if (t <= 0) continue;
+    mean += u.d[k] / t;
+    n++;
   }
-  unitSharesOf.set(plan, sh);
+  if (n < 2) return null;
+  mean /= n;
+  let v = 0;
+  for (let k = 0; k < u.n; k++) {
+    const t = u.d[k] + u.r[k];
+    if (t <= 0) continue;
+    const d = u.d[k] / t - mean;
+    v += d * d;
+  }
+  if (Math.sqrt(v / n) > 0.02) return null;
+  const la = new Float64Array(u.n);
+  for (let k = 0; k < u.n; k++) la[k] = Math.log(Math.max(u.area[k], 1e-4));
+  const sorted = Array.from(la).sort((a, b) => a - b);
+  const med = sorted[Math.floor(sorted.length / 2)] ?? 0;
+  if ((sorted[sorted.length - 1] ?? 0) - (sorted[0] ?? 0) < 0.5) return null;
+  const out = new Float32Array(u.n);
+  for (let k = 0; k < u.n; k++) {
+    const shift = Math.max(-1.1, Math.min(1.1, -0.35 * (la[k] - med)));
+    out[k] = Math.exp(shift);
+  }
+  return out;
 }
 
 /** Keep per-district vote shares only when the whole run has at most this many districts. */
@@ -299,6 +320,9 @@ export class Simulator {
     const iD = s.parties.findIndex((p) => p.id === "D");
     const iR = s.parties.findIndex((p) => p.id === "R");
     const lean = iD >= 0 && iR >= 0 ? this.precinctLean(u, cty) : null;
+    // a file that stamped one lean on every unit has no local result. Compact units are the
+    // cities and large ones the countryside (people were spread by area), so they vote apart.
+    const urban = !e.fips && iD >= 0 && iR >= 0 ? this.urbanLean(u) : null;
     const fit = new Float64Array(u.n * P);
     const wt = new Float64Array(u.n);
     for (let k = 0; k < u.n; k++) {
@@ -308,6 +332,10 @@ export class Simulator {
       if (lean && lean[k] !== 1) {
         fit[k * P + iD] *= lean[k];
         fit[k * P + iR] /= lean[k];
+      }
+      if (urban && urban[k] !== 1) {
+        fit[k * P + iD] *= urban[k];
+        fit[k * P + iR] /= urban[k];
       }
       let tot = 0;
       for (let j = 0; j < P; j++) tot += fit[k * P + j];
@@ -476,6 +504,19 @@ export class Simulator {
     return out;
   }
 
+  /**
+   * Where every unit was given the place's one lean, split the vote by size.
+   * People were shared out by area, so a small unit is a city and a large one is countryside.
+   * Returns a D/R odds factor per unit, or null when the file already has a local result.
+   */
+  private urbanCache = new WeakMap<Units, Float32Array | null>();
+  private urbanLean(u: Units): Float32Array | null {
+    if (this.urbanCache.has(u)) return this.urbanCache.get(u) ?? null;
+    const built = urbanFactor(u);
+    this.urbanCache.set(u, built);
+    return built;
+  }
+
   /** the last count of a place, if it is the one these statewide shares came from */
   private countFor(e: EntityDef, u0: Units | null, stateShares: number[]) {
     const c = this.counts.get(this.countKey(e));
@@ -529,7 +570,6 @@ export class Simulator {
       if (unit < 0) continue;
       for (let p = 0; p < P; p++) votes[unit * P + p] += count.votes[k * P + p];
     }
-    rememberUnitShares(plan, votes, collapsed.n, P);
     return this.districtsFromCount(plan, { votes, P }, ideo, keep);
   }
   /** the current run's House apportionment, for naming plan bundles */
@@ -1319,11 +1359,9 @@ export class Simulator {
         const raw = e.kind === "expanded" ? this.plans?.loaded?.(e.id) : undefined;
         const counted = raw ? this.countFor(e, raw, shares) : null;
         if (counted && raw) {
-          if (got.units === raw) rememberUnitShares(got.plan, counted.votes, raw.n, counted.P);
           const list = got.units === raw ? this.districtsFromCount(got.plan, counted, ideo, keep) : this.districtsFromRegions(got.plan, got.units, counted, raw, ideo, keep);
           if (list) return { list: this.stampDistricts(e, shares, s, list), drawn: true, key: got.plan.key, pending: false };
         }
-        unitSharesOf.delete(got.plan);
         const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
         return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
       }

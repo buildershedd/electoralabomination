@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: flat expanded places split cities from countryside
+
+- A place whose precinct file gave every unit the same lean was starting the count at that one statewide share, so its districts only wobbled by the small random swing (under a point). Compact units are the cities and large ones the countryside, because people were shared out by area. Those cities now vote left of the place and the countryside right (`urbanFactor` in `simulate.ts`). The place total is still the scenario; a district is still the sum of its precincts.
+- England's 23 districts run about 39–65 instead of 48–50. Mexico and Scotland split too. Canada, Japan, Korea, the Philippines and Cuba already had local numbers and are unchanged. The map is coloured by the district result again.
+- Checked with `tsc --noEmit` and `test-ea/geo.test.ts` (Ontario still adds up; England's districts now spread by more than 8 points). The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: expanded districts show each region's own result
 
 - The districts layer was still one colour per district, the average of the precincts inside it, so a province whose regions run from about 40% to 85% looked like one wash. Each region of an expanded place is now coloured by the precinct sum in that region (`planUnitShares` in `simulate.ts`, drawn per plan node in `GeoMap.tsx`). The lines stay the district lines.
