@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: merged districts, fit the map, keep the Wyoming rule
+
+- A merged place (the UK as one state) with more seats than pieces of land stayed on "Loading this map's districts" and drew as one colour. It now draws one district per piece and gives the extra seats to the largest pieces, so the map finishes and the seats still add up. A merged UK at 435 seats draws 214 districts across England, Scotland, Wales, Northern Ireland and Cornwall.
+- With land hidden as water, the map opens fitted to the land that is still showing. Opening a merged place frames every country it holds, not only the one that kept the name.
+- The Wyoming rule stays on the size list when its count matches another size (one place left makes it 1). On the Aero ribbon the size names, including "Wyoming rule", are shown under the number.
+- Checked with `tsc --noEmit` and `test-ea/engine.test.ts`. The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: district lines, ballot places, Double and 10×, Wyoming rule
 
 - Expanded districts are drawn from each place's real precincts (the district that holds most of the people there), clipped to the coast. The Voronoi cells were leaving the Arctic unfilled and cutting provinces along lines that are not borders. While a precinct file is still loading, the place stays one colour instead of a hole.

@@ -38,6 +38,14 @@ test("Wyoming rule divides by the least populated place still on the map", () =>
   assert.equal(live.n, Math.round(total / smallest));
 });
 
+test("Wyoming rule stays listed when its count matches another size", () => {
+  const one = sizePresets(false, "2020", { EN: 1000 });
+  const rule = one.find((p) => p.desc === "size.wyoming");
+  assert.ok(rule);
+  assert.equal(rule!.n, 1);
+  assert.ok(one.some((p) => p.desc === "size.onePerState" && p.n === 1));
+});
+
 test("apportionment at 100,000 seats sums exactly", () => {
   const a = huntingtonHill(usPops, 100000);
   assert.equal(Object.values(a).reduce((x, y) => x + y, 0), 100000);

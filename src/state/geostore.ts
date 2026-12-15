@@ -278,6 +278,9 @@ export const provider: PlanProvider = {
     adminOfUnit.set(place, out);
     return out;
   },
+  adminFailed(place: string) {
+    return admins.get(place) === "failed";
+  },
 };
 
 // ── past elections' county votes (h/<year>.json), for the older decades ─────────

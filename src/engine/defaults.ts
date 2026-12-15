@@ -56,7 +56,10 @@ export function sizePresets(expanded: boolean, decade?: string, livePops?: Recor
   ];
   raw.sort((a, b) => a.n - b.n || a.slot - b.slot);
   const out: { n: number; label: string; desc: string; slot: number }[] = [];
-  for (const p of raw) if (!out.some((q) => q.n === p.n)) out.push(p);
+  // A computed rule can land on the same count as a fixed size (one place left
+  // makes the Wyoming rule 1). The rule still has to be on the list.
+  const keep = new Set(["size.wyoming", "size.cubeRoot", "size.cap"]);
+  for (const p of raw) if (keep.has(p.desc) || !out.some((q) => q.n === p.n)) out.push(p);
   return out;
 }
 

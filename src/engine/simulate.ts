@@ -37,6 +37,8 @@ export interface PlanProvider {
   xland?(place: string): XLand | undefined;
   /** Voting unit → admin county, once both files are loaded. May start those loads. */
   unitAdmin?(place: string): Int32Array | undefined;
+  /** The admin file failed, so a split place can be skipped instead of waiting forever. */
+  adminFailed?(place: string): boolean;
 }
 
 /** Past elections' votes by county, for decades that start from them (loaded on demand). */
@@ -1209,6 +1211,48 @@ export class Simulator {
   }
 
   private hPlans = new Map<string, { plan: Plan; units: Units }>();
+  /** One district per voting unit, used when a place has no more pieces than seats. */
+  private piecesPlan(u: Units, key: string): Plan {
+    const N = u.n;
+    const dPop = new Float64Array(N);
+    for (let i = 0; i < N; i++) dPop[i] = u.pop[i];
+    return {
+      key,
+      state: u.state,
+      n: N,
+      precinct: u.precinct,
+      x: Float32Array.from(u.x),
+      y: Float32Array.from(u.y),
+      pop: Float64Array.from(u.pop),
+      unit: Int32Array.from({ length: N }, (_, i) => i),
+      county: Int32Array.from(u.county),
+      district: Int32Array.from({ length: N }, (_, i) => i),
+      dPop,
+      pDist: Int32Array.from({ length: N }, (_, i) => i),
+      pUnit: Int32Array.from({ length: N }, (_, i) => i),
+      pFrac: new Float64Array(N).fill(1),
+      stats: { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0 },
+    };
+  }
+
+  /**
+   * A place can be given more seats than it has pieces of land (a merged country,
+   * or a House far larger than its counties). The map draws one district per piece
+   * and the extra seats are further members of the largest districts.
+   */
+  private padToSeats(list: DistrictResult[], n: number, plan: Plan): DistrictResult[] {
+    if (list.length >= n || !list.length) return list;
+    const order = list.map((_, i) => i).sort((a, b) => (plan.dPop[b] ?? 0) - (plan.dPop[a] ?? 0) || a - b);
+    const out = list.slice();
+    let k = 0;
+    while (out.length < n) {
+      const src = list[order[k % order.length]];
+      out.push({ ...src, shares: src.shares.slice() });
+      k++;
+    }
+    return out;
+  }
+
   /** County units for the temporary expanded-mode maps, built once per state. */
   private countyCache = new Map<string, Units>();
   /** Region units collapsed from an expanded place's precincts, once per units object. */
@@ -1223,7 +1267,7 @@ export class Simulator {
    * regions once those units have loaded, not the precinct shape files.
    */
   private automaticPlan(e: EntityDef, n: number): { plan: Plan; units: Units } | null {
-    if (!this.geo || n < 1 || n > 2000) return null;
+    if (!this.geo || n < 1) return null;
     let units: Units | undefined;
     let raw: Units | undefined;
     if (e.kind === "state" && e.fips && this.geo.byState.has(e.fips)) {
@@ -1242,13 +1286,14 @@ export class Simulator {
       }
       units = collapsed;
     }
-    // one seat is the whole place; more seats than pieces can't be cut
-    if (!units || units.n < 1 || (n > 1 && (units.n < 2 || n > units.n))) return null;
-    const key = `auto|${e.id}|${n}|${units.n}`;
+    if (!units || units.n < 1) return null;
+    // more seats than pieces: one district per piece, and the caller adds the extra members
+    const drawN = Math.min(n, units.n, 2000);
+    const key = `auto|${e.id}|${drawN}|${units.n}`;
     const hit = this.autoPlans.get(key);
     if (hit && hit.units === units) return hit;
     try {
-      const plan = n <= 1 ? wholePlan(units, key) : buildPlan(this.geo, units, n, 0, 0, key, 1);
+      const plan = drawN <= 1 ? wholePlan(units, key) : drawN === units.n ? this.piecesPlan(units, key) : buildPlan(this.geo, units, drawN, 0, 0, key, 1);
       if (e.kind === "expanded" && raw) heldByPlan.set(plan, [heldPart(e.id, raw, raw, null, units, 0)]);
       const out = { plan, units };
       if (this.autoPlans.size > 400) this.autoPlans.clear();
@@ -1266,17 +1311,23 @@ export class Simulator {
    * districts". The plan is the automatic map of the regions the place still holds.
    */
   private expandedHeldPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | null {
-    if (!this.geo || !this.plans || !s.borders || n < 1 || n > 2000) return null;
+    if (!this.geo || !this.plans || !s.borders || n < 1) return null;
     const plans = this.plans;
     const borders = s.borders;
     const sources: string[] = [];
     for (const ent of this.entities) {
       if (ent.kind !== "expanded") continue;
       const whole = wholeOwner(borders, ent.id);
-      if (whole === null || whole === e.id) sources.push(ent.id);
+      if (whole === e.id) sources.push(ent.id);
+      else if (whole === null) {
+        const prefix = `${ent.id}:`;
+        const gave = Object.entries(borders.xmoves ?? {}).some(([k, v]) => k.startsWith(prefix) && v === e.id);
+        if (ent.id === e.id || gave) sources.push(ent.id);
+      }
     }
     const loaded = sources.map((id) => plans.loaded?.(id)?.n ?? -1).join(",");
-    const key = `held|${this.bcur?.key ?? ""}|${e.id}|${n}|${loaded}`;
+    const drawN = Math.min(n, 2000);
+    const key = `held|${this.bcur?.key ?? ""}|${e.id}|${drawN}|${loaded}`;
     const hit = this.heldPlans.get(key);
     if (hit) return hit;
     const parts: UnitPart[] = [];
@@ -1294,7 +1345,10 @@ export class Simulator {
       let keep: number[] | null = null;
       if (whole === null) {
         const admin = plans.unitAdmin?.(id);
-        if (!admin) return null;
+        if (!admin) {
+          if (plans.adminFailed?.(id)) continue;
+          return null;
+        }
         keep = [];
         for (let k = 0; k < raw.n; k++) {
           const c = k < admin.length ? admin[k] : -1;
@@ -1314,11 +1368,11 @@ export class Simulator {
       parts.push({ state: id, units: collapsed, keep: Array.from({ length: collapsed.n }, (_, i) => i) });
       offset += collapsed.n;
     }
-    if (!parts.length || (n > 1 && offset < 2)) return null;
-    if (n > 1 && n > offset) return null;
+    if (!parts.length || offset < 1) return null;
+    const seats = Math.min(n, offset, 2000);
     try {
       const merged = parts.length === 1 ? parts[0].units : mergeUnits(this.geo, e.id, parts).units;
-      const plan = n <= 1 ? wholePlan(merged, key) : buildPlan(this.geo, merged, n, 0, 0, key, 1);
+      const plan = seats <= 1 ? wholePlan(merged, key) : seats === offset ? this.piecesPlan(merged, key) : buildPlan(this.geo, merged, seats, 0, 0, key, 1);
       heldByPlan.set(plan, records);
       const out = { plan, units: merged };
       if (this.heldPlans.size > 80) this.heldPlans.clear();
@@ -1541,12 +1595,12 @@ export class Simulator {
         const counted = raw ? this.countFor(e, raw, shares) : null;
         if (counted && raw) {
           const list = got.units === raw ? this.districtsFromCount(got.plan, counted, ideo, keep) : this.districtsFromRegions(got.plan, got.units, counted, raw, ideo, keep);
-          if (list) return { list: this.stampDistricts(e, shares, s, list), drawn: true, key: got.plan.key, pending: false };
+          if (list) return { list: this.stampDistricts(e, shares, s, this.padToSeats(list, n, got.plan)), drawn: true, key: got.plan.key, pending: false };
         }
         const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
-        return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
+        return { list: this.stampDistricts(e, shares, s, this.padToSeats(this.districtsByIdeology(e, ideo, s, shares, keep, comps), n, got.plan)), drawn: true, key: got.plan.key, pending: false };
       }
-      if (got) return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)]), drawn: true, key: got.plan.key, pending: false };
+      if (got) return { list: this.stampDistricts(e, shares, s, this.padToSeats([atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)], n, got.plan)), drawn: true, key: got.plan.key, pending: false };
       return modelled();
     }
     if (s.expanded && this.edited(e) && e.kind === "expanded" && this.geo) {
@@ -1554,9 +1608,9 @@ export class Simulator {
       if (got && got.plan.n > 1) {
         const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
         const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
-        return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
+        return { list: this.stampDistricts(e, shares, s, this.padToSeats(this.districtsByIdeology(e, ideo, s, shares, keep, comps), n, got.plan)), drawn: true, key: got.plan.key, pending: false };
       }
-      if (got) return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)]), drawn: true, key: got.plan.key, pending: false };
+      if (got) return { list: this.stampDistricts(e, shares, s, this.padToSeats([atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)], n, got.plan)), drawn: true, key: got.plan.key, pending: false };
       return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep)), drawn: false, key: null, pending: true };
     }
     const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
@@ -1576,7 +1630,7 @@ export class Simulator {
           const counted = this.countFor(e, got.units, shares);
           if (counted) return { list: this.districtsFromCount(got.plan, counted, ideo, keep), drawn: true, key: got.plan.key, pending: false };
           const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
-          return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
+          return { list: this.stampDistricts(e, shares, s, this.padToSeats(this.districtsByIdeology(e, ideo, s, shares, keep, comps), n, got.plan)), drawn: true, key: got.plan.key, pending: false };
         }
         // one district for the whole place: its vote is the statewide vote
         return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted)]), drawn: true, key: got.plan.key, pending: false };

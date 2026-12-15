@@ -483,6 +483,8 @@
   font: 400 12px/14px var(--font); color: #1a1a1a;
 }
 :root[data-theme="aero"] .ballot.mode-ribbon .opt-desc { display: none; }
+:root[data-theme="aero"] .ballot.mode-ribbon #c-size .opts > .opt { max-width: 112px; min-height: 78px; }
+:root[data-theme="aero"] .ballot.mode-ribbon #c-size .opt-desc { display: block; font: 400 11px/13px var(--font); color: #1a1a1a; }
 /* which icon goes with which choice */
 :root[data-theme="aero"] #c-decade .opts > .opt { --ico: var(--ico-calendar); }
 :root[data-theme="aero"] #c-size .opts > .opt { --ico: var(--ico-seats); }

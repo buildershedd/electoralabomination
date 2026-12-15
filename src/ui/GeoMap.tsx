@@ -618,7 +618,6 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const edCounties = useMemo(() => (edSel && bm ? [...(bm.counties.get(selected!) ?? []), ...(bm.partial.get(selected!) ?? [])] : null), [edSel, bm, selected]);
   const edShapes = useMemo(() => (edInfo ? editedShapes(geo, edInfo) : null), [edInfo, geo, g.version]);
   const expanded = settings.expanded;
-  const world = expanded ? EXP_WORLD : usWorld(geo);
   /** Alaska's move into its box (Expanded map only) */
   const akM = expanded ? akMove(geo) : null;
   const hiM = expanded ? hiMove(geo) : null;
@@ -626,6 +625,46 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const m = fips === "02" ? akM : fips === "15" ? hiM : null;
     return m ? movePath(p, m) : p;
   };
+  // with most of the world hidden, open on the land that is still there
+  const world = useMemo(() => {
+    const full = expanded ? EXP_WORLD : usWorld(geo);
+    if (!sea) return full;
+    const grow = (r: Rect | null, b: readonly number[]): Rect => (r ? [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])] : [b[0], b[1], b[2], b[3]]);
+    const borders = settings.borders;
+    const placeOwned = (id: string) => {
+      if (!borders) return true;
+      if (expandedOwner(borders, id, "*")) return true;
+      const prefix = `${id}:`;
+      return Object.entries(borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && !!to && !borders.removed.includes(to));
+    };
+    let hidden = false;
+    let r: Rect | null = null;
+    geo.counties.forEach((c, ci) => {
+      const st = ownerOf(ci);
+      if (!st && !splitCounties(bm!).has(ci)) {
+        hidden = true;
+        return;
+      }
+      let b: readonly number[] = c.bbox;
+      const m = c.state === "02" ? akM : c.state === "15" ? hiM : null;
+      if (m) b = moveRect(b as Rect, m);
+      r = grow(r, b);
+    });
+    if (expanded) {
+      for (const p of EXP) {
+        if (!placeOwned(p.id)) {
+          hidden = true;
+          continue;
+        }
+        r = grow(r, p.bbox);
+      }
+    }
+    if (!hidden || !r) return full;
+    const box: Rect = r;
+    const span = Math.max(box[2] - box[0], box[3] - box[1], 1);
+    const pad = Math.max(4, span * 0.06);
+    return [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad] as Rect;
+  }, [expanded, geo, sea, bm, settings.borders, akM, hiM]);
   const counties = useMemo(() => (layer === "counties" && !selected ? allCountyResults(geo, run, settings) : null), [layer, geo, run, settings, selected]);
   const plan = sel ? planOf(sel.planKey) : undefined;
   const units = edSel ? edInfo?.units : selected && mapped ? getUnits(selected) : undefined;
@@ -773,7 +812,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const e = byId.get(p.id);
         if (openNational && layer === "districts" && districtsAvailable(run) && e?.districts && e.drawn && e.districts.length > 1) {
           const dp = planOf(e.planKey);
-          if (dp && dp.n === e.districts.length && dp.n > 1 && planHeldParts(dp)) {
+          if (dp && dp.n > 1 && dp.n <= e.districts.length && planHeldParts(dp)) {
             const cells = heldDistrictPaths(dp);
             if (cells && cells.length) {
               const b = index.length;
@@ -1120,20 +1159,26 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return m ? moveRect(r, m) : r;
     }
     if (xPlace && effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
-    const held = expanded && plan ? planHeldParts(plan) : null;
-    if (held && held.length > 1) {
-      if (effView === "districts" && zoomed !== null && zoomed < plan!.n) return districtBoxes(plan!)[zoomed];
-      let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
-      for (const part of held) {
-        const b = EXP_BY_ID.get(part.place)?.bbox;
-        if (!b) continue;
-        r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
+    if (expanded && selected && !isUS) {
+      if (effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
+      const borders = settings.borders;
+      const holds = (id: string) => {
+        if (!borders) return id === selected;
+        if (expandedOwner(borders, id, "*") === selected) return true;
+        const prefix = `${id}:`;
+        return id === selected || Object.entries(borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && to === selected);
+      };
+      let r: Rect | null = null;
+      for (const p of EXP) {
+        if (!holds(p.id)) continue;
+        const b = p.bbox;
+        r = r ? [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])] : [b[0], b[1], b[2], b[3]];
       }
-      if (r[0] < Infinity) return r;
+      if (r) return r;
     }
     const ex = EXP_BY_ID.get(selected);
     return ex && expanded ? ex.bbox : null;
-  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, hiM, effView, edSel, edCounties]);
+  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, hiM, effView, edSel, edCounties, settings.borders]);
 
   const hlD = hoverD ?? zoomed;
   const focusId = (() => {
