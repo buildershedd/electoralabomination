@@ -10,6 +10,8 @@ export interface MapItem {
   fill: string | ((ctx: CanvasRenderingContext2D) => string | CanvasPattern);
   /** id used for picking and for border detection; -1 = not pickable */
   id: number;
+  /** clip these shapes to a land outline (expanded districts, whose cells would otherwise spill) */
+  clip?: Path2D;
 }
 
 export type Rect = [number, number, number, number];
@@ -430,7 +432,21 @@ export default function MapView(props: Props) {
         g.restore();
       }
       const drawItems = (items: MapItem[]) => {
+        let open: Path2D | null = null;
+        const end = () => {
+          if (open) g.restore();
+          open = null;
+        };
         for (const it of items) {
+          const clip = it.clip ?? null;
+          if (clip !== open) {
+            end();
+            if (clip) {
+              g.save();
+              g.clip(clip);
+              open = clip;
+            }
+          }
           const f = typeof it.fill === "function" ? it.fill(g) : it.fill;
           g.fillStyle = f;
           g.fill(it.path, "evenodd");
@@ -438,6 +454,7 @@ export default function MapView(props: Props) {
           g.lineWidth = 0.9 / s;
           g.stroke(it.path);
         }
+        end();
       };
       drawItems(p.base);
       const showDetail = full && p.detail;
@@ -511,8 +528,22 @@ export default function MapView(props: Props) {
       h.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
       h.clearRect(-1e6, -1e6, 2e6, 2e6);
       const idItems = (items: MapItem[], fat: boolean) => {
+        let open: Path2D | null = null;
+        const end = () => {
+          if (open) h.restore();
+          open = null;
+        };
         for (const it of items) {
           if (it.id < 0) continue;
+          const clip = it.clip ?? null;
+          if (clip !== open) {
+            end();
+            if (clip) {
+              h.save();
+              h.clip(clip);
+              open = clip;
+            }
+          }
           const col = encodeId(it.id);
           h.fillStyle = col;
           h.strokeStyle = col;
@@ -524,6 +555,7 @@ export default function MapView(props: Props) {
           h.fill(it.path, "evenodd");
           h.stroke(it.path);
         }
+        end();
       };
       idItems(p.base, false);
       if (showDetail) {

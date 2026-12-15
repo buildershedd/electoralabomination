@@ -473,6 +473,31 @@ test("borders: expanded places can be painted onto each other", () => {
   assert.ok(nbP && nbP.pop > nb0.pop + 300 * scP * 0.5, `NB precinct share ${nbP?.pop}`);
 });
 
+test("expanded: a place's districts are the sum of its precincts", () => {
+  const local = new Simulator(ENTITIES, BUILTIN_PARTIES);
+  local.geo = geo;
+  const on = byId.get("ON");
+  assert.ok(on);
+  local.plans = {
+    loaded: (id) => (id === "ON" ? on : undefined),
+    get: () => undefined,
+    has: () => false,
+  };
+  const r = local.run(S({ expanded: true, houseSize: 435 }));
+  const e = r.entities.find((x) => x.id === "ON");
+  assert.ok(e?.districts && e.districts.length > 1 && e.drawn);
+  const ds = e.districts.map((d) => d.shares[0]);
+  assert.ok(Math.max(...ds) - Math.min(...ds) > 0.08, `D shares ${ds.map((v) => v.toFixed(3)).join(",")}`);
+  let vd = 0;
+  let vt = 0;
+  for (const d of e.districts) {
+    assert.ok(d.votes && d.votes.some((v) => v > 0));
+    vd += d.votes[0];
+    vt += d.votes.reduce((a, b) => a + b, 0);
+  }
+  assert.ok(Math.abs((vd / vt) * 100 - e.shares[0]) < 0.2, `districts ${(vd / vt) * 100} vs state ${e.shares[0]}`);
+});
+
 test("borders: hand-drawn maps pack small in share codes", async () => {
   const { packSettings, unpackSettings } = await import("../src/state/share.ts");
   const u = byId.get("CA")!;

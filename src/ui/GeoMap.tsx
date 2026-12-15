@@ -711,6 +711,22 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           return;
         }
         const e = byId.get(p.id);
+        if (openNational && layer === "districts" && districtsAvailable(run) && e?.districts && e.drawn && e.districts.length > 1) {
+          const dp = planOf(e.planKey);
+          if (dp && dp.n === e.districts.length && dp.n > 1) {
+            const b = index.length;
+            e.districts.forEach((_, d) => index.push({ e, d }));
+            const cells = pointDistrictItems(dp, (d) => {
+              const dr = e.districts![d];
+              return dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th);
+            });
+            if (cells.length) {
+              for (const it of cells) items.push({ path: it.path, id: b + it.id - DETAIL0, fill: it.fill, clip: p.path });
+              return;
+            }
+            index.length = b;
+          }
+        }
         if (countyLayer) {
           const ad = getAdmin(p.id);
           if (ad && ad.counties.length) {

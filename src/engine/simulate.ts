@@ -148,7 +148,7 @@ function collapseRegions(u: Units): Units {
     let k = adj0[i];
     for (const j of nnb[i]) adj[k++] = j;
   }
-  return {
+  const out: Units = {
     state: u.state,
     precinct: false,
     n,
@@ -165,7 +165,12 @@ function collapseRegions(u: Units): Units {
     adj,
     regions: u.regions ? keep.map((g) => u.regions![g]) : u.regions,
   };
+  regionOf.set(out, map);
+  return out;
 }
+
+/** original region index → collapsed unit index, for the units `collapseRegions` just built */
+const regionOf = new WeakMap<Units, Int32Array>();
 
 /** Keep per-district vote shares only when the whole run has at most this many districts. */
 const KEEP_SHARES_LIMIT = 20000;
@@ -487,6 +492,26 @@ export class Simulator {
       out[q] = { shares: keep ? sh : [], votes, winner: top > 0 ? w : -1, margin: top - second, pos: [ideo.pos[q * 3], ideo.pos[q * 3 + 1], ideo.pos[q * 3 + 2]] };
     }
     return out;
+  }
+
+  /**
+   * District results for an expanded place whose plan is on collapsed regions:
+   * each precinct's counted votes go to its region, then the plan splits regions
+   * the same way it splits units.
+   */
+  private districtsFromRegions(plan: Plan, collapsed: Units, count: { votes: Float64Array; P: number }, raw: Units, ideo: Ideo, keep: boolean): DistrictResult[] | null {
+    const map = regionOf.get(collapsed);
+    if (!map) return null;
+    const P = count.P;
+    const votes = new Float64Array(collapsed.n * P);
+    for (let k = 0; k < raw.n; k++) {
+      const g = raw.county[k] <= -2 ? -2 - raw.county[k] : -1;
+      if (g < 0 || g >= map.length) continue;
+      const unit = map[g];
+      if (unit < 0) continue;
+      for (let p = 0; p < P; p++) votes[unit * P + p] += count.votes[k * P + p];
+    }
+    return this.districtsFromCount(plan, { votes, P }, ideo, keep);
   }
   /** the current run's House apportionment, for naming plan bundles */
   private curHouse: Record<string, number> = {};
@@ -1271,6 +1296,13 @@ export class Simulator {
       const got = auto ? { plan: hand ?? auto.plan, units: auto.units } : null;
       if (got && got.plan.n > 1) {
         const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
+        // the precinct count, added up into these districts (regions are only how the map is drawn)
+        const raw = e.kind === "expanded" ? this.plans?.loaded?.(e.id) : undefined;
+        const counted = raw ? this.countFor(e, raw, shares) : null;
+        if (counted && raw) {
+          const list = got.units === raw ? this.districtsFromCount(got.plan, counted, ideo, keep) : this.districtsFromRegions(got.plan, got.units, counted, raw, ideo, keep);
+          if (list) return { list: this.stampDistricts(e, shares, s, list), drawn: true, key: got.plan.key, pending: false };
+        }
         const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
         return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
       }

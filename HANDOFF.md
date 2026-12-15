@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: expanded districts follow their precincts
+
+- Expanded mode was colouring each new place with that place's one result, and modelling its districts so they add back up to that same total (`districtsByIdeology`). A district is now the sum of the precinct count inside it (`districtsFromRegions` in `simulate.ts`), the same way a US state is. On the districts layer those places are drawn as districts, clipped to the land, instead of one statewide fill.
+- Places whose units were all given the same lean (England, most of Mexico) still sit near the place result; the precinct count's own swing is what separates them. Canada, Japan, Cuba and Puerto Rico already differ by precinct, so their districts do too.
+- Checked with `tsc --noEmit` and `test-ea/geo.test.ts` ("a place's districts are the sum of its precincts": Ontario's five districts add up to Ontario). Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: expanded counties and precincts in the borders editor
 
 - With Expanded mode on, the borders editor draws each added place's counties once that file has loaded. Zoom in with the precinct brush (or Fill set to precincts) and those precinct lines show. The precinct brush paints one precinct; painting the county again makes it one colour.
