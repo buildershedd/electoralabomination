@@ -664,6 +664,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     // whole county's slightly different outline never spills over a line drawn with precincts.
     // Expanded mode moves Alaska and Hawaii into their boxes, then draws the other countries on top.
     const expOn = settings.expanded;
+    const sea = !!draft.sea;
     const ak = expOn ? akMove(geo) : null;
     const hi = expOn ? hiMove(geo) : null;
     const moved = (fips: string | undefined, path: Path2D) => {
@@ -679,6 +680,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         return;
       }
       const owner = map.stateOf[ci];
+      if (sea && !owner) return;
       ctx.fillStyle = fillOf(owner);
       ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
       ctx.fill(countyPath(ci));
@@ -686,7 +688,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     ctx.globalAlpha = 1;
     ctx.strokeStyle = ink2.seam;
     ctx.lineWidth = 0.6 / scale;
-    geo.counties.forEach((_, ci) => byPrecinct.has(ci) || ctx.stroke(countyPath(ci)));
+    geo.counties.forEach((_, ci) => {
+      if (byPrecinct.has(ci) || (sea && !map.stateOf[ci])) return;
+      ctx.stroke(countyPath(ci));
+    });
     ctx.lineJoin = "round";
     for (const ci of byPrecinct) {
       const home = splitCounties.get(ci)!;
@@ -695,6 +700,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       const fips = geo.counties[ci].state;
       for (const k of unitsByCounty(u).get(ci) ?? []) {
         const owner = unitOwner(map, home, k, ci);
+        if (sea && !owner) continue;
         const path = moved(fips, u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci]);
         const faint = !!(owner && active && owner !== active && tool !== "pick");
         ctx.fillStyle = fillOf(owner);
@@ -728,6 +734,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       for (const p of EXP) {
         const ad = getAdmin(p.id);
         const paint = (path: Path2D, owner: string, speck: boolean) => {
+          if (sea && !owner) return;
           ctx.fillStyle = fillOf(owner || null);
           ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
           ctx.fill(path);

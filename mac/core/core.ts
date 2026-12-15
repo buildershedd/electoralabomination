@@ -6,7 +6,7 @@ import { Delaunay } from "d3-delaunay";
 import type { Chamber, PartyDef, RunResult, Settings, Ticket, Vec3 } from "../../src/engine/types.ts";
 import { Simulator } from "../../src/engine/simulate.ts";
 import { ENTITIES, BUILTIN_PARTIES } from "../../src/data/base.ts";
-import { DEFAULT_SETTINGS, sizePresets } from "../../src/engine/defaults.ts";
+import { DEFAULT_SETTINGS, carryPreset, sizePresets } from "../../src/engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
 import { eraParties, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
 import { NATIVE, TEMPLATES } from "../../src/data/templates.ts";
@@ -66,8 +66,8 @@ function chooseChamber(c: Chamber) {
 }
 function chooseDecade(d: DecadeId) {
   update((s) => {
-    const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
-    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize: sizePresets(s.expanded, d)[i].n, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
+    const houseSize = carryPreset(s.houseSize, s.expanded, s.expanded, s.decade, d);
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
     if (s.template) return base;
     const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
     const ids = new Set(parties.map((p) => p.id));
@@ -82,8 +82,7 @@ function chooseElection(year: number | null) {
 }
 function setExpanded(on: boolean) {
   const s = S();
-  const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
-  update({ expanded: on, houseSize: sizePresets(on, s.decade)[i].n });
+  update({ expanded: on, houseSize: carryPreset(s.houseSize, s.expanded, on, s.decade, s.decade) });
 }
 const CUSTOM_COLORS = ["#e0610e", "#5c6b78", "#7a8a00", "#22307a", "#b0157f", "#6b4a2b", "#0a6e4f", "#d14d72"];
 function patchParty(id: string, q: Partial<PartyDef>) {

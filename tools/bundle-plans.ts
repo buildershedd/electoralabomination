@@ -24,7 +24,8 @@ for (const expanded of [false, true]) {
   for (const p of sizePresets(expanded)) {
     const house = huntingtonHill(pops, Math.max(Object.keys(pops).length, p.n));
     for (const full of [true, false]) {
-      const group = planGroup(expanded, p.n, full)!;
+      const group = planGroup(expanded, p.n, full);
+      if (!group) continue;
       const bundle: Record<string, string> = {};
       for (const [id, n0] of Object.entries(house)) {
         const n = full ? n0 : Math.ceil(n0 / 2);

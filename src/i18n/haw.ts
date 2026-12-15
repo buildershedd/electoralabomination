@@ -119,6 +119,8 @@ export const haw: Catalog = {
   "size.senateSized": "Like me ke Kenekoa",
   "size.today": "I kēia manawa",
   "size.wyoming": "Lula Wyoming",
+  "size.double": "Pālua",
+  "size.tenX": "10×",
   "size.cubeRoot": "Lula aʻa pāʻekolu",
   "size.thousand": "Hoʻokahi kaukani pololei",
   "size.cap": "1 no 30,000: ka palena",

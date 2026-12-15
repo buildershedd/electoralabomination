@@ -131,6 +131,8 @@ export const en = {
   "size.senateSized": "Senate-sized",
   "size.today": "Today",
   "size.wyoming": "Wyoming rule",
+  "size.double": "Double",
+  "size.tenX": "10×",
   "size.cubeRoot": "Cube-root rule",
   "size.thousand": "Round thousand",
   "size.cap": "1 per 30,000: the cap",

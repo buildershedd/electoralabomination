@@ -125,6 +125,8 @@ export const jam: Catalog = {
   "size.senateSized": "Senit saiz",
   "size.today": "Tudeh",
   "size.wyoming": "Waioming ruul",
+  "size.double": "Dubl",
+  "size.tenX": "10×",
   "size.cubeRoot": "Kyuub-ruut ruul",
   "size.thousand": "Roun touzn",
   "size.cap": "1 fi evry 30,000: di kap",

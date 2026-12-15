@@ -119,6 +119,8 @@ export const gul: Catalog = {
   "size.senateSized": "Senate size",
   "size.today": "Today now",
   "size.wyoming": "De Wyoming rule",
+  "size.double": "Double",
+  "size.tenX": "10×",
   "size.cubeRoot": "De cube-root rule",
   "size.thousand": "De round thousand",
   "size.cap": "1 fuh ebry 30,000: de cap",

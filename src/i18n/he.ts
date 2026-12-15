@@ -121,6 +121,8 @@ export const he: Catalog = {
   "size.senateSized": "בגודל הסנאט",
   "size.today": "היום",
   "size.wyoming": "כלל ויומינג",
+  "size.double": "כפול",
+  "size.tenX": "10×",
   "size.cubeRoot": "כלל השורש השלישי",
   "size.thousand": "אלף עגול",
   "size.cap": "1 לכל 30,000: התקרה",

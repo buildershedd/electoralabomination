@@ -128,6 +128,8 @@ export const zh: Catalog = {
   "size.senateSized": "与参议院同规模",
   "size.today": "现今",
   "size.wyoming": "怀俄明规则",
+  "size.double": "双倍",
+  "size.tenX": "10倍",
   "size.cubeRoot": "立方根规则",
   "size.thousand": "凑整到千席",
   "size.cap": "每3万人1席：上限",

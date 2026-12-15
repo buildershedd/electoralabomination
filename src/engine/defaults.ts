@@ -26,27 +26,47 @@ export const US_RESIDENT_POP_2020 = 331449281;
 /** Every map leans slightly toward the party that controlled 2021 redistricting (0 = fair, 1 = maximal). */
 export const MAP_LEAN = 0.3;
 
-/** The House sizes on offer (district maps are premade for exactly these); desc is a translation key. */
-export function sizePresets(expanded: boolean, decade?: string): { n: number; label: string; desc: string }[] {
+/** The House sizes on offer. `slot` is the premade-map bundle index and does not move when a size is added. */
+export function sizePresets(expanded: boolean, decade?: string, livePops?: Record<string, number> | null): { n: number; label: string; desc: string; slot: number }[] {
   const d = decadeOf(decade).id;
   const list = d === "2020" ? ENTITIES : entitiesFor(d);
-  const pops = Object.fromEntries(list.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]));
+  const base = list.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded"));
+  const basePops = Object.fromEntries(base.map((e) => [e.id, e.pop]));
+  const pops = livePops && Object.keys(livePops).length ? livePops : basePops;
   const states = list.reduce((a, e) => (e.kind === "state" ? a + e.pop : a), 0);
   const usResident = d === "2020" ? US_RESIDENT_POP_2020 : states;
-  const resident = expanded ? Object.values(pops).reduce((a, b) => a + b, 0) - states + usResident : usResident;
+  const fullExpanded = Object.values(basePops).reduce((a, b) => a + b, 0);
+  const resident = expanded ? fullExpanded - states + usResident : usResident;
   const r = sizeRules(pops, resident);
-  const min = Object.keys(pops).length;
+  const min = Math.max(1, Object.values(pops).filter((v) => v > 0).length);
   const f = (n: number) => n.toLocaleString("en-US");
-  return [
-    { n: min, label: f(min), desc: expanded ? "size.onePerPlace" : "size.onePerState" },
-    { n: 100, label: "100", desc: "size.senateSized" },
-    { n: 435, label: "435", desc: "size.today" },
-    { n: r.wyoming, label: f(r.wyoming), desc: "size.wyoming" },
-    { n: r.cubeRoot, label: f(r.cubeRoot), desc: "size.cubeRoot" },
-    { n: 1000, label: "1,000", desc: "size.thousand" },
-    { n: r.perThirtyThousand, label: f(r.perThirtyThousand), desc: "size.cap" },
-    { n: 100000, label: "100,000", desc: "size.abomination" },
+  // Fixed kind order, so "Wyoming rule" stays the Wyoming rule when the list is switched.
+  // 870 and 4,350 have no premade bundles (slot 8 and 9); the older sizes keep slots 0–7.
+  const raw = [
+    { n: min, label: f(min), desc: expanded ? "size.onePerPlace" : "size.onePerState", slot: 0 },
+    { n: 100, label: "100", desc: "size.senateSized", slot: 1 },
+    { n: 435, label: "435", desc: "size.today", slot: 2 },
+    { n: r.wyoming, label: f(r.wyoming), desc: "size.wyoming", slot: 3 },
+    { n: r.cubeRoot, label: f(r.cubeRoot), desc: "size.cubeRoot", slot: 4 },
+    { n: 870, label: "870", desc: "size.double", slot: 8 },
+    { n: 1000, label: "1,000", desc: "size.thousand", slot: 5 },
+    { n: 4350, label: "4,350", desc: "size.tenX", slot: 9 },
+    { n: r.perThirtyThousand, label: f(r.perThirtyThousand), desc: "size.cap", slot: 6 },
+    { n: 100000, label: "100,000", desc: "size.abomination", slot: 7 },
   ];
+  raw.sort((a, b) => a.n - b.n || a.slot - b.slot);
+  const out: { n: number; label: string; desc: string; slot: number }[] = [];
+  for (const p of raw) if (!out.some((q) => q.n === p.n)) out.push(p);
+  return out;
+}
+
+/** The same kind of size (Wyoming rule stays the Wyoming rule) on another place list or decade. */
+export function carryPreset(n: number, fromExpanded: boolean, toExpanded: boolean, fromDecade?: string, toDecade?: string, fromLive?: Record<string, number> | null, toLive?: Record<string, number> | null): number {
+  const from = sizePresets(fromExpanded, fromDecade, fromLive);
+  const to = sizePresets(toExpanded, toDecade, toLive);
+  const cur = from.find((p) => p.n === n);
+  const hit = cur && to.find((p) => p.desc === cur.desc);
+  return hit?.n ?? nearestPreset(n, toExpanded, toDecade);
 }
 
 /** The nearest offered size (old links with a custom size land here). */
@@ -68,7 +88,9 @@ export function nearestPreset(n: number, expanded: boolean, decade?: string): nu
  */
 export function planGroup(expanded: boolean, houseSize: number, full: boolean, decade?: string): string | null {
   const d = decadeOf(decade).id;
-  const i = sizePresets(expanded, d).findIndex((p) => p.n === Math.round(houseSize));
-  if (i < 0) return null;
-  return `${d === "2020" ? "" : `d${d}-`}${expanded ? "x" : "s"}${i}${full ? "f" : "h"}`;
+  const hit = sizePresets(expanded, d).find((p) => p.n === Math.round(houseSize));
+  // Double (870) and 10× (4,350) have no premade bundles. A live Wyoming-rule
+  // count that isn't the full-map preset also misses, and the map is drawn here.
+  if (!hit || hit.slot >= 8) return null;
+  return `${d === "2020" ? "" : `d${d}-`}${expanded ? "x" : "s"}${hit.slot}${full ? "f" : "h"}`;
 }

@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: district lines, ballot places, Double and 10×, Wyoming rule
+
+- Expanded districts are drawn from each place's real precincts (the district that holds most of the people there), clipped to the coast. The Voronoi cells were leaving the Arctic unfilled and cutting provinces along lines that are not borders. While a precinct file is still loading, the place stays one colour instead of a hole.
+- A party's "only in" list and the checkboxes for where it is on the ballot list only the places actually on the map (the decade, Expanded mode, and anything the borders editor removed).
+- House sizes include Double (870) and 10× (4,350). They have no premade district bundles; the older sizes keep their bundle numbers.
+- The Wyoming rule is one seat per the population of the least populated place still on the map, not Wyoming's population specifically. On the full 2020 map that is still Wyoming (573). With Expanded mode on it is the smallest added place (20,969).
+- Checked with `tsc --noEmit`, `test-ea/engine.test.ts`, `test-ea/i18n.test.ts` and `test-ea/geo.test.ts`. The districts layer of the expanded map fills the Arctic and follows provincial land. The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: release 3.5.2
 
 - GitHub release `v3.5.2` (latest, not a draft): Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK (versionName 3.5.2, versionCode 24). The changelog is "Bugfixes".

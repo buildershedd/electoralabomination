@@ -122,6 +122,8 @@ export const oe: Catalog = {
   "size.senateSized": "Swā micel swā þā Witan",
   "size.today": "Tōdæg",
   "size.wyoming": "Wyominges regol",
+  "size.double": "Twifeald",
+  "size.tenX": "Tīenfeald",
   "size.cubeRoot": "Þriefealdes wyrtruman regol",
   "size.thousand": "Ān þūsend",
   "size.cap": "1 on 30,000: se hrōf",

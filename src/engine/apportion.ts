@@ -53,11 +53,13 @@ export function huntingtonHill(pops: Record<string, number>, seats: number): Rec
 
 /** Notable house-size rules computed from the populations in use. */
 export function sizeRules(pops: Record<string, number>, residentTotal?: number) {
-  const vals = Object.values(pops);
+  const vals = Object.values(pops).filter((v) => v > 0);
   const total = vals.reduce((a, b) => a + b, 0);
-  const smallest = Math.min(...vals);
+  const smallest = vals.length ? Math.min(...vals) : 1;
   return {
-    wyoming: Math.round(total / smallest),
+    // One seat per the population of the least populated place still on the map
+    // (Wyoming, when Wyoming is that place). Not Wyoming's population specifically.
+    wyoming: Math.max(1, Math.round(total / smallest)),
     cubeRoot: Math.round(Math.cbrt(residentTotal ?? total)),
     perThirtyThousand: Math.floor((residentTotal ?? total) / 30000),
   };

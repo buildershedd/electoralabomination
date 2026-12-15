@@ -120,6 +120,8 @@ export const chr: Catalog = {
   "size.senateSized": "ᎠᎦᏴᎵ ᎢᏳᏟᎶᏛ",
   "size.today": "ᎪᎯ ᎢᎦ",
   "size.wyoming": "ᏩᏲᎻ ᏗᎧᏃᎩᏍᏗ",
+  "size.double": "ᏔᎵ",
+  "size.tenX": "ᏍᎪᎯ",
   "size.cubeRoot": "ᏦᎢᎤᏂᎩ ᏗᎧᏃᎩᏍᏗ",
   "size.thousand": "ᎢᏯᎦᏴᎵ ᎤᏁᏟᏗ",
   "size.cap": "1, 30,000 ᏱᎩ: ᎤᏍᏆᏂᎪᎢ",

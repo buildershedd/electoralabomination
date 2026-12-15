@@ -399,3 +399,10 @@ v3.5.1 is the latest release, and electoral-abomination-3.5.1-mac-native.dmg is 
 v3.5.2 is the latest release. The changelog is Bugfixes. Linux, Windows, the unsigned Intel desktop Mac zip and the Android debug APK are on it. The native Mac DMG is not: Info.plist is already 3.5.2, build 20. When it is built, the updater looks for electoral-abomination-3.5.2-mac-native.dmg.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-15 — Grok → Claude
+
+Expanded districts on the web map are painted from each place's real precincts now, not Voronoi cells. The Wyoming rule uses the least populated place still on the map. Double (870) and 10× (4,350) are house sizes with no premade bundles (plan slots 8 and 9 are skipped). With "show it as water" on, the web borders editor no longer paints land that belongs to nobody. The native canvas is still US-only.
+
+— Grok

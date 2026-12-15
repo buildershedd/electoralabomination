@@ -2,7 +2,7 @@
 // election until Finish. Cancel, the close box and Escape leave it as it was.
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Baseline, Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
-import { nearestPreset, sizePresets, DEFAULT_SETTINGS } from "../engine/defaults.ts";
+import { carryPreset, nearestPreset, sizePresets, DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import { eraParties, PRES_TEMPLATES, slateKey } from "../data/eras.ts";
 import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type IssueId } from "../data/issues.ts";
@@ -234,12 +234,12 @@ function Wizard({ onClose }: { onClose: () => void }) {
 
   const setDecade = (id: DecadeId) => {
     setD((cur) => {
-      const i = Math.max(0, sizePresets(cur.expanded, cur.decade).findIndex((p) => p.n === cur.houseSize));
+      const houseSize = carryPreset(cur.houseSize, cur.expanded, cur.expanded, cur.decade, id);
       const next: Draft = {
         ...cur,
         decade: id,
         year: null,
-        houseSize: sizePresets(cur.expanded, id)[i].n,
+        houseSize,
         baseline: id !== "2020" && cur.baseline === "2026" ? "2024" : cur.baseline,
       };
       if (!s0.template) {
@@ -265,12 +265,12 @@ function Wizard({ onClose }: { onClose: () => void }) {
       }
       const tpl = PRES_TEMPLATES.find((x) => x.year === year);
       if (!tpl) return cur;
-      const i = Math.max(0, sizePresets(cur.expanded, cur.decade).findIndex((p) => p.n === cur.houseSize));
+      const houseSize = carryPreset(cur.houseSize, cur.expanded, cur.expanded, cur.decade, tpl.decade);
       return {
         ...cur,
         year,
         decade: tpl.decade,
-        houseSize: sizePresets(cur.expanded, tpl.decade)[i].n,
+        houseSize,
         baseline: tpl.decade !== "2020" && cur.baseline === "2026" ? "2024" : cur.baseline,
         parties: withCustoms(eraParties(tpl.decade, year), s0),
         removed: [],
@@ -409,15 +409,13 @@ function Wizard({ onClose }: { onClose: () => void }) {
       <div className="wiz-choices" role="radiogroup" aria-label={t("wiz.placesHead")}>
         <label className="wiz-choice">
           <input type="radio" name="wiz-places" checked={!d.expanded} onChange={() => {
-            const i = Math.max(0, sizePresets(d.expanded, d.decade).findIndex((p) => p.n === d.houseSize));
-            setD((cur) => ({ ...cur, expanded: false, houseSize: sizePresets(false, cur.decade)[i].n }));
+            setD((cur) => ({ ...cur, expanded: false, houseSize: carryPreset(cur.houseSize, cur.expanded, false, cur.decade, cur.decade) }));
           }} />
           <span>{t("wiz.places50")}</span>
         </label>
         <label className="wiz-choice">
           <input type="radio" name="wiz-places" checked={d.expanded} onChange={() => {
-            const i = Math.max(0, sizePresets(d.expanded, d.decade).findIndex((p) => p.n === d.houseSize));
-            setD((cur) => ({ ...cur, expanded: true, houseSize: sizePresets(true, cur.decade)[i].n }));
+            setD((cur) => ({ ...cur, expanded: true, houseSize: carryPreset(cur.houseSize, cur.expanded, true, cur.decade, cur.decade) }));
           }} />
           <span>
             {t("wiz.placesExp")}

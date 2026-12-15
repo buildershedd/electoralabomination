@@ -121,6 +121,8 @@ export const de: Catalog = {
   "size.senateSized": "Wie der Senat",
   "size.today": "Heute",
   "size.wyoming": "Wyoming-Regel",
+  "size.double": "Doppelt",
+  "size.tenX": "10×",
   "size.cubeRoot": "Kubikwurzel-Regel",
   "size.thousand": "Runde Tausend",
   "size.cap": "1 pro 30.000: die Obergrenze",

@@ -121,6 +121,8 @@ export const it: Catalog = {
   "size.senateSized": "Come il Senato",
   "size.today": "Oggi",
   "size.wyoming": "Regola del Wyoming",
+  "size.double": "Doppio",
+  "size.tenX": "10×",
   "size.cubeRoot": "Regola della radice cubica",
   "size.thousand": "Mille tondi",
   "size.cap": "1 ogni 30.000: il tetto",

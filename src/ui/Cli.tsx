@@ -4,7 +4,7 @@
 // are the same in every language, as on a real command line; what the terminal answers is translated.
 import { useContext, useEffect, useRef, useState } from "react";
 import type { Baseline, Chamber, PrFormula, Settings, System } from "../engine/types.ts";
-import { sizePresets } from "../engine/defaults.ts";
+import { carryPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, type DecadeId } from "../data/decades.ts";
 import { emptyTicket } from "../engine/tickets.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
@@ -232,8 +232,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           case "formula": update({ prFormula: v as PrFormula }); break;
           case "baseline": update({ baseline: v as Baseline }); break;
           case "expanded": {
-            const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
-            update({ expanded: v === "on", houseSize: sizePresets(v === "on", s.decade)[i].n });
+            update({ expanded: v === "on", houseSize: carryPreset(s.houseSize, s.expanded, v === "on", s.decade, s.decade) });
             break;
           }
           case "threshold":

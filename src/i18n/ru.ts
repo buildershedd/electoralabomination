@@ -121,6 +121,8 @@ export const ru: Catalog = {
   "size.senateSized": "Как Сена́т",
   "size.today": "Сего́дня",
   "size.wyoming": "Пра́вило Вайо́минга",
+  "size.double": "Двойной",
+  "size.tenX": "10×",
   "size.cubeRoot": "Пра́вило куби́ческого ко́рня",
   "size.thousand": "Кру́глая ты́сяча",
   "size.cap": "1 на 30 000: потоло́к",

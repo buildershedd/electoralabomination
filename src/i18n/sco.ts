@@ -124,6 +124,8 @@ export const sco: Catalog = {
   "size.senateSized": "Senate-sized",
   "size.today": "The day",
   "size.wyoming": "Wyoming rule",
+  "size.double": "Double",
+  "size.tenX": "10×",
   "size.cubeRoot": "Cube-root rule",
   "size.thousand": "Roond thousand",
   "size.cap": "1 per 30,000: the tap",

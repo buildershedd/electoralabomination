@@ -123,6 +123,8 @@ export const nl: Catalog = {
   "size.senateSized": "Formaat van de Senaat",
   "size.today": "Vandaag",
   "size.wyoming": "Wyomingregel",
+  "size.double": "Dubbel",
+  "size.tenX": "10×",
   "size.cubeRoot": "Derdemachtswortelregel",
   "size.thousand": "Rond duizendtal",
   "size.cap": "1 per 30.000: het plafond",

@@ -14,6 +14,7 @@ export function decadeJobs(): DecadeJob[] {
     for (const expanded of [false, true]) {
       const pops = Object.fromEntries(ents.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]));
       sizePresets(expanded, decade).forEach((p, i) => {
+        if (p.slot >= 8) return;
         const exact = decadeSeats(decade);
         const house = exact && p.n === 435 && !expanded ? exact : huntingtonHill(pops, Math.max(Object.keys(pops).length, p.n));
         for (const full of [true, false])

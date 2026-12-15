@@ -119,6 +119,8 @@ export const py: Catalog = {
   "size.senateSized": "Yǔ cān yì yuàn tóng guī mó",
   "size.today": "Xiàn jīn",
   "size.wyoming": "Huái é míng guī zé",
+  "size.double": "Shuāng bèi",
+  "size.tenX": "Shí bèi",
   "size.cubeRoot": "Lì fāng gēn guī zé",
   "size.thousand": "Còu zhěng dào qiān xí",
   "size.cap": "Měi 3 wàn rén 1 xí: shàng xiàn",

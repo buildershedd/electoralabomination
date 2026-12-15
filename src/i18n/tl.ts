@@ -119,6 +119,8 @@ export const tl: Catalog = {
   "size.senateSized": "Kasinlaki ng Senado",
   "size.today": "Sa ngayon",
   "size.wyoming": "Tuntuning Wyoming",
+  "size.double": "Doble",
+  "size.tenX": "10×",
   "size.cubeRoot": "Tuntuning cube root",
   "size.thousand": "Eksaktong isang libo",
   "size.cap": "1 bawat 30,000: ang hangganan",

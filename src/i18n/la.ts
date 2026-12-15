@@ -123,6 +123,8 @@ export const la: Catalog = {
   "size.senateSized": "Ut Senatus",
   "size.today": "Hodie",
   "size.wyoming": "Regula Vyomingae",
+  "size.double": "Duplex",
+  "size.tenX": "Decies",
   "size.cubeRoot": "Regula radicis cubicae",
   "size.thousand": "Mille rotunda",
   "size.cap": "I in XXX̅: summa",

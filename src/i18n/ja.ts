@@ -119,6 +119,8 @@ export const ja: Catalog = {
   "size.senateSized": "上院と同じ",
   "size.today": "現在",
   "size.wyoming": "ワイオミング・ルール",
+  "size.double": "2倍",
+  "size.tenX": "10倍",
   "size.cubeRoot": "立方根ルール",
   "size.thousand": "ちょうど千",
   "size.cap": "3万人に1議席：上限",

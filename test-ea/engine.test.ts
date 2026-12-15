@@ -25,6 +25,19 @@ test("size rules", () => {
   assert.equal(r.cubeRoot, 692);
 });
 
+test("Wyoming rule divides by the least populated place still on the map", () => {
+  const without = { ...usPops };
+  delete without.WY;
+  const vals = Object.values(without);
+  const smallest = Math.min(...vals);
+  const total = vals.reduce((a, b) => a + b, 0);
+  assert.ok(smallest > usPops.WY);
+  assert.equal(sizeRules(without).wyoming, Math.round(total / smallest));
+  assert.notEqual(sizeRules(without).wyoming, 573);
+  const live = sizePresets(false, "2020", without).find((p) => p.desc === "size.wyoming")!;
+  assert.equal(live.n, Math.round(total / smallest));
+});
+
 test("apportionment at 100,000 seats sums exactly", () => {
   const a = huntingtonHill(usPops, 100000);
   assert.equal(Object.values(a).reduce((x, y) => x + y, 0), 100000);
@@ -64,11 +77,11 @@ test("FPTP House at 435 is plausible and sums to 435", () => {
 });
 
 test("only preset House sizes: custom sizes snap to the nearest one", () => {
-  assert.deepEqual(sizePresets(false).map((p) => p.n), [50, 100, 435, 573, 692, 1000, 11048, 100000]);
+  assert.deepEqual(sizePresets(false).map((p) => p.n), [50, 100, 435, 573, 692, 870, 1000, 4350, 11048, 100000]);
   assert.equal(nearestPreset(440, false), 435);
-  assert.equal(nearestPreset(3000, false), 1000);
+  assert.equal(nearestPreset(3000, false), 4350);
   assert.equal(nearestPreset(60000, false), 100000);
-  assert.equal(sizePresets(true)[0].n, 107);
+  assert.equal(sizePresets(true).find((p) => p.desc === "size.onePerPlace")!.n, 129);
   assert.equal(nearestPreset(80, true), 100);
 });
 
@@ -81,9 +94,9 @@ test("PR, parallel and WTA sum to house size; MMP may add overhang", () => {
   assert.equal(m.totalSeats, 435 + over);
 });
 
-test("Senate has 100 seats; with expanded US 214", () => {
+test("Senate has 100 seats; with expanded US 258", () => {
   assert.equal(sim.run(S({ chamber: "senate" })).totalSeats, 100);
-  assert.equal(sim.run(S({ chamber: "senate", expanded: true })).totalSeats, 214);
+  assert.equal(sim.run(S({ chamber: "senate", expanded: true })).totalSeats, 258);
 });
 
 test("divisor methods", () => {

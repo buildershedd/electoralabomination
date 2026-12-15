@@ -104,6 +104,13 @@ function bump() {
   );
 }
 
+function isAbort(err: unknown): boolean {
+  if (!err || typeof err !== "object") return false;
+  const name = (err as { name?: string }).name;
+  const message = String((err as { message?: string }).message ?? err);
+  return name === "AbortError" || /aborted/i.test(message);
+}
+
 async function fetchUnits(id: string, fips: string) {
   const r = await dataFetch(`p/${id}.json`);
   if (!r.ok || !geo) throw new Error(String(r.status));
@@ -111,13 +118,21 @@ async function fetchUnits(id: string, fips: string) {
   if (u.n) units.set(id, u);
 }
 
+const unitTries = new Map<string, number>();
 function ensureUnits(id: string) {
   if (units.has(id) || loadingUnits.has(id) || failedUnits.has(id) || !geo) return;
   const e = ENTITIES.find((x) => x.id === id);
   if (!e) return;
   loadingUnits.add(id);
   fetchUnits(id, e.fips ?? `X${id}`)
-    .catch(() => failedUnits.add(id))
+    .catch((err) => {
+      // A navigation or strict-mode abort is not a missing file. Remembering it
+      // as failed left a merged country's districts on "loading" forever.
+      if (isAbort(err)) return;
+      const n = (unitTries.get(id) ?? 0) + 1;
+      unitTries.set(id, n);
+      if (n >= 2) failedUnits.add(id);
+    })
     .finally(() => {
       loadingUnits.delete(id);
       bump();
@@ -247,6 +262,21 @@ export const provider: PlanProvider = {
     });
     const land: XLand = { n, pop, d, r, t, prec };
     return land;
+  },
+  unitAdmin(place: string) {
+    const u = units.get(place);
+    if (!u) {
+      ensureUnits(place);
+      return undefined;
+    }
+    const ad = getAdmin(place);
+    if (!ad) return undefined;
+    const hit = adminOfUnit.get(place);
+    if (hit && hit.length === u.n) return hit;
+    const out = new Int32Array(u.n).fill(-1);
+    for (const pr of ad.precincts) for (const i of pr.units) if (i >= 0 && i < u.n && out[i] < 0) out[i] = pr.county;
+    adminOfUnit.set(place, out);
+    return out;
   },
 };
 
@@ -379,8 +409,9 @@ export function getShapes(abbr: string): Path2D[] | null {
         shapePolys.set(abbr, all);
         emit({ version: snap.version + 1 });
       })
-      .catch(() => {
-        shapes.set(abbr, "failed");
+      .catch((err) => {
+        if (isAbort(err)) shapes.delete(abbr);
+        else shapes.set(abbr, "failed");
         bump();
       });
   }
@@ -395,6 +426,7 @@ export interface AdminDiv {
   countyUnits: number[][];
 }
 const admins = new Map<string, AdminDiv | "loading" | "failed">();
+const adminOfUnit = new Map<string, Int32Array>();
 
 function ringsPath(rings: number[][]): Path2D {
   const p = new Path2D();
@@ -421,43 +453,50 @@ function ringsBox(rings: number[][]): [number, number, number, number] {
   return [x0, y0, x1, y1];
 }
 
+const adminTries = new Map<string, number>();
 /** Level-1 counties and level-2 precincts of an Expanded place. Null while loading. */
 export function getAdmin(id: string): AdminDiv | null {
   const hit = admins.get(id);
   if (hit && hit !== "loading" && hit !== "failed") return hit;
-  if (!hit) {
-    admins.set(id, "loading");
-    dataFetch(`xd/${id}.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
-        const precincts = raw.p.map(([name, county, kind, rings, list]) => ({
-          name,
-          county,
-          kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u",
-          path: ringsPath(rings),
-          bbox: ringsBox(rings),
-          units: list,
-        }));
-        const countyUnits = raw.c.map(() => [] as number[]);
-        for (const pr of precincts) {
-          const list = countyUnits[pr.county];
-          if (!list) continue;
-          for (const i of pr.units) list.push(i);
-        }
-        admins.set(id, {
-          counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings), bbox: ringsBox(rings) })),
-          precincts,
-          countyUnits,
-        });
-        // One notice for the whole batch. A separate update per place (every
-        // Mexican state arrives together) re-renders the map enough times to loop.
-        bump();
-      })
-      .catch(() => {
-        admins.set(id, "failed");
-        bump();
+  if (hit === "loading") return null;
+  if (hit === "failed" && (adminTries.get(id) ?? 0) >= 2) return null;
+  admins.set(id, "loading");
+  dataFetch(`xd/${id}.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
+      const precincts = raw.p.map(([name, county, kind, rings, list]) => ({
+        name,
+        county,
+        kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u",
+        path: ringsPath(rings),
+        bbox: ringsBox(rings),
+        units: list,
+      }));
+      const countyUnits = raw.c.map(() => [] as number[]);
+      for (const pr of precincts) {
+        const list = countyUnits[pr.county];
+        if (!list) continue;
+        for (const i of pr.units) list.push(i);
+      }
+      admins.set(id, {
+        counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings), bbox: ringsBox(rings) })),
+        precincts,
+        countyUnits,
       });
-  }
+      // One notice for the whole batch. A separate update per place (every
+      // Mexican state arrives together) re-renders the map enough times to loop.
+      bump();
+    })
+    .catch((err) => {
+      if (isAbort(err)) admins.delete(id);
+      else {
+        const n = (adminTries.get(id) ?? 0) + 1;
+        adminTries.set(id, n);
+        if (n >= 2) admins.set(id, "failed");
+        else admins.delete(id);
+      }
+      bump();
+    });
   return null;
 }
 

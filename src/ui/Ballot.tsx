@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { Chamber, Settings, System } from "../engine/types.ts";
-import { sizePresets } from "../engine/defaults.ts";
+import { carryPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import Cli from "./Cli.tsx";
 import { getState, update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
@@ -9,6 +9,7 @@ import { whenPicturesReady } from "../state/pictures.ts";
 import { fmt, pct } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
 import Parties from "./Parties.tsx";
+import { sim } from "./context.ts";
 import { TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
@@ -122,11 +123,16 @@ export function chooseChamber(c: Chamber) {
   update((s) => ({ chamber: c, system: SYSTEMS[c].includes(s.system) ? s.system : SYSTEMS[c][0] }));
 }
 
+/** Populations of the places actually on the map, so the Wyoming rule follows the smallest one. */
+function mapPops(s: Settings, expanded = s.expanded): Record<string, number> {
+  return Object.fromEntries(sim.inPlay({ ...s, expanded }).filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => [e.id, e.pop]));
+}
+
 /** Switch decade: the same preset House size (its count differs by census), and no 2026 starting point before the 2020s. */
 export function chooseDecade(d: DecadeId) {
   update((s) => {
-    const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
-    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize: sizePresets(s.expanded, d)[i].n, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
+    const houseSize = carryPreset(s.houseSize, s.expanded, s.expanded, s.decade, d, mapPops(s), mapPops({ ...s, decade: d }));
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
     // another country's slate stays; otherwise the decade brings its own parties (custom ones stay too)
     if (s.template) return base;
     const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
@@ -184,7 +190,7 @@ function DecadePick({ s }: { s: Settings }) {
 }
 
 function SeatSize({ s }: { s: Settings }) {
-  const presets = sizePresets(s.expanded, s.decade);
+  const presets = sizePresets(s.expanded, s.decade, mapPops(s));
   return (
     <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(decadeOf(s.decade).dcVotes ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : t("size.note")}>
       <div className="opts two">
@@ -387,8 +393,8 @@ export default function Ballot() {
       <Contest id="places" title={t("places.q")}>
         <Oval type="checkbox" name="expanded" checked={s.expanded} onChange={() => {
             // keep the same kind of size (Wyoming rule stays the Wyoming rule) when the place list changes
-            const i = Math.max(0, sizePresets(s.expanded, s.decade).findIndex((p) => p.n === s.houseSize));
-            update({ expanded: !s.expanded, houseSize: sizePresets(!s.expanded, s.decade)[i].n });
+            const houseSize = carryPreset(s.houseSize, s.expanded, !s.expanded, s.decade, s.decade, mapPops(s), mapPops(s, !s.expanded));
+            update({ expanded: !s.expanded, houseSize });
           }} label={t("places.expanded")} desc={t("places.expanded.d")} />
       </Contest>
 

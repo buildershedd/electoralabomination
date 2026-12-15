@@ -121,6 +121,8 @@ export const fr: Catalog = {
   "size.senateSized": "Taille du Sénat",
   "size.today": "Aujourd'hui",
   "size.wyoming": "Règle du Wyoming",
+  "size.double": "Double",
+  "size.tenX": "10×",
   "size.cubeRoot": "Règle de la racine cubique",
   "size.thousand": "Mille tout rond",
   "size.cap": "1 pour 30 000 : le plafond",

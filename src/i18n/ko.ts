@@ -119,6 +119,8 @@ export const ko: Catalog = {
   "size.senateSized": "상원 크기",
   "size.today": "현재",
   "size.wyoming": "와이오밍 규칙",
+  "size.double": "2배",
+  "size.tenX": "10배",
   "size.cubeRoot": "세제곱근 규칙",
   "size.thousand": "딱 천 석",
   "size.cap": "3만 명당 1석: 상한",

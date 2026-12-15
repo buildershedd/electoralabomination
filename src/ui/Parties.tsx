@@ -4,12 +4,11 @@ import { PopWindow, WinSection } from "./PopWindow.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
 import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
-import { RunCtx } from "./context.ts";
+import { RunCtx, sim } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
 import { Contest } from "./Ballot.tsx";
 import { fmt, nationalBallots, num, pct } from "./util.ts";
 import { lang, localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
-import { ENTITIES } from "../data/base.ts";
 import { NATIVE, TEMPLATES } from "../data/templates.ts";
 import { eraParties } from "../data/eras.ts";
 import { decadeOf } from "../data/decades.ts";
@@ -76,8 +75,9 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
     onDone();
   };
   const expanded = useApp((st) => st.settings.expanded);
+  const settings = useApp((st) => st.settings);
   const offHere = useApp((st) => st.settings.ballotOff?.[p.id]);
-  const places = ENTITIES.filter((e) => e.kind === "state" || e.kind === "district" || (expanded && e.kind === "expanded"));
+  const places = sim.inPlay(settings).filter((e) => e.kind === "state" || e.kind === "district" || (expanded && e.kind === "expanded"));
   const setOnly = (id: string) =>
     update((s) => {
       const ballotOff = { ...(s.ballotOff ?? {}) };
