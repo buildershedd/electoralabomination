@@ -11,8 +11,8 @@ void cmd_help(void) {
   fputs(
     "Electoral Abomination, terminal edition\n"
     "\n"
-    "  ea                 full-screen setup, when stdout is a terminal\n"
-    "  ea tui             full-screen setup\n"
+    "  ea                 the Terminal theme, full screen, when stdout is a terminal\n"
+    "  ea tui             the same\n"
     "  ea run [options]   print one election and exit\n"
     "  ea check           apportionment and 2024 checks\n"
     "  ea help\n"
