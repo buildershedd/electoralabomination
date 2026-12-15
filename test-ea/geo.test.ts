@@ -281,7 +281,7 @@ test("the count: places, districts and the nation add up from whole precinct vot
 });
 
 // ── edited borders ───────────────────────────────────────────────────────────
-import { addState, borderMap, deleteState, editedEntities, expandedOwner, moveCounties, moveExpanded, NO_BORDERS, sanitizeBorders, statePieces } from "../src/engine/borders.ts";
+import { addState, borderMap, deleteState, editedEntities, expandedOwner, moveCounties, moveExpanded, moveExpandedPrecinct, NO_BORDERS, sanitizeBorders, statePieces } from "../src/engine/borders.ts";
 
 test("borders: setup", () => {
   lenient = true;
@@ -452,6 +452,25 @@ test("borders: expanded places can be painted onto each other", () => {
   const scale = pe0.pop / 400;
   assert.ok(pe2 && Math.abs(pe2.pop - Math.round(300 * scale)) < 2, `PE kept ${pe2?.pop}`);
   assert.ok(nb2 && nb2.pop > nb0.pop + 100 * scale * 0.5, `NB took ${nb2?.pop}`);
+  // one admin precinct can move without taking the rest of its county
+  const one = moveExpandedPrecinct(NO_BORDERS, "PE", 0, 1, "NB");
+  assert.equal(expandedOwner(one, "PE", 0, 1), "NB");
+  assert.equal(expandedOwner(one, "PE", 0, 0), "PE");
+  assert.equal(expandedOwner(one, "PE", 0), "PE");
+  const keptP = sanitizeBorders(JSON.parse(JSON.stringify(one)), states, exp);
+  assert.equal(keptP?.xmoves?.["PE:0.1"], "NB");
+  assert.equal(Object.keys(keptP?.xmoves ?? {}).length, 1);
+  assert.equal(sanitizeBorders(one, states)?.xmoves, undefined);
+  const countyAgain = moveExpanded(one, "PE", [0], "QC");
+  assert.equal(countyAgain.xmoves?.["PE:0.1"], undefined);
+  assert.equal(expandedOwner(countyAgain, "PE", 0, 1), "QC");
+  const xPrec = (id: string) => id === "PE" ? { n: 1, pop: [400], d: [40], r: [80], t: [160], prec: [{ county: 0, pop: 100, d: 10, r: 20, t: 40 }, { county: 0, pop: 300, d: 30, r: 60, t: 120 }] } : undefined;
+  const precList = editedEntities(ENTITIES, geo, borderMap(geo, real, one), one, undefined, xPrec);
+  const peP = precList.find((e) => e.id === "PE");
+  const nbP = precList.find((e) => e.id === "NB");
+  const scP = pe0.pop / 400;
+  assert.ok(peP && Math.abs(peP.pop - Math.round(100 * scP)) < 2, `PE precinct share ${peP?.pop}`);
+  assert.ok(nbP && nbP.pop > nb0.pop + 300 * scP * 0.5, `NB precinct share ${nbP?.pop}`);
 });
 
 test("borders: hand-drawn maps pack small in share codes", async () => {

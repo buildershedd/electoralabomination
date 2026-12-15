@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: expanded counties and precincts in the borders editor
+
+- With Expanded mode on, the borders editor draws each added place's counties once that file has loaded. Zoom in with the precinct brush (or Fill set to precincts) and those precinct lines show. The precinct brush paints one precinct; painting the county again makes it one colour.
+- A precinct move is `PLACE:county.precinct` on `Borders.xmoves` (`moveExpandedPrecinct`). Its people move with it once that place's voting units have loaded. The main map recolors those precincts.
+- Checked with `tsc --noEmit` and the expanded case in `test-ea/geo.test.ts`. In the editor, zoomed in on northern Quebec, the tip named a precinct (Eeyou Istchee Baie-James) rather than the whole county.
+- The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: a scenario with no map edits clears the previous map
 
 - Opening an `.elabs` file that has no border edits now puts the map back to normal. The file only stores what differs from the defaults, and merging that onto the open scenario was keeping the previous file's edited borders.

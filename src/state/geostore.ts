@@ -232,7 +232,20 @@ export const provider: PlanProvider = {
         t[ci] += u.t[i];
       }
     }
-    const land: XLand = { n, pop, d, r, t };
+    const prec = ad.precincts.map((pr) => {
+      const seen = new Set<number>();
+      let pp = 0, pd = 0, prr = 0, pt = 0;
+      for (const i of pr.units) {
+        if (seen.has(i) || i < 0 || i >= u.n) continue;
+        seen.add(i);
+        pp += u.pop[i];
+        pd += u.d[i];
+        prr += u.r[i];
+        pt += u.t[i];
+      }
+      return { county: pr.county, pop: pp, d: pd, r: prr, t: pt };
+    });
+    const land: XLand = { n, pop, d, r, t, prec };
     return land;
   },
 };
@@ -377,7 +390,7 @@ export function getShapes(abbr: string): Path2D[] | null {
 // ── expanded admin divisions (xd/) and the rural / suburban / urban classes ──
 export interface AdminDiv {
   counties: { name: string; path: Path2D; bbox: [number, number, number, number] }[];
-  precincts: { name: string; county: number; kind: "r" | "s" | "u"; path: Path2D; units: number[] }[];
+  precincts: { name: string; county: number; kind: "r" | "s" | "u"; path: Path2D; units: number[]; bbox: [number, number, number, number] }[];
   /** voting-unit indexes in each admin county, from that county's precincts (duplicates possible) */
   countyUnits: number[][];
 }
@@ -422,6 +435,7 @@ export function getAdmin(id: string): AdminDiv | null {
           county,
           kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u",
           path: ringsPath(rings),
+          bbox: ringsBox(rings),
           units: list,
         }));
         const countyUnits = raw.c.map(() => [] as number[]);

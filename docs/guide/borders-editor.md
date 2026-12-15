@@ -16,7 +16,8 @@ flagged (**In 2 pieces**).
 
 With **Expanded mode** on, the map is the expanded one. Canada, Mexico, the Caribbean, the British
 Isles and the other added places are in the list and can be painted, by their counties once those
-have loaded, or as a whole place until then. Alaska and Hawaii move into their boxes so they don't
+have loaded, or as a whole place until then. Zoom in with the precinct brush and those precincts
+show, and can be painted one at a time. Alaska and Hawaii move into their boxes so they don't
 cover Canada and Mexico. Giving one of those places to another moves its people, and its vote,
 with the land.
 

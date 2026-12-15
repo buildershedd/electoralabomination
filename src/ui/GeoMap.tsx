@@ -672,12 +672,27 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       };
       EXP.forEach((p, j) => {
         const borders = settings.borders;
-        const own = (region: number | "*") => (borders ? expandedOwner(borders, p.id, region) : p.id);
+        const own = (region: number | "*", precinct?: number) => (borders ? expandedOwner(borders, p.id, region, precinct) : p.id);
         const split = !!borders?.xmoves && Object.keys(borders.xmoves).some((k) => k.startsWith(`${p.id}:`) && !k.endsWith(":*"));
         if (split) {
           const ad = getAdmin(p.id);
           if (ad?.counties.length) {
+            const keys = Object.keys(borders?.xmoves ?? {});
             ad.counties.forEach((c, ci) => {
+              const members = keys.some((k) => k.startsWith(`${p.id}:${ci}.`))
+                ? ad.precincts.map((pr, pi) => ({ pr, pi })).filter((x) => x.pr.county === ci)
+                : [];
+              if (members.length && xn + members.length < 1390) {
+                for (const x of members) {
+                  const id = own(ci, x.pi);
+                  const ee = id ? byId.get(id) : undefined;
+                  const f = entityFill(ee, run.parties, th);
+                  items.push({ path: x.pr.path, id: XCO0 + xn, fill: !selected || selected === id ? f : faded(f, th) });
+                  xCounties.push({ place: id, name: x.pr.name, shares: null, pop: 0, cast: 0, votes: null });
+                  xn++;
+                }
+                return;
+              }
               const id = own(ci);
               const ee = id ? byId.get(id) : undefined;
               const f = entityFill(ee, run.parties, th);
