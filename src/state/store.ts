@@ -370,6 +370,9 @@ export function loadScenario(packed: unknown): boolean {
     next = null;
   }
   if (!next) return false;
+  // A file stores only what differs from the defaults. Merging that onto the
+  // current scenario would keep a previous file's edited map when this one has none.
+  if (!next.borders) next.borders = undefined;
   const loaded = next;
   update(() => loaded, "scenario-file");
   lastPush = 0;

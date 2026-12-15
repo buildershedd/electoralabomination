@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: a scenario with no map edits clears the previous map
+
+- Opening an `.elabs` file that has no border edits now puts the map back to normal. The file only stores what differs from the defaults, and merging that onto the open scenario was keeping the previous file's edited borders.
+- `loadScenario` sets `borders` to `undefined` when the loaded scenario has none, so the merge overwrites the old map. Undo still brings the previous map back.
+- Checked with `test-ea/elabs.test.ts` (10 tests, including this case).
+
 ## 2026-12-15 — Grok: expanded land in the borders editor
 
 - With Expanded mode on, States mode in the borders editor fits the expanded map and paints those places (`Borders.xmoves`, `moveExpanded` / `expandedOwner`). A place is one piece until its admin counties load, then each county paints on its own. Alaska and Hawaii move into their boxes. Giving a place away moves its people and its vote; the main map recolors to the new owner.

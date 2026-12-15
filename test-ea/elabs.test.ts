@@ -66,6 +66,19 @@ test("elabs: file names end in .elabs", () => {
   assert.match(elabsName(new Date(2026, 11, 3, 22, 51)), /^Electoral Abomination 2026-12-03 2251\.elabs$/);
 });
 
+test("elabs: a file with no map edits clears a previous edited map", async () => {
+  const { getState, loadScenario, undo, update } = await import("../src/state/store.ts");
+  const before = getState().settings;
+  update({ borders: { moves: { "06037": "NV" }, added: [], removed: [] } });
+  assert.equal(getState().settings.borders?.moves["06037"], "NV");
+  assert.ok(loadScenario(packSettings(DEFAULT_SETTINGS)));
+  assert.equal(getState().settings.borders, undefined);
+  undo();
+  assert.equal(getState().settings.borders?.moves["06037"], "NV");
+  undo();
+  assert.equal(getState().settings, before);
+});
+
 test("elabs: opening a scenario replaces the settings in one undo step", async () => {
   const { getState, loadScenario, undo } = await import("../src/state/store.ts");
   const before = getState().settings;
