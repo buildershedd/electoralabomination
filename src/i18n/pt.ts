@@ -1425,7 +1425,7 @@ export const pt: Catalog = {
   "up.permission": "Permita que o Electoral Abomination instale apps e toque em Atualizar de novo.",
   "rel.title": "Novidades",
   "rel.version": "Você está na versão {version}.",
-  "rel.notes": "Correção temporária para os distritos que não carregavam no modo ampliado.",
+  "rel.notes": "Correções",
   "rel.ok": "OK",
   "dl.releases": "Baixar nas versões do GitHub",
   "bd.pick": "Escolher um estado",

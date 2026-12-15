@@ -1422,7 +1422,7 @@ export const fr: Catalog = {
   "up.permission": "Autorisez Electoral Abomination à installer des applications, puis touchez de nouveau Mettre à jour.",
   "rel.title": "Nouveautés",
   "rel.version": "Vous êtes sur la version {version}.",
-  "rel.notes": "Correctif temporaire pour les circonscriptions qui ne se chargeaient pas en mode élargi.",
+  "rel.notes": "Corrections",
   "rel.ok": "OK",
   "dl.releases": "Télécharger depuis les versions GitHub",
   "bd.pick": "Choisir un État",

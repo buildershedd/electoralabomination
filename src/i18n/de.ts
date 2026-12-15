@@ -1422,7 +1422,7 @@ export const de: Catalog = {
   "up.permission": "Erlauben Sie Electoral Abomination, Apps zu installieren, und tippen Sie dann erneut auf Aktualisieren.",
   "rel.title": "Was neu ist",
   "rel.version": "Sie sind auf Version {version}.",
-  "rel.notes": "Vorübergehende Korrektur, weil die Wahlkreise im erweiterten Modus nicht luden.",
+  "rel.notes": "Fehlerbehebungen",
   "rel.ok": "OK",
   "dl.releases": "Von den GitHub-Releases herunterladen",
   "bd.pick": "Staat wählen",

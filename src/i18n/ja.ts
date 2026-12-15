@@ -1410,7 +1410,7 @@ export const ja: Catalog = {
   "up.permission": "Electoral Abomination にアプリのインストールを許可してから、もう一度「アップデート」をタップしてください。",
   "rel.title": "更新内容",
   "rel.version": "バージョン {version} です。",
-  "rel.notes": "拡大モードで選挙区が読み込まれない問題の一時的な修正です。",
+  "rel.notes": "バグ修正",
   "rel.ok": "OK",
   "dl.releases": "GitHubのリリースからダウンロード",
   "bd.pick": "州を選ぶ",

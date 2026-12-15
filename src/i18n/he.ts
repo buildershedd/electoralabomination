@@ -1422,7 +1422,7 @@ export const he: Catalog = {
   "up.permission": "יש לאפשר ל-Electoral Abomination להתקין אפליקציות, ואז להקיש שוב על עדכון.",
   "rel.title": "מה חדש",
   "rel.version": "אתם בגרסה {version}.",
-  "rel.notes": "תיקון זמני למחוזות שלא נטענו במצב המורחב.",
+  "rel.notes": "תיקונים",
   "rel.ok": "אישור",
   "dl.releases": "הורדה מהגרסאות ב-GitHub",
   "bd.pick": "בחירת מדינה",

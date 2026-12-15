@@ -1410,7 +1410,7 @@ export const ko: Catalog = {
   "up.permission": "Electoral Abomination의 앱 설치를 허용한 뒤 업데이트를 다시 누르세요.",
   "rel.title": "새로운 점",
   "rel.version": "버전 {version}입니다.",
-  "rel.notes": "확장 모드에서 선거구가 불러와지지 않던 문제를 임시로 고쳤습니다.",
+  "rel.notes": "버그 수정",
   "rel.ok": "확인",
   "dl.releases": "GitHub 릴리스에서 받기",
   "bd.pick": "주 고르기",

@@ -1427,7 +1427,7 @@ export const jam: Catalog = {
   "up.permission": "Mek Electoral Abomination install app dem, den tap Update again.",
   "rel.title": "Wah new",
   "rel.version": "Yu de pan version {version}.",
-  "rel.notes": "Temporary fix fi di distrik dem weh neva load ina Iksand Mood.",
+  "rel.notes": "Bugfix dem",
   "rel.ok": "OK",
   "dl.releases": "Download fram di GitHub release dem",
   "bd.pick": "Pik a stiet",

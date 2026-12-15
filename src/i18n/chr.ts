@@ -1411,7 +1411,7 @@ export const chr: Catalog = {
   "up.permission": "Allow Electoral Abomination to install apps, then tap Update again.",
   "rel.title": "ᎢᏤ",
   "rel.version": "ᎯᎠ ᎠᏓᏁᎸ {version}.",
-  "rel.notes": "ᎤᏓᏅᏖᏗ ᎪᏪᎵ: ᏗᏅᏥ ᎤᏔᎾ ᎠᎺᎵᎨ ᎠᏓᏅᏙᎲᎢ ᏂᎨᏒᎾ.",
+  "rel.notes": "ᎤᏓᏅᏖᏗ",
   "rel.ok": "ᎣᏏᏊ",
   "dl.releases": "GitHub ᎤᏩᏒ ᎠᏓᏅᏖᏍᏗ",
   "bd.pick": "ᎤᎬᏩᏓᏍᏗ ᏑᎦᏑᎲ",

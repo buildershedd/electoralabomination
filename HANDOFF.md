@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: version 3.5.2
+
+- Version 3.5.2 (npm 3.5.2, Android versionName 3.5.2 / code 24, Mac 3.5.2 / build 20, desktop user agent EAApp/3.5.2, RELEASE_VERSION "3.5.2"). What's new is "Bugfixes", translated in every catalog.
+- `test-ea/update.test.ts` still expected 3.5.0_1. It now expects 3.5.2. Checked with `tsc --noEmit`, `test-ea/update.test.ts` and `test-ea/i18n.test.ts`.
+- Linux AppImage, Windows zip, unsigned Intel desktop Mac zip and the Android debug APK are built for the release. The native Mac canvas still draws only US land. Info.plist is 3.5.2 build 20, but the native DMG has to be built on a Mac and is not in this commit.
+
 ## 2026-12-15 — Grok: flat expanded places split cities from countryside
 
 - A place whose precinct file gave every unit the same lean was starting the count at that one statewide share, so its districts only wobbled by the small random swing (under a point). Compact units are the cities and large ones the countryside, because people were shared out by area. Those cities now vote left of the place and the countryside right (`urbanFactor` in `simulate.ts`). The place total is still the scenario; a district is still the sum of its precincts.

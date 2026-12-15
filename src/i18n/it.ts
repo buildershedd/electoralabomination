@@ -1422,7 +1422,7 @@ export const it: Catalog = {
   "up.permission": "Consenti a Electoral Abomination di installare app, poi tocca di nuovo Aggiorna.",
   "rel.title": "Novità",
   "rel.version": "Sei alla versione {version}.",
-  "rel.notes": "Correzione temporanea per i collegi che non si caricavano nella modalità allargata.",
+  "rel.notes": "Correzioni",
   "rel.ok": "OK",
   "dl.releases": "Scarica dalle release di GitHub",
   "bd.pick": "Scegli uno stato",

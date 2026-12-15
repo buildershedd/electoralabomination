@@ -1422,7 +1422,7 @@ export const ru: Catalog = {
   "up.permission": "Разрешите Electoral Abomination устанавливать приложения, затем снова нажмите «Обновить».",
   "rel.title": "Что нового",
   "rel.version": "У вас версия {version}.",
-  "rel.notes": "Временное исправление: округа не загружались в расширенном режиме.",
+  "rel.notes": "Исправления",
   "rel.ok": "ОК",
   "dl.releases": "Скачать из выпусков на GitHub",
   "bd.pick": "Выбрать штат",
