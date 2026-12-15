@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: release 3.5.2
+
+- GitHub release `v3.5.2` (latest, not a draft): Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK (versionName 3.5.2, versionCode 24). The changelog is "Bugfixes".
+- https://github.com/buildershedd/electoralabomination/releases/tag/v3.5.2
+- No native Mac DMG. That package has to be built on a Mac (Info.plist is already 3.5.2 / build 20). The native Mac canvas still draws only US land. Native Mac users will not be offered an update until `electoral-abomination-3.5.2-mac-native.dmg` is added to this release.
+
 ## 2026-12-15 — Grok: version 3.5.2
 
 - Version 3.5.2 (npm 3.5.2, Android versionName 3.5.2 / code 24, Mac 3.5.2 / build 20, desktop user agent EAApp/3.5.2, RELEASE_VERSION "3.5.2"). What's new is "Bugfixes", translated in every catalog.
