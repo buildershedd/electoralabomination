@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: expanded districts show each region's own result
+
+- The districts layer was still one colour per district, the average of the precincts inside it, so a province whose regions run from about 40% to 85% looked like one wash. Each region of an expanded place is now coloured by the precinct sum in that region (`planUnitShares` in `simulate.ts`, drawn per plan node in `GeoMap.tsx`). The lines stay the district lines.
+- Places whose units were all given the same lean (England, most of Mexico) still look nearly one colour. Canada, Japan, Cuba and Puerto Rico show the local results inside the districts.
+- Checked with `tsc --noEmit` and `test-ea/geo.test.ts` (Ontario's regions spread wider than its five districts, and those districts still add up to Ontario). The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: expanded districts follow their precincts
 
 - Expanded mode was colouring each new place with that place's one result, and modelling its districts so they add back up to that same total (`districtsByIdeology`). A district is now the sum of the precinct count inside it (`districtsFromRegions` in `simulate.ts`), the same way a US state is. On the districts layer those places are drawn as districts, clipped to the land, instead of one statewide fill.

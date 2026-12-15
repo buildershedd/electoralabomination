@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
-import { Simulator, planKey } from "../src/engine/simulate.ts";
+import { Simulator, planKey, planUnitShares } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS, sizePresets } from "../src/engine/defaults.ts";
 import { house2026 } from "../src/data/midterm2026.ts";
 import { decodePlan, wholePlan } from "../src/engine/premade.ts";
@@ -496,6 +496,18 @@ test("expanded: a place's districts are the sum of its precincts", () => {
     vt += d.votes.reduce((a, b) => a + b, 0);
   }
   assert.ok(Math.abs((vd / vt) * 100 - e.shares[0]) < 0.2, `districts ${(vd / vt) * 100} vs state ${e.shares[0]}`);
+  const got = e.planKey ? local.planByKey(e.planKey) : null;
+  const sh = got ? planUnitShares(got.plan) : null;
+  assert.ok(sh && got);
+  const P = r.parties.length;
+  let lo = 1;
+  let hi = 0;
+  for (let u = 0; u < got.units.n; u++) {
+    const x = sh[u * P];
+    if (x < lo) lo = x;
+    if (x > hi) hi = x;
+  }
+  assert.ok(hi - lo > Math.max(...ds) - Math.min(...ds) + 0.05, `regions ${lo.toFixed(3)}..${hi.toFixed(3)} should spread wider than the districts`);
 });
 
 test("borders: hand-drawn maps pack small in share codes", async () => {

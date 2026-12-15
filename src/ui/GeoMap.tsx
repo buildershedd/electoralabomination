@@ -8,6 +8,7 @@ import { Delaunay } from "d3-delaunay";
 import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import type { GeoData, Polygon } from "../engine/geo.ts";
 import { unitDistricts, type Plan } from "../engine/redistrict.ts";
+import { planUnitShares } from "../engine/simulate.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
 import EXPANDED_MAP from "../data/expandedMap.json";
@@ -485,8 +486,9 @@ export function districtBoxes(plan: Plan): Rect[] {
   return b;
 }
 
-/** District shapes from the automatic plan's own points, so Expanded mode doesn't wait on precinct files. */
-function pointDistrictItems(plan: Plan, fill: (d: number) => MapItem["fill"]): MapItem[] {
+/** District shapes from the automatic plan's own points, so Expanded mode doesn't wait on precinct files.
+ *  split: one cell per plan node, still numbered by its district, so a region's own result can show inside the district line. */
+function pointDistrictItems(plan: Plan, fill: (d: number, node: number) => MapItem["fill"], split = false): MapItem[] {
   const n = plan.x.length;
   if (n < 1 || plan.n < 1) return [];
   try {
@@ -506,6 +508,19 @@ function pointDistrictItems(plan: Plan, fill: (d: number) => MapItem["fill"]): M
     const vor = Delaunay.from(
       Array.from({ length: n }, (_, i) => [plan.x[i], plan.y[i]] as [number, number]),
     ).voronoi([x0 - pad, y0 - pad, x1 + pad, y1 + pad]);
+    if (split) {
+      const items: MapItem[] = [];
+      for (let i = 0; i < n; i++) {
+        const cell = vor.cellPolygon(i) as [number, number][] | null;
+        if (!cell || cell.length < 3) continue;
+        const path = new Path2D();
+        path.moveTo(cell[0][0], cell[0][1]);
+        for (let k = 1; k < cell.length; k++) path.lineTo(cell[k][0], cell[k][1]);
+        path.closePath();
+        items.push({ path, id: DETAIL0 + plan.district[i], fill: fill(plan.district[i], i) });
+      }
+      return items;
+    }
     const merged = new Map<number, Path2D>();
     for (let i = 0; i < n; i++) {
       const cell = vor.cellPolygon(i) as [number, number][] | null;
@@ -520,10 +535,22 @@ function pointDistrictItems(plan: Plan, fill: (d: number) => MapItem["fill"]): M
       for (let k = 1; k < cell.length; k++) path.lineTo(cell[k][0], cell[k][1]);
       path.closePath();
     }
-    return [...merged].map(([d, path]) => ({ path, id: DETAIL0 + d, fill: fill(d) }));
+    return [...merged].map(([d, path]) => ({ path, id: DETAIL0 + d, fill: fill(d, -1) }));
   } catch {
     return [];
   }
+}
+
+/** A plan node's colour: its own unit's precinct sum when that was counted, otherwise the district. */
+function pieceFill(plan: Plan, parties: PartyDef[], th: Theme, districtFill: (d: number) => MapItem["fill"]): (d: number, node: number) => MapItem["fill"] {
+  const sh = planUnitShares(plan);
+  const P = parties.length;
+  if (!sh || P < 1 || sh.length % P !== 0) return (d) => districtFill(d);
+  return (d, node) => {
+    const u = node >= 0 ? plan.unit[node] : -1;
+    if (u < 0 || (u + 1) * P > sh.length) return districtFill(d);
+    return shadeShares(sh.subarray(u * P, u * P + P), parties, th);
+  };
 }
 
 export default function GeoMap({ layer }: { layer: Layer }) {
@@ -716,10 +743,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           if (dp && dp.n === e.districts.length && dp.n > 1) {
             const b = index.length;
             e.districts.forEach((_, d) => index.push({ e, d }));
-            const cells = pointDistrictItems(dp, (d) => {
+            const districtFill = (d: number) => {
               const dr = e.districts![d];
               return dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th);
-            });
+            };
+            const cells = pointDistrictItems(dp, pieceFill(dp, run.parties, th, districtFill), true);
             if (cells.length) {
               for (const it of cells) items.push({ path: it.path, id: b + it.id - DETAIL0, fill: it.fill, clip: p.path });
               return;
@@ -815,7 +843,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       }
       if (!isUS && !edSel) {
         if (settings.expanded) {
-          for (const it of pointDistrictItems(plan, fill)) items.push(it);
+          for (const it of pointDistrictItems(plan, pieceFill(plan, run.parties, th, fill), true)) items.push(it);
           if (items.length) return { items, kind: "districts" as const, level: "counties" as const };
         }
         return null; // shapes still loading

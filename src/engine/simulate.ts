@@ -171,6 +171,24 @@ function collapseRegions(u: Units): Units {
 
 /** original region index → collapsed unit index, for the units `collapseRegions` just built */
 const regionOf = new WeakMap<Units, Int32Array>();
+/** per plan-unit vote fractions (nUnits × parties) from the precinct rollup that built these districts */
+const unitSharesOf = new WeakMap<Plan, Float64Array>();
+
+/** Fractions for each unit of a plan drawn from a precinct count. Null when the districts were modelled instead. */
+export function planUnitShares(plan: Plan): Float64Array | null {
+  return unitSharesOf.get(plan) ?? null;
+}
+
+function rememberUnitShares(plan: Plan, votes: Float64Array, n: number, P: number) {
+  const sh = new Float64Array(n * P);
+  for (let u = 0; u < n; u++) {
+    let tot = 0;
+    const o = u * P;
+    for (let p = 0; p < P; p++) tot += votes[o + p];
+    if (tot > 0) for (let p = 0; p < P; p++) sh[o + p] = votes[o + p] / tot;
+  }
+  unitSharesOf.set(plan, sh);
+}
 
 /** Keep per-district vote shares only when the whole run has at most this many districts. */
 const KEEP_SHARES_LIMIT = 20000;
@@ -511,6 +529,7 @@ export class Simulator {
       if (unit < 0) continue;
       for (let p = 0; p < P; p++) votes[unit * P + p] += count.votes[k * P + p];
     }
+    rememberUnitShares(plan, votes, collapsed.n, P);
     return this.districtsFromCount(plan, { votes, P }, ideo, keep);
   }
   /** the current run's House apportionment, for naming plan bundles */
@@ -1300,9 +1319,11 @@ export class Simulator {
         const raw = e.kind === "expanded" ? this.plans?.loaded?.(e.id) : undefined;
         const counted = raw ? this.countFor(e, raw, shares) : null;
         if (counted && raw) {
+          if (got.units === raw) rememberUnitShares(got.plan, counted.votes, raw.n, counted.P);
           const list = got.units === raw ? this.districtsFromCount(got.plan, counted, ideo, keep) : this.districtsFromRegions(got.plan, got.units, counted, raw, ideo, keep);
           if (list) return { list: this.stampDistricts(e, shares, s, list), drawn: true, key: got.plan.key, pending: false };
         }
+        unitSharesOf.delete(got.plan);
         const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
         return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
       }
