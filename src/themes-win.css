@@ -1082,3 +1082,42 @@
   -webkit-appearance: none; width: 16px; height: 16px; margin-top: -7px; border: 1px solid #2c5fb3; border-radius: 50%;
   background: radial-gradient(circle at 50% 22%, rgba(255, 255, 255, 0.95) 0 2.5px, transparent 5px), radial-gradient(circle at 50% 80%, #a9d1ff, #3d86f2 70%, #6aa8ff); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
+
+/* ---------- Fluent: laid out like a WinUI 3 app (3.6) ----------
+   Mica behind everything; the settings in a NavigationView-style pane down the left, each contest
+   a settings card; the results on the content layer, a lighter sheet with its top-left corner
+   rounded, holding stroked cards. */
+@media (min-width: 1000px) {
+  :root[data-family="fluent"] { --wu-pane: clamp(300px, 22vw, 360px); --wu-layer: #f9f9f9; --wu-card: #ffffff; --wu-stroke: rgba(0, 0, 0, 0.0578); --wu-stroke-2: rgba(0, 0, 0, 0.1); }
+  :root[data-theme="fluent-dark"] { --wu-layer: rgba(58, 58, 58, 0.3); --wu-card: rgba(255, 255, 255, 0.0512); --wu-stroke: rgba(255, 255, 255, 0.0698); --wu-stroke-2: rgba(255, 255, 255, 0.093); }
+  :root[data-family="fluent"] main.layout { max-width: none; margin: 0; padding: 0; gap: 0; grid-template-columns: var(--wu-pane) minmax(0, 1fr); position: relative; background: none; border: 0; border-radius: 0; min-height: 0; }
+  /* the content layer behind the results */
+  :root[data-family="fluent"] main.layout::before {
+    content: ""; grid-column: 2; grid-row: 1 / span 2; align-self: stretch; z-index: 0; min-height: calc(100dvh - 92px);
+    background: var(--fl-layer-bg, var(--wu-layer)); border: 1px solid var(--fl-stroke, var(--wu-stroke)); border-right: 0; border-bottom: 0; border-top-left-radius: 8px;
+  }
+  :root[data-family="fluent"] main.layout > .results { position: relative; z-index: 1; padding: 28px clamp(20px, 3vw, 56px) 12px; }
+  :root[data-family="fluent"] main.layout > .results.bottom { padding-top: 4px; }
+  :root[data-family="fluent"] main.layout > .results.top .finding { font-size: 28px; line-height: 36px; font-weight: 600; }
+  /* the pane: no card of its own, the contests as settings cards */
+  :root[data-family="fluent"] main.layout > .ballot {
+    grid-column: 1; grid-row: 1 / span 2; background: transparent; border: 0; box-shadow: none; border-radius: 0; margin: 0;
+    padding: 4px 8px 16px 12px; position: sticky; top: 0; max-height: 100dvh; overflow-y: auto;
+  }
+  :root[data-family="fluent"] main.layout > .ballot .ballot-top { padding: 8px 8px 12px; border: 0; }
+  :root[data-family="fluent"] main.layout > .ballot .ballot-top > span:first-child { font-size: 20px; line-height: 28px; font-weight: 600; }
+  :root[data-family="fluent"] main.layout > .ballot .ballot-contests { display: grid; gap: 4px; }
+  :root[data-family="fluent"] main.layout > .ballot fieldset.contest {
+    background: var(--wu-card); border: 1px solid var(--wu-stroke); border-radius: 4px; padding: 12px 14px 14px; margin: 0;
+  }
+  :root[data-family="fluent"] main.layout > .ballot fieldset.contest > legend,
+  :root[data-family="fluent"] main.layout > .ballot fieldset.contest .contest-head { float: left; width: 100%; padding: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 600; background: none; border: 0; }
+  :root[data-family="fluent"] main.layout > .ballot fieldset.contest .contest-note { clear: both; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+  /* cards on the layer: stroked, softly rounded, no drop shadow */
+  :root[data-family="fluent"] main.layout :is(.mapview, .statepanel, .tallysec, .hemi, .coalition, .canvass, .about) {
+    background: var(--wu-card); border: 1px solid var(--wu-stroke); border-radius: 8px; box-shadow: none;
+  }
+  :root[data-family="fluent"] main.layout .statepanel { padding: 16px 18px; }
+  :root[data-family="fluent"] main.layout.no-ballot { grid-template-columns: minmax(0, 1fr) !important; }
+  :root[data-family="fluent"] main.layout.no-ballot::before { grid-column: 1; border-left: 0; border-top-left-radius: 0; }
+}
