@@ -58,3 +58,18 @@ test("a place contains its own land and not the neighbour across a border", () =
   assert.equal(geoContains(sk.feature, [-113.5, 53.9]), false);
   assert.equal(geoContains(tx.feature, [-99.5, 31.5]), true);
 });
+
+test("a provincial border follows the shore instead of cutting through a great lake", () => {
+  const on = land.places.find((p) => p.id === "ON")!;
+  assert.equal(geoContains(on.feature, [-82.25, 44.97]), false, "Lake Huron");
+  assert.equal(geoContains(on.feature, [-80.4, 45.4]), false, "Georgian Bay");
+  assert.equal(geoContains(on.feature, [-81.25, 42.16]), false, "Lake Erie");
+  assert.equal(geoContains(on.feature, [-77.85, 43.65]), false, "Lake Ontario");
+  assert.equal(geoContains(on.feature, [-86.8, 48.35]), false, "Lake Superior");
+  assert.equal(geoContains(on.feature, [-79.383, 43.653]), true, "Toronto");
+  assert.equal(geoContains(on.feature, [-75.697, 45.421]), true, "Ottawa");
+  assert.equal(geoContains(on.feature, [-89.247, 48.38]), true, "Thunder Bay");
+  assert.equal(geoContains(on.feature, [-82.15, 45.78]), true, "Manitoulin stays land");
+  assert.ok(between("ON", "QC") > 10, "Ontario still meets Quebec on land");
+  assert.ok(geoArea(on.feature) > 0.02 && geoArea(on.feature) < 0.027, "Ontario is still Ontario");
+});

@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Grok: Canada's border stops at the lake shore
+
+- Ontario and Manitoba no longer run a line through the Great Lakes, Georgian Bay, Lake of the Woods, Rainy Lake or Reindeer Lake. The provincial shape is cut back to the shore, so the water is the gap between shores. Toronto, Ottawa, Thunder Bay and Manitoulin stay land. Lake Nipigon is still filled as Ontario: the border never crossed it. Saskatchewan's side of Reindeer Lake and Lake Athabasca, and the big northern lakes in the territories, were left alone because cutting them moved dry land.
+- Counties, districts, and the borders editor still use the close-up map. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
+- Checked with `tsc --noEmit` and `test-ea` (210). Not a version bump. No app packages.
+
 ## 2026-12-16 — Grok: a state opens on the world map
 
 - Clicking a state no longer swaps in the inset map. The globe or the flat map zooms to that state, and the details stay beside it. Themes that open a page instead of zooming cut straight to that frame and fade the edge.
