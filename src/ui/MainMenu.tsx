@@ -14,6 +14,7 @@ import { update } from "../state/store.ts";
 import { chooseRegion } from "./Ballot.tsx";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
+import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
 const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state").map((e) => e.id));
@@ -93,8 +94,15 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   return (
     <div className="main-menu" role="main" aria-label={t("menu.title")}>
       <header className="mm-head">
-        <h1>{t("menu.title")}</h1>
-        <p className="mm-lead">{picking ? t("menu.customD") : t("menu.lead")}</p>
+        <div className="mm-titles">
+          <h1>{t("menu.title")}</h1>
+          <p className="mm-lead">{picking ? t("menu.customD") : t("menu.lead")}</p>
+        </div>
+        <div className="mm-prefs">
+          <LangPick />
+          <ThemePickSelect />
+          <DarkToggle />
+        </div>
       </header>
       {!picking ? (
         <div className="mm-grid">

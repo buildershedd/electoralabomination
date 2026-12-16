@@ -574,3 +574,91 @@
   :root[data-family="glass"] main.layout.no-ballot > .ballot-reopen { display: none; }
   :root[data-family="glass"] main.layout.no-ballot ~ footer.site-dl, :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 56px; }
 }
+
+
+/* ══════════ 3.6 main menu: a layout for each theme family ══════════ */
+/* Liquid Glass (macOS): a window sheet with a toolbar, rounded vibrant cards */
+:root[data-family="glass"] .main-menu { background: var(--bg); padding: clamp(16px, 4vw, 48px); }
+:root[data-family="glass"] .main-menu > * { max-width: 1180px; width: 100%; margin-inline: auto; }
+:root[data-family="glass"] .mm-head { position: sticky; top: 12px; z-index: 2; padding: 14px 20px; border-radius: 22px; background: color-mix(in srgb, var(--panel) 70%, transparent); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 8px 30px rgba(0,0,0,.12), inset 0 0 0 1px rgba(255,255,255,.35); }
+:root[data-family="glass"] .mm-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+:root[data-family="glass"] .mm-opt { border: 0; border-radius: 20px; padding: 12px; background: color-mix(in srgb, var(--panel) 75%, transparent); backdrop-filter: blur(20px); box-shadow: 0 6px 22px rgba(0,0,0,.10), inset 0 0 0 1px rgba(255,255,255,.4); transition: transform .15s; }
+:root[data-family="glass"] .mm-opt:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.16), inset 0 0 0 1px rgba(255,255,255,.5); }
+:root[data-family="glass"] .mm-pic { border: 0; border-radius: 14px; }
+:root[data-family="glass"] .mm-foot { border: 0; justify-content: center; }
+:root[data-family="glass"] .mm-foot button { border-radius: 999px; }
+
+/* Fluent (Windows 11): a navigation pane of maps on Mica, the pictures on a content layer */
+@media (min-width: 900px) {
+  :root[data-family="fluent"] .main-menu { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: auto 1fr auto; padding: 0; gap: 0; }
+  :root[data-family="fluent"] .mm-head { grid-column: 1 / -1; padding: 14px 24px; align-items: center; }
+  :root[data-family="fluent"] .mm-grid, :root[data-family="fluent"] .mm-picker { grid-column: 2; padding: 24px 32px; border-top-left-radius: 8px; background: var(--wu-layer, var(--panel)); border: 1px solid var(--wu-stroke, var(--line)); border-right: 0; border-bottom: 0; align-content: start; }
+  :root[data-family="fluent"] .mm-foot { grid-column: 1; grid-row: 2; flex-direction: column; align-items: stretch; border: 0; margin: 0; padding: 8px 12px; gap: 4px; }
+  :root[data-family="fluent"] .mm-foot > * { padding: 9px 12px; border-radius: 4px; text-align: start; text-decoration: none; color: var(--ink); background: transparent; border: 0; }
+  :root[data-family="fluent"] .mm-foot > *:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+}
+:root[data-family="fluent"] .mm-opt { border-radius: 8px; border: 1px solid var(--wu-stroke, var(--line)); background: var(--wu-card, var(--panel)); }
+:root[data-family="fluent"] .mm-opt:hover { box-shadow: none; background: color-mix(in srgb, var(--wu-card, var(--panel)) 90%, var(--ink) 4%); }
+:root[data-family="fluent"] .mm-pic { border-radius: 4px; border: 0; }
+:root[data-family="fluent"] .mm-head h1 { font-size: 20px; font-weight: 600; }
+:root[data-family="fluent"] .mm-lead { font-size: 14px; }
+
+/* Libadwaita (GNOME): a header bar with the title in the middle, maps as a boxed list */
+:root[data-family="adwaita"] .main-menu { padding: 0 0 24px; gap: 18px; }
+:root[data-family="adwaita"] .mm-head { padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line); flex-direction: column; align-items: center; text-align: center; }
+:root[data-family="adwaita"] .mm-head h1 { font-size: 15px; font-weight: 700; }
+:root[data-family="adwaita"] .mm-lead { font-size: 13px; margin: 2px 0 0; }
+:root[data-family="adwaita"] .mm-grid { grid-template-columns: 1fr; max-width: 720px; width: calc(100% - 32px); margin: 0 auto; gap: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(0,0,0,.08); }
+:root[data-family="adwaita"] .mm-opt { grid-template-columns: 120px 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 14px; }
+:root[data-family="adwaita"] .mm-opt:last-child { border-bottom: 0; }
+:root[data-family="adwaita"] .mm-opt:hover { box-shadow: none; background: color-mix(in srgb, var(--ink) 4%, var(--panel)); }
+:root[data-family="adwaita"] .mm-pic { grid-row: 1 / 3; border-radius: 6px; border: 0; }
+:root[data-family="adwaita"] .mm-foot { max-width: 720px; width: calc(100% - 32px); margin: auto auto 0; border: 0; justify-content: center; }
+:root[data-family="adwaita"] .mm-foot button { border-radius: 9px; }
+
+/* Material (Android): a top app bar, elevated cards, the import as a floating action button */
+:is(:root[data-family="material"], :root[data-family="marshmallow"], :root[data-family="holo"]) .main-menu { padding: 0 0 96px; }
+:is(:root[data-family="material"], :root[data-family="marshmallow"], :root[data-family="holo"]) .mm-head { padding: 20px 20px 16px; background: var(--md-s-low, var(--panel)); }
+:is(:root[data-family="material"], :root[data-family="marshmallow"], :root[data-family="holo"]) .mm-head h1 { font-size: 26px; font-weight: 500; }
+:is(:root[data-family="material"], :root[data-family="marshmallow"], :root[data-family="holo"]) :is(.mm-grid, .mm-picker) { padding: 0 16px; }
+:root[data-family="material"] .mm-opt { border: 0; border-radius: 16px; background: var(--md-s-low, var(--panel)); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+:root[data-family="material"] .mm-pic { border: 0; border-radius: 12px; }
+:root[data-family="marshmallow"] .mm-opt { border: 0; border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,.24); }
+:root[data-family="holo"] .mm-opt { border: 0; border-bottom: 2px solid var(--focus); border-radius: 0; }
+:is(:root[data-family="material"], :root[data-family="marshmallow"], :root[data-family="holo"]) .mm-foot { border: 0; padding: 0 16px; }
+:is(:root[data-family="material"], :root[data-family="marshmallow"]) .mm-foot button { position: fixed; right: 20px; bottom: 20px; z-index: 5; padding: 16px 22px; border: 0; border-radius: 16px; background: var(--focus); color: var(--bg); box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+
+/* Metro (Windows 8) and the new generation: flat live tiles in solid colour */
+:is(:root[data-family="metro"], :root[data-family="newgen"]) .mm-head h1 { font-weight: 300; font-size: clamp(36px, 6vw, 64px); }
+:is(:root[data-family="metro"], :root[data-family="newgen"]) .mm-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+:is(:root[data-family="metro"], :root[data-family="newgen"]) .mm-opt { border: 0; border-radius: 0; background: var(--focus); color: #fff; padding: 8px; }
+:is(:root[data-family="metro"], :root[data-family="newgen"]) .mm-opt span { color: rgba(255,255,255,.85); }
+:is(:root[data-family="metro"], :root[data-family="newgen"]) .mm-opt:hover { box-shadow: none; outline: 3px solid color-mix(in srgb, var(--focus) 60%, #fff); }
+:is(:root[data-family="metro"], :root[data-family="newgen"]) .mm-pic { border: 0; }
+
+/* Terminal: a text menu, numbered choices, no frills */
+:root[data-family="terminal"] .main-menu { font-family: var(--mono, monospace); }
+:root[data-family="terminal"] .mm-grid { grid-template-columns: 1fr; max-width: 900px; gap: 2px; counter-reset: mm; }
+:root[data-family="terminal"] .mm-opt { grid-template-columns: 160px 1fr; column-gap: 16px; border: 0; padding: 4px 6px; background: transparent; counter-increment: mm; }
+:root[data-family="terminal"] .mm-opt b::before { content: "[" counter(mm) "] "; }
+:root[data-family="terminal"] .mm-opt:hover, :root[data-family="terminal"] .mm-opt:focus-visible { background: var(--ink); color: var(--bg); box-shadow: none; }
+:root[data-family="terminal"] .mm-opt:hover span { color: var(--bg); }
+:root[data-family="terminal"] .mm-pic { grid-row: 1 / 3; border: 1px solid currentColor; filter: grayscale(1) contrast(1.2); }
+
+/* Redmond (Windows 98/XP/7) and Aqua (Mac OS X): the menu in a window with a title bar */
+:is(:root[data-family="redmond"], :root[data-family="aqua"]) .main-menu { padding: 32px; }
+:is(:root[data-family="redmond"], :root[data-family="aqua"]) .mm-head { border: 1px solid var(--line); background: linear-gradient(var(--focus), color-mix(in srgb, var(--focus) 70%, #000)); color: #fff; padding: 6px 10px; }
+:is(:root[data-family="redmond"], :root[data-family="aqua"]) .mm-head h1 { font-size: 16px; }
+:is(:root[data-family="redmond"], :root[data-family="aqua"]) .mm-lead { color: rgba(255,255,255,.85); font-size: 12px; }
+:root[data-family="aqua"] .mm-head { border-radius: 8px 8px 0 0; background: linear-gradient(#e8e8e8, #c8c8c8); color: #222; text-align: center; }
+:root[data-family="aqua"] .mm-lead { color: #444; }
+:is(:root[data-family="redmond"], :root[data-family="aqua"]) .mm-grid { margin-top: -24px; padding: 14px; border: 1px solid var(--line); border-top: 0; background: var(--panel); }
+:root[data-family="redmond"] .mm-opt { border: 2px outset var(--line); border-radius: 0; }
+:root[data-family="aqua"] .mm-opt { border-radius: 10px; background: linear-gradient(#fff, #e9eef5); }
+
+/* Newspapers (v1, NYT, broadsheet, DDHQ, charter, civics, blueprint): a front page of maps */
+:is(:root[data-family="v1"], :root[data-family="nyt"], :root[data-family="broadsheet"], :root[data-family="charter"], :root[data-family="civics"], :root[data-family="ddhq"], :root[data-family="blueprint"]) .mm-head { border-bottom: 3px double var(--ink); padding-bottom: 14px; }
+:is(:root[data-family="nyt"], :root[data-family="broadsheet"]) .mm-head h1 { font-family: var(--display, Georgia, serif); font-weight: 400; }
+:is(:root[data-family="nyt"], :root[data-family="broadsheet"], :root[data-family="charter"]) .mm-opt { border: 0; border-top: 1px solid var(--ink); background: transparent; padding: 10px 0; }
+:is(:root[data-family="nyt"], :root[data-family="broadsheet"], :root[data-family="charter"]) .mm-opt:hover { box-shadow: none; }
+:root[data-family="blueprint"] .mm-opt { background: transparent; border: 1px dashed var(--ink-2); }

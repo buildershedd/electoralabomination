@@ -261,6 +261,13 @@ export default function App() {
   );
 
   // Redmond: a management console window (console tree, results pane, actions pane)
+  // 3.6: the main menu is a page of its own
+  if (menu)
+    return (
+      <RunCtx.Provider value={info}>
+        <MainMenu onClose={() => setMenu(false)} />
+      </RunCtx.Provider>
+    );
   if (th.id === "redmond")
     return (
       <RunCtx.Provider value={info}>
@@ -292,13 +299,6 @@ export default function App() {
       </RunCtx.Provider>
     );
 
-  // 3.6: the main menu is a page of its own
-  if (menu)
-    return (
-      <RunCtx.Provider value={info}>
-        <MainMenu onClose={() => setMenu(false)} />
-      </RunCtx.Provider>
-    );
   return (
     <RunCtx.Provider value={info}>
       <header className="masthead">
