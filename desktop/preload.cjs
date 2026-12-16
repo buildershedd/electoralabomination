@@ -48,3 +48,10 @@ contextBridge.exposeInMainWorld("eaWindow", {
     onFocus = typeof fn === "function" ? fn : () => {};
   },
 });
+
+// the system's GTK 3 theme, for the GTK theme (Linux; null elsewhere or when none is found)
+contextBridge.exposeInMainWorld("eaDesktop", {
+  gtkTheme() {
+    return ipcRenderer.invoke("ea:gtkTheme");
+  },
+});

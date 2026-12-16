@@ -131,6 +131,68 @@ ipcMain.on("ea:max", () => {
   else win.maximize();
 });
 ipcMain.on("ea:close", () => win?.close());
+// The system's GTK 3 theme, for the GTK theme (Linux only): its name, and its gtk.css with the
+// local @imports filled in. Themes kept inside a GResource are read with the gresource tool.
+function runText(cmd, args) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { timeout: 4000, maxBuffer: 8 * 1024 * 1024 }, (err, out) => resolve(err ? "" : String(out)));
+  });
+}
+async function gtkTheme() {
+  if (process.platform !== "linux") return null;
+  const home = require("node:os").homedir();
+  let name = (await runText("gsettings", ["get", "org.gnome.desktop.interface", "gtk-theme"])).trim().replace(/^'|'$/g, "");
+  const scheme = (await runText("gsettings", ["get", "org.gnome.desktop.interface", "color-scheme"])).trim();
+  let preferDark = scheme.includes("dark");
+  if (!name) {
+    try {
+      const ini = fs.readFileSync(path.join(home, ".config/gtk-3.0/settings.ini"), "utf8");
+      name = /^\s*gtk-theme-name\s*=\s*(.+)$/m.exec(ini)?.[1]?.trim() ?? "";
+      if (/^\s*gtk-application-prefer-dark-theme\s*=\s*(1|true)/m.test(ini)) preferDark = true;
+    } catch {
+      /* no settings.ini */
+    }
+  }
+  if (!name) name = "Adwaita";
+  if (/-dark$/i.test(name)) preferDark = true;
+  const dirs = [path.join(home, ".themes"), path.join(home, ".local/share/themes"), "/usr/local/share/themes", "/usr/share/themes"];
+  for (const d of dirs) {
+    const g = path.join(d, name, "gtk-3.0");
+    const files = preferDark ? ["gtk-dark.css", "gtk.css"] : ["gtk.css"];
+    for (const f of files) {
+      const p = path.join(g, f);
+      if (!fs.existsSync(p)) continue;
+      const read = async (file, depth) => {
+        if (depth > 6) return "";
+        let text = "";
+        try {
+          text = fs.readFileSync(file, "utf8");
+        } catch {
+          return "";
+        }
+        for (const m of [...text.matchAll(/@import\s+(?:url\()?\s*["']?([^"')]+)["']?\s*\)?\s*;/g)]) {
+          const target = m[1];
+          let inner = "";
+          if (target.startsWith("resource://")) {
+            const res = path.join(g, "gtk.gresource");
+            if (fs.existsSync(res)) inner = await runText("gresource", ["extract", res, target.replace("resource://", "")]);
+          } else if (!/^(https?|file):/i.test(target)) {
+            const full = path.resolve(path.dirname(file), target);
+            if (full.startsWith(path.join(d, name))) inner = await read(full, depth + 1);
+          }
+          text = text.replace(m[0], inner);
+        }
+        return text;
+      };
+      const css = await read(p, 0);
+      if (css.includes("@define-color")) return { name, css: css.slice(0, 4_000_000) };
+    }
+  }
+  // GTK's own default lives inside the library, not in a theme folder
+  if (/^adwaita/i.test(name)) return { name: "Adwaita", css: "", builtin: preferDark ? "adwaita-dark" : "adwaita" };
+  return null;
+}
+ipcMain.handle("ea:gtkTheme", () => gtkTheme().catch(() => null));
 ipcMain.handle("ea:maximized", () => !!win?.isMaximized());
 ipcMain.handle("ea:focused", () => !!win?.isFocused());
 

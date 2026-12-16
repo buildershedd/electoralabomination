@@ -6,6 +6,7 @@ import { LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { exportStyle, onStyles, pickStyleFile, removeStyle, setStyleMessage, themeName, useStyleMessage } from "../theme/elabstyle.ts";
+import { canDetectGtk, pickGtkTheme, useSystemGtk } from "../theme/gtk.ts";
 import { setSound } from "./tty/keys.ts";
 import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
@@ -142,6 +143,8 @@ export function ThemePickSelect({ bare = false }: { bare?: boolean }) {
   const files = customPicks();
   const pick = (v: string) => {
     if (v === "__load") void pickStyleFile((p) => setPrefs({ theme: p })).then((m) => m && setStyleMessage(m));
+    else if (v === "__gtk") void useSystemGtk((p) => setPrefs({ theme: p }), (id) => setPrefs({ theme: id })).then(setStyleMessage);
+    else if (v === "__gtkdir" || v === "__gtkcss") void pickGtkTheme((p) => setPrefs({ theme: p }), v === "__gtkdir").then((m) => m && setStyleMessage(m));
     else if (v === "__export") exportStyle(th);
     else if (v === "__remove") {
       const name = themeName(th);
@@ -170,6 +173,11 @@ export function ThemePickSelect({ bare = false }: { bare?: boolean }) {
         <option value="__load">{t("style.load")}</option>
         <option value="__export">{t("style.export")}</option>
         {prefs.theme.startsWith("style:") && <option value="__remove">{t("style.remove")}</option>}
+      </optgroup>
+      <optgroup label={t("style.gtkGroup")}>
+        <option value="__gtk">{canDetectGtk() ? t("style.gtk") : t("style.gtkNoDetect")}</option>
+        <option value="__gtkdir">{t("style.gtkFolder")}</option>
+        <option value="__gtkcss">{t("style.gtkCss")}</option>
       </optgroup>
     </select>
   );
