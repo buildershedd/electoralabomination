@@ -1403,6 +1403,8 @@ export const haw: Catalog = {
   "bd.title": "Mea hoʻoponopono palena",
   "bd.paint": "Pena i nā kalana",
   "bd.fill": "Pena i nā mokuʻāina holoʻokoʻa",
+  "bd.country": "Pena i nā ʻāina holoʻokoʻa",
+  "bd.countryHelp": "E kaomi ma nā wahi a pau o kekahi ʻāina e hāʻawi i ka holoʻokoʻa i ka mokuʻāina i koho ʻia: nā mokuʻāina a pau o ʻAmelika Hui Pū ʻIa, a i ʻole nā panalāʻau a pau o Kanakā, nā mokuʻāina a pau o Mekiko, nā lāhui a pau o ke Aupuni Mōʻī Hui Pū ʻIa.",
   "bd.bucket": "Hoʻopiha",
   "bd.bucketScope": "Hoʻopiha ma",
   "bd.bucketCounties": "Nā kalana",

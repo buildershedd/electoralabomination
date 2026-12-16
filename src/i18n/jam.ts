@@ -1420,6 +1420,8 @@ export const jam: Catalog = {
   "bd.title": "Borda edita",
   "bd.paint": "Paint kountiz",
   "bd.fill": "Paint wol stiet",
+  "bd.country": "Paint whole country",
+  "bd.countryHelp": "Click anywhe inna one country fi gi di whole a it to di state yuh pick: every state a di US, or every province a Canada, every state a Mexico, every nation a di United Kingdom.",
   "bd.bucket": "Fill",
   "bd.bucketScope": "Fill by",
   "bd.bucketCounties": "Parish dem (counties)",

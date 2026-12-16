@@ -1403,6 +1403,8 @@ export const ja: Catalog = {
   "bd.title": "境界エディター",
   "bd.paint": "郡を塗る",
   "bd.fill": "州ごと塗る",
+  "bd.country": "国ごと塗る",
+  "bd.countryHelp": "国のどこかをクリックすると、その国全体が選んだ州のものになります：米国の全州、カナダの全州、メキシコの全州、英国の全構成国。",
   "bd.bucket": "塗りつぶし",
   "bd.bucketScope": "塗りつぶしの単位",
   "bd.bucketCounties": "郡",

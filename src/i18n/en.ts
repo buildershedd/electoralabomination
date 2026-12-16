@@ -1458,6 +1458,8 @@ export const en = {
   "bd.title": "Borders editor",
   "bd.paint": "Paint counties",
   "bd.fill": "Paint whole states",
+  "bd.country": "Paint whole countries",
+  "bd.countryHelp": "Click anywhere in a country to give all of it to the chosen state: every state of the United States, or every province of Canada, every state of Mexico, every nation of the United Kingdom.",
   "bd.bucket": "Fill",
   "bd.bucketScope": "Fill by",
   "bd.bucketCounties": "Counties",

@@ -1403,6 +1403,8 @@ export const ko: Catalog = {
   "bd.title": "경계 편집기",
   "bd.paint": "카운티 칠하기",
   "bd.fill": "주 전체 칠하기",
+  "bd.country": "나라 전체 칠하기",
+  "bd.countryHelp": "나라의 아무 곳이나 클릭하면 그 나라 전체가 고른 주에 들어갑니다: 미국의 모든 주, 캐나다의 모든 주, 멕시코의 모든 주, 영국의 모든 구성국.",
   "bd.bucket": "채우기",
   "bd.bucketScope": "채우기 단위",
   "bd.bucketCounties": "카운티",

@@ -1415,6 +1415,8 @@ export const de: Catalog = {
   "bd.title": "Grenzeditor",
   "bd.paint": "Countys malen",
   "bd.fill": "Ganze Staaten malen",
+  "bd.country": "Ganze Länder malen",
+  "bd.countryHelp": "Klicken Sie irgendwo in ein Land, um es ganz dem gewählten Staat zu geben: alle Bundesstaaten der USA, alle Provinzen Kanadas, alle Bundesstaaten Mexikos, alle Landesteile des Vereinigten Königreichs.",
   "bd.bucket": "Füllen",
   "bd.bucketScope": "Füllen nach",
   "bd.bucketCounties": "Countys",

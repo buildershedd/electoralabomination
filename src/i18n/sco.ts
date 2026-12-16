@@ -1419,6 +1419,8 @@ export const sco: Catalog = {
   "bd.title": "Borders editor",
   "bd.paint": "Pent coonties",
   "bd.fill": "Pent hale states",
+  "bd.country": "Pent hale kintras",
+  "bd.countryHelp": "Click onywhaur in a kintra tae gie the hale o it tae the chosen state: ilka state o the Unitit States, or ilka province o Canadae, ilka state o Mexico, ilka nation o the Unitit Kinrick.",
   "bd.bucket": "Fill",
   "bd.bucketScope": "Fill by",
   "bd.bucketCounties": "Coonties",

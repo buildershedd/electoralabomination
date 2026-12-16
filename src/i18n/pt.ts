@@ -1418,6 +1418,8 @@ export const pt: Catalog = {
   "bd.title": "Editor de fronteiras",
   "bd.paint": "Pintar condados",
   "bd.fill": "Pintar estados inteiros",
+  "bd.country": "Pintar países inteiros",
+  "bd.countryHelp": "Clique em qualquer lugar de um país para dá-lo inteiro ao estado escolhido: todos os estados dos EUA, todas as províncias do Canadá, todos os estados do México, todas as nações do Reino Unido.",
   "bd.bucket": "Preencher",
   "bd.bucketScope": "Preencher por",
   "bd.bucketCounties": "Condados",

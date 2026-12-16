@@ -1418,6 +1418,8 @@ export const nl: Catalog = {
   "bd.title": "Grenzeditor",
   "bd.paint": "County's kleuren",
   "bd.fill": "Hele staten kleuren",
+  "bd.country": "Hele landen kleuren",
+  "bd.countryHelp": "Klik ergens in een land om het helemaal aan de gekozen staat te geven: alle staten van de VS, alle provincies van Canada, alle staten van Mexico, alle landen van het Verenigd Koninkrijk.",
   "bd.bucket": "Vullen",
   "bd.bucketScope": "Vullen per",
   "bd.bucketCounties": "County's",

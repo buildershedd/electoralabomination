@@ -1417,6 +1417,8 @@ export const la: Catalog = {
   "bd.title": "Finium editor",
   "bd.paint": "Comitatus pingere",
   "bd.fill": "Civitates totas pingere",
+  "bd.country": "Terras totas pinge",
+  "bd.countryHelp": "Preme ubicumque in terra ut totam civitati electae des: omnes civitates Americae, vel omnes provincias Canadae, omnes civitates Mexici, omnes nationes Regni Uniti.",
   "bd.bucket": "Implere",
   "bd.bucketScope": "Implere per",
   "bd.bucketCounties": "Comitatus",

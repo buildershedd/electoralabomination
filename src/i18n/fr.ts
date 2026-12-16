@@ -1415,6 +1415,8 @@ export const fr: Catalog = {
   "bd.title": "Éditeur de frontières",
   "bd.paint": "Peindre des comtés",
   "bd.fill": "Peindre des États entiers",
+  "bd.country": "Peindre des pays entiers",
+  "bd.countryHelp": "Cliquez n'importe où dans un pays pour le donner tout entier à l'État choisi : tous les États des États-Unis, toutes les provinces du Canada, tous les États du Mexique, toutes les nations du Royaume-Uni.",
   "bd.bucket": "Remplir",
   "bd.bucketScope": "Remplir par",
   "bd.bucketCounties": "Comtés",

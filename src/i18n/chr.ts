@@ -1404,6 +1404,8 @@ export const chr: Catalog = {
   "bd.title": "ᏗᎦᏚᎲ ᏗᏁᏟᏴᏍᎩ",
   "bd.paint": "ᏕᎦᏚᎲ ᏗᏟᎶᏍᏙᏗ",
   "bd.fill": "ᎤᏂᎬᏩᏓᏍᏗ ᏗᏟᎶᏍᏙᏗ",
+  "bd.country": "Paint whole countries",
+  "bd.countryHelp": "Click anywhere in a country to give all of it to the chosen state: every state of the United States, or every province of Canada, every state of Mexico, every nation of the United Kingdom.",
   "bd.bucket": "ᎠᎧᎵᎢᏍᏗ",
   "bd.bucketScope": "ᎠᎧᎵᎢᏍᏗ",
   "bd.bucketCounties": "ᏕᎦᏚᎲ",

@@ -1403,6 +1403,8 @@ export const gul: Catalog = {
   "bd.title": "Border fixa",
   "bd.paint": "Paint county",
   "bd.fill": "Paint whole state",
+  "bd.country": "Paint de whole country",
+  "bd.countryHelp": "Click anywhere een a country fuh gib all ob um tuh de state oona pick: ebry state ob de United States, or ebry province ob Canada, ebry state ob Mexico, ebry nation ob de United Kingdom.",
   "bd.bucket": "Fill",
   "bd.bucketScope": "Fill by",
   "bd.bucketCounties": "County dem",

@@ -1434,6 +1434,8 @@ export const zh: Catalog = {
   "bd.title": "边界编辑器",
   "bd.paint": "涂县",
   "bd.fill": "整州涂色",
+  "bd.country": "整个国家涂色",
+  "bd.countryHelp": "点击一个国家的任意位置，把整个国家交给所选的州：美国的所有州，或加拿大的所有省、墨西哥的所有州、英国的所有构成国。",
   "bd.bucket": "填充",
   "bd.bucketScope": "填充单位",
   "bd.bucketCounties": "县",

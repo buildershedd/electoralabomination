@@ -1415,6 +1415,8 @@ export const it: Catalog = {
   "bd.title": "Editor dei confini",
   "bd.paint": "Dipingi contee",
   "bd.fill": "Dipingi stati interi",
+  "bd.country": "Dipingi paesi interi",
+  "bd.countryHelp": "Clicca in un punto qualsiasi di un paese per darlo tutto allo stato scelto: tutti gli stati degli USA, tutte le province del Canada, tutti gli stati del Messico, tutte le nazioni del Regno Unito.",
   "bd.bucket": "Riempi",
   "bd.bucketScope": "Riempi per",
   "bd.bucketCounties": "Contee",

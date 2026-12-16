@@ -1403,6 +1403,8 @@ export const aave: Catalog = {
   "bd.title": "Borders editor",
   "bd.paint": "Paint counties",
   "bd.fill": "Paint whole states",
+  "bd.country": "Paint whole countries",
+  "bd.countryHelp": "Click anywhere in a country to give the whole thing to the state you picked: every US state, or every province of Canada, every state of Mexico, every nation of the United Kingdom.",
   "bd.bucket": "Fill",
   "bd.bucketScope": "Fill by",
   "bd.bucketCounties": "Counties",

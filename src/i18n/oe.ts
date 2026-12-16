@@ -1416,6 +1416,8 @@ export const oe: Catalog = {
   "bd.title": "Mearcwyrhta",
   "bd.paint": "Scīran mǣlan",
   "bd.fill": "Rīcu eall mǣlan",
+  "bd.country": "Eall land metan",
+  "bd.countryHelp": "Hrīn āhwǣr on lande tō syllanne hit eall þǣre gecorenan scīre: ǣlce scīre þāra Geānlǣhtra Rīca, oþþe ǣlce scīre Canadan, Mexican, oþþe ǣlce þēode þæs Geānlǣhtan Cynerīces.",
   "bd.bucket": "Fyllan",
   "bd.bucketScope": "Fyllan be",
   "bd.bucketCounties": "Scīran",

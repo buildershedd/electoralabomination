@@ -1403,6 +1403,8 @@ export const tl: Catalog = {
   "bd.title": "Editor ng hangganan",
   "bd.paint": "Kulayan ang mga county",
   "bd.fill": "Kulayan ang buong estado",
+  "bd.country": "Kulayan ang buong bansa",
+  "bd.countryHelp": "Mag-click kahit saan sa isang bansa para ibigay ang buo nito sa napiling estado: bawat estado ng US, o bawat lalawigan ng Canada, bawat estado ng Mexico, bawat bansa ng United Kingdom.",
   "bd.bucket": "Punuin",
   "bd.bucketScope": "Punuin ayon sa",
   "bd.bucketCounties": "Mga county",

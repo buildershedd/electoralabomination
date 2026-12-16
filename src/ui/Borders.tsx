@@ -31,6 +31,7 @@ import {
 } from "../engine/borders.ts";
 import { balanceAssign, districtStats, expectedSeats, fillUnassigned, gerrymanderAssign, worstDeviation } from "../engine/handplan.ts";
 import { fillDistrict, fillStates, type PrecinctLayer } from "../engine/fill.ts";
+import { countryOfPlace, placesOfCountry } from "../data/countries.ts";
 import { huntingtonHill } from "../engine/apportion.ts";
 import { bboxOf, type GeoData, type Units } from "../engine/geo.ts";
 import { buildPlan, unitDistricts } from "../engine/redistrict.ts";
@@ -155,7 +156,7 @@ function edInk(th: Theme): EdInk {
 }
 
 type Mode = "states" | "districts";
-type Tool = "paint" | "precinct" | "fill" | "bucket" | "pick" | "pan";
+type Tool = "paint" | "precinct" | "fill" | "country" | "bucket" | "pick" | "pan";
 interface View {
   k: number;
   x: number;
@@ -471,7 +472,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         e.preventDefault();
         redo();
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        const pick = ({ b: "paint", p: "precinct", f: "fill", g: "bucket", i: "pick", h: "pan" } as Record<string, Tool>)[e.key.toLowerCase()];
+        const pick = ({ b: "paint", p: "precinct", f: "fill", c: "country", g: "bucket", i: "pick", h: "pan" } as Record<string, Tool>)[e.key.toLowerCase()];
         if (pick && (mode === "states" || pick === "paint" || pick === "pan" || pick === "pick" || pick === "bucket")) setTool(pick);
       }
     };
@@ -999,6 +1000,19 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       }
     } else {
       const { xp, ci } = landAt(wx, wy);
+      if (tool === "country" && (xp || ci !== null)) {
+        // the whole country under the click goes to the chosen state: for the US every county
+        // (and its territories), elsewhere every place of that country
+        const country = xp ? countryOfPlace(xp.place) : "US";
+        let next = draft;
+        if (country === "US") next = moveCounties(next, geo, real, geo.counties.map((c) => c.fips), active, unitsOfHome);
+        if (settings.expanded) for (const p of placesOfCountry(country)) if (sim.entities.some((x) => x.kind === "expanded" && x.id === p)) next = moveExpanded(next, p, ["*"], active);
+        if (next !== draft) {
+          commit(next);
+          uiSound("click");
+        }
+        return;
+      }
       if (xp && (tool === "pick" || tool === "fill" || tool === "bucket")) {
         const part: number | "*" = xp.region < 0 ? "*" : xp.region;
         const owner = xp.pi !== undefined && typeof part === "number" ? expandedOwner(draft, xp.place, part, xp.pi) : expandedOwner(draft, xp.place, part);
@@ -1247,6 +1261,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             {toolBtn("paint", t(mode === "states" ? "bd.paint" : "bd.paintDistrict"), "B")}
             {mode === "states" && toolBtn("precinct", t("bd.precincts"), "P")}
             {mode === "states" && toolBtn("fill", t("bd.fill"), "F")}
+            {mode === "states" && toolBtn("country", t("bd.country"), "C")}
             {toolBtn("bucket", t("bd.bucket"), "G")}
             {toolBtn("pick", t(mode === "states" ? "bd.pick" : "bd.pickDistrict"), "I")}
             {toolBtn("pan", t("bd.pan"), "H")}
@@ -1278,7 +1293,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         <div className="bd-body">
           {mode === "states" ? (
             <aside className="bd-side">
-              <p className="bd-help">{t(tool === "bucket" ? "bd.bucketHelp" : tool === "precinct" ? "bd.pHelp" : "bd.help")}</p>
+              <p className="bd-help">{t(tool === "bucket" ? "bd.bucketHelp" : tool === "precinct" ? "bd.pHelp" : tool === "country" ? "bd.countryHelp" : "bd.help")}</p>
               <p className="bd-brush">
                 <span className="bd-swatch" style={{ background: active ? ink2.paint(colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
                 {t("bd.painting", { name: nameOf(active) })}

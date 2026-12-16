@@ -1403,6 +1403,8 @@ export const py: Catalog = {
   "bd.title": "Biān jiè biān jí qì",
   "bd.paint": "Tú xiàn",
   "bd.fill": "Zhěng zhōu tú sè",
+  "bd.country": "Zhěnggè guójiā túsè",
+  "bd.countryHelp": "Diǎnjī yí gè guójiā de rènyì wèizhì, bǎ zhěnggè guójiā jiāo gěi suǒ xuǎn de zhōu: Měiguó de suǒyǒu zhōu, huò Jiānádà de suǒyǒu shěng, Mòxīgē de suǒyǒu zhōu, Yīngguó de suǒyǒu gòuchéngguó.",
   "bd.bucket": "Tiánchōng",
   "bd.bucketScope": "Tiánchōng dānwèi",
   "bd.bucketCounties": "Xiàn",
