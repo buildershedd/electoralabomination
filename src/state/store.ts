@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { regionOf, setCustomPlaces } from "../data/regions.ts";
+import { LEGACY_PLACES, regionOf, setCustomPlaces } from "../data/regions.ts";
 import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
@@ -130,7 +130,7 @@ function diff(s: Settings): Partial<Settings> {
   return out as Partial<Settings>;
 }
 
-function sanitize(raw: unknown): Settings | null {
+export function sanitize(raw: unknown): Settings | null {
   if (!raw || typeof raw !== "object") return null;
   const merged = { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) };
   // saved before the British Isles' precincts were parishes: move old precinct numbers onto them
@@ -323,6 +323,12 @@ function sanitize(raw: unknown): Settings | null {
   delete merged.homeSwing;
   // 3.6: the region menu. A save from before it has only the Expanded flag (the 3.5 Expanded map is "legacy").
   merged.region = regionOf(merged);
+  // 3.6: a save from before it opens as a 3.6 map: the old Expanded map is made a custom map of
+  // exactly its places (the 50 states and the 79 others), so nothing on it changes
+  if (merged.region === "legacy") {
+    merged.region = "custom";
+    merged.customPlaces = LEGACY_PLACES.slice();
+  }
   if (merged.region === "custom") {
     merged.customPlaces = Array.isArray(merged.customPlaces) ? merged.customPlaces.filter((x: unknown) => typeof x === "string") : [];
     setCustomPlaces(merged.customPlaces);

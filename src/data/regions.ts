@@ -41,6 +41,8 @@ export const worldOnly = (r: Region) => r === "de" || r === "cn";
 
 const OLD = ENTITIES.filter((e) => e.kind === "expanded" && !e.world).map((e) => e.id);
 const UK = ["EN", "SL", "WL", "NI", "CW"];
+/** the 3.5 Expanded map's places (the 50 states and its 79 others): what an old Expanded save converts to */
+export const LEGACY_PLACES: readonly string[] = [...ENTITIES.filter((e) => e.kind === "state").map((e) => e.id), ...OLD];
 const NOT_NA = new Set(["VE", "KR", "JP", "KP", "PH", "AS", "GU", "IE", "IS", ...UK]);
 
 /** the extra (non-US-state) places in a region */
