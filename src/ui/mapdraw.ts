@@ -132,26 +132,6 @@ export function expandedLines(owner: (id: string) => string, sea: boolean, outli
   return { borders: hit.borders, coast: hit.coast, outline };
 }
 
-/**
- * The crack between two traces of a border one state holds both sides of.
- * Stroking this in that state's colour, about 18 map units wide, closes it.
- * A border between two different states is not here: that gap is the state line.
- */
-export function expandedBridges(owner: (id: string) => string): { owner: string; path: Path2D }[] {
-  const edges = expandedEdges();
-  const groups = new Map<string, Seg[]>();
-  for (const e of edges) {
-    const a = owner(e.places[0]) || "";
-    if (!a) continue;
-    const other = e.places[1];
-    const b = other ? owner(other) || "" : e.beside ? owner(e.beside) || "" : "";
-    if (!b || a !== b) continue;
-    const list = groups.get(a);
-    if (list) list.push(e);
-    else groups.set(a, [e]);
-  }
-  return [...groups].map(([id, segs]) => ({ owner: id, path: segsPath(segs) }));
-}
 const meshCache = new WeakMap<GeoData, { states: Path2D; nation: Path2D }>();
 export function meshes(geo: GeoData) {
   let m = meshCache.get(geo);

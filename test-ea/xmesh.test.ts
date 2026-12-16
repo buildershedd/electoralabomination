@@ -1,11 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classifyMesh, meshFromPlaces, outlineMesh } from "../src/engine/xmesh.ts";
+import { classifyMesh, meshFromPlaces, outlineMesh, rebuildPlaces } from "../src/engine/xmesh.ts";
 
 const places = JSON.parse(readFileSync(new URL("../src/data/expandedMap.json", import.meta.url), "utf8")).places as { id: string; rings: number[][] }[];
 const skip = new Set(["GU", "AS", "AN", "BB", "DM", "GD", "KN", "LC", "VC"]);
-const edges = meshFromPlaces(places, skip);
+const built = rebuildPlaces(places);
+const edges = meshFromPlaces(built, skip);
 
 test("expanded borders follow shared edges, like the US state mesh", () => {
   const own = classifyMesh(edges, (id) => id, false);
@@ -44,6 +45,9 @@ test("a border traced twice is one state line, and a strait stays water", () => 
   assert.equal(between("NB", "PE", own.borders), 0);
   assert.equal(between("NS", "PE", own.borders), 0);
   assert.equal(between("JP", "KR", own.borders), 0);
+  const span = (a: string, b: string) => own.borders.filter((s) => s.places.includes(a) && s.places.includes(b)).reduce((n, s) => n + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0);
+  assert.ok(span("AB", "SK") > 100, `Alberta–Saskatchewan ${span("AB", "SK").toFixed(0)}`);
+  assert.ok(span("SK", "MB") > 100, `Saskatchewan–Manitoba ${span("SK", "MB").toFixed(0)}`);
   const beside = (a: string, b: string) => edges.filter((s) => (s.places[0] === a && s.beside === b) || (s.places[0] === b && s.beside === a)).length;
   assert.equal(beside("NB", "PE"), 0);
   assert.equal(beside("NS", "PE"), 0);
@@ -55,8 +59,8 @@ test("a merged country has no coast down the gap between its parts", () => {
   const merged = classifyMesh(edges, (id) => (uk.has(id) ? "EN" : id), true);
   const gapCoast = merged.coast.filter((s) => s.places[0] === "EN" && (s.beside === "SL" || s.beside === "WL" || s.beside === "CW"));
   assert.equal(gapCoast.length, 0);
-  const raw = edges.filter((s) => s.places[0] === "EN" && s.beside === "SL").length;
-  assert.ok(raw > 0, `England still runs beside Scotland (${raw})`);
+  const shared = edges.filter((s) => s.places.includes("EN") && s.places.includes("SL")).length;
+  assert.ok(shared > 10, `England and Scotland share the border (${shared})`);
   // Northern Ireland is an island: the Irish Sea is not a land border
   assert.equal(edges.filter((s) => s.places[0] === "EN" && s.beside === "NI").length, 0);
 });

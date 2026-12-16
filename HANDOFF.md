@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: land borders outside the US are one shared edge
+
+- A provincial border that was one long edge on one side and the same line split into pieces on the other (Alberta–Saskatchewan, Saskatchewan–Manitoba, and the other long borders) now shares those vertices (`splitCollinear` in `src/engine/xmesh.ts`). The mesh treats it as one state line, the way a US county line is one arc. The fill uses those same outlines, so the provinces meet. The white gap is that line. Black is the coast. A strait is not joined: Prince Edward Island, Japan and Korea, the Gulf of Fonseca.
+- The fat bridge stroke is gone. It was painting over a gap that is now a shared edge.
+- The Mac app gets the same outlines and the same border and coast lines (`mac/core/core.ts`, `MapView.swift`). It no longer strokes every country as its own outline. Swift was not compiled here.
+- Checked with `tsc --noEmit` and `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts`, `test-ea/geo.test.ts`. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: a merged country is one shape, and black is only the coast
 
 - A land border outside the US that was traced twice, even a bit further apart, is one border (`beside` in `src/engine/xmesh.ts`). On the states map that gap is filled in when one state holds both sides, so England, Scotland, Wales and Cornwall draw as one Britain. It is the white gap when two states meet. Black is the coast, where land meets water. Northern Ireland stays its own island. Land in no state is not outlined.

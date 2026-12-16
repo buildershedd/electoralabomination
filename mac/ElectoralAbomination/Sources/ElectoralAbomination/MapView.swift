@@ -269,7 +269,6 @@ struct MapView: View {
                 let cols = pal.entity(byId[id], parties)
                 fill(p, cols)
                 if p.boundingBoxOfPath.width * s < 4 { ctx.stroke(path(p), with: .color(cols[0].color), lineWidth: 2) }
-                ctx.stroke(path(p), with: .color(pal.line), lineWidth: 0.6)
             }
         }
         if snap.roads, let o = snap.overlay { OverlayDraw.roads(ctx, o, t, land: expanded ? geo.landExpanded : geo.land, dark: snap.dark) }
@@ -277,6 +276,10 @@ struct MapView: View {
             ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
         }
         ctx.stroke(path((expanded ? ov?.coastExpanded : ov?.coast) ?? (expanded ? geo.nationExpanded : geo.nation)), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
+        if expanded {
+            ctx.stroke(path(ov?.worldLines ?? geo.expandedLines), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+            ctx.stroke(path(ov?.worldCoast ?? geo.expandedCoast), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
+        }
 
         // the open place, and the one under the pointer
         if openPrecincts == nil, let sel = snap.selected, let p = states[sel] ?? geo.expandedPaths[sel] {

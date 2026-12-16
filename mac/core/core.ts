@@ -21,7 +21,8 @@ import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/nig
 import { liveRun, liveClock } from "../../src/ui/live/live.ts";
 import { countyComposition, stateComposition } from "../../src/data/demography.ts";
 import { mesh } from "../../src/engine/topojson.ts";
-import { unitOwner, type BorderMap } from "../../src/engine/borders.ts";
+import { unitOwner, expandedOwner, type BorderMap } from "../../src/engine/borders.ts";
+import { classifyMesh, expandedEdges, expandedPlaces, segPolylines, setExpandedPlaces } from "../../src/engine/xmesh.ts";
 import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
@@ -325,12 +326,22 @@ function akMoveOf() {
 function hiMoveOf() {
   return insetMoveOf("Hawaii", "15");
 }
+let expandedReady = false;
+function ensureExpanded() {
+  if (expandedReady) return;
+  const xmap = EXPANDED_MAP as unknown as { places: { id: string; rings: number[][] }[] };
+  setExpandedPlaces(xmap.places);
+  expandedReady = true;
+}
 function geometry() {
   if (!geo) return null;
   const topo = geo.topo as { objects: { counties: unknown } };
   const lines = (f: (a: { id: string }, b: { id: string }) => boolean) =>
     (mesh(topo, topo.objects.counties, f) as { coordinates: number[][][] }).coordinates.map((l) => l.flatMap(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
   const xmap = EXPANDED_MAP as unknown as { places: { id: string; rings: number[][] }[]; boxes: [number, number, number, number, string][] };
+  ensureExpanded();
+  const built = expandedPlaces();
+  const xm = classifyMesh(expandedEdges(), (id) => id, false);
   const akMove = akMoveOf();
   const hiMove = hiMoveOf();
   const ak = (x: { id: string }) => x.id.startsWith("02");
@@ -349,7 +360,9 @@ function geometry() {
     countyLines: lines((a, b) => a !== b && a.id.slice(0, 2) === b.id.slice(0, 2)),
     nation: lines((a, b) => a === b),
     fipsToId: Object.fromEntries(ENTITIES.filter((e) => e.fips).map((e) => [e.fips, e.id])),
-    expanded: xmap.places.map((p) => ({ id: p.id, rings: p.rings.map((r) => r.map((v) => v / 10)) })),
+    expanded: built.map((p) => ({ id: p.id, rings: p.rings.map((r) => r.map((v) => v / 10)) })),
+    expandedLines: segPolylines(xm.borders),
+    expandedCoast: segPolylines(xm.coast),
     boxes: xmap.boxes.map((b) => ({ rect: [b[0], b[1], b[2], b[3]], label: b[4] })),
   };
 }
@@ -688,6 +701,9 @@ function borderView() {
       .concat(segs(wet));
   const between = (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b) && (!sea || (!!owner(a) && !!owner(b)));
   const shore = (a: { id: string }, b: { id: string }) => (a === b ? !!owner(a) : !owner(a) !== !owner(b));
+  ensureExpanded();
+  const xOwner = (id: string) => (s.borders ? expandedOwner(s.borders, id, "*") || "" : id);
+  const xm = s.expanded ? classifyMesh(expandedEdges(), xOwner, sea) : null;
   // names for the new states (the map labels and tooltips come from the results)
   return {
     key: bm.key,
@@ -697,6 +713,8 @@ function borderView() {
     linesNoAK: lines((a, b) => between(a, b) && !inset(a) && !inset(b)),
     coast: sea ? lines(shore, true) : null,
     coastNoAK: sea ? lines((a, b) => shore(a, b) && !inset(a) && !inset(b), true) : null,
+    expandedLines: xm ? segPolylines(xm.borders) : [],
+    expandedCoast: xm ? segPolylines(xm.coast) : [],
   };
 }
 

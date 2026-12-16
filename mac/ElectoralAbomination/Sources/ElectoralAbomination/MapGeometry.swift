@@ -14,6 +14,9 @@ final class MapGeometry: @unchecked Sendable {
     let statePathsExpanded: [String: CGPath]
     let countyPathsExpanded: [CGPath]
     let expandedPaths: [String: CGPath]
+    /// borders between expanded places, and their coast, the same way as the US state lines
+    let expandedLines: CGPath
+    let expandedCoast: CGPath
     let boxes: [(rect: CGRect, label: String)]
     let stateLines: CGPath
     let stateLinesExpanded: CGPath
@@ -81,6 +84,8 @@ final class MapGeometry: @unchecked Sendable {
             w = w.union(p.boundingBoxOfPath)
         }
         expandedPaths = exp
+        expandedLines = MapGeometry.lines(g.expandedLines ?? [])
+        expandedCoast = MapGeometry.lines(g.expandedCoast ?? [])
         let l = CGMutablePath(), lx = CGMutablePath()
         for p in paths { l.addPath(p) }
         for p in pathsX { lx.addPath(p) }
@@ -226,6 +231,9 @@ final class BorderOverlay: @unchecked Sendable {
     /// with land in no state drawn as water: the coast round the land that is in a state
     let coast: CGPath?
     let coastExpanded: CGPath?
+    /// expanded-place borders and coast for this edit (a merged country is one shape)
+    let worldLines: CGPath
+    let worldCoast: CGPath
 
     init(_ v: BorderView, _ geo: MapGeometry) {
         key = v.key
@@ -261,5 +269,7 @@ final class BorderOverlay: @unchecked Sendable {
             coast = nil
             coastExpanded = nil
         }
+        worldLines = MapGeometry.lines(v.expandedLines ?? [])
+        worldCoast = MapGeometry.lines(v.expandedCoast ?? [])
     }
 }
