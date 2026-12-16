@@ -12,6 +12,44 @@ import { placeName, t } from "../i18n/core.ts";
 import { getAdmin, getPlan, getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
 import { useApp } from "../state/store.ts";
 import { toLonLat } from "./placeSpace.ts";
+import { mesh } from "../engine/topojson.ts";
+import { geoAlbersUsa } from "d3-geo";
+import type { GeoData } from "../engine/geo.ts";
+
+// ── an edited US map: the counties (in longitude and latitude) and the lines between edited states ──
+const USA_PROJ = geoAlbersUsa().scale(1300).translate([487.5, 305]);
+const usInv = (x: number, y: number) => USA_PROJ.invert!([x, y]) as [number, number] | null;
+let countyCache: { geo: GeoData; feats: (Feature<Geometry> | null)[] } | null = null;
+function countyFeatures(geo: GeoData): (Feature<Geometry> | null)[] {
+  if (countyCache?.geo === geo) return countyCache.feats;
+  const feats = geo.counties.map((c) => {
+    const polys: number[][][][] = [];
+    for (const poly of c.polys) {
+      const ring = poly[0];
+      const pts: number[][] = [];
+      for (const [x, y] of ring as number[][]) {
+        const ll = usInv(x, y);
+        if (ll) pts.push(ll);
+      }
+      if (pts.length < 3) continue;
+      pts.push(pts[0]);
+      let r = pts;
+      if (geoArea({ type: "Polygon", coordinates: [r] }) > 2 * Math.PI) r = pts.slice().reverse();
+      polys.push([r]);
+    }
+    return polys.length ? ({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: polys } } as Feature<Geometry>) : null;
+  });
+  countyCache = { geo, feats };
+  return feats;
+}
+function editedLines(geo: GeoData, stateOf: readonly (string | null)[]): Feature<Geometry> {
+  const topo = geo.topo as { objects: { counties: unknown } };
+  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
+  const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
+  const m = mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b)) as { coordinates: number[][][] };
+  const lines = m.coordinates.map((l) => l.map(([x, y]) => usInv(x, y)).filter((p): p is [number, number] => !!p)).filter((l) => l.length > 1);
+  return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
+}
 import { useTheme } from "../state/prefs.ts";
 import { select } from "../state/store.ts";
 import { inkA } from "../theme/themes.ts";
@@ -143,6 +181,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   // an edited map (or the UK template) moves land between places: each place is shown in the colour
   // of the place that holds most of it now, so merged and renamed states don't go grey
   const eff = useMemo(() => sim.effectiveBorders(settings), [settings, run]);
+  const bmap = useMemo(() => sim.borderMapFor(settings), [settings, run]);
   const holderOf = useMemo(() => {
     const bm = sim.borderMapFor(settings);
     const g = geoData;
@@ -162,6 +201,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     };
   }, [settings, run, eff]);
 
+  const linesRef = useRef<{ key: unknown; f: Feature<Geometry> } | null>(null);
+  const editedLinesCached = () => {
+    if (linesRef.current?.key !== bmap) linesRef.current = { key: bmap, f: editedLines(geoData!, bmap!.stateOf) };
+    return linesRef.current.f;
+  };
   const fillOf = (id: string): string | CanvasPattern => {
     if (pickMode) return pickMode.chosen.has(id) ? th.c.focus : th.map.fadedTile;
     if (fill) return fill(id) ?? th.map.fadedTile;
@@ -279,8 +323,27 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       path(f);
       ctx.fill();
     }
+    // an edited US map: its counties by the state holding them, and the edited states' lines
+    const usEdit = !pickMode && !fill && bmap && geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded");
+    if (usEdit) {
+      const cf = countyFeatures(geoData!);
+      cf.forEach((f, ci) => {
+        const own = bmap!.stateOf[ci];
+        if (!f || !own) return;
+        ctx.beginPath();
+        path(f);
+        const c = entityFill(byId.get(own), run.parties, th) as string;
+        ctx.fillStyle = c;
+        ctx.fill();
+        // the same colour round each county closes the hairline seams between them
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      });
+    }
     // the places on it, by result
     for (const f of mine) {
+      if (usEdit && STATE_IDS.has(String(f.properties?.abbr))) continue;
       const id = String(f.properties?.abbr);
       ctx.beginPath();
       path(f);
@@ -289,10 +352,17 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       ctx.fill();
     }
     ctx.beginPath();
-    for (const f of mine) path(f);
+    for (const f of mine) if (!(usEdit && STATE_IDS.has(String(f.properties?.abbr)))) path(f);
     ctx.strokeStyle = th.map.gap;
     ctx.lineWidth = 0.6;
     ctx.stroke();
+    if (usEdit) {
+      ctx.beginPath();
+      path(editedLinesCached());
+      ctx.strokeStyle = th.map.gap;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+    }
     // the open place's precincts (coloured by their district's winner) and its county lines
     if (detail) {
       for (const d of detail.cells) {
