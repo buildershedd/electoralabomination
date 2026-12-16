@@ -1562,4 +1562,5 @@ export const nl: Catalog = {
   "size.realUK": "650: het Lagerhuis",
   "size.realDE": "598: de Bondsdag zonder overhangzetels",
   "gov.deReal": "De 299 echte kieskringen van Duitsland worden gebruikt",
+  "bd.globeHelp": "Klik op een plaats om die aan de gekozen staat te geven; Shift-klik (of het Land-gereedschap) geeft het hele land. Kies Klassiek voor county's en stembureaus.",
 };

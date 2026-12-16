@@ -49,7 +49,7 @@ export interface WorldPick {
   toggle: (id: string, whole: boolean) => void;
 }
 
-export default function WorldCanvas({ mode, pickMode }: { mode: WorldMode; pickMode?: WorldPick }) {
+export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
@@ -134,6 +134,7 @@ export default function WorldCanvas({ mode, pickMode }: { mode: WorldMode; pickM
 
   const fillOf = (id: string): string | CanvasPattern => {
     if (pickMode) return pickMode.chosen.has(id) ? th.c.focus : th.map.fadedTile;
+    if (fill) return fill(id) ?? th.map.fadedTile;
     const holder = settings.borders ? expandedOwner(settings.borders, id, "*") : id;
     const f = entityFill(holder ? byId.get(holder) : undefined, run.parties, th);
     return f as string | CanvasPattern;
@@ -287,6 +288,7 @@ export default function WorldCanvas({ mode, pickMode }: { mode: WorldMode; pickM
       if (id) {
         uiSound("click");
         if (pickMode) pickMode.toggle(id, e.shiftKey || e.altKey);
+        else if (onPlace) onPlace(id, e.shiftKey || e.altKey);
         else select(id);
       }
     }

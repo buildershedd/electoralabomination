@@ -1561,4 +1561,5 @@ export const la: Catalog = {
   "size.realUK": "DCL: Domus Communium",
   "size.realDE": "DXCVIII: Bundestag sine sedibus superfluis",
   "gov.deReal": "CCXCIX verae circumscriptiones Germaniae adhibentur",
+  "bd.globeHelp": "Loco preme ut civitati electae des; Shift cum pressu (aut instrumento Terrae) totam terram das. Ad Classicam transi pro comitatibus et sectionibus.",
 };

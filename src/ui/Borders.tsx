@@ -3,6 +3,8 @@
 // precinct, with live population, contiguity, compactness and 2024 lean per district.
 // It edits a draft of `settings.borders` and applies it in one go; the engine (engine/borders.ts)
 // rebuilds edited states from their land and counts their precincts as usual.
+import WorldCanvas from "./WorldCanvas.tsx";
+import { isoOf } from "../data/regions.ts";
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from "react";
 import {
   addState,
@@ -185,6 +187,8 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [future, setFuture] = useState<Borders[]>([]);
   const [mode, setMode] = useState<Mode>("states");
   const [tool, setTool] = useState<Tool>("paint");
+  // 3.6: the editor opens on the globe (whole places and countries); Classic has counties and precincts
+  const [globe, setGlobe] = useState(true);
   // the paint bucket: by counties or precincts (States), the whole piece or within one county (Districts)
   const [bucketBy, setBucketBy] = useState<"counties" | "precincts">("counties");
   const [bucketCounty, setBucketCounty] = useState(false);
@@ -1489,7 +1493,46 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             </aside>
           )}
           <div className="bd-map" ref={wrap}>
+            {mode === "states" && (
+              <div className="seg bd-views" role="radiogroup" aria-label={t("view.label")}>
+                <button type="button" role="radio" aria-checked={!globe} onClick={() => setGlobe(false)}>{t("view.classic")}</button>
+                <button type="button" role="radio" aria-checked={globe} onClick={() => setGlobe(true)}>{t("view.globe")}</button>
+              </div>
+            )}
+          {mode === "states" && globe && (
+            <>
+              <p className="bd-help bd-globe-help">{t("bd.globeHelp")}</p>
+              <WorldCanvas mode="globe" fill={(id) => {
+                // each place in the colour of the state that holds it now (the draft, not the last run)
+                const e = sim.entities.find((q) => q.id === id);
+                if (e?.kind === "state" && e.fips) {
+                  const ci = geo.byState.get(e.fips)?.[0];
+                  const own = ci === undefined ? null : map.stateOf[ci];
+                  return own ? (colors.get(own) ?? null) : null;
+                }
+                const own = expandedOwner(draft, id, "*");
+                return own ? (colors.get(own) ?? null) : null;
+              }} onPlace={(id, whole) => {
+                // a click gives the whole place (or with Shift, or the Country tool, its whole country) to the chosen state
+                const country = whole || tool === "country";
+                const ids = country ? (isoOf(id) === "USA" ? ["*US"] : placesOfCountry(countryOfPlace(id))) : [id];
+                let next = draft;
+                for (const x of ids) {
+                  const e = sim.entities.find((q) => q.id === x);
+                  if (x === "*US" || (e?.kind === "state" && e.fips)) {
+                    const fips = x === "*US" ? geo.counties.map((c) => c.fips) : (geo.byState.get(e!.fips!) ?? []).map((ci) => geo.counties[ci].fips);
+                    next = moveCounties(next, geo, real, fips, active, unitsOfHome);
+                  } else if (e?.kind === "expanded") next = moveExpanded(next, x, ["*"], active);
+                }
+                if (next !== draft) {
+                  commit(next);
+                  uiSound("click");
+                }
+              }} />
+            </>
+          )}
             <canvas
+              hidden={mode === "states" && globe}
               ref={canvas}
               style={{ width: size.w, height: size.h, cursor: tool === "pan" ? "grab" : tool === "pick" ? "copy" : tool === "bucket" ? "cell" : "crosshair", touchAction: "none" }}
               onPointerDown={onDown}
@@ -1499,7 +1542,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               onPointerLeave={() => setHover(null)}
               onContextMenu={(e: RMouseEvent) => e.preventDefault()}
             />
-            <div className="zoom-btns bd-zoom">
+            <div className="zoom-btns bd-zoom" hidden={mode === "states" && globe}>
               <button type="button" aria-label={t("bd.zoomIn")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1.5)}>
                 +
               </button>

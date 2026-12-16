@@ -1562,4 +1562,5 @@ export const pt: Catalog = {
   "size.realUK": "650: a Câmara dos Comuns",
   "size.realDE": "598: o Bundestag sem mandatos excedentes",
   "gov.deReal": "São usados os 299 distritos reais da Alemanha",
+  "bd.globeHelp": "Clique num lugar para dá-lo ao estado escolhido; Shift+clique (ou a ferramenta País) dá o país inteiro. Mude para Clássico para condados e seções.",
 };

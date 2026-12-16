@@ -1547,4 +1547,5 @@ export const ja: Catalog = {
   "size.realUK": "650：イギリス庶民院",
   "size.realDE": "598：超過議席なしの連邦議会",
   "gov.deReal": "ドイツの実際の299選挙区を使います",
+  "bd.globeHelp": "地域をクリックで選んだ州に渡す。Shift+クリック（または国ツール）で国全体。郡や投票区はクラシックで。",
 };

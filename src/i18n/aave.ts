@@ -1547,4 +1547,5 @@ export const aave: Catalog = {
   "size.realUK": "650: the House of Commons",
   "size.realDE": "598: the Bundestag before overhang seats",
   "gov.deReal": "Germany's 299 real constituencies are used",
+  "bd.globeHelp": "Click a place to give it to the chosen state; Shift-click (or the Country tool) gives its whole country. Switch to Classic for counties and precincts.",
 };
