@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: a merged country is one shape, and black is only the coast
+
+- A land border outside the US that was traced twice, even a bit further apart, is one border (`beside` in `src/engine/xmesh.ts`). On the states map that gap is filled in when one state holds both sides, so England, Scotland, Wales and Cornwall draw as one Britain. It is the white gap when two states meet. Black is the coast, where land meets water. Northern Ireland stays its own island. Land in no state is not outlined.
+- The web borders editor uses the same lines and the same fill across that gap. Checked with `tsc --noEmit` and `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts`, `test-ea/geo.test.ts`. The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: world state lines match the US
 
 - A land border outside the US that was drawn twice, a short distance apart, is now one shared edge (`weldNear` in `src/engine/xmesh.ts`). On the states map that edge is the white gap between two states. Black is only the coast, where land meets water. Merging two places still drops the line between them. A strait stays water: Prince Edward Island is not joined to New Brunswick or Nova Scotia, and Japan is not joined to Korea.

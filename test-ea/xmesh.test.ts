@@ -44,4 +44,19 @@ test("a border traced twice is one state line, and a strait stays water", () => 
   assert.equal(between("NB", "PE", own.borders), 0);
   assert.equal(between("NS", "PE", own.borders), 0);
   assert.equal(between("JP", "KR", own.borders), 0);
+  const beside = (a: string, b: string) => edges.filter((s) => (s.places[0] === a && s.beside === b) || (s.places[0] === b && s.beside === a)).length;
+  assert.equal(beside("NB", "PE"), 0);
+  assert.equal(beside("NS", "PE"), 0);
+  assert.equal(beside("JP", "KR"), 0);
+});
+
+test("a merged country has no coast down the gap between its parts", () => {
+  const uk = new Set(["EN", "SL", "WL", "NI", "CW"]);
+  const merged = classifyMesh(edges, (id) => (uk.has(id) ? "EN" : id), true);
+  const gapCoast = merged.coast.filter((s) => s.places[0] === "EN" && (s.beside === "SL" || s.beside === "WL" || s.beside === "CW"));
+  assert.equal(gapCoast.length, 0);
+  const raw = edges.filter((s) => s.places[0] === "EN" && s.beside === "SL").length;
+  assert.ok(raw > 0, `England still runs beside Scotland (${raw})`);
+  // Northern Ireland is an island: the Irish Sea is not a land border
+  assert.equal(edges.filter((s) => s.places[0] === "EN" && s.beside === "NI").length, 0);
 });

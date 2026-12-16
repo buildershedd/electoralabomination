@@ -40,7 +40,7 @@ import { splitStateLines } from "../engine/splitlines.ts";
 import { getState, useApp, update } from "../state/store.ts";
 import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes, getAdmin, ensurePlace, provider } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
-import { countyPaths, editedStateLines, expandedLines } from "./mapdraw.ts";
+import { countyPaths, editedStateLines, expandedBridges, expandedLines } from "./mapdraw.ts";
 import { editedShapes } from "./editedShapes.ts";
 import { akMove, EXP, EXP_WORLD, hiMove, movePath, moveRect, SPECKS, usWorld } from "./GeoMap.tsx";
 import { fmt, localParty, pct, placeNameOwn, t } from "../i18n/core.ts";
@@ -778,6 +778,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       ctx.globalAlpha = 1;
       // the same rule as a US state line: only where the owner changes, and a coast on the outside
       const hold = (id: string) => expandedOwner(draft, id, "*") || "";
+      ctx.lineCap = "butt";
+      for (const br of expandedBridges(hold)) {
+        ctx.strokeStyle = fillOf(br.owner);
+        ctx.lineWidth = 18;
+        ctx.stroke(br.path);
+      }
       const xl = expandedLines(hold, sea);
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.6 / scale;

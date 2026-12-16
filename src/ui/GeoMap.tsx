@@ -19,7 +19,7 @@ import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
 import { addSmooth, cityTier, roadStrokes } from "./maproads.ts";
 import { editedShapes } from "./editedShapes.ts";
-import { clipRing, countyPaths, editedStateLines, expandedLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
+import { clipRing, countyPaths, editedStateLines, expandedBridges, expandedLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { setExpandedPlaces } from "../engine/xmesh.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
@@ -866,6 +866,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const f = entityFill(e, run.parties, th);
         items.push({ path: p.path, id: pick, fill: !selected || selected === p.id ? f : faded(f, th) });
       });
+      // close the crack where one land border was traced twice, when one state holds both sides
+      const hold = (id: string) => (settings.borders ? expandedOwner(settings.borders, id, "*") || "" : id);
+      for (const br of expandedBridges(hold)) {
+        const ee = byId.get(br.owner);
+        const f = entityFill(ee, run.parties, th);
+        items.push({ path: br.path, id: -1, fill: !selected || selected === br.owner ? f : faded(f, th), grow: 18 });
+      }
       items.push(...districtItems);
       return { items, index, xCounties, pieces };
     }
