@@ -3,7 +3,7 @@
 //
 //   node tools/publish-data.mjs [repo URL] [version folder]
 //
-// Defaults: https://github.com/buildershedd/electoralabomination-data.git, folder v1. The files go
+// Defaults: https://github.com/buildershedd/electoralabomination-data.git, folder v2 (v1 is the data for 3.5.x and before). The files go
 // into <folder>/ on the repo's main branch; Pages serves them at
 // https://buildershedd.github.io/electoralabomination-data/<folder>/. Bump the folder (v2, …) when a
 // data format changes, and point .env.production at it, so older deploys keep their own data.
@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const repo = process.argv[2] ?? "https://github.com/buildershedd/electoralabomination-data.git";
-const folder = process.argv[3] ?? "v1";
+const folder = process.argv[3] ?? "v2";
 const DIRS = ["mb", "g", "p", "xd", "h"];
 
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, stdio: "inherit" });
