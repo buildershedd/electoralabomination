@@ -506,3 +506,71 @@
   :root[data-family="adwaita"] .statepanel { top: 70px; max-height: calc(100dvh - 86px); }
 }
 :root:is([data-family="material"], [data-kin="android"]) .opts.two .opt { padding: 10px 12px; }
+
+/* ---------- Liquid Glass: the native Mac app's window (3.6) ----------
+   A unified toolbar; the settings in a sidebar down the left; the map in the middle, filling the
+   window; the results in an inspector down the right. The sidebar and the map stay put while the
+   inspector scrolls, as the Mac app's panes do. */
+@media (min-width: 1000px) {
+  :root[data-family="glass"] { --mac-bar: 52px; --mac-side: clamp(300px, 22vw, 380px); --mac-insp: clamp(320px, 24vw, 420px); --mac-pane: color-mix(in srgb, var(--panel) 72%, transparent); }
+  :root[data-family="glass"] body { padding-top: var(--mac-bar); }
+  :root[data-family="glass"] header.masthead {
+    position: fixed; inset: 0 0 auto 0; z-index: 60; height: var(--mac-bar); margin: 0; padding: 0 14px 0 calc(var(--mac-side) + 12px);
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 14px; max-width: none;
+    background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  :root[data-family="glass"] header.masthead .mast-text { display: flex; flex-direction: column; gap: 0; min-width: 0; flex: 1 1 auto; }
+  :root[data-family="glass"] header.masthead h1 { font-size: 15px; line-height: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :root[data-family="glass"] header.masthead p { font-size: 11.5px; line-height: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
+  :root[data-family="glass"] header.masthead .display { flex: 0 1 auto; margin: 0; gap: 8px; flex-wrap: nowrap; }
+  :root[data-family="glass"] header.masthead .display select { min-height: 28px; height: 28px; padding-block: 0; font-size: 13px; max-width: 200px; }
+  /* the sidebar button sits where the Mac's does: in the toolbar over the sidebar */
+  :root[data-family="glass"] header.masthead .view-btns { position: fixed; top: 10px; left: 12px; z-index: 61; }
+  :root[data-family="glass"] header.masthead .view-btns button { width: 32px; height: 32px; }
+  :root[data-family="glass"] .top-plain, :root[data-family="glass"] .top-stack .sticky-bar { display: none !important; }
+
+  :root[data-family="glass"] main.layout {
+    max-width: none; margin: 0; padding: 0; gap: 0; align-items: start;
+    grid-template-columns: var(--mac-side) minmax(0, 1fr) var(--mac-insp); grid-auto-flow: row dense;
+  }
+  :root[data-family="glass"] main.layout > .results.top, :root[data-family="glass"] main.layout > .results.top > .mapsec { display: contents; }
+  /* sidebar */
+  :root[data-family="glass"] main.layout > .ballot {
+    grid-column: 1; grid-row: 1 / span 40; position: sticky; top: var(--mac-bar); height: calc(100dvh - var(--mac-bar)); max-height: none;
+    margin: 0; border-radius: 0; border: 0; border-right: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+    background: var(--mac-pane); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%); box-shadow: none; overflow-y: auto;
+  }
+  :root[data-family="glass"] main.layout > .ballot .ballot-top { display: none; }
+  :root[data-family="glass"] main.layout > .ballot .contest legend, :root[data-family="glass"] main.layout > .ballot .contest-head { font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; }
+  /* the map, filling the middle */
+  :root[data-family="glass"] main.layout > .results.top > .mapsec > .map-col {
+    grid-column: 2; grid-row: 1 / span 40; position: sticky; top: var(--mac-bar); height: calc(100dvh - var(--mac-bar)); padding: 12px 16px 16px;
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  }
+  :root[data-family="glass"] .map-col .map-tools { justify-content: center; }
+  :root[data-family="glass"] .map-col .mapview { flex: 1 1 auto; min-height: 0; border-radius: 12px; }
+  /* the inspector: headline, seats, the open state, the tallies */
+  :root[data-family="glass"] main.layout > .results.top > .summary,
+  :root[data-family="glass"] main.layout > .results.top > .mapsec > .statepanel,
+  :root[data-family="glass"] main.layout > .results.bottom,
+  :root[data-family="glass"] main.layout > .results.top > :not(.summary, .mapsec) {
+    grid-column: 3; margin: 0; padding: 16px 18px; background: var(--mac-pane); border-radius: 0; box-shadow: none;
+    border: 0; border-left: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  :root[data-family="glass"] main.layout > .results.top > .summary { grid-row: 1; padding-top: 18px; }
+  :root[data-family="glass"] main.layout > .results.top > .summary .finding { font-size: 22px; line-height: 27px; }
+  :root[data-family="glass"] main.layout > .results.top > .summary .finding-sub { font-size: 13px; }
+  :root[data-family="glass"] main.layout > .results.top > .mapsec > .statepanel { grid-row: 2; position: static; max-height: none; }
+  :root[data-family="glass"] main.layout > .results.bottom { grid-row: 3 / span 37; align-self: stretch; min-height: calc(100dvh - var(--mac-bar)); display: grid; gap: 18px; align-content: start; }
+  :root[data-family="glass"] main.layout > .results.bottom :is(.chamber, .coalition, .about, .canvass) { background: none; border: 0; box-shadow: none; padding: 0; }
+  :root[data-family="glass"] footer.site-dl { margin-left: var(--mac-side); }
+  /* with the sidebar closed, the map takes its place */
+  :root[data-family="glass"] main.layout.no-ballot { grid-template-columns: minmax(0, 1fr) var(--mac-insp) !important; }
+  :root[data-family="glass"] main.layout.no-ballot > .results.top > .mapsec > .map-col { grid-column: 1 !important; }
+  :root[data-family="glass"] main.layout.no-ballot > .results.top > .summary,
+  :root[data-family="glass"] main.layout.no-ballot > .results.top > .mapsec > .statepanel,
+  :root[data-family="glass"] main.layout.no-ballot > .results.bottom { grid-column: 2 !important; }
+  :root[data-family="glass"] main.layout.no-ballot > .ballot-reopen { display: none; }
+  :root[data-family="glass"] main.layout.no-ballot ~ footer.site-dl, :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 56px; }
+}
