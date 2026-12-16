@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Claude: 3.6 finished (templates, real leans, globe editor, version)
+
+- Old saves convert to 3.6: an Expanded save becomes a custom map of the 3.5 places (`LEGACY_PLACES`); the premade Expanded ("x") district bundles are no longer used (removed from the web artifact, still in the repo).
+- Government templates: UK joins each country into one place via a hidden border edit (`src/engine/govMap.ts`); Germany sets MMP/5% and, on the German map at 598 seats, uses the real 299 constituencies (`public/w/dewk.json`, `sim.realDistricts`). UK real constituencies are NOT used: parishes are too coarse in cities (444/543 English seats contain one), see `public/ukc.json`.
+- Real-vote leans: Britain 2024 GE by constituency (`tools/gen-uk-leans`), Germany 2025 by Wahlkreis (`tools/gen-de-leans`), EU countries by their last national election (`tools/gen-world/eu_leans.py`), China by GDP per head and crowding (`tools/gen-world/china.py`).
+- Flat view is Mercator; the borders editor opens on a globe (whole places/countries), Classic for counties and precincts. Main menu replaces the region select; tagline removed.
+- Version 3.6 everywhere (npm 3.6.0, Android 25, Mac build 21), release notes in all catalogs. Web artifact republished with the full world data.
+
 ## 2026-12-16 — Claude: 3.6 world map, regions, views, main menu
 
 - World places: `tools/gen-world` (README in build.py docstring) builds 633 places into `public/w/` (bundles + `geo.json`), also on the data repo at `v2/w/`. Places are `kind: "expanded"` with `world: true` (`src/data/world.ts`), in Equal Earth units (scale 2000, translate 12000,4000).
