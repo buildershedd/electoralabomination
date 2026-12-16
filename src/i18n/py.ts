@@ -1543,4 +1543,5 @@ export const py: Catalog = {
   "menu.customD": "Cóng shì jiè dì tú xuǎn guó jiā, zhōu hé shěng",
   "menu.open": "Zhǔ cài dān",
   "menu.start": "Kāi shǐ",
+  "menu.back": "Fǎn huí",
 };

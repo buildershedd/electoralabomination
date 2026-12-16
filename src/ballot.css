@@ -1149,3 +1149,16 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 .bd-check { display: flex; align-items: center; gap: 6px; padding: 2px 6px 4px 28px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
 .bd-check input { margin: 0; accent-color: var(--focus); }
+
+/* 3.6 main menu */
+.main-menu { position: fixed; inset: 0; z-index: 200; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); display: grid; place-items: center; overflow: auto; padding: 24px; }
+.mm-card { width: min(960px, 100%); background: var(--panel); color: var(--ink); border: 1px solid var(--line); padding: 24px 28px; }
+.mm-card h1 { margin: 0 0 4px; font-size: 28px; }
+.mm-lead { margin: 0 0 18px; color: var(--ink-2); }
+.mm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.mm-opt { display: grid; gap: 4px; text-align: start; padding: 14px; border: 1px solid var(--line); background: var(--bg); color: inherit; cursor: pointer; font: inherit; }
+.mm-opt:hover, .mm-opt:focus-visible { border-color: var(--ink); }
+.mm-opt span { font-size: 13px; color: var(--ink-2); }
+.mm-own { border-style: dashed; }
+.mm-actions { display: flex; justify-content: space-between; margin-top: 12px; }
+.mm-actions button { padding: 8px 16px; font: inherit; }

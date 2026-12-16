@@ -102,6 +102,8 @@ export interface Settings {
   region?: import("../data/regions.ts").Region;
   /** 3.6: how districts are drawn: US (seats per state, districts inside it), UK (no state lines, equal constituencies), Germany (states, half by list) */
   gov?: Gov;
+  /** 3.6: the places of a map made in the main menu (region "custom") */
+  customPlaces?: string[];
   /** 0 = no two-party squeeze, 1 = real world, 2 = double */
   majorEffect: number;
   /** Electoral College winner-take-all: split Maine & Nebraska by district (real rules) */

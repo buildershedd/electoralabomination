@@ -1,6 +1,7 @@
 import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
+import MainMenu from "./MainMenu.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { classicOnly, regionOf, worldOnly } from "../data/regions.ts";
 import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
@@ -77,6 +78,13 @@ export default function App() {
   const nonce = useApp((s) => s.nonce);
   const g = useGeo();
   const prefs = usePrefs();
+  // 3.6: the main menu opens with the app (not when a shared link opened a map)
+  const [menu, setMenu] = useState(() => !location.hash.slice(1));
+  useEffect(() => {
+    const open = () => setMenu(true);
+    window.addEventListener("ea:mainmenu", open);
+    return () => window.removeEventListener("ea:mainmenu", open);
+  }, []);
   const base = useMemo(() => {
     if (nonce !== lastNonce) {
       lastNonce = nonce;
@@ -281,6 +289,7 @@ export default function App() {
 
   return (
     <RunCtx.Provider value={info}>
+      {menu && <MainMenu onClose={() => setMenu(false)} />}
       <header className="masthead">
         {ribbon && <Qat />}
         <div className="mast-text">

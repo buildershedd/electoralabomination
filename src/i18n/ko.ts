@@ -1543,4 +1543,5 @@ export const ko: Catalog = {
   "menu.customD": "세계 지도에서 나라, 주, 성을 고르세요",
   "menu.open": "메인 메뉴",
   "menu.start": "시작",
+  "menu.back": "뒤로",
 };

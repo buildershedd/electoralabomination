@@ -1556,4 +1556,5 @@ export const oe: Catalog = {
   "menu.customD": "Ceos land, rīcu and scīra of middangeardes mappan",
   "menu.open": "Hēafodgetæl",
   "menu.start": "Onginn",
+  "menu.back": "Eft",
 };

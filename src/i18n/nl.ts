@@ -1558,4 +1558,5 @@ export const nl: Catalog = {
   "menu.customD": "Kies landen, staten en provincies van de wereldkaart",
   "menu.open": "Hoofdmenu",
   "menu.start": "Beginnen",
+  "menu.back": "Terug",
 };

@@ -4,10 +4,24 @@
 import { ENTITIES } from "./base.ts";
 import { WORLD_BY_ID, WORLD_PLACES } from "./world.ts";
 
-export type Region = "usa" | "uk" | "de" | "na" | "eu" | "cn" | "world" | "legacy";
+export type Region = "usa" | "uk" | "de" | "na" | "eu" | "cn" | "world" | "legacy" | "custom";
 /** the menu, in order (legacy is listed only while it is the one in use) */
 export const REGIONS: readonly Region[] = ["usa", "uk", "de", "na", "eu", "cn", "world"];
-export const ALL_REGIONS: readonly Region[] = [...REGIONS, "legacy"];
+export const ALL_REGIONS: readonly Region[] = [...REGIONS, "legacy", "custom"];
+
+const sets = new Map<Region, ReadonlySet<string>>();
+
+// 3.6: a map made in the main menu: any places of the world map (US states by their ids)
+let custom: ReadonlySet<string> = new Set();
+const STATE_SET = new Set(ENTITIES.filter((e) => e.kind === "state").map((e) => e.id));
+/** Set the places of the custom map (the store calls this whenever the settings change). */
+export function setCustomPlaces(list: readonly string[] | undefined) {
+  const next = new Set(list ?? []);
+  if (next.size === custom.size && [...next].every((id) => custom.has(id))) return;
+  custom = next;
+  sets.delete("custom");
+}
+export const customPlaces = () => custom;
 export const isRegion = (v: unknown): v is Region => typeof v === "string" && (ALL_REGIONS as readonly string[]).includes(v);
 
 /** The region of some settings: a save from before 3.6 has none, only the Expanded flag. */
@@ -19,7 +33,7 @@ export function regionOf(s: { region?: Region | string; expanded?: boolean } | b
 }
 
 /** the region's map has the 50 states on it */
-export const hasUS = (r: Region) => r === "usa" || r === "na" || r === "legacy" || r === "world";
+export const hasUS = (r: Region) => r === "usa" || r === "na" || r === "legacy" || r === "world" || (r === "custom" && [...custom].some((id) => STATE_SET.has(id)));
 /** every place it has was on the 3.5 map (drawn in the classic map's own coordinates) */
 export const classicOnly = (r: Region) => r === "usa" || r === "na" || r === "legacy" || r === "uk";
 /** every place it has is a 3.6 world place (Equal Earth coordinates) */
@@ -29,7 +43,6 @@ const OLD = ENTITIES.filter((e) => e.kind === "expanded" && !e.world).map((e) =>
 const UK = ["EN", "SL", "WL", "NI", "CW"];
 const NOT_NA = new Set(["VE", "KR", "JP", "KP", "PH", "AS", "GU", "IE", "IS", ...UK]);
 
-const sets = new Map<Region, ReadonlySet<string>>();
 /** the extra (non-US-state) places in a region */
 export function regionPlaces(r: Region): ReadonlySet<string> {
   let s = sets.get(r);
@@ -58,6 +71,9 @@ export function regionPlaces(r: Region): ReadonlySet<string> {
       OLD.filter((id) => !NOT_NA.has(id)).forEach((id) => out.add(id));
       WORLD_PLACES.filter((p) => p.cont === "North America").forEach((p) => out.add(p.id));
       break;
+    case "custom":
+      custom.forEach((id) => STATE_SET.has(id) || out.add(id));
+      break;
     case "world":
       OLD.forEach((id) => out.add(id));
       WORLD_PLACES.forEach((p) => out.add(p.id));
@@ -71,6 +87,7 @@ export function regionPlaces(r: Region): ReadonlySet<string> {
 /** Is this place on the map in this region? (Added states, N1…, always are.) */
 export function inRegion(r: Region, e: { id: string; kind: string; fips?: string | null }): boolean {
   if (/^N\d+$/.test(e.id)) return true;
+  if (r === "custom" && e.kind === "state") return custom.has(e.id);
   if (e.kind === "state" || e.kind === "district") return hasUS(r);
   // Alaska and Hawaii before statehood are Expanded places with a FIPS code: on the maps with the US's extra places
   if (e.fips) return r === "legacy" || r === "na" || r === "world";

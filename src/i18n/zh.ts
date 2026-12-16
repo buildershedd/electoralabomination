@@ -1574,4 +1574,5 @@ export const zh: Catalog = {
   "menu.customD": "从世界地图选国家、州和省",
   "menu.open": "主菜单",
   "menu.start": "开始",
+  "menu.back": "返回",
 };

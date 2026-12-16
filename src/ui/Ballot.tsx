@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { REGIONS, regionOf, type Region } from "../data/regions.ts";
+import { regionOf, type Region } from "../data/regions.ts";
 import { chooseGov, govNote } from "./gov.ts";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
@@ -403,14 +403,10 @@ export default function Ballot() {
 
       <Contest id="places" title={t("places.q")}>
         <div className="sub-row region-row">
-          <label className="sub-label" htmlFor="region">{t("region.label")}</label>
-          <select id="region" value={regionOf(s)} onChange={(e) => chooseRegion(e.target.value as Region)}>
-            {[...REGIONS, ...(regionOf(s) === "legacy" ? (["legacy"] as const) : [])].map((r) => (
-              <option key={r} value={r}>{t(`region.${r}` as Key)}</option>
-            ))}
-          </select>
+          <b>{regionOf(s) === "custom" ? t("menu.custom") : t(`region.${regionOf(s)}` as Key)}</b>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>{t("menu.open")}</button>
         </div>
-        <p className="sub-note">{t(`region.${regionOf(s)}.d` as Key)}</p>
+        {regionOf(s) !== "custom" && <p className="sub-note">{t(`region.${regionOf(s)}.d` as Key)}</p>}
       </Contest>
 
       {s.chamber === "house" && (

@@ -1555,4 +1555,5 @@ export const fr: Catalog = {
   "menu.customD": "Choisissez des pays, États et provinces sur la carte du monde",
   "menu.open": "Menu principal",
   "menu.start": "Commencer",
+  "menu.back": "Retour",
 };

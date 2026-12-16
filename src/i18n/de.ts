@@ -1555,4 +1555,5 @@ export const de: Catalog = {
   "menu.customD": "Beliebige Länder, Staaten und Provinzen aus der Weltkarte wählen",
   "menu.open": "Hauptmenü",
   "menu.start": "Start",
+  "menu.back": "Zurück",
 };

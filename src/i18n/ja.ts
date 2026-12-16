@@ -1543,4 +1543,5 @@ export const ja: Catalog = {
   "menu.customD": "世界地図から国・州・省を選ぶ",
   "menu.open": "メインメニュー",
   "menu.start": "始める",
+  "menu.back": "戻る",
 };

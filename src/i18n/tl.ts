@@ -1543,4 +1543,5 @@ export const tl: Catalog = {
   "menu.customD": "Pumili ng mga bansa, estado at lalawigan sa mapa ng mundo",
   "menu.open": "Pangunahing menu",
   "menu.start": "Simulan",
+  "menu.back": "Bumalik",
 };

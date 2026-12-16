@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { regionOf } from "../data/regions.ts";
+import { regionOf, setCustomPlaces } from "../data/regions.ts";
 import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
@@ -29,6 +29,8 @@ const STORAGE_KEY = "electoral-abomination:v2";
 let state: AppState = { settings: DEFAULT_SETTINGS, selected: null, past: [], nonce: 0 };
 const listeners = new Set<() => void>();
 const emit = () => {
+  // 3.6: the custom map's places live beside the settings (data/regions.ts reads them)
+  if (state.settings.region === "custom") setCustomPlaces(state.settings.customPlaces);
   setPlaceLabels(state.settings.borders);
   listeners.forEach((l) => l());
 };
@@ -321,6 +323,10 @@ function sanitize(raw: unknown): Settings | null {
   delete merged.homeSwing;
   // 3.6: the region menu. A save from before it has only the Expanded flag (the 3.5 Expanded map is "legacy").
   merged.region = regionOf(merged);
+  if (merged.region === "custom") {
+    merged.customPlaces = Array.isArray(merged.customPlaces) ? merged.customPlaces.filter((x: unknown) => typeof x === "string") : [];
+    setCustomPlaces(merged.customPlaces);
+  } else merged.customPlaces = undefined;
   merged.expanded = merged.region !== "usa";
   if (merged.gov !== "uk" && merged.gov !== "de") merged.gov = undefined;
   // custom sizes and the map controls are gone: old links snap to the nearest offered size

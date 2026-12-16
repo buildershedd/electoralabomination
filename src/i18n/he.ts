@@ -1555,4 +1555,5 @@ export const he: Catalog = {
   "menu.customD": "בחרו ארצות, מדינות ומחוזות ממפת העולם",
   "menu.open": "תפריט ראשי",
   "menu.start": "התחלה",
+  "menu.back": "חזרה",
 };

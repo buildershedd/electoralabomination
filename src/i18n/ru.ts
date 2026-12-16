@@ -1555,4 +1555,5 @@ export const ru: Catalog = {
   "menu.customD": "Вы́берите стра́ны, шта́ты и прови́нции на ка́рте ми́ра",
   "menu.open": "Гла́вное меню́",
   "menu.start": "Нача́ть",
+  "menu.back": "Наза́д",
 };

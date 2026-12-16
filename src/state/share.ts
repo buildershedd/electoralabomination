@@ -59,6 +59,7 @@ const KEY: Record<string, string> = {
   expanded: "x",
   region: "rg",
   gov: "gv",
+  customPlaces: "cp",
   majorEffect: "m",
   splitMeNe: "n",
   parties: "p",
@@ -216,6 +217,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   // the region is written whenever it isn't what the Expanded flag alone means to an older build
   if (s.region && s.region !== (s.expanded ? "legacy" : "usa")) put("region", s.region);
   if (s.gov && s.gov !== "us") put("gov", s.gov);
+  if (s.region === "custom" && s.customPlaces?.length) put("customPlaces", s.customPlaces);
   if (s.majorEffect !== DEFAULT_SETTINGS.majorEffect) put("majorEffect", s.majorEffect);
   if (s.splitMeNe !== DEFAULT_SETTINGS.splitMeNe) put("splitMeNe", bit(s.splitMeNe));
   if (template) put("template", template);

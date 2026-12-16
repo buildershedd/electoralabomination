@@ -43,7 +43,13 @@ function features(src: WorldGeoFeature[]): Feature<Geometry>[] {
 const GRAT = geoGraticule10();
 const SPHERE = { type: "Sphere" } as const;
 
-export default function WorldCanvas({ mode }: { mode: WorldMode }) {
+/** Picking places for a map of one's own (the main menu): chosen places are filled, a click toggles one. */
+export interface WorldPick {
+  chosen: ReadonlySet<string>;
+  toggle: (id: string, whole: boolean) => void;
+}
+
+export default function WorldCanvas({ mode, pickMode }: { mode: WorldMode; pickMode?: WorldPick }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
@@ -64,7 +70,7 @@ export default function WorldCanvas({ mode }: { mode: WorldMode }) {
     const us = hasUS(region);
     return (id: string) => (us && STATE_IDS.has(id)) || ids.has(id);
   }, [region]);
-  const mine = useMemo(() => feats.filter((f) => onMap(String(f.properties?.abbr))), [feats, onMap]);
+  const mine = useMemo(() => (pickMode ? feats : feats.filter((f) => onMap(String(f.properties?.abbr)))), [feats, onMap, pickMode]);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -81,7 +87,7 @@ export default function WorldCanvas({ mode }: { mode: WorldMode }) {
   }, [mode]);
 
   // a new region or mode starts framed on the region's places
-  const fitKey = `${region}|${mode}|${mine.length}`;
+  const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}`;
   const lastFit = useRef("");
   if (lastFit.current !== fitKey && mine.length) {
     lastFit.current = fitKey;
@@ -112,6 +118,7 @@ export default function WorldCanvas({ mode }: { mode: WorldMode }) {
   };
 
   const fillOf = (id: string): string | CanvasPattern => {
+    if (pickMode) return pickMode.chosen.has(id) ? th.c.focus : th.map.fadedTile;
     const holder = settings.borders ? expandedOwner(settings.borders, id, "*") : id;
     const f = entityFill(holder ? byId.get(holder) : undefined, run.parties, th);
     return f as string | CanvasPattern;
@@ -264,7 +271,8 @@ export default function WorldCanvas({ mode }: { mode: WorldMode }) {
       const id = idAt(x, y);
       if (id) {
         uiSound("click");
-        select(id);
+        if (pickMode) pickMode.toggle(id, e.shiftKey || e.altKey);
+        else select(id);
       }
     }
   };
@@ -296,7 +304,7 @@ export default function WorldCanvas({ mode }: { mode: WorldMode }) {
   const tipBody = (id: string): ReactNode => {
     const e = byId.get(settings.borders ? (expandedOwner(settings.borders, id, "*") || id) : id);
     const name = placeName(id, NAMES.get(id) ?? id);
-    if (!e) return <b>{name}</b>;
+    if (!e || pickMode) return <b>{name}</b>;
     const order = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 3);
     return (
       <>

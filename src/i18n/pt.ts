@@ -1558,4 +1558,5 @@ export const pt: Catalog = {
   "menu.customD": "Escolha países, estados e províncias do mapa-múndi",
   "menu.open": "Menu principal",
   "menu.start": "Começar",
+  "menu.back": "Voltar",
 };

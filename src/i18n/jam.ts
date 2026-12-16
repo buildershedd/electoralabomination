@@ -1560,4 +1560,5 @@ export const jam: Catalog = {
   "menu.customD": "Choose any countries, states and provinces from the world map",
   "menu.open": "Main menu",
   "menu.start": "Start",
+  "menu.back": "Bak",
 };

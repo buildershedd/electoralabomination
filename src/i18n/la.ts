@@ -1557,4 +1557,5 @@ export const la: Catalog = {
   "menu.customD": "Terras, civitates et provincias ex tabula orbis elige",
   "menu.open": "Index primus",
   "menu.start": "Incipe",
+  "menu.back": "Redi",
 };
