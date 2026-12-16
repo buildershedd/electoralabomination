@@ -45,6 +45,8 @@ export const jam: Catalog = {
   "map.region": "Map",
   "map.layer": "Map lieya",
   "map.states": "Staat dem",
+  "map.globe": "Globe",
+  "map.flat": "Flat",
   "map.counties": "Kounti dem",
   "map.districts": "Distrik dem",
   "map.cities": "Siti dem",

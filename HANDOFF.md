@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: the election map is a globe
+
+- The states map is drawn again from longitude and latitude, not from the inset boxes. It opens as a globe (drag to spin, scroll to zoom). Flat lays the same land out as a rectangle. The buttons are Globe and Flat on the map.
+- US states come from the Census outlines. The 79 added places come from `src/data/expandedGeo.json`. The rest of the world is a quiet country backdrop (`src/data/countries110m.json`), and it goes away when land in no state is shown as water. A line is drawn only where two different states already share an edge. A strait is not a line. A merged country is one colour with no line between its parts. An island that had been traced the wrong way (Ireland, the Bahamas, and others) was filling the whole ocean; it is the island again.
+- Counties, districts, an open state, and the borders editor still use the close-up map. Those shapes are precincts, not longitude and latitude. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
+- Checked with `tsc --noEmit`, `test-ea/sphere.test.ts` and `test-ea/i18n.test.ts`. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: land borders outside the US are one shared edge
 
 - A provincial border that was one long edge on one side and the same line split into pieces on the other (Alberta–Saskatchewan, Saskatchewan–Manitoba, and the other long borders) now shares those vertices (`splitCollinear` in `src/engine/xmesh.ts`). The mesh treats it as one state line, the way a US county line is one arc. The fill uses those same outlines, so the provinces meet. The white gap is that line. Black is the coast. A strait is not joined: Prince Edward Island, Japan and Korea, the Gulf of Fonseca.

@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { geoArea, geoContains } from "d3-geo";
+import { buildSphereLand } from "../src/ui/sphereLand.ts";
+
+const land = buildSphereLand(
+  JSON.parse(readFileSync(new URL("../node_modules/us-atlas/states-10m.json", import.meta.url), "utf8")),
+  JSON.parse(readFileSync(new URL("../src/data/expandedGeo.json", import.meta.url), "utf8")),
+  JSON.parse(readFileSync(new URL("../src/data/countries110m.json", import.meta.url), "utf8")),
+);
+
+const between = (a: string, b: string) => land.edges.filter((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a)).length;
+
+test("the globe is the states, the added places, and a world behind them", () => {
+  assert.equal(land.places.filter((p) => p.kind === "us").length, 51);
+  assert.equal(land.places.filter((p) => p.kind === "exp").length, 79);
+  assert.ok(land.countries.length > 100);
+});
+
+test("a land border is a shared edge, and a strait is not", () => {
+  assert.ok(between("AB", "SK") > 10, "Alberta and Saskatchewan");
+  assert.ok(between("SK", "MB") > 10, "Saskatchewan and Manitoba");
+  assert.ok(between("EN", "SL") > 10, "England and Scotland");
+  assert.ok(between("EN", "WL") > 10, "England and Wales");
+  assert.equal(between("NS", "PE"), 0, "Northumberland Strait");
+  assert.equal(between("NB", "PE"), 0, "Northumberland Strait");
+  assert.equal(between("JP", "KR"), 0, "Korea Strait");
+  assert.equal(between("NI", "IE"), 0, "Irish Sea");
+  assert.equal(between("EN", "NI"), 0, "Irish Sea");
+});
+
+test("an island is the island, not the ocean around it", () => {
+  for (const p of land.places) assert.ok(geoArea(p.feature) < 2 * Math.PI, p.id);
+  const ie = land.places.find((p) => p.id === "IE")!;
+  const en = land.places.find((p) => p.id === "EN")!;
+  assert.ok(geoArea(ie.feature) < 0.2, "Ireland");
+  assert.ok(geoArea(en.feature) < 1, "England");
+  assert.equal(geoContains(ie.feature, [-8, 53]), true);
+  assert.equal(geoContains(en.feature, [-8, 53]), false);
+});
+
+test("a place contains its own land and not the neighbour across a border", () => {
+  const ab = land.places.find((p) => p.id === "AB")!;
+  const sk = land.places.find((p) => p.id === "SK")!;
+  const tx = land.places.find((p) => p.id === "TX")!;
+  assert.equal(geoContains(ab.feature, [-113.5, 53.9]), true);
+  assert.equal(geoContains(sk.feature, [-113.5, 53.9]), false);
+  assert.equal(geoContains(tx.feature, [-99.5, 31.5]), true);
+});

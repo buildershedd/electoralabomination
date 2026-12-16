@@ -43,6 +43,8 @@ export const pt: Catalog = {
   "map.region": "Mapa",
   "map.layer": "Camada do mapa",
   "map.states": "Estados",
+  "map.globe": "Globo",
+  "map.flat": "Plano",
   "map.counties": "Condados",
   "map.districts": "Distritos",
   "map.cities": "Cidades",

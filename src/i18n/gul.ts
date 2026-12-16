@@ -42,6 +42,8 @@ export const gul: Catalog = {
   "map.region": "De map",
   "map.layer": "De map layer",
   "map.states": "State dem",
+  "map.globe": "Globe",
+  "map.flat": "Flat",
   "map.counties": "County dem",
   "map.districts": "District dem",
   "map.cities": "City dem",

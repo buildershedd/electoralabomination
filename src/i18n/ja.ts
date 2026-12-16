@@ -42,6 +42,8 @@ export const ja: Catalog = {
   "map.region": "地図",
   "map.layer": "地図の階層",
   "map.states": "州",
+  "map.globe": "地球儀",
+  "map.flat": "平面",
   "map.counties": "郡",
   "map.districts": "選挙区",
   "map.cities": "都市",

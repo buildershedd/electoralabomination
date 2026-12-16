@@ -42,6 +42,8 @@ export const tl: Catalog = {
   "map.region": "Mapa",
   "map.layer": "Patong ng mapa",
   "map.states": "Mga estado",
+  "map.globe": "Globo",
+  "map.flat": "Patag",
   "map.counties": "Mga county",
   "map.districts": "Mga distrito",
   "map.cities": "Mga lungsod",

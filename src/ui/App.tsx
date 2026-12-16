@@ -2,6 +2,7 @@ import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
 import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
+import SphereMap from "./SphereMap.tsx";
 import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { loadGeo } from "../state/geostore.ts";
@@ -172,7 +173,7 @@ export default function App() {
                 ) : null}
               </div>
               {geoOk ? (
-                <GeoMap layer={effLayer} />
+                !selected && effLayer === "states" ? <SphereMap /> : <GeoMap layer={effLayer} />
               ) : g.status === "failed" ? (
                 <div className="map-failed" role="alert">
                   <p>

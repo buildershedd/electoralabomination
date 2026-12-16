@@ -44,6 +44,8 @@ export const sco: Catalog = {
   "map.region": "Map",
   "map.layer": "Map layer",
   "map.states": "States",
+  "map.globe": "Globe",
+  "map.flat": "Flat",
   "map.counties": "Coonties",
   "map.districts": "Destricts",
   "map.cities": "Ceeties",

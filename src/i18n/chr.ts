@@ -43,6 +43,8 @@ export const chr: Catalog = {
   "map.region": "ᏗᏟᎶᏍᏗ",
   "map.layer": "ᏗᏟᎶᏍᏗ ᎤᏅᏗ",
   "map.states": "ᏍᏔᏏ",
+  "map.globe": "ᎡᎶᎯ",
+  "map.flat": "ᎤᏩᏌᏃ",
   "map.counties": "ᎧᎤᏂᏘ",
   "map.districts": "ᏗᏅᏥ",
   "map.cities": "ᏗᎦᏚᎲ ᎤᏔᎾ",

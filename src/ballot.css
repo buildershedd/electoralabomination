@@ -118,7 +118,8 @@ td.strong { font-weight: 800; }
 .mapview { position: relative; border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); overflow: hidden; }
 .mapview canvas { display: block; }
 .mapview .map-hl { position: absolute; left: 0; top: 0; pointer-events: none; }
-.mapview canvas.pick { cursor: pointer; }
+.mapview canvas.globe { cursor: grab; touch-action: none; }
+.mapview canvas.globe:active { cursor: grabbing; }
 .map-ctl { position: absolute; inset: 8px 8px auto 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
 .map-ctl > * { pointer-events: auto; }
 .map-mode { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
