@@ -21,7 +21,7 @@ Every stylesheet must be linked in `src/routes/__root.tsx` **and** listed in `mo
 
 `applyTheme` sets:
 
-- `data-theme`: the theme id (`glass-dark`, `holo-light`…).
+- `data-theme`: the theme id (`glass-dark`, `material-dark`…).
 - `data-family`: the id without `-dark` / `-light` (`glass`, `holo`), so one rule covers both halves.
 - `data-mode`: `light` or `dark`.
 - `data-kit`: present for themes built on the shared control kit.

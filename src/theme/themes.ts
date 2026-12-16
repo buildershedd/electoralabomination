@@ -5,7 +5,7 @@ import type { Key } from "../i18n/core.ts";
 import { BUILTIN } from "./builtin.ts";
 import { styleToTheme } from "./stylemap.ts";
 
-export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "holo" | "holo-light" | "marshmallow" | "marshmallow-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
+export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "holo" | "marshmallow" | "marshmallow-dark" | "adwaita" | "adwaita-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
 /** "auto", a built-in theme, or a loaded theme file's theme ("style:" and its id) */
 export type ThemePick = ThemeId | "auto" | `style:${string}`;
 
@@ -76,6 +76,8 @@ export interface MapLook {
 /** The built-in themes, from their .elabstyle fields (builtin.ts). */
 export const THEMES: Theme[] = BUILTIN.map((b) => styleToTheme(b));
 export const THEME_BY_ID = new Map(THEMES.map((x) => [x.id, x]));
+// Holo lost its light half in 3.6: a saved theme file built on it gets Holo
+THEME_BY_ID.set("holo-light" as ThemeId, THEME_BY_ID.get("holo")!);
 /** Picker order (Match device first). */
 export const THEME_PICKS: { id: ThemePick; label: Key }[] = [{ id: "auto", label: "theme.auto" }, ...THEMES.filter((x) => !x.hidden).map((x) => ({ id: x.id, label: x.label }))];
 

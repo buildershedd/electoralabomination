@@ -19,19 +19,9 @@
   --holo: #33b5e5; --holo-dk: #0099cc; --holo-btn: #2b2b2b; --holo-btn-edge: #3f3f3f;
   --focus: #33b5e5;
 }
-:root[data-kin][data-family="holo"][data-mode="light"] {
-  --md-primary: #0099cc; --md-on-primary: #ffffff; --md-primary-container: #c5ebf8; --md-on-primary-container: #000000;
-  --md-secondary: #0099cc; --md-secondary-container: #c5ebf8; --md-on-secondary-container: #000000;
-  --md-surface: #f3f3f3; --md-s-lowest: #ffffff; --md-s-low: #ffffff; --md-s: #f8f8f8; --md-s-high: #ececec; --md-s-highest: #e2e2e2;
-  --md-on-surface: #000000; --md-on-variant: #5a5a5a; --md-outline: #9a9a9a; --md-outline-variant: #d6d6d6;
-  --md-e3: 0 0 0 1px #33b5e5, 0 6px 18px rgba(0, 0, 0, 0.25);
-  --holo-btn: #e4e4e4; --holo-btn-edge: #c4c4c4;
-  --focus: #0099cc;
-}
 /* square corners everywhere except the things that were round */
 :root[data-kin][data-family="holo"] :not(.avatar, .night-dot, .lv-badge, .rt-dot, .rt-check, input[type="radio"] + .oval, .wiz-choice input[type="radio"]) { border-radius: 0 !important; }
 :root[data-kin][data-family="holo"] body { letter-spacing: 0; background: var(--md-surface) linear-gradient(var(--md-s-lowest), var(--md-surface) 320px) no-repeat; }
-:root[data-kin][data-family="holo"][data-mode="light"] body { background: var(--md-surface); }
 /* the action bar */
 :root[data-kin][data-family="holo"] .masthead { background: var(--md-s-high); border-bottom: 2px solid var(--holo); padding-block: 14px; }
 :root[data-kin][data-family="holo"] .masthead h1 { font: 300 26px/32px var(--font-head); }
@@ -243,29 +233,21 @@
 
 /* ── Holo ───────────────────────────────────────────────────────────────────── */
 :root[data-kin][data-family="holo"] { --holo-press: rgba(51, 181, 229, 0.6); --holo-act: rgba(0, 153, 204, 0.6); --holo-div: #333333; --size: 15px; }
-:root[data-kin][data-family="holo"][data-mode="light"] { --holo-press: rgba(51, 181, 229, 0.6); --holo-act: rgba(51, 181, 229, 0.45); --holo-div: #d4d4d4; }
 :root[data-kin][data-family="holo"] body { background: linear-gradient(#000000, #272d33) fixed; }
-:root[data-kin][data-family="holo"][data-mode="light"] body { background: linear-gradient(#e8e8e8, #ffffff) fixed; }
 /* buttons keep Holo's slight 2dp rounding (everything else stays square) */
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn, .ib-btn, .chip):not(.seg[role="radiogroup"] button, .wk-material .wiz-btn) { border-radius: 2px !important; }
 :root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
   min-height: 40px; padding: 0 16px; border: 0; background: linear-gradient(#3e3e3e, #333333); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.6); color: #ffffff;
 }
-:root[data-kin][data-family="holo"][data-mode="light"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
-  background: linear-gradient(#ebebeb, #dcdcdc); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 1px rgba(0, 0, 0, 0.25); color: #000000;
-}
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo-press) !important; color: inherit !important; box-shadow: none !important; }
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):focus-visible { outline: 2px solid var(--holo); outline-offset: 0; box-shadow: 0 0 6px rgba(51, 181, 229, 0.8) !important; }
 :root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .wiz-btn.default) { color: var(--holo); }
-/* the action bar: solid #222 on Holo Dark, light grey with a grey rule on Holo Light, title 18sp */
+/* the action bar: solid #222, title 18sp */
 :root[data-kin][data-family="holo"] .masthead { background: #222222; border-bottom: 0; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7); }
-:root[data-kin][data-family="holo"][data-mode="light"] .masthead { background: #e4e4e4; border-bottom: 1px solid #c6c6c6; box-shadow: none; }
 :root[data-kin][data-family="holo"] .masthead h1 { font: 400 20px/28px var(--font-head); }
 :root[data-kin][data-family="holo"] .sticky-bar { background: #222222; border-bottom: 0; }
-:root[data-kin][data-family="holo"][data-mode="light"] .sticky-bar { background: #e4e4e4; border-bottom: 1px solid #c6c6c6; }
 /* panels: Holo surfaces are flat, divided by list dividers */
 :root[data-kin][data-family="holo"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .ballot) { background: rgba(0, 0, 0, 0.35); box-shadow: inset 0 0 0 1px var(--holo-div); }
-:root[data-kin][data-family="holo"][data-mode="light"] :is(.mapview, .statepanel, .tallysec, .hemi, .canvass, .about, .coalition, .ballot) { background: #ffffff; }
 /* list rows: hairline dividers, pressed holo blue at 60%, the chosen row activated in the darker blue */
 :root[data-kin][data-family="holo"] .opts .opt { border-bottom: 1px solid var(--holo-div); min-height: 48px; }
 :root[data-kin][data-family="holo"] .opt:active { background: var(--holo-press); }
@@ -287,12 +269,10 @@
 :root[data-kin][data-family="holo"] input[type="checkbox"]:not(.opt input) {
   -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 0 6px; flex: none; border: 1px solid #8a8a8a; border-radius: 2px !important; background: rgba(0, 0, 0, 0.4); vertical-align: middle; cursor: pointer;
 }
-:root[data-kin][data-family="holo"][data-mode="light"] input[type="checkbox"]:not(.opt input) { border-color: #9a9a9a; background: #ffffff; }
 :root[data-kin][data-family="holo"] input[type="checkbox"]:not(.opt input):checked {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12.5l5 5L22 3' fill='none' stroke='%2333b5e5' stroke-width='3.4' stroke-linecap='square'/%3E%3C/svg%3E") 3px -3px / 22px 22px no-repeat, rgba(0, 0, 0, 0.4);
   filter: drop-shadow(0 0 2px rgba(51, 181, 229, 0.6));
 }
-:root[data-kin][data-family="holo"][data-mode="light"] input[type="checkbox"]:not(.opt input):checked { background-color: #ffffff; }
 /* radio buttons outside the option lists */
 :root[data-kin][data-family="holo"] input[type="radio"]:not(.opt input) {
   -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 0 6px; flex: none; border: 2px solid #8a8a8a; border-radius: 50% !important; background: transparent; vertical-align: middle;
@@ -300,12 +280,10 @@
 :root[data-kin][data-family="holo"] input[type="radio"]:not(.opt input):checked { background: radial-gradient(circle, var(--holo) 0 5px, transparent 5.5px); box-shadow: 0 0 6px rgba(51, 181, 229, 0.7); }
 /* dialogs: dark #282828 (white on Holo Light), blue 22sp title over a 2dp blue divider */
 :root[data-family="holo"] .wk-material.wiz { background: #282828; }
-:root[data-family="holo"][data-mode="light"] .wk-material.wiz { background: #ffffff; }
 :root[data-family="holo"] .wk-material :is(.wiz-head h2, .wiz-welcome-body h2) { font: 400 22px/30px var(--font-head); }
 :root[data-family="holo"] .wk-material .wiz-btn { min-height: 48px; border-radius: 0 !important; }
 :root[data-family="holo"] .wk-material .wiz-btn:active:not(:disabled) { background: var(--holo-press) !important; }
 :root[data-kin][data-family="holo"] .tip { background: #282828; border: 0; box-shadow: 0 0 0 1px #000, 0 4px 12px rgba(0, 0, 0, 0.7); }
-:root[data-kin][data-family="holo"][data-mode="light"] .tip { background: #ffffff; box-shadow: 0 0 0 1px #c6c6c6, 0 4px 12px rgba(0, 0, 0, 0.25); }
 /* scroll bars: Holo's 4dp grey bars */
 :root[data-kin][data-family="holo"] ::-webkit-scrollbar { width: 4px; height: 4px; }
 :root[data-kin][data-family="holo"] ::-webkit-scrollbar-thumb { background: rgba(190, 190, 190, 0.5); border-radius: 0; }
