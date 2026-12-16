@@ -1,9 +1,9 @@
 // 3.6: the flat and globe views of the election map. Every place is drawn in longitude and
-// latitude (public/w/geo.json: the world places, the 50 states and the 3.5 places): flat as Equal
+// latitude (public/w/geo.json: the world places, the 50 states and the 3.5 places): flat as Mercator
 // Earth, or on a globe that turns when dragged. Places on the map are coloured by their result;
 // the rest of the land is grey. Clicking a place opens it (its page draws its districts).
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { geoArea, geoBounds, geoCentroid, geoEqualEarth, geoGraticule10, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
+import { geoArea, geoBounds, geoCentroid, geoGraticule10, geoMercator, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionOf, regionPlaces } from "../data/regions.ts";
@@ -108,7 +108,7 @@ export default function WorldCanvas({ mode, pickMode }: { mode: WorldMode; pickM
       const v = view.current;
       return geoOrthographic().rotate([v.rot[0], v.rot[1]]).translate([W / 2, H / 2]).scale((Math.min(W, H) / 2 - 8) * v.k).clipAngle(90);
     }
-    const p = geoEqualEarth();
+    const p = geoMercator();
     if (!view.current) {
       p.fitExtent([[12, 12], [W - 12, H - 12]], fc);
       view.current = { k: p.scale(), rot: [0, 0], dx: p.translate()[0], dy: p.translate()[1] };
