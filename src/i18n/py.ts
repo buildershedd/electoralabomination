@@ -1548,4 +1548,6 @@ export const py: Catalog = {
   "size.realDE": "598: Bù hán chāo é yì xí de lián bāng yì yuàn",
   "gov.deReal": "Shǐ yòng dé guó zhēn shí de èr bǎi jiǔ shí jiǔ gè xuǎn qū",
   "bd.globeHelp": "Diǎn jī dì fāng bǎ tā jiāo gěi xuǎn zhōng de zhōu; àn zhù Shift diǎn jī (huò yòng guó jiā gōng jù) jiāo chū zhěng gè guó jiā. Xiàn hé xuǎn qū qǐng qiē huàn dào jīng diǎn.",
+  "menu.import": "Dǎo rù fāng àn",
+  "menu.discord": "Jiā rù Discord",
 };

@@ -1548,4 +1548,6 @@ export const haw: Catalog = {
   "size.realDE": "598: the Bundestag before overhang seats",
   "gov.deReal": "Germany's 299 real constituencies are used",
   "bd.globeHelp": "Click a place to give it to the chosen state; Shift-click (or the Country tool) gives its whole country. Switch to Classic for counties and precincts.",
+  "menu.import": "Lawe mai i kahi hanana",
+  "menu.discord": "Komo i ka Discord",
 };

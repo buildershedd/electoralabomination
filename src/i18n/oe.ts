@@ -1561,4 +1561,6 @@ export const oe: Catalog = {
   "size.realDE": "598: se Bundestag būtan oferhangsetlum",
   "gov.deReal": "Þā 299 sōþan scīra Germānie bēoþ gebrocene",
   "bd.globeHelp": "Drep stōwe tō syllanne hīe þǣm gecorenan rīce; Shift-drepe (oþþe þæt Landtōl) sileþ eall land. Wend tō Ealdlicum for scīrum.",
+  "menu.import": "Gelǣd in gesceaft",
+  "menu.discord": "Gang on þone Discord",
 };

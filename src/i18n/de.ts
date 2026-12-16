@@ -1560,4 +1560,6 @@ export const de: Catalog = {
   "size.realDE": "598: der Bundestag ohne Überhangmandate",
   "gov.deReal": "Die 299 echten Wahlkreise werden verwendet",
   "bd.globeHelp": "Klicke auf einen Ort, um ihn dem gewählten Staat zu geben; Umschalt-Klick (oder das Länder-Werkzeug) gibt das ganze Land. Für Kreise und Wahlbezirke zu Klassisch wechseln.",
+  "menu.import": "Szenario importieren",
+  "menu.discord": "Dem Discord beitreten",
 };

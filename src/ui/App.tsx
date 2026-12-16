@@ -292,9 +292,15 @@ export default function App() {
       </RunCtx.Provider>
     );
 
+  // 3.6: the main menu is a page of its own
+  if (menu)
+    return (
+      <RunCtx.Provider value={info}>
+        <MainMenu onClose={() => setMenu(false)} />
+      </RunCtx.Provider>
+    );
   return (
     <RunCtx.Provider value={info}>
-      {menu && <MainMenu onClose={() => setMenu(false)} />}
       <header className="masthead">
         {ribbon && <Qat />}
         <div className="mast-text">
