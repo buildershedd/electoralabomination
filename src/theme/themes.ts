@@ -216,6 +216,15 @@ export function inkA(th: Theme, a: number): string {
   return `rgba(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",")},${a})`;
 }
 
+/** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */
+export function seaColor(th: Theme): string {
+  const rgb = (h: string) => (/^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null);
+  const a = rgb(th.c.bg), b = rgb(th.c.focus);
+  if (!a || !b) return th.dark ? "#0f2a3d" : "#d8e9f3";
+  const k = th.dark ? 0.22 : 0.16;
+  return `rgb(${a.map((v, i) => Math.round(v * (1 - k) + b[i] * k)).join(",")})`;
+}
+
 // ---------- the 16-colour text-console palette (Terminal) ----------
 const VGA: Record<string, [string, string]> = {
   red: ["#ff5555", "#aa0000"], yellow: ["#ffff55", "#aa5500"], green: ["#55ff55", "#00aa00"], cyan: ["#55ffff", "#00aaaa"],

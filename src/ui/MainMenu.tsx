@@ -10,6 +10,7 @@ import { carryPreset } from "../engine/defaults.ts";
 import { t, type Key } from "../i18n/core.ts";
 import { getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
 import { useTheme } from "../state/prefs.ts";
+import { seaColor } from "../theme/themes.ts";
 import { update } from "../state/store.ts";
 import { chooseRegion } from "./Ballot.tsx";
 import { pickScenarioFile } from "./scenarioFile.ts";
@@ -57,7 +58,7 @@ function MiniMap({ region, feats }: { region: Region | "custom"; feats: Feature<
     if (region === "custom" || region === "world") p.scale(W / (2 * Math.PI)).translate([W / 2, H * 0.62]);
     else p.fitExtent([[6, 6], [W - 6, H - 6]], fc);
     const path = geoPath(p, ctx);
-    ctx.fillStyle = th.dark ? "#0f2a3d" : "#d8e9f3";
+    ctx.fillStyle = seaColor(th);
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = th.map.fadedTile;
     ctx.beginPath();

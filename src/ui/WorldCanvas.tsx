@@ -52,7 +52,7 @@ function editedLines(geo: GeoData, stateOf: readonly (string | null)[]): Feature
 }
 import { useTheme } from "../state/prefs.ts";
 import { select } from "../state/store.ts";
-import { inkA } from "../theme/themes.ts";
+import { inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
 import { entityFill } from "./GeoMap.tsx";
@@ -303,7 +303,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const path = geoPath(proj, ctx);
-    const sea = th.dark ? "#0f2a3d" : "#d8e9f3";
+    const sea = seaColor(th);
     // the sea, the graticule
     ctx.beginPath();
     path(SPHERE);
