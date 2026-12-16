@@ -36,11 +36,11 @@
 :root[data-family="glass"] :is(.page-back, .map-mode .back):dir(rtl)::before { transform: scaleX(-1); }
 :root[data-family="glass"] .page-back { background-color: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); box-shadow: var(--glass-shadow); border: 0; }
 /* pointer lift: glass rises a touch, a soft light sits under the pointer */
-:root[data-family="glass"] :is(.view-btns button, .zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .night-btn, .close, .seg[role="radiogroup"] button):hover {
+:root[data-family="glass"] :is(.view-btns button, .zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .btn, .night-btn, .close, .seg[role="radiogroup"] button):hover {
   background-image: radial-gradient(circle 60px at var(--hx, 50%) var(--hy, 50%), rgba(255, 255, 255, 0.45), transparent 70%);
 }
-:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .night-btn, .close):hover { transform: scale(1.05); }
-:root[data-family="glass"][data-mode="dark"] :is(.view-btns button, .zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .night-btn, .close, .seg[role="radiogroup"] button):hover {
+:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .btn, .night-btn, .close):hover { transform: scale(1.05); }
+:root[data-family="glass"][data-mode="dark"] :is(.view-btns button, .zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .btn, .night-btn, .close, .seg[role="radiogroup"] button):hover {
   background-image: radial-gradient(circle 60px at var(--hx, 50%) var(--hy, 50%), rgba(255, 255, 255, 0.16), transparent 70%);
 }
 /* scroll edge effect: once the page scrolls, content under the top edge blurs and fades */
@@ -76,10 +76,10 @@
    bar takes a container colour once content scrolls under it. Snackbars give feedback. The loading
    indicator is a morphing shape. */
 :root:is([data-family="material"], [data-kin="android"]) { --md-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9); --md-spring-slow: cubic-bezier(0.38, 1.21, 0.22, 1); }
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill, .chip, .co-chip) {
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill, .chip, .co-chip) {
   transition: border-radius 0.35s var(--md-spring), background-color 0.2s var(--md-ease), box-shadow 0.2s;
 }
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill):active { border-radius: 10px; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill):active { border-radius: 10px; }
 :root:is([data-family="material"], [data-kin="android"]) :is(.chip, .co-chip):active { border-radius: 16px; }
 :root:is([data-family="material"], [data-kin="android"]) .night-btn { transition: border-radius 0.35s var(--md-spring), box-shadow 0.2s, background-color 0.2s; }
 :root:is([data-family="material"], [data-kin="android"]) .night-btn:active { border-radius: 28px; }
@@ -164,13 +164,13 @@
    progress bars carry a travelling shine; the command link (green arrow, blue text) for the big
    action; a glow follows the pointer along the taskbar; balloon tips rise from the taskbar; the
    busy indicator is a turning ring. Transitions sit around 167–250 ms with a soft landing. */
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill) { position: relative; isolation: isolate; }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill)::before {
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill) { position: relative; isolation: isolate; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill)::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 2px; background: var(--aero-btn-hover); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 0 4px rgba(60, 160, 230, 0.45); opacity: 0; transition: opacity 0.6s ease-out;
 }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover::before { opacity: 1; transition-duration: 0.05s; }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover { background: var(--aero-btn); }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):active::before { background: var(--aero-btn-down); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover::before { opacity: 1; transition-duration: 0.05s; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):hover { background: var(--aero-btn); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .page-back, .race-pill):active::before { background: var(--aero-btn-down); }
 :root:is([data-theme="aero"], [data-theme="view"]) .chip[aria-pressed="true"]::before, :root:is([data-theme="aero"], [data-theme="view"]) .view-btns .panel-btn[aria-expanded="false"]::before { opacity: 1; background: var(--aero-btn-down); }
 /* list selection fades too */
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.opt, .closest button, .dlist li button, .co-list button) { transition: background-color 0.5s, border-color 0.5s, box-shadow 0.5s; }

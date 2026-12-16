@@ -26,7 +26,7 @@
   color: var(--ng-white);
   letter-spacing: 0.01em;
 }
-:root[data-theme="newgen"] ::selection { background: var(--ng-amber); color: #000; }
+:root[data-theme="newgen"] ::selection { background-color: var(--ng-amber); color: #000; }
 :root[data-theme="newgen"] * { scrollbar-width: thin; scrollbar-color: var(--ng-amber) #000; }
 /* the title card */
 :root[data-theme="newgen"] .masthead { position: relative; max-width: none; border-bottom: 1px solid var(--ng-amber); padding: 26px max(16px, 3vw) 22px; align-items: end; }
@@ -113,12 +113,12 @@
 :root[data-theme="newgen"] .party { border-bottom-color: var(--ng-dim); }
 :root[data-theme="newgen"] .sub { border-top: 1px dashed var(--ng-dim); }
 /* buttons: cut-corner plates, amber until pressed */
-:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen) {
+:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen) {
   border: 0; border-radius: 0; clip-path: var(--ng-cut); background: var(--ng-faint); box-shadow: inset 0 0 0 1px var(--ng-amber); color: var(--ng-amber);
   font: 600 14px/1 var(--font); text-transform: uppercase; letter-spacing: 0.08em; min-height: 34px; padding: 0 14px; transition: background-color 0.12s, color 0.12s;
 }
-:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen):hover { background: rgba(255, 138, 0, 0.25); color: var(--ng-amber-hi); }
-:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]) { background: var(--ng-amber); color: #000; }
+:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen):hover { background: rgba(255, 138, 0, 0.25); color: var(--ng-amber-hi); }
+:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]) { background: var(--ng-amber); color: #000; }
 :root[data-theme="newgen"] .zoom-btns button { width: 38px; height: 38px; padding: 0; background: rgba(0, 0, 0, 0.8); }
 :root[data-theme="newgen"] .step { width: 34px; padding: 0; }
 :root[data-theme="newgen"] .seg[role="radiogroup"] { gap: 4px; }
@@ -126,8 +126,8 @@
 :root[data-theme="newgen"] .night-btn { border: 0; border-radius: 0; clip-path: var(--ng-cut); background: repeating-linear-gradient(-45deg, #d40000 0 12px, #8c0000 12px 24px); color: #fff; font: 700 17px/1 var(--font); text-transform: uppercase; letter-spacing: 0.16em; box-shadow: inset 0 0 0 2px var(--ng-red); text-shadow: 0 0 6px #000; animation: ng-alarm 1.6s steps(2, jump-none) infinite; }
 @keyframes ng-alarm { 50% { box-shadow: inset 0 0 0 2px #fff, 0 0 18px rgba(255, 45, 45, 0.6); } }
 /* fields */
-:root[data-theme="newgen"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
-  border: 1px solid var(--ng-amber); border-radius: 0; background: #000; color: var(--ng-amber-hi); font: 600 15px/1.2 var(--font); letter-spacing: 0.04em; min-height: 36px;
+:root[data-theme="newgen"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
+  border: 1px solid var(--ng-amber); border-radius: 0; background-color: #000; color: var(--ng-amber-hi); font: 600 15px/1.2 var(--font); letter-spacing: 0.04em; min-height: 36px;
 }
 :root[data-theme="newgen"] :focus-visible { outline: 2px solid var(--ng-green); outline-offset: 2px; }
 /* sliders: a segmented level meter and a bright needle */
@@ -174,7 +174,7 @@
   color: #1e1e1e;
   padding-bottom: 44px;
 }
-:root:is([data-theme="aero"], [data-theme="view"]) ::selection { background: #3399ff; color: #fff; }
+:root:is([data-theme="aero"], [data-theme="view"]) ::selection { background-color: #3399ff; color: #fff; }
 /* the title bar */
 :root:is([data-theme="aero"], [data-theme="view"]) .masthead {
   max-width: none; margin: 10px 10px 0; padding: 8px 14px 10px; border: 0; border-radius: 8px;
@@ -239,20 +239,20 @@
 :root:is([data-theme="aero"], [data-theme="view"]) .party { border-bottom-color: #e3e8ec; }
 :root:is([data-theme="aero"], [data-theme="view"]) .sub { border-top: 1px solid #e3e8ec; }
 /* glossy buttons */
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .display select, .dlist-head select, .tpl-row select) {
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .display select, .mm-prefs select, .dlist-head select, .tpl-row select) {
   border: 1px solid #707070; border-radius: 3px; background: var(--aero-btn); color: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
   font: 400 13.5px/1.2 var(--font); min-height: 26px; padding: 3px 14px; text-shadow: none; transition: border-color 0.15s;
 }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .display select, .dlist-head select, .tpl-row select):hover { border-color: #3c7fb1; background: var(--aero-btn-hover); }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):active,
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .display select, .mm-prefs select, .dlist-head select, .tpl-row select):hover { border-color: #3c7fb1; background: var(--aero-btn-hover); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):active,
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.chip[aria-pressed="true"], .view-btns .panel-btn[aria-expanded="false"]) { border-color: #2c628b; background: var(--aero-btn-down); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25); }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .dlist-head select, .tpl-row select) { appearance: none; -webkit-appearance: none; padding-inline-end: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"), var(--aero-btn); background-repeat: no-repeat; background-position: right 9px center, 0 0; }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .dlist-head select, .tpl-row select):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"), var(--aero-btn-hover); }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .dlist-head select, .tpl-row select):dir(rtl) { background-position: left 9px center, 0 0; padding-inline: 26px 14px; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select) { appearance: none; -webkit-appearance: none; padding-inline-end: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"), var(--aero-btn); background-repeat: no-repeat; background-position: right 9px center, 0 0; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"), var(--aero-btn-hover); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select):dir(rtl) { background-position: left 9px center, 0 0; padding-inline: 26px 14px; }
 :root:is([data-theme="aero"], [data-theme="view"]) .zoom-btns button { width: 30px; height: 28px; padding: 0; font-size: 15px; }
 :root:is([data-theme="aero"], [data-theme="view"]) .step { width: 26px; padding: 0; }
 /* the default button glows and pulses */
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.ballot-foot .primary, .night-btn) { border-color: #3c7fb1; background: linear-gradient(#eef7fd 0%, #e1f2fc 49%, #cbeafc 50%, #b8e0f7 100%); animation: aero-pulse 1.6s ease-in-out infinite alternate; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.ballot-foot .primary, .btn.primary, .night-btn) { border-color: #3c7fb1; background: linear-gradient(#eef7fd 0%, #e1f2fc 49%, #cbeafc 50%, #b8e0f7 100%); animation: aero-pulse 1.6s ease-in-out infinite alternate; }
 @keyframes aero-pulse { to { box-shadow: inset 0 0 0 1px #fff, 0 0 6px 1px rgba(56, 160, 232, 0.65); border-color: #2b85c6; } }
 :root:is([data-theme="aero"], [data-theme="view"]) .night-btn { min-height: 34px; padding: 4px 20px; font-size: 14px; }
 /* the tab control */
@@ -306,7 +306,7 @@
 :root:is([data-theme="aero"], [data-theme="view"]) .state-page.open-page { animation: aero-open 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
 @keyframes aero-open { from { opacity: 0; transform: scale(0.9); } }
 @media (prefers-reduced-motion: reduce) {
-  :root:is([data-theme="aero"], [data-theme="view"]) :is(.ballot-foot .primary, .night-btn) { animation: none; }
+  :root:is([data-theme="aero"], [data-theme="view"]) :is(.ballot-foot .primary, .btn.primary, .night-btn) { animation: none; }
 }
 @media (min-width: 1000px) {
   :root:is([data-theme="aero"], [data-theme="view"]) .ballot { position: sticky; top: 14px; max-height: calc(100dvh - 72px); }
@@ -325,7 +325,7 @@
   --mt-t1: #00a300; --mt-t2: #2d89ef; --mt-t3: #da532c; --mt-t4: #7e3878; --mt-t5: #00aba9;
 }
 :root[data-theme="metro"] body { background: #1d1d1d; color: #fff; font-weight: 400; padding-bottom: 64px; }
-:root[data-theme="metro"] ::selection { background: var(--mt-accent); color: #fff; }
+:root[data-theme="metro"] ::selection { background-color: var(--mt-accent); color: #fff; }
 /* page header */
 :root[data-theme="metro"] .masthead { max-width: none; border: 0; padding: 36px max(16px, 3vw) 18px; align-items: flex-end; }
 :root[data-theme="metro"] .masthead h1 { font: 300 42px/1.12 var(--font-head); letter-spacing: -0.005em; }
@@ -367,11 +367,11 @@
 :root[data-theme="metro"] .tcard:active { transform: scale(0.97); }
 :root[data-theme="metro"] .tcard-win { background: #fff; color: #000; }
 /* buttons: square, 2px, inverted while pressed */
-:root[data-theme="metro"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn) {
+:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn) {
   border: 2px solid #fff; border-radius: 0; background: transparent; color: #fff; font: 600 15px/1.1 var(--font); min-height: 36px; padding: 4px 14px; box-shadow: none; transition: transform 0.12s var(--mt-ease);
 }
-:root[data-theme="metro"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):hover { background: rgba(255, 255, 255, 0.13); }
-:root[data-theme="metro"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):active { background: #fff; color: #000; transform: scale(0.97); }
+:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):hover { background: rgba(255, 255, 255, 0.13); }
+:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):active { background: #fff; color: #000; transform: scale(0.97); }
 :root[data-theme="metro"] :is(.chip[aria-pressed="true"], .view-btns .panel-btn[aria-expanded="false"]) { background: #fff; color: #000; }
 :root[data-theme="metro"] .night-btn { border-color: var(--mt-accent); background: var(--mt-accent); min-height: 44px; padding: 6px 24px; }
 :root[data-theme="metro"] .zoom-btns button { width: 36px; height: 36px; padding: 0; background: rgba(29, 29, 29, 0.8); }
@@ -381,11 +381,11 @@
 :root[data-theme="metro"] .seg[role="radiogroup"] button:hover { color: rgba(255, 255, 255, 0.7); }
 :root[data-theme="metro"] .seg[role="radiogroup"] button[aria-checked="true"] { background: none; color: #fff; }
 /* combo boxes and text boxes */
-:root[data-theme="metro"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
+:root[data-theme="metro"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
   border: 2px solid transparent; border-radius: 0; background-color: rgba(255, 255, 255, 0.8); color: #000; min-height: 32px; padding: 3px 8px; font: 400 15px/1.2 var(--font);
 }
-:root[data-theme="metro"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):hover { background-color: #fff; }
-:root[data-theme="metro"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { background-color: #fff; border-color: var(--mt-accent); outline: 0; }
+:root[data-theme="metro"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):hover { background-color: #fff; }
+:root[data-theme="metro"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { background-color: #fff; border-color: var(--mt-accent); outline: 0; }
 /* sliders: a flat bar and a tall narrow thumb */
 :root[data-theme="metro"] input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 0; background: linear-gradient(var(--fill-dir), var(--mt-accent) var(--v, 50%), rgba(255, 255, 255, 0.28) var(--v, 50%)); }
 :root[data-theme="metro"] input[type="range"]::-moz-range-track { height: 8px; border-radius: 0; background: rgba(255, 255, 255, 0.28); }
@@ -425,7 +425,7 @@
 :root[data-theme="metro"] .ballot :is(.chip, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn):hover { background: rgba(0, 0, 0, 0.1); }
 :root[data-theme="metro"] .ballot :is(.chip, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn):active,
 :root[data-theme="metro"] .ballot .chip[aria-pressed="true"] { background: #000; color: #fff; }
-:root[data-theme="metro"] .ballot .ballot-foot .primary { border-color: var(--mt-accent); background: var(--mt-accent); color: #fff; }
+:root[data-theme="metro"] .ballot .ballot-foot .primary, :root[data-theme="metro"] .ballot .btn.primary { border-color: var(--mt-accent); background: var(--mt-accent); color: #fff; }
 :root[data-theme="metro"] .ballot .seg[role="radiogroup"] button { color: rgba(0, 0, 0, 0.4); font-size: 18px; }
 :root[data-theme="metro"] .ballot .seg[role="radiogroup"] button[aria-checked="true"] { color: #000; }
 :root[data-theme="metro"] .ballot :is(.custom-size input, .editor input:not([type]), .editor input[type="text"], .tpl-row select) { border-color: rgba(0, 0, 0, 0.4); background-color: #fff; }

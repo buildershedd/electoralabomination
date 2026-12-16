@@ -52,12 +52,12 @@
 :root[data-kin][data-family="holo"] .opt:active input[type="checkbox"] + .oval::after { width: 34px; height: 22px; margin-top: -11px; left: 2px; }
 :root[data-kin][data-family="holo"] .opt:active input[type="checkbox"]:checked + .oval::after { left: 36px; }
 /* buttons: flat grey blocks with a hairline edge; pressed turns holo blue */
-:root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button) {
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button) {
   border: 1px solid var(--holo-btn-edge); background: var(--holo-btn); color: var(--md-on-surface); box-shadow: none; text-transform: none; font-weight: 400; letter-spacing: 0;
 }
-:root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: color-mix(in srgb, var(--holo) 18%, var(--holo-btn)); color: var(--md-on-surface); box-shadow: none; }
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: color-mix(in srgb, var(--holo) 18%, var(--holo-btn)); color: var(--md-on-surface); box-shadow: none; }
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo) !important; color: #fff !important; }
-:root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default) { border-color: var(--holo-dk); background: color-mix(in srgb, var(--holo) 30%, var(--holo-btn)); color: var(--md-on-surface); }
+:root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default) { border-color: var(--holo-dk); background: color-mix(in srgb, var(--holo) 30%, var(--holo-btn)); color: var(--md-on-surface); }
 /* tabs: caps labels, the chosen one underlined with a thick blue bar */
 :root[data-kin][data-family="holo"] .seg[role="radiogroup"] { border-bottom: 1px solid var(--md-outline-variant); }
 :root[data-kin][data-family="holo"] .seg[role="radiogroup"] button { border: 0; border-bottom: 4px solid transparent; background: transparent; color: var(--md-on-variant); text-transform: uppercase; font: 700 12px/20px var(--font); letter-spacing: 0.02em; }
@@ -67,13 +67,13 @@
 :root[data-kin][data-family="holo"] .chip[aria-pressed="true"] { background: rgba(51, 181, 229, 0.3); color: var(--md-on-surface); border-color: var(--holo); padding-inline-start: 16px; }
 :root[data-kin][data-family="holo"] .chip[aria-pressed="true"]::before { content: none; }
 /* fields: a bottom rule with little end ticks; blue when focused */
-:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) {
+:root[data-kin][data-family="holo"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select, input:not([type]), input[type="text"], input[type="search"], input[type="number"]) {
   border: 0; background: linear-gradient(var(--md-outline), var(--md-outline)) bottom / 100% 1px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) left bottom / 1px 5px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) right bottom / 1px 5px no-repeat; color: var(--md-on-surface);
 }
-:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus {
+:root[data-kin][data-family="holo"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select, input:not([type]), input[type="text"], input[type="search"], input[type="number"]):focus {
   outline: 0; border: 0; background: linear-gradient(var(--holo), var(--holo)) bottom / 100% 2px no-repeat, linear-gradient(var(--holo), var(--holo)) left bottom / 2px 6px no-repeat, linear-gradient(var(--holo), var(--holo)) right bottom / 2px 6px no-repeat;
 }
-:root[data-kin][data-family="holo"] select option { background: var(--md-s-high); color: var(--md-on-surface); }
+:root[data-kin][data-family="holo"] select option { background-color: var(--md-s-high); color: var(--md-on-surface); }
 /* seek bar: thin track, blue fill, glowing round thumb */
 :root[data-kin][data-family="holo"] input[type="range"] { height: 32px; }
 :root[data-kin][data-family="holo"] input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: linear-gradient(var(--fill-dir), var(--holo) 0 var(--v, 50%), var(--md-outline) var(--v, 50%)); }
@@ -129,7 +129,7 @@
   --mm-bar: #283593; --mm-status: #1a237e;
 }
 /* 2dp corners; circles stay circles */
-:root[data-kin][data-family="marshmallow"] :not(.avatar, .night-dot, .lv-badge, .rt-dot, .rt-check, .step, input[type="radio"] + .oval, .wiz-choice input[type="radio"]) { border-radius: 2px !important; }
+:root[data-kin][data-family="marshmallow"] :not(.avatar, .night-dot, .lv-badge, .rt-dot, .rt-check, .step, input[type="radio"] + .oval, .wiz-choice input[type="radio"], input[type="radio"], input[role="switch"]) { border-radius: 2px !important; }
 :root[data-kin][data-family="marshmallow"] body { letter-spacing: 0; }
 /* the coloured app bar under a darker status bar */
 :root[data-kin][data-family="marshmallow"] .masthead { background: var(--mm-bar); color: #fff; box-shadow: inset 0 24px 0 var(--mm-status), var(--md-e2); padding-top: 40px; }
@@ -158,16 +158,16 @@
 :root[data-kin][data-family="marshmallow"][data-mode="dark"] .opt input[type="checkbox"] + .oval { background: rgba(255, 255, 255, 0.3); }
 :root[data-kin][data-family="marshmallow"][data-mode="dark"] .opt input[type="checkbox"]:not(:checked) + .oval::after { background: #bdbdbd; }
 /* flat buttons: ALL CAPS in the primary colour; raised buttons: filled, with a shadow that lifts on press */
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button) {
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button) {
   border: 0; background: transparent; color: var(--md-primary); text-transform: uppercase; font: 500 14px/20px var(--font); letter-spacing: 0.04em; min-height: 36px; padding: 0 12px;
 }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: rgba(153, 153, 153, 0.2); color: var(--md-primary); }
-:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default, .ib-btn) {
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: rgba(153, 153, 153, 0.2); color: var(--md-primary); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default, .ib-btn) {
   border: 0; background: var(--md-primary); color: #fff; box-shadow: var(--md-e1); text-transform: uppercase; font-weight: 500; letter-spacing: 0.04em; transition: box-shadow 0.2s var(--md-ease);
 }
-:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .wiz-btn.default, .ib-btn):hover:not(:disabled) { background: var(--md-primary); color: #fff; box-shadow: var(--md-e2); }
-:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .wiz-btn.default, .ib-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
-:root[data-kin][data-family="marshmallow"][data-mode="dark"] :is(.ballot-foot .primary, .view-btns button, .wiz-btn.default, .ib-btn) { background: #3f51b5; }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .wiz-btn.default, .ib-btn):hover:not(:disabled) { background: var(--md-primary); color: #fff; box-shadow: var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .wiz-btn.default, .ib-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
+:root[data-kin][data-family="marshmallow"][data-mode="dark"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .wiz-btn.default, .ib-btn) { background: #3f51b5; }
 /* the floating action button: election night */
 :root[data-kin][data-family="marshmallow"] .night-btn { min-height: 56px; border-radius: 28px !important; padding: 0 24px; background: var(--mm-accent); color: #fff; box-shadow: var(--md-e2); text-transform: uppercase; font: 500 14px/20px var(--font); letter-spacing: 0.04em; }
 :root[data-kin][data-family="marshmallow"] .night-btn:hover { background: #f50057; box-shadow: var(--md-e3); }
@@ -182,10 +182,10 @@
 :root[data-kin][data-family="marshmallow"] .chip[aria-pressed="true"] { background: var(--md-primary); color: #fff; padding-inline-start: 16px; }
 :root[data-kin][data-family="marshmallow"] .chip[aria-pressed="true"]::before { content: none; }
 /* text fields: underline, accent and thicker when focused */
-:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) {
-  border: 0; border-bottom: 1px solid var(--md-outline); border-radius: 0 !important; background: transparent; color: var(--md-on-surface);
+:root[data-kin][data-family="marshmallow"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) {
+  border: 0; border-bottom: 1px solid var(--md-outline); border-radius: 0 !important; background-color: transparent; color: var(--md-on-surface);
 }
-:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus { outline: 0; border-bottom: 2px solid var(--md-primary); background: transparent; }
+:root[data-kin][data-family="marshmallow"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus { outline: 0; border-bottom: 2px solid var(--md-primary); background-color: transparent; }
 :root[data-kin][data-family="marshmallow"] .masthead select { color: #fff; border-bottom-color: rgba(255, 255, 255, 0.7); }
 :root[data-kin][data-family="marshmallow"] .masthead select option { color: #000; }
 /* slider: 2dp track, accent fill, round thumb */
@@ -236,12 +236,12 @@
 :root[data-kin][data-family="holo"] body { background: linear-gradient(#000000, #272d33) fixed; }
 /* buttons keep Holo's slight 2dp rounding (everything else stays square) */
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn, .ib-btn, .chip):not(.seg[role="radiogroup"] button, .wk-material .wiz-btn) { border-radius: 2px !important; }
-:root[data-kin][data-family="holo"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
   min-height: 40px; padding: 0 16px; border: 0; background: linear-gradient(#3e3e3e, #333333); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.6); color: #ffffff;
 }
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo-press) !important; color: inherit !important; box-shadow: none !important; }
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):focus-visible { outline: 2px solid var(--holo); outline-offset: 0; box-shadow: 0 0 6px rgba(51, 181, 229, 0.8) !important; }
-:root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .wiz-btn.default) { color: var(--holo); }
+:root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .btn.primary, .wiz-btn.default) { color: var(--holo); }
 /* the action bar: solid #222, title 18sp */
 :root[data-kin][data-family="holo"] .masthead { background: #222222; border-bottom: 0; box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7); }
 :root[data-kin][data-family="holo"] .masthead h1 { font: 400 20px/28px var(--font-head); }
@@ -259,12 +259,12 @@
 :root[data-kin][data-family="holo"] .seg[role="radiogroup"] button[aria-checked="true"] { box-shadow: inset 0 -6px 0 var(--holo); }
 :root[data-kin][data-family="holo"] .seg[role="radiogroup"] button:active { background: var(--holo-press); }
 /* spinners: a rule along the bottom with the little triangle in the bottom-right corner */
-:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .wiz select, select) {
+:root[data-kin][data-family="holo"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .wiz select, select) {
   -webkit-appearance: none; appearance: none; min-height: 40px; padding: 0 24px 0 8px; border: 0;
   background: linear-gradient(135deg, transparent 50%, var(--md-on-variant) 50%) right 2px bottom 4px / 8px 8px no-repeat, linear-gradient(var(--md-outline), var(--md-outline)) bottom / 100% 1px no-repeat;
   color: var(--md-on-surface);
 }
-:root[data-kin][data-family="holo"] :is(.display select, .dlist-head select, .tpl-row select, .wiz select, select):focus { outline: 0; background: linear-gradient(135deg, transparent 50%, var(--holo) 50%) right 2px bottom 4px / 8px 8px no-repeat, linear-gradient(var(--holo), var(--holo)) bottom / 100% 2px no-repeat; }
+:root[data-kin][data-family="holo"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .wiz select, select):focus { outline: 0; background: linear-gradient(135deg, transparent 50%, var(--holo) 50%) right 2px bottom 4px / 8px 8px no-repeat, linear-gradient(var(--holo), var(--holo)) bottom / 100% 2px no-repeat; }
 /* checkboxes: a grey-rimmed dark box; checked, a holo-blue tick that overshoots it */
 :root[data-kin][data-family="holo"] input[type="checkbox"]:not(.opt input) {
   -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin: 0 6px; flex: none; border: 1px solid #8a8a8a; border-radius: 2px !important; background: rgba(0, 0, 0, 0.4); vertical-align: middle; cursor: pointer;
@@ -314,14 +314,14 @@
 :root[data-kin][data-family="marshmallow"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .canvass summary, .ballot-top) { font: 400 24px/32px var(--font-head); }
 :root[data-kin][data-family="marshmallow"] .contest-head { color: var(--md-on-variant); font: 500 14px/20px var(--font); }
 /* buttons: 36dp high, at least 88dp wide, 2dp corners, 14sp Medium capitals */
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button, .view-btns button, .night-btn) {
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button, .view-btns button, .night-btn) {
   min-height: 36px; min-width: 88px; padding: 0 16px; border-radius: 2px !important; font: 500 14px/36px var(--font); letter-spacing: 0.01em; text-transform: uppercase;
 }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button) { min-width: 64px; padding: 0 8px; }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):hover:not(:disabled) { background: var(--mm-hover); }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):active:not(:disabled) { background: var(--mm-press); }
-:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .ib-btn, .night-btn):hover:not(:disabled) { box-shadow: var(--md-e2); }
-:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .view-btns button, .ib-btn, .night-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button) { min-width: 64px; padding: 0 8px; }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):hover:not(:disabled) { background: var(--mm-hover); }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):active:not(:disabled) { background: var(--mm-press); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .ib-btn, .night-btn):hover:not(:disabled) { box-shadow: var(--md-e2); }
+:root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .ib-btn, .night-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
 :root[data-kin][data-family="marshmallow"] button:disabled { color: rgba(0, 0, 0, 0.26) !important; }
 :root[data-kin][data-family="marshmallow"][data-mode="dark"] button:disabled { color: rgba(255, 255, 255, 0.3) !important; }
 /* election night: a raised button in the accent colour (Material 1 had no extended FAB) */
@@ -353,9 +353,9 @@
 :root[data-kin][data-family="marshmallow"] .opts .opt:has(input[type="radio"]:checked) > :not(.oval, input) { color: var(--md-primary); }
 :root[data-kin][data-family="marshmallow"] .opt:hover { background: var(--mm-row); }
 /* text fields: 1dp line at black 42%, 2dp on hover (87%), 2dp primary when focused */
-:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) { border-bottom: 1px solid var(--mm-line); font-size: 16px; padding-block: 8px; }
-:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):hover { border-bottom: 2px solid color-mix(in srgb, var(--md-on-surface) 87%, transparent); margin-bottom: -1px; }
-:root[data-kin][data-family="marshmallow"] :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus { border-bottom: 2px solid var(--md-primary); margin-bottom: -1px; }
+:root[data-kin][data-family="marshmallow"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select) { border-bottom: 1px solid var(--mm-line); font-size: 16px; padding-block: 8px; }
+:root[data-kin][data-family="marshmallow"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):hover { border-bottom: 2px solid color-mix(in srgb, var(--md-on-surface) 87%, transparent); margin-bottom: -1px; }
+:root[data-kin][data-family="marshmallow"] :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"], .wiz input:not([type="radio"], [type="checkbox"], [type="range"]), .wiz select):focus { border-bottom: 2px solid var(--md-primary); margin-bottom: -1px; }
 /* drop-downs: the arrow_drop_down triangle on the right */
 :root[data-kin][data-family="marshmallow"] select { -webkit-appearance: none; appearance: none; padding-inline-end: 28px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23757575'/%3E%3C/svg%3E") right 0 center / 24px 24px no-repeat transparent; }
 :root[data-kin][data-family="marshmallow"] .masthead select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%23ffffff'/%3E%3C/svg%3E"); }
@@ -399,5 +399,5 @@
 /* the app bar's drop-downs: white text on the primary colour (the open list keeps dark text on white) */
 :root[data-kin][data-family="marshmallow"] .masthead select { color: #ffffff !important; -webkit-text-fill-color: #ffffff; }
 :root[data-kin][data-family="marshmallow"] .masthead select:focus { border-bottom: 2px solid #ffffff !important; }
-:root[data-kin][data-family="marshmallow"] .masthead select option { color: rgba(0, 0, 0, 0.87); -webkit-text-fill-color: rgba(0, 0, 0, 0.87); background: #ffffff; }
+:root[data-kin][data-family="marshmallow"] .masthead select option { color: rgba(0, 0, 0, 0.87); -webkit-text-fill-color: rgba(0, 0, 0, 0.87); background-color: #ffffff; }
 :root[data-kin][data-family="holo"] .masthead select { color: var(--md-on-surface) !important; }

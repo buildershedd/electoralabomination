@@ -29,7 +29,7 @@
   :root[data-theme="aqua"] body { padding: 0 6px 24px; }
   :root[data-theme="aqua"] .masthead { flex-wrap: wrap; height: auto; min-height: 22px; margin: 0 -6px 10px; padding: 2px 6px; row-gap: 0; }
   :root[data-theme="aqua"] .masthead .display { flex-wrap: wrap; row-gap: 0; }
-  :root[data-theme="aqua"] .masthead :is(.display button, .display select, .view-btns button) { padding: 0 7px; font-size: 13px; }
+  :root[data-theme="aqua"] .masthead :is(.display button, .display select, .mm-prefs select, .view-btns button) { padding: 0 7px; font-size: 13px; }
   :root[data-theme="aqua"] .masthead .display label > span { display: none; }
   :root[data-theme="aqua"] .layout { padding: 30px 8px 12px; border-radius: 6px 6px 0 0; }
 

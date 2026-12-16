@@ -85,7 +85,7 @@
 .wiz-choice small, .wiz-note, .wiz-rev dt, .wiz-major { color: var(--ink-2); }
 .wiz-field { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .wiz-field select { max-width: 100%; }
-.wiz :is(input[type="text"], input:not([type]), select) { min-height: 30px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; }
+.wiz :is(input[type="text"], input:not([type]), select) { min-height: 30px; border: 1px solid var(--line); background-color: var(--bg); color: var(--ink); font: inherit; }
 .wiz-sub { margin-top: 8px; }
 .wiz-seg { display: inline-flex; }
 .wiz-seg button {

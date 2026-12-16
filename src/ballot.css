@@ -50,7 +50,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .masthead p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .display { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .display label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
-.display select { min-height: 36px; padding: 4px 8px; border: 1.5px solid var(--rule); background: var(--bg); color: var(--ink); font-size: 14px; }
+.display select, .mm-prefs select { min-height: 36px; padding: 4px 8px; border: 1.5px solid var(--rule); background-color: var(--bg); color: var(--ink); font-size: 14px; }
 
 /* Layout */
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 3200px; margin: 0 auto; padding: 20px max(16px, 3vw) 12px; }
@@ -165,7 +165,7 @@ td.strong { font-weight: 800; }
 .statepanel h4.sp-sub { margin-top: 14px; font-size: 17px; }
 .dlist { margin-top: 8px; }
 .dlist-head { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; color: var(--ink-2); margin-bottom: 4px; }
-.dlist-head select { border: 1.5px solid var(--rule); background: var(--bg); padding: 4px 6px; min-height: 34px; }
+.dlist-head select { border: 1.5px solid var(--rule); background-color: var(--bg); padding: 4px 6px; min-height: 34px; }
 .dlist ol { list-style: none; margin: 0; padding: 0; max-height: min(52vh, 560px); overflow-y: auto; border-top: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule); overscroll-behavior: contain; }
 .dlist li button { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; grid-template-areas: "num bar win" "num sh sh"; gap: 2px 10px; align-items: center; width: 100%; padding: 7px 4px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: start; min-height: 44px; }
 .dlist li button:disabled { cursor: default; }
@@ -198,7 +198,7 @@ td.strong { font-weight: 800; }
 .tally-scroll { max-width: 100%; overflow-x: auto; }
 .hemi { margin: 0; color: var(--ink); position: relative; }
 .hemi-tools { display: flex; justify-content: flex-end; }
-.hemi-tools button { border: 1.5px solid var(--rule); background: transparent; font-weight: 700; font-size: 13.5px; padding: 6px 12px; min-height: 36px; }
+.hemi-tools button, .btn { border: 1.5px solid var(--rule); background: transparent; font-weight: 700; font-size: 13.5px; padding: 6px 12px; min-height: 36px; }
 .hemi canvas { cursor: crosshair; }
 .hemi.full { position: fixed; inset: 0; z-index: 50; background: var(--bg); padding: 18px max(16px, 3vw); display: flex; flex-direction: column; justify-content: center; overflow: auto; }
 .hemi.full .hemi-box { max-width: none; width: 100%; display: flex; justify-content: center; }
@@ -308,7 +308,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .ribbon-tools { display: contents; }
 .ballot-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 14px; }
 .ballot-foot button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.ballot-foot .primary { background: var(--rule); color: var(--bg); flex: 1; }
+.ballot-foot .primary, .btn.primary { background: var(--rule); color: var(--bg); }
+.ballot-foot .primary { flex: 1; }
 .ballot-foot button:disabled { opacity: 0.4; cursor: default; }
 .ballot-foot.ballot-file { padding-top: 0; }
 .ballot-file button { flex: 1; }
@@ -362,7 +363,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .file-chip { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
 .file-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .file-chip:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.cand select, .cand input[type="text"] { width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid var(--rule); background: var(--bg); font-size: 16px; }
+.cand select, .cand input[type="text"] { width: 100%; min-height: 40px; padding: 6px 10px; border: 2px solid var(--rule); background-color: var(--bg); font-size: 16px; }
 .axis-line { display: flex; align-items: center; gap: 8px; }
 .axis-line output { min-width: 3.4em; text-align: end; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px; }
 .avatar { flex: none !important; aspect-ratio: 1 / 1; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; color: #fff; font-weight: 800; line-height: 1; letter-spacing: 0.02em; }
@@ -800,13 +801,13 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 :root[data-family="fluent"] .ea-listbox { padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--panel) 92%, transparent); backdrop-filter: blur(30px) saturate(1.5); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12); font-size: 14px; }
 :root[data-family="fluent"] .ea-option { position: relative; padding: 7px 12px; border-radius: 4px; }
 :root[data-family="fluent"] .ea-option.active { background: var(--hover); color: var(--ink); }
-:root[data-family="fluent"] .ea-option[aria-selected="true"] { font-weight: 400; background: var(--hover); }
-:root[data-family="fluent"] .ea-option[aria-selected="true"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background: var(--focus); }
+:root[data-family="fluent"] .ea-option[aria-selected="true"] { font-weight: 400; background-color: var(--hover); }
+:root[data-family="fluent"] .ea-option[aria-selected="true"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 9px; bottom: 9px; width: 3px; border-radius: 2px; background-color: var(--focus); }
 
 :root:is([data-family="material"], [data-kin="android"]) .ea-listbox { padding: 8px 0; border: 0; border-radius: 4px; box-shadow: 0 5px 5px -3px rgba(0,0,0,.2), 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12); }
 :root:is([data-family="material"], [data-kin="android"]) .ea-option { padding: 12px 16px; }
 :root:is([data-family="material"], [data-kin="android"]) .ea-option.active { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
-:root:is([data-family="material"], [data-kin="android"]) .ea-option[aria-selected="true"] { font-weight: 500; background: color-mix(in srgb, var(--focus) 14%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) .ea-option[aria-selected="true"] { font-weight: 500; background-color: color-mix(in srgb, var(--focus) 14%, transparent); }
 
 :root[data-family="glass"] .ea-listbox { padding: 6px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 16px; background: color-mix(in srgb, var(--panel) 62%, transparent); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255,255,255,.5); }
 :root[data-family="glass"] .ea-option { padding: 7px 12px; border-radius: 10px; }
@@ -1071,7 +1072,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .bd-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: 1; }
 .bd-modes { display: flex; flex-wrap: nowrap; }
 .bd-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.bd-find select { min-height: 34px; padding: 4px 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: inherit; }
+.bd-find select { min-height: 34px; padding: 4px 8px; border: 1px solid var(--rule); background-color: var(--bg); color: var(--ink); font: inherit; }
 .bd-rename input[type="color"] { width: 44px; padding: 2px; }
 .bd-restore { display: flex; align-items: center; gap: 8px; }
 .bd-sep { width: 1px; align-self: stretch; margin: 0 4px; background: var(--rule); }
@@ -1086,7 +1087,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .bd-help { margin: 0; font-size: 13px; opacity: 0.8; }
 .bd-brush { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .bd-find { display: grid; gap: 4px; font-size: 13px; }
-.bd-find input, .bd-rename input, .bd-merge select { min-height: 34px; padding: 4px 8px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); font: inherit; }
+.bd-find input, .bd-rename input, .bd-merge select { min-height: 34px; padding: 4px 8px; border: 1px solid var(--rule); background-color: var(--bg); color: var(--ink); font: inherit; }
 .bd-new { width: 100%; }
 .bd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .bd-row { padding: 4px 6px; border: 1px solid transparent; }

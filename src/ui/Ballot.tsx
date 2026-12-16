@@ -404,7 +404,7 @@ export default function Ballot() {
       <Contest id="places" title={t("places.q")}>
         <div className="sub-row region-row">
           <b>{regionOf(s) === "custom" ? t("menu.custom") : t(`region.${regionOf(s)}` as Key)}</b>
-          <button type="button" onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>{t("menu.open")}</button>
+          <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>{t("menu.open")}</button>
         </div>
         {regionOf(s) !== "custom" && <p className="sub-note">{t(`region.${regionOf(s)}.d` as Key)}</p>}
       </Contest>

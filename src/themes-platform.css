@@ -73,7 +73,7 @@
 
 /* the glass material: fx.ts adds a refraction filter (--lg-f) where the browser can draw one;
    elsewhere it is a clear frost */
-:root[data-family="glass"] :where(.ballot, .sticky-bar, .tip, .view-btns, .display select, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close) {
+:root[data-family="glass"] :where(.ballot, .sticky-bar, .tip, .view-btns, .display select, .mm-prefs select, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close) {
   background-color: var(--glass);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   backdrop-filter: var(--lg-f, blur(14px)) blur(1.2px) saturate(185%) brightness(1.05);
@@ -83,8 +83,8 @@
 /* text over the map needs the thicker material: no refraction, more frost, so a tooltip reads over any colour */
 :root[data-family="glass"] .tip { background-color: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
 /* the rim catches a light that follows the pointer (--lg-angle) */
-:root[data-family="glass"] :where(.view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close) { position: relative; }
-:root[data-family="glass"] :where(.sticky-bar, .tip, .view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close)::after {
+:root[data-family="glass"] :where(.view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close) { position: relative; }
+:root[data-family="glass"] :where(.sticky-bar, .tip, .view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none; z-index: 2;
   background: linear-gradient(var(--lg-angle, 150deg), var(--rim-hi), transparent 28%, transparent 62%, var(--rim-lo));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
@@ -100,10 +100,10 @@
 :root[data-family="glass"] .view-btns button { border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 590 15px/1 var(--font); min-height: 36px; padding: 0 14px; box-shadow: none; }
 :root[data-family="glass"] .view-btns button:hover { background: var(--fill-quiet); }
 :root[data-family="glass"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--accent); color: #fff; }
-:root[data-family="glass"] .display select { appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 34px 0 18px; border-radius: 999px; color: var(--ink); font: 590 15px/1 var(--font);
+:root[data-family="glass"] .display select, :root[data-family="glass"] .mm-prefs select { appearance: none; -webkit-appearance: none; min-height: 44px; padding: 0 34px 0 18px; border-radius: 999px; color: var(--ink); font: 590 15px/1 var(--font);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 14px center; }
-:root[data-family="glass"] .display select:dir(rtl) { padding: 0 18px 0 34px; background-position: left 14px center; }
+:root[data-family="glass"] .display select:dir(rtl), :root[data-family="glass"] .mm-prefs select:dir(rtl) { padding: 0 18px 0 34px; background-position: left 14px center; }
 
 /* the floating toolbar: slides in over the content once the page scrolls */
 :root[data-family="glass"] .sticky-bar {
@@ -174,15 +174,15 @@
   transition: transform 0.35s var(--spring), background-color 0.2s;
 }
 :root[data-family="glass"] .step { width: 34px; height: 34px; padding: 0; color: var(--ink); }
-:root[data-family="glass"] :is(.chip[aria-pressed="true"], .ballot-foot .primary) { background: var(--accent); color: #fff; }
-:root[data-family="glass"] .ballot-foot .primary { min-height: 50px; font-size: 17px; font-weight: 600; }
+:root[data-family="glass"] :is(.chip[aria-pressed="true"], .ballot-foot .primary, .btn.primary) { background: var(--accent); color: #fff; }
+:root[data-family="glass"] .ballot-foot .primary, :root[data-family="glass"] .btn.primary { min-height: 50px; font-size: 17px; font-weight: 600; }
 :root[data-family="glass"] :is(.chip, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn):active { transform: scale(0.96); }
 /* glass buttons over content: brighten where pressed and swell */
-:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close) {
+:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close) {
   border-radius: 999px; color: var(--ink); font: 590 15px/1 var(--font); transition: transform 0.45s var(--spring), background-color 0.2s;
 }
 :root[data-family="glass"] .zoom-btns button { width: 44px; height: 44px; min-height: 44px; padding: 0; }
-:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .night-btn, .ballot-reopen, .close, .view-btns button):active {
+:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close, .view-btns button):active {
   transform: scale(1.12); background-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.6), transparent 70%);
 }
 :root[data-family="glass"] .night-btn { min-height: 50px; padding: 0 24px; background-color: color-mix(in srgb, var(--accent) 80%, transparent); color: #fff; font-size: 17px; }
@@ -205,7 +205,7 @@
 
 /* fields */
 :root[data-family="glass"] :is(.dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
-  border: 0; border-radius: 12px; background: var(--fill-quiet); color: var(--ink); min-height: 40px; padding: 4px 12px;
+  border: 0; border-radius: 12px; background-color: var(--fill-quiet); color: var(--ink); min-height: 40px; padding: 4px 12px;
 }
 /* sliders: a filled track and a glass capsule knob that turns to a lens while held */
 :root[data-family="glass"] input[type="range"] { height: 34px; }
@@ -310,14 +310,14 @@
 :root:is([data-family="material"], [data-kin="android"]) .party-on { padding: 8px 8px 8px 12px; }
 :root:is([data-family="material"], [data-kin="android"]) .sub { border-top: 1px solid var(--md-outline-variant); margin-inline: 16px; }
 /* buttons: outlined, tonal and filled pills */
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen) {
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen) {
   min-height: 40px; padding: 0 24px; border: 1px solid var(--md-outline); border-radius: 999px; background: transparent; color: var(--md-primary); font: 500 14px/20px var(--font); letter-spacing: 0.007em; transition: background-color 0.2s var(--md-ease), box-shadow 0.2s;
 }
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen):hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen):hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
 :root:is([data-family="material"], [data-kin="android"]) .view-btns button { border: 0; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 :root:is([data-family="material"], [data-kin="android"]) .view-btns button:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); box-shadow: var(--md-e1); }
-:root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]) { border: 0; background: var(--md-primary); color: var(--md-on-primary); }
-:root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]):hover { background: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary)); box-shadow: var(--md-e1); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]) { border: 0; background: var(--md-primary); color: var(--md-on-primary); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]):hover { background: color-mix(in srgb, var(--md-on-primary) 8%, var(--md-primary)); box-shadow: var(--md-e1); }
 /* extended FAB */
 :root:is([data-family="material"], [data-kin="android"]) .night-btn { border: 0; border-radius: 16px; min-height: 56px; padding: 0 20px; font: 500 16px/24px var(--font); letter-spacing: 0.009em; background: var(--md-primary-container); color: var(--md-on-primary-container); box-shadow: var(--md-e3); transition: box-shadow 0.2s, background-color 0.2s; }
 :root:is([data-family="material"], [data-kin="android"]) .night-btn:hover { background: color-mix(in srgb, var(--md-on-primary-container) 8%, var(--md-primary-container)); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3), 0 6px 10px 4px rgba(0, 0, 0, 0.15); }
@@ -339,11 +339,11 @@
 :root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button[aria-checked="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 :root:is([data-family="material"], [data-kin="android"]) .seg[role="radiogroup"] button[aria-checked="true"]::before { content: "✓"; display: inline-block; margin-inline-end: 8px; }
 /* filled text fields and menus */
-:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
-  min-height: 48px; padding: 4px 14px; border: 0; border-bottom: 1px solid var(--md-on-variant); border-radius: 4px 4px 0 0; background: var(--md-s-highest); color: var(--md-on-surface); font-size: 16px;
+:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]) {
+  min-height: 48px; padding: 4px 14px; border: 0; border-bottom: 1px solid var(--md-on-variant); border-radius: 4px 4px 0 0; background-color: var(--md-s-highest); color: var(--md-on-surface); font-size: 16px;
 }
-:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):hover { background: color-mix(in srgb, var(--md-on-surface) 8%, var(--md-s-highest)); }
-:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { outline: 0; border-bottom: 2px solid var(--md-primary); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):hover { background-color: color-mix(in srgb, var(--md-on-surface) 8%, var(--md-s-highest)); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select, .custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { outline: 0; border-bottom: 2px solid var(--md-primary); }
 /* slider: a 16px track split by the handle, active part in primary */
 :root:is([data-family="material"], [data-kin="android"]) input[type="range"] { height: 44px; }
 :root:is([data-family="material"], [data-kin="android"]) input[type="range"]::-webkit-slider-runnable-track { height: 16px; border-radius: 8px; background: linear-gradient(var(--fill-dir), var(--md-primary) 0 calc(var(--v, 50%) - 6px), transparent 0 calc(var(--v, 50%) + 6px), var(--md-secondary-container) 0); }
@@ -448,16 +448,16 @@
 :root[data-family="adwaita"] .party-on { border-bottom: 0; min-height: 46px; }
 :root[data-family="adwaita"] .sub { border-top: 0; }
 /* buttons */
-:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen) {
+:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen) {
   min-height: 34px; padding: 5px 14px; border: 0; border-radius: 6px; background: var(--adw-btn); color: var(--adw-fg); font-weight: 700; transition: background-color 0.2s;
 }
-:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen):hover { background: var(--adw-btn-hover); }
-:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen):active { background: var(--adw-btn-on); }
+:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen):hover { background: var(--adw-btn-hover); }
+:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen):active { background: var(--adw-btn-on); }
 :root[data-family="adwaita"] .step { padding: 0; width: 34px; height: 34px; border-radius: 50%; background: transparent; }
 :root[data-family="adwaita"] .step:hover { background: var(--adw-flat-hover); }
 :root[data-family="adwaita"] .chip[aria-pressed="true"] { background: var(--adw-btn-on); }
-:root[data-family="adwaita"] :is(.ballot-foot .primary, .night-btn) { border: 0; border-radius: 999px; min-height: 38px; padding: 8px 32px; background: var(--adw-accent-bg); color: #fff; font-weight: 700; }
-:root[data-family="adwaita"] :is(.ballot-foot .primary, .night-btn):hover { background: color-mix(in srgb, #fff 10%, var(--adw-accent-bg)); }
+:root[data-family="adwaita"] :is(.ballot-foot .primary, .btn.primary, .night-btn) { border: 0; border-radius: 999px; min-height: 38px; padding: 8px 32px; background: var(--adw-accent-bg); color: #fff; font-weight: 700; }
+:root[data-family="adwaita"] :is(.ballot-foot .primary, .btn.primary, .night-btn):hover { background: color-mix(in srgb, #fff 10%, var(--adw-accent-bg)); }
 /* OSD buttons over the map */
 :root[data-family="adwaita"] .zoom-btns button { width: 34px; height: 34px; min-height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.65); color: #fff; }
 :root[data-family="adwaita"] .zoom-btns button:hover { background: rgba(0, 0, 0, 0.75); }
@@ -468,7 +468,7 @@
 :root[data-family="adwaita"] .seg[role="radiogroup"] button[aria-checked="true"] { background: var(--adw-view); color: var(--adw-fg); box-shadow: 0 1px 3px rgba(0, 0, 6, 0.2), 0 0 0 1px rgba(0, 0, 6, 0.03); }
 :root[data-family="adwaita"][data-mode="dark"] .seg[role="radiogroup"] button[aria-checked="true"] { background: rgba(255, 255, 255, 0.2); box-shadow: 0 1px 3px rgba(0, 0, 6, 0.4); }
 /* drop-downs and entries */
-:root[data-family="adwaita"] :is(.dlist-head select, .tpl-row select) { min-height: 34px; padding: 4px 10px; border: 0; border-radius: 6px; background: var(--adw-btn); color: var(--adw-fg); font-weight: 700; }
+:root[data-family="adwaita"] :is(.dlist-head select, .tpl-row select) { min-height: 34px; padding: 4px 10px; border: 0; border-radius: 6px; background-color: var(--adw-btn); color: var(--adw-fg); font-weight: 700; }
 :root[data-family="adwaita"] :is(.custom-size input, .editor input:not([type]), .editor input[type="text"]) { min-height: 34px; padding: 4px 10px; border: 0; border-radius: 6px; background: var(--adw-btn); color: var(--adw-fg); }
 :root[data-family="adwaita"] :is(.custom-size input, .editor input:not([type]), .editor input[type="text"]):focus { outline: 2px solid var(--adw-focus); outline-offset: -2px; }
 /* scale */
@@ -496,7 +496,7 @@
   :root[data-family="adwaita"] .masthead .view-btns { order: 0; flex: none; flex-wrap: nowrap; gap: 6px; }
   :root[data-family="adwaita"] .mast-text { order: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; }
   :root[data-family="adwaita"] .masthead .display > label { order: 2; flex: none; font-size: 0; gap: 0; }
-  :root[data-family="adwaita"] .masthead .display select { font-size: 14px; max-width: 190px; }
+  :root[data-family="adwaita"] .masthead .display select, :root[data-family="adwaita"] .masthead .mm-prefs select { font-size: 14px; max-width: 190px; }
   /* the sidebar runs flush down the window's edge */
   :root[data-family="adwaita"] .layout { max-width: none; margin: 0; padding: 0 max(16px, 2vw) 48px 0; gap: 18px 24px; }
   :root[data-family="adwaita"] .layout.no-ballot { padding-inline-start: max(16px, 2vw); }
@@ -524,7 +524,7 @@
   :root[data-family="glass"] header.masthead h1 { font-size: 15px; line-height: 18px; font-weight: 700; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   :root[data-family="glass"] header.masthead p { font-size: 11.5px; line-height: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; }
   :root[data-family="glass"] header.masthead .display { flex: 0 1 auto; margin: 0; gap: 8px; flex-wrap: nowrap; }
-  :root[data-family="glass"] header.masthead .display select { min-height: 28px; height: 28px; padding-block: 0; font-size: 13px; max-width: 200px; }
+  :root[data-family="glass"] header.masthead .display select, :root[data-family="glass"] header.masthead .mm-prefs select { min-height: 28px; height: 28px; padding-block: 0; font-size: 13px; max-width: 200px; }
   /* the sidebar button sits where the Mac's does: in the toolbar over the sidebar */
   :root[data-family="glass"] header.masthead .view-btns { position: fixed; top: 10px; left: 12px; z-index: 61; }
   :root[data-family="glass"] header.masthead .view-btns button { width: 32px; height: 32px; }
@@ -549,6 +549,8 @@
   :root[data-family="glass"] header.masthead .view-btns { left: calc(12px - var(--mac-side)); top: 18px; }
   :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { left: 0; }
   :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) .view-btns { left: 12px; top: 10px; }
+  /* the main menu is a page of its own: no toolbar above it */
+  :root[data-family="glass"] body:has(.main-menu) { padding-top: 0; }
   :root[data-family="glass"] main.layout > .ballot .ballot-top { display: none; }
   :root[data-family="glass"] main.layout > .ballot .contest legend, :root[data-family="glass"] main.layout > .ballot .contest-head { font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; }
   /* the map, filling the middle */
@@ -581,8 +583,6 @@
   :root[data-family="glass"] main.layout.no-ballot > .results.bottom { grid-column: 2 !important; }
   :root[data-family="glass"] main.layout.no-ballot > .ballot-reopen { display: none; }
   :root[data-family="glass"] main.layout.no-ballot ~ footer.site-dl, :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 56px; }
-  /* the main menu is a page of its own: no toolbar above it */
-  :root[data-family="glass"] body:has(.main-menu) { padding-top: 0; }
 }
 
 

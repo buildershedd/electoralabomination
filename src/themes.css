@@ -20,7 +20,8 @@
 
 :root[data-theme] { --head-weight: 800; }
 :root[data-mode="dark"] .ballot-foot .primary,
-:root[data-mode="dark"] .seg button[aria-checked="true"] { color: var(--bg); }
+:root[data-mode="dark"] .seg button[aria-checked="true"],
+:root[data-mode="dark"] .btn.primary { color: var(--bg); }
 
 /* ---------- Election night ---------- */
 :root[data-theme="night"] { --head-weight: 600; }
@@ -46,7 +47,7 @@
 :root[data-theme="night"] .ballot-top { border-bottom: 1px solid var(--line); }
 :root[data-theme="night"] .contest { border-bottom: 1px solid var(--line); }
 :root[data-theme="night"] .contest-head { margin: 10px 10px 0; width: calc(100% - 20px); border-radius: 6px; font-weight: 600; text-transform: uppercase; font-size: 15px; }
-:root[data-theme="night"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .map-mode .back, .zoom-btns button, .close, .display select, .dlist-head select, .more, .step) { border-radius: 8px; }
+:root[data-theme="night"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .btn, .map-mode .back, .zoom-btns button, .close, .display select, .mm-prefs select, .dlist-head select, .more, .step) { border-radius: 8px; }
 :root[data-theme="night"] .tip { border-radius: 10px; border-color: rgba(190, 205, 255, 0.4); box-shadow: 0 12px 30px -12px #000; }
 @media (min-width: 1000px) {
   :root[data-theme="night"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 380px); }
@@ -114,7 +115,7 @@
 :root[data-theme="blueprint"] .contest-head { background: none; color: var(--ink); border-bottom: 1px solid var(--ink-2); text-transform: uppercase; font-weight: 600; font-size: 14.5px; }
 :root[data-theme="blueprint"] .oval { border-style: dashed; border-radius: 3px; width: 22px; height: 16px; }
 :root[data-theme="blueprint"] .opt input:checked + .oval { border-style: solid; background: var(--ink); }
-:root[data-theme="blueprint"] :is(.seg button, .chip, .ballot-foot button, .add-party, .hemi-tools button, .more) { border-style: dashed; }
+:root[data-theme="blueprint"] :is(.seg button, .chip, .ballot-foot button, .add-party, .hemi-tools button, .btn, .more) { border-style: dashed; }
 @media (min-width: 1000px) {
   :root[data-theme="blueprint"] .layout { grid-template-columns: clamp(380px, 30vw, 520px) minmax(0, 1fr); }
   :root[data-theme="blueprint"] .results.top { grid-column: 1 / -1; grid-row: 1; }
@@ -137,14 +138,14 @@
 :root[data-theme="terminal"] :is(.finding, .masthead h1, .page-head h2) { font-size: 48px !important; line-height: 1 !important; }
 :root[data-theme="terminal"] :is(h2, h3, h4, .canvass summary, .figs dd, .sp-head h3) { color: var(--tty-yellow); }
 :root[data-theme="terminal"] :focus-visible { outline: 0; background: var(--tty-cyan) !important; color: #000 !important; }
-:root[data-theme="terminal"] ::selection { background: var(--tty-cyan); color: #000; }
+:root[data-theme="terminal"] ::selection { background-color: var(--tty-cyan); color: #000; }
 /* menu bar and status line */
 :root[data-theme="terminal"] .masthead { max-width: none; margin: 0; padding: 0 1ch; background: var(--tty-cyan); color: #000; border: 0; gap: 0 2ch; }
 :root[data-theme="terminal"] .masthead :is(h1, p, label, span) { color: #000; }
 :root[data-theme="terminal"] .masthead h1 { padding: 4px 0; }
 :root[data-theme="terminal"] .masthead h1::after { content: "█"; margin-inline-start: 4px; animation: ea-blink 1.06s steps(1) infinite; }
 @keyframes ea-blink { 50% { opacity: 0; } }
-:root[data-theme="terminal"] .display select { background: #000; color: var(--tty-cyan); border: 0; min-height: 0; padding: 0 1ch; }
+:root[data-theme="terminal"] .display select, :root[data-theme="terminal"] .mm-prefs select { background-color: #000; color: var(--tty-cyan); border: 0; min-height: 0; padding: 0 1ch; }
 :root[data-theme="terminal"] .sticky-bar { display: flex !important; background: #000; color: var(--tty-gray); border: 0; padding: 0 1ch; }
 :root[data-theme="terminal"] .sticky-bar .seatbar { flex: 0 1 40ch; }
 :root[data-theme="terminal"] .sticky-bar .seatbar-track { height: 12px; gap: 0; }
@@ -169,16 +170,16 @@
 :root[data-theme="terminal"] .tip b { color: var(--tty-blue); }
 :root[data-theme="terminal"] .avatar:not(.nb-stage *) { border-radius: 0 !important; }
 /* buttons: [ Label ] */
-:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .co-chip, .zoom-btns button, .ed-actions button, .add-party, .step, .race-pill, .file-chip, .linkish, .co-list button, .page-crumbs button) { background: transparent; color: #fff; border: 0; padding: 0 2px; min-height: 0; width: auto; height: auto; }
-:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .co-chip, .ed-actions button, .add-party, .file-chip)::before { content: "[ "; color: var(--tty-gray); }
-:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .co-chip, .ed-actions button, .add-party, .file-chip)::after { content: " ]"; color: var(--tty-gray); }
+:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .btn, .co-chip, .zoom-btns button, .ed-actions button, .add-party, .step, .race-pill, .file-chip, .linkish, .co-list button, .page-crumbs button) { background: transparent; color: #fff; border: 0; padding: 0 2px; min-height: 0; width: auto; height: auto; }
+:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .btn, .co-chip, .ed-actions button, .add-party, .file-chip)::before { content: "[ "; color: var(--tty-gray); }
+:root[data-theme="terminal"] :is(.seg button, .chip, .ballot-foot button, .close, .more, .page-back, .map-mode .back, .hemi-tools button, .btn, .co-chip, .ed-actions button, .add-party, .file-chip)::after { content: " ]"; color: var(--tty-gray); }
 :root[data-theme="terminal"] :is(button, .file-chip):hover:not(:disabled) { background: var(--tty-cyan) !important; color: #000 !important; }
-:root[data-theme="terminal"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .co-chip[aria-pressed="true"], .ballot-foot .primary) { background: var(--tty-gray); color: #000; }
+:root[data-theme="terminal"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .co-chip[aria-pressed="true"], .ballot-foot .primary, .btn.primary) { background: var(--tty-gray); color: #000; }
 :root[data-theme="terminal"] .zoom-btns button { background: var(--tty-gray); color: #000; width: 3ch; }
 :root[data-theme="terminal"] .zoom-btns { gap: 6px; }
 :root[data-theme="terminal"] button:disabled { color: #5555ff; }
 /* fields */
-:root[data-theme="terminal"] :is(input:not([type]), input[type="text"], select, .dlist-head select) { background: var(--tty-cyan) !important; color: #000 !important; border: 0 !important; min-height: 0 !important; padding: 0 1ch !important; }
+:root[data-theme="terminal"] :is(input:not([type]), input[type="text"], select, .dlist-head select) { background-color: var(--tty-cyan) !important; color: #000 !important; border: 0 !important; min-height: 0 !important; padding: 0 1ch !important; }
 :root[data-theme="terminal"] input[type="range"] { height: 20px; }
 :root[data-theme="terminal"] input[type="range"]::-webkit-slider-runnable-track { height: 20px; border-radius: 0; background: repeating-linear-gradient(90deg, #5555ff 0 6px, transparent 6px 10px); }
 :root[data-theme="terminal"] input[type="range"]::-moz-range-track { height: 20px; border-radius: 0; background: repeating-linear-gradient(90deg, #5555ff 0 6px, transparent 6px 10px); }
@@ -325,7 +326,7 @@
 :root[data-theme="civics"] .contest { border-bottom: 1.5px dashed rgba(29, 39, 71, 0.35); }
 :root[data-theme="civics"] .contest-head { background: linear-gradient(transparent 52%, rgba(255, 128, 170, 0.45) 52% 90%, transparent 90%); color: var(--ink); width: auto; margin: 8px 12px 0; padding: 0 4px; font-family: var(--font-head); font-weight: 400; font-size: 17px; }
 :root[data-theme="civics"] .oval { border-radius: 52% 46% 55% 44% / 50% 58% 42% 50%; border-width: 2px; }
-:root[data-theme="civics"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .dlist-head select) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+:root[data-theme="civics"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .btn, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .mm-prefs select, .dlist-head select) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
 :root[data-theme="civics"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .dl-shares, .cl-where) { font-size: 15.5px; }
 @media (min-width: 1000px) {
   :root[data-theme="civics"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 380px); gap: 36px; }
@@ -339,7 +340,7 @@
 :root[data-theme="contrast"] .masthead { border-bottom: 4px solid var(--rule); }
 :root[data-theme="contrast"] .masthead p, :root[data-theme="contrast"] .display label { font-size: 17px; }
 :root[data-theme="contrast"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .sp-table thead th, .canvass thead th, .dl-shares, .cl-where, .ladder-axis, .tip, .tip-axes, .tip-hint, .hemi figcaption, .ballot-hint, .seatbar-maj, .seatbar-labels, .drawing, .map-note, .axis-ends, .ed-row label, .ed-label) { font-size: 16px; }
-:root[data-theme="contrast"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .dlist-head select) { border-width: 2px; border-color: var(--ink); font-size: 16px; }
+:root[data-theme="contrast"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .btn, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .mm-prefs select, .dlist-head select) { border-width: 2px; border-color: var(--ink); font-size: 16px; }
 :root[data-theme="contrast"] .seg button[aria-checked="true"], :root[data-theme="contrast"] .chip[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: #000; }
 :root[data-theme="contrast"] .linkish, :root[data-theme="contrast"] .closest .cl-name { text-decoration: underline; text-decoration-color: var(--ink); }
 :root[data-theme="contrast"] .tally td, :root[data-theme="contrast"] .tally th, :root[data-theme="contrast"] .sp-table td, :root[data-theme="contrast"] .sp-table th { border-bottom-color: var(--line); }
@@ -402,7 +403,7 @@
 :root[data-theme="nyt"] .masthead h1 { font-family: var(--font-head); font-weight: 700; font-size: 26px; }
 :root[data-theme="nyt"] .masthead p { font-size: 14px; }
 :root[data-theme="nyt"] .display label { font-size: 12.5px; }
-:root[data-theme="nyt"] .display select { border: 1px solid #c7c7c7; border-radius: 3px; }
+:root[data-theme="nyt"] .display select, :root[data-theme="nyt"] .mm-prefs select { border: 1px solid #c7c7c7; border-radius: 3px; }
 :root[data-theme="nyt"] .layout { max-width: 1120px; grid-template-columns: minmax(0, 1fr); gap: 34px; }
 :root[data-theme="nyt"] .finding { font-family: var(--font-head); font-weight: 700; font-size: clamp(30px, 4vw, 50px); line-height: 1.08; max-width: 20ch; letter-spacing: -0.015em; }
 :root[data-theme="nyt"] .finding-sub { font-size: 17px; color: #363636; }
@@ -417,7 +418,7 @@
 :root[data-theme="nyt"] :is(.statepanel h4, .sp-head h3, .closest h3, .about h2, .coalition h2, .canvass summary) { font-family: var(--font-fig); font-weight: 700; }
 :root[data-theme="nyt"] :is(.about, .coalition) { border-top: 1px solid #121212; }
 :root[data-theme="nyt"] .about p { color: #363636; }
-:root[data-theme="nyt"] :is(.seg button, .chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select) { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; }
+:root[data-theme="nyt"] :is(.seg button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select) { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; }
 :root[data-theme="nyt"] .seg button[aria-checked="true"] { background: #121212; border-color: #121212; color: #fff; }
 :root[data-theme="nyt"] .tally thead th { border-bottom: 1px solid #121212; text-transform: none; }
 :root[data-theme="nyt"] .tcards { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
@@ -445,7 +446,7 @@
 :root[data-theme="nyt"] .parties, :root[data-theme="nyt"] .tickets { padding-inline: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 24px; }
 :root[data-theme="nyt"] .add-party { margin-inline: 0; width: auto; padding-inline: 18px; border: 1px dashed #8a8a8a; border-radius: 3px; }
 :root[data-theme="nyt"] .ballot-foot { padding-inline: 0; }
-:root[data-theme="nyt"] .ballot-foot .primary { flex: 0 1 auto; background: #121212; border-color: #121212; color: #fff; }
+:root[data-theme="nyt"] .ballot-foot .primary, :root[data-theme="nyt"] .btn.primary { flex: 0 1 auto; background: #121212; border-color: #121212; color: #fff; }
 @media (min-width: 1000px) {
   :root[data-theme="nyt"] .ballot { grid-column: 1; grid-row: 1; }
   :root[data-theme="nyt"] .results.top { grid-column: 1; grid-row: 2; }
@@ -478,7 +479,7 @@
 :root[data-theme="ddhq"] .display label { font-size: 12px; color: #a3a3a3; }
 :root[data-theme="ddhq"] :is(.view-btns button, .ib-btn) { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
 :root[data-theme="ddhq"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--dm-yellow); border-color: var(--dm-yellow); color: #111; }
-:root[data-theme="ddhq"] .display select { min-height: 32px; font-size: 13px; background: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
+:root[data-theme="ddhq"] .display select, :root[data-theme="ddhq"] .mm-prefs select { min-height: 32px; font-size: 13px; background-color: #1c1c1c; border: 1px solid #333; border-radius: 6px; color: #e5e5e5; }
 /* the slim balance-of-power strip, on every width */
 :root[data-theme="ddhq"] .sticky-bar { display: flex !important; background: #0e0e0e; border-bottom: 1px solid #262626; padding: 7px max(16px, 2vw); font: 700 11.5px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; color: #d4d4d4; }
 :root[data-theme="ddhq"] .sticky-bar .seatbar { flex: 0 1 260px; margin-inline: auto; }
@@ -517,7 +518,8 @@
 :root[data-theme="ddhq"] .map-key { text-align: center; margin-inline: auto; font-size: 12.5px; }
 :root[data-theme="ddhq"] .statepanel { position: static !important; max-height: none !important; }
 /* pills */
-:root[data-theme="ddhq"] :is(.seg button, .chip, .hemi-tools button, .close, .map-mode .back, .more, .co-chip, .dlist-head select, .zoom-btns button) { border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: #e5e9f0; font-size: 12.5px; }
+:root[data-theme="ddhq"] :is(.seg button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .co-chip, .dlist-head select, .zoom-btns button) { border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: #e5e9f0; font-size: 12.5px; }
+:root[data-theme="ddhq"][data-mode] :is(.display select, .mm-prefs select, .dlist-head select) { padding-inline-end: 30px; background-image: var(--sel-img); background-repeat: no-repeat; background-position: var(--sel-pos); }
 :root[data-theme="ddhq"] .zoom-btns button { font-size: 18px; }
 :root[data-theme="ddhq"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .co-chip[aria-pressed="true"]) { background: #24262c; border-color: var(--dm-yellow); color: #fff; box-shadow: none; }
 :root[data-theme="ddhq"] .map-mode .back { background: #18191e; color: #fff; }
@@ -562,8 +564,8 @@
 :root[data-theme="ddhq"] .party-on input:checked + .oval { background: var(--dm-yellow); border-color: var(--dm-yellow); }
 :root[data-theme="ddhq"] .add-party { border: 1px dashed #3d4048; border-radius: 6px; color: #c9d1dd; }
 :root[data-theme="ddhq"] .ballot-foot button { border: 1px solid #34363e; border-radius: 6px; background: #18191e; font-size: 13px; }
-:root[data-theme="ddhq"] .ballot-foot .primary { background: var(--dm-yellow); border-color: var(--dm-yellow); color: #111; }
-:root[data-theme="ddhq"] .ballot :is(input:not([type]), input[type="text"], select) { border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: var(--ink); }
+:root[data-theme="ddhq"] .ballot-foot .primary, :root[data-theme="ddhq"] .btn.primary { background: var(--dm-yellow); border-color: var(--dm-yellow); color: #111; }
+:root[data-theme="ddhq"] .ballot :is(input:not([type]), input[type="text"], select) { border: 1px solid #34363e; border-radius: 6px; background-color: #18191e; color: var(--ink); }
 :root[data-theme="ddhq"] .editor { border-color: #34363e; border-radius: 6px; }
 :root[data-theme="ddhq"] input[type="range"]::-webkit-slider-thumb { background: var(--dm-yellow); border-color: var(--ballot); box-shadow: 0 0 0 1px var(--dm-yellow); }
 :root[data-theme="ddhq"] input[type="range"]::-moz-range-thumb { background: var(--dm-yellow); border-color: var(--ballot); box-shadow: 0 0 0 1px var(--dm-yellow); }
@@ -782,9 +784,10 @@
 :root[data-theme="encyclopedia"] .mapview { border: 1px solid #c8ccd1; background: #fff; box-shadow: 0 0 0 3px #f8f9fa, 0 0 0 4px #c8ccd1; }
 :root[data-theme="encyclopedia"] .map-key { font-size: 13px; color: #202122; }
 /* controls: link blue, grey-bordered buttons */
-:root[data-theme="encyclopedia"] :is(.seg button, .chip, .hemi-tools button, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select, .display select, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .tpl-row select) { border: 1px solid #a2a9b1; border-radius: 2px; background: #f8f9fa; color: #202122; font-weight: 700; }
+:root[data-theme="encyclopedia"] :is(.seg button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select, .display select, .mm-prefs select, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .tpl-row select) { border: 1px solid #a2a9b1; border-radius: 2px; background: #f8f9fa; color: #202122; font-weight: 700; }
+:root[data-theme="encyclopedia"][data-mode] :is(.display select, .mm-prefs select, .dlist-head select) { padding-inline-end: 30px; background-image: var(--sel-img); background-repeat: no-repeat; background-position: var(--sel-pos); }
 :root[data-theme="encyclopedia"] :is(.seg button, .chip, .ib-btn, .view-btns button, .ballot-foot button):hover { background: #ffffff; border-color: #72777d; }
-:root[data-theme="encyclopedia"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .view-btns .panel-btn[aria-expanded="false"]) { background: #3366cc; border-color: #3366cc; color: #ffffff; }
+:root[data-theme="encyclopedia"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]) { background: #3366cc; border-color: #3366cc; color: #ffffff; }
 :root[data-theme="encyclopedia"] .add-party { border: 1px dashed #a2a9b1; border-radius: 2px; color: #3366cc; }
 :root[data-theme="encyclopedia"] :is(.party-name, .tk-name, .rt-name) { color: #3366cc; }
 /* the settings as the article's infobox, on the right */
@@ -870,7 +873,7 @@
 :root[data-theme="terminal"] body .tty-app .tty-keys button:is(:hover, :focus, :focus-visible, :active) { background: var(--tty-cyan) !important; color: #000 !important; }
 :root[data-theme="terminal"] body .tty-app .cli-line:focus-within .cli-ps { color: #ffff55; background: none; }
 :root[data-theme="terminal"] body .tty-app :is(.cli-out, .cli-line, .tty-map-text):focus-visible { background: none !important; color: inherit !important; }
-:root[data-theme="terminal"] body .tty-app ::selection { background: transparent; color: inherit; }
+:root[data-theme="terminal"] body .tty-app ::selection { background-color: transparent; color: inherit; }
 
 /* ---------- Version 1: the app as it was first handed over (November 2026) ----------
    Warm paper, white cards with soft shadows and 14 px corners, small capitals over serif questions,
@@ -897,10 +900,11 @@
 :root[data-family="v1"] .masthead p { font-size: 12px; color: var(--v1-muted); }
 :root[data-family="v1"] .display { gap: 8px 12px; }
 :root[data-family="v1"] .display label > span { font-size: 12px; color: var(--v1-muted); }
-:root[data-family="v1"] :is(.display .view-btns button, .display select, .ballot-foot button, .chip, .add-party, .tpl-row select, .past-row select, .close, .more) {
+:root[data-family="v1"] :is(.display .view-btns button, .display select, .mm-prefs select, .ballot-foot button, .chip, .add-party, .tpl-row select, .past-row select, .close, .more) {
   min-height: 32px; padding: 4px 12px; border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card);
   color: var(--ink); box-shadow: 0 1px 0 rgba(21, 28, 40, 0.06); font: 500 14px/1.2 var(--font);
 }
+:root[data-family="v1"][data-mode] :is(.display select, .mm-prefs select, .tpl-row select, .past-row select) { padding-inline-end: 30px; background-image: var(--sel-img); background-repeat: no-repeat; background-position: var(--sel-pos); }
 :root[data-family="v1"] :is(.display .view-btns button, .ballot-foot button, .chip, .add-party, .close, .more):hover { background: var(--hover); }
 :root[data-family="v1"] .dark-toggle input { accent-color: var(--ink); }
 /* the settings: a grid of cards */
@@ -954,7 +958,7 @@
 /* the commands: one card across the grid */
 :root[data-family="v1"] .ballot .ribbon-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; grid-column: 1 / -1; padding: 12px 16px; border: 1px solid var(--v1-border); border-radius: 14px; background: var(--v1-card); box-shadow: var(--v1-shadow); }
 :root[data-family="v1"] .ballot .ballot-foot { padding: 0; gap: 8px; }
-:root[data-family="v1"] .ballot .ballot-foot .primary { flex: none; background: var(--ink); border-color: var(--ink); color: var(--bg); }
+:root[data-family="v1"] .ballot .ballot-foot .primary, :root[data-family="v1"] .btn.primary { flex: none; background: var(--ink); border-color: var(--ink); color: var(--bg); }
 :root[data-family="v1"] .ballot .ballot-file button { flex: none; }
 /* the results: cards in one centred column */
 :root[data-family="v1"] .layout { max-width: 1280px; padding: 24px 24px 48px; gap: 24px; }
@@ -978,6 +982,6 @@
 :root[data-family="v1"] .layout .seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--v1-border); border-radius: 10px; background: var(--v1-seg); }
 :root[data-family="v1"] .layout .seg button { min-height: 0; padding: 5px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: 500 13px/1.2 var(--font); box-shadow: none; }
 :root[data-family="v1"] .layout .seg button[aria-pressed="true"], :root[data-family="v1"] .layout .seg button[aria-checked="true"], :root[data-family="v1"] .layout .seg button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
-:root[data-family="v1"] .layout :is(.hemi-tools button, .ib-btn, .map-tools .tool, .back, .live-btn, .night-btn) { min-height: 32px; padding: 4px 12px; border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card); color: var(--ink); box-shadow: 0 1px 0 rgba(21,28,40,.06); font: 500 13px/1.2 var(--font); }
+:root[data-family="v1"] .btn, :root[data-family="v1"] .layout :is(.hemi-tools button, .btn, .ib-btn, .map-tools .tool, .back, .live-btn, .night-btn) { min-height: 32px; padding: 4px 12px; border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card); color: var(--ink); box-shadow: 0 1px 0 rgba(21,28,40,.06); font: 500 13px/1.2 var(--font); }
 :root[data-family="v1"] .layout .canvass summary { padding: 0; border: 0; }
 :root[data-family="v1"] .ballot .opts > .opt { flex: 1 1 auto; }
