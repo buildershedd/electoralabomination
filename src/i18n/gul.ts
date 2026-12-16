@@ -1550,4 +1550,6 @@ export const gul: Catalog = {
   "bd.globeHelp": "Click a place to give it to the chosen state; Shift-click (or the Country tool) gives its whole country. Switch to Classic for counties and precincts.",
   "menu.import": "Import a scenario",
   "menu.discord": "Join de Discord",
+  "menu.choose": "Pick oona map",
+  "menu.cast": "Cast de ballot",
 };

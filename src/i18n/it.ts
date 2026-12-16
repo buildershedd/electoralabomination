@@ -1562,4 +1562,6 @@ export const it: Catalog = {
   "bd.globeHelp": "Clicca un luogo per darlo allo stato scelto; Maiusc+clic (o lo strumento Paese) dà tutto il paese. Passa a Classica per contee e sezioni.",
   "menu.import": "Importa uno scenario",
   "menu.discord": "Entra nel Discord",
+  "menu.choose": "Scegli una mappa",
+  "menu.cast": "Vota",
 };

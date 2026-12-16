@@ -1563,4 +1563,6 @@ export const oe: Catalog = {
   "bd.globeHelp": "Drep stōwe tō syllanne hīe þǣm gecorenan rīce; Shift-drepe (oþþe þæt Landtōl) sileþ eall land. Wend tō Ealdlicum for scīrum.",
   "menu.import": "Gelǣd in gesceaft",
   "menu.discord": "Gang on þone Discord",
+  "menu.choose": "Ceos ǣnne landmearc",
+  "menu.cast": "Sele þīne stefne",
 };

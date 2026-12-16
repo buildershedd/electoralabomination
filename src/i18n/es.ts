@@ -1562,4 +1562,6 @@ export const es: Catalog = {
   "bd.globeHelp": "Haz clic en un lugar para dárselo al estado elegido; Mayús+clic (o la herramienta País) da todo el país. Cambia a Clásico para condados y precintos.",
   "menu.import": "Importar un escenario",
   "menu.discord": "Únete al Discord",
+  "menu.choose": "Elige un mapa",
+  "menu.cast": "Emitir el voto",
 };

@@ -1566,4 +1566,6 @@ export const sco: Catalog = {
   "bd.globeHelp": "Click a place to give it to the chosen state; Shift-click (or the Country tool) gives its whole country. Switch to Classic for counties and precincts.",
   "menu.import": "Import a scenario",
   "menu.discord": "Jine the Discord",
+  "menu.choose": "Wale a map",
+  "menu.cast": "Cast yer vote",
 };

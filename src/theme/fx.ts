@@ -170,6 +170,8 @@ const GLASS = [
   ".map-mode .back", ".hemi-tools button", ".night-btn", ".ballot-reopen", ".close",
   // the Set up sheet's toolbar buttons and its main button
   ".wk-glass.wiz", ".wk-glass .wiz-up", ".wk-glass .wiz-x", ".wk-glass .wiz-btn",
+  // the main menu's floating sidebar
+  ".mm-l-glass .mm-side",
 ].join(",");
 const chromium = typeof navigator !== "undefined" && /Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent) && !/Firefox\//.test(navigator.userAgent);
 let svg: SVGSVGElement | null = null;
@@ -189,7 +191,7 @@ function refract() {
   if (!chromium || matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
   if (!ro) ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target as HTMLElement)));
   // glass never sits on glass: nothing inside the sidebar gets its own
-  const now = new Set([...document.querySelectorAll<HTMLElement>(GLASS)].filter((el) => el.matches(".ballot") || !el.closest(".ballot")));
+  const now = new Set([...document.querySelectorAll<HTMLElement>(GLASS)].filter((el) => el.matches(".ballot, .mm-side") || !el.closest(".ballot, .mm-side")));
   watched.forEach((el) => {
     if (!now.has(el)) {
       ro!.unobserve(el);

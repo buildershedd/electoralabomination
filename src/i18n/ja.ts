@@ -1550,4 +1550,6 @@ export const ja: Catalog = {
   "bd.globeHelp": "地域をクリックで選んだ州に渡す。Shift+クリック（または国ツール）で国全体。郡や投票区はクラシックで。",
   "menu.import": "シナリオを読み込む",
   "menu.discord": "Discordに参加",
+  "menu.choose": "地図を選ぶ",
+  "menu.cast": "投票する",
 };

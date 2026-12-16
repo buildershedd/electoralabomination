@@ -1550,4 +1550,6 @@ export const py: Catalog = {
   "bd.globeHelp": "Diǎn jī dì fāng bǎ tā jiāo gěi xuǎn zhōng de zhōu; àn zhù Shift diǎn jī (huò yòng guó jiā gōng jù) jiāo chū zhěng gè guó jiā. Xiàn hé xuǎn qū qǐng qiē huàn dào jīng diǎn.",
   "menu.import": "Dǎo rù fāng àn",
   "menu.discord": "Jiā rù Discord",
+  "menu.choose": "Xuǎn zé dì tú",
+  "menu.cast": "Tóu piào",
 };

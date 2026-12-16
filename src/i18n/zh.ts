@@ -1581,4 +1581,6 @@ export const zh: Catalog = {
   "bd.globeHelp": "点击地方把它交给选中的州；按住Shift点击（或用国家工具）交出整个国家。县和选区请切换到经典。",
   "menu.import": "导入方案",
   "menu.discord": "加入Discord",
+  "menu.choose": "选择地图",
+  "menu.cast": "投票",
 };

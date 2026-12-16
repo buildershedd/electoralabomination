@@ -1,7 +1,15 @@
 // 3.6: the main menu, its own page, shown when the app opens. Pick a ready-made map (a region,
 // each with a picture of it) or make your own from the world map, import a saved scenario, or
 // follow the links to the downloads (on the website) and the Discord.
-import { useEffect, useMemo, useRef, useState } from "react";
+//
+// Each theme gets a menu of its own build, not just its own colours: a ballot to fill in (Ballot),
+// cards (Version 1), a front page (the newspapers), a Mac window with a sidebar (Liquid Glass), a Settings page
+// (Fluent), a welcome carousel (Libadwaita), a phone's card list (Material), tabs (Holo), a Start
+// screen of tiles (Metro), a command room's status boards (New Generation), a setup wizard
+// (Redmond), an icon window (Aqua), Getting Started (Aero), a text menu (Terminal), drawing sheets
+// (Blueprint) and a plain large list (Contrast).
+// They share the same choices, labels and links.
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { geoArea, geoMercator, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
@@ -22,6 +30,22 @@ const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state").map((e) => 
 export const DISCORD = "https://discord.gg/9rtue9q8xJ";
 const RELEASES = "https://github.com/buildershedd/electoralabomination/releases";
 
+type Choice = Region | "custom";
+const CHOICES: Choice[] = [...REGIONS, "custom"];
+const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : t(`region.${c}` as Key));
+const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : t(`region.${c}.d` as Key));
+
+type Layout = "ballot" | "cards" | "paper" | "glass" | "fluent" | "adwaita" | "material" | "holo" | "metro" | "nerv" | "terminal" | "wizard" | "aqua" | "aero" | "blueprint" | "contrast";
+function layoutOf(id: string): Layout {
+  const base = id.replace(/-(dark|light)$/, "");
+  const m: Record<string, Layout> = {
+    glass: "glass", fluent: "fluent", adwaita: "adwaita", material: "material", marshmallow: "material", holo: "holo", metro: "metro", newgen: "nerv",
+    terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "aero", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "paper",
+    civics: "paper", ddhq: "paper", encyclopedia: "paper", blueprint: "blueprint", contrast: "contrast",
+  };
+  return m[base] ?? "ballot";
+}
+
 /** running on the website (not in the desktop, Mac or Android app) */
 function online(): boolean {
   if (typeof window === "undefined") return false;
@@ -35,16 +59,16 @@ function rewound(f: WorldGeoFeature): Feature<Geometry> {
   return { type: "Feature", properties: { abbr: f.properties.abbr }, geometry: fixed.length === 1 ? { type: "Polygon", coordinates: fixed[0] } : { type: "MultiPolygon", coordinates: fixed } };
 }
 
-/** A small picture of a region: its places in the theme's accent, framed on them, the rest of the land faint. */
-function MiniMap({ region, feats }: { region: Region | "custom"; feats: Feature<Geometry>[] }) {
+/** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint. */
+function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline }: { region: Choice; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const th = useTheme();
   useEffect(() => {
     const c = cv.current;
     if (!c || !feats.length) return;
-    const W = 240, H = 130, dpr = Math.min(2, window.devicePixelRatio || 1);
-    c.width = W * dpr;
-    c.height = H * dpr;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = w * dpr;
+    c.height = h * dpr;
     const ctx = c.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -55,32 +79,47 @@ function MiniMap({ region, feats }: { region: Region | "custom"; feats: Feature<
     if (region === "usa") mine = mine.filter((f) => !["AK", "HI"].includes(String(f.properties?.abbr)));
     const fc: FeatureCollection = { type: "FeatureCollection", features: mine.length ? mine : feats };
     const p = geoMercator();
-    if (region === "custom" || region === "world") p.scale(W / (2 * Math.PI)).translate([W / 2, H * 0.62]);
-    else p.fitExtent([[6, 6], [W - 6, H - 6]], fc);
+    if (region === "custom" || region === "world") p.scale(w / (2 * Math.PI)).translate([w / 2, h * 0.62]);
+    else p.fitExtent([[6, 6], [w - 6, h - 6]], fc);
     const path = geoPath(p, ctx);
-    ctx.fillStyle = seaColor(th);
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = th.map.fadedTile;
+    ctx.fillStyle = sea ?? seaColor(th);
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = land ?? th.map.fadedTile;
     ctx.beginPath();
     for (const f of feats) if (!on(String(f.properties?.abbr))) path(f);
     ctx.fill();
-    ctx.fillStyle = th.c.focus;
     ctx.beginPath();
     for (const f of feats) if (on(String(f.properties?.abbr))) path(f);
-    ctx.fill();
-  }, [feats, region, th]);
-  return <canvas ref={cv} className="mm-pic" aria-hidden="true" />;
+    if (outline) {
+      ctx.strokeStyle = ink ?? th.c.ink;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = ink ?? th.c.focus;
+      ctx.fill();
+      // close the hairline seams between neighbouring places
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+  }, [feats, region, th, w, h, ink, sea, land, outline]);
+  return <canvas ref={cv} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }
 
 export default function MainMenu({ onClose }: { onClose: () => void }) {
   useGeo();
+  const th = useTheme();
+  const layout = layoutOf(th.id);
   const src = getWorldGeo();
   const feats = useMemo(() => (src ? src.map(rewound) : []), [src]);
   const [picking, setPicking] = useState(false);
+  const [sel, setSel] = useState<Choice>("usa");
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [msg, setMsg] = useState<string | null>(null);
-  const go = (r: Region) => {
-    chooseRegion(r);
+
+  const go = (c: Choice) => {
+    if (c === "custom") return setPicking(true);
+    chooseRegion(c);
     onClose();
   };
   const toggle = (id: string, whole: boolean) =>
@@ -92,42 +131,67 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       else next.delete(x);
       return next;
     });
-  return (
-    <div className="main-menu" role="main" aria-label={t("menu.title")}>
-      <header className="mm-head">
-        <div className="mm-titles">
-          <h1>{t("menu.title")}</h1>
-          <p className="mm-lead">{picking ? t("menu.customD") : t("menu.lead")}</p>
-        </div>
-        <div className="mm-prefs">
-          <LangPick />
-          <ThemePickSelect />
-          <DarkToggle />
-        </div>
-      </header>
-      {!picking ? (
-        <div className="mm-grid">
-          {REGIONS.map((r) => (
-            <button key={r} type="button" className="mm-opt" onClick={() => go(r)}>
-              <MiniMap region={r} feats={feats} />
-              <b>{t(`region.${r}` as Key)}</b>
-              <span>{t(`region.${r}.d` as Key)}</span>
-            </button>
-          ))}
-          <button type="button" className="mm-opt mm-own" onClick={() => setPicking(true)}>
-            <MiniMap region="custom" feats={feats} />
-            <b>{t("menu.custom")}</b>
-            <span>{t("menu.customD")}</span>
-          </button>
-        </div>
-      ) : (
+  const importFile = () =>
+    void pickScenarioFile().then((r) => {
+      if (!r) return;
+      if (r.ok) onClose();
+      else setMsg(r.msg);
+    });
+  const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={c} feats={feats} {...o} />;
+
+  // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
+  useEffect(() => {
+    if (picking) return;
+    const key = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+      const i = CHOICES.indexOf(sel);
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") setSel(CHOICES[(i + 1) % CHOICES.length]);
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") setSel(CHOICES[(i + CHOICES.length - 1) % CHOICES.length]);
+      else if (/^[1-8]$/.test(e.key)) setSel(CHOICES[Number(e.key) - 1]);
+      else if (e.key === "Enter" && layout === "terminal") go(sel);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+
+  const prefs = (
+    <div className="mm-prefs">
+      <LangPick />
+      <ThemePickSelect />
+      <DarkToggle />
+    </div>
+  );
+  const links = (
+    <>
+      <button type="button" className="btn mm-import" onClick={importFile}>{t("menu.import")}</button>
+      {online() && (
+        <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
+      )}
+      <a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
+    </>
+  );
+  const note = msg && <p className="mm-msg" role="alert">{msg}</p>;
+
+  if (picking)
+    return (
+      <div className={`main-menu mm-l-${layout} mm-picking`} role="main" aria-label={t("menu.title")}>
+        <header className="mm-head">
+          <div className="mm-titles">
+            <h1>{t("menu.custom")}</h1>
+            <p className="mm-lead">{t("menu.customD")}</p>
+          </div>
+          {prefs}
+        </header>
         <div className="mm-picker">
           <WorldCanvas mode="globe" pickMode={{ chosen, toggle }} />
           <div className="mm-actions">
-            <button type="button" onClick={() => setPicking(false)}>{t("menu.back")}</button>
+            <button type="button" className="btn" onClick={() => setPicking(false)}>{t("menu.back")}</button>
             <button
               type="button"
-              className="primary"
+              className="btn primary mm-go"
               disabled={!chosen.size}
               onClick={() => {
                 setCustomPlaces([...chosen]);
@@ -139,26 +203,462 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
-      )}
-      <footer className="mm-foot">
-        <button
-          type="button"
-          onClick={() =>
-            void pickScenarioFile().then((r) => {
-              if (!r) return;
-              if (r.ok) onClose();
-              else setMsg(r.msg);
-            })
-          }
-        >
-          {t("menu.import")}
-        </button>
-        {online() && (
-          <a href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
-        )}
-        <a href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
-        {msg && <p className="mm-msg" role="alert">{msg}</p>}
-      </footer>
+      </div>
+    );
+
+  const shell = (body: ReactNode, extra = "") => (
+    <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
+      {body}
     </div>
   );
+  const choose = (c: Choice) => () => setSel(c);
+
+  switch (layout) {
+    // ── Ballot: a paper ballot; fill in one oval, then cast it ──
+    case "ballot":
+      return shell(
+        <>
+          <header className="mm-head">
+            <div className="mm-titles">
+              <h1>{t("menu.title")}</h1>
+              <p className="mm-lead">{t("menu.lead")}</p>
+            </div>
+            {prefs}
+          </header>
+          <form className="mm-paper" onSubmit={(e) => { e.preventDefault(); go(sel); }}>
+            <div className="mm-paper-top">
+              <b>{t("ballot.top")}</b>
+              <span>{t("ballot.hint")}</span>
+            </div>
+            <div className="mm-contest-q">{t("menu.choose")}</div>
+            <div className="mm-rows" role="radiogroup" aria-label={t("menu.choose")}>
+              {CHOICES.map((c) => (
+                <label key={c} className={`mm-row${sel === c ? " on" : ""}`}>
+                  <input type="radio" name="mm-map" checked={sel === c} onChange={choose(c)} />
+                  <span className="oval" aria-hidden="true" />
+                  {pic(c, { w: 150, h: 80 })}
+                  <span className="mm-row-text">
+                    <b>{nameOf(c)}</b>
+                    <span>{descOf(c)}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className="mm-paper-foot">
+              <button type="submit" className="btn mm-go">{t("menu.cast")}</button>
+            </div>
+          </form>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── Version 1: a grid of cards ──
+    case "cards":
+      return shell(
+        <>
+          <header className="mm-head">
+            <div className="mm-titles">
+              <h1>{t("menu.title")}</h1>
+              <p className="mm-lead">{t("menu.lead")}</p>
+            </div>
+            {prefs}
+          </header>
+          <div className="mm-cardgrid">
+            {CHOICES.map((c) => (
+              <button key={c} type="button" className="mm-card" onClick={() => go(c)}>
+                {pic(c, { w: 300, h: 160 })}
+                <b>{nameOf(c)}</b>
+                <span>{descOf(c)}</span>
+              </button>
+            ))}
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── the newspapers: a front page; the world is the lead story ──
+    case "paper": {
+      const lead: Choice = "world";
+      const date = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      return shell(
+        <>
+          <header className="mm-masthead">
+            <div className="mm-ears"><span>{date}</span>{prefs}</div>
+            <h1>{t("menu.title")}</h1>
+            <p className="mm-lead">{t("menu.lead")}</p>
+          </header>
+          <div className="mm-front">
+            <button type="button" className="mm-story mm-lead-story" onClick={() => go(lead)}>
+              {pic(lead, { w: 640, h: 330 })}
+              <b>{nameOf(lead)}</b>
+              <span>{descOf(lead)}</span>
+            </button>
+            <div className="mm-briefs">
+              {CHOICES.filter((c) => c !== lead).map((c) => (
+                <button key={c} type="button" className="mm-story" onClick={() => go(c)}>
+                  {pic(c, { w: 200, h: 110 })}
+                  <span className="mm-story-text">
+                    <b>{nameOf(c)}</b>
+                    <span>{descOf(c)}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+    }
+
+    // ── Liquid Glass: a Mac window; a sidebar of maps, the chosen one large ──
+    case "glass":
+      return shell(
+        <div className="mm-window">
+          <aside className="mm-side">
+            <div className="mm-side-title">{t("menu.title")}</div>
+            <nav className="mm-nav" aria-label={t("menu.choose")}>
+              {CHOICES.map((c) => (
+                <button key={c} type="button" className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                  {pic(c, { w: 44, h: 28 })}
+                  <span>{nameOf(c)}</span>
+                </button>
+              ))}
+            </nav>
+            <div className="mm-side-foot">{links}</div>
+          </aside>
+          <section className="mm-detail">
+            <div className="mm-toolbar">{prefs}</div>
+            <div className="mm-hero">
+              {pic(sel, { w: 720, h: 400 })}
+              <h1>{nameOf(sel)}</h1>
+              <p>{descOf(sel)}</p>
+              <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+              {note}
+            </div>
+          </section>
+        </div>,
+      );
+
+    // ── Fluent: Windows Settings; a navigation pane, the page with a hero card ──
+    case "fluent":
+      return shell(
+        <div className="mm-settings">
+          <nav className="mm-navpane" aria-label={t("menu.choose")}>
+            <div className="mm-app-title">{t("menu.title")}</div>
+            {CHOICES.map((c) => (
+              <button key={c} type="button" className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)}>
+                {pic(c, { w: 28, h: 18 })}
+                <span>{nameOf(c)}</span>
+              </button>
+            ))}
+            <div className="mm-nav-foot">{links}</div>
+          </nav>
+          <main className="mm-page">
+            <h1>{nameOf(sel)}</h1>
+            <div className="mm-card mm-hero">
+              {pic(sel, { w: 760, h: 380 })}
+              <div className="mm-hero-text">
+                <p>{descOf(sel)}</p>
+                <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+              </div>
+            </div>
+            <div className="mm-card mm-setting-row">
+              <span>{t("disp.theme")}</span>
+              {prefs}
+            </div>
+            {note}
+          </main>
+        </div>,
+      );
+
+    // ── Libadwaita: a welcome window; one map at a time in a carousel ──
+    case "adwaita": {
+      const i = CHOICES.indexOf(sel);
+      const step = (d: number) => () => setSel(CHOICES[(i + d + CHOICES.length) % CHOICES.length]);
+      return shell(
+        <>
+          <header className="mm-headerbar">
+            <span />
+            <b>{t("menu.title")}</b>
+            {prefs}
+          </header>
+          <div className="mm-carousel">
+            <button type="button" className="btn mm-arrow" onClick={step(-1)} aria-label={t("menu.back")}>‹</button>
+            <div className="mm-status">
+              {pic(sel, { w: 520, h: 290 })}
+              <h1>{nameOf(sel)}</h1>
+              <p>{descOf(sel)}</p>
+              <button type="button" className="btn mm-go suggested" onClick={() => go(sel)}>{t("menu.start")}</button>
+            </div>
+            <button type="button" className="btn mm-arrow" onClick={step(1)} aria-label={t("menu.start")}>›</button>
+          </div>
+          <div className="mm-dots" role="tablist">
+            {CHOICES.map((c) => (
+              <button key={c} type="button" role="tab" aria-selected={sel === c} aria-label={nameOf(c)} className={sel === c ? "on" : ""} onClick={choose(c)} />
+            ))}
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+    }
+
+    // ── Material You: a phone; a top app bar, a column of cards, a floating Import button ──
+    case "material":
+      return shell(
+        <>
+          <header className="mm-appbar">
+            <h1>{t("menu.title")}</h1>
+            {prefs}
+          </header>
+          <p className="mm-lead">{t("menu.lead")}</p>
+          <div className="mm-cards">
+            {CHOICES.map((c) => (
+              <article key={c} className="mm-mcard">
+                {pic(c, { w: 520, h: 220 })}
+                <div className="mm-mcard-text">
+                  <b>{nameOf(c)}</b>
+                  <span>{descOf(c)}</span>
+                </div>
+                <div className="mm-mcard-actions">
+                  <button type="button" className="btn mm-go" onClick={() => go(c)}>{t("menu.start")}</button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+          <button type="button" className="mm-fab" onClick={importFile} aria-label={t("menu.import")}>＋ {t("menu.import")}</button>
+        </>,
+      );
+
+    // ── Holo: an action bar and tabs, the chosen map under them ──
+    case "holo":
+      return shell(
+        <>
+          <header className="mm-actionbar">
+            <h1>{t("menu.title")}</h1>
+            {prefs}
+          </header>
+          <div className="mm-tabs" role="tablist">
+            {CHOICES.map((c) => (
+              <button key={c} type="button" role="tab" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)}>{nameOf(c)}</button>
+            ))}
+          </div>
+          <div className="mm-tabpage">
+            {pic(sel, { w: 720, h: 360 })}
+            <p>{descOf(sel)}</p>
+            <button type="button" className="btn mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── Metro: a Start screen of live tiles ──
+    case "metro":
+      return shell(
+        <>
+          <header className="mm-start-head">
+            <h1>{t("menu.start")}</h1>
+            {prefs}
+          </header>
+          <div className="mm-tiles">
+            {CHOICES.map((c, i) => (
+              <button key={c} type="button" className={`mm-tile mm-tile-${c === "world" ? "big" : c === "usa" || c === "eu" ? "wide" : "med"} mm-tile-c${i % 6}`} onClick={() => go(c)}>
+                {pic(c, { w: c === "world" ? 320 : 240, h: c === "world" ? 220 : 120, ink: "#ffffff", sea: "transparent", land: "rgba(255,255,255,0.22)" })}
+                <b>{nameOf(c)}</b>
+              </button>
+            ))}
+            <button type="button" className="mm-tile mm-tile-med mm-tile-c5 mm-tile-import" onClick={importFile}><b>{t("menu.import")}</b></button>
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── New Generation: a command room's status boards, in orange on black ──
+    case "nerv":
+      return shell(
+        <>
+          <header className="mm-nv-head">
+            <div className="mm-titles">
+              <h1>{t("menu.title")}</h1>
+              <p className="mm-lead">{t("menu.lead")}</p>
+            </div>
+            {prefs}
+          </header>
+          <div className="mm-nv-grid">
+            {CHOICES.map((c, i) => (
+              <button key={c} type="button" className={`mm-nv-panel${sel === c ? " on" : ""}`} onMouseEnter={choose(c)} onFocus={choose(c)} onClick={() => go(c)}>
+                <span className="mm-nv-code">{String(i + 1).padStart(2, "0")}</span>
+                {pic(c, { w: 260, h: 140, ink: th.c.rule, sea: "transparent", land: th.c.line })}
+                <b>{nameOf(c)}</b>
+              </button>
+            ))}
+          </div>
+          <div className="mm-nv-status" aria-live="polite">
+            <b>{nameOf(sel)}</b>
+            <span>{descOf(sel)}</span>
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── Terminal: a text menu, numbered; arrows and Enter, or a number ──
+    case "terminal":
+      return shell(
+        <>
+          <pre className="mm-boot" aria-hidden="true">{`${t("menu.title").toUpperCase()}\n${"=".repeat(Math.min(60, t("menu.title").length))}`}</pre>
+          <p className="mm-lead">{t("menu.lead")}</p>
+          <ol className="mm-textmenu" role="listbox" aria-label={t("menu.choose")}>
+            {CHOICES.map((c, i) => (
+              <li key={c} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
+                <span className="mm-key">[{i + 1}]</span> <b>{nameOf(c)}</b> <span className="mm-dim">— {descOf(c)}</span>
+              </li>
+            ))}
+          </ol>
+          <div className="mm-term-pic">{pic(sel, { w: 360, h: 190, ink: th.c.ink, sea: th.c.bg, land: th.c.line })}</div>
+          <div className="mm-term-row">{prefs}</div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── Redmond: a setup wizard; a list, a picture, Back and Next ──
+    case "wizard":
+      return shell(
+        <div className="mm-dialog">
+          <div className="mm-titlebar"><span>{t("menu.title")}</span><span className="mm-tb-btns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+          <div className="mm-dlg-body">
+            <div className="mm-wiz-art">{pic(sel, { w: 180, h: 300 })}</div>
+            <div className="mm-wiz-main">
+              <h1>{t("menu.choose")}</h1>
+              <p>{t("menu.lead")}</p>
+              <fieldset className="mm-group">
+                <legend>{t("region.label")}</legend>
+                {CHOICES.map((c) => (
+                  <label key={c} className="mm-wiz-opt">
+                    <input type="radio" name="mm-wiz" checked={sel === c} onChange={choose(c)} />
+                    <span>{nameOf(c)}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <p className="mm-wiz-desc">{descOf(sel)}</p>
+              {prefs}
+            </div>
+          </div>
+          <div className="mm-dlg-buttons">
+            <span className="mm-dlg-links">{links}</span>
+            <button type="button" className="btn" disabled>{t("menu.back")}</button>
+            <button type="button" className="btn mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+          </div>
+          {note}
+        </div>,
+      );
+
+    // ── Aqua: a Mac OS X window of icons; double-click one, or Open ──
+    case "aqua":
+      return shell(
+        <div className="mm-aqua-win">
+          <div className="mm-aqua-bar">
+            <span className="mm-lights" aria-hidden="true"><i /><i /><i /></span>
+            <b>{t("menu.title")}</b>
+          </div>
+          <div className="mm-aqua-tools">{prefs}</div>
+          <div className="mm-icons" role="listbox" aria-label={t("menu.choose")}>
+            {CHOICES.map((c) => (
+              <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-icon${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                {pic(c, { w: 128, h: 80 })}
+                <span>{nameOf(c)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="mm-aqua-status">
+            <span>{descOf(sel)}</span>
+            <button type="button" className="btn mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </div>,
+      );
+
+    // ── Aero: Getting Started; task links above, the chosen one's details below ──
+    case "aero":
+      return shell(
+        <div className="mm-gs">
+          <header className="mm-gs-head">
+            <h1>{t("menu.title")}</h1>
+            {prefs}
+          </header>
+          <div className="mm-gs-body">
+            <p className="mm-lead">{t("menu.lead")}</p>
+            <div className="mm-gs-grid">
+              {CHOICES.map((c) => (
+                <button key={c} type="button" className={`mm-gs-item${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                  {pic(c, { w: 64, h: 40 })}
+                  <span>{nameOf(c)}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mm-gs-detail">
+              {pic(sel, { w: 260, h: 150 })}
+              <div>
+                <b>{nameOf(sel)}</b>
+                <p>{descOf(sel)}</p>
+                <button type="button" className="btn mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+              </div>
+            </div>
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </div>,
+      );
+
+    // ── Blueprint: drawing sheets ──
+    case "blueprint":
+      return shell(
+        <>
+          <header className="mm-head">
+            <div className="mm-titles">
+              <h1>{t("menu.title")}</h1>
+              <p className="mm-lead">{t("menu.lead")}</p>
+            </div>
+            {prefs}
+          </header>
+          <div className="mm-sheets">
+            {CHOICES.map((c, i) => (
+              <button key={c} type="button" className="mm-sheet" onClick={() => go(c)}>
+                {pic(c, { w: 260, h: 150, ink: th.c.ink, sea: "transparent", land: "rgba(255,255,255,0.07)", outline: true })}
+                <span className="mm-titleblock">
+                  <b>{nameOf(c)}</b>
+                  <span>{descOf(c)}</span>
+                  <i>{String(i + 1).padStart(2, "0")} / {String(CHOICES.length).padStart(2, "0")}</i>
+                </span>
+              </button>
+            ))}
+          </div>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+
+    // ── Contrast: one large, plain list ──
+    case "contrast":
+    default:
+      return shell(
+        <>
+          <header className="mm-head">
+            <div className="mm-titles">
+              <h1>{t("menu.title")}</h1>
+              <p className="mm-lead">{t("menu.lead")}</p>
+            </div>
+            {prefs}
+          </header>
+          <ul className="mm-biglist">
+            {CHOICES.map((c) => (
+              <li key={c}>
+                <button type="button" onClick={() => go(c)}>
+                  <b>{nameOf(c)}</b>
+                  <span>{descOf(c)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <footer className="mm-foot">{links}{note}</footer>
+        </>,
+      );
+  }
 }

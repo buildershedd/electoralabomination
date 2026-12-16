@@ -1562,4 +1562,6 @@ export const fr: Catalog = {
   "bd.globeHelp": "Cliquez sur un lieu pour le donner à l’État choisi ; Maj+clic (ou l’outil Pays) donne tout le pays. Passez en Classique pour les comtés et les bureaux.",
   "menu.import": "Importer un scénario",
   "menu.discord": "Rejoindre le Discord",
+  "menu.choose": "Choisissez une carte",
+  "menu.cast": "Déposer le bulletin",
 };

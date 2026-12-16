@@ -1550,4 +1550,6 @@ export const ko: Catalog = {
   "bd.globeHelp": "지역을 눌러 고른 주에 줍니다. Shift+클릭(또는 나라 도구)은 나라 전체를 줍니다. 카운티와 투표구는 클래식에서.",
   "menu.import": "시나리오 가져오기",
   "menu.discord": "Discord 참여",
+  "menu.choose": "지도 선택",
+  "menu.cast": "투표하기",
 };

@@ -1550,4 +1550,6 @@ export const tl: Catalog = {
   "bd.globeHelp": "I-click ang lugar para ibigay sa napiling estado; Shift-click (o ang Bansa) para sa buong bansa. Lumipat sa Klasiko para sa mga county at presinto.",
   "menu.import": "Mag-import ng senaryo",
   "menu.discord": "Sumali sa Discord",
+  "menu.choose": "Pumili ng mapa",
+  "menu.cast": "Iboto",
 };

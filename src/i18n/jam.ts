@@ -1567,4 +1567,6 @@ export const jam: Catalog = {
   "bd.globeHelp": "Click a place to give it to the chosen state; Shift-click (or the Country tool) gives its whole country. Switch to Classic for counties and precincts.",
   "menu.import": "Import a scenario",
   "menu.discord": "Jain di Discord",
+  "menu.choose": "Pick a map",
+  "menu.cast": "Cast di ballot",
 };

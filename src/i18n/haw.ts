@@ -1550,4 +1550,6 @@ export const haw: Catalog = {
   "bd.globeHelp": "Click a place to give it to the chosen state; Shift-click (or the Country tool) gives its whole country. Switch to Classic for counties and precincts.",
   "menu.import": "Lawe mai i kahi hanana",
   "menu.discord": "Komo i ka Discord",
+  "menu.choose": "E koho i ka palapala ʻāina",
+  "menu.cast": "E koho pāloka",
 };

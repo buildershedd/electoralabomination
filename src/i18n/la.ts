@@ -1564,4 +1564,6 @@ export const la: Catalog = {
   "bd.globeHelp": "Loco preme ut civitati electae des; Shift cum pressu (aut instrumento Terrae) totam terram das. Ad Classicam transi pro comitatibus et sectionibus.",
   "menu.import": "Casum importa",
   "menu.discord": "Discordiae accede",
+  "menu.choose": "Tabulam elige",
+  "menu.cast": "Suffragium fer",
 };

@@ -1562,4 +1562,6 @@ export const de: Catalog = {
   "bd.globeHelp": "Klicke auf einen Ort, um ihn dem gewählten Staat zu geben; Umschalt-Klick (oder das Länder-Werkzeug) gibt das ganze Land. Für Kreise und Wahlbezirke zu Klassisch wechseln.",
   "menu.import": "Szenario importieren",
   "menu.discord": "Dem Discord beitreten",
+  "menu.choose": "Karte wählen",
+  "menu.cast": "Stimme abgeben",
 };

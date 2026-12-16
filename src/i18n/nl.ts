@@ -1565,4 +1565,6 @@ export const nl: Catalog = {
   "bd.globeHelp": "Klik op een plaats om die aan de gekozen staat te geven; Shift-klik (of het Land-gereedschap) geeft het hele land. Kies Klassiek voor county's en stembureaus.",
   "menu.import": "Een scenario importeren",
   "menu.discord": "Word lid van de Discord",
+  "menu.choose": "Kies een kaart",
+  "menu.cast": "Stem uitbrengen",
 };

@@ -1565,4 +1565,6 @@ export const pt: Catalog = {
   "bd.globeHelp": "Clique num lugar para dá-lo ao estado escolhido; Shift+clique (ou a ferramenta País) dá o país inteiro. Mude para Clássico para condados e seções.",
   "menu.import": "Importar um cenário",
   "menu.discord": "Entrar no Discord",
+  "menu.choose": "Escolha um mapa",
+  "menu.cast": "Votar",
 };
