@@ -1424,7 +1424,7 @@ export const ja: Catalog = {
   "up.permission": "Electoral Abomination にアプリのインストールを許可してから、もう一度「アップデート」をタップしてください。",
   "rel.title": "更新内容",
   "rel.version": "バージョン {version} です。",
-  "rel.notes": "バグ修正",
+  "rel.notes": "世界全体：新しいメインメニューで地図を選ぶ（アメリカ、イギリス、ドイツ、北アメリカ、EU、中国、世界政府）か、自分で作れます。平面と地球儀の表示、地球儀上の境界エディタ。政府テンプレート：アメリカ、イギリス（州境なし）、ドイツ（半分は名簿、実際の選挙区）。イギリスの投票区は教区になり、イギリス・ドイツ・EUは最新の選挙で傾きます。新テーマ：GTK、スタイルファイルのFallout Terminal。Liquid GlassとFluentはMacとWindowsの配置に。",
   "rel.ok": "OK",
   "dl.releases": "GitHubのリリースからダウンロード",
   "bd.pick": "州を選ぶ",

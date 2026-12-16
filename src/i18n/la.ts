@@ -1438,7 +1438,7 @@ export const la: Catalog = {
   "up.permission": "Sine Electoral Abomination applicationes instituere, deinde Renovare iterum preme.",
   "rel.title": "Quid novi",
   "rel.version": "Editione {version} uteris.",
-  "rel.notes": "Emendationes",
+  "rel.notes": "Totus orbis: tabulam in novo indice primo elige (CFA, Regnum Unitum, Germania, America Septentrionalis, UE, Sina, Imperium orbis) aut tuam fac. Species plana et globus, et editor finium in globo. Formae regiminis: CFA, Regnum Unitum (sine finibus civitatum) et Germania (dimidium ex indicibus, cum veris circumscriptionibus). Sectiones Britannicae nunc paroeciae sunt. Novae species: GTK et Fallout Terminal.",
   "rel.ok": "Fiat",
   "dl.releases": "Ex editionibus GitHub deducere",
   "bd.pick": "Civitatem eligere",

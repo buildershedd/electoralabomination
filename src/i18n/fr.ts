@@ -1436,7 +1436,7 @@ export const fr: Catalog = {
   "up.permission": "Autorisez Electoral Abomination à installer des applications, puis touchez de nouveau Mettre à jour.",
   "rel.title": "Nouveautés",
   "rel.version": "Vous êtes sur la version {version}.",
-  "rel.notes": "Corrections",
+  "rel.notes": "Le monde entier : choisissez une carte dans le nouveau menu principal (États-Unis, Royaume-Uni, Allemagne, Amérique du Nord, UE, Chine, Gouvernement mondial) ou créez la vôtre. Vues plate et globe, et l’éditeur de frontières sur un globe. Modèles de gouvernement : États-Unis, Royaume-Uni (sans frontières d’État) et Allemagne (moitié par listes, avec les vraies circonscriptions). Les bureaux britanniques sont désormais des paroisses ; la Grande-Bretagne, l’Allemagne et l’UE penchent selon leurs dernières élections. Nouveaux thèmes : GTK, et Fallout Terminal en fichier de style ; Liquid Glass et Fluent suivent les dispositions Mac et Windows.",
   "rel.ok": "OK",
   "dl.releases": "Télécharger depuis les versions GitHub",
   "bd.pick": "Choisir un État",

@@ -1439,7 +1439,7 @@ export const nl: Catalog = {
   "up.permission": "Sta Electoral Abomination toe apps te installeren en tik daarna opnieuw op Bijwerken.",
   "rel.title": "Wat is nieuw",
   "rel.version": "Je gebruikt versie {version}.",
-  "rel.notes": "Foutoplossingen",
+  "rel.notes": "De hele wereld: kies een kaart in het nieuwe hoofdmenu (VS, Verenigd Koninkrijk, Duitsland, Noord-Amerika, EU, China, Wereldregering) of maak je eigen. Platte en globeweergave, en de grenseditor op een globe. Regeringssjablonen: VS, Verenigd Koninkrijk (geen staatsgrenzen) en Duitsland (half via lijsten, met de echte kieskringen). Britse stembureaus zijn nu parochies; Groot-Brittannië, Duitsland en de EU neigen naar hun laatste verkiezingen. Nieuwe thema's: GTK, en Fallout Terminal als stijlbestand; Liquid Glass en Fluent volgen de Mac- en Windows-indeling.",
   "rel.ok": "OK",
   "dl.releases": "Downloaden via de GitHub-releases",
   "bd.pick": "Een staat kiezen",
