@@ -2,6 +2,7 @@ import type { Settings } from "./types.ts";
 import { BUILTIN_PARTIES, ENTITIES } from "../data/base.ts";
 import { sizeRules } from "./apportion.ts";
 import { entitiesFor, decadeOf } from "../data/decades.ts";
+import { hasUS, placesIn, regionOf, type Region } from "../data/regions.ts";
 
 export const DEFAULT_SETTINGS: Settings = {
   chamber: "house",
@@ -27,16 +28,18 @@ export const US_RESIDENT_POP_2020 = 331449281;
 export const MAP_LEAN = 0.3;
 
 /** The House sizes on offer. `slot` is the premade-map bundle index and does not move when a size is added. */
-export function sizePresets(expanded: boolean, decade?: string, livePops?: Record<string, number> | null): { n: number; label: string; desc: string; slot: number }[] {
+export function sizePresets(where: Region | boolean, decade?: string, livePops?: Record<string, number> | null): { n: number; label: string; desc: string; slot: number }[] {
   const d = decadeOf(decade).id;
+  const region = regionOf(where);
+  const expanded = region !== "usa";
   const list = d === "2020" ? ENTITIES : entitiesFor(d);
-  const base = list.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded"));
+  const base = placesIn(region, list).filter((e) => e.kind === "state" || e.kind === "expanded");
   const basePops = Object.fromEntries(base.map((e) => [e.id, e.pop]));
   const pops = livePops && Object.keys(livePops).length ? livePops : basePops;
   const states = list.reduce((a, e) => (e.kind === "state" ? a + e.pop : a), 0);
   const usResident = d === "2020" ? US_RESIDENT_POP_2020 : states;
   const fullExpanded = Object.values(basePops).reduce((a, b) => a + b, 0);
-  const resident = expanded ? fullExpanded - states + usResident : usResident;
+  const resident = !expanded ? usResident : hasUS(region) ? fullExpanded - states + usResident : fullExpanded;
   const r = sizeRules(pops, resident);
   const min = Math.max(1, Object.values(pops).filter((v) => v > 0).length);
   const f = (n: number) => n.toLocaleString("en-US");
@@ -64,7 +67,7 @@ export function sizePresets(expanded: boolean, decade?: string, livePops?: Recor
 }
 
 /** The same kind of size (Wyoming rule stays the Wyoming rule) on another place list or decade. */
-export function carryPreset(n: number, fromExpanded: boolean, toExpanded: boolean, fromDecade?: string, toDecade?: string, fromLive?: Record<string, number> | null, toLive?: Record<string, number> | null): number {
+export function carryPreset(n: number, fromExpanded: Region | boolean, toExpanded: Region | boolean, fromDecade?: string, toDecade?: string, fromLive?: Record<string, number> | null, toLive?: Record<string, number> | null): number {
   const from = sizePresets(fromExpanded, fromDecade, fromLive);
   const to = sizePresets(toExpanded, toDecade, toLive);
   const cur = from.find((p) => p.n === n);
@@ -73,7 +76,7 @@ export function carryPreset(n: number, fromExpanded: boolean, toExpanded: boolea
 }
 
 /** The nearest offered size (old links with a custom size land here). */
-export function nearestPreset(n: number, expanded: boolean, decade?: string): number {
+export function nearestPreset(n: number, expanded: Region | boolean, decade?: string): number {
   let best = 435;
   let bd = Infinity;
   for (const p of sizePresets(expanded, decade)) {
@@ -89,9 +92,13 @@ export function nearestPreset(n: number, expanded: boolean, decade?: string): nu
  * House seat is a district, h = half are, for the mixed systems).
  * Null when the House size is not a preset.
  */
-export function planGroup(expanded: boolean, houseSize: number, full: boolean, decade?: string): string | null {
+export function planGroup(where: Region | boolean, houseSize: number, full: boolean, decade?: string): string | null {
   const d = decadeOf(decade).id;
-  const hit = sizePresets(expanded, d).find((p) => p.n === Math.round(houseSize));
+  const region = regionOf(where);
+  // premade bundles exist for the 50 states and the 3.5 Expanded map only
+  if (region !== "usa" && region !== "legacy") return null;
+  const expanded = region === "legacy";
+  const hit = sizePresets(region, d).find((p) => p.n === Math.round(houseSize));
   // Double (870) and 10× (4,350) have no premade bundles. A live Wyoming-rule
   // count that isn't the full-map preset also misses, and the map is drawn here.
   if (!hit || hit.slot >= 8) return null;

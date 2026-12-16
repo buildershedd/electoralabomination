@@ -57,6 +57,8 @@ const KEY: Record<string, string> = {
   threshold: "t",
   baseline: "b",
   expanded: "x",
+  region: "rg",
+  gov: "gv",
   majorEffect: "m",
   splitMeNe: "n",
   parties: "p",
@@ -211,6 +213,9 @@ export function packSettings(s: Settings): Record<string, unknown> {
   const impliedBaseline = template && template !== "us" ? "ideology" : DEFAULT_SETTINGS.baseline;
   if (s.baseline !== impliedBaseline) put("baseline", BASELINE[s.baseline] ?? s.baseline);
   if (s.expanded !== DEFAULT_SETTINGS.expanded) put("expanded", bit(s.expanded));
+  // the region is written whenever it isn't what the Expanded flag alone means to an older build
+  if (s.region && s.region !== (s.expanded ? "legacy" : "usa")) put("region", s.region);
+  if (s.gov && s.gov !== "us") put("gov", s.gov);
   if (s.majorEffect !== DEFAULT_SETTINGS.majorEffect) put("majorEffect", s.majorEffect);
   if (s.splitMeNe !== DEFAULT_SETTINGS.splitMeNe) put("splitMeNe", bit(s.splitMeNe));
   if (template) put("template", template);

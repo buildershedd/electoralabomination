@@ -210,7 +210,8 @@ test("ideology only: realistic states and districts, no wipe-outs", () => {
 });
 
 test("Expanded places vote by their lean, with a real opposition", () => {
-  const r = sim.run(S({ expanded: true }));
+  // the whole world (3.6): the 3.5 Expanded places and every world place
+  const r = sim.run(S({ expanded: true, region: "world" }));
   for (const e of ENTITIES.filter((x) => x.kind === "expanded")) {
     const got = r.entities.find((x) => x.id === e.id)!.shares;
     const two = got[0] / (got[0] + got[1]);
@@ -251,7 +252,7 @@ test("2026 midterms: every state's House vote, a Democratic wave without wipe-ou
   // DC (presidential only) and the Expanded places move with the national swing
   const dc = sim.run(S({ baseline: "2026", chamber: "president", system: "wta" })).entities.find((x) => x.id === "DC")!.shares;
   assert.ok(dc[0] > 92.5 && dc[0] < 97, `DC ${dc[0]}`);
-  const x = sim.run(S({ baseline: "2026", expanded: true }));
+  const x = sim.run(S({ baseline: "2026", expanded: true, region: "world" }));
   for (const e of ENTITIES.filter((y) => y.kind === "expanded")) {
     const got = x.entities.find((y) => y.id === e.id)!.shares;
     assert.ok(got[0] / (got[0] + got[1]) > e.lean!, `${e.id} should move toward the Democrats`);

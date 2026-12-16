@@ -2,6 +2,8 @@
 // (and electoral votes) every state has, which places are states at all, which real
 // congressional map the 435-seat House uses, and which presidential election the
 // starting point is built from. Tables: decadeTables.ts (tools/decades/gen-decades.py).
+import { inRegion, regionOf, type Region } from "./regions.ts";
+import { worldPopAt } from "./world.ts";
 import { EXP_POP, TERRITORY_STATES } from "./expandedDecades.ts";
 import type { EntityDef, Vec3 } from "../engine/types.ts";
 import { ENTITIES } from "./base.ts";
@@ -117,7 +119,7 @@ export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
   for (const e of ENTITIES) {
     if (e.kind === "expanded") {
       // the Expanded places at that decade's census
-      out.push({ ...e, pop: EXP_POP[e.id]?.[decade] ?? e.pop });
+      out.push({ ...e, pop: EXP_POP[e.id]?.[decade] ?? (e.world ? (worldPopAt(e.id, decade) ?? e.pop) : e.pop) });
       continue;
     }
     if (e.kind === "district" && !d.dcVotes) continue;
@@ -143,6 +145,7 @@ export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
 }
 
 /** the Senate's size in a decade: two per state (and per Expanded place) */
-export function senateSize(s: { decade?: string; expanded: boolean }): number {
-  return entitiesFor(decadeOf(s.decade).id).reduce((a, e) => a + (e.kind === "state" || (s.expanded && e.kind === "expanded") ? 2 : 0), 0);
+export function senateSize(s: { decade?: string; expanded: boolean; region?: Region }): number {
+  const r = regionOf(s);
+  return entitiesFor(decadeOf(s.decade).id).reduce((a, e) => a + ((e.kind === "state" || e.kind === "expanded") && inRegion(r, e) ? 2 : 0), 0);
 }

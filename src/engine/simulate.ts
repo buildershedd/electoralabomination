@@ -1,4 +1,5 @@
 import type { DistrictResult, EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
+import { hasUS, inRegion, regionOf as mapRegion } from "../data/regions.ts";
 import { huntingtonHill } from "./apportion.ts";
 import { VoteModel } from "./votes.ts";
 import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./districts.ts";
@@ -1284,10 +1285,10 @@ export class Simulator {
 
   inPlay(s: Settings): EntityDef[] {
     this.use(s);
+    const r = mapRegion(s);
     return (this.bordersFor(s)?.list ?? this.entities).filter((e) => {
-      if (e.kind === "expanded") return s.expanded;
-      if (e.kind === "district") return s.chamber === "president";
-      return true;
+      if (e.kind === "district") return s.chamber === "president" && hasUS(r);
+      return inRegion(r, e);
     });
   }
 
@@ -1299,7 +1300,7 @@ export class Simulator {
     // an edited map apportions from its own states' people (the real apportionment is for the real map)
     if (exact && Math.round(s.houseSize) === 435 && !s.expanded && !b) return { ...exact };
     const pops = Object.fromEntries(
-      (b?.list ?? this.entities).filter((e) => e.kind === "state" || (s.expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]),
+      (b?.list ?? this.entities).filter((e) => (e.kind === "state" || e.kind === "expanded") && inRegion(mapRegion(s), e)).map((e) => [e.id, e.pop]),
     );
     const min = Object.keys(pops).length;
     return huntingtonHill(pops, Math.max(min, Math.round(s.houseSize)));
@@ -1350,7 +1351,7 @@ export class Simulator {
     const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, seats);
     const congress = DECADES[this.decade].congress;
     const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
-    const group = planGroup(s.expanded, s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
+    const group = planGroup(mapRegion(s), s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
     return this.plans.get(e.id, n, real, group);
   }
 
@@ -1382,7 +1383,7 @@ export class Simulator {
     const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
     const congress = DECADES[this.decade].congress;
     const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
-    const group = planGroup(s.expanded, s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
+    const group = planGroup(mapRegion(s), s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
     const edited = this.edited(e);
     const mappable = edited || (((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has));
     if (this.geo && this.plans && mappable) {

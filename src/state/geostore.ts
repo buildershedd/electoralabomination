@@ -6,6 +6,7 @@
  * setting (mb/<group>.json, plan key → the plan's bytes as base64; see planGroup).
  * Nothing is drawn in the browser: every map was drawn ahead of time.
  */
+import { worldBundleOf } from "../data/world.ts";
 import { useSyncExternalStore } from "react";
 import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
@@ -104,7 +105,42 @@ function bump() {
   );
 }
 
+// ── 3.6 world places: counties and precincts come in bundles (public/w/NAME.json), one per country or continent ──
+type WorldPart = { xd: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }; p: unknown };
+const worldBundles = new Map<string, Promise<Record<string, WorldPart>>>();
+/** A world place's admin divisions and voting units, from its bundle (fetched once). */
+function worldPart(id: string): Promise<WorldPart> {
+  const b = worldBundleOf(id);
+  if (!b) return Promise.reject(new Error("not a world place"));
+  let hit = worldBundles.get(b);
+  if (!hit) {
+    hit = dataFetch(`w/${b}.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Record<string, WorldPart>>) : Promise.reject(new Error(String(r.status)))))
+      .then((all) => {
+        // the rural / suburban / urban class of each voting unit is in the bundle, not settle.json
+        const add: Record<string, string> = {};
+        for (const [pid, part] of Object.entries(all)) {
+          const k: string[] = [];
+          for (const row of part.xd.p) for (const u of row[4]) k[u] = row[2];
+          add[pid] = Array.from(k, (c) => c ?? "r").join("");
+        }
+        settle = { ...(settle ?? {}), ...add };
+        return all;
+      });
+    hit.catch(() => worldBundles.delete(b));
+    worldBundles.set(b, hit);
+  }
+  return hit.then((all) => all[id] ?? Promise.reject(new Error(`${id} is not in ${b}`)));
+}
+
 async function fetchUnits(id: string, fips: string) {
+  if (worldBundleOf(id)) {
+    const part = await worldPart(id);
+    if (!geo) throw new Error("no map");
+    const u = decodeUnits(geo, fips, part.p as Parameters<typeof decodeUnits>[2]);
+    if (u.n) units.set(id, u);
+    return;
+  }
   const r = await dataFetch(`p/${id}.json`);
   if (!r.ok || !geo) throw new Error(String(r.status));
   const u = decodeUnits(geo, fips, await r.json());
@@ -331,7 +367,7 @@ export async function loadGeo() {
       .then((r) => (r.ok ? r.json() : null))
       .then((o: Record<string, string> | null) => {
         if (o) {
-          settle = o;
+          settle = { ...(settle ?? {}), ...o };
           emit({ version: snap.version + 1 });
         }
       })
@@ -427,8 +463,7 @@ export function getAdmin(id: string): AdminDiv | null {
   if (hit && hit !== "loading" && hit !== "failed") return hit;
   if (!hit) {
     admins.set(id, "loading");
-    dataFetch(`xd/${id}.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    (worldBundleOf(id) ? worldPart(id).then((x) => x.xd) : dataFetch(`xd/${id}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))))
       .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
         const precincts = raw.p.map(([name, county, kind, rings, list]) => ({
           name,
@@ -505,5 +540,30 @@ export function getMapRef(): Record<string, MapRefPlace> | null {
         mapRefState = "failed";
       });
   }
+  return null;
+}
+
+// ── 3.6 world outlines (public/w/geo.json): each world place's border in longitude and latitude ──
+export interface WorldGeoFeature {
+  properties: { abbr: string };
+  geometry: { type: "Polygon"; coordinates: number[][][] } | { type: "MultiPolygon"; coordinates: number[][][][] };
+}
+let worldGeo: WorldGeoFeature[] | null = null;
+let worldGeoState: "" | "loading" | "failed" = "";
+/** The world places' outlines; starts loading them the first time it's asked. Null until they're in. */
+export function getWorldGeo(): WorldGeoFeature[] | null {
+  if (worldGeo || worldGeoState) return worldGeo;
+  worldGeoState = "loading";
+  dataFetch("w/geo.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((fc: { features: WorldGeoFeature[] }) => {
+      worldGeo = fc.features;
+      worldGeoState = "";
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => {
+      worldGeoState = "failed";
+      bump();
+    });
   return null;
 }

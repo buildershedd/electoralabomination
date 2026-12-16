@@ -37,7 +37,7 @@ test("every decade and chamber runs with the Expanded map", () => {
       const r = sim.run(s);
       assert.ok(r.totalSeats > 0, `${d} ${chamber}`);
       if (chamber === "house") assert.equal(r.totalSeats, 435, d);
-      if (chamber === "senate") assert.equal(r.totalSeats, 2 * (ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").length), `${d} senate`);
+      if (chamber === "senate") assert.equal(r.totalSeats, 2 * (ENTITIES.filter((e) => e.kind === "state" || (e.kind === "expanded" && !e.world)).length), `${d} senate`);
       const ak = r.entities.find((e) => e.id === "AK");
       assert.ok(ak && ak.total >= 1, `${d} ${chamber}: Alaska is on the map`);
     }

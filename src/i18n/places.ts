@@ -1,6 +1,9 @@
-// Place names by language (English comes from the data). Latin is stored with U, J and Æ;
+import { WORLD_PLACES } from "../data/world.ts";
+import { WORLD_NAMES } from "./worldNames.ts";
+// Place names by language (English comes from the data). 3.6: the world places' names are in
+// worldNames.ts (generated); where a language has none, the place's English name. Latin is stored with U, J and Æ;
 // the Latin display style (capitals, V for U, I for J) is applied at render time.
-export const PLACE_NAMES: Record<string, Record<string, string>> = {
+const BASE_NAMES: Record<string, Record<string, string>> = {
   la: {
     AB: "Alberta", AK: "Alascia", AL: "Alabama", AR: "Arcansia", AS: "Samoa Americana", AZ: "Arizona", BC: "Columbia Britannica", CA: "California",
     CO: "Colorada", CT: "Connecticuta", CU: "Cuba", DC: "Districtus Columbiae", DE: "Delavaria", FL: "Florida", GA: "Georgia", GL: "Groenlandia",
@@ -301,3 +304,15 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = {
     AG: "Aguascalientes", BJ: "Baja California", BS: "Baja California Sur", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexico City", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "State of Mexico", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nuevo Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "San Luis Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominican Republic", HT: "Haiti", JM: "Jamaica", BH: "The Bahamas", BZ: "Belize", GM: "Guatemala", SV: "El Salvador", HN: "Honduras", NG: "Nicaragua", CR: "Costa Rica", PN: "Panama", AN: "Antigua and Barbuda", BB: "Barbados", DM: "Dominica", GD: "Grenada", KN: "Saint Kitts and Nevis", LC: "Saint Lucia", VC: "Saint Vincent and the Grenadines", TT: "Trinidad and Tobago", EN: "England", SL: "Scotland", WL: "Wales", NI: "Northern Ireland", CW: "Cornwall", IE: "Ireland", IS: "Iceland"
   },
 };
+
+/** Every place's name in every language: the 3.5 places' own, then the world places' (English where none). */
+export const PLACE_NAMES: Record<string, Record<string, string>> = (() => {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [lang, names] of Object.entries(BASE_NAMES)) {
+    const w = WORLD_NAMES[lang] ?? {};
+    const all: Record<string, string> = { ...names };
+    for (const p of WORLD_PLACES) all[p.id] = w[p.id] ?? p.name;
+    out[lang] = all;
+  }
+  return out;
+})();

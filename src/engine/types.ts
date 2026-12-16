@@ -20,6 +20,8 @@ export interface EntityDef {
    * 0–1 — Canada's 2021 federal election, otherwise modelled (tools/xlean.ts)
    */
   lean?: number;
+  /** one of the 3.6 world places (data/world.ts): no tile, Equal Earth map units */
+  world?: boolean;
 }
 
 export interface PartyDef {
@@ -72,6 +74,7 @@ export type Chamber = "house" | "senate" | "president";
 export type System = "pr" | "fptp" | "mmp" | "parallel" | "wta";
 export type PrFormula = "dhondt" | "sainte-lague" | "hare";
 export type Baseline = "2024" | "2026" | "ideology";
+export type Gov = "us" | "uk" | "de";
 
 export interface Settings {
   /** the decade (census) the election is set in, e.g. "1930"; absent = the 2020s */
@@ -93,7 +96,12 @@ export interface Settings {
   /** statewide vote threshold for PR / list seats, in % */
   threshold: number;
   baseline: Baseline;
+  /** the map has places beyond the 50 states (3.6: derived from `region`; true for every region but the USA) */
   expanded: boolean;
+  /** 3.6: which places are on the map (data/regions.ts); absent = before 3.6 (Expanded → "legacy") */
+  region?: import("../data/regions.ts").Region;
+  /** 3.6: how districts are drawn: US (seats per state, districts inside it), UK (no state lines, equal constituencies), Germany (states, half by list) */
+  gov?: Gov;
   /** 0 = no two-party squeeze, 1 = real world, 2 = double */
   majorEffect: number;
   /** Electoral College winner-take-all: split Maine & Nebraska by district (real rules) */

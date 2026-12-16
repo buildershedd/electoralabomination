@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { regionOf } from "../data/regions.ts";
 import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
@@ -318,8 +319,12 @@ function sanitize(raw: unknown): Settings | null {
   merged.borders = sanitizeBorders(merged.borders, STATE_IDS, EXPANDED_IDS);
   if (!merged.borders) delete merged.borders;
   delete merged.homeSwing;
+  // 3.6: the region menu. A save from before it has only the Expanded flag (the 3.5 Expanded map is "legacy").
+  merged.region = regionOf(merged);
+  merged.expanded = merged.region !== "usa";
+  if (merged.gov !== "uk" && merged.gov !== "de") merged.gov = undefined;
   // custom sizes and the map controls are gone: old links snap to the nearest offered size
-  merged.houseSize = nearestPreset(Math.round(merged.houseSize), !!merged.expanded, merged.decade);
+  merged.houseSize = nearestPreset(Math.round(merged.houseSize), merged.region, merged.decade);
   const loose = merged as Record<string, unknown>;
   delete loose.gerrymander;
   delete loose.commissionsNeutral;
