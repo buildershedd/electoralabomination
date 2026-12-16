@@ -1,5 +1,6 @@
 import type { DistrictResult, EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
-import { hasUS, inRegion, regionOf as mapRegion } from "../data/regions.ts";
+import { customPlaces, hasUS, inRegion, regionOf as mapRegion } from "../data/regions.ts";
+import { nationBorders } from "./govMap.ts";
 import { huntingtonHill } from "./apportion.ts";
 import { VoteModel } from "./votes.ts";
 import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./districts.ts";
@@ -998,11 +999,13 @@ export class Simulator {
 
   /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
   private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null {
-    if (!s.borders || !hasLandEdits(s.borders) || !this.geo) {
+    // 3.6: the UK template joins each country into one place (engine/govMap.ts), unless the map was edited by hand
+    const sb = s.gov === "uk" && s.chamber === "house" && this.geo && !hasLandEdits(s.borders) ? nationBorders(mapRegion(s), this.geo, this.entities, `${this.worldKey}|${[...customPlaces()].join(",")}`) : s.borders;
+    if (!sb || !hasLandEdits(sb) || !this.geo) {
       this.bcur = null;
       return null;
     }
-    const land = { moves: s.borders.moves, added: s.borders.added, removed: s.borders.removed, pmoves: s.borders.pmoves, xmoves: s.borders.xmoves };
+    const land = { moves: sb.moves, added: sb.added, removed: sb.removed, pmoves: sb.pmoves, xmoves: sb.xmoves };
     // single moved precincts need their home state's units; expanded splits need admin counties. Rebuilt once they load.
     const homes = Object.keys(land.pmoves ?? {}).map((k) => k.split(":")[0]);
     const unitsOf = (id: string) => this.plans?.get(id, 1, false, null)?.units;
@@ -1012,11 +1015,12 @@ export class Simulator {
     for (const id of land.removed) if (this.entities.some((e) => e.id === id && e.kind === "expanded")) xids.add(id);
     const loaded = [...new Set(homes)].filter((h) => !!unitsOf(h)).sort().join(",");
     const xloaded = [...xids].filter((id) => !!xOf(id)).sort().join(",");
-    const key = `${this.worldKey}|${JSON.stringify(land)}|${loaded}|${xloaded}`;
+    const key = `${this.worldKey}|${JSON.stringify(land)}|${loaded}|${xloaded}|${sb === s.borders ? "" : "gov"}`;
     if (this.bcur?.key === key) return this.bcur;
     const real = this.entities.filter((e) => e.kind !== "expanded");
     const map = borderMap(this.geo, real, land);
-    const list = editedEntities(this.entities, this.geo, map, land, unitsOf, xOf);
+    let list = editedEntities(this.entities, this.geo, map, land, unitsOf, xOf);
+    if (sb !== s.borders && sb.renamed) list = list.map((e) => (sb.renamed![e.id]?.name ? { ...e, name: sb.renamed![e.id].name! } : e));
     this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])) };
     return this.bcur;
   }
