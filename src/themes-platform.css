@@ -536,11 +536,19 @@
   }
   :root[data-family="glass"] main.layout > .results.top, :root[data-family="glass"] main.layout > .results.top > .mapsec { display: contents; }
   /* sidebar */
+  /* the sidebar floats on the window as a sheet of Liquid Glass, from the top to the bottom, with
+     the sidebar button inside it, and refracts what lies under it (fx.ts gives it --lg-f) */
   :root[data-family="glass"] main.layout > .ballot {
-    grid-column: 1; grid-row: 1 / span 40; position: sticky; top: var(--mac-bar); height: calc(100dvh - var(--mac-bar)); max-height: none;
-    margin: 0; border-radius: 0; border: 0; border-right: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-    background: var(--mac-pane); backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%); box-shadow: none; overflow-y: auto;
+    grid-column: 1; grid-row: 1 / span 40; position: sticky; top: 10px; height: calc(100dvh - 20px); max-height: none;
+    margin: calc(10px - var(--mac-bar)) 0 10px 10px; padding-top: 48px; border: 0; border-radius: 24px; overflow-y: auto;
+    background-color: var(--glass-strong); backdrop-filter: var(--lg-f, blur(24px)) blur(10px) saturate(185%) brightness(1.04); -webkit-backdrop-filter: blur(24px) saturate(185%);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 36px -18px rgba(0, 0, 0, 0.32);
   }
+  :root[data-family="glass"] header.masthead { left: calc(var(--mac-side) + 10px); padding-left: 16px; }
+  /* the masthead's blur makes it the sidebar button's frame: put the button back inside the sidebar */
+  :root[data-family="glass"] header.masthead .view-btns { left: calc(12px - var(--mac-side)); top: 18px; }
+  :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { left: 0; }
+  :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) .view-btns { left: 12px; top: 10px; }
   :root[data-family="glass"] main.layout > .ballot .ballot-top { display: none; }
   :root[data-family="glass"] main.layout > .ballot .contest legend, :root[data-family="glass"] main.layout > .ballot .contest-head { font-size: 11px; font-weight: 600; color: var(--ink-2); text-transform: none; letter-spacing: 0.01em; }
   /* the map, filling the middle */
