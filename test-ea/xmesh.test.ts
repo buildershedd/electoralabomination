@@ -34,3 +34,14 @@ test("land in no state is coast when it is drawn as water", () => {
   assert.ok(touch(sea.coast) > 10);
   assert.ok(touch(dry.borders) > 10);
 });
+
+test("a border traced twice is one state line, and a strait stays water", () => {
+  const own = classifyMesh(edges, (id) => id, false);
+  const between = (a: string, b: string, list: { places: string[] }[]) => list.filter((s) => s.places.includes(a) && s.places.includes(b)).length;
+  assert.ok(between("HN", "NG", own.borders) > 100, `Honduras–Nicaragua ${between("HN", "NG", own.borders)}`);
+  assert.equal(between("HN", "NG", own.coast), 0);
+  assert.ok(between("NG", "SV", own.borders) < 30, `gulf of Fonseca ${between("NG", "SV", own.borders)}`);
+  assert.equal(between("NB", "PE", own.borders), 0);
+  assert.equal(between("NS", "PE", own.borders), 0);
+  assert.equal(between("JP", "KR", own.borders), 0);
+});

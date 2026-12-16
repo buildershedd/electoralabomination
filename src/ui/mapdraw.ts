@@ -39,9 +39,65 @@ function linesPath(ml: { coordinates: number[][][] }): Path2D {
 
 function segsPath(segs: readonly Seg[]): Path2D {
   const p = new Path2D();
-  for (const s of segs) {
-    p.moveTo(s.x1, s.y1);
-    p.lineTo(s.x2, s.y2);
+  if (!segs.length) return p;
+  // endpoints are tenths of a map unit; chain them so a coast joins the way a TopoJSON arc does
+  const key = (x: number, y: number) => `${Math.round(x * 10)}:${Math.round(y * 10)}`;
+  const at = new Map<string, number[]>();
+  const add = (k: string, i: number) => {
+    const list = at.get(k);
+    if (list) list.push(i);
+    else at.set(k, [i]);
+  };
+  segs.forEach((s, i) => {
+    add(key(s.x1, s.y1), i);
+    add(key(s.x2, s.y2), i);
+  });
+  const used = new Uint8Array(segs.length);
+  const take = (k: string): number => {
+    const list = at.get(k);
+    if (!list) return -1;
+    for (const i of list) if (!used[i]) return i;
+    return -1;
+  };
+  for (let start = 0; start < segs.length; start++) {
+    if (used[start]) continue;
+    used[start] = 1;
+    const back: { x: number; y: number }[] = [];
+    let k = key(segs[start].x1, segs[start].y1);
+    for (let guard = 0; guard < segs.length; guard++) {
+      const n = take(k);
+      if (n < 0) break;
+      used[n] = 1;
+      const s = segs[n];
+      const k1 = key(s.x1, s.y1);
+      if (k1 === k) {
+        back.push({ x: s.x2, y: s.y2 });
+        k = key(s.x2, s.y2);
+      } else {
+        back.push({ x: s.x1, y: s.y1 });
+        k = k1;
+      }
+    }
+    const chain = back.reverse();
+    chain.push({ x: segs[start].x1, y: segs[start].y1 }, { x: segs[start].x2, y: segs[start].y2 });
+    k = key(segs[start].x2, segs[start].y2);
+    for (let guard = 0; guard < segs.length; guard++) {
+      const n = take(k);
+      if (n < 0) break;
+      used[n] = 1;
+      const s = segs[n];
+      const k1 = key(s.x1, s.y1);
+      if (k1 === k) {
+        chain.push({ x: s.x2, y: s.y2 });
+        k = key(s.x2, s.y2);
+      } else {
+        chain.push({ x: s.x1, y: s.y1 });
+        k = k1;
+      }
+    }
+    p.moveTo(chain[0].x, chain[0].y);
+    for (let i = 1; i < chain.length; i++) p.lineTo(chain[i].x, chain[i].y);
+    if (chain.length > 2 && key(chain[0].x, chain[0].y) === key(chain[chain.length - 1].x, chain[chain.length - 1].y)) p.closePath();
   }
   return p;
 }

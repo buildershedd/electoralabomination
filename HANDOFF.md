@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: world state lines match the US
+
+- A land border outside the US that was drawn twice, a short distance apart, is now one shared edge (`weldNear` in `src/engine/xmesh.ts`). On the states map that edge is the white gap between two states. Black is only the coast, where land meets water. Merging two places still drops the line between them. A strait stays water: Prince Edward Island is not joined to New Brunswick or Nova Scotia, and Japan is not joined to Korea.
+- The coast and the state lines are drawn as continuous strokes, the way a US state line is, instead of a separate dash for every tiny edge.
+- Checked with `tsc --noEmit` and `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts`, `test-ea/geo.test.ts` (56 tests). The web borders editor uses the same lines. The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: the rest of the world uses the same border rule as the US
 
 - Expanded places are no longer stroked as a whole outline each. Borders come from the edges those outlines already share (`src/engine/xmesh.ts`), the same rule as the US county mesh: a state line only where the owner changes, and a coast where the land meets water or the edge of the map. Merging the UK into one state drops the lines between England, Scotland, Wales, Northern Ireland and Cornwall. Land in no state is a coast when it is drawn as water, and a border when it is still drawn as land.

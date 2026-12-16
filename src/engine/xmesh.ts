@@ -3,8 +3,9 @@
  * A line is a state border where two places share an edge and different owners
  * hold them, and a coast where an edge has land on only one side. An edge
  * between two places with the same owner (countries merged into one state) is
- * not a border. The US gets this from TopoJSON arcs; these places already share
- * the vertices of their outlines, so the arcs are matched here.
+ * not a border. The US gets this from TopoJSON arcs. These outlines share some
+ * vertices exactly; the rest of a land border was traced twice, a short
+ * distance apart, and those pairs are one edge here too.
  */
 
 export interface Seg {
@@ -24,6 +25,18 @@ interface PlaceRings {
 /** Islands drawn as a coloured mark. They are too small for a border line, as on the US map. */
 const SPECKS = new Set(["GU", "AS", "AN", "BB", "DM", "GD", "KN", "LC", "VC"]);
 
+/**
+ * Two traces of the same land border sit this far apart, in map units.
+ * Prince Edward Island's strait is about 4.3, so a wider join would draw a
+ * state line across the water. A jagged trace is accepted when it is closer.
+ */
+const WELD_TOL = 4.2;
+
+function weldMatch(d: number, dot: number): boolean {
+  if (d < 1.2) return dot > 0.45;
+  return d < WELD_TOL && dot > 0.7;
+}
+
 let cached: Seg[] | null = null;
 
 /** Called once with the expanded-map outlines. */
@@ -35,6 +48,88 @@ export function setExpandedPlaces(places: readonly PlaceRings[]): void {
 export function expandedEdges(): Seg[] {
   if (!cached) throw new Error("expanded map outlines are not loaded");
   return cached;
+}
+
+function pointSegDist(px: number, py: number, e: Seg): number {
+  const vx = e.x2 - e.x1;
+  const vy = e.y2 - e.y1;
+  const l2 = vx * vx + vy * vy || 1;
+  let t = ((px - e.x1) * vx + (py - e.y1) * vy) / l2;
+  if (t < 0) t = 0;
+  else if (t > 1) t = 1;
+  return Math.hypot(px - (e.x1 + t * vx), py - (e.y1 + t * vy));
+}
+
+/**
+ * An exterior edge that runs alongside another place's edge is the same border
+ * traced twice. Both traces become one shared edge, so the line is a state
+ * border (or nothing, when one state holds both) instead of a coast each.
+ */
+function weldNear(segs: Seg[]): Seg[] {
+  const ext: number[] = [];
+  for (let i = 0; i < segs.length; i++) if (segs[i].places.length === 1) ext.push(i);
+  const cell = 2;
+  const reach = 2;
+  const grid = new Map<number, number[]>();
+  const key = (x: number, y: number) => (x + 4000) * 10000 + (y + 4000);
+  const ux = new Float64Array(segs.length);
+  const uy = new Float64Array(segs.length);
+  const mxA = new Float64Array(segs.length);
+  const myA = new Float64Array(segs.length);
+  for (const i of ext) {
+    const e = segs[i];
+    const dx = e.x2 - e.x1;
+    const dy = e.y2 - e.y1;
+    const len = Math.hypot(dx, dy) || 1;
+    ux[i] = dx / len;
+    uy[i] = dy / len;
+    mxA[i] = (e.x1 + e.x2) / 2;
+    myA[i] = (e.y1 + e.y2) / 2;
+    const k = key(Math.round(mxA[i] / cell), Math.round(myA[i] / cell));
+    const bucket = grid.get(k);
+    if (bucket) bucket.push(i);
+    else grid.set(k, [i]);
+  }
+  const mate = new Array<string | undefined>(segs.length);
+  let any = false;
+  for (const i of ext) {
+    const e = segs[i];
+    const mx = mxA[i];
+    const my = myA[i];
+    const gx = Math.round(mx / cell);
+    const gy = Math.round(my / cell);
+    let best = WELD_TOL;
+    let who: string | undefined;
+    const lim = (WELD_TOL + 1.5) * (WELD_TOL + 1.5);
+    for (let gyOff = -reach; gyOff <= reach; gyOff++) {
+      for (let gxOff = -reach; gxOff <= reach; gxOff++) {
+        const bucket = grid.get(key(gx + gxOff, gy + gyOff));
+        if (!bucket) continue;
+        for (const j of bucket) {
+          if (j === i) continue;
+          const other = segs[j];
+          if (other.places[0] === e.places[0]) continue;
+          const ddx = mx - mxA[j];
+          const ddy = my - myA[j];
+          if (ddx * ddx + ddy * ddy > lim) continue;
+          const dot = Math.abs(ux[i] * ux[j] + uy[i] * uy[j]);
+          if (dot < 0.45) continue;
+          const d = pointSegDist(mx, my, other);
+          if (!weldMatch(d, dot)) continue;
+          if (d < best) {
+            best = d;
+            who = other.places[0];
+          }
+        }
+      }
+    }
+    if (who) {
+      mate[i] = who;
+      any = true;
+    }
+  }
+  if (!any) return segs;
+  return segs.map((s, i) => (mate[i] ? { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, places: [s.places[0], mate[i]!] } : s));
 }
 
 export function meshFromPlaces(places: readonly PlaceRings[], skip?: ReadonlySet<string>): Seg[] {
@@ -71,7 +166,7 @@ export function meshFromPlaces(places: readonly PlaceRings[], skip?: ReadonlySet
       }
     }
   }
-  return [...map.values()];
+  return weldNear([...map.values()]);
 }
 
 /**

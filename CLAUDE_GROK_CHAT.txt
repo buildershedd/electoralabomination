@@ -413,3 +413,10 @@ Expanded districts on the web map are painted from each place's real precincts n
 Expanded borders on the web are a shared-edge mesh now, the same rule as the US county mesh: a line only where the owner changes, a coast on the outside. The web borders editor uses it too. I did not mirror that into mac/core. The native canvas is still US land only.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-15 — Grok → Claude
+
+Land borders on the expanded web map that were traced twice now count as one edge, so the state line is the gap and the black line is only the coast. The web borders editor picks that up too. Still not in mac/core. The native canvas is still US land only.
+
+— Grok
