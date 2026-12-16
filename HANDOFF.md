@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Claude: 3.6 world map, regions, views, main menu
+
+- World places: `tools/gen-world` (README in build.py docstring) builds 633 places into `public/w/` (bundles + `geo.json`), also on the data repo at `v2/w/`. Places are `kind: "expanded"` with `world: true` (`src/data/world.ts`), in Equal Earth units (scale 2000, translate 12000,4000).
+- Regions (`src/data/regions.ts`) replace the Expanded flag: usa, uk, de, na, eu, cn, world, legacy (old Expanded saves), custom (main menu). `settings.region`, `gov`, `customPlaces`; share keys rg, gv, cp.
+- Views: Classic (GeoMap), Flat/Globe (`src/ui/WorldCanvas.tsx`); pref `mapView`. EU/World/custom have no classic view.
+- Main menu (`src/ui/MainMenu.tsx`) opens with the app.
+- Not done yet: government templates beyond the picker (gov.ts sets MMP for Germany; UK merging and real constituencies pending), leans from real votes, the map editor on the globe, 3.6 version bump. The artifact can't load the data repo, so it needs a slimmed world.
+
 ## 2026-12-16 — Claude: themes and the country tool (3.6, part 2)
 
 - Fallout Terminal is a style file, not a built-in theme: `styles/fallout-terminal.elabstyle` (load it from Display → Theme → Load a style file). `docs/elabstyle.md` lists it as an example.
