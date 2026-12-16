@@ -76,6 +76,7 @@ const KEY: Record<string, string> = {
   countyPref: "cp",
   districtDiv: "dd",
   districtPref: "dp",
+  mapVersion: "mv",
 };
 const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]));
 
@@ -252,6 +253,8 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.districtDiv && Object.keys(s.districtDiv).length) put("districtDiv", s.districtDiv);
   if (s.districtPref && Object.keys(s.districtPref).length) put("districtPref", s.districtPref);
 
+  // what's numbered by precinct says which numbering it uses, so an old link can be told apart
+  if (s.mapVersion && (s.precinctDiv || s.precinctPref || s.borders?.xmoves || s.borders?.plans)) put("mapVersion", s.mapVersion);
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
   if (s.tickets && Object.keys(s.tickets).length) {
     const tickets: Record<string, unknown[]> = {};

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 import { sanitizeTickets } from "../engine/tickets.ts";
 import { sanitizeBorders } from "../engine/borders.ts";
@@ -129,6 +130,13 @@ function diff(s: Settings): Partial<Settings> {
 function sanitize(raw: unknown): Settings | null {
   if (!raw || typeof raw !== "object") return null;
   const merged = { ...DEFAULT_SETTINGS, ...(raw as Partial<Settings>) };
+  // saved before the British Isles' precincts were parishes: move old precinct numbers onto them
+  try {
+    migrateMap(merged);
+  } catch {
+    /* a malformed old save still loads, without its precinct edits */
+  }
+  merged.mapVersion = MAP_VERSION;
   if (!Array.isArray(merged.parties) || !merged.parties.length) merged.parties = DEFAULT_SETTINGS.parties;
   const axis = (v: unknown, lo: number, hi: number, dflt: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : dflt);
   const vec = (v: unknown, lo: number, hi: number, dflt: number) => [0, 1, 2].map((k) => axis(Array.isArray(v) ? v[k] : undefined, lo, hi, dflt)) as [number, number, number];

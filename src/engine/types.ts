@@ -141,6 +141,8 @@ export interface Settings {
   tickets: Record<string, Ticket>;
   /** edited state borders (counties moved, states added or deleted); absent = the real map */
   borders?: import("./borders.ts").Borders;
+  /** the precinct numbering this was saved with (absent: before 3.6, migrated on load) */
+  mapVersion?: number;
   /** derived, never stored: extra points per place and party (home-state bonuses) */
   homeSwing?: Record<string, Record<string, number>>;
 }

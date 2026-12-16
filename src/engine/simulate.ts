@@ -180,32 +180,43 @@ const regionOf = new WeakMap<Units, Int32Array>();
  */
 function urbanFactor(u: Units): Float32Array | null {
   if (u.n < 2) return null;
+  // weighted by votes, so a hamlet of three voters (whose split can only be 0, 1/3, 2/3, 1)
+  // doesn't make a place look as if it had its own local results
   let n = 0;
+  let w = 0;
   let mean = 0;
   for (let k = 0; k < u.n; k++) {
     const t = u.d[k] + u.r[k];
     if (t <= 0) continue;
-    mean += u.d[k] / t;
+    mean += u.d[k];
+    w += t;
     n++;
   }
-  if (n < 2) return null;
-  mean /= n;
+  if (n < 2 || w <= 0) return null;
+  mean /= w;
   let v = 0;
   for (let k = 0; k < u.n; k++) {
     const t = u.d[k] + u.r[k];
     if (t <= 0) continue;
     const d = u.d[k] / t - mean;
-    v += d * d;
+    v += t * d * d;
   }
-  if (Math.sqrt(v / n) > 0.02) return null;
+  if (Math.sqrt(v / w) > 0.02) return null;
+  // Where the people are real (the British Isles' parishes), density says what's a town. Where
+  // they were shared out by area, every unit is equally dense, so small units are the cities.
+  const ld = new Float64Array(u.n);
+  for (let k = 0; k < u.n; k++) ld[k] = Math.log(Math.max(u.pop[k], 1) / Math.max(u.area[k], 1e-4));
+  const ds = Array.from(ld).sort((a, b) => a - b);
+  const byDensity = (ds[Math.floor(ds.length * 0.9)] ?? 0) - (ds[Math.floor(ds.length * 0.1)] ?? 0) > 0.5;
   const la = new Float64Array(u.n);
-  for (let k = 0; k < u.n; k++) la[k] = Math.log(Math.max(u.area[k], 1e-4));
+  for (let k = 0; k < u.n; k++) la[k] = byDensity ? -ld[k] : Math.log(Math.max(u.area[k], 1e-4));
   const sorted = Array.from(la).sort((a, b) => a - b);
   const med = sorted[Math.floor(sorted.length / 2)] ?? 0;
   if ((sorted[sorted.length - 1] ?? 0) - (sorted[0] ?? 0) < 0.5) return null;
   const out = new Float32Array(u.n);
+  const k0 = byDensity ? 0.18 : 0.35;
   for (let k = 0; k < u.n; k++) {
-    const shift = Math.max(-1.1, Math.min(1.1, -0.35 * (la[k] - med)));
+    const shift = Math.max(-1.1, Math.min(1.1, -k0 * (la[k] - med)));
     out[k] = Math.exp(shift);
   }
   return out;
