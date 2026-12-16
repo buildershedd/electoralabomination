@@ -1,6 +1,6 @@
 // 3.6: the flat and globe views of the election map. Every place is drawn in longitude and
 // latitude (public/w/geo.json: the world places, the 50 states and the 3.5 places): flat as Mercator
-// Earth, or on a globe that turns when dragged. Places on the map are coloured by their result;
+// or on a globe that turns when dragged. Places on the map are coloured by their result;
 // the rest of the land is grey. Clicking a place opens it (its page draws its districts).
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { geoArea, geoBounds, geoCentroid, geoGraticule10, geoMercator, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
