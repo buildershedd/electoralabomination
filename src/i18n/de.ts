@@ -41,8 +41,6 @@ export const de: Catalog = {
   "map.region": "Karte",
   "map.layer": "Kartenebene",
   "map.states": "Bundesstaaten",
-  "map.globe": "Globus",
-  "map.flat": "Flach",
   "map.counties": "Countys",
   "map.districts": "Wahlkreise",
   "map.cities": "Städte",

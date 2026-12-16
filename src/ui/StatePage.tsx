@@ -11,8 +11,7 @@ import { featureName } from "../i18n/gazetteer.ts";
 import { MapRefToggles } from "./mapref.tsx";
 import { ENTITIES } from "../data/base.ts";
 import { RunCtx, sim } from "./context.ts";
-import { allCountyResults, kindLabel, rollAbs, rollShares } from "./GeoMap.tsx";
-import SphereMap from "./SphereMap.tsx";
+import GeoMap, { allCountyResults, kindLabel, rollAbs, rollShares } from "./GeoMap.tsx";
 import StatePanel from "./StatePanel.tsx";
 import { SeatBar } from "./Summary.tsx";
 import { ResultTable } from "./ResultTable.tsx";
@@ -252,7 +251,7 @@ export default function StatePage() {
         </div>
         <div className="page-map">
           <MapRefToggles />
-          <SphereMap />
+          <GeoMap layer="states" />
         </div>
       </div>
       <StatePanel />

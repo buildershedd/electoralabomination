@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
-import { Simulator, planKey, planHeldParts } from "../src/engine/simulate.ts";
+import { Simulator, planKey } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS, sizePresets } from "../src/engine/defaults.ts";
 import { house2026 } from "../src/data/midterm2026.ts";
 import { decodePlan, wholePlan } from "../src/engine/premade.ts";
@@ -147,7 +147,7 @@ test("the map bundles hold every plan each House setting asks for", () => {
     // same as above: expanded seat counts no longer match the published bundles
     if (expanded) continue;
     for (const p of sizePresets(expanded)) {
-      if (p.slot >= 8) continue;
+      if (p.slot >= 8) continue; // Double and 10× have no premade bundles
       for (const system of ["fptp", "mmp"] as const) {
         const r = sim.run(S({ expanded, houseSize: p.n, system }));
         assert.equal(r.pending, 0, `${p.n} ${system}`);
@@ -399,7 +399,7 @@ test("borders: balancing evens out districts and keeps them whole; empty land ge
 
 test("borders: an edit works in the Expanded United States", () => {
   const { borders, id } = addState(NO_BORDERS, geo, ENTITIES, "Angeles", "AN", ["06037"]);
-  const preset = sizePresets(true, "2020").find((p) => p.desc === "size.onePerPlace")!.n;
+  const preset = sizePresets(true, "2020")[0].n;
   const s = S({ borders, expanded: true, houseSize: preset });
   const seats = sim.apportion(s);
   assert.ok(seats[id] > 0 && Object.keys(seats).some((k) => ENTITIES.find((e) => e.id === k)?.kind === "expanded"));
@@ -420,7 +420,7 @@ test("borders: expanded places can be painted onto each other", () => {
   assert.equal(kept?.xmoves?.["PE:*"], "NB");
   assert.equal(kept?.xmoves?.["PE:0"], "PE");
   assert.equal(sanitizeBorders(b, states)?.xmoves, undefined);
-  const preset = sizePresets(true, "2020").find((p) => p.desc === "size.onePerPlace")!.n;
+  const preset = sizePresets(true, "2020")[0].n;
   const moved = moveExpanded(NO_BORDERS, "ON", ["*"], "QC");
   const s = S({ borders: moved, expanded: true, houseSize: preset });
   const play = sim.inPlay(s);
@@ -522,42 +522,6 @@ test("expanded: a place with one recorded lean still splits cities from countrys
     vt += d.votes!.reduce((a, b) => a + b, 0);
   }
   assert.ok(Math.abs((vd / vt) * 100 - e.shares[0]) < 0.2, `districts ${(vd / vt) * 100} vs state ${e.shares[0]}`);
-});
-
-test("expanded: countries merged into one place still get a district map", () => {
-  const local = new Simulator(ENTITIES, BUILTIN_PARTIES);
-  local.geo = geo;
-  const ids = ["EN", "SL", "WL", "NI", "CW"];
-  local.plans = {
-    loaded: (id) => byId.get(id),
-    get: (id) => {
-      const u = byId.get(id);
-      return u ? { plan: wholePlan(u, id), units: u } : undefined;
-    },
-    has: () => false,
-  };
-  const keep = new Set(ids);
-  const removed = ENTITIES.filter((e) => !keep.has(e.id)).map((e) => e.id);
-  const r = local.run(S({
-    expanded: true,
-    chamber: "president",
-    system: "fptp",
-    houseSize: 100,
-    borders: { moves: {}, added: [], removed, xmoves: { "SL:*": "EN", "WL:*": "EN", "NI:*": "EN", "CW:*": "EN" }, sea: true },
-  }));
-  assert.equal(r.pending, 0);
-  const en = r.entities.find((e) => e.id === "EN");
-  assert.ok(en?.drawn && en.districts && en.districts.length > 1 && en.planKey);
-  const plan = local.planByKey(en!.planKey!)!.plan;
-  const parts = planHeldParts(plan);
-  assert.ok(parts);
-  assert.deepEqual(parts!.map((p) => p.place).sort(), [...ids].sort());
-  for (const p of parts!) {
-    let mapped = 0;
-    for (let i = 0; i < p.unitOfRaw.length; i++) if (p.unitOfRaw[i] >= 0) mapped++;
-    assert.equal(mapped, p.raw.n, p.place);
-  }
-  assert.equal(plan.n, en!.districts!.length);
 });
 
 test("borders: hand-drawn maps pack small in share codes", async () => {

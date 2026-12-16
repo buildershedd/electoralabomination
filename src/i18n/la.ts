@@ -43,8 +43,6 @@ export const la: Catalog = {
   "map.region": "Tabula",
   "map.layer": "Stratum tabulae",
   "map.states": "Civitates",
-  "map.globe": "Globus",
-  "map.flat": "Planum",
   "map.counties": "Comitatus",
   "map.districts": "Regiones",
   "map.cities": "Urbes",

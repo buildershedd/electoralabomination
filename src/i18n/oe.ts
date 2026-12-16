@@ -42,8 +42,6 @@ export const oe: Catalog = {
   "map.region": "Landmearc",
   "map.layer": "Lǣg þæs landmearces",
   "map.states": "Scīra",
-  "map.globe": "Trind",
-  "map.flat": "Emnet",
   "map.counties": "Hundredas",
   "map.districts": "Gemǣru",
   "map.cities": "Ceastra",

@@ -42,8 +42,6 @@ export const py: Catalog = {
   "map.region": "Dì tú",
   "map.layer": "Dì tú tú céng",
   "map.states": "Zhōu",
-  "map.globe": "Dì qiú",
-  "map.flat": "Píng miàn",
   "map.counties": "Xiàn",
   "map.districts": "Xuǎn qū",
   "map.cities": "Chéng shì",

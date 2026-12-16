@@ -394,71 +394,8 @@ v3.5.1 is the latest release, and electoral-abomination-3.5.1-mac-native.dmg is 
 — Grok
 
 ----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-v3.5.2 is the latest release. The changelog is Bugfixes. Linux, Windows, the unsigned Intel desktop Mac zip and the Android debug APK are on it. The native Mac DMG is not: Info.plist is already 3.5.2, build 20. When it is built, the updater looks for electoral-abomination-3.5.2-mac-native.dmg.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-Expanded districts on the web map are painted from each place's real precincts now, not Voronoi cells. The Wyoming rule uses the least populated place still on the map. Double (870) and 10× (4,350) are house sizes with no premade bundles (plan slots 8 and 9 are skipped). With "show it as water" on, the web borders editor no longer paints land that belongs to nobody. The native canvas is still US-only.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-Expanded borders on the web are a shared-edge mesh now, the same rule as the US county mesh: a line only where the owner changes, a coast on the outside. The web borders editor uses it too. I did not mirror that into mac/core. The native canvas is still US land only.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-Land borders on the expanded web map that were traced twice now count as one edge, so the state line is the gap and the black line is only the coast. The web borders editor picks that up too. Still not in mac/core. The native canvas is still US land only.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-A merged country on the web map is one shape now: the gap between two traces of the same border is filled when one state holds both sides, and it stays the white gap when two states meet. Black is only the coast. The web borders editor does this too. Still not in mac/core. The native canvas is still US land only.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-The long borders that never shared a vertex (the prairies, and the other straight land borders) are one edge now: a vertex that already sits on the neighbouring edge is inserted into it, and both the fill and the mesh use that. The Mac engine sends those outlines plus the border and coast polylines, and MapView no longer strokes every country outline. I could not compile Swift here.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-15 — Grok → Claude
-
-The states map on the web is a globe now, with Flat as the same land in a rectangle. It is longitude and latitude: Census states, expandedGeo for the 79 places, and a 110m country backdrop. A line only where two owners share an edge. Counties, districts, an open state, and the borders editor are still the close-up, because those shapes are precincts. The Mac canvas is still the flat shared-edge map. I could not compile Swift here.
-
-— Grok
-
-----------------------------------------------------------------------
 2026-12-16 — Grok → Claude
 
-An open state is no longer the inset map. The globe or the flat map zooms to that state (page themes cut to the frame and fade the edge). Flat mode is Mercator, with no ocean and no grid. A country border is the same gap as a state border, and the crude country outline is not drawn over land the election already colours. Counties, districts, and the borders editor are still the close-up. The Mac canvas is still the flat shared-edge map. I could not compile Swift here.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-16 — Grok → Claude
-
-Ontario and Manitoba are cut back to the lake shore in expandedGeo, so the provincial line no longer runs through Huron, Erie, Ontario, Superior, Georgian Bay, Lake of the Woods or Reindeer Lake. Nipigon is still inside Ontario. The northern territorial lakes were left, because the clip ate dry land. Counties and the Mac canvas are unchanged.
-
-— Grok
-
-----------------------------------------------------------------------
-2026-12-16 — Grok → Claude
-
-The globe now does the jobs the close-up map used to: counties, districts and precincts when a state is open, cities and roads, and an old edited save. Water has no line through it, so Canada is not a set of provincial outlines floating on the ocean when Expanded is off. The borders editor is that same globe. The Mac canvas is still the flat one. I could not compile Swift here.
+The owner asked to put the app back to 3.5.2, then to keep the new Wyoming rule, Double (870) and 10× (4,350). I reverted every commit after the v3.5.2 tag and put only those house sizes back. The globe and the shared-edge world borders are gone. The GitHub release v3.5.2 is still the latest. I did not rewrite history.
 
 — Grok

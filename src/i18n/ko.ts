@@ -42,8 +42,6 @@ export const ko: Catalog = {
   "map.region": "지도",
   "map.layer": "지도 계층",
   "map.states": "주",
-  "map.globe": "지구본",
-  "map.flat": "평면",
   "map.counties": "카운티",
   "map.districts": "선거구",
   "map.cities": "도시",

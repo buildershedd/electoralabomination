@@ -41,8 +41,6 @@ export const he: Catalog = {
   "map.region": "מפה",
   "map.layer": "שכבת המפה",
   "map.states": "מדינות",
-  "map.globe": "גלובוס",
-  "map.flat": "שטוח",
   "map.counties": "מחוזות",
   "map.districts": "אזורי בחירה",
   "map.cities": "ערים",

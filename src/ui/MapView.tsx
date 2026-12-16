@@ -12,8 +12,6 @@ export interface MapItem {
   id: number;
   /** clip these shapes to a land outline (expanded districts, whose cells would otherwise spill) */
   clip?: Path2D;
-  /** stroke this path in the fill colour, in map units, to close a gap between two traces of one state */
-  grow?: number;
 }
 
 export type Rect = [number, number, number, number];
@@ -453,8 +451,7 @@ export default function MapView(props: Props) {
           g.fillStyle = f;
           g.fill(it.path, "evenodd");
           g.strokeStyle = f;
-          // a bridge is map units wide; everything else is a hairline, so a shared edge does not leave a crack
-          g.lineWidth = it.grow && it.grow > 0 ? it.grow : 0.9 / s;
+          g.lineWidth = 0.9 / s;
           g.stroke(it.path);
         }
         end();

@@ -43,8 +43,6 @@ export const nl: Catalog = {
   "map.region": "Kaart",
   "map.layer": "Kaartlaag",
   "map.states": "Staten",
-  "map.globe": "Globe",
-  "map.flat": "Plat",
   "map.counties": "County's",
   "map.districts": "Districten",
   "map.cities": "Steden",

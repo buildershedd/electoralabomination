@@ -42,8 +42,6 @@ export const haw: Catalog = {
   "map.region": "Palapala ʻāina",
   "map.layer": "Papa o ka palapala ʻāina",
   "map.states": "Nā mokuʻāina",
-  "map.globe": "Honua",
-  "map.flat": "Pālahalaha",
   "map.counties": "Nā kalana",
   "map.districts": "Nā ʻāpana",
   "map.cities": "Kūlanakauhale",

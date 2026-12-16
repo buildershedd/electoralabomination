@@ -42,8 +42,6 @@ export const aave: Catalog = {
   "map.region": "Map",
   "map.layer": "Map layer",
   "map.states": "States",
-  "map.globe": "Globe",
-  "map.flat": "Flat",
   "map.counties": "Counties",
   "map.districts": "Districts",
   "map.cities": "Cities",

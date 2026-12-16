@@ -41,8 +41,6 @@ export const ru: Catalog = {
   "map.region": "Ка́рта",
   "map.layer": "Слой ка́рты",
   "map.states": "Шта́ты",
-  "map.globe": "Глобус",
-  "map.flat": "Плоская",
   "map.counties": "Округа́",
   "map.districts": "Избира́тельные округа́",
   "map.cities": "Города́",

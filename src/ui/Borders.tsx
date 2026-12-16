@@ -40,7 +40,7 @@ import { splitStateLines } from "../engine/splitlines.ts";
 import { getState, useApp, update } from "../state/store.ts";
 import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes, getAdmin, ensurePlace, provider } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
-import { countyPaths, editedStateLines, expandedLines } from "./mapdraw.ts";
+import { countyPaths, editedStateLines } from "./mapdraw.ts";
 import { editedShapes } from "./editedShapes.ts";
 import { akMove, EXP, EXP_WORLD, hiMove, movePath, moveRect, SPECKS, usWorld } from "./GeoMap.tsx";
 import { fmt, localParty, pct, placeNameOwn, t } from "../i18n/core.ts";
@@ -48,8 +48,6 @@ import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
 import { useTheme } from "../state/prefs.ts";
 import { rgbOf, type Theme } from "../theme/themes.ts";
-import { drawRoundEditor, locateEdit } from "./sphereEdit.ts";
-import { clamp, globeRadius, mapToLl, placeToLl, projectionFor, type View as Cam } from "./sphereLocate.ts";
 
 // ── open / close ────────────────────────────────────────────────────────────────
 let open = false;
@@ -193,9 +191,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [active, setActive] = useState<string>("");
   const [hover, setHover] = useState<{ ci: number; unit: number; x: number; y: number; xp?: { place: string; region: number; name: string; path: Path2D; pi?: number } } | null>(null);
   const [view, setView] = useState<View>({ k: 1, x: 0, y: 0 });
-  const [round, setRound] = useState<"globe" | "flat">("globe");
-  const cam = useRef<Cam>({ mode: "globe", lon: -96, lat: 38, k: 1.05 });
-  const [camTick, setCamTick] = useState(0);
   const [merging, setMerging] = useState<string | null>(null);
   const [mergeTo, setMergeTo] = useState<string>("");
   const [flash, setFlash] = useState<number | null>(null);
@@ -505,11 +500,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     const cx = (b[0] + b[2]) / 2;
     const cy = (b[1] + b[3]) / 2;
     setView({ k, x: size.w / 2 - (cx * fit.s + fit.ox) * k, y: size.h / 2 - (cy * fit.s + fit.oy) * k });
-    const ll = mapToLl(cx, cy);
-    if (!ll) return;
-    const span = Math.max(8, b[2] - b[0], b[3] - b[1]);
-    cam.current = { mode: round, lon: ll[0], lat: clamp(ll[1], -80, 80), k: clamp((fill * 1300) / (span * 0.46), 0.55, 48) };
-    setCamTick((n) => n + 1);
   };
   // districts mode: fit the state being drawn when it changes
   useEffect(() => {
@@ -563,13 +553,20 @@ function BordersEditor({ geo }: { geo: GeoData }) {
 
   // ── draw ──
   const labels = useMemo(() => {
-    const out: { id: string; x: number; y: number; place?: string }[] = [];
+    const ak = settings.expanded ? akMove(geo) : null;
+    const hi = settings.expanded ? hiMove(geo) : null;
+    const at = (fips: string, x: number, y: number): [number, number] => {
+      const m = fips === "02" ? ak : fips === "15" ? hi : null;
+      return m ? [x * m.k + m.tx, y * m.k + m.ty] : [x, y];
+    };
+    const out: { id: string; x: number; y: number }[] = [];
     for (const [id, list] of map.counties) {
       let x = 0, y = 0, w = 0;
       for (const ci of list) {
         const c = geo.counties[ci];
-        x += c.cx * c.area;
-        y += c.cy * c.area;
+        const [cx, cy] = at(c.state, c.cx, c.cy);
+        x += cx * c.area;
+        y += cy * c.area;
         w += c.area;
       }
       if (w > 0) out.push({ id, x: x / w, y: y / w });
@@ -585,7 +582,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           if (Object.keys(draft.xmoves ?? {}).some((k) => k.startsWith(`${p.id}:`) && k.includes("."))) uniform = false;
         }
         if (!uniform || !owner) continue;
-        out.push({ id: owner, x: (p.bbox[0] + p.bbox[2]) / 2, y: (p.bbox[1] + p.bbox[3]) / 2, place: p.id });
+        out.push({ id: owner, x: (p.bbox[0] + p.bbox[2]) / 2, y: (p.bbox[1] + p.bbox[3]) / 2 });
       }
     }
     return out;
@@ -623,36 +620,182 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     const hatch = ctx.createPattern(hatchTile(ink2.noneBg, ink2.noneStripe), "repeat");
     hatch?.setTransform?.(new DOMMatrix().scale(1 / scale));
     const fillOf = (owner: string | null) => (owner ? ink2.paint(colors.get(owner) ?? "#999") : (hatch ?? ink2.noneBg));
-    cam.current.mode = round;
-    drawRoundEditor(ctx, {
-      w: size.w,
-      h: size.h,
-      dpr,
-      cam: cam.current,
-      geo,
-      stateOf: map.stateOf,
-      mapKey: map.key,
-      sea: !!draft.sea,
-      fillOf,
-      ink,
-      seam: ink2.seam,
-      expanded: !!settings.expanded,
-      draft,
-      border: map,
-      hoverCi: hover?.ci ?? -1,
-      mode,
-      assign: assign ?? null,
-      unitPolys: dShapes?.polys ?? null,
-      unitCounty: dUnits?.county ?? null,
-      districtFill: (d) => districtColor(d, ink2.dark),
-      labels: labels.flatMap((l) => {
-        const ll = l.place ? placeToLl(l.place, l.x, l.y) : mapToLl(l.x, l.y);
-        return ll ? [{ text: shortOf(l.id), lon: ll[0], lat: ll[1] }] : [];
-      }),
+
+    if (mode === "districts") {
+      // other land greyed out; the drawn state's units in their districts
+      ctx.fillStyle = ink2.other;
+      geo.counties.forEach((_, ci) => {
+        if (!dCounties?.has(ci) || !dShapes) ctx.fill(paths[ci]);
+      });
+      if (dUnits && dShapes && assign) {
+        for (let i = 0; i < dUnits.n; i++) {
+          const d = assign[i];
+          ctx.fillStyle = districtColor(d, ink2.dark);
+          ctx.globalAlpha = d === dActive ? 1 : 0.62;
+          ctx.fill(dShapes.shapes[i]);
+        }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = ink2.seam;
+        ctx.lineWidth = 0.5 / scale;
+        for (let i = 0; i < dUnits.n; i++) ctx.stroke(dShapes.shapes[i]);
+        if (hover && hover.unit >= 0 && hover.unit < dUnits.n) {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2 / scale;
+          ctx.stroke(dShapes.shapes[hover.unit]);
+        }
+        ctx.font = `700 ${13 / scale}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const l of dLabels) {
+          ctx.lineWidth = 3 / scale;
+          ctx.strokeStyle = ink2.halo;
+          ctx.strokeText(fmt(l.d + 1), l.x, l.y);
+          ctx.fillStyle = ink2.label;
+          ctx.fillText(fmt(l.d + 1), l.x, l.y);
+        }
+      }
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.2 / scale;
+      ctx.stroke(stateLines(geo, map));
+      return;
+    }
+
+    // whole counties first, then the counties split between states precinct by precinct on top, so a
+    // whole county's slightly different outline never spills over a line drawn with precincts.
+    // Expanded mode moves Alaska and Hawaii into their boxes, then draws the other countries on top.
+    const expOn = settings.expanded;
+    const ak = expOn ? akMove(geo) : null;
+    const hi = expOn ? hiMove(geo) : null;
+    const moved = (fips: string | undefined, path: Path2D) => {
+      const m = fips === "02" ? ak : fips === "15" ? hi : null;
+      return m ? movePath(path, m) : path;
+    };
+    const countyPath = (ci: number) => moved(geo.counties[ci].state, paths[ci]);
+    const byPrecinct = new Set<number>();
+    geo.counties.forEach((_, ci) => {
+      const home = splitCounties.get(ci);
+      if (home && unitsOfHome(home) && getShapes(home)) {
+        byPrecinct.add(ci);
+        return;
+      }
+      const owner = map.stateOf[ci];
+      ctx.fillStyle = fillOf(owner);
+      ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
+      ctx.fill(countyPath(ci));
     });
-    return;
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = ink2.seam;
+    ctx.lineWidth = 0.6 / scale;
+    geo.counties.forEach((_, ci) => byPrecinct.has(ci) || ctx.stroke(countyPath(ci)));
+    ctx.lineJoin = "round";
+    for (const ci of byPrecinct) {
+      const home = splitCounties.get(ci)!;
+      const u = unitsOfHome(home)!;
+      const sh = getShapes(home)!;
+      const fips = geo.counties[ci].state;
+      for (const k of unitsByCounty(u).get(ci) ?? []) {
+        const owner = unitOwner(map, home, k, ci);
+        const path = moved(fips, u.geom[k] >= 0 ? sh[u.geom[k]] : paths[ci]);
+        const faint = !!(owner && active && owner !== active && tool !== "pick");
+        ctx.fillStyle = fillOf(owner);
+        ctx.globalAlpha = faint ? 0.72 : 1;
+        ctx.fill(path);
+        // a stroke in its own colour closes the hairline gaps between precincts (not on faded ones,
+        // where the overlap would show)
+        if (!faint) {
+          ctx.strokeStyle = ctx.fillStyle;
+          ctx.lineWidth = 1.2 / scale;
+          ctx.stroke(path);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    // precinct lines in view while the precinct brush is out
+    if (outlined.length && !expOn) {
+      ctx.strokeStyle = ink2.fine;
+      ctx.lineWidth = 0.35 / scale;
+      for (const ci of outlined) {
+        const h = homeOfFips.get(geo.counties[ci].state);
+        const u = h ? unitsOfHome(h) : undefined;
+        const sh = h ? getShapes(h) : null;
+        if (!u || !sh) continue;
+        for (const k of unitsByCounty(u).get(ci) ?? []) if (u.geom[k] >= 0) ctx.stroke(sh[u.geom[k]]);
+      }
+    }
+    if (expOn) {
+      const fineLines = (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts")) && view.k >= 3;
+      let lined = 0;
+      for (const p of EXP) {
+        const ad = getAdmin(p.id);
+        const paint = (path: Path2D, owner: string, speck: boolean) => {
+          ctx.fillStyle = fillOf(owner || null);
+          ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
+          ctx.fill(path);
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = ink2.seam;
+          ctx.lineWidth = (speck ? 2.2 : 0.55) / scale;
+          ctx.stroke(path);
+        };
+        if (ad?.counties.length) {
+          ad.counties.forEach((c, i) => paint(c.path, expandedOwner(draft, p.id, i), false));
+          const keys = Object.keys(draft.xmoves ?? {});
+          if (keys.some((k) => k.startsWith(`${p.id}:`) && k.includes("."))) {
+            ad.precincts.forEach((pr, pi) => {
+              const owner = expandedOwner(draft, p.id, pr.county, pi);
+              if (owner === expandedOwner(draft, p.id, pr.county)) return;
+              paint(pr.path, owner, false);
+            });
+          }
+          if (fineLines) {
+            ctx.strokeStyle = ink2.fine;
+            ctx.lineWidth = 0.35 / scale;
+            for (const pr of ad.precincts) {
+              if (lined >= 6000) break;
+              const b = pr.bbox;
+              if (b[2] < viewBox[0] || b[0] > viewBox[2] || b[3] < viewBox[1] || b[1] > viewBox[3]) continue;
+              ctx.stroke(pr.path);
+              lined++;
+            }
+          }
+        } else paint(p.path, expandedOwner(draft, p.id, "*"), SPECKS.has(p.id));
+      }
+      ctx.globalAlpha = 1;
+    }
+    if (!expOn) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6 / scale;
+      ctx.stroke(stateLines(geo, map));
+    }
+    if (hover) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.5 / scale;
+      if (hover.xp) ctx.stroke(hover.xp.path);
+      else if (hover.ci >= 0) {
+        const h = hover.unit >= 0 ? homeOfFips.get(geo.counties[hover.ci].state) : undefined;
+        const u = h ? unitsOfHome(h) : undefined;
+        const sh = h ? getShapes(h) : null;
+        const path = u && sh && u.geom[hover.unit] >= 0 ? sh[u.geom[hover.unit]] : paths[hover.ci];
+        ctx.stroke(moved(geo.counties[hover.ci].state, path));
+      }
+    }
+    if (flash !== null && flash >= 0 && flash < paths.length) {
+      ctx.strokeStyle = "#ff3b30";
+      ctx.lineWidth = 3 / scale;
+      ctx.stroke(countyPath(flash));
+    }
+    ctx.font = `700 ${12 / scale}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const l of labels) {
+      const text = shortOf(l.id);
+      ctx.lineWidth = 3 / scale;
+      ctx.strokeStyle = ink2.halo;
+      ctx.strokeText(text, l.x, l.y);
+      ctx.fillStyle = ink2.label;
+      ctx.fillText(text, l.x, l.y);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, bucketBy, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version, ink2, settings.expanded, draft, round, camTick, shortOf]);
+  }, [geo, map, colors, paths, size, view, fit, scale, hover, flash, active, tool, bucketBy, labels, mode, dShapes, assign, dActive, dLabels, dCounties, splitCounties, outlined, g.version, ink2, settings.expanded, draft]);
 
   // ── hit testing ──
   const hitCtx = useMemo(() => document.createElement("canvas").getContext("2d")!, []);
@@ -668,15 +811,12 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     return m ? movePath(paths[ci], m) : paths[ci];
   };
   const countyAt = (wx: number, wy: number): number | null => {
-    const scan = (box: (ci: number) => [number, number, number, number], pathOf: (ci: number) => Path2D) => {
-      for (let ci = 0; ci < geo.counties.length; ci++) {
-        const b = box(ci);
-        if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) continue;
-        if (hitCtx.isPointInPath(pathOf(ci), wx, wy)) return ci;
-      }
-      return null;
-    };
-    return scan(usBox, usPath) ?? scan((ci) => geo.counties[ci].bbox, (ci) => paths[ci]);
+    for (let ci = 0; ci < geo.counties.length; ci++) {
+      const b = usBox(ci);
+      if (wx < b[0] || wx > b[2] || wy < b[1] || wy > b[3]) continue;
+      if (hitCtx.isPointInPath(usPath(ci), wx, wy)) return ci;
+    }
+    return null;
   };
   /** an expanded place's admin county under the point, or one precinct when that brush is out and zoomed in */
   const xAt = (wx: number, wy: number): { place: string; region: number; name: string; path: Path2D; pi?: number } | null => {
@@ -782,7 +922,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   /** one county, precinct or (districts mode) unit painted during a stroke.
    *  Must stay pure: React strict mode runs the state updater twice, so a flag
    *  set on the first pass must not make the second pass drop the edit. */
-  const paintAt = (wx: number, wy: number, cur: Borders, d: Drag, hit?: { ci: number | null; xp: { place: string; region: number; name: string; path: Path2D; pi?: number } | null }): Borders => {
+  const paintAt = (wx: number, wy: number, cur: Borders, d: Drag): Borders => {
     if (mode === "districts") {
       const i = unitAt(wx, wy);
       if (i < 0 || !d.work) return cur;
@@ -792,7 +932,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       if (have && have.n === plan.n && have.d === plan.d) return cur;
       return setHandPlan(cur, dState, plan);
     }
-    const { xp, ci } = hit ?? landAt(wx, wy);
+    const { xp, ci } = landAt(wx, wy);
     if (xp) {
       const part: number | "*" = xp.region < 0 ? "*" : xp.region;
       if (tool === "precinct") {
@@ -816,12 +956,6 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     if (borderMap(geo, real, cur).stateOf[ci] === (active || null) && !splitCounties.has(ci)) return cur;
     return moveCounties(cur, geo, real, [geo.counties[ci].fips], active, unitsOfHome);
   };
-  const screenHit = (sx: number, sy: number) => {
-    const fine = (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts")) && cam.current.k >= 2.2;
-    const hit = locateEdit(sx, sy, { ...cam.current, mode: round }, size.w, size.h, geo, !!settings.expanded && mode === "states", fine);
-    const xp = hit.xp ? { place: hit.xp.place, region: hit.xp.region, name: hit.xp.name, pi: hit.xp.pi, path: new Path2D() } : null;
-    return { wx: hit.wx, wy: hit.wy, ci: hit.ci, xp };
-  };
   const onDown = (e: RPointerEvent) => {
     const p = local(e);
     pointers.current.set(e.pointerId, p);
@@ -836,9 +970,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       drag.current = { mode: "pan", lastX: p.x, lastY: p.y, base: draft, done: new Set() };
       return;
     }
-    const hit0 = screenHit(p.x, p.y);
-    const wx = hit0.wx;
-    const wy = hit0.wy;
+    const [wx, wy] = toWorld(p.x, p.y);
     if (mode === "districts") {
       const i = unitAt(wx, wy);
       if (i < 0 || !assign) return;
@@ -866,7 +998,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         return;
       }
     } else {
-      const { xp, ci } = hit0;
+      const { xp, ci } = landAt(wx, wy);
       if (xp && (tool === "pick" || tool === "fill" || tool === "bucket")) {
         const part: number | "*" = xp.region < 0 ? "*" : xp.region;
         const owner = xp.pi !== undefined && typeof part === "number" ? expandedOwner(draft, xp.place, part, xp.pi) : expandedOwner(draft, xp.place, part);
@@ -943,7 +1075,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     drag.current = d;
     setPast((h) => [...h, draft].slice(-100));
     setFuture([]);
-    setDraft((cur) => paintAt(wx, wy, cur, d, hit0));
+    setDraft((cur) => paintAt(wx, wy, cur, d));
   };
   const onMove = (e: RPointerEvent) => {
     const p = local(e);
@@ -966,42 +1098,27 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         d.lastX = mx;
         d.lastY = my;
       } else {
-        const v = cam.current;
-        const dx = p.x - d.lastX;
-        const dy = p.y - d.lastY;
+        d.dx = (d.dx ?? 0) + p.x - d.lastX;
+        d.dy = (d.dy ?? 0) + p.y - d.lastY;
         d.lastX = p.x;
         d.lastY = p.y;
-        if (v.mode === "globe") {
-          const r = Math.max(40, globeRadius(v, size.w, size.h));
-          v.lon -= (dx / r) * (180 / Math.PI);
-          v.lat = clamp(v.lat + (dy / r) * (180 / Math.PI), -90, 90);
-        } else {
-          const proj = projectionFor(v, size.w, size.h);
-          const moved = proj.invert?.([size.w / 2 - dx, size.h / 2 - dy]);
-          if (moved && Number.isFinite(moved[0]) && Number.isFinite(moved[1])) {
-            v.lon = moved[0];
-            v.lat = clamp(moved[1], -78, 78);
-          }
-        }
-        setCamTick((n) => n + 1);
+        if (canvas.current) canvas.current.style.transform = `translate(${d.dx}px, ${d.dy}px)`;
       }
       return;
     }
-    const hit = screenHit(p.x, p.y);
-    const wx = hit.wx;
-    const wy = hit.wy;
+    const [wx, wy] = toWorld(p.x, p.y);
     if (mode === "districts") {
       const i = unitAt(wx, wy);
       setHover(i < 0 || !dUnits ? null : { ci: dUnits.county[i], unit: i, x: p.x, y: p.y });
     } else {
-      const { xp, ci } = hit;
+      const { xp, ci } = landAt(wx, wy);
       if (xp) setHover({ ci: -1, unit: -1, x: p.x, y: p.y, xp });
       else {
         const k = ci !== null && (tool === "precinct" || (tool === "bucket" && bucketBy === "precincts") || splitCounties.has(ci)) ? precinctAt(ci, wx, wy) : -1;
         setHover(ci === null ? null : { ci, unit: k, x: p.x, y: p.y });
       }
     }
-    if (d && d.mode === "paint") setDraft((cur) => paintAt(wx, wy, cur, d, hit));
+    if (d && d.mode === "paint") setDraft((cur) => paintAt(wx, wy, cur, d));
   };
   /** a drag pan ends: the slid picture becomes the view */
   const landPan = (d: Drag | null) => {
@@ -1019,9 +1136,14 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     if (pointers.current.size < 2 && d?.pinch !== undefined) drag.current = null;
     if (pointers.current.size === 0) drag.current = null;
   };
-  const zoomAt = (_sx: number, _sy: number, f: number, _dx = 0, _dy = 0) => {
-    cam.current.k = clamp(cam.current.k * f, 0.55, 80);
-    setCamTick((n) => n + 1);
+  const zoomAt = (sx: number, sy: number, f: number, dx = 0, dy = 0) => {
+    setView((v) => {
+      const k = Math.min(400, Math.max(1, v.k * f));
+      const r = k / v.k;
+      const x = sx - (sx - (fit.ox * v.k + v.x)) * r - fit.ox * k + dx;
+      const y = sy - (sy - (fit.oy * v.k + v.y)) * r - fit.oy * k + dy;
+      return k === 1 ? { k: 1, x: 0, y: 0 } : { k, x, y };
+    });
   };
   useEffect(() => {
     const cv = canvas.current;
@@ -1363,17 +1485,13 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               onContextMenu={(e: RMouseEvent) => e.preventDefault()}
             />
             <div className="zoom-btns bd-zoom">
-              <div className="seg" role="radiogroup" aria-label={`${t("map.globe")} / ${t("map.flat")}`}>
-                <button type="button" role="radio" aria-checked={round === "globe"} onClick={() => { cam.current.mode = "globe"; setRound("globe"); }}>{t("map.globe")}</button>
-                <button type="button" role="radio" aria-checked={round === "flat"} onClick={() => { cam.current.mode = "flat"; setRound("flat"); }}>{t("map.flat")}</button>
-              </div>
               <button type="button" aria-label={t("bd.zoomIn")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1.5)}>
                 +
               </button>
               <button type="button" aria-label={t("bd.zoomOut")} onClick={() => zoomAt(size.w / 2, size.h / 2, 1 / 1.5)}>
                 −
               </button>
-              <button type="button" aria-label={t("bd.fit")} onClick={() => { cam.current = { mode: round, lon: -96, lat: 38, k: 1.05 }; setCamTick((n) => n + 1); }}>
+              <button type="button" aria-label={t("bd.fit")} onClick={() => setView({ k: 1, x: 0, y: 0 })}>
                 ⤢
               </button>
             </div>

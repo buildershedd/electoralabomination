@@ -3,79 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
-## 2026-12-16 — Grok: the globe shows the rest of the map
+## 2026-12-16 — Grok: back to 3.5.2, with the new house sizes
 
-- Expanded off no longer draws Canada, Mexico and Central America as empty outlines. That land is filled, and a line is kept only between different countries, not between provinces of one country. When "No state" is shown as water, a border is not drawn through that water (provincial lines, removed states, or a county given to no state).
-- Cities, towns and roads draw on the globe and the flat map when those switches are on. Opening a state shows its counties, districts or precincts, with the old switcher. An old `.elabs` edit (county moves, precinct moves, expanded admin moves) is painted in longitude and latitude, on the map and in the borders editor. The editor itself is the globe, or Flat.
-- A tie is still the hatch, not a flat colour. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
-- Checked with `tsc --noEmit` and `test-ea` (211). Not a version bump. No app packages.
-
-## 2026-12-16 — Grok: Canada's border stops at the lake shore
-
-- Ontario and Manitoba no longer run a line through the Great Lakes, Georgian Bay, Lake of the Woods, Rainy Lake or Reindeer Lake. The provincial shape is cut back to the shore, so the water is the gap between shores. Toronto, Ottawa, Thunder Bay and Manitoulin stay land. Lake Nipigon is still filled as Ontario: the border never crossed it. Saskatchewan's side of Reindeer Lake and Lake Athabasca, and the big northern lakes in the territories, were left alone because cutting them moved dry land.
-- Counties, districts, and the borders editor still use the close-up map. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
-- Checked with `tsc --noEmit` and `test-ea` (210). Not a version bump. No app packages.
-
-## 2026-12-16 — Grok: a state opens on the world map
-
-- Clicking a state no longer swaps in the inset map. The globe or the flat map zooms to that state, and the details stay beside it. Themes that open a page instead of zooming cut straight to that frame and fade the edge.
-- Flat mode is Mercator, with no ocean and no grid. A border between countries is the same gap as a border between states. The crude country outline is not drawn over a place the election already colours, so Canada and Mexico are not a second mismatched line. A strait is still not a border.
-- Counties, districts, and the borders editor still use the close-up map. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
-- Checked with `tsc --noEmit` and `test-ea` (209). Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: the election map is a globe
-
-
-- The states map is drawn again from longitude and latitude, not from the inset boxes. It opens as a globe (drag to spin, scroll to zoom). Flat lays the same land out as a rectangle. The buttons are Globe and Flat on the map.
-- US states come from the Census outlines. The 79 added places come from `src/data/expandedGeo.json`. The rest of the world is a quiet country backdrop (`src/data/countries110m.json`), and it goes away when land in no state is shown as water. A line is drawn only where two different states already share an edge. A strait is not a line. A merged country is one colour with no line between its parts. An island that had been traced the wrong way (Ireland, the Bahamas, and others) was filling the whole ocean; it is the island again.
-- Counties, districts, an open state, and the borders editor still use the close-up map. Those shapes are precincts, not longitude and latitude. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
-- Checked with `tsc --noEmit`, `test-ea/sphere.test.ts` and `test-ea/i18n.test.ts`. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: land borders outside the US are one shared edge
-
-- A provincial border that was one long edge on one side and the same line split into pieces on the other (Alberta–Saskatchewan, Saskatchewan–Manitoba, and the other long borders) now shares those vertices (`splitCollinear` in `src/engine/xmesh.ts`). The mesh treats it as one state line, the way a US county line is one arc. The fill uses those same outlines, so the provinces meet. The white gap is that line. Black is the coast. A strait is not joined: Prince Edward Island, Japan and Korea, the Gulf of Fonseca.
-- The fat bridge stroke is gone. It was painting over a gap that is now a shared edge.
-- The Mac app gets the same outlines and the same border and coast lines (`mac/core/core.ts`, `MapView.swift`). It no longer strokes every country as its own outline. Swift was not compiled here.
-- Checked with `tsc --noEmit` and `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts`, `test-ea/geo.test.ts`. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: a merged country is one shape, and black is only the coast
-
-- A land border outside the US that was traced twice, even a bit further apart, is one border (`beside` in `src/engine/xmesh.ts`). On the states map that gap is filled in when one state holds both sides, so England, Scotland, Wales and Cornwall draw as one Britain. It is the white gap when two states meet. Black is the coast, where land meets water. Northern Ireland stays its own island. Land in no state is not outlined.
-- The web borders editor uses the same lines and the same fill across that gap. Checked with `tsc --noEmit` and `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts`, `test-ea/geo.test.ts`. The native Mac canvas still draws only US land. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: world state lines match the US
-
-- A land border outside the US that was drawn twice, a short distance apart, is now one shared edge (`weldNear` in `src/engine/xmesh.ts`). On the states map that edge is the white gap between two states. Black is only the coast, where land meets water. Merging two places still drops the line between them. A strait stays water: Prince Edward Island is not joined to New Brunswick or Nova Scotia, and Japan is not joined to Korea.
-- The coast and the state lines are drawn as continuous strokes, the way a US state line is, instead of a separate dash for every tiny edge.
-- Checked with `tsc --noEmit` and `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts`, `test-ea/geo.test.ts` (56 tests). The web borders editor uses the same lines. The native Mac canvas still draws only US land. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: the rest of the world uses the same border rule as the US
-
-- Expanded places are no longer stroked as a whole outline each. Borders come from the edges those outlines already share (`src/engine/xmesh.ts`), the same rule as the US county mesh: a state line only where the owner changes, and a coast where the land meets water or the edge of the map. Merging the UK into one state drops the lines between England, Scotland, Wales, Northern Ireland and Cornwall. Land in no state is a coast when it is drawn as water, and a border when it is still drawn as land.
-- The election map, election night and the borders editor all use that mesh. In the editor, a place's counties still get a seam once that file has loaded, the way US counties do. Islands too small for a line stay a coloured mark.
-- A country merged into another is one state on the districts layer. Its parts share one pick id, and the districts are painted after the solid fills so a later country cannot cover them.
-- Checked with `tsc --noEmit`, `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts` and `test-ea/geo.test.ts` (55 tests). Painting one admin county of a place onto another still follows that county's own outline; those rings do not share vertices with the country outlines, so they are not in this mesh. The native Mac canvas still draws only US land. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: merged districts, fit the map, keep the Wyoming rule
-
-- A merged place (the UK as one state) with more seats than pieces of land stayed on "Loading this map's districts" and drew as one colour. It now draws one district per piece and gives the extra seats to the largest pieces, so the map finishes and the seats still add up. A merged UK at 435 seats draws 214 districts across England, Scotland, Wales, Northern Ireland and Cornwall.
-- With land hidden as water, the map opens fitted to the land that is still showing. Opening a merged place frames every country it holds, not only the one that kept the name.
-- The Wyoming rule stays on the size list when its count matches another size (one place left makes it 1). On the Aero ribbon the size names, including "Wyoming rule", are shown under the number.
-- Checked with `tsc --noEmit` and `test-ea/engine.test.ts`. The native Mac canvas still draws only US land. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: district lines, ballot places, Double and 10×, Wyoming rule
-
-- Expanded districts are drawn from each place's real precincts (the district that holds most of the people there), clipped to the coast. The Voronoi cells were leaving the Arctic unfilled and cutting provinces along lines that are not borders. While a precinct file is still loading, the place stays one colour instead of a hole.
-- A party's "only in" list and the checkboxes for where it is on the ballot list only the places actually on the map (the decade, Expanded mode, and anything the borders editor removed).
-- House sizes include Double (870) and 10× (4,350). They have no premade district bundles; the older sizes keep their bundle numbers.
-- The Wyoming rule is one seat per the population of the least populated place still on the map, not Wyoming's population specifically. On the full 2020 map that is still Wyoming (573). With Expanded mode on it is the smallest added place (20,969).
-- Checked with `tsc --noEmit`, `test-ea/engine.test.ts`, `test-ea/i18n.test.ts` and `test-ea/geo.test.ts`. The districts layer of the expanded map fills the Arctic and follows provincial land. The native Mac canvas still draws only US land. Not a version bump. No app packages.
-
-## 2026-12-15 — Grok: release 3.5.2
-
-- GitHub release `v3.5.2` (latest, not a draft): Linux AppImage, Windows zip, unsigned Intel desktop Mac zip, Android debug APK (versionName 3.5.2, versionCode 24). The changelog is "Bugfixes".
-- https://github.com/buildershedd/electoralabomination/releases/tag/v3.5.2
-- No native Mac DMG. That package has to be built on a Mac (Info.plist is already 3.5.2 / build 20). The native Mac canvas still draws only US land. Native Mac users will not be offered an update until `electoral-abomination-3.5.2-mac-native.dmg` is added to this release.
+- The owner asked to revert everything after 3.5.2, then to keep the new Wyoming rule, Double, and 10×. The globe, the flat Mercator map, the shared-edge world borders, the Great Lakes clip, and the district-drawing changes after that tag are gone. History was not rewritten.
+- The Wyoming rule is one seat per the least populated place still on the map (Wyoming, 573, on the full 2020 map; the smallest added place when Expanded is on). It stays on the list when that count matches another size. Double is 870 seats and 10× is 4,350. Neither has a premade district bundle; the older sizes keep theirs. On the Aero ribbon the size names show under the number.
+- The GitHub release `v3.5.2` is unchanged. Not a new version. No app packages.
 
 ## 2026-12-15 — Grok: version 3.5.2
 

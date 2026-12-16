@@ -299,12 +299,9 @@ struct Geometry: Codable {
     var nation: [[Double]]
     var fipsToId: [String: String]
     var expanded: [GeoPlace]
-    /// state lines and coast for the expanded places, in the same units as `stateLines`
-    var expandedLines: [[Double]]?
-    var expandedCoast: [[Double]]?
     var boxes: [GeoBox]
 }
-struct BorderView: Codable { var key: String; var owners: [String?]; var lines: [[Double]]; var linesNoAK: [[Double]]; var pieces: [BorderPiece]?; var coast: [[Double]]?; var coastNoAK: [[Double]]?; var expandedLines: [[Double]]?; var expandedCoast: [[Double]]? }
+struct BorderView: Codable { var key: String; var owners: [String?]; var lines: [[Double]]; var linesNoAK: [[Double]]; var pieces: [BorderPiece]?; var coast: [[Double]]?; var coastNoAK: [[Double]]? }
 /// a county split between states: one state's part of it
 struct BorderPiece: Codable { var ci: Int; var state: String; var polys: [[[Double]]] }
 struct DistrictPiece: Codable { var d: Int; var polys: [[[Double]]] }

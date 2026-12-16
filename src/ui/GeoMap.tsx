@@ -8,7 +8,6 @@ import { Delaunay } from "d3-delaunay";
 import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import type { GeoData, Polygon } from "../engine/geo.ts";
 import { unitDistricts, type Plan } from "../engine/redistrict.ts";
-import { planHeldParts } from "../engine/simulate.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
 import EXPANDED_MAP from "../data/expandedMap.json";
@@ -19,8 +18,7 @@ import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
 import { addSmooth, cityTier, roadStrokes } from "./maproads.ts";
 import { editedShapes } from "./editedShapes.ts";
-import { clipRing, countyPaths, editedStateLines, expandedLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
-import { expandedPlaces, setExpandedPlaces } from "../engine/xmesh.ts";
+import { clipRing, countyPaths, editedStateLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { placeShort, t, type Key } from "../i18n/core.ts";
@@ -296,10 +294,8 @@ export function districtsAvailable(run: RunResult): boolean {
 
 // ── Expanded US ───────────────────────────────────────────────────────────────
 const XMAP = EXPANDED_MAP as unknown as { places: { id: string; rings: number[][] }[]; boxes: [number, number, number, number, string][] };
-setExpandedPlaces(XMAP.places);
-const XPLACE = expandedPlaces();
 const HAS_PATH = typeof Path2D !== "undefined";
-export const EXP = XPLACE.map((p) => {
+export const EXP = XMAP.places.map((p) => {
   const path = HAS_PATH ? new Path2D() : (null as unknown as Path2D);
   let x0 = Infinity;
   let y0 = Infinity;
@@ -489,88 +485,45 @@ export function districtBoxes(plan: Plan): Rect[] {
   return b;
 }
 
-/**
- * District shapes from each place's real precincts, coloured by the district that holds
- * most of the people in that precinct. Voronoi cells left holes in the Arctic and cut
- * provinces along lines that are not borders.
- * Null while a place's precinct file is still loading.
- */
-function heldDistrictPaths(plan: Plan): { d: number; path: Path2D; clip?: Path2D }[] | null {
-  const parts = planHeldParts(plan);
-  if (!parts?.length) return null;
-  let nUnits = plan.district.length;
-  for (const part of parts) {
-    for (let i = 0; i < part.unitOfRaw.length; i++) if (part.unitOfRaw[i] >= nUnits) nUnits = part.unitOfRaw[i] + 1;
-  }
-  const ud = unitDistricts(plan, nUnits);
-  const merged = new Map<string, Path2D>();
-  let painted = 0;
-  let waiting = false;
-  const snap = plan.x.length > 0 && plan.x.length <= 8000 ? (cx: number, cy: number) => {
-    let bd = Infinity;
-    let bi = 0;
-    for (let i = 0; i < plan.x.length; i++) {
-      const dx = plan.x[i] - cx;
-      const dy = plan.y[i] - cy;
-      const d2 = dx * dx + dy * dy;
-      if (d2 < bd) {
-        bd = d2;
-        bi = i;
-      }
+/** District shapes from the automatic plan's own points, so Expanded mode doesn't wait on precinct files. */
+function pointDistrictItems(plan: Plan, fill: (d: number) => MapItem["fill"]): MapItem[] {
+  const n = plan.x.length;
+  if (n < 1 || plan.n < 1) return [];
+  try {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const x = plan.x[i];
+      const y = plan.y[i];
+      if (x < x0) x0 = x;
+      if (y < y0) y0 = y;
+      if (x > x1) x1 = x;
+      if (y > y1) y1 = y;
     }
-    return plan.district[bi] ?? -1;
-  } : null;
-  for (const part of parts) {
-    ensurePlace(part.place);
-    const ad = getAdmin(part.place);
-    if (!ad) {
-      if (!adminFailed(part.place)) waiting = true;
-      continue;
-    }
-    const clipTo = CLIP_TO_LAND.has(part.place) ? part.place : "";
-    for (const pr of ad.precincts) {
-      let best = -1;
-      let bn = 0;
-      const tally = new Map<number, number>();
-      for (const k of pr.units) {
-        if (k < 0 || k >= part.unitOfRaw.length) continue;
-        const u = part.unitOfRaw[k];
-        if (u < 0 || u >= ud.length) continue;
-        const d = ud[u];
-        if (d < 0) continue;
-        const w = part.raw.pop[k] > 0 ? part.raw.pop[k] : 1;
-        const n = (tally.get(d) ?? 0) + w;
-        tally.set(d, n);
-        if (n > bn) {
-          bn = n;
-          best = d;
-        }
-      }
-      if (best < 0 && snap) {
-        const cx = (pr.bbox[0] + pr.bbox[2]) / 2;
-        const cy = (pr.bbox[1] + pr.bbox[3]) / 2;
-        const d = snap(cx, cy);
-        if (d >= 0) best = d;
-      }
-      if (best < 0) continue;
-      const key = `${clipTo}|${best}`;
-      let path = merged.get(key);
+    const pad = Math.max(x1 - x0, y1 - y0, 1) * 0.08 + 1;
+    const vor = Delaunay.from(
+      Array.from({ length: n }, (_, i) => [plan.x[i], plan.y[i]] as [number, number]),
+    ).voronoi([x0 - pad, y0 - pad, x1 + pad, y1 + pad]);
+    const merged = new Map<number, Path2D>();
+    for (let i = 0; i < n; i++) {
+      const cell = vor.cellPolygon(i) as [number, number][] | null;
+      if (!cell || cell.length < 3) continue;
+      const d = plan.district[i];
+      let path = merged.get(d);
       if (!path) {
         path = new Path2D();
-        merged.set(key, path);
+        merged.set(d, path);
       }
-      path.addPath(pr.path);
-      painted++;
+      path.moveTo(cell[0][0], cell[0][1]);
+      for (let k = 1; k < cell.length; k++) path.lineTo(cell[k][0], cell[k][1]);
+      path.closePath();
     }
+    return [...merged].map(([d, path]) => ({ path, id: DETAIL0 + d, fill: fill(d) }));
+  } catch {
+    return [];
   }
-  if (!painted) return waiting ? null : [];
-  return [...merged].map(([key, path]) => {
-    const bar = key.lastIndexOf("|");
-    const place = key.slice(0, bar);
-    const d = Number(key.slice(bar + 1));
-    const clip = place ? EXP_BY_ID.get(place)?.path : undefined;
-    return { d, path, clip };
-  });
 }
 
 export default function GeoMap({ layer }: { layer: Layer }) {
@@ -602,25 +555,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   // an Expanded-US place with its own precinct-equivalent units
   const xPlace = !!selected && !isUS && !edSel && settings.expanded && MAPPED_PLACES.has(selected);
   const mapped = isUS || xPlace || edSel;
-  // voting units and precinct shapes for the open place, and for every country merged into it
-  if (settings.expanded && selected && (xPlace || (edSel && !isUS))) {
-    ensurePlace(selected);
-    getAdmin(selected);
-    const xm = settings.borders?.xmoves;
-    if (xm) {
-      for (const [k, to] of Object.entries(xm)) {
-        if (to !== selected) continue;
-        const id = k.split(":")[0];
-        if (!id || id === selected) continue;
-        ensurePlace(id);
-        getAdmin(id);
-      }
-    }
-  }
+  // the one open expanded place: its voting units, not its precinct shapes (those files are what stick)
+  if (settings.expanded && xPlace && selected) ensurePlace(selected);
   const edInfo = useMemo(() => (edSel ? sim.unitsFor(selected!, withTickets(settings)) : null), [edSel, selected, settings, run, g.version]);
   const edCounties = useMemo(() => (edSel && bm ? [...(bm.counties.get(selected!) ?? []), ...(bm.partial.get(selected!) ?? [])] : null), [edSel, bm, selected]);
   const edShapes = useMemo(() => (edInfo ? editedShapes(geo, edInfo) : null), [edInfo, geo, g.version]);
   const expanded = settings.expanded;
+  const world = expanded ? EXP_WORLD : usWorld(geo);
   /** Alaska's move into its box (Expanded map only) */
   const akM = expanded ? akMove(geo) : null;
   const hiM = expanded ? hiMove(geo) : null;
@@ -628,46 +569,6 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const m = fips === "02" ? akM : fips === "15" ? hiM : null;
     return m ? movePath(p, m) : p;
   };
-  // with most of the world hidden, open on the land that is still there
-  const world = useMemo(() => {
-    const full = expanded ? EXP_WORLD : usWorld(geo);
-    if (!sea) return full;
-    const grow = (r: Rect | null, b: readonly number[]): Rect => (r ? [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])] : [b[0], b[1], b[2], b[3]]);
-    const borders = settings.borders;
-    const placeOwned = (id: string) => {
-      if (!borders) return true;
-      if (expandedOwner(borders, id, "*")) return true;
-      const prefix = `${id}:`;
-      return Object.entries(borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && !!to && !borders.removed.includes(to));
-    };
-    let hidden = false;
-    let r: Rect | null = null;
-    geo.counties.forEach((c, ci) => {
-      const st = ownerOf(ci);
-      if (!st && !splitCounties(bm!).has(ci)) {
-        hidden = true;
-        return;
-      }
-      let b: readonly number[] = c.bbox;
-      const m = c.state === "02" ? akM : c.state === "15" ? hiM : null;
-      if (m) b = moveRect(b as Rect, m);
-      r = grow(r, b);
-    });
-    if (expanded) {
-      for (const p of EXP) {
-        if (!placeOwned(p.id)) {
-          hidden = true;
-          continue;
-        }
-        r = grow(r, p.bbox);
-      }
-    }
-    if (!hidden || !r) return full;
-    const box: Rect = r;
-    const span = Math.max(box[2] - box[0], box[3] - box[1], 1);
-    const pad = Math.max(4, span * 0.06);
-    return [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad] as Rect;
-  }, [expanded, geo, sea, bm, settings.borders, akM, hiM]);
   const counties = useMemo(() => (layer === "counties" && !selected ? allCountyResults(geo, run, settings) : null), [layer, geo, run, settings, selected]);
   const plan = sel ? planOf(sel.planKey) : undefined;
   const units = edSel ? edInfo?.units : selected && mapped ? getUnits(selected) : undefined;
@@ -769,9 +670,6 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         rolled.set(id, hit);
         return hit;
       };
-      const expAt = new Map(EXP.map((q, i) => [q.id, i]));
-      // districts go on last, so a country merged into this state cannot paint over them
-      const districtItems: MapItem[] = [];
       EXP.forEach((p, j) => {
         const borders = settings.borders;
         const own = (region: number | "*", precinct?: number) => (borders ? expandedOwner(borders, p.id, region, precinct) : p.id);
@@ -787,7 +685,6 @@ export default function GeoMap({ layer }: { layer: Layer }) {
               if (members.length && xn + members.length < 1390) {
                 for (const x of members) {
                   const id = own(ci, x.pi);
-                  if (sea && !id) continue;
                   const ee = id ? byId.get(id) : undefined;
                   const f = entityFill(ee, run.parties, th);
                   items.push({ path: x.pr.path, id: XCO0 + xn, fill: !selected || selected === id ? f : faded(f, th) });
@@ -797,7 +694,6 @@ export default function GeoMap({ layer }: { layer: Layer }) {
                 return;
               }
               const id = own(ci);
-              if (sea && !id) return;
               const ee = id ? byId.get(id) : undefined;
               const f = entityFill(ee, run.parties, th);
               items.push({ path: c.path, id: XCO0 + xn, fill: !selected || selected === id ? f : faded(f, th) });
@@ -808,32 +704,27 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           }
         }
         const holder = own("*");
-        // one pick id per state, so a merged country is not a border between its parts
-        const pick = holder && expAt.has(holder) ? EXP0 + expAt.get(holder)! : EXP0 + j;
         if (holder !== p.id) {
-          if (sea && !holder) return;
           const ee = holder ? byId.get(holder) : undefined;
           const f = entityFill(ee, run.parties, th);
-          items.push({ path: p.path, id: pick, fill: !selected || selected === holder ? f : faded(f, th) });
+          items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === holder ? f : faded(f, th) });
           return;
         }
         const e = byId.get(p.id);
         if (openNational && layer === "districts" && districtsAvailable(run) && e?.districts && e.drawn && e.districts.length > 1) {
           const dp = planOf(e.planKey);
-          if (dp && dp.n > 1 && dp.n <= e.districts.length && planHeldParts(dp)) {
-            const cells = heldDistrictPaths(dp);
-            if (cells && cells.length) {
-              const b = index.length;
-              e.districts.forEach((_, d) => index.push({ e, d }));
-              // land under the precincts, so a gap is grey instead of a hole in the ocean
-              const under = holder ? byId.get(holder) : e;
-              items.push({ path: p.path, id: b, fill: entityFill(under, run.parties, th) });
-              for (const it of cells) {
-                const dr = e.districts![it.d];
-                districtItems.push({ path: it.path, id: b + it.d, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th), clip: it.clip });
-              }
+          if (dp && dp.n === e.districts.length && dp.n > 1) {
+            const b = index.length;
+            e.districts.forEach((_, d) => index.push({ e, d }));
+            const cells = pointDistrictItems(dp, (d) => {
+              const dr = e.districts![d];
+              return dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th);
+            });
+            if (cells.length) {
+              for (const it of cells) items.push({ path: it.path, id: b + it.id - DETAIL0, fill: it.fill, clip: p.path });
               return;
             }
+            index.length = b;
           }
         }
         if (countyLayer) {
@@ -865,9 +756,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           }
         }
         const f = entityFill(e, run.parties, th);
-        items.push({ path: p.path, id: pick, fill: !selected || selected === p.id ? f : faded(f, th) });
+        items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === p.id ? f : faded(f, th) });
       });
-      items.push(...districtItems);
       return { items, index, xCounties, pieces };
     }
     return { items, index, pieces, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
@@ -923,14 +813,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         if (fallback.size) for (const pc of planPieces(geo, plan)) if (fallback.has(pc.county)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
         return { items, kind: "districts" as const, level: "precincts" as const };
       }
-      if (planHeldParts(plan)) {
-        const cells = heldDistrictPaths(plan);
-        if (cells && cells.length) {
-          return { items: cells.map((it) => ({ path: it.path, id: DETAIL0 + it.d, fill: fill(it.d), clip: it.clip })), kind: "districts" as const, level: "counties" as const };
-        }
-        return null;
-      }
       if (!isUS && !edSel) {
+        if (settings.expanded) {
+          for (const it of pointDistrictItems(plan, fill)) items.push(it);
+          if (items.length) return { items, kind: "districts" as const, level: "counties" as const };
+        }
         return null; // shapes still loading
       }
       for (const pc of planPieces(geo, plan)) items.push({ path: pc.path, id: DETAIL0 + pc.district, fill: fill(pc.district) });
@@ -1069,38 +956,23 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       { path: wet ? wet.coast : m.nation, ...coast },
     ];
     if (expanded) {
-      const placeOwned = (id: string) => {
-        if (!settings.borders) return true;
-        if (expandedOwner(settings.borders, id, "*")) return true;
-        const prefix = `${id}:`;
-        return Object.entries(settings.borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && !!to && !settings.borders!.removed.includes(to));
-      };
-      // same rule as the US: a line where the owner changes, a coast on the outside.
-      // A merged country is one owner, so the old borders between its parts are not drawn.
-      const hold = (id: string) => (settings.borders ? expandedOwner(settings.borders, id, "*") || "" : id);
-      const xl = expandedLines(hold, sea, selected && !xPlace ? selected : null);
-      l.push({ path: xl.borders, ...border });
-      l.push({ path: xl.coast, ...coast });
-      if (xl.outline && !(plan && (planHeldParts(plan)?.length ?? 0) > 1)) l.push({ path: xl.outline, color: inkRGB(th), width: 1.6 });
-      const akOwned = !sea || geo.counties.some((c, i) => c.state === "02" && !!ownerOf(i));
-      const hiOwned = !sea || geo.counties.some((c, i) => c.state === "15" && !!ownerOf(i));
+      l.push({ path: EXP_ALL, ...border });
       for (const id of SPECKS) {
-        if (sea && !placeOwned(id)) continue;
         const f = entityFill(byId.get(id), run.parties, th);
         const p = EXP_BY_ID.get(id);
         if (p && typeof f === "string") l.push({ path: p.path, color: !selected || selected === id ? f : faded(f, th) as string, width: 2.5 });
       }
-      if (akM && akOwned) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
-      if (hiM && hiOwned) l.push({ path: movePath(stateOutline(geo, "15"), hiM), ...coast });
-    } else {
-      if (akM) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
-      if (hiM) l.push({ path: movePath(stateOutline(geo, "15"), hiM), ...coast });
     }
+    if (akM) l.push({ path: movePath(stateOutline(geo, "02"), akM), ...coast });
+    if (hiM) l.push({ path: movePath(stateOutline(geo, "15"), hiM), ...coast });
     if (selFips && isUS && !pHalo) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
-    if (edSel && bm && isUS) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines).outline, color: inkRGB(th), width: 2 });
+    if (edSel && bm) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines).outline, color: inkRGB(th), width: 2 });
+    // an open Expanded place without precinct data keeps its simple outline
+    const ex = selected && expanded && !xPlace ? EXP_BY_ID.get(selected) : undefined;
+    if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea, bm]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
@@ -1108,7 +980,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const landClip = xClip ?? (settings.expanded && xPlace && effView === "districts" && plan ? (EXP_BY_ID.get(selected!)?.path ?? null) : null);
   const detailLines = useMemo(() => {
     if (selFips && isUS) return pHalo ? [] : [{ path: atAK(selFips, countyLines(geo, selFips)), color: th.map.soft, width: 0.6 }, { path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 1.6 }];
-    if (edSel && bm && !(plan && planHeldParts(plan))) {
+    if (edSel && bm) {
       const o = ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines);
       return [{ path: o.inner, color: th.map.soft, width: 0.6 }, { path: o.outline, color: inkRGB(th), width: 1.6 }];
     }
@@ -1137,11 +1009,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
       let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
       for (const ci of edCounties) {
-        const b = geo.counties[ci]?.bbox;
-        if (!b) continue;
+        const b = geo.counties[ci].bbox;
         r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
       }
-      if (r[0] === Infinity) return null;
       return r;
     }
     if (isUS && selFips) {
@@ -1151,26 +1021,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       return m ? moveRect(r, m) : r;
     }
     if (xPlace && effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
-    if (expanded && selected && !isUS) {
-      if (effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
-      const borders = settings.borders;
-      const holds = (id: string) => {
-        if (!borders) return id === selected;
-        if (expandedOwner(borders, id, "*") === selected) return true;
-        const prefix = `${id}:`;
-        return id === selected || Object.entries(borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && to === selected);
-      };
-      let r: Rect | null = null;
-      for (const p of EXP) {
-        if (!holds(p.id)) continue;
-        const b = p.bbox;
-        r = r ? [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])] : [b[0], b[1], b[2], b[3]];
-      }
-      if (r) return r;
-    }
     const ex = EXP_BY_ID.get(selected);
     return ex && expanded ? ex.bbox : null;
-  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, hiM, effView, edSel, edCounties, settings.borders]);
+  }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, hiM, effView, edSel, edCounties]);
 
   const hlD = hoverD ?? zoomed;
   const focusId = (() => {
@@ -1490,13 +1343,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   };
 
   const adminView = xPlace && effView !== "districts";
-  const heldWaiting = !!(settings.expanded && selected && effView === "districts" && plan && planHeldParts(plan)?.some((p) => !getAdmin(p.place) && !adminFailed(p.place)));
   const note = settings.expanded
-    ? heldWaiting
-      ? t("gm.loadingShapes")
-      : sel && mapped && effView === "districts" && sel.districts && !plan
-        ? t("gm.loadingDistricts")
-        : null
+    ? null
     : sel && mapped && !units
       ? t("gm.loadingUnits")
       : adminView && selected && !getAdmin(selected) && !adminFailed(selected)
@@ -1588,25 +1436,6 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     // lang: featureName reads the current language, which is not otherwise a dependency
   }, [refs, expanded, akM, hiM, g.version, lang, pinyin, inscription, geo, th]);
 
-  const boxes = useMemo(() => {
-    if (!expanded) return undefined;
-    if (!sea) return EXP_BOXES;
-    const akOwned = geo.counties.some((c, i) => c.state === "02" && !!ownerOf(i));
-    const hiOwned = geo.counties.some((c, i) => c.state === "15" && !!ownerOf(i));
-    const overlap = (a: Rect, b: Rect) => a[2] > b[0] && a[0] < b[2] && a[3] > b[1] && a[1] < b[3];
-    return EXP_BOXES.filter((box) => {
-      if (box.label === "Alaska" && akOwned) return true;
-      if (box.label === "Hawaii" && hiOwned) return true;
-      return EXP.some((p) => {
-        if (!overlap(box.rect, p.bbox)) return false;
-        if (!settings.borders) return true;
-        if (expandedOwner(settings.borders, p.id, "*")) return true;
-        const prefix = `${p.id}:`;
-        return Object.entries(settings.borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && !!to);
-      });
-    });
-  }, [expanded, sea, geo, settings.borders, bm]);
-
   return (
     <MapView
       base={baseLayer.items}
@@ -1619,7 +1448,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       detailClip={landClip}
       borders={borders}
       highlight={highlight}
-      boxes={boxes}
+      boxes={expanded ? EXP_BOXES : undefined}
       tip={tip}
       onPick={onPick}
       onHover={(id) => setUi({ hover: id !== null && id >= DETAIL0 && detailLayer?.kind === "districts" ? id - DETAIL0 : null })}

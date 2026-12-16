@@ -45,8 +45,6 @@ export const zh: Catalog = {
   "map.region": "地图",
   "map.layer": "地图图层",
   "map.states": "州",
-  "map.globe": "地球",
-  "map.flat": "平面",
   "map.counties": "县",
   "map.districts": "选区",
   "map.cities": "城市",

@@ -13,14 +13,14 @@ export function decadeJobs(): DecadeJob[] {
     const ents = entitiesFor(decade);
     for (const expanded of [false, true]) {
       const pops = Object.fromEntries(ents.filter((e) => e.kind === "state" || (expanded && e.kind === "expanded")).map((e) => [e.id, e.pop]));
-      sizePresets(expanded, decade).forEach((p, i) => {
+      sizePresets(expanded, decade).forEach((p) => {
         if (p.slot >= 8) return;
         const exact = decadeSeats(decade);
         const house = exact && p.n === 435 && !expanded ? exact : huntingtonHill(pops, Math.max(Object.keys(pops).length, p.n));
         for (const full of [true, false])
           for (const [id, n0] of Object.entries(house)) {
             const n = full ? n0 : Math.ceil(n0 / 2);
-            out.push({ decade, expanded, preset: i, full, id, n });
+            out.push({ decade, expanded, preset: p.slot, full, id, n });
           }
       });
     }

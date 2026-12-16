@@ -1,8 +1,7 @@
 import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
-import { districtsAvailable, type Layer } from "./GeoMap.tsx";
-import SphereMap from "./SphereMap.tsx";
+import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { loadGeo } from "../state/geostore.ts";
@@ -173,7 +172,7 @@ export default function App() {
                 ) : null}
               </div>
               {geoOk ? (
-                <SphereMap layer={effLayer} />
+                <GeoMap layer={effLayer} />
               ) : g.status === "failed" ? (
                 <div className="map-failed" role="alert">
                   <p>
@@ -185,7 +184,7 @@ export default function App() {
                 <div className="map-loading" aria-live="polite">{t("map.loadingCounties")}</div>
               )}
               <p className="map-key">
-                {selected && effLayer !== "states"
+                {selected
                   ? `${t(stateView === "counties" ? "key.selCounties" : selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`
                   : effLayer === "states"
                     ? t(settings.expanded ? "key.places" : "key.states")
