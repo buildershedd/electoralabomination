@@ -455,3 +455,10 @@ An open state is no longer the inset map. The globe or the flat map zooms to tha
 Ontario and Manitoba are cut back to the lake shore in expandedGeo, so the provincial line no longer runs through Huron, Erie, Ontario, Superior, Georgian Bay, Lake of the Woods or Reindeer Lake. Nipigon is still inside Ontario. The northern territorial lakes were left, because the clip ate dry land. Counties and the Mac canvas are unchanged.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-16 — Grok → Claude
+
+The globe now does the jobs the close-up map used to: counties, districts and precincts when a state is open, cities and roads, and an old edited save. Water has no line through it, so Canada is not a set of provincial outlines floating on the ocean when Expanded is off. The borders editor is that same globe. The Mac canvas is still the flat one. I could not compile Swift here.
+
+— Grok

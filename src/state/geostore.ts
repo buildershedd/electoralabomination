@@ -423,8 +423,8 @@ export function getShapes(abbr: string): Path2D[] | null {
 
 // ── expanded admin divisions (xd/) and the rural / suburban / urban classes ──
 export interface AdminDiv {
-  counties: { name: string; path: Path2D; bbox: [number, number, number, number] }[];
-  precincts: { name: string; county: number; kind: "r" | "s" | "u"; path: Path2D; units: number[]; bbox: [number, number, number, number] }[];
+  counties: { name: string; path: Path2D; rings: number[][]; bbox: [number, number, number, number] }[];
+  precincts: { name: string; county: number; kind: "r" | "s" | "u"; path: Path2D; rings: number[][]; units: number[]; bbox: [number, number, number, number] }[];
   /** voting-unit indexes in each admin county, from that county's precincts (duplicates possible) */
   countyUnits: number[][];
 }
@@ -472,6 +472,7 @@ export function getAdmin(id: string): AdminDiv | null {
         county,
         kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u",
         path: ringsPath(rings),
+        rings,
         bbox: ringsBox(rings),
         units: list,
       }));
@@ -482,7 +483,7 @@ export function getAdmin(id: string): AdminDiv | null {
         for (const i of pr.units) list.push(i);
       }
       admins.set(id, {
-        counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings), bbox: ringsBox(rings) })),
+        counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings), rings, bbox: ringsBox(rings) })),
         precincts,
         countyUnits,
       });

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { geoArea, geoContains } from "d3-geo";
 import { buildSphereLand } from "../src/ui/sphereLand.ts";
+import { albersUsa, borderKey, drawEdge, mapToLl } from "../src/ui/sphereLocate.ts";
 
 const land = buildSphereLand(
   JSON.parse(readFileSync(new URL("../node_modules/us-atlas/states-10m.json", import.meta.url), "utf8")),
@@ -72,4 +73,24 @@ test("a provincial border follows the shore instead of cutting through a great l
   assert.equal(geoContains(on.feature, [-82.15, 45.78]), true, "Manitoulin stays land");
   assert.ok(between("ON", "QC") > 10, "Ontario still meets Quebec on land");
   assert.ok(geoArea(on.feature) > 0.02 && geoArea(on.feature) < 0.027, "Ontario is still Ontario");
+});
+
+test("water has no border, and a country kept off the ballot does not keep its internal lines", () => {
+  assert.equal(drawEdge(borderKey("water", "ON"), borderKey("water", "QC")), false);
+  const canada = land.placeCountry.get("ON");
+  const quebec = land.placeCountry.get("QC");
+  const mexico = land.placeCountry.get("AG");
+  assert.ok(canada && quebec && canada === quebec, "Ontario and Quebec are one country");
+  assert.ok(mexico && mexico !== canada, "Mexico is not Canada");
+  assert.equal(drawEdge(borderKey("quiet", canada), borderKey("quiet", quebec)), false);
+  assert.equal(drawEdge(borderKey("quiet", canada), borderKey("quiet", mexico!)), true);
+  assert.equal(drawEdge(borderKey("paint", "TX"), borderKey("water", "OK")), false);
+  assert.equal(drawEdge(borderKey("paint", "TX"), borderKey("quiet", canada)), true);
+  assert.equal(drawEdge(borderKey("paint", "TX"), borderKey("paint", "OK")), true);
+  assert.equal(drawEdge(borderKey("paint", "TX"), borderKey("paint", "TX")), false);
+  const austin = albersUsa([-97.74, 30.27]);
+  assert.ok(austin);
+  const back = mapToLl(austin[0], austin[1]);
+  assert.ok(back);
+  assert.ok(Math.abs(back[0] + 97.74) < 0.05 && Math.abs(back[1] - 30.27) < 0.05);
 });

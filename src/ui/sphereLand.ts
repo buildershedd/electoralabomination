@@ -32,6 +32,8 @@ export interface SphereLand {
   countries: Feature[];
   /** country ids whose land is already a place, so the crude outline is not drawn */
   covered: Set<string>;
+  /** which country a place sits in, so quiet land keeps country borders and drops provincial ones */
+  placeCountry: Map<string, string>;
 }
 
 const FIPS_TO_ID = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
@@ -226,18 +228,22 @@ export function buildSphereLand(statesTopo: unknown, expanded: unknown, countrie
 
   const cents = places.map((p) => geoCentroid(p.feature));
   const covered = new Set<string>();
+  const placeCountry = new Map<string, string>();
   for (const country of countries) {
     const id = String(country.id ?? "");
     if (!id) continue;
     const [x0, y0, x1, y1] = boxOf(country);
+    let any = false;
     for (let i = 0; i < places.length; i++) {
+      if (placeCountry.has(places[i].id)) continue;
       const c = cents[i];
       if (c[0] < x0 || c[0] > x1 || c[1] < y0 || c[1] > y1) continue;
       if (geoContains(country, c)) {
-        covered.add(id);
-        break;
+        placeCountry.set(places[i].id, id);
+        any = true;
       }
     }
+    if (any) covered.add(id);
   }
 
   const shared = share(parts);
@@ -246,5 +252,5 @@ export function buildSphereLand(statesTopo: unknown, expanded: unknown, countrie
     .map((f) => ({ id: String(f.id ?? ""), geom: f.geometry! }));
   const nations = share(countryParts);
   const edges = shared.edges.concat(nearBorders(shared.exterior));
-  return { places, edges, nationEdges: nations.edges, countries, covered };
+  return { places, edges, nationEdges: nations.edges, countries, covered, placeCountry };
 }
