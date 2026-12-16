@@ -2,15 +2,15 @@
 // Land is real longitude and latitude. A line is drawn only where two different
 // states meet. The coast is just where the land meets the water.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { geoContains, geoEquirectangular, geoGraticule, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
-import type { Feature } from "geojson";
+import { geoCentroid, geoContains, geoGraticule, geoMercator, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
+import type { Feature, FeatureCollection } from "geojson";
 import countriesTopo from "../data/countries110m.json";
 import expandedGeo from "../data/expandedGeo.json";
 import statesJson from "us-atlas/states-10m.json";
 import { expandedOwner } from "../engine/borders.ts";
 import { t } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
-import { select } from "../state/store.ts";
+import { select, useApp } from "../state/store.ts";
 import { setUi } from "../state/hover.ts";
 import { RunCtx } from "./context.ts";
 import { entityFill } from "./GeoMap.tsx";
@@ -40,6 +40,7 @@ function oceanOf(dark: boolean) {
 export default function SphereMap() {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
+  const selected = useApp((s) => s.selected);
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const view = useRef<View>({ ...HOME });
@@ -49,6 +50,7 @@ export default function SphereMap() {
   const drag = useRef<{ x: number; y: number; lon: number; lat: number; moved: boolean; id: number } | null>(null);
   const drawRef = useRef<() => void>(() => {});
   const hitRef = useRef<(x: number, y: number) => string | null>(() => null);
+  const flyRef = useRef(0);
 
   const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e])), [run]);
   const borders = settings.borders;
@@ -116,34 +118,26 @@ export default function SphereMap() {
       ctx.arc(W / 2, H / 2, r + 0.5, 0, Math.PI * 2);
       ctx.clip();
     } else {
-      const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, ocean.mid);
-      g.addColorStop(0.5, ocean.hi);
-      g.addColorStop(1, ocean.mid);
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
+      /* flat: no ocean and no grid. The page is the background. */
     }
 
-    ctx.beginPath();
-    path(GRATICULE);
-    ctx.strokeStyle = th.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.35)";
-    ctx.lineWidth = 0.6;
-    ctx.stroke();
+    if (v.mode === "globe") {
+      ctx.beginPath();
+      path(GRATICULE);
+      ctx.strokeStyle = th.dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.35)";
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    }
 
-    // the rest of the world, one colour, only while land in no state is still land
+    // the rest of the world, one colour, only while land in no state is still land.
+    // a country the election already draws is left out, so its crude outline cannot double the real border
     if (!borders?.sea) {
       ctx.fillStyle = th.c.tile;
       for (const country of LAND.countries) {
+        if (LAND.covered.has(String(country.id ?? ""))) continue;
         ctx.beginPath();
         path(country);
         ctx.fill("evenodd");
-      }
-      ctx.strokeStyle = th.map.soft;
-      ctx.lineWidth = 0.7;
-      for (const country of LAND.countries) {
-        ctx.beginPath();
-        path(country);
-        ctx.stroke();
       }
     }
 
@@ -165,7 +159,9 @@ export default function SphereMap() {
       ctx.stroke();
     }
 
-    strokeBorders(ctx, proj, LAND.edges, holderOf, th.map.gap, th.map.look?.border ?? 1.15);
+    const width = th.map.look?.border ?? 1.15;
+    strokeBorders(ctx, proj, LAND.edges, holderOf, th.map.gap, width);
+    if (!borders?.sea) strokeBorders(ctx, proj, LAND.nationEdges, (id) => id, th.map.gap, width);
 
     if (v.mode === "globe") {
       const r = globeRadius(v, W, H);
@@ -210,7 +206,7 @@ export default function SphereMap() {
     const el = cv.current;
     if (!el) return;
     const zoomAt = (factor: number) => {
-      view.current.k = clamp(view.current.k * factor, 0.55, 14);
+      view.current.k = clamp(view.current.k * factor, 0.55, 80);
       drawRef.current();
     };
     const onWheel = (e: WheelEvent) => {
@@ -221,19 +217,75 @@ export default function SphereMap() {
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
+  const focusOf = (id: string): Feature | FeatureCollection | null => {
+    const features: Feature[] = [];
+    for (const p of LAND.places) {
+      if (p.kind === "exp" && !expanded) continue;
+      const h = borders ? expandedOwner(borders, p.id, "*") : p.id;
+      if (h === id) features.push(p.feature);
+    }
+    if (!features.length) return null;
+    return features.length === 1 ? features[0] : { type: "FeatureCollection", features };
+  };
+
+  // open a state by framing it on this map. Themes that don't zoom just cut to the frame.
+  useEffect(() => {
+    const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const modeNow = view.current.mode;
+    let target: View = { ...HOME, mode: modeNow };
+    if (selected) {
+      const feat = focusOf(selected);
+      if (!feat || size.W < 20) return;
+      target = fitView(modeNow, feat, size.W, size.H);
+    }
+    cancelAnimationFrame(flyRef.current);
+    const from = { ...view.current };
+    const close = Math.abs(from.lon - target.lon) < 0.05 && Math.abs(from.lat - target.lat) < 0.05 && Math.abs(from.k - target.k) < 0.02 && from.mode === target.mode;
+    if (reduce || th.open !== "zoom" || close) {
+      view.current = target;
+      drawRef.current();
+      return;
+    }
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const u = Math.min(1, (now - t0) / 480);
+      const e = u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2;
+      let dlon = target.lon - from.lon;
+      if (dlon > 180) dlon -= 360;
+      if (dlon < -180) dlon += 360;
+      view.current = {
+        mode: modeNow,
+        lon: from.lon + dlon * e,
+        lat: from.lat + (target.lat - from.lat) * e,
+        k: from.k + (target.k - from.k) * e,
+      };
+      drawRef.current();
+      if (u < 1) flyRef.current = requestAnimationFrame(step);
+    };
+    flyRef.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(flyRef.current);
+    // borders is read when the selection changes; a later paint edit should not yank the camera
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, expanded, mode, size.W, size.H, th.open]);
+
   const zoomBtn = (factor: number) => {
-    view.current.k = clamp(view.current.k * factor, 0.55, 14);
+    cancelAnimationFrame(flyRef.current);
+    view.current.k = clamp(view.current.k * factor, 0.55, 80);
     drawRef.current();
   };
   const reset = () => {
+    cancelAnimationFrame(flyRef.current);
     const modeNow = view.current.mode;
-    view.current = { ...HOME, mode: modeNow };
+    if (selected) {
+      const feat = focusOf(selected);
+      if (feat) view.current = fitView(modeNow, feat, size.W, size.H);
+    } else view.current = { ...HOME, mode: modeNow };
     setTip(null);
     drawRef.current();
   };
   const useMode = (next: Mode) => {
     view.current.mode = next;
-    view.current.k = 1;
+    if (!selected) view.current = { ...HOME, mode: next };
     setMode(next);
     setTip(null);
   };
@@ -244,6 +296,7 @@ export default function SphereMap() {
   };
 
   const onDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    cancelAnimationFrame(flyRef.current);
     const p = local(e);
     drag.current = { x: p.x, y: p.y, lon: view.current.lon, lat: view.current.lat, moved: false, id: e.pointerId };
     try {
@@ -265,10 +318,12 @@ export default function SphereMap() {
         v.lon = d.lon - (dx / r) * (180 / Math.PI);
         v.lat = clamp(d.lat + (dy / r) * (180 / Math.PI), -90, 90);
       } else {
-        const scale = flatScale(v, size.W, size.H);
-        const deg = 180 / Math.PI / scale;
-        v.lon = d.lon - dx * deg;
-        v.lat = clamp(d.lat + dy * deg, -72, 72);
+        const proj = projectionFor({ ...v, lon: d.lon, lat: d.lat }, size.W, size.H);
+        const moved = proj.invert?.([size.W / 2 - dx, size.H / 2 - dy]);
+        if (moved && Number.isFinite(moved[0]) && Number.isFinite(moved[1])) {
+          v.lon = moved[0];
+          v.lat = clamp(moved[1], -78, 78);
+        }
       }
       setTip(null);
       drawRef.current();
@@ -293,7 +348,7 @@ export default function SphereMap() {
   const tipEnt = tip ? byId.get(tip.id) : undefined;
 
   return (
-    <div className="mapview" ref={box} style={{ height: size.H }}>
+    <div className={`mapview${selected && th.open !== "zoom" ? " masked" : ""}`} data-proj={mode} ref={box} style={{ height: size.H }}>
       <canvas
         ref={cv}
         className="globe"
@@ -306,9 +361,16 @@ export default function SphereMap() {
         }}
       />
       <div className="map-ctl">
-        <div className="seg" role="radiogroup" aria-label={`${t("map.globe")} / ${t("map.flat")}`}>
-          <button type="button" role="radio" aria-checked={mode === "globe"} onClick={() => useMode("globe")}>{t("map.globe")}</button>
-          <button type="button" role="radio" aria-checked={mode === "flat"} onClick={() => useMode("flat")}>{t("map.flat")}</button>
+        <div className="map-mode">
+          {selected && (
+            <button type="button" className="back" onClick={() => (setUi({ zoomed: null, hover: null }), select(null))}>
+              {t(expanded ? "gm.backWhole" : "gm.backUS")}
+            </button>
+          )}
+          <div className="seg" role="radiogroup" aria-label={`${t("map.globe")} / ${t("map.flat")}`}>
+            <button type="button" role="radio" aria-checked={mode === "globe"} onClick={() => useMode("globe")}>{t("map.globe")}</button>
+            <button type="button" role="radio" aria-checked={mode === "flat"} onClick={() => useMode("flat")}>{t("map.flat")}</button>
+          </div>
         </div>
         <div className="zoom-btns">
           <button type="button" onClick={() => zoomBtn(1.45)} aria-label={t("mv.zoomIn")}>+</button>
@@ -336,7 +398,8 @@ function globeRadius(v: View, W: number, H: number) {
 }
 
 function flatScale(v: View, W: number, H: number) {
-  const fit = Math.min(W / (2 * Math.PI), H / Math.PI) * 0.96;
+  const y80 = Math.log(Math.tan(Math.PI / 4 + (80 * Math.PI) / 360));
+  const fit = Math.min(W / (2 * Math.PI), H / (2 * y80)) * 0.96;
   return fit * v.k;
 }
 
@@ -344,7 +407,26 @@ function projectionFor(v: View, W: number, H: number): GeoProjection {
   if (v.mode === "globe") {
     return geoOrthographic().rotate([-v.lon, -v.lat]).scale(globeRadius(v, W, H)).translate([W / 2, H / 2]).clipAngle(90).precision(0.5);
   }
-  return geoEquirectangular().center([v.lon, v.lat]).scale(flatScale(v, W, H)).translate([W / 2, H / 2]).precision(0.5);
+  return geoMercator().center([v.lon, v.lat]).scale(flatScale(v, W, H)).translate([W / 2, H / 2]).clipExtent([[0, 0], [W, H]]).precision(0.5);
+}
+
+/** Fit the camera to one place. Mercator for the flat map, the globe otherwise. */
+function fitView(mode: Mode, feature: Feature | FeatureCollection, W: number, H: number): View {
+  const pad = 36;
+  if (mode === "globe") {
+    const c = geoCentroid(feature);
+    const proj = geoOrthographic().rotate([-c[0], -c[1]]).fitExtent([[pad, pad], [W - pad, H - pad]], feature).clipAngle(90);
+    const base = Math.min(W, H) * 0.46;
+    return { mode, lon: c[0], lat: clamp(c[1], -90, 90), k: clamp(proj.scale() / base, 0.55, 48) };
+  }
+  const c = geoCentroid(feature);
+  const proj = geoMercator().center([c[0], c[1]]);
+  proj.clipExtent(null);
+  proj.fitExtent([[pad, pad], [W - pad, H - pad]], feature);
+  const y80 = Math.log(Math.tan(Math.PI / 4 + (80 * Math.PI) / 360));
+  const base = Math.min(W / (2 * Math.PI), H / (2 * y80)) * 0.96;
+  const center = proj.center();
+  return { mode, lon: center[0], lat: clamp(center[1], -80, 80), k: clamp(proj.scale() / base, 0.55, 80) };
 }
 
 function strokeBorders(
@@ -365,9 +447,9 @@ function strokeBorders(
     const p = proj([e.ax, e.ay]);
     const q = proj([e.bx, e.by]);
     if (!p || !q) continue;
+    if (Math.abs(e.ax - e.bx) > 120) continue;
     const mid = proj([(e.ax + e.bx) / 2, (e.ay + e.by) / 2]);
     if (!mid) continue;
-    if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 700) continue;
     ctx.moveTo(p[0], p[1]);
     ctx.lineTo(q[0], q[1]);
   }

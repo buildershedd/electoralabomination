@@ -173,7 +173,7 @@ export default function App() {
                 ) : null}
               </div>
               {geoOk ? (
-                !selected && effLayer === "states" ? <SphereMap /> : <GeoMap layer={effLayer} />
+                effLayer === "states" ? <SphereMap /> : <GeoMap layer={effLayer} />
               ) : g.status === "failed" ? (
                 <div className="map-failed" role="alert">
                   <p>
@@ -185,7 +185,7 @@ export default function App() {
                 <div className="map-loading" aria-live="polite">{t("map.loadingCounties")}</div>
               )}
               <p className="map-key">
-                {selected
+                {selected && effLayer !== "states"
                   ? `${t(stateView === "counties" ? "key.selCounties" : selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`
                   : effLayer === "states"
                     ? t(settings.expanded ? "key.places" : "key.states")

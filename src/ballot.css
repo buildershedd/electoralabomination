@@ -120,6 +120,15 @@ td.strong { font-weight: 800; }
 .mapview .map-hl { position: absolute; left: 0; top: 0; pointer-events: none; }
 .mapview canvas.globe { cursor: grab; touch-action: none; }
 .mapview canvas.globe:active { cursor: grabbing; }
+/* themes that open a page instead of zooming still frame the state; the edge just fades out */
+.mapview.masked[data-proj="globe"] canvas.globe {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 68%, transparent 96%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 68%, transparent 96%);
+}
+.mapview.masked[data-proj="flat"] canvas.globe {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
 .map-ctl { position: absolute; inset: 8px 8px auto 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
 .map-ctl > * { pointer-events: auto; }
 .map-mode { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }

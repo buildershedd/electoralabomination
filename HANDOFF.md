@@ -3,7 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Grok: a state opens on the world map
+
+- Clicking a state no longer swaps in the inset map. The globe or the flat map zooms to that state, and the details stay beside it. Themes that open a page instead of zooming cut straight to that frame and fade the edge.
+- Flat mode is Mercator, with no ocean and no grid. A border between countries is the same gap as a border between states. The crude country outline is not drawn over a place the election already colours, so Canada and Mexico are not a second mismatched line. A strait is still not a border.
+- Counties, districts, and the borders editor still use the close-up map. The Mac canvas is still the flat shared-edge map. Swift was not compiled here.
+- Checked with `tsc --noEmit` and `test-ea` (209). Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: the election map is a globe
+
 
 - The states map is drawn again from longitude and latitude, not from the inset boxes. It opens as a globe (drag to spin, scroll to zoom). Flat lays the same land out as a rectangle. The buttons are Globe and Flat on the map.
 - US states come from the Census outlines. The 79 added places come from `src/data/expandedGeo.json`. The rest of the world is a quiet country backdrop (`src/data/countries110m.json`), and it goes away when land in no state is shown as water. A line is drawn only where two different states already share an edge. A strait is not a line. A merged country is one colour with no line between its parts. An island that had been traced the wrong way (Ireland, the Bahamas, and others) was filling the whole ocean; it is the island again.

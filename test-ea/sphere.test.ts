@@ -26,7 +26,7 @@ test("a land border is a shared edge, and a strait is not", () => {
   assert.equal(between("NS", "PE"), 0, "Northumberland Strait");
   assert.equal(between("NB", "PE"), 0, "Northumberland Strait");
   assert.equal(between("JP", "KR"), 0, "Korea Strait");
-  assert.equal(between("NI", "IE"), 0, "Irish Sea");
+  assert.ok(between("NI", "IE") > 10, "Ireland and Northern Ireland share a land border");
   assert.equal(between("EN", "NI"), 0, "Irish Sea");
 });
 
@@ -38,6 +38,16 @@ test("an island is the island, not the ocean around it", () => {
   assert.ok(geoArea(en.feature) < 1, "England");
   assert.equal(geoContains(ie.feature, [-8, 53]), true);
   assert.equal(geoContains(en.feature, [-8, 53]), false);
+});
+
+test("a nation border is the same kind of line as a state border", () => {
+  assert.ok(between("BC", "WA") > 5, "British Columbia and Washington");
+  assert.ok(between("AB", "MT") > 5, "Alberta and Montana");
+  assert.ok(between("CH", "TX") > 5 || between("CH", "NM") > 5, "Chihuahua and the US");
+  assert.equal(between("NS", "PE"), 0, "the strait stays open");
+  assert.ok(land.nationEdges.length > 20, "countries that are not places still share borders");
+  const canada = land.countries.find((c) => c.properties && (c.properties as { name?: string }).name === "Canada");
+  assert.ok(canada && land.covered.has(String(canada.id)), "Canada is drawn as provinces, not the crude country");
 });
 
 test("a place contains its own land and not the neighbour across a border", () => {
