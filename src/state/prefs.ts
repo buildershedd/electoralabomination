@@ -17,6 +17,8 @@ export interface Prefs {
   panel: boolean;
   /** dark mode: follow the device, or switched on or off by hand */
   dark: DarkMode;
+  /** 3.6: the election map's view: the classic map, the world laid flat, or a globe */
+  mapView?: "classic" | "flat" | "globe";
 }
 const KEY = "ea-prefs";
 
@@ -52,6 +54,7 @@ function read(): Prefs {
     theme: isThemePick(saved.theme) ? saved.theme : (systemTheme() ?? "auto"),
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
+    mapView: saved.mapView === "flat" || saved.mapView === "globe" ? saved.mapView : "classic",
   };
 }
 

@@ -11,7 +11,10 @@ import { unitDistricts, type Plan } from "../engine/redistrict.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
 import EXPANDED_MAP from "../data/expandedMap.json";
-import { getAdmin, getMapRef, getPlan, getShapePolys, getShapes, getUnits, adminFailed, ensurePlace, geo as geoRef, settlement, useGeo, MAPPED_PLACES } from "../state/geostore.ts";
+import { regionOf, regionPlaces, hasUS, type Region } from "../data/regions.ts";
+import { WORLD_PLACES } from "../data/world.ts";
+import { eeXY, outlinePath } from "./worldPaths.ts";
+import { getWorldGeo, getAdmin, getMapRef, getPlan, getShapePolys, getShapes, getUnits, adminFailed, ensurePlace, geo as geoRef, settlement, useGeo, MAPPED_PLACES } from "../state/geostore.ts";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
@@ -39,9 +42,10 @@ const FIPS_TO_ID = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e
 const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
 
 // id spaces on the map (all below 32,767)
-const EXP0 = 3500; // Expanded-US places
-const XCO0 = 3600; // an expanded place's counties (checked before EXP0: 3600 is past 3500)
-const GROUP0 = 5000; // whole states, while a state is open
+// (3.6 moved these up for the world places: up to 900 places, 1,390 county pieces, 900 groups)
+const EXP0 = 3300; // Expanded-US places (and the world's)
+const XCO0 = 4200; // an expanded place's counties (checked before EXP0: 4200 is past 3300)
+const GROUP0 = 5600; // whole states, while a state is open
 const DETAIL0 = 8192; // the open state's districts or precincts
 
 export const bgTile = (th: Theme) => th.c.tile;
@@ -316,12 +320,31 @@ export const EXP = XMAP.places.map((p) => {
     }
     if (HAS_PATH) path.closePath();
   }
-  return { id: p.id, path, bbox: [x0, y0, x1, y1] as Rect };
+  return { id: p.id, path, bbox: [x0, y0, x1, y1] as Rect, world: false };
 });
+// 3.6: the world places follow, their outlines filled in once public/w/geo.json is in (worldOutlines)
+for (const w of WORLD_PLACES) EXP.push({ id: w.id, path: HAS_PATH ? new Path2D() : (null as unknown as Path2D), bbox: [Infinity, Infinity, -Infinity, -Infinity], world: true });
+let worldFilled = false;
+/** Fill in the world places' outlines (once their file is in). True when they're ready. */
+export function worldOutlines(): boolean {
+  if (worldFilled) return true;
+  const fs = getWorldGeo();
+  if (!fs || !HAS_PATH) return false;
+  for (const f of fs) {
+    const e = EXP_BY_ID.get(f.properties.abbr);
+    if (!e || !e.world) continue;
+    const o = outlinePath(f);
+    e.path = o.path;
+    e.bbox = o.bbox;
+  }
+  worldFilled = true;
+  return true;
+}
 const EXP_BOXES = XMAP.boxes.map((b) => ({ rect: [b[0], b[1], b[2], b[3]] as Rect, label: b[4] }));
 export const EXP_WORLD: Rect = (() => {
   let [x0, y0, x1, y1] = FRAME;
   for (const p of EXP) {
+    if (p.world) continue;
     x0 = Math.min(x0, p.bbox[0]);
     y0 = Math.min(y0, p.bbox[1]);
     x1 = Math.max(x1, p.bbox[2]);
@@ -350,7 +373,7 @@ export const SPECKS = new Set(["GU","AS","AN","BB","DM","GD","KN","LC","VC"]);
 export const EXP_ALL = (() => {
   if (!HAS_PATH) return null as unknown as Path2D;
   const p = new Path2D();
-  for (const e of EXP) if (!SPECKS.has(e.id)) p.addPath(e.path);
+  for (const e of EXP) if (!e.world && !SPECKS.has(e.id)) p.addPath(e.path);
   return p;
 })();
 /** the 50 states' own extent (Alaska's westernmost islands reach past the 975 × 610 frame) */
@@ -369,6 +392,47 @@ export function usWorld(geo: GeoData): Rect {
     usWorldCache.set(geo, r);
   }
   return r;
+}
+
+// ── 3.6 regions: the extent of a region's map, its inset boxes, and the lines between its places ──
+const regionCache = new Map<string, { world: Rect; boxes: { rect: Rect; label: string }[]; lines: Path2D | null }>();
+function regionMap(region: Region, geo: GeoData) {
+  const key = `${region}|${worldFilled}`;
+  let hit = regionCache.get(key);
+  if (hit) return hit;
+  const ids = regionPlaces(region);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const add = (b: Rect) => {
+    if (!Number.isFinite(b[0])) return;
+    x0 = Math.min(x0, b[0]);
+    y0 = Math.min(y0, b[1]);
+    x1 = Math.max(x1, b[2]);
+    y1 = Math.max(y1, b[3]);
+  };
+  const boxes: { rect: Rect; label: string }[] = [];
+  const inBox = (b: Rect, p: Rect) => (p[0] + p[2]) / 2 >= b[0] && (p[0] + p[2]) / 2 <= b[2] && (p[1] + p[3]) / 2 >= b[1] && (p[1] + p[3]) / 2 <= b[3];
+  if (hasUS(region)) {
+    add(usWorld(geo));
+    for (const b of EXP_BOXES) if (b.label === "Alaska" || b.label === "Hawaii") boxes.push(b);
+  }
+  const lines = HAS_PATH ? new Path2D() : null;
+  for (const p of EXP) {
+    if (!ids.has(p.id)) continue;
+    add(p.bbox);
+    if (lines && !SPECKS.has(p.id)) lines.addPath(p.path);
+    if (!p.world) for (const b of EXP_BOXES) if (!boxes.includes(b) && inBox(b.rect, p.bbox)) boxes.push(b);
+  }
+  // world places whose outlines aren't in yet: round their centres
+  if (!worldFilled) for (const w of WORLD_PLACES) if (ids.has(w.id)) {
+    const [x, y] = eeXY(w.ll[0], w.ll[1]);
+    add([x - 8, y - 8, x + 8, y + 8]);
+  }
+  for (const b of boxes) add(b.rect);
+  if (!Number.isFinite(x0)) [x0, y0, x1, y1] = FRAME;
+  const pad = Math.max(4, Math.min(x1 - x0, y1 - y0) * 0.02);
+  hit = { world: [x0 - pad, y0 - pad, x1 + pad, y1 + pad], boxes, lines };
+  regionCache.set(key, hit);
+  return hit;
 }
 
 // Alaska on the Expanded map: in its true place it would dwarf everything (and
@@ -561,7 +625,12 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const edCounties = useMemo(() => (edSel && bm ? [...(bm.counties.get(selected!) ?? []), ...(bm.partial.get(selected!) ?? [])] : null), [edSel, bm, selected]);
   const edShapes = useMemo(() => (edInfo ? editedShapes(geo, edInfo) : null), [edInfo, geo, g.version]);
   const expanded = settings.expanded;
-  const world = expanded ? EXP_WORLD : usWorld(geo);
+  const region = regionOf(settings);
+  const usOn = hasUS(region);
+  const inMapPlaces = regionPlaces(region);
+  if (expanded && region !== "legacy" && region !== "na" && region !== "uk") worldOutlines();
+  const rmap = expanded ? regionMap(region, geo) : null;
+  const world = rmap ? rmap.world : usWorld(geo);
   /** Alaska's move into its box (Expanded map only) */
   const akM = expanded ? akMove(geo) : null;
   const hiM = expanded ? hiMove(geo) : null;
@@ -600,7 +669,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           items.push({ path: atAK(bm?.changed.has(e.id) ? undefined : ID_TO_FIPS.get(e.id), pc.path), id: b + pc.district, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th) });
         }
       }
-    } else {
+    } else if (usOn) {
       geo.counties.forEach((c, ci) => {
         const st = ownerOf(ci);
         const e = byId.get(st);
@@ -671,6 +740,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         return hit;
       };
       EXP.forEach((p, j) => {
+        if (!inMapPlaces.has(p.id)) return;
         const borders = settings.borders;
         const own = (region: number | "*", precinct?: number) => (borders ? expandedOwner(borders, p.id, region, precinct) : p.id);
         const split = !!borders?.xmoves && Object.keys(borders.xmoves).some((k) => k.startsWith(`${p.id}:`) && !k.endsWith(":*"));
@@ -762,7 +832,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     return { items, index, pieces, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, hiM, g.version, bm, sea]);
+  }, [geo, layer, run, th, byId, counties, selected, expanded, akM, hiM, g.version, bm, sea, region]);
 
   /** the open state's part of a split county: its precincts there, the whole county when it holds them
    *  all, nothing when it holds none (the shapes still loading: the whole county) */
@@ -951,13 +1021,15 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     const border = { color: !selected && layer === "states" ? th.map.gap : inkA(th, 0.45), width: !selected && layer === "states" ? (look?.border ?? 1.2) : 0.7 };
     const coast = look?.coast ?? { color: inkA(th, 0.45), width: 0.7 };
     const wet = sea ? seaLines(geo, bm!.stateOf, bm!.key, !!akM, splitLines) : null;
-    const l = [
+    const l = usOn ? [
       { path: wet ? wet.borders : bm ? editedStateLines(geo, bm.stateOf, bm.key, !!akM, splitLines) : m.states, ...border },
       { path: wet ? wet.coast : m.nation, ...coast },
-    ];
+    ] : [];
     if (expanded) {
-      l.push({ path: EXP_ALL, ...border });
+      const rl = region === "legacy" ? EXP_ALL : (rmap?.lines ?? null);
+      if (rl) l.push({ path: rl, ...border });
       for (const id of SPECKS) {
+        if (!inMapPlaces.has(id)) continue;
         const f = entityFill(byId.get(id), run.parties, th);
         const p = EXP_BY_ID.get(id);
         if (p && typeof f === "string") l.push({ path: p.path, color: !selected || selected === id ? f : faded(f, th) as string, width: 2.5 });
@@ -972,7 +1044,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea, region, rmap]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
@@ -1022,7 +1094,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     }
     if (xPlace && effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
     const ex = EXP_BY_ID.get(selected);
-    return ex && expanded ? ex.bbox : null;
+    return ex && expanded && Number.isFinite(ex.bbox[0]) ? ex.bbox : null;
   }, [selected, isUS, xPlace, selFips, geo, expanded, zoomed, plan, akM, hiM, effView, edSel, edCounties]);
 
   const hlD = hoverD ?? zoomed;
@@ -1448,7 +1520,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       detailClip={landClip}
       borders={borders}
       highlight={highlight}
-      boxes={expanded ? EXP_BOXES : undefined}
+      boxes={expanded ? (region === "legacy" ? EXP_BOXES : rmap?.boxes) : undefined}
       tip={tip}
       onPick={onPick}
       onHover={(id) => setUi({ hover: id !== null && id >= DETAIL0 && detailLayer?.kind === "districts" ? id - DETAIL0 : null })}

@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { REGIONS, regionOf, type Region } from "../data/regions.ts";
+import { chooseGov, govNote } from "./gov.ts";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
@@ -124,14 +126,23 @@ export function chooseChamber(c: Chamber) {
 }
 
 /** Populations of the places actually on the map, so the Wyoming rule follows the smallest one. */
-function mapPops(s: Settings, expanded = s.expanded): Record<string, number> {
-  return Object.fromEntries(sim.inPlay({ ...s, expanded }).filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => [e.id, e.pop]));
+function mapPops(s: Settings, region: Region = regionOf(s)): Record<string, number> {
+  return Object.fromEntries(sim.inPlay({ ...s, region, expanded: region !== "usa" }).filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => [e.id, e.pop]));
+}
+
+/** 3.6: switch the map's region, keeping the same kind of House size (Wyoming rule stays the Wyoming rule). */
+export function chooseRegion(r: Region) {
+  update((s) => {
+    const from = regionOf(s);
+    const houseSize = carryPreset(s.houseSize, from, r, s.decade, s.decade, mapPops(s), mapPops(s, r));
+    return { region: r, expanded: r !== "usa", houseSize };
+  });
 }
 
 /** Switch decade: the same preset House size (its count differs by census), and no 2026 starting point before the 2020s. */
 export function chooseDecade(d: DecadeId) {
   update((s) => {
-    const houseSize = carryPreset(s.houseSize, s.expanded, s.expanded, s.decade, d, mapPops(s), mapPops({ ...s, decade: d }));
+    const houseSize = carryPreset(s.houseSize, regionOf(s), regionOf(s), s.decade, d, mapPops(s), mapPops({ ...s, decade: d }));
     const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
     // another country's slate stays; otherwise the decade brings its own parties (custom ones stay too)
     if (s.template) return base;
@@ -190,7 +201,7 @@ function DecadePick({ s }: { s: Settings }) {
 }
 
 function SeatSize({ s }: { s: Settings }) {
-  const presets = sizePresets(s.expanded, s.decade, mapPops(s));
+  const presets = sizePresets(regionOf(s), s.decade, mapPops(s));
   return (
     <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(decadeOf(s.decade).dcVotes ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : t("size.note")}>
       <div className="opts two">
@@ -391,12 +402,27 @@ export default function Ballot() {
       </Contest>
 
       <Contest id="places" title={t("places.q")}>
-        <Oval type="checkbox" name="expanded" checked={s.expanded} onChange={() => {
-            // keep the same kind of size (Wyoming rule stays the Wyoming rule) when the place list changes
-            const houseSize = carryPreset(s.houseSize, s.expanded, !s.expanded, s.decade, s.decade, mapPops(s), mapPops(s, !s.expanded));
-            update({ expanded: !s.expanded, houseSize });
-          }} label={t("places.expanded")} desc={t("places.expanded.d")} />
+        <div className="sub-row region-row">
+          <label className="sub-label" htmlFor="region">{t("region.label")}</label>
+          <select id="region" value={regionOf(s)} onChange={(e) => chooseRegion(e.target.value as Region)}>
+            {[...REGIONS, ...(regionOf(s) === "legacy" ? (["legacy"] as const) : [])].map((r) => (
+              <option key={r} value={r}>{t(`region.${r}` as Key)}</option>
+            ))}
+          </select>
+        </div>
+        <p className="sub-note">{t(`region.${regionOf(s)}.d` as Key)}</p>
       </Contest>
+
+      {s.chamber === "house" && (
+        <Contest id="gov" title={t("gov.q")}>
+          <div className="opts">
+            {(["us", "uk", "de"] as const).map((g) => (
+              <Oval key={g} name="gov" checked={(s.gov ?? "us") === g} onChange={() => chooseGov(g)} label={t(`gov.${g}` as Key)} desc={t(`gov.${g}.d` as Key)} />
+            ))}
+          </div>
+          {govNote(s) && <p className="sub-note">{govNote(s)}</p>}
+        </Contest>
+      )}
 
       <Parties />
 
