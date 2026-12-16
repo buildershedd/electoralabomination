@@ -9,11 +9,14 @@ import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionOf, regionPlaces } from "../data/regions.ts";
 import { expandedOwner } from "../engine/borders.ts";
 import { placeName, t } from "../i18n/core.ts";
-import { getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
+import { getAdmin, getPlan, getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
+import { useApp } from "../state/store.ts";
+import { toLonLat } from "./placeSpace.ts";
 import { useTheme } from "../state/prefs.ts";
 import { select } from "../state/store.ts";
 import { inkA } from "../theme/themes.ts";
-import { RunCtx } from "./context.ts";
+import { RunCtx, sim } from "./context.ts";
+import { geo as geoData } from "../state/geostore.ts";
 import { entityFill } from "./GeoMap.tsx";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, pct } from "./util.ts";
@@ -23,6 +26,7 @@ export type WorldMode = "flat" | "globe";
 
 const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state" || e.kind === "district").map((e) => e.id));
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
+const ENT = new Map(ENTITIES.map((e) => [e.id, e]));
 
 /** Rings wound the way d3 wants them (clockwise outside): a ring the wrong way round would fill the whole sphere. */
 function rewind(f: WorldGeoFeature): Feature<Geometry> {
@@ -53,6 +57,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
+  const selected = useApp((a) => a.selected);
   const src = getWorldGeo();
   const region = regionOf(settings);
   const box = useRef<HTMLDivElement>(null);
@@ -77,7 +82,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     if (!el) return;
     const measure = () => {
       const W = el.clientWidth || 800;
-      const H = Math.round(Math.max(320, Math.min(window.innerHeight * 0.7, W * (mode === "globe" ? 0.78 : 0.56))));
+      // fill the box a theme gives the map (some set its height), else a height from the width
+      const H = Math.max(Math.round(Math.max(320, Math.min(window.innerHeight * 0.7, W * (mode === "globe" ? 0.78 : 0.56)))), el.clientHeight > 40 ? el.clientHeight - 2 : 0);
       setSize((s) => (s.W === W && s.H === H ? s : { W, H }));
     };
     measure();
@@ -87,7 +93,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   }, [mode]);
 
   // a new region or mode starts framed on the region's places
-  const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}`;
+  const selFeat = !pickMode && !onPlace && selected ? feats.find((f) => f.properties?.abbr === selected) : undefined;
+  const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}|${selFeat ? selected : ""}`;
   const lastFit = useRef("");
   if (lastFit.current !== fitKey && mine.length) {
     lastFit.current = fitKey;
@@ -99,7 +106,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     const { W, H } = size;
     // frame the region's main body: an overseas place far from the rest (French Guiana for the EU)
     // is still drawn but not framed; and a small map is framed no closer than about 12° across
-    let core = mine.length ? mine : feats;
+    let core = selFeat ? [selFeat] : mine.length ? mine : feats;
     if (core.length > 3) {
       const cs = core.map((f) => geoCentroid(f));
       const mx = [...cs].map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
@@ -108,16 +115,17 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       if (near.length >= core.length * 0.6) core = near;
     }
     const [[bx0, by0], [bx1, by1]] = geoBounds({ type: "FeatureCollection", features: core });
-    const pad = (a: number, b: number) => (b - a < 12 ? [(a + b) / 2 - 6, (a + b) / 2 + 6] : [a, b]);
+    const minSpan = selFeat ? 1.5 : 12;
+    const pad = (a: number, b: number) => (b - a < minSpan ? [(a + b) / 2 - minSpan / 2, (a + b) / 2 + minSpan / 2] : [a, b]);
     const [px0, px1] = bx1 >= bx0 ? pad(bx0, bx1) : [bx0, bx1];
     const [py0, py1] = pad(by0, by1);
     const frame: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: [[px0, py0], [px1, py1]] } };
     const fc: FeatureCollection = { type: "FeatureCollection", features: [...core, frame] };
     if (mode === "globe") {
       if (!view.current) {
-        const c = mine.length ? geoCentroid(fc) : [0, 20];
+        const c = selFeat ? geoCentroid(selFeat) : mine.length ? geoCentroid(fc) : [0, 20];
         const [[x0, y0], [x1, y1]] = geoBounds(fc);
-        const span = Math.max(x1 >= x0 ? x1 - x0 : x1 + 360 - x0, (y1 - y0) * 1.6);
+        const span = Math.max(x1 >= x0 ? x1 - x0 : x1 + 360 - x0, (y1 - y0) * 1.6, selFeat ? 6 : 0);
         view.current = { k: Math.max(1, Math.min(8, 140 / Math.max(span, 1))), rot: [-c[0], -c[1]], dx: 0, dy: 0 };
       }
       const v = view.current;
@@ -132,13 +140,106 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     return p.scale(v.k).translate([v.dx, v.dy]);
   };
 
+  // an edited map (or the UK template) moves land between places: each place is shown in the colour
+  // of the place that holds most of it now, so merged and renamed states don't go grey
+  const eff = useMemo(() => sim.effectiveBorders(settings), [settings, run]);
+  const holderOf = useMemo(() => {
+    const bm = sim.borderMapFor(settings);
+    const g = geoData;
+    const fips = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
+    return (id: string): string => {
+      if (eff && !fips.has(id)) return expandedOwner(eff, id, "*") || id;
+      const f = fips.get(id);
+      if (!bm || !g || !f) return id;
+      const tally = new Map<string, number>();
+      for (const ci of g.byState.get(f) ?? []) {
+        const own = bm.stateOf[ci];
+        if (own) tally.set(own, (tally.get(own) ?? 0) + g.counties[ci].pop);
+      }
+      let best = id, bp = -1;
+      for (const [k, v] of tally) if (v > bp) [best, bp] = [k, v];
+      return best;
+    };
+  }, [settings, run, eff]);
+
   const fillOf = (id: string): string | CanvasPattern => {
     if (pickMode) return pickMode.chosen.has(id) ? th.c.focus : th.map.fadedTile;
     if (fill) return fill(id) ?? th.map.fadedTile;
-    const holder = settings.borders ? expandedOwner(settings.borders, id, "*") : id;
+    const holder = holderOf(id);
     const f = entityFill(holder ? byId.get(holder) : undefined, run.parties, th);
     return f as string | CanvasPattern;
   };
+
+  // ── the open place's counties and precincts, in longitude and latitude ──
+  const ringFeat = (ring: number[][], xf: (x: number, y: number) => [number, number] | null): Feature<Geometry> | null => {
+    const pts: number[][] = [];
+    for (const [x, y] of ring) {
+      const ll = xf(x, y);
+      if (ll) pts.push(ll);
+    }
+    if (pts.length < 3) return null;
+    pts.push(pts[0]);
+    let poly = [pts];
+    if (geoArea({ type: "Polygon", coordinates: poly }) > 2 * Math.PI) poly = [pts.slice().reverse()];
+    return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: poly } };
+  };
+  const flatRings = (rings: number[][]) => rings.map((r) => { const o: number[][] = []; for (let i = 0; i + 1 < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; });
+  const detail = useMemo(() => {
+    if (!selected || pickMode || onPlace) return null;
+    const xf = toLonLat(selected);
+    if (!xf) return null;
+    const e = byId.get(selected);
+    const plan = e?.planKey ? (getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan) : undefined;
+    const colorFor = (u: number | undefined): string | null => {
+      if (!plan || !e || u === undefined || u >= plan.district.length) return null;
+      const w = e.districts?.[plan.district[u]]?.winner ?? -1;
+      return w >= 0 ? colorOf(run.parties[w], th.dark) : null;
+    };
+    const base = fillOf(selected) as string;
+    const cells: { f: Feature<Geometry>; fill: string }[] = [];
+    const lines: Feature<Geometry>[] = [];
+    const ent = ENT.get(selected);
+    if (ent?.kind === "state" && ent.fips && geoData) {
+      // the 50 states: counties, each in the colour of the district holding most of its people
+      const units = plan ? sim.unitsFor(selected, settings)?.units : undefined;
+      const byCounty = new Map<number, number[]>();
+      if (units && plan) for (let k = 0; k < units.n; k++) {
+        const ci = units.county[k];
+        const v = byCounty.get(ci) ?? byCounty.set(ci, new Array(plan.n).fill(0)).get(ci)!;
+        v[plan.district[k]] += units.pop[k];
+      }
+      for (const ci of geoData.byState.get(ent.fips) ?? []) {
+        const c = geoData.counties[ci];
+        const v = byCounty.get(ci);
+        const d = v ? v.indexOf(Math.max(...v)) : -1;
+        const w = d >= 0 ? (e?.districts?.[d]?.winner ?? -1) : -1;
+        const fill = w >= 0 ? colorOf(run.parties[w], th.dark) : base;
+        for (const poly of c.polys) for (const ring of poly.slice(0, 1)) {
+          const f = ringFeat(ring as number[][], xf);
+          if (f) {
+            cells.push({ f, fill });
+            lines.push(f);
+          }
+        }
+      }
+      return { cells, lines };
+    }
+    const adm = getAdmin(selected);
+    if (!adm) return null;
+    for (const pr of adm.precincts) {
+      const fill = colorFor(pr.units[0]) ?? base;
+      for (const ring of flatRings(pr.rings)) {
+        const f = ringFeat(ring, xf);
+        if (f) cells.push({ f, fill });
+      }
+    }
+    for (const c of adm.counties) for (const ring of flatRings(c.rings)) {
+      const f = ringFeat(ring, xf);
+      if (f) lines.push(f);
+    }
+    return { cells, lines };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, run, g.version, th, eff]);
 
   const draw = () => {
     frame.current = 0;
@@ -192,6 +293,29 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     ctx.strokeStyle = th.map.gap;
     ctx.lineWidth = 0.6;
     ctx.stroke();
+    // the open place's precincts (coloured by their district's winner) and its county lines
+    if (detail) {
+      for (const d of detail.cells) {
+        ctx.beginPath();
+        path(d.f);
+        ctx.fillStyle = d.fill;
+        ctx.fill();
+      }
+      ctx.beginPath();
+      for (const d of detail.cells) path(d.f);
+      ctx.strokeStyle = th.map.gap;
+      ctx.globalAlpha = 0.5;
+      ctx.lineWidth = 0.25;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.stroke();
+      ctx.beginPath();
+      for (const f of detail.lines) path(f);
+      ctx.strokeStyle = inkA(th, 0.35);
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
     if (tip) {
       const f = mine.find((x) => x.properties?.abbr === tip.id);
       if (f) {
@@ -319,7 +443,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   });
 
   const tipBody = (id: string): ReactNode => {
-    const e = byId.get(settings.borders ? (expandedOwner(settings.borders, id, "*") || id) : id);
+    const e = byId.get(holderOf(id));
     const name = placeName(id, NAMES.get(id) ?? id);
     if (!e || pickMode) return <b>{name}</b>;
     const order = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 3);

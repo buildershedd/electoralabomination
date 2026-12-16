@@ -198,7 +198,7 @@ export default function App() {
                   <span className="drawing">{t("map.loadingPlansShort")}</span>
                 ) : null}
               </div>
-              {geoOk && !selected && mapView !== "classic" ? (
+              {geoOk && mapView !== "classic" ? (
                 <WorldCanvas mode={mapView} />
               ) : geoOk ? (
                 <GeoMap layer={effLayer} />

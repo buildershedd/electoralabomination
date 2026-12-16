@@ -12,7 +12,7 @@ import { MAP_LEAN, planGroup } from "./defaults.ts";
 import { countyUnits, type GeoData, type Units } from "./geo.ts";
 import { buildPlan, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
-import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type UnitPart, type XLand } from "./borders.ts";
+import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -1211,6 +1211,12 @@ export class Simulator {
     if (this.hPlans.size > 100) this.hPlans.clear();
     this.hPlans.set(key, { plan, units });
     return plan;
+  }
+
+  /** 3.6: the land edit in force: the user's, or the UK template's joined-up countries. */
+  effectiveBorders(s: Settings): Borders | null {
+    if (s.gov === "uk" && s.chamber === "house" && this.geo && !hasLandEdits(s.borders)) return nationBorders(mapRegion(s), this.geo, this.entities, `${this.worldKey}|${[...customPlaces()].join(",")}`) ?? null;
+    return s.borders ?? null;
   }
 
   /** Any plan the engine made itself (edited states' and hand-drawn maps), by key. */
