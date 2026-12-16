@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Claude: themes and the country tool (3.6, part 2)
+
+- Fallout Terminal is a style file, not a built-in theme: `styles/fallout-terminal.elabstyle` (load it from Display → Theme → Load a style file). `docs/elabstyle.md` lists it as an example.
+- GTK theme (Display → Theme → GTK): use the system's GTK 3 theme (desktop app on Linux, via `ea:gtkTheme` in `desktop/main.cjs`), pick a theme folder, or a single gtk.css. The theme's @define-color values become an Adwaita-based style (`src/theme/gtk.ts`). The web build offers only the folder and file.
+- Borders editor: Country tool (key C) gives a whole country to the chosen state (`src/data/countries.ts`). The native Mac editor has no country tool yet.
+- Liquid Glass at 1000px and wider uses the Mac app's layout: toolbar across the top, ballot in a sidebar, map in the middle, results in an inspector column. Fluent uses a WinUI 3 layout: ballot as a navigation pane of settings cards, results on a rounded content layer. Both in `src/themes-platform.css` / `src/themes-win.css`.
+
 ## 2026-12-16 — Claude: British Isles precincts are parishes (3.6, part 1)
 
 - England (parishes and unparished areas, 10,479), Cornwall (210), Wales (communities, 878): ONS Dec 2022 boundaries, Census 2021 people by Output Area. Scotland: NRS's 871 civil parishes, people from the 2011 data zones. Ireland: Tailte Éireann civil parishes (3,825 pieces), people from the CSO 2022 electoral divisions. Northern Ireland: no open civil-parish boundaries were reachable (spatialni times out), so its 462 wards, each council's 2021 census people split evenly. Counties are unchanged. Generator and sources: `tools/gen-bi-parishes/`.
