@@ -294,7 +294,6 @@ export default function App() {
         {ribbon && <Qat />}
         <div className="mast-text">
           <h1>{t("app.title")}</h1>
-          <p>{t("app.tagline")}</p>
         </div>
         <Display />
       </header>
