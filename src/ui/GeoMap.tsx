@@ -19,7 +19,8 @@ import { RunCtx, sim } from "./context.ts";
 import MapView, { type MapItem, type MapOverlay, type Rect } from "./MapView.tsx";
 import { addSmooth, cityTier, roadStrokes } from "./maproads.ts";
 import { editedShapes } from "./editedShapes.ts";
-import { clipRing, countyPaths, editedStateLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
+import { clipRing, countyPaths, editedStateLines, expandedLines, ownedLines, seaLines, meshes, meshesWithoutAlaska, planPieces, mix, polysPath, stripes } from "./mapdraw.ts";
+import { setExpandedPlaces } from "../engine/xmesh.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { placeShort, t, type Key } from "../i18n/core.ts";
@@ -337,6 +338,7 @@ export const EXP_WORLD: Rect = (() => {
   return [x0 - 6, y0 - 6, x1 + 6, y1 + 6];
 })();
 export const EXP_BY_ID = new Map(EXP.map((p) => [p.id, p]));
+setExpandedPlaces(XMAP.places);
 /**
  * Expanded places whose precinct units run far out over the sea: Elections
  * Canada's Arctic polling divisions take in whole channels between the islands,
@@ -766,6 +768,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         rolled.set(id, hit);
         return hit;
       };
+      const expAt = new Map(EXP.map((q, i) => [q.id, i]));
+      // districts go on last, so a country merged into this state cannot paint over them
+      const districtItems: MapItem[] = [];
       EXP.forEach((p, j) => {
         const borders = settings.borders;
         const own = (region: number | "*", precinct?: number) => (borders ? expandedOwner(borders, p.id, region, precinct) : p.id);
@@ -802,11 +807,13 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           }
         }
         const holder = own("*");
+        // one pick id per state, so a merged country is not a border between its parts
+        const pick = holder && expAt.has(holder) ? EXP0 + expAt.get(holder)! : EXP0 + j;
         if (holder !== p.id) {
           if (sea && !holder) return;
           const ee = holder ? byId.get(holder) : undefined;
           const f = entityFill(ee, run.parties, th);
-          items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === holder ? f : faded(f, th) });
+          items.push({ path: p.path, id: pick, fill: !selected || selected === holder ? f : faded(f, th) });
           return;
         }
         const e = byId.get(p.id);
@@ -822,7 +829,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
               items.push({ path: p.path, id: b, fill: entityFill(under, run.parties, th) });
               for (const it of cells) {
                 const dr = e.districts![it.d];
-                items.push({ path: it.path, id: b + it.d, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th), clip: it.clip });
+                districtItems.push({ path: it.path, id: b + it.d, fill: dr && dr.winner >= 0 ? marginShade(run.parties[dr.winner], dr.margin, th) : bgTile(th), clip: it.clip });
               }
               return;
             }
@@ -857,8 +864,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           }
         }
         const f = entityFill(e, run.parties, th);
-        items.push({ path: p.path, id: EXP0 + j, fill: !selected || selected === p.id ? f : faded(f, th) });
+        items.push({ path: p.path, id: pick, fill: !selected || selected === p.id ? f : faded(f, th) });
       });
+      items.push(...districtItems);
       return { items, index, xCounties, pieces };
     }
     return { items, index, pieces, xCounties: [] as { place: string; name: string; shares: Float64Array | null; pop: number; cast: number; votes: Float64Array | null }[] };
@@ -1060,37 +1068,21 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       { path: wet ? wet.coast : m.nation, ...coast },
     ];
     if (expanded) {
-      const ownedOutline = new Path2D();
-      let anyOwned = false;
       const placeOwned = (id: string) => {
         if (!settings.borders) return true;
         if (expandedOwner(settings.borders, id, "*")) return true;
         const prefix = `${id}:`;
         return Object.entries(settings.borders.xmoves ?? {}).some(([k, to]) => k.startsWith(prefix) && !!to && !settings.borders!.removed.includes(to));
       };
-      if (sea) {
-        for (const p of EXP) {
-          if (!placeOwned(p.id)) continue;
-          const borders = settings.borders;
-          const split = !!borders?.xmoves && Object.keys(borders.xmoves).some((k) => k.startsWith(`${p.id}:`) && !k.endsWith(":*"));
-          const ad = split ? getAdmin(p.id) : null;
-          if (ad?.counties.length) {
-            ad.counties.forEach((c, ci) => {
-              const id = expandedOwner(borders!, p.id, ci);
-              if (!id) return;
-              ownedOutline.addPath(c.path);
-              anyOwned = true;
-            });
-          } else {
-            ownedOutline.addPath(p.path);
-            anyOwned = true;
-          }
-        }
-      }
+      // same rule as the US: a line where the owner changes, a coast on the outside.
+      // A merged country is one owner, so the old borders between its parts are not drawn.
+      const hold = (id: string) => (settings.borders ? expandedOwner(settings.borders, id, "*") || "" : id);
+      const xl = expandedLines(hold, sea, selected && !xPlace ? selected : null);
+      l.push({ path: xl.borders, ...border });
+      l.push({ path: xl.coast, ...coast });
+      if (xl.outline && !(plan && (planHeldParts(plan)?.length ?? 0) > 1)) l.push({ path: xl.outline, color: inkRGB(th), width: 1.6 });
       const akOwned = !sea || geo.counties.some((c, i) => c.state === "02" && !!ownerOf(i));
       const hiOwned = !sea || geo.counties.some((c, i) => c.state === "15" && !!ownerOf(i));
-      if (!sea) l.push({ path: EXP_ALL, ...border });
-      else if (anyOwned) l.push({ path: ownedOutline, ...border });
       for (const id of SPECKS) {
         if (sea && !placeOwned(id)) continue;
         const f = entityFill(byId.get(id), run.parties, th);
@@ -1104,13 +1096,10 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (hiM) l.push({ path: movePath(stateOutline(geo, "15"), hiM), ...coast });
     }
     if (selFips && isUS && !pHalo) l.push({ path: atAK(selFips, stateOutline(geo, selFips)), color: inkRGB(th), width: 2 });
-    if (edSel && bm) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines).outline, color: inkRGB(th), width: 2 });
-    // an open Expanded place without precinct data keeps its simple outline
-    const ex = selected && expanded && !xPlace && !(plan && (planHeldParts(plan)?.length ?? 0) > 1) ? EXP_BY_ID.get(selected) : undefined;
-    if (ex) l.push({ path: ex.path, color: inkRGB(th), width: 1.6 });
+    if (edSel && bm && isUS) l.push({ path: ownedLines(geo, bm.stateOf, bm.key, selected!, splitLines).outline, color: inkRGB(th), width: 2 });
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea]);
+  }, [m, layer, th, selFips, isUS, geo, selected, expanded, akM, hiM, byId, run, xPlace, pHalo, splitLines, sea, bm]);
   /** an open Expanded place drawn from its own precincts: outlined by a halo round them */
   const xDetail = xPlace && !!detailLayer?.items.length;
   /** …or, for a place clipped to its land, by that land outline */
@@ -1147,9 +1136,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
       let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
       for (const ci of edCounties) {
-        const b = geo.counties[ci].bbox;
+        const b = geo.counties[ci]?.bbox;
+        if (!b) continue;
         r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
       }
+      if (r[0] === Infinity) return null;
       return r;
     }
     if (isUS && selFips) {

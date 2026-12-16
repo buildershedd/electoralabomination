@@ -3,6 +3,7 @@ import type { SplitLineData } from "../engine/splitlines.ts";
 import type { GeoData, Polygon, Ring } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
 import { mesh } from "../engine/topojson.ts";
+import { classifyMesh, expandedEdges, outlineMesh, type Seg } from "../engine/xmesh.ts";
 
 export function polysPath(polys: Polygon[], into?: Path2D): Path2D {
   const p = into ?? new Path2D();
@@ -34,6 +35,45 @@ function linesPath(ml: { coordinates: number[][][] }): Path2D {
     for (let i = 1; i < line.length; i++) p.lineTo(line[i][0], line[i][1]);
   }
   return p;
+}
+
+function segsPath(segs: readonly Seg[]): Path2D {
+  const p = new Path2D();
+  for (const s of segs) {
+    p.moveTo(s.x1, s.y1);
+    p.lineTo(s.x2, s.y2);
+  }
+  return p;
+}
+
+const xLineCache = new Map<string, { borders: Path2D; coast: Path2D; outlines: Map<string, Path2D> }>();
+/**
+ * Expanded-map borders from the same rule as the US mesh: a state line only where
+ * the owner changes, and a coast where the land meets water or the edge of the map.
+ * `outline` is that owner's outer edge (a merged country is one shape).
+ */
+export function expandedLines(owner: (id: string) => string, sea: boolean, outlineId?: string | null): { borders: Path2D; coast: Path2D; outline: Path2D | null } {
+  const edges = expandedEdges();
+  const ids = new Set<string>();
+  for (const e of edges) for (const id of e.places) ids.add(id);
+  const key = [...ids].sort().map((id) => `${id}=${owner(id) || ""}`).join(";") + (sea ? "|s" : "|l");
+  let hit = xLineCache.get(key);
+  if (!hit) {
+    const c = classifyMesh(edges, owner, sea);
+    hit = { borders: segsPath(c.borders), coast: segsPath(c.coast), outlines: new Map() };
+    if (xLineCache.size > 6) xLineCache.clear();
+    xLineCache.set(key, hit);
+  }
+  let outline: Path2D | null = null;
+  if (outlineId) {
+    const got = hit.outlines.get(outlineId);
+    if (got) outline = got;
+    else {
+      outline = segsPath(outlineMesh(edges, owner, outlineId));
+      hit.outlines.set(outlineId, outline);
+    }
+  }
+  return { borders: hit.borders, coast: hit.coast, outline };
 }
 const meshCache = new WeakMap<GeoData, { states: Path2D; nation: Path2D }>();
 export function meshes(geo: GeoData) {
@@ -151,6 +191,7 @@ export function planPieces(geo: GeoData, plan: Plan, unitShapes?: readonly Path2
       continue;
     }
     const k = geo.counties[c];
+    if (!k) continue;
     const [x0, y0, x1, y1] = k.bbox;
     const vor = Delaunay.from(idx.map((i) => [plan.x[i], plan.y[i]] as [number, number])).voronoi([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
     // merge cells of the same district within the county into one path

@@ -8,10 +8,11 @@ import { geo, useGeo } from "../../state/geostore.ts";
 import { mesh } from "../../engine/topojson.ts";
 import { RunCtx, sim } from "../context.ts";
 import { colorOf } from "../util.ts";
-import { countyPaths, editedStateLines, meshes, meshesWithoutAlaska, mix, ownedLines } from "../mapdraw.ts";
+import { countyPaths, editedStateLines, expandedLines, meshes, meshesWithoutAlaska, mix, ownedLines } from "../mapdraw.ts";
+import { expandedOwner } from "../../engine/borders.ts";
 import { getState } from "../../state/store.ts";
 import type { BorderMap } from "../../engine/borders.ts";
-import { akMove, hiMove, EXP_ALL, EXP_BY_ID, EXP_WORLD, FRAME, movePath, moveRect, SPECKS } from "../GeoMap.tsx";
+import { akMove, hiMove, EXP_BY_ID, EXP_WORLD, FRAME, movePath, moveRect, SPECKS } from "../GeoMap.tsx";
 import type { Rect } from "../MapView.tsx";
 
 export const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
@@ -157,7 +158,8 @@ function landBox(place: string): Rect | null {
   if (plain(place)) return (geo.stateBBox.get(ID_TO_FIPS.get(place)!) as Rect | undefined) ?? null;
   let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
   for (const ci of placeCounties(place)) {
-    const b = geo.counties[ci].bbox;
+    const b = geo.counties[ci]?.bbox;
+    if (!b) continue;
     r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
   }
   return r[0] < Infinity ? r : null;
@@ -226,9 +228,15 @@ export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, ni
   const m = expanded ? meshesWithoutAlaska(geo) : meshes(geo);
   const bm = bmap();
   if (expanded) {
-    g.strokeStyle = "rgba(255,255,255,0.6)";
-    g.lineWidth = 0.9;
-    g.stroke(EXP_ALL);
+    const s = getState().settings;
+    const hold = (id: string) => (s.borders ? expandedOwner(s.borders, id, "*") || "" : id);
+    const xl = expandedLines(hold, !!s.borders?.sea);
+    g.strokeStyle = pal.line;
+    g.lineWidth = 1.1;
+    g.stroke(xl.borders);
+    g.strokeStyle = pal.line2;
+    g.lineWidth = 0.6;
+    g.stroke(xl.coast);
     const ak = stateOutline("02");
     const hi = stateOutline("15");
     if (ak || hi) {

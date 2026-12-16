@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-15 — Grok: the rest of the world uses the same border rule as the US
+
+- Expanded places are no longer stroked as a whole outline each. Borders come from the edges those outlines already share (`src/engine/xmesh.ts`), the same rule as the US county mesh: a state line only where the owner changes, and a coast where the land meets water or the edge of the map. Merging the UK into one state drops the lines between England, Scotland, Wales, Northern Ireland and Cornwall. Land in no state is a coast when it is drawn as water, and a border when it is still drawn as land.
+- The election map, election night and the borders editor all use that mesh. In the editor, a place's counties still get a seam once that file has loaded, the way US counties do. Islands too small for a line stay a coloured mark.
+- A country merged into another is one state on the districts layer. Its parts share one pick id, and the districts are painted after the solid fills so a later country cannot cover them.
+- Checked with `tsc --noEmit`, `test-ea/xmesh.test.ts`, `test-ea/engine.test.ts` and `test-ea/geo.test.ts` (55 tests). Painting one admin county of a place onto another still follows that county's own outline; those rings do not share vertices with the country outlines, so they are not in this mesh. The native Mac canvas still draws only US land. Not a version bump. No app packages.
+
 ## 2026-12-15 — Grok: merged districts, fit the map, keep the Wyoming rule
 
 - A merged place (the UK as one state) with more seats than pieces of land stayed on "Loading this map's districts" and drew as one colour. It now draws one district per piece and gives the extra seats to the largest pieces, so the map finishes and the seats still add up. A merged UK at 435 seats draws 214 districts across England, Scotland, Wales, Northern Ireland and Cornwall.

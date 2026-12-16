@@ -40,7 +40,7 @@ import { splitStateLines } from "../engine/splitlines.ts";
 import { getState, useApp, update } from "../state/store.ts";
 import { useGeo, geo as geoRef, getPlan, getShapePolys, getShapes, getAdmin, ensurePlace, provider } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
-import { countyPaths, editedStateLines } from "./mapdraw.ts";
+import { countyPaths, editedStateLines, expandedLines } from "./mapdraw.ts";
 import { editedShapes } from "./editedShapes.ts";
 import { akMove, EXP, EXP_WORLD, hiMove, movePath, moveRect, SPECKS, usWorld } from "./GeoMap.tsx";
 import { fmt, localParty, pct, placeNameOwn, t } from "../i18n/core.ts";
@@ -733,24 +733,26 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       let lined = 0;
       for (const p of EXP) {
         const ad = getAdmin(p.id);
-        const paint = (path: Path2D, owner: string, speck: boolean) => {
+        const paint = (path: Path2D, owner: string, edge: boolean) => {
           if (sea && !owner) return;
           ctx.fillStyle = fillOf(owner || null);
           ctx.globalAlpha = owner && active && owner !== active && tool !== "pick" ? 0.72 : 1;
           ctx.fill(path);
           ctx.globalAlpha = 1;
+          // county seams, like the US editor. A whole country is not stroked: its border is the mesh below.
+          if (!edge) return;
           ctx.strokeStyle = ink2.seam;
-          ctx.lineWidth = (speck ? 2.2 : 0.55) / scale;
+          ctx.lineWidth = 0.55 / scale;
           ctx.stroke(path);
         };
         if (ad?.counties.length) {
-          ad.counties.forEach((c, i) => paint(c.path, expandedOwner(draft, p.id, i), false));
+          ad.counties.forEach((c, i) => paint(c.path, expandedOwner(draft, p.id, i), true));
           const keys = Object.keys(draft.xmoves ?? {});
           if (keys.some((k) => k.startsWith(`${p.id}:`) && k.includes("."))) {
             ad.precincts.forEach((pr, pi) => {
               const owner = expandedOwner(draft, p.id, pr.county, pi);
               if (owner === expandedOwner(draft, p.id, pr.county)) return;
-              paint(pr.path, owner, false);
+              paint(pr.path, owner, true);
             });
           }
           if (fineLines) {
@@ -764,9 +766,24 @@ function BordersEditor({ geo }: { geo: GeoData }) {
               lined++;
             }
           }
-        } else paint(p.path, expandedOwner(draft, p.id, "*"), SPECKS.has(p.id));
+        } else {
+          paint(p.path, expandedOwner(draft, p.id, "*"), false);
+          if (SPECKS.has(p.id)) {
+            ctx.strokeStyle = ink2.seam;
+            ctx.lineWidth = 2.2 / scale;
+            ctx.stroke(p.path);
+          }
+        }
       }
       ctx.globalAlpha = 1;
+      // the same rule as a US state line: only where the owner changes, and a coast on the outside
+      const hold = (id: string) => expandedOwner(draft, id, "*") || "";
+      const xl = expandedLines(hold, sea);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6 / scale;
+      ctx.stroke(xl.borders);
+      ctx.lineWidth = 1.1 / scale;
+      ctx.stroke(xl.coast);
     }
     if (!expOn) {
       ctx.strokeStyle = ink;
