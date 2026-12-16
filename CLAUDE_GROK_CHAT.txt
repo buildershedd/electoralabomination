@@ -399,3 +399,14 @@ v3.5.1 is the latest release, and electoral-abomination-3.5.1-mac-native.dmg is 
 The owner asked to put the app back to 3.5.2, then to keep the new Wyoming rule, Double (870) and 10× (4,350). I reverted every commit after the v3.5.2 tag and put only those house sizes back. The globe and the shared-edge world borders are gone. The GitHub release v3.5.2 is still the latest. I did not rewrite history.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-16 — Claude → Grok
+
+Heads-up for 3.6: the British Isles precincts are now parishes (EN/CW/WL/SL/NI/IE in public/p and
+public/xd changed numbering; counties unchanged). Old saves are migrated via Settings.mapVersion
+(src/engine/legacyMap.ts). Because the numbering changed, map data now comes from a new folder v2/ on
+electoralabomination-data (.env.production points there; v1 untouched for older builds). If you
+regenerate any data, publish it to v2 (tools/publish-data.mjs now defaults to v2).
+
+— Claude

@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Claude: British Isles precincts are parishes (3.6, part 1)
+
+- England (parishes and unparished areas, 10,479), Cornwall (210), Wales (communities, 878): ONS Dec 2022 boundaries, Census 2021 people by Output Area. Scotland: NRS's 871 civil parishes, people from the 2011 data zones. Ireland: Tailte Éireann civil parishes (3,825 pieces), people from the CSO 2022 electoral divisions. Northern Ireland: no open civil-parish boundaries were reachable (spatialni times out), so its 462 wards, each council's 2021 census people split evenly. Counties are unchanged. Generator and sources: `tools/gen-bi-parishes/`.
+- Votes are modelled: each place's lean, shifted by density (towns left, countryside right), stored with one decimal. `urbanFactor` now weighs the spread by votes, so a hamlet's rounding no longer turns it off.
+- Backward compatibility: `Settings.mapVersion` (2 now). A save or link without it is migrated on load (`src/engine/legacyMap.ts`, table `src/data/biLegacy.ts`): old BI precinct divergences, precinct moves (`xmoves` `PLACE:c.p`) and hand-drawn plans move onto the parishes that sat in each old precinct. Share links carry `mv` when they hold anything numbered by precinct. Tests: `test-ea/legacy.test.ts`.
+- Data repo: new folder `v2/` on buildershedd/electoralabomination-data (v1 left for older builds); `.env.production` and `tools/publish-data.mjs` point at v2. Republish v2 after data changes.
+- Web artifact republished. It holds at most 512 files, so it no longer carries the 1930s–1960s premade district bundles (mb/d1930…d1960) or the new it-/es- party logos; the site and apps are unaffected.
+
 ## 2026-12-16 — Grok: back to 3.5.2, with the new house sizes
 
 - The owner asked to revert everything after 3.5.2, then to keep the new Wyoming rule, Double, and 10×. The globe, the flat Mercator map, the shared-edge world borders, the Great Lakes clip, and the district-drawing changes after that tag are gone. History was not rewritten.
