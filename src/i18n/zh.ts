@@ -1575,4 +1575,7 @@ export const zh: Catalog = {
   "menu.open": "主菜单",
   "menu.start": "开始",
   "menu.back": "返回",
+  "size.realUK": "650：英国下议院",
+  "size.realDE": "598：不含超额议席的联邦议院",
+  "gov.deReal": "使用德国真实的二百九十九个选区",
 };

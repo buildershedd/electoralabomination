@@ -1556,4 +1556,7 @@ export const fr: Catalog = {
   "menu.open": "Menu principal",
   "menu.start": "Commencer",
   "menu.back": "Retour",
+  "size.realUK": "650 : la Chambre des communes",
+  "size.realDE": "598 : le Bundestag sans mandats excédentaires",
+  "gov.deReal": "Les 299 vraies circonscriptions allemandes sont utilisées",
 };

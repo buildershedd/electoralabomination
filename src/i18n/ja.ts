@@ -1544,4 +1544,7 @@ export const ja: Catalog = {
   "menu.open": "メインメニュー",
   "menu.start": "始める",
   "menu.back": "戻る",
+  "size.realUK": "650：イギリス庶民院",
+  "size.realDE": "598：超過議席なしの連邦議会",
+  "gov.deReal": "ドイツの実際の299選挙区を使います",
 };

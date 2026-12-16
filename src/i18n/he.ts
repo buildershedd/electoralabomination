@@ -1556,4 +1556,7 @@ export const he: Catalog = {
   "menu.open": "תפריט ראשי",
   "menu.start": "התחלה",
   "menu.back": "חזרה",
+  "size.realUK": "650: בית הנבחרים הבריטי",
+  "size.realDE": "598: הבונדסטאג בלי מושבי עודף",
+  "gov.deReal": "משתמשים ב־299 המחוזות האמיתיים של גרמניה",
 };

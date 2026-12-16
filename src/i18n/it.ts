@@ -1556,4 +1556,7 @@ export const it: Catalog = {
   "menu.open": "Menu principale",
   "menu.start": "Inizia",
   "menu.back": "Indietro",
+  "size.realUK": "650: la Camera dei Comuni",
+  "size.realDE": "598: il Bundestag senza seggi in eccedenza",
+  "gov.deReal": "Si usano i 299 collegi reali della Germania",
 };

@@ -5,9 +5,14 @@ import { t } from "../i18n/core.ts";
 import { regionOf } from "../data/regions.ts";
 
 export function chooseGov(g: "us" | "uk" | "de") {
-  update((s) => (g === "de" ? { gov: g, system: "mmp", threshold: 5 } : { gov: g === "us" ? undefined : g }) as Partial<Settings>);
+  update((s) => {
+    const r = regionOf(s);
+    if (g === "de") return { gov: g, system: "mmp", threshold: 5, ...(r === "de" ? { houseSize: 598 } : {}) } as Partial<Settings>;
+    if (g === "uk") return { gov: g, ...(r === "uk" ? { houseSize: 650 } : {}) } as Partial<Settings>;
+    return { gov: undefined } as Partial<Settings>;
+  });
 }
 export function govNote(s: Settings): string | null {
-  if (s.gov === "uk" && regionOf(s) === "uk" && s.system !== "pr") return t("gov.ukReal");
+  if (s.gov === "de" && regionOf(s) === "de" && s.houseSize === 598) return t("gov.deReal");
   return null;
 }

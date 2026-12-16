@@ -56,6 +56,9 @@ export function sizePresets(where: Region | boolean, decade?: string, livePops?:
     { n: 4350, label: "4,350", desc: "size.tenX", slot: 9 },
     { n: r.perThirtyThousand, label: f(r.perThirtyThousand), desc: "size.cap", slot: 6 },
     { n: 100000, label: "100,000", desc: "size.abomination", slot: 7 },
+    // 3.6: the real chambers' sizes
+    ...(region === "uk" ? [{ n: 650, label: "650", desc: "size.realUK", slot: 10 }] : []),
+    ...(region === "de" ? [{ n: 598, label: "598", desc: "size.realDE", slot: 11 }] : []),
   ];
   raw.sort((a, b) => a.n - b.n || a.slot - b.slot);
   const out: { n: number; label: string; desc: string; slot: number }[] = [];

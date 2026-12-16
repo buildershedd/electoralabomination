@@ -1559,4 +1559,7 @@ export const pt: Catalog = {
   "menu.open": "Menu principal",
   "menu.start": "Começar",
   "menu.back": "Voltar",
+  "size.realUK": "650: a Câmara dos Comuns",
+  "size.realDE": "598: o Bundestag sem mandatos excedentes",
+  "gov.deReal": "São usados os 299 distritos reais da Alemanha",
 };

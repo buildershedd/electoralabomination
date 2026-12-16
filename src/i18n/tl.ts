@@ -1544,4 +1544,7 @@ export const tl: Catalog = {
   "menu.open": "Pangunahing menu",
   "menu.start": "Simulan",
   "menu.back": "Bumalik",
+  "size.realUK": "650: ang House of Commons",
+  "size.realDE": "598: ang Bundestag nang walang sobrang upuan",
+  "gov.deReal": "Ginagamit ang 299 totoong distrito ng Alemanya",
 };

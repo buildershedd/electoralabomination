@@ -1556,4 +1556,7 @@ export const es: Catalog = {
   "menu.open": "Menú principal",
   "menu.start": "Empezar",
   "menu.back": "Atrás",
+  "size.realUK": "650: la Cámara de los Comunes",
+  "size.realDE": "598: el Bundestag sin escaños excedentes",
+  "gov.deReal": "Se usan las 299 circunscripciones reales de Alemania",
 };

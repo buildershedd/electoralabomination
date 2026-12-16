@@ -1559,4 +1559,7 @@ export const nl: Catalog = {
   "menu.open": "Hoofdmenu",
   "menu.start": "Beginnen",
   "menu.back": "Terug",
+  "size.realUK": "650: het Lagerhuis",
+  "size.realDE": "598: de Bondsdag zonder overhangzetels",
+  "gov.deReal": "De 299 echte kieskringen van Duitsland worden gebruikt",
 };

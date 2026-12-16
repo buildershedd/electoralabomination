@@ -1544,4 +1544,7 @@ export const gul: Catalog = {
   "menu.open": "Main menu",
   "menu.start": "Start",
   "menu.back": "Back",
+  "size.realUK": "650: the House of Commons",
+  "size.realDE": "598: the Bundestag before overhang seats",
+  "gov.deReal": "Germany's 299 real constituencies are used",
 };

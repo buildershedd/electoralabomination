@@ -1558,4 +1558,7 @@ export const la: Catalog = {
   "menu.open": "Index primus",
   "menu.start": "Incipe",
   "menu.back": "Redi",
+  "size.realUK": "DCL: Domus Communium",
+  "size.realDE": "DXCVIII: Bundestag sine sedibus superfluis",
+  "gov.deReal": "CCXCIX verae circumscriptiones Germaniae adhibentur",
 };

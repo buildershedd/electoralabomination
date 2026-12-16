@@ -567,3 +567,32 @@ export function getWorldGeo(): WorldGeoFeature[] | null {
     });
   return null;
 }
+
+// ── 3.6 Germany's real constituencies (public/w/dewk.json): each precinct's constituency ──
+let dewk: { count: Map<string, number>; assign: Map<string, number[]> } | null = null;
+let dewkState: "" | "loading" | "failed" = "";
+/** Germany's constituencies by state, loading them the first time they're asked for. */
+export function getRealDE(): typeof dewk {
+  if (dewk || dewkState) return dewk;
+  dewkState = "loading";
+  dataFetch("w/dewk.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((t: { assign: Record<string, number[]> }) => {
+      const count = new Map<string, number>();
+      const assign = new Map<string, number[]>();
+      for (const [id, a] of Object.entries(t.assign)) {
+        // the constituencies are numbered across Germany: renumber them 0… within each state
+        const local = new Map<number, number>();
+        const mine = a.map((c) => local.get(c) ?? local.set(c, local.size).get(c)!);
+        assign.set(id, mine);
+        count.set(id, local.size);
+      }
+      dewk = { count, assign };
+      dewkState = "";
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => {
+      dewkState = "failed";
+    });
+  return null;
+}

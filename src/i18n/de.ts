@@ -1556,4 +1556,7 @@ export const de: Catalog = {
   "menu.open": "Hauptmenü",
   "menu.start": "Start",
   "menu.back": "Zurück",
+  "size.realUK": "650: das britische Unterhaus",
+  "size.realDE": "598: der Bundestag ohne Überhangmandate",
+  "gov.deReal": "Die 299 echten Wahlkreise werden verwendet",
 };

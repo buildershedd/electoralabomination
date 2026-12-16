@@ -1544,4 +1544,7 @@ export const py: Catalog = {
   "menu.open": "Zhǔ cài dān",
   "menu.start": "Kāi shǐ",
   "menu.back": "Fǎn huí",
+  "size.realUK": "650: Yīng guó xià yì yuàn",
+  "size.realDE": "598: Bù hán chāo é yì xí de lián bāng yì yuàn",
+  "gov.deReal": "Shǐ yòng dé guó zhēn shí de èr bǎi jiǔ shí jiǔ gè xuǎn qū",
 };

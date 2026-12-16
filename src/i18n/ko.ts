@@ -1544,4 +1544,7 @@ export const ko: Catalog = {
   "menu.open": "메인 메뉴",
   "menu.start": "시작",
   "menu.back": "뒤로",
+  "size.realUK": "650: 영국 하원",
+  "size.realDE": "598: 초과 의석 없는 연방하원",
+  "gov.deReal": "독일의 실제 299개 선거구를 씁니다",
 };

@@ -7,7 +7,7 @@ import { classicOnly, regionOf, worldOnly } from "../data/regions.ts";
 import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
-import { loadGeo } from "../state/geostore.ts";
+import { getRealDE, loadGeo } from "../state/geostore.ts";
 import { RunCtx, sim } from "./context.ts";
 import Ballot from "./Ballot.tsx";
 import Tally, { Headline, SeatBar } from "./Summary.tsx";
@@ -93,6 +93,11 @@ export default function App() {
     if (g.status === "ready" && geo && !sim.geo) {
       sim.geo = geo;
       sim.plans = provider;
+      // 3.6: Germany's real constituencies, for the German template on the German map
+      sim.realDistricts = {
+        count: (id) => (id.startsWith("DE") ? (getRealDE()?.count.get(id) ?? 0) : 0),
+        assign: (id) => getRealDE()?.assign.get(id) ?? null,
+      };
       sim.history = history;
     }
     beginRun();

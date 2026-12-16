@@ -1557,4 +1557,7 @@ export const oe: Catalog = {
   "menu.open": "Hēafodgetæl",
   "menu.start": "Onginn",
   "menu.back": "Eft",
+  "size.realUK": "650: Hūs þāra Gemǣna",
+  "size.realDE": "598: se Bundestag būtan oferhangsetlum",
+  "gov.deReal": "Þā 299 sōþan scīra Germānie bēoþ gebrocene",
 };

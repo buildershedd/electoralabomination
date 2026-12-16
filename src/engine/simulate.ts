@@ -1165,6 +1165,30 @@ export class Simulator {
   }
 
   /** The hand-drawn map for a place, as a plan on these units (null: none, or it no longer fits). */
+  /** 3.6: real constituencies (Germany's, under its template): each precinct's constituency, per place. */
+  realDistricts: { count(id: string): number; assign(id: string): ArrayLike<number> | null } | null = null;
+  private realPlans = new Map<string, { plan: Plan; units: Units }>();
+  private realPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | null {
+    if (s.gov !== "de" || mapRegion(s) !== "de" || !this.realDistricts || this.realDistricts.count(e.id) !== n || n < 2) return null;
+    const raw = this.plans?.loaded?.(e.id);
+    const a = this.realDistricts.assign(e.id);
+    if (!raw || !a || a.length !== raw.n) return null;
+    const key = `R|${e.id}|${n}`;
+    const hit = this.realPlans.get(key);
+    if (hit && hit.units === raw) return hit;
+    const plan = wholePlan(raw, key);
+    plan.n = n;
+    const assign = Int32Array.from(a);
+    plan.district.set(assign);
+    plan.pDist.set(assign);
+    plan.dPop = new Float64Array(n);
+    for (let i = 0; i < raw.n; i++) plan.dPop[assign[i]] += raw.pop[i];
+    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0 };
+    const out = { plan, units: raw };
+    this.realPlans.set(key, out);
+    return out;
+  }
+
   private handPlan(id: string, n: number, units: Units, s: Settings): Plan | null {
     const hp = s.borders?.plans?.[id];
     if (!hp) return null;
@@ -1303,6 +1327,17 @@ export class Simulator {
     const b = this.bordersFor(s);
     // an edited map apportions from its own states' people (the real apportionment is for the real map)
     if (exact && Math.round(s.houseSize) === 435 && !s.expanded && !b) return { ...exact };
+    // 3.6: Germany's 598-seat Bundestag under the German template: each state has twice its real constituencies
+    if (s.gov === "de" && mapRegion(s) === "de" && Math.round(s.houseSize) === 598 && !b && this.realDistricts) {
+      const out: Record<string, number> = {};
+      let ok = true;
+      for (const e of this.entities) if (e.kind === "expanded" && inRegion("de", e)) {
+        const k = this.realDistricts.count(e.id);
+        if (!k) ok = false;
+        else out[e.id] = 2 * k;
+      }
+      if (ok) return out;
+    }
     const pops = Object.fromEntries(
       (b?.list ?? this.entities).filter((e) => (e.kind === "state" || e.kind === "expanded") && inRegion(mapRegion(s), e)).map((e) => [e.id, e.pop]),
     );
@@ -1366,8 +1401,9 @@ export class Simulator {
     // leaves a selected state on "loading districts" / "loading precinct shapes".
     if (s.expanded && this.geo && (e.kind === "state" || e.kind === "expanded") && !this.edited(e)) {
       const modelled = () => ({ list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep)), drawn: false, key: null, pending: false });
-      const auto = this.automaticPlan(e, n);
-      const hand = auto && n > 1 ? this.handPlan(e.id, n, auto.units, s) : null;
+      const realGot = this.realPlan(e, n, s);
+      const auto = realGot ?? this.automaticPlan(e, n);
+      const hand = auto && n > 1 && !realGot ? this.handPlan(e.id, n, auto.units, s) : null;
       const got = auto ? { plan: hand ?? auto.plan, units: auto.units } : null;
       if (got && got.plan.n > 1) {
         const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
