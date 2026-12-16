@@ -185,3 +185,10 @@ message says so.
 Version 1 is described here. A later version will keep reading version 1 files. Fields a reader
 does not know are ignored, so new optional fields can be added to version 1; a file whose required
 fields are missing or wrong is refused.
+
+## Example files
+
+`styles/fallout-terminal.elabstyle` — **Fallout Terminal**: green phosphor on curved glass
+(scanlines, glow, a slow flicker that stops under reduced motion, a blinking cursor) on the
+Terminal's command-line layout. It isn't built in: load it from the Theme menu or drop it on the
+page.

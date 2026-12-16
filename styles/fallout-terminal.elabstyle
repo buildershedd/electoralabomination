@@ -1,0 +1,74 @@
+{
+  "elabstyle": 1,
+  "description": "Green phosphor on a curved glass screen: scanlines, glow and a blinking cursor, on the command-line layout.",
+  "author": "Electoral Abomination",
+  "version": "1.0",
+  "themes": [
+    {
+      "id": "fallout-terminal",
+      "name": {
+        "en": "Fallout Terminal"
+      },
+      "base": "terminal",
+      "dark": true,
+      "colors": {
+        "background": "#020b04",
+        "text": "#33ff66",
+        "textMuted": "#1c9e3e",
+        "rule": "#33ff66",
+        "line": "#0f5a24",
+        "panel": "#03120a",
+        "ballot": "#020b04",
+        "emptyTile": "#0b2a15",
+        "tieTile": "#1c9e3e",
+        "focus": "#b6ffc9",
+        "hover": "#0a3a1a",
+        "selected": "#0f4d23",
+        "danger": "#ffb000"
+      },
+      "type": {
+        "googleFonts": [
+          "VT323"
+        ],
+        "body": "VT323, \"BigBlue Terminal\", ui-monospace, monospace",
+        "headings": "VT323, \"BigBlue Terminal\", ui-monospace, monospace",
+        "figures": "VT323, \"BigBlue Terminal\", ui-monospace, monospace",
+        "size": 22
+      },
+      "layout": {
+        "settings": "cli",
+        "open": "load",
+        "consolePalette": false
+      },
+      "map": {
+        "gap": "#020b04",
+        "softLine": "rgba(51,255,102,0.45)",
+        "grid": "rgba(51,255,102,0.22)",
+        "halo": "#020b04",
+        "fadeTo": "#020b04",
+        "fade": 0.65,
+        "fadedTile": "#06200e",
+        "look": {
+          "texture": {
+            "kind": "scanlines",
+            "color": "rgba(0,0,0,0.45)",
+            "size": 3
+          },
+          "tint": "#d6ffe0",
+          "border": 1,
+          "coast": {
+            "color": "#33ff66",
+            "width": 1.2
+          },
+          "shadow": {
+            "color": "rgba(51,255,102,0.55)",
+            "blur": 8,
+            "dx": 0,
+            "dy": 0
+          }
+        }
+      }
+    }
+  ],
+  "css": "/* phosphor: everything glows a little */\nbody, .masthead h1, h1, h2, h3, button, input, select, textarea { text-shadow: 0 0 2px rgba(51,255,102,0.85), 0 0 9px rgba(51,255,102,0.35); }\nbody { background: radial-gradient(ellipse at center, #062611 0%, #020b04 72%, #000 100%) fixed; }\n/* scanlines and the curve of the glass, over the whole screen, never in the way of a click */\nbody::after {\n  content: \"\"; position: fixed; inset: 0; pointer-events: none; z-index: 2147483000;\n  background:\n    repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,0.28) 3px, rgba(0,0,0,0) 4px),\n    radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,0.55) 100%);\n  mix-blend-mode: multiply;\n}\nbody::before {\n  content: \"\"; position: fixed; inset: 0; pointer-events: none; z-index: 2147483001;\n  background: rgba(51,255,102,0.035); animation: ft-flicker 6s infinite steps(1);\n}\n@keyframes ft-flicker { 0%, 100% { opacity: 0.6 } 7% { opacity: 1 } 8% { opacity: 0.4 } 9% { opacity: 0.9 } 52% { opacity: 0.7 } 53% { opacity: 1 } }\n@media (prefers-reduced-motion: reduce) { body::before { animation: none; } }\n/* boxes are drawn in the phosphor, square */\nbutton, input, select, textarea, .seg, .panel, .card { border-radius: 0 !important; }\nbutton:hover, .seg button[aria-checked=\"true\"] { background: #33ff66 !important; color: #020b04 !important; text-shadow: none; }\n::selection { background: #33ff66; color: #020b04; }\na { color: #8dffad; }\n/* a blinking block cursor after the title */\n.masthead h1::after { content: \"\\2588\"; margin-left: 0.25em; animation: ft-blink 1.1s infinite steps(1); }\n@keyframes ft-blink { 50% { opacity: 0 } }\n@media (prefers-reduced-motion: reduce) { .masthead h1::after { animation: none; } }\n/* the command-line layout, in phosphor green */\n:root { --tty-blue: #020b04; --tty-cyan: #1f8f3f; --tty-gray: #1c9e3e; --tty-yellow: #b6ffc9; }\nbody .tty-app { background: transparent; color: #33ff66; }\nbody .tty-app :is(.tty-status, .tty-frame, .tty-rule, .tty-bar) { background: transparent; color: #1c9e3e; }\nbody .tty-app :is(.tty-title, .tty-inner, .tty-map-status, .tty-rule span:first-child) { color: #33ff66; }\nbody .tty-app .tty-map-text { color: #0f5a24; }\nbody .tty-app .cli-line input, body .tty-app .cli-line input:focus { color: #33ff66 !important; caret-color: #33ff66; }\nbody .tty-app .cli-line .cli-ps, body .tty-app .cli-line:focus-within .cli-ps { color: #b6ffc9; }\nbody .tty-app .tty-keys { background: transparent; }\nbody .tty-app .tty-keys button { color: #020b04; background: #1f8f3f; }\nbody .tty-app .tty-keys button b { color: #33ff66; background: #020b04; }\nbody .tty-app .tty-keys button:is(:hover, :focus, :focus-visible, :active) { background: #33ff66 !important; color: #020b04 !important; }\nbody .tty-app .tty-dl { color: #8dffad; }\n.tty-dialog { background: #03120a; color: #33ff66; border-color: #33ff66; }\n.tty-dialog :is(pre, b) { color: #33ff66; }\n.tty-dialog button { background: #33ff66; color: #020b04; }\n"
+}
