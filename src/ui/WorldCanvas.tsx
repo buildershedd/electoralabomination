@@ -97,7 +97,22 @@ export default function WorldCanvas({ mode, pickMode }: { mode: WorldMode; pickM
   /** the projection for the current view (made once per draw) */
   const projection = (): GeoProjection => {
     const { W, H } = size;
-    const fc: FeatureCollection = { type: "FeatureCollection", features: mine.length ? mine : feats };
+    // frame the region's main body: an overseas place far from the rest (French Guiana for the EU)
+    // is still drawn but not framed; and a small map is framed no closer than about 12° across
+    let core = mine.length ? mine : feats;
+    if (core.length > 3) {
+      const cs = core.map((f) => geoCentroid(f));
+      const mx = [...cs].map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
+      const my = [...cs].map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
+      const near = core.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 45);
+      if (near.length >= core.length * 0.6) core = near;
+    }
+    const [[bx0, by0], [bx1, by1]] = geoBounds({ type: "FeatureCollection", features: core });
+    const pad = (a: number, b: number) => (b - a < 12 ? [(a + b) / 2 - 6, (a + b) / 2 + 6] : [a, b]);
+    const [px0, px1] = bx1 >= bx0 ? pad(bx0, bx1) : [bx0, bx1];
+    const [py0, py1] = pad(by0, by1);
+    const frame: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: [[px0, py0], [px1, py1]] } };
+    const fc: FeatureCollection = { type: "FeatureCollection", features: [...core, frame] };
     if (mode === "globe") {
       if (!view.current) {
         const c = mine.length ? geoCentroid(fc) : [0, 20];
