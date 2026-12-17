@@ -208,6 +208,9 @@ struct WorldMapView: View {
                 let k = scale(size, from)
                 var v = from
                 v.lon = from.lon - Double(g.translation.width) / k
+                // round the world: the middle stays within one turn (the flat map draws a copy either side)
+                while v.lon > .pi { v.lon -= 2 * .pi }
+                while v.lon < -.pi { v.lon += 2 * .pi }
                 if globe {
                     v.lat = max(-1.5, min(1.5, from.lat + Double(g.translation.height) / k))
                 } else {
@@ -345,14 +348,19 @@ struct WorldMapView: View {
         // the places on the map, by result
         var groups: [String: Path] = [:]
         var count: [String: Int] = [:]
+        var seams: [String: Path] = [:]
         for s in shapes where s.on {
-            let cols = pal.entity(byId[s.owner], parties)
-            ctx.fill(s.path, with: .color(cols[0].color))
-            // a holder is many counties and precincts side by side: a hairline of its own colour
-            // closes the seams between them (the coast's ink would show through)
-            if s.seams { ctx.stroke(s.path, with: .color(cols[0].color), lineWidth: 0.9) }
             groups[s.owner, default: Path()].addPath(s.path)
             count[s.owner, default: 0] += 1
+            if s.seams { seams[s.owner, default: Path()].addPath(s.path) }
+        }
+        // each holder filled as one shape: filled piece by piece, the antialiased edges between its
+        // states or counties let the coast's ink show through as lines
+        for (o, g) in groups {
+            let cols = pal.entity(byId[o], parties)
+            ctx.fill(g, with: .color(cols[0].color))
+            // an edited holder's counties and precincts: a hairline of its own colour as well
+            if let sp = seams[o] { ctx.stroke(sp, with: .color(cols[0].color), lineWidth: 0.9) }
         }
         // the lines between the places on the map, only where the holder changes: each holder's
         // outline stroked outside itself (so lines inside one holder, between the states or
