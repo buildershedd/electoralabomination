@@ -567,7 +567,12 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const ctx = c.getContext("2d");
     if (!ctx) return;
     const liteNow = !flat && moving;
-    const pk = flat ? `f|${v.k}` : `g|${v.k}|${v.rot[0]}|${v.rot[1]}|${W}|${H}|${liteNow}`;
+    // the flat map goes round: past the date line on either side the world is drawn again (each
+    // shape's path carries its copy a world's width over), so it loops as it's dragged
+    const wW = 2 * Math.PI * v.k;
+    const wrapL = flat && -v.dx < -wW / 2;
+    const wrapR = flat && W - v.dx > wW / 2;
+    const pk = flat ? `f|${v.k}|${wrapL}|${wrapR}` : `g|${v.k}|${v.rot[0]}|${v.rot[1]}|${W}|${H}|${liteNow}`;
     if (paths.current?.key !== pk) paths.current = { key: pk, proj: flat ? geoMercator().scale(v.k).translate([0, 0]) : proj, map: new Map() };
     const PP = paths.current;
     const P = (f: object): Path2D => {
@@ -576,6 +581,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         const t = new Thin();
         geoPath(PP.proj, t as unknown as CanvasRenderingContext2D)(liteNow && (f as Feature).type === "Feature" ? lite(f as Feature<Geometry>) : (f as Feature<Geometry>));
         p = t.p;
+        if (wrapL || wrapR) {
+          const loop = new Path2D();
+          loop.addPath(p);
+          if (wrapL) loop.addPath(p, new DOMMatrix([1, 0, 0, 1, -wW, 0]));
+          if (wrapR) loop.addPath(p, new DOMMatrix([1, 0, 0, 1, wW, 0]));
+          p = loop;
+        }
         PP.map.set(f, p);
       }
       return p;
@@ -595,7 +607,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
           return { box: [lon(0), lat(H), lon(W), lat(0)] as [number, number, number, number], center: [0, 0] as [number, number], radius: Math.PI };
         })()
       : { box: null, center: [-v.rot[0], -v.rot[1]], radius: Math.hypot(W, H) / 2 >= scale ? Math.PI / 2 : Math.asin(Math.hypot(W, H) / 2 / scale) };
-    const seen = (f: Feature<Geometry>) => inCull(f, cull);
+    // past the date line the view also takes in the far side of the world (where the copies come from)
+    const deg = 180 / Math.PI;
+    const farCull: Cull | null =
+      flat && cull.box && (wrapL || wrapR)
+        ? { ...cull, box: wrapL ? [((-v.dx + wW) / v.k) * deg, cull.box[1], 180, cull.box[3]] : [-180, cull.box[1], ((W - v.dx - wW) / v.k) * deg, cull.box[3]] }
+        : null;
+    const seen = (f: Feature<Geometry>) => inCull(f, cull) || (!!farCull && inCull(f, farCull));
     /** the shapes in view as one path */
     const all = (list: readonly Feature<Geometry>[]): Path2D => {
       const p = new Path2D();
@@ -928,6 +946,10 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         } else {
           v.dx = d.dx + mx;
           v.dy = d.dy + my;
+          // round the world: keep the middle of the view within one world's width
+          const ww = 2 * Math.PI * v.k, mid = size.W / 2 - v.dx;
+          if (mid > ww / 2) { v.dx += ww; d.dx += ww; }
+          else if (mid < -ww / 2) { v.dx -= ww; d.dx -= ww; }
         }
         setTip(null);
         schedule();
