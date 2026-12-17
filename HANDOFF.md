@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: published v3.6.1
+
+- GitHub release [v3.6.1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.1) is commit 03ab8c1. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.1, versionCode 27), native Mac zip and DMG (3.6.1, build 24).
+- No Windows installer. The note below that said the packages were not uploaded is out of date.
+
 ## 2026-12-17 — Grok: version 3.6.1
 
 - npm and Electron are 3.6.1, Android versionName 3.6.1 / versionCode 27, RELEASE_VERSION 3.6.1, desktop user agent EAApp/3.6.1. That is newer than 3.6.0_1.
