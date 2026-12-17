@@ -88,7 +88,7 @@ function unionOf(items: MapItem[]): Path2D {
 
 const textureCache = new Map<string, HTMLCanvasElement>();
 /** a small repeating tile for a texture */
-function textureTile(t: NonNullable<MapLook["texture"]>, dpr: number): HTMLCanvasElement {
+export function textureTile(t: NonNullable<MapLook["texture"]>, dpr: number): HTMLCanvasElement {
   const key = `${t.kind}|${t.color}|${t.size}|${dpr}`;
   const hit = textureCache.get(key);
   if (hit) return hit;

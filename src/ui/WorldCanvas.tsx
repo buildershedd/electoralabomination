@@ -116,7 +116,7 @@ import { withTickets } from "../engine/tickets.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, fmt, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
-import { drawOverlay } from "./MapView.tsx";
+import { drawOverlay, textureTile } from "./MapView.tsx";
 import { useMapRef } from "./mapref.tsx";
 import { drawWorldRoads, gridChains, Thin, webZoom, worldMarks, type Cull } from "./worldRef.ts";
 
@@ -579,7 +579,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const v = view.current!;
     const flat = mode !== "globe";
     const moving = !!drag.current?.moved || performance.now() - movedAt.current < 240;
-    const full = Math.min(2, window.devicePixelRatio || 1);
+    const look = th.map.look;
+    // a pixel theme (the terminal) is drawn a canvas pixel a point and shown unsmoothed
+    const full = look?.pixel ? 1 : Math.min(2, window.devicePixelRatio || 1);
     // a moving map is drawn at one pixel a point (four times fewer to fill), and sharp once it stops
     const dpr = moving ? Math.min(full, 1) : full;
     const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
@@ -589,6 +591,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
     c.style.width = `${W}px`;
     c.style.height = `${H}px`;
+    c.style.imageRendering = look?.pixel ? "pixelated" : "";
     const ctx = c.getContext("2d");
     if (!ctx) return;
     const pk = flat ? `f|${v.k}` : `g|${v.k}|${v.rot[0]}|${v.rot[1]}|${W}|${H}`;
@@ -672,21 +675,37 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       b.fillStyle = sea;
       if (flat) b.fillRect(-ox, -oy, cw / dpr, ch / dpr);
       else b.fill(P(SPHERE));
-      b.strokeStyle = th.dark ? "rgba(255,255,255,0.07)" : "rgba(0,40,80,0.08)";
+      // the graticule in the theme's grid colour, fainter than its map grid
+      b.globalAlpha = 0.55;
+      b.strokeStyle = th.map.grid;
       b.lineWidth = 0.6;
       b.stroke(P(GRAT));
+      b.globalAlpha = 1;
       // the coasts in black: the land's outline stroked, then the land as one shape in the sea's colour
       // over it, so only the half of the line out over the water shows (and none runs between two
       // places, or along a seam between them)
       const landPath = all(landList.list);
-      const coastW = 2 * Math.max(0.6, Math.min(1.4, 0.34 * Math.sqrt(ppd)));
+      // the theme's coast: its colour, and its width against the classic default (0.7)
+      const coastC = look?.coast?.color ?? "#000";
+      const coastW = 2 * Math.max(0.6, Math.min(1.4, 0.34 * Math.sqrt(ppd))) * Math.max(0.6, Math.min(2, (look?.coast?.width ?? 0.7) / 0.7));
       // an edited map's counties and the next country's outline come from different maps and don't
       // quite meet: next to the edited map (only there, so a narrow strait elsewhere stays open) the
       // other land is grown by a pixel and a half all round, its coast drawn as far out, so the
       // hairline between them closes
       const grow = land && otherLand && otherList.list.length ? 1.5 : 0;
       const otherPath = otherLand && otherList.list.length ? all(otherList.list) : null;
-      b.strokeStyle = "#000";
+      // the theme's shadow or glow under the land (not while moving: blur is slow)
+      if (look?.shadow && !moving) {
+        b.save();
+        b.shadowColor = look.shadow.color;
+        b.shadowBlur = look.shadow.blur * dpr;
+        b.shadowOffsetX = (look.shadow.dx ?? 0) * dpr;
+        b.shadowOffsetY = (look.shadow.dy ?? 0) * dpr;
+        b.fillStyle = sea;
+        b.fill(landPath);
+        b.restore();
+      }
+      b.strokeStyle = coastC;
       b.lineWidth = coastW;
       b.stroke(landPath);
       b.fillStyle = sea;
@@ -709,7 +728,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         gx.clearRect(0, 0, cw, ch);
         gx.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
         gx.lineJoin = "bevel";
-        gx.strokeStyle = "#000";
+        gx.strokeStyle = coastC;
         gx.lineWidth = coastW + 2 * grow;
         gx.stroke(otherPath);
         gx.strokeStyle = th.map.fadedTile;
@@ -761,8 +780,35 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
           b.fill(p);
         }
       }
-      // the lines between places: thin when the whole world is in view, firmer close in
-      const lw = Math.max(0.45, Math.min(1.3, 0.28 * Math.sqrt(ppd)));
+      // over the land, as the theme prints it: a colour multiplied in, a texture, a sheen
+      if (look && (look.tint || look.texture || look.gloss)) {
+        b.save();
+        b.clip(landPath);
+        b.setTransform(1, 0, 0, 1, 0, 0);
+        if (look.tint) {
+          b.globalCompositeOperation = "multiply";
+          b.fillStyle = look.tint;
+          b.fillRect(0, 0, cw, ch);
+          b.globalCompositeOperation = "source-over";
+        }
+        if (look.texture) {
+          const pat = b.createPattern(textureTile(look.texture, dpr), "repeat");
+          if (pat) {
+            b.fillStyle = pat;
+            b.fillRect(0, 0, cw, ch);
+          }
+        }
+        if (look.gloss) {
+          const gr = b.createLinearGradient(0, 0, 0, ch);
+          for (const [at, cl] of look.gloss) gr.addColorStop(at, cl);
+          b.fillStyle = gr;
+          b.fillRect(0, 0, cw, ch);
+        }
+        b.restore();
+      }
+      // the lines between places: thin when the whole world is in view, firmer close in, as wide
+      // against the default as the theme's borders are
+      const lw = Math.max(0.45, Math.min(1.3, 0.28 * Math.sqrt(ppd))) * ((look?.border ?? 1.2) / 1.2);
       b.strokeStyle = th.map.gap;
       b.lineWidth = lw;
       b.stroke(all(shown.list));
