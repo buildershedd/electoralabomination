@@ -190,6 +190,7 @@ export function templateSettings(year: number): Partial<Settings> | null {
     heirs: undefined,
     template: undefined,
     tweaks: {},
+    leaders: undefined,
     tickets: Object.fromEntries(Object.entries(t.tickets).filter(([id]) => parties.some((p) => p.id === id)).map(([id, x]) => [id, { pres: { ...x.pres, div: [0, 0, 0] as Vec3 }, vp: { ...x.vp, div: [0, 0, 0] as Vec3 }, baked: true }])),
   };
 }

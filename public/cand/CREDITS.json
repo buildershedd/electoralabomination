@@ -654,11 +654,11 @@
     "year": 1992,
     "name": "Ross Perot",
     "file": "/cand/1992-ross-perot.jpg",
-    "title": "File:Ross Perot Allan Warren.jpg",
-    "license": "CC BY-SA 3.0",
-    "credit": "Allan warren",
-    "source": "https://commons.wikimedia.org/wiki/File:Ross_Perot_Allan_Warren.jpg",
-    "bytes": 33544
+    "title": "Supplied portrait",
+    "license": "Supplied",
+    "credit": "Supplied for this release",
+    "source": "",
+    "bytes": 37517
   },
   {
     "year": 1960,
@@ -780,5 +780,655 @@
     "credit": "Unknown author Unknown author",
     "source": "https://commons.wikimedia.org/wiki/File:William_Z._Foster_circa_1932_Edit.jpg",
     "bytes": 50896
+  },
+  {
+    "year": 1952,
+    "name": "Eric Hass",
+    "file": "/cand/1952-eric-hass.jpg",
+    "title": "File:Eric Hass 1952 Edit.jpg",
+    "license": "Public domain",
+    "credit": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEric_Hass_1952_Edit.jpg",
+    "bytes": 25910
+  },
+  {
+    "year": 1960,
+    "name": "Georgia Cozzini",
+    "file": "/cand/1960-georgia-cozzini.jpg",
+    "title": "File:Georgia Cozzini 1974 Gov of WI Candidate SLP.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Milwaukee Journal",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGeorgia_Cozzini_1974_Gov_of_WI_Candidate_SLP.jpg",
+    "bytes": 26330
+  },
+  {
+    "year": 1960,
+    "name": "Harry F. Byrd",
+    "file": "/cand/1960-harry-f-byrd.jpg",
+    "title": "File:Harry F. Byrd Portrait (3x4 cropped).jpg",
+    "license": "Public domain",
+    "credit": "Harris &amp; Ewing",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHarry_F._Byrd_Portrait_%283x4_cropped%29.jpg",
+    "bytes": 23103
+  },
+  {
+    "year": 2024,
+    "name": "Keir Starmer",
+    "file": "/cand/2024-keir-starmer.jpg",
+    "title": "File:Prime Minister Keir Starmer Portrait (cropped).jpg",
+    "license": "OGL 3",
+    "credit": "Prime Minister's Office",
+    "source": "https://commons.wikimedia.org/wiki/File%3APrime_Minister_Keir_Starmer_Portrait_%28cropped%29.jpg",
+    "bytes": 23433
+  },
+  {
+    "year": 2024,
+    "name": "Rishi Sunak",
+    "file": "/cand/2024-rishi-sunak.jpg",
+    "title": "File:Portrait of Prime Minister Rishi Sunak (cropped).jpg",
+    "license": "OGL 3",
+    "credit": "Prime Minister's Office",
+    "source": "https://commons.wikimedia.org/wiki/File%3APortrait_of_Prime_Minister_Rishi_Sunak_%28cropped%29.jpg",
+    "bytes": 22238
+  },
+  {
+    "year": 2024,
+    "name": "Nigel Farage",
+    "file": "/cand/2024-nigel-farage.jpg",
+    "title": "File:Official portrait of Nigel Farage MP (3x4 cropped).jpg",
+    "license": "CC BY 3.0",
+    "credit": "Laurie Noble",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Nigel_Farage_MP_%283x4_cropped%29.jpg",
+    "bytes": 22398
+  },
+  {
+    "year": 2024,
+    "name": "Ed Davey",
+    "file": "/cand/2024-ed-davey.jpg",
+    "title": "File:Official portrait of Ed Davey MP crop 2, 2024.jpg",
+    "license": "CC BY 3.0",
+    "credit": "©House of Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Ed_Davey_MP_crop_2%2C_2024.jpg",
+    "bytes": 18277
+  },
+  {
+    "year": 2024,
+    "name": "Carla Denyer",
+    "file": "/cand/2024-carla-denyer.jpg",
+    "title": "File:Official portrait of Carla Denyer MP crop 2.jpg",
+    "license": "CC BY 3.0",
+    "credit": "©House of Commons / Roger Harris",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Carla_Denyer_MP_crop_2.jpg",
+    "bytes": 19001
+  },
+  {
+    "year": 2024,
+    "name": "John Swinney",
+    "file": "/cand/2024-john-swinney.jpg",
+    "title": "File:First Minister John Swinney (cropped).jpg",
+    "license": "CC BY 4.0",
+    "credit": "Scottish Government",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFirst_Minister_John_Swinney_%28cropped%29.jpg",
+    "bytes": 22940
+  },
+  {
+    "year": 2024,
+    "name": "Rhun ap Iorwerth",
+    "file": "/cand/2024-rhun-ap-iorwerth.jpg",
+    "title": "File:Official portrait of First Minister Rhun ap Iorwerth, 2026 (cropped).jpg",
+    "license": "OGL 3",
+    "credit": "Welsh Government",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_First_Minister_Rhun_ap_Iorwerth%2C_2026_%28cropped%29.jpg",
+    "bytes": 20892
+  },
+  {
+    "year": 2024,
+    "name": "Gavin Robinson",
+    "file": "/cand/2024-gavin-robinson.jpg",
+    "title": "File:Official portrait of Gavin Robinson MP crop 2.jpg",
+    "license": "CC BY 3.0",
+    "credit": "David Woolfall",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Gavin_Robinson_MP_crop_2.jpg",
+    "bytes": 21420
+  },
+  {
+    "year": 2025,
+    "name": "Friedrich Merz",
+    "file": "/cand/2025-friedrich-merz.jpg",
+    "title": "File:2024-08-21 Friedrich Merz in Erfurt 2024 STP 3041 by Stepro (3x4 cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Steffen Prößdorf",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2024-08-21_Friedrich_Merz_in_Erfurt_2024_STP_3041_by_Stepro_%283x4_cropped%29.jpg",
+    "bytes": 27445
+  },
+  {
+    "year": 2025,
+    "name": "Olaf Scholz",
+    "file": "/cand/2025-olaf-scholz.jpg",
+    "title": "File:Olaf Scholz September 2024.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Lula Oficial",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOlaf_Scholz_September_2024.jpg",
+    "bytes": 25674
+  },
+  {
+    "year": 2025,
+    "name": "Alice Weidel",
+    "file": "/cand/2025-alice-weidel.jpg",
+    "title": "File:Alice Weidel in 2025 (cropped).jpg",
+    "license": "CC BY 4.0",
+    "credit": "Elekes Andor",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAlice_Weidel_in_2025_%28cropped%29.jpg",
+    "bytes": 19743
+  },
+  {
+    "year": 2025,
+    "name": "Robert Habeck",
+    "file": "/cand/2025-robert-habeck.jpg",
+    "title": "File:Robert Habeck at the Frankfurt Book Fair 2026-3828.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Harald Krichel",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARobert_Habeck_at_the_Frankfurt_Book_Fair_2026-3828.jpg",
+    "bytes": 27723
+  },
+  {
+    "year": 2025,
+    "name": "Jan van Aken",
+    "file": "/cand/2025-jan-van-aken.jpg",
+    "title": "File:2025-01-18 Außerordentlicher Bundesparteitag Die Linke 2025 in Berlin by Sandro Halank–195.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Sandro Halank, Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2025-01-18_Au%C3%9Ferordentlicher_Bundesparteitag_Die_Linke_2025_in_Berlin_by_Sandro_Halank%E2%80%93195.jpg",
+    "bytes": 23139
+  },
+  {
+    "year": 2025,
+    "name": "Sahra Wagenknecht",
+    "file": "/cand/2025-sahra-wagenknecht.jpg",
+    "title": "File:2025-04-29-Sahra Wagenknecht-Maischberger-3049 (cropped 2).jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Original: Superbass; Derivative work: Nagae Iku",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2025-04-29-Sahra_Wagenknecht-Maischberger-3049_%28cropped_2%29.jpg",
+    "bytes": 31452
+  },
+  {
+    "year": 2025,
+    "name": "Christian Lindner",
+    "file": "/cand/2025-christian-lindner.jpg",
+    "title": "File:2020-02-14 Christian Lindner (Bundestagsprojekt 2020) by Sandro Halank–2.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Sandro Halank, Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2020-02-14_Christian_Lindner_%28Bundestagsprojekt_2020%29_by_Sandro_Halank%E2%80%932.jpg",
+    "bytes": 22862
+  },
+  {
+    "year": 2025,
+    "name": "Hubert Aiwanger",
+    "file": "/cand/2025-hubert-aiwanger.jpg",
+    "title": "File:2023-05-23-Hubert Aiwanger-Maischberger-6164.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Superbass",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2023-05-23-Hubert_Aiwanger-Maischberger-6164.jpg",
+    "bytes": 22178
+  },
+  {
+    "year": 2024,
+    "name": "Shigeru Ishiba",
+    "file": "/cand/2024-shigeru-ishiba.jpg",
+    "title": "File:Ishiba Shigeru 20241001 (cropped).jpg",
+    "license": "CC BY 4.0",
+    "credit": "Cabinet Public Relations Office of the Cabinet Secretariat",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIshiba_Shigeru_20241001_%28cropped%29.jpg",
+    "bytes": 22185
+  },
+  {
+    "year": 2024,
+    "name": "Yoshihiko Noda",
+    "file": "/cand/2024-yoshihiko-noda.jpg",
+    "title": "File:Yoshihiko Noda in 2024 (cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Noukei314",
+    "source": "https://commons.wikimedia.org/wiki/File:Yoshihiko_Noda_in_2024_(cropped).jpg",
+    "bytes": 31490
+  },
+  {
+    "year": 2024,
+    "name": "Nobuyuki Baba",
+    "file": "/cand/2024-nobuyuki-baba.jpg",
+    "title": "File:Nobuyuki Baba on October 23, 2023.jpg",
+    "license": "CC BY 4.0",
+    "credit": "内閣官房内閣広報室",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANobuyuki_Baba_on_October_23%2C_2023.jpg",
+    "bytes": 24601
+  },
+  {
+    "year": 2024,
+    "name": "Yuichiro Tamaki",
+    "file": "/cand/2024-yuichiro-tamaki.jpg",
+    "title": "File:Yuichiro Tamaki 20251112.jpg",
+    "license": "CC BY 4.0",
+    "credit": "Cabinet Public Relations Office of the Cabinet Secretariat",
+    "source": "https://commons.wikimedia.org/wiki/File%3AYuichiro_Tamaki_20251112.jpg",
+    "bytes": 23204
+  },
+  {
+    "year": 2024,
+    "name": "Keiichi Ishii",
+    "file": "/cand/2024-keiichi-ishii.jpg",
+    "title": "File:Keiichi Ishii 20230315teigen komei2.jpg",
+    "license": "CC BY 4.0",
+    "credit": "内閣官房内閣広報室",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKeiichi_Ishii_20230315teigen_komei2.jpg",
+    "bytes": 25516
+  },
+  {
+    "year": 2024,
+    "name": "Tomoko Tamura",
+    "file": "/cand/2024-tomoko-tamura.jpg",
+    "title": "File:Tomoko Tamura 2024-10-26(4) (cropped).jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Noukei314",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATomoko_Tamura_2024-10-26%284%29_%28cropped%29.jpg",
+    "bytes": 31122
+  },
+  {
+    "year": 2024,
+    "name": "Taro Yamamoto",
+    "file": "/cand/2024-taro-yamamoto.jpg",
+    "title": "File:Taro Yamamoto 2025-05-11.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "赤羽霧",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATaro_Yamamoto_2025-05-11.jpg",
+    "bytes": 33088
+  },
+  {
+    "year": 2024,
+    "name": "Sohei Kamiya",
+    "file": "/cand/2024-sohei-kamiya.jpg",
+    "title": "File:神谷宗幣① (cropped).jpg",
+    "license": "CC0",
+    "credit": "Mottinn",
+    "source": "https://commons.wikimedia.org/wiki/File%3A%E7%A5%9E%E8%B0%B7%E5%AE%97%E5%B9%A3%E2%91%A0_%28cropped%29.jpg",
+    "bytes": 25770
+  },
+  {
+    "year": 2024,
+    "name": "Lee Jae-myung",
+    "file": "/cand/2024-lee-jae-myung.jpg",
+    "title": "File:President Lee Jae Myung 20260306.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Republic of Korea/플리커 / 대한민국 청와대",
+    "source": "https://commons.wikimedia.org/wiki/File%3APresident_Lee_Jae_Myung_20260306.jpg",
+    "bytes": 26658
+  },
+  {
+    "year": 2024,
+    "name": "Han Dong-hoon",
+    "file": "/cand/2024-han-dong-hoon.jpg",
+    "title": "File:Han dong hoon 2026.png",
+    "license": "CC BY 4.0",
+    "credit": "엠바고",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHan_dong_hoon_2026.png",
+    "bytes": 14167
+  },
+  {
+    "year": 2024,
+    "name": "Cho Kuk",
+    "file": "/cand/2024-cho-kuk.jpg",
+    "title": "File:Cho Kuk's Portrait (2024.3).png",
+    "license": "CC BY 3.0",
+    "credit": "델리민주 [더불어민주당]",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACho_Kuk%27s_Portrait_%282024.3%29.png",
+    "bytes": 14453
+  },
+  {
+    "year": 2024,
+    "name": "Lee Jun-seok",
+    "file": "/cand/2024-lee-jun-seok.jpg",
+    "title": "File:Lee Jun-seok's Portait (2024.11) (cropped).jpg",
+    "license": "KOGL Type 1",
+    "credit": "National Assembly (South Korea)",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALee_Jun-seok%27s_Portait_%282024.11%29_%28cropped%29.jpg",
+    "bytes": 24734
+  },
+  {
+    "year": 2024,
+    "name": "Yoon Hee-suk",
+    "file": "/cand/2024-yoon-hee-suk.jpg",
+    "title": "File:Yoon hee-sook 2023.png",
+    "license": "CC BY 4.0",
+    "credit": "촛불행동tv",
+    "source": "https://commons.wikimedia.org/wiki/File:Yoon_hee-sook_2023.png",
+    "bytes": 11309
+  },
+  {
+    "year": 2024,
+    "name": "Kim Jun-woo",
+    "file": "/cand/2024-kim-jun-woo.jpg",
+    "title": "File:Kim Jun-woo 2023.png",
+    "license": "CC BY 4.0",
+    "credit": "Democratic Party of Korea",
+    "source": "https://commons.wikimedia.org/wiki/File%3AKim_Jun-woo_2023.png",
+    "bytes": 22486
+  },
+  {
+    "year": 2022,
+    "name": "Benjamin Netanyahu",
+    "file": "/cand/2022-benjamin-netanyahu.jpg",
+    "title": "File:Benjamin Netanyahu, February 2023 (cropped)(b).jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Avi Ohayon",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABenjamin_Netanyahu%2C_February_2023_%28cropped%29%28b%29.jpg",
+    "bytes": 27892
+  },
+  {
+    "year": 2022,
+    "name": "Yair Lapid",
+    "file": "/cand/2022-yair-lapid.jpg",
+    "title": "File:Yair Lapid (D1237-011).jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Avi Ohayon",
+    "source": "https://commons.wikimedia.org/wiki/File%3AYair_Lapid_%28D1237-011%29.jpg",
+    "bytes": 26640
+  },
+  {
+    "year": 2022,
+    "name": "Benny Gantz",
+    "file": "/cand/2022-benny-gantz.jpg",
+    "title": "File:Israeli Minister Benny Gantz at the Department of State in Washington, D.C. on March 5, 2024 (cropped).jpg",
+    "license": "Public domain",
+    "credit": "U.S. Department of State",
+    "source": "https://commons.wikimedia.org/wiki/File%3AIsraeli_Minister_Benny_Gantz_at_the_Department_of_State_in_Washington%2C_D.C._on_March_5%2C_2024_%28cropped%29.jpg",
+    "bytes": 28903
+  },
+  {
+    "year": 2022,
+    "name": "Aryeh Deri",
+    "file": "/cand/2022-aryeh-deri.jpg",
+    "title": "File:אריה דרעי 2.jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "רווח הפקות ©",
+    "source": "https://commons.wikimedia.org/wiki/File%3A%D7%90%D7%A8%D7%99%D7%94_%D7%93%D7%A8%D7%A2%D7%99_2.jpg",
+    "bytes": 31219
+  },
+  {
+    "year": 2022,
+    "name": "Yitzhak Goldknopf",
+    "file": "/cand/2022-yitzhak-goldknopf.jpg",
+    "title": "File:Yitzchak Goldknopf 1.jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Avi Ohayon",
+    "source": "https://commons.wikimedia.org/wiki/File%3AYitzchak_Goldknopf_1.jpg",
+    "bytes": 21352
+  },
+  {
+    "year": 2022,
+    "name": "Bezalel Smotrich",
+    "file": "/cand/2022-bezalel-smotrich.jpg",
+    "title": "File:Bezalel Smotrich.jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Avi Ohayon",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABezalel_Smotrich.jpg",
+    "bytes": 21300
+  },
+  {
+    "year": 2022,
+    "name": "Avigdor Lieberman",
+    "file": "/cand/2022-avigdor-lieberman.jpg",
+    "title": "File:Avigdor Lieberman 2017.jpg",
+    "license": "Public domain",
+    "credit": "Jim Mattis",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAvigdor_Lieberman_2017.jpg",
+    "bytes": 23138
+  },
+  {
+    "year": 2022,
+    "name": "Yair Golan",
+    "file": "/cand/2022-yair-golan.jpg",
+    "title": "File:Yair Golan (SHL 9404) (cropped2).jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Shlomi Amsalem",
+    "source": "https://commons.wikimedia.org/wiki/File%3AYair_Golan_%28SHL_9404%29_%28cropped2%29.jpg",
+    "bytes": 19257
+  },
+  {
+    "year": 2022,
+    "name": "Mansour Abbas",
+    "file": "/cand/2022-mansour-abbas.jpg",
+    "title": "File:Mansour Abbas 2026.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Sharon Gabay",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMansour_Abbas_2026.jpg",
+    "bytes": 19825
+  },
+  {
+    "year": 2022,
+    "name": "Ayman Odeh",
+    "file": "/cand/2022-ayman-odeh.jpg",
+    "title": "File:Ayman Odeh 2021.png",
+    "license": "CC BY-SA 4.0",
+    "credit": "אמיר דיב - Amir Deeb",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAyman_Odeh_2021.png",
+    "bytes": 17429
+  },
+  {
+    "year": 2021,
+    "name": "Dmitry Medvedev",
+    "file": "/cand/2021-dmitry-medvedev.jpg",
+    "title": "File:Dmitry Medvedev (2026-02-06).jpg",
+    "license": "CC BY 4.0",
+    "credit": "Пресс-служба Президента России",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADmitry_Medvedev_%282026-02-06%29.jpg",
+    "bytes": 20415
+  },
+  {
+    "year": 2021,
+    "name": "Gennady Zyuganov",
+    "file": "/cand/2021-gennady-zyuganov.jpg",
+    "title": "File:Gennady Zyuganov (18-09-2025) (3x4 cropped).jpg",
+    "license": "CC BY 4.0",
+    "credit": "Пресс-служба Президента РФ",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGennady_Zyuganov_%2818-09-2025%29_%283x4_cropped%29.jpg",
+    "bytes": 26473
+  },
+  {
+    "year": 2021,
+    "name": "Vladimir Zhirinovsky",
+    "file": "/cand/2021-vladimir-zhirinovsky.jpg",
+    "title": "File:Vladimir Zhirinovsky - Ldpr.ru (cropped).jpg",
+    "license": "CC BY 3.0",
+    "credit": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVladimir_Zhirinovsky_-_Ldpr.ru_%28cropped%29.jpg",
+    "bytes": 22262
+  },
+  {
+    "year": 2021,
+    "name": "Sergey Mironov",
+    "file": "/cand/2021-sergey-mironov.jpg",
+    "title": "File:Миронов Сергей Михайлович 2025 год (cropped).jpg",
+    "license": "CC BY 4.0",
+    "credit": "Svklimkin",
+    "source": "https://commons.wikimedia.org/wiki/File%3A%D0%9C%D0%B8%D1%80%D0%BE%D0%BD%D0%BE%D0%B2_%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B9_%D0%9C%D0%B8%D1%85%D0%B0%D0%B9%D0%BB%D0%BE%D0%B2%D0%B8%D1%87_2025_%D0%B3%D0%BE%D0%B4_%28cropped%29.jpg",
+    "bytes": 20341
+  },
+  {
+    "year": 2021,
+    "name": "Alexey Nechayev",
+    "file": "/cand/2021-alexey-nechayev.jpg",
+    "title": "File:Alexey Nechayev (2026-02-25).jpg",
+    "license": "CC BY 4.0",
+    "credit": "duma.gov.ru",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAlexey_Nechayev_%282026-02-25%29.jpg",
+    "bytes": 26495
+  },
+  {
+    "year": 2026,
+    "name": "Alberto Núñez Feijóo",
+    "file": "/cand/2026-alberto-nunez-feijoo.jpg",
+    "title": "File:ALBERTO NÚÑEZ FEIJÓO.jpg",
+    "license": "CC0",
+    "credit": "Partido Popular PP",
+    "source": "https://commons.wikimedia.org/wiki/File%3AALBERTO_N%C3%9A%C3%91EZ_FEIJ%C3%93O.jpg",
+    "bytes": 24965
+  },
+  {
+    "year": 2026,
+    "name": "Santiago Abascal",
+    "file": "/cand/2026-santiago-abascal.jpg",
+    "title": "File:Santiago Abascal debate electoral 2026 (cropped 2).jpg",
+    "license": "CC0",
+    "credit": "Vox España",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASantiago_Abascal_debate_electoral_2026_%28cropped_2%29.jpg",
+    "bytes": 24523
+  },
+  {
+    "year": 2026,
+    "name": "Ada Colau",
+    "file": "/cand/2026-ada-colau.jpg",
+    "title": "File:Ada Colau 2026 (cropped 2).jpg",
+    "license": "CC0",
+    "credit": "Vox España",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAda_Colau_2026_%28cropped_2%29.jpg",
+    "bytes": 23669
+  },
+  {
+    "year": 2026,
+    "name": "Arnaldo Otegi",
+    "file": "/cand/2026-arnaldo-otegi.jpg",
+    "title": "File:Arnaldo Otegi 2016 (cropped).jpg",
+    "license": "CC BY 2.0",
+    "credit": "Sinn Féin",
+    "source": "https://commons.wikimedia.org/wiki/File%3AArnaldo_Otegi_2016_%28cropped%29.jpg",
+    "bytes": 23394
+  },
+  {
+    "year": 2026,
+    "name": "Aitor Esteban",
+    "file": "/cand/2026-aitor-esteban.jpg",
+    "title": "File:Aitor Esteban 2019 (cropped).jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "EAJ-PNV Gipuzkoa",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAitor_Esteban_2019_%28cropped%29.jpg",
+    "bytes": 24021
+  },
+  {
+    "year": 1932,
+    "name": "Otto Wels",
+    "file": "/cand/1932-otto-wels.jpg",
+    "title": "File:Otto Wels 1932.jpg",
+    "license": "Public domain",
+    "credit": "Deutsches Reich. Reichstag.",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOtto_Wels_1932.jpg",
+    "bytes": 41904
+  },
+  {
+    "year": 1932,
+    "name": "Adolf Hitler",
+    "file": "/cand/1932-adolf-hitler.jpg",
+    "title": "File:Hitler portrait crop (cropped)(2).jpg",
+    "license": "CC BY-SA 3.0 de",
+    "credit": "Heinrich Hoffmann",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHitler_portrait_crop_%28cropped%29%282%29.jpg",
+    "bytes": 22285
+  },
+  {
+    "year": 1932,
+    "name": "Ernst Thälmann",
+    "file": "/cand/1932-ernst-thalmann.jpg",
+    "title": "File:Présidence du Reich Thalmann Alt Crop Edit.png",
+    "license": "Public domain",
+    "credit": "Agence de presse Meurisse",
+    "source": "https://commons.wikimedia.org/wiki/File%3APr%C3%A9sidence_du_Reich_Thalmann_Alt_Crop_Edit.png",
+    "bytes": 20108
+  },
+  {
+    "year": 1932,
+    "name": "Ludwig Kaas",
+    "file": "/cand/1932-ludwig-kaas.jpg",
+    "title": "File:Ludwig Kaas 1928.jpg",
+    "license": "Public domain",
+    "credit": "Deutsches Reich. Reichstag.",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALudwig_Kaas_1928.jpg",
+    "bytes": 38590
+  },
+  {
+    "year": 1932,
+    "name": "Alfred Hugenberg",
+    "file": "/cand/1932-alfred-hugenberg.jpg",
+    "title": "File:AlfredHugenberg1933.jpeg",
+    "license": "Public domain",
+    "credit": "Robert Sennecke",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAlfredHugenberg1933.jpeg",
+    "bytes": 23619
+  },
+  {
+    "year": 1932,
+    "name": "Eduard Dingeldey",
+    "file": "/cand/1932-eduard-dingeldey.jpg",
+    "title": "File:Dingeldey, Eduard.jpg",
+    "license": "Public domain",
+    "credit": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADingeldey%2C_Eduard.jpg",
+    "bytes": 18442
+  },
+  {
+    "year": 1932,
+    "name": "Hermann Dietrich",
+    "file": "/cand/1932-hermann-dietrich.jpg",
+    "title": "File:Bundesarchiv Bild 102-10015, Robert Hermann Dietrich (cropped).jpg",
+    "license": "CC BY-SA 3.0 de",
+    "credit": "UnknownUnknown",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABundesarchiv_Bild_102-10015%2C_Robert_Hermann_Dietrich_%28cropped%29.jpg",
+    "bytes": 16644
+  },
+  {
+    "year": 1924,
+    "name": "Benito Mussolini",
+    "file": "/cand/1924-benito-mussolini.jpg",
+    "title": "File:Benito Mussolini portrait as dictator (retouched).jpg",
+    "license": "Public domain",
+    "credit": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3ABenito_Mussolini_portrait_as_dictator_%28retouched%29.jpg",
+    "bytes": 23574
+  },
+  {
+    "year": 1924,
+    "name": "Giacomo Matteotti",
+    "file": "/cand/1924-giacomo-matteotti.jpg",
+    "title": "File:Giacomo Matteotti 2 (cropped).jpg",
+    "license": "Public domain",
+    "credit": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGiacomo_Matteotti_2_%28cropped%29.jpg",
+    "bytes": 50288
+  },
+  {
+    "year": 1924,
+    "name": "Antonio Gramsci",
+    "file": "/cand/1924-antonio-gramsci.jpg",
+    "title": "File:Gramsci.png",
+    "license": "Public domain",
+    "credit": "Unknown author",
+    "source": "https://commons.wikimedia.org/wiki/File:Gramsci.png",
+    "bytes": 21844
+  },
+  {
+    "year": 1924,
+    "name": "Giovanni Giolitti",
+    "file": "/cand/1924-giovanni-giolitti.jpg",
+    "title": "File:Portrait of Giovanni Giolitti, 1920.jpg",
+    "license": "Public domain",
+    "credit": "Unknown authorUnknown author",
+    "source": "https://commons.wikimedia.org/wiki/File%3APortrait_of_Giovanni_Giolitti%2C_1920.jpg",
+    "bytes": 23733
+  },
+  {
+    "year": 1924,
+    "name": "Eugenio Chiesa",
+    "file": "/cand/1924-eugenio-chiesa.jpg",
+    "title": "File:Eugenio Chiesa.jpg",
+    "license": "Public domain",
+    "credit": "Domenica Sportiva",
+    "source": "https://commons.wikimedia.org/wiki/File%3AEugenio_Chiesa.jpg",
+    "bytes": 21536
   }
 ]

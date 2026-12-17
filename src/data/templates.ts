@@ -11,7 +11,7 @@
 // In each state the two parties named as heirs take over the Democrats' and the Republicans' place
 // (their 2024 strength there), so the map keeps its shape: the left-of-centre major party wins where
 // the Democrats are strong, the right-of-centre one where the Republicans are.
-import type { PartyDef, Vec3 } from "../engine/types.ts";
+import type { Candidate, PartyDef, Ticket, Vec3 } from "../engine/types.ts";
 
 export interface PartyTemplate {
   id: string;
@@ -153,6 +153,117 @@ export const TEMPLATES: PartyTemplate[] = [
     ],
   },
 ];
+
+/** Who led each party at the election this template is built from. The string is also the portrait name. */
+export const TEMPLATE_LEADERS: Record<string, Record<string, string>> = {
+  // 4 July 2024
+  uk: {
+    "uk-lab": "Keir Starmer",
+    "uk-con": "Rishi Sunak",
+    "uk-ref": "Nigel Farage",
+    "uk-ld": "Ed Davey",
+    "uk-grn": "Carla Denyer",
+    "uk-snp": "John Swinney",
+    "uk-pc": "Rhun ap Iorwerth",
+    "uk-dup": "Gavin Robinson",
+  },
+  // 23 February 2025
+  de: {
+    "de-cdu": "Friedrich Merz",
+    "de-spd": "Olaf Scholz",
+    "de-afd": "Alice Weidel",
+    "de-gru": "Robert Habeck",
+    "de-lin": "Jan van Aken",
+    "de-bsw": "Sahra Wagenknecht",
+    "de-fdp": "Christian Lindner",
+    "de-fw": "Hubert Aiwanger",
+  },
+  // 27 October 2024
+  jp: {
+    "jp-ldp": "Shigeru Ishiba",
+    "jp-cdp": "Yoshihiko Noda",
+    "jp-ishin": "Nobuyuki Baba",
+    "jp-dpfp": "Yuichiro Tamaki",
+    "jp-kom": "Keiichi Ishii",
+    "jp-jcp": "Tomoko Tamura",
+    "jp-reiwa": "Taro Yamamoto",
+    "jp-sansei": "Sohei Kamiya",
+  },
+  // 10 April 2024. Justice was then the Green-Justice Party; Kim Jun-woo is the named leader.
+  kr: {
+    "kr-dpk": "Lee Jae-myung",
+    "kr-ppp": "Han Dong-hoon",
+    "kr-rkp": "Cho Kuk",
+    "kr-ref": "Lee Jun-seok",
+    "kr-prog": "Yoon Hee-suk",
+    "kr-jus": "Kim Jun-woo",
+  },
+  // 1 November 2022. The Democrats are the later merger, so the face is Yair Golan, not 2022 Labor.
+  il: {
+    "il-likud": "Benjamin Netanyahu",
+    "il-ya": "Yair Lapid",
+    "il-nu": "Benny Gantz",
+    "il-shas": "Aryeh Deri",
+    "il-utj": "Yitzhak Goldknopf",
+    "il-rz": "Bezalel Smotrich",
+    "il-yb": "Avigdor Lieberman",
+    "il-dem": "Yair Golan",
+    "il-raam": "Mansour Abbas",
+    "il-hadash": "Ayman Odeh",
+  },
+  // 19 September 2021
+  ru: {
+    "ru-ur": "Dmitry Medvedev",
+    "ru-kprf": "Gennady Zyuganov",
+    "ru-ldpr": "Vladimir Zhirinovsky",
+    "ru-sr": "Sergey Mironov",
+    "ru-np": "Alexey Nechayev",
+    "ru-yab": "Nikolai Rybakov",
+  },
+  // 29 November 2026
+  es26: {
+    "es-pp": "Alberto Núñez Feijóo",
+    "es-psoe": "Pedro Sánchez",
+    "es-vox": "Santiago Abascal",
+    "es-salf": "Alvise Pérez",
+    "es-fa": "Ada Colau",
+    "es-erc": "Oriol Junqueras",
+    "es-bildu": "Arnaldo Otegi",
+    "es-junts": "Carles Puigdemont",
+    "es-pnv": "Aitor Esteban",
+  },
+  // July 1932. The DDP had become the German State Party; Hermann Dietrich chaired it.
+  weimar: {
+    "wm-spd": "Otto Wels",
+    "wm-nsdap": "Adolf Hitler",
+    "wm-kpd": "Ernst Thälmann",
+    "wm-z": "Ludwig Kaas",
+    "wm-dnvp": "Alfred Hugenberg",
+    "wm-dvp": "Eduard Dingeldey",
+    "wm-ddp": "Hermann Dietrich",
+    "wm-bvp": "Fritz Schäffer",
+  },
+  // 6 April 1924
+  it24: {
+    "it-ln": "Benito Mussolini",
+    "it-ppi": "Alcide De Gasperi",
+    "it-psu": "Giacomo Matteotti",
+    "it-psi": "Tito Oro Nobili",
+    "it-pcdi": "Antonio Gramsci",
+    "it-lib": "Giovanni Giolitti",
+    "it-pri": "Eugenio Chiesa",
+    "it-pdsi": "Giovanni Antonio Colonna di Cesarò",
+  },
+};
+
+const named = (name: string): Candidate => ({ name, home: null, div: [0, 0, 0] });
+
+/** Leaders for a foreign slate, or nothing for the American parties and the blank slate. */
+export function templateLeaders(id: string): Record<string, Ticket> | undefined {
+  const names = TEMPLATE_LEADERS[id];
+  if (!names) return undefined;
+  return Object.fromEntries(Object.entries(names).map(([party, name]) => [party, { pres: named(name), vp: named("") }]));
+}
 
 /** Each slate's parties under their own names, used when the app is in that country's language. */
 export const NATIVE: Record<string, { lang: string; names: Record<string, [name: string, short: string]> }> = {

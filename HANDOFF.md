@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: portraits, leaders, 3.6.0_1
+
+- Foreign templates now set a party leader (House and Senate). A US election, or switching back to the American slate, clears them. Homes stay empty, so no one gets a home bonus until a real place is filled in.
+- Free, period-leaning portraits for most of those leaders, plus Eric Hass (1952), Georgia Cozzini (a 1974 picture; nothing closer was free) and Harry F. Byrd (the 1930 governor portrait; the 1960s Library of Congress file is restricted). Ross Perot is the photo the owner supplied. I could not match it to a free Commons file, so the credit says supplied.
+- One-colour masks: Labour rose, Conservative tree, CDU bars, and the NSDAP party badge (white knocked out so the party colour fills the ring and the swastika).
+- Still initials, no free portrait: Scott Bradley, George Taylor, Enoch Holtwick, Stephen Emery, Edgar Moorman, Frank S. Regan (only an 1899 picture), Nikolai Rybakov, Pedro Sánchez, Alvise Pérez, Oriol Junqueras, Carles Puigdemont, Fritz Schäffer, Alcide De Gasperi, Tito Oro Nobili, Giovanni Antonio Colonna di Cesarò. Andre Marrou, Nancy Lord and Butch Ware were already as close as a free photo gets.
+- Version 3.6.0_1 so it installs over 3.6 / 3.6.0: npm and Electron `3.6.0-1`, Android versionName `3.6.0_1` versionCode 26, RELEASE_VERSION `3.6.0_1`, desktop user agent `EAApp/3.6.0_1`. What's new is still the 3.6 notes. The native Mac app was not rebuilt (still 3.6.0, build 22). No Windows installer.
+- GitHub release: https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.0_1
+
 ## 2026-12-17 — Grok: 3.6.0 Android and Electron apps
 
 - Pulled main. The offline bundle was still leaving out the world map and the flags, so the Android and desktop apps would have had neither without a network. `mobile/build-web.mjs` now copies `public/w` and `public/flags`.

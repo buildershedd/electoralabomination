@@ -10,7 +10,7 @@ import { Contest } from "./Ballot.tsx";
 import { fmt, nationalBallots, num, pct } from "./util.ts";
 import { lang, localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
-import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { NATIVE, TEMPLATES, templateLeaders } from "../data/templates.ts";
 import { eraParties } from "../data/eras.ts";
 import { decadeOf } from "../data/decades.ts";
 import { commonsUrl, defaultLogo, LOGO_SOURCES } from "../data/logos.ts";
@@ -208,7 +208,7 @@ export function applyPartyTemplate(id: string) {
   if (!tpl) return;
   const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
   // back to American parties: the ones of the scenario's own era
-  if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "ideology" }));
+  if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "ideology", leaders: undefined }));
   else
     update(() => ({
       parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }, id))],
@@ -220,6 +220,8 @@ export function applyPartyTemplate(id: string) {
       // each state's own American party strengths only fit American parties: a foreign slate runs on
       // ideology, with each state placed between its two big parties by its 2024 vote
       baseline: "ideology",
+      // blank has no leaders; a country's slate does. A US year clears them again.
+      leaders: templateLeaders(id),
     }));
 }
 
