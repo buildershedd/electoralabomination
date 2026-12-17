@@ -3,6 +3,18 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: UK constituencies, ideology-only start, office menus, flat/globe work, elections gallery, leaders
+
+- Britain's parishes are cut along the 2024 constituencies (`tools/gen-uk-leans/split.py`, `constituencies.mjs`); MAP_VERSION 3 (`src/engine/legacyMap.ts` migrates v1 and v2 saves). The UK template at 650 uses all 650 real seats (`public/w/ukwk.json`, `sim.ukReal`). Data repo v2 updated.
+- The 2024/2026 starting results are gone: votes always start from the ideology model. State/county/district/precinct leans work in the normal model. Advanced mode's groups are calibrated to the 2024 exit poll (`EXIT_CAL` in `src/data/issues.ts`, refit with `tools/fit-exit-poll.ts`).
+- Main menu: Aero/Metro/Fluent are the 2010/2016/365 office start pages (`backstage`, `start16`, `m365` layouts) and list the template elections too.
+- Flat/globe (`WorldCanvas.tsx`, `worldRef.ts`): black coasts (stroke under a sea-coloured land underlay), zoom-scaled borders, edited-state lines traced as smooth vector lines in lon/lat (`gridChains`), cities/towns/roads from Natural Earth (`public/w/places.json`, `roads.json`, `tools/gen-world/reference.py`, also on data v2), paths cached per view with culling, hover on its own canvas, low-res while moving, full screen. Open places show each precinct's own result; places on the map preload their precincts so every result is a precinct sum.
+- Government templates `wc` (each country a state) and `wu` (unitary) in `govMap.ts`.
+- "Start from a past election" is now a gallery (`src/ui/ElectionGallery.tsx`): US presidential years plus the foreign elections behind the party templates. `applyPartyTemplate` moved out of the Parties component.
+- Party leaders for House/Senate: `Settings.leaders` (ticket shape, share key `ld`), edited with `TicketEditor leaders`, applied in `withTickets` (1.5 pts home). Infobox: leaders, flag by map/template (`public/flags`, user picture under `ib:flag`), country title, world-map results for non-US maps.
+- Known: share keys `customPlaces` and `countyPref` are both "cp" (custom-map links lose their places when read back) — needs a new key with a fallback.
+- Still to do (asked by the owner): a KDE Breeze theme; move everything the Classic view shows into flat/globe so Classic can go; the border editor should look like Classic did.
+
 ## 2026-12-16 — Claude: menu layouts per theme, themed controls, flat/globe edited maps
 
 - Main menu (`src/ui/MainMenu.tsx`): `layoutOf(theme id)` picks a different page build per theme (ballot, cards, paper, glass, fluent, adwaita, material, holo, metro, nerv, terminal, wizard, aqua, aero, blueprint, contrast); CSS in `themes-platform.css` under "3.6 main menu: a different page for each theme".
