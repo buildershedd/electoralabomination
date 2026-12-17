@@ -12,7 +12,7 @@ import { MAP_LEAN, planGroup } from "./defaults.ts";
 import { countyUnits, type GeoData, type Units } from "./geo.ts";
 import { buildPlan, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
-import { borderMap, decodeAssign, editedEntities, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
+import { borderMap, decodeAssign, editedEntities, expandedOwner, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -993,12 +993,12 @@ export class Simulator {
 
   // ── edited borders (see borders.ts) ─────────────────────────────────────────────
   /** the edit in force: its county map and the states in play under it */
-  private bcur: { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null = null;
+  private bcur: { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef>; land: Borders } | null = null;
   private bUnits = new Map<string, { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] } | null>();
   private bPlans = new Map<string, { plan: Plan; units: Units }>();
 
   /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
-  private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef> } | null {
+  private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef>; land: Borders } | null {
     // 3.6: the UK template joins each country into one place (engine/govMap.ts), unless the map was edited by hand
     const sb = s.gov === "uk" && s.chamber === "house" && this.geo && !hasLandEdits(s.borders) ? nationBorders(mapRegion(s), this.geo, this.entities, `${this.worldKey}|${[...customPlaces()].join(",")}`) : s.borders;
     if (!sb || !hasLandEdits(sb) || !this.geo) {
@@ -1021,7 +1021,7 @@ export class Simulator {
     const map = borderMap(this.geo, real, land);
     let list = editedEntities(this.entities, this.geo, map, land, unitsOf, xOf);
     if (sb !== s.borders && sb.renamed) list = list.map((e) => (sb.renamed![e.id]?.name ? { ...e, name: sb.renamed![e.id].name! } : e));
-    this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])) };
+    this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])), land };
     return this.bcur;
   }
 
@@ -1085,12 +1085,26 @@ export class Simulator {
     const hit = this.bUnits.get(key);
     if (hit) return hit;
     const map = this.bcur.map;
+    const land = this.bcur.land;
     const parts: UnitPart[] = [];
-    for (const d of map.donors.get(e.id) ?? []) {
+    // the places it takes land from: US states by their counties and moved precincts; expanded
+    // places (whole, by admin county, or by admin precinct) through their own moves
+    const donors = new Set(map.donors.get(e.id) ?? []);
+    for (const x of this.entities) {
+      if (x.kind !== "expanded") continue;
+      if (x.id === e.id || Object.entries(land.xmoves ?? {}).some(([k, to]) => to === e.id && k.startsWith(`${x.id}:`))) donors.add(x.id);
+    }
+    // the place's own land first, so its own units keep their numbers in the merged list
+    for (const d of [...donors].sort((x, y) => (x === e.id ? -1 : y === e.id ? 1 : x < y ? -1 : 1))) {
       const got = this.plans.get(d, 1, false, null);
       if (!got) return null;
+      const x = this.entities.find((q) => q.id === d)?.kind === "expanded";
       const keep: number[] = [];
-      for (let k = 0; k < got.units.n; k++) if (unitOwner(map, d, k, got.units.county[k]) === e.id) keep.push(k);
+      for (let k = 0; k < got.units.n; k++) {
+        const c = got.units.county[k];
+        const own = x ? expandedOwner(land, d, c <= -2 ? -2 - c : "*", k) : unitOwner(map, d, k, c);
+        if (own === e.id) keep.push(k);
+      }
       if (keep.length) parts.push({ state: d, units: got.units, keep });
     }
     if (!parts.length) return null;
@@ -1101,14 +1115,40 @@ export class Simulator {
     return out;
   }
 
+  /** For a place the UK template joined (England with Cornwall), each unit's real constituency (null: not that case). */
+  private ukRealAssign(eu: { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] }, n: number, s: Settings): Int32Array | null {
+    if (n < 2 || !this.ukReal(s) || !this.realDistricts?.nation) return null;
+    const out = new Int32Array(eu.units.n);
+    const local = new Map<number, number>();
+    for (let i = 0; i < eu.units.n; i++) {
+      const f = eu.from[i];
+      const a = this.realDistricts.nation(eu.parts[f.part].state);
+      if (!a || f.unit >= a.length) return null;
+      const g = a[f.unit];
+      out[i] = local.get(g) ?? local.set(g, local.size).get(g)!;
+    }
+    return local.size === n ? out : null;
+  }
+
   /** A district map for an edited state, drawn here (fair, compact, county lines kept where it can). */
-  private editedPlan(e: EntityDef, n: number): { plan: Plan; units: Units } | null {
+  private editedPlan(e: EntityDef, n: number, s?: Settings): { plan: Plan; units: Units } | null {
     const eu = this.editedUnits(e);
     if (!eu || !this.geo) return null;
-    const key = `B${hashSeed(this.bcur!.key) >>> 0}|${e.id}|${n}`;
+    const real = s ? this.ukRealAssign(eu, n, s) : null;
+    const key = `${real ? "U" : "B"}${hashSeed(this.bcur!.key) >>> 0}|${e.id}|${n}`;
     const hit = this.bPlans.get(key);
     if (hit && hit.units === eu.units) return hit;
-    const plan = n <= 1 ? wholePlan(eu.units, key) : buildPlan(this.geo, eu.units, n, 0, 0, key, 2);
+    let plan: Plan;
+    if (real) {
+      // the UK template: Britain's real constituencies
+      plan = wholePlan(eu.units, key);
+      plan.n = n;
+      plan.district.set(real);
+      plan.pDist.set(real);
+      plan.dPop = new Float64Array(n);
+      for (let i = 0; i < eu.units.n; i++) plan.dPop[real[i]] += eu.units.pop[i];
+      plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: "uk" };
+    } else plan = n <= 1 ? wholePlan(eu.units, key) : buildPlan(this.geo, eu.units, n, 0, 0, key, 2);
     if (this.bPlans.size > 300) this.bPlans.clear();
     const out = { plan, units: eu.units };
     this.bPlans.set(key, out);
@@ -1165,11 +1205,17 @@ export class Simulator {
   }
 
   /** The hand-drawn map for a place, as a plan on these units (null: none, or it no longer fits). */
-  /** 3.6: real constituencies (Germany's, under its template): each precinct's constituency, per place. */
-  realDistricts: { count(id: string): number; assign(id: string): ArrayLike<number> | null } | null = null;
+  /** 3.6: real constituencies (Germany's and Britain's, under their templates): each precinct's
+   *  constituency, per place (`nation`: Britain's numbered across the nation, for joined places). */
+  realDistricts: { count(id: string): number; assign(id: string): ArrayLike<number> | null; nation?(id: string): ArrayLike<number> | null } | null = null;
+  /** The UK template on the UK map at 650 seats, as drawn by the template (not by hand): the real constituencies. */
+  private ukReal(s: Settings): boolean {
+    return s.gov === "uk" && s.chamber === "house" && mapRegion(s) === "uk" && Math.round(s.houseSize) === 650 && !hasLandEdits(s.borders) && !!this.realDistricts;
+  }
   private realPlans = new Map<string, { plan: Plan; units: Units }>();
   private realPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | null {
-    if (s.gov !== "de" || mapRegion(s) !== "de" || !this.realDistricts || this.realDistricts.count(e.id) !== n || n < 2) return null;
+    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s);
+    if (!on || !this.realDistricts || this.realDistricts.count(e.id) !== n || n < 2) return null;
     const raw = this.plans?.loaded?.(e.id);
     const a = this.realDistricts.assign(e.id);
     if (!raw || !a || a.length !== raw.n) return null;
@@ -1183,7 +1229,7 @@ export class Simulator {
     plan.pDist.set(assign);
     plan.dPop = new Float64Array(n);
     for (let i = 0; i < raw.n; i++) plan.dPop[assign[i]] += raw.pop[i];
-    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0 };
+    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "uk" ? "uk" : "de" };
     const out = { plan, units: raw };
     this.realPlans.set(key, out);
     return out;
@@ -1344,6 +1390,17 @@ export class Simulator {
       }
       if (ok) return out;
     }
+    // 3.6: the UK's 650-seat Commons under the UK template: each nation has its real constituencies
+    if (this.ukReal(s) && b && this.realDistricts) {
+      const out: Record<string, number> = {};
+      let tot = 0;
+      for (const e of b.list) if ((e.kind === "state" || e.kind === "expanded") && inRegion("uk", e)) {
+        const k = this.realDistricts.count(e.id);
+        out[e.id] = k;
+        tot += k;
+      }
+      if (tot === 650) return out;
+    }
     const pops = Object.fromEntries(
       (b?.list ?? this.entities).filter((e) => (e.kind === "state" || e.kind === "expanded") && inRegion(mapRegion(s), e)).map((e) => [e.id, e.pop]),
     );
@@ -1433,7 +1490,7 @@ export class Simulator {
     const edited = this.edited(e);
     const mappable = edited || (((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has));
     if (this.geo && this.plans && mappable) {
-      const drawn = edited ? this.editedPlan(e, n) : this.plans.get(e.id, n, real, group);
+      const drawn = edited ? this.editedPlan(e, n, s) : this.plans.get(e.id, n, real, group);
       // a map drawn by hand in the editor wins, while it still fits the state's units and seats
       const hand = drawn && n > 1 ? this.handPlan(e.id, n, drawn.units, s) : null;
       const got = hand ? { plan: hand, units: drawn!.units } : drawn;

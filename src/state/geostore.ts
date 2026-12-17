@@ -569,6 +569,38 @@ export function getWorldGeo(): WorldGeoFeature[] | null {
   return null;
 }
 
+// ── 3.6 Britain's 2024 constituencies (public/w/ukwk.json): each precinct's constituency ──
+// `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland);
+// `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
+let ukwk: { count: Map<string, number>; assign: Map<string, number[]>; nation: Map<string, number[]> } | null = null;
+let ukwkState: "" | "loading" | "failed" = "";
+export function getRealUK(): typeof ukwk {
+  if (ukwk || ukwkState) return ukwk;
+  ukwkState = "loading";
+  dataFetch("w/ukwk.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((t: { assign: Record<string, number[]> }) => {
+      const count = new Map<string, number>();
+      const assign = new Map<string, number[]>();
+      const nation = new Map<string, number[]>();
+      for (const [id, a] of Object.entries(t.assign)) {
+        const local = new Map<number, number>();
+        assign.set(id, a.map((c) => local.get(c) ?? local.set(c, local.size).get(c)!));
+        nation.set(id, a);
+        count.set(id, local.size);
+      }
+      // England's constituencies run into Cornwall: England counts them together
+      count.set("EN", new Set([...(t.assign.EN ?? []), ...(t.assign.CW ?? [])]).size);
+      ukwk = { count, assign, nation };
+      ukwkState = "";
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => {
+      ukwkState = "failed";
+    });
+  return null;
+}
+
 // ── 3.6 Germany's real constituencies (public/w/dewk.json): each precinct's constituency ──
 let dewk: { count: Map<string, number>; assign: Map<string, number[]> } | null = null;
 let dewkState: "" | "loading" | "failed" = "";

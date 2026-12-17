@@ -4,8 +4,9 @@ electionresults.parliament.uk/general-elections/6/candidacies.csv, Open Parliame
 
 Each parish takes its 2024 constituency's left share (Labour, Lib Dem, Green, SNP, Plaid Cymru,
 Sinn Féin, SDLP, Alliance) against the right (Conservative, Reform UK, DUP, UUP, TUV), nudged by
-how crowded it is next to the rest of its constituency. Parishes are matched to constituencies by
-their centre (public/ukc.json). Rewrites the votes in public/p/{EN,CW,SL,WL,NI}.json."""
+how crowded it is next to the rest of its constituency. Each precinct's constituency is in
+public/ukc.json (split.py: parishes that straddle one are cut along its line). Rewrites the votes
+in public/p/{EN,CW,SL,WL,NI}.json."""
 import csv, json, math, os, sys
 from collections import defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

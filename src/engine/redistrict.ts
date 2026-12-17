@@ -54,8 +54,8 @@ export interface PlanStats {
   maxDev: number;
   countiesSplit: number;
   cutEdges: number;
-  /** the real 2024 congressional districts */
-  real?: boolean;
+  /** the real 2024 congressional districts (true), or Britain's or Germany's real constituencies */
+  real?: boolean | "uk" | "de";
 }
 
 /** Largest piece of a precinct, as a share of one district: finer for states

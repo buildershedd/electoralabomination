@@ -14,5 +14,6 @@ export function chooseGov(g: "us" | "uk" | "de") {
 }
 export function govNote(s: Settings): string | null {
   if (s.gov === "de" && regionOf(s) === "de" && s.houseSize === 598) return t("gov.deReal");
+  if (s.gov === "uk" && regionOf(s) === "uk" && s.houseSize === 650) return t("gov.ukReal");
   return null;
 }

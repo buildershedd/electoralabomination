@@ -613,7 +613,9 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   const groupIds = useMemo(() => [...ENTITIES.map((e) => e.id), ...(settings.borders?.added ?? []).map((a) => a.id)], [settings.borders]);
   const planOf = (k: string | null) => getPlan(k) ?? (k ? sim.planByKey(k)?.plan : undefined);
   /** an open state whose land the edit changed (or a new one): drawn from its own merged units */
-  const edSel = !!selected && !!bm?.changed.has(selected);
+  // an edited state drawn from US counties (a place that only joined other expanded places, as the
+  // UK template joins England and Cornwall, is drawn as its own place)
+  const edSel = !!selected && !!bm?.changed.has(selected) && ((bm.counties.get(selected)?.length ?? 0) > 0 || (bm.partial.get(selected)?.length ?? 0) > 0);
   const selFips = selected && !edSel ? ID_TO_FIPS.get(selected) : undefined;
   const isUS = !!selFips && geo.byState.has(selFips);
   // an Expanded-US place with its own precinct-equivalent units
@@ -1081,7 +1083,8 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       if (effView === "districts" && zoomed !== null && plan && zoomed < plan.n) return districtBoxes(plan)[zoomed];
       let r: Rect = [Infinity, Infinity, -Infinity, -Infinity];
       for (const ci of edCounties) {
-        const b = geo.counties[ci].bbox;
+        const b = geo.counties[ci]?.bbox;
+        if (!b) continue;
         r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])];
       }
       return r;

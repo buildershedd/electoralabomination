@@ -94,3 +94,28 @@ test("legacy: a share link keeps its numbering, and an old link without one is m
   assert.deepEqual(Object.keys(getState().settings.precinctDiv!.SL).map(Number).sort((a, b) => a - b), successors("SL", 5));
   assert.ok(unpackSettings(packSettings(got)).mapVersion === MAP_VERSION);
 });
+
+test("legacy: an early-3.6 save's parish divergences land on the pieces the parish was cut into", () => {
+  // a parish cut along a constituency line
+  const before = oldUnitCount("EN", "v2")!;
+  let j = -1;
+  for (let k = 0; k < before && j < 0; k++) if (successors("EN", k, "v2").length > 1) j = k;
+  assert.ok(j >= 0, "some English parish straddled a constituency");
+  const s: Partial<Settings> = { mapVersion: 2, precinctDiv: { EN: { [j]: { D: 3 } } }, borders: { moves: {}, added: [], removed: [], xmoves: { [`EN:${precinctCounty("EN", successors("EN", j, "v2")[0])}.${j}`]: "SL" } } };
+  migrateMap(s);
+  const got = Object.keys(s.precinctDiv!.EN).map(Number).sort((a, b) => a - b);
+  assert.deepEqual(got, successors("EN", j, "v2"));
+  for (const i of got) assert.equal(s.borders!.xmoves![`EN:${precinctCounty("EN", i)}.${i}`], "SL");
+});
+
+test("UK constituencies: every one of the 650 holds precincts, and each precinct has one", () => {
+  const uk = JSON.parse(readFileSync(new URL("../public/w/ukwk.json", import.meta.url), "utf8")) as { names: Record<string, string[]>; assign: Record<string, number[]> };
+  const nation: Record<string, string> = { EN: "EN", CW: "EN", SL: "SL", WL: "WL", NI: "NI" };
+  const held: Record<string, Set<number>> = {};
+  for (const [place, a] of Object.entries(uk.assign)) {
+    assert.equal(a.length, units(place).u.length, `${place}: one constituency per precinct`);
+    for (const c of a) (held[nation[place]] ??= new Set()).add(c);
+  }
+  const total = Object.entries(held).reduce((n, [k, set]) => (assert.equal(set.size, uk.names[k].length, k), n + set.size), 0);
+  assert.equal(total, 650);
+});
