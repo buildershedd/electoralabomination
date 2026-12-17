@@ -186,6 +186,9 @@ function addLand(id: string, whole: boolean) {
   });
 }
 
+/** a phone or tablet: touch is how it's mostly used */
+const PHONE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
 /** `adding`: a click on land that isn't on the map adds it (shift: its whole country). */
 export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean }) {
   const { run, settings } = useContext(RunCtx);
@@ -419,10 +422,12 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     if (pickMode) return;
     const ids = mine.map((f) => String(f.properties?.abbr)).filter((id) => ENT.get(id)?.kind === "expanded" && !getUnits(id));
     let i = 0;
+    // a phone loads one at a time, slower, and only while the map sits still
     const timer = setInterval(() => {
-      for (let n = 0; n < 3 && i < ids.length; n++, i++) ensurePlace(ids[i]);
+      if (PHONE && (drag.current || performance.now() - movedAt.current < 1000)) return;
+      for (let n = 0; n < (PHONE ? 1 : 3) && i < ids.length; n++, i++) ensurePlace(ids[i]);
       if (i >= ids.length) clearInterval(timer);
-    }, 400);
+    }, PHONE ? 900 : 400);
     return () => clearInterval(timer);
   }, [mine, pickMode]);
   const detailSets = useMemo(() => (detail ? { cells: detail.cells.map((d) => d.f), lines: detail.lines } : null), [detail]);
@@ -546,7 +551,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const moving = !!drag.current?.moved || performance.now() - movedAt.current < 240;
     const look = th.map.look;
     // a pixel theme (the terminal) is drawn a canvas pixel a point and shown unsmoothed
-    const full = look?.pixel ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    // a phone (touch first) draws at 1.5 canvas pixels a point at most: its screen is 3× and the
+    // map's fills, at 2× or 3×, are most of each frame
+    const full = look?.pixel ? 1 : Math.min(PHONE ? 1.5 : 2, window.devicePixelRatio || 1);
     // a moving map is drawn at one pixel a point (four times fewer to fill), and sharp once it stops
     const dpr = moving ? Math.min(full, 1) : full;
     const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
