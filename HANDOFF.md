@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: themed world map, Add land, world templates, Mac 3.6.1 prep
+
+- Desktop app + Liquid Glass (wide): no separate title bar; traffic lights in the sidebar corner, the toolbar drags the window (themes-chrome.css).
+- Flat/globe use each theme's `map.look` (coast, border width, graticule, shadow, tint/texture/gloss, pixel).
+- Add land button: click land off the map to add it (shift: whole country); the map becomes custom and the view stays.
+- Main menu: World Government (Unitary) / (Each Country a State) open the world House with gov wu / wc.
+- Perf: framing only when a view starts; a turning globe projects every third point.
+- Mac: Info.plist 3.6.1 build 23 and prepare.sh run; not built yet (the bridge to the owner's Mac is offline). Build with mac/ElectoralAbomination/build.sh.
+
 ## 2026-12-17 — Grok: published v3.6.0_1
 
 - GitHub release [v3.6.0_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.0_1) is commit 4d24d2f, so the watermarked Eric Hass photo is not in the packages. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.0_1, versionCode 26).
