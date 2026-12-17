@@ -775,9 +775,31 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       // the lines between places: thin when the whole world is in view, firmer close in, as wide
       // against the default as the theme's borders are
       const lw = Math.max(0.45, Math.min(1.3, 0.28 * Math.sqrt(ppd))) * ((look?.border ?? 1.2) / 1.2);
+      // only where the holder changes: the places a world government or an edited map joins into
+      // one state are stroked outside their own outline (clipped with the canvas even-odd), so no
+      // line shows between them
       b.strokeStyle = th.map.gap;
       b.lineWidth = lw;
-      b.stroke(all(shown.list));
+      const groups = new Map<string, Feature<Geometry>[]>();
+      for (const f of shown.list) {
+        const h = holderOf(String(f.properties?.abbr));
+        (groups.get(h) ?? groups.set(h, []).get(h)!).push(f);
+      }
+      const singles: Feature<Geometry>[] = [];
+      for (const fs of groups.values()) if (fs.length === 1) singles.push(fs[0]);
+      b.stroke(all(singles));
+      for (const fs of groups.values()) {
+        if (fs.length < 2) continue;
+        const g = all(fs);
+        const out = new Path2D();
+        out.rect(-ox - 10, -oy - 10, cw / dpr + 20, ch / dpr + 20);
+        out.addPath(g);
+        b.save();
+        b.clip(out, "evenodd");
+        b.lineWidth = 2 * lw;
+        b.stroke(g);
+        b.restore();
+      }
       // the edited states' lines, traced where their colours meet
       if (lines) {
         b.lineJoin = "miter";
