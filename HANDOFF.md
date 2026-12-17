@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-16 — Claude: menu layouts per theme, themed controls, flat/globe edited maps
+
+- Main menu (`src/ui/MainMenu.tsx`): `layoutOf(theme id)` picks a different page build per theme (ballot, cards, paper, glass, fluent, adwaita, material, holo, metro, nerv, terminal, wizard, aqua, aero, blueprint, contrast); CSS in `themes-platform.css` under "3.6 main menu: a different page for each theme".
+- Controls: `.btn` is an alias of `.hemi-tools button` in every theme's button lists (`.btn.primary` of `.ballot-foot .primary`, `.mm-prefs select` of `.display select`); use `className="btn"` for a plain push button. Drop-downs, text boxes, check boxes, radios and switches come from tokens per family at the end of `themes-kit.css` (the generator lives outside the repo; edit the tokens there). `.wiz` and `.opt` inputs keep their own drawings.
+- Liquid Glass Mac layout: the sidebar is a floating refracting glass sheet again. Holo is dark only (`holo-light` maps to `holo` for old style files).
+- Flat/globe (`WorldCanvas.tsx`): an edited US map's states are built like the classic map (counties, precincts of split counties), each filled once; lines between them come from a pixel pass (`holderLines`). Hover finds the edited state; the tooltip matches the classic map. Pref `otherLand` (the "Other land" chip) hides land off the map.
+- Still to do: the British parish split for the real UK constituencies (work files in /tmp were lost to the environment; the plan is in the earlier entry).
+
 ## 2026-12-16 — Claude: 3.6 finished (templates, real leans, globe editor, version)
 
 - Old saves convert to 3.6: an Expanded save becomes a custom map of the 3.5 places (`LEGACY_PLACES`); the premade Expanded ("x") district bundles are no longer used (removed from the web artifact, still in the repo).
