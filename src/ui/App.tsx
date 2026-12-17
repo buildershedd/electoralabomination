@@ -185,7 +185,7 @@ export default function App() {
                     <button type="button" role="radio" aria-checked={effLayer === "districts"} onClick={() => setLayer("districts")} disabled={!canDistricts}>{t("map.districts")}</button>
                   </div>
                 )}
-                {settings.advanced && !selected && geoOk && (
+                {!selected && geoOk && (
                   <button
                     type="button"
                     className={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state") ? "px-select on" : "px-select"}

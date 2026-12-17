@@ -355,7 +355,7 @@ export default function StatePanel() {
           ))}
         </div>
       </div>
-      {settings.advanced && <Precincts place={e.id} shares={e.shares} />}
+      <Precincts place={e.id} shares={e.shares} />
       <h4 className="sp-sub">{t("sp.howVoted", { name: e.name })}</h4>
       <table className="sp-table">
         <thead>

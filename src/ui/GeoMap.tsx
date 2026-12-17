@@ -1327,7 +1327,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
   };
 
   const onPick = (id: number) => {
-    if (settings.advanced && selecting) {
+    if (selecting) {
       // same id ranges as the ordinary click below, highest first
       if (selecting === "state" && id < DETAIL0) {
         let st: string | undefined;
@@ -1458,7 +1458,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
           )}
         </div>
       )}
-      {settings.advanced && (
+      {(
         <button
           type="button"
           className={selecting === (effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct") ? "px-select on" : "px-select"}

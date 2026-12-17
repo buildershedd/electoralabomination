@@ -317,11 +317,10 @@ export class Simulator {
     if (!got) return null;
     const P = s.parties.length;
     const ckey = this.countKey(e);
-    const adj = s.advanced
-      ? `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}|${JSON.stringify(s.countyDiv?.[e.id] ?? null)}|${JSON.stringify(s.countyPref?.[e.id] ?? null)}|${JSON.stringify(s.districtDiv?.[e.id] ?? null)}|${JSON.stringify(s.districtPref?.[e.id] ?? null)}`
-      : "";
+    // 3.6: the leans set on states, counties, districts and precincts apply in both models
+    const adj = `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}|${JSON.stringify(s.countyDiv?.[e.id] ?? null)}|${JSON.stringify(s.countyPref?.[e.id] ?? null)}|${JSON.stringify(s.districtDiv?.[e.id] ?? null)}|${JSON.stringify(s.districtPref?.[e.id] ?? null)}`;
     // the same statewide vote, the same precincts and the same round: the same count
-    const dkey = s.advanced && (s.districtDiv?.[e.id] || s.districtPref?.[e.id]) ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : "";
+    const dkey = s.districtDiv?.[e.id] || s.districtPref?.[e.id] ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : "";
     const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? ""]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
@@ -372,7 +371,7 @@ export class Simulator {
       }
     }
     // a precinct, county, or district the user has moved sits that far from the place's share
-    if (s.advanced && (s.precinctDiv?.[e.id] || s.precinctPref?.[e.id] || s.countyDiv?.[e.id] || s.countyPref?.[e.id] || s.districtDiv?.[e.id] || s.districtPref?.[e.id])) {
+    if (s.precinctDiv?.[e.id] || s.precinctPref?.[e.id] || s.countyDiv?.[e.id] || s.countyPref?.[e.id] || s.districtDiv?.[e.id] || s.districtPref?.[e.id]) {
       const divs = s.precinctDiv?.[e.id];
       const prefs = s.precinctPref?.[e.id];
       const cDiv = s.countyDiv?.[e.id];
@@ -803,8 +802,8 @@ export class Simulator {
     const sh = this.fitAreas(e, ideo, s, stateShares, s.advanced ? this.countyComps(ids, geo) : null);
     ids.forEach((ci, q) => {
       let row = Array.from(sh.subarray(q * P, q * P + P), (x) => x * 100);
-      const pts = s.advanced ? s.countyDiv?.[e.id]?.[String(ci)] : undefined;
-      const pref = s.advanced ? s.countyPref?.[e.id]?.[String(ci)] : undefined;
+      const pts = s.countyDiv?.[e.id]?.[String(ci)];
+      const pref = s.countyPref?.[e.id]?.[String(ci)];
       if (pts || pref) {
         let delta: number[] | undefined;
         if (pref?.some((v) => v)) {
@@ -1512,7 +1511,7 @@ export class Simulator {
 
   /** Where a district was given its own divergence and the precinct count didn't already carry it. */
   private stampDistricts(e: EntityDef, shares: number[], s: Settings, list: DistrictResult[]): DistrictResult[] {
-    if (!s.advanced || (!s.districtDiv?.[e.id] && !s.districtPref?.[e.id])) return list;
+    if (!s.districtDiv?.[e.id] && !s.districtPref?.[e.id]) return list;
     const prep = this.model.prepare(e, s);
     const at = this.model.evaluate(prep, [...e.pos]);
     return list.map((d, i) => {
@@ -1581,7 +1580,7 @@ export class Simulator {
     for (const e of entities) {
       // the model's statewide vote, then the precincts' own count of it when they're loaded
       let shares = rawShare.get(e.id) ?? this.modelShares(e, s);
-      if (s.advanced && (s.stateDiv?.[e.id] || s.statePref?.[e.id])) {
+      if (s.stateDiv?.[e.id] || s.statePref?.[e.id]) {
         const pref = s.statePref?.[e.id];
         let delta: number[] | undefined;
         if (pref?.some((v) => v)) {

@@ -287,7 +287,6 @@ export default function Precincts({ place, shares }: { place: string; shares: nu
     if (top < ol.scrollTop) ol.scrollTop = top;
     else if (top + el.offsetHeight > ol.scrollTop + ol.clientHeight) ol.scrollTop = top + el.offsetHeight - ol.clientHeight;
   }, [countyOn, districtOn, precinctOn, q, cq]);
-  if (!s.advanced) return null;
   const query = q.trim().toLowerCase();
   const unitRows = labels.map((name, i) => ({ name, i })).filter((row) => !query || row.name.toLowerCase().includes(query));
   const unitPick = precinctOn !== null && precinctOn >= 0 && precinctOn < labels.length ? { name: labels[precinctOn], i: precinctOn } : undefined;
