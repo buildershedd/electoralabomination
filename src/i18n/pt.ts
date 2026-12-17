@@ -1439,7 +1439,7 @@ export const pt: Catalog = {
   "up.permission": "Permita que o Electoral Abomination instale apps e toque em Atualizar de novo.",
   "rel.title": "Novidades",
   "rel.version": "Você está na versão {version}.",
-  "rel.notes": "Vista de globo adicionada\nO mundo inteiro adicionado\nMenu principal adicionado\nLink do Discord\nModelos de eleições estrangeiras adicionados",
+  "rel.notes": "Removida a vista de mapa clássica\nAdicionar terra: clique numa terra fora do mapa para a adicionar\nGoverno mundial (unitário) e (cada país um estado) no menu principal\nOs mapas plano e de globo seguem o aspeto de cada tema\nFronteiras mais nítidas e mapas mais rápidos\nMapas plano e de globo na app nativa para Mac",
   "rel.ok": "OK",
   "dl.releases": "Baixar nas versões do GitHub",
   "bd.pick": "Escolher um estado",

@@ -1437,7 +1437,7 @@ export const oe: Catalog = {
   "up.permission": "Lǣt Electoral Abomination settan cræftas, and þonne hrīn Nīwian eft.",
   "rel.title": "Hwæt nīwe",
   "rel.version": "Þū eart on ūtgefene {version}.",
-  "rel.notes": "Eorþcyrnelsceawung geīeced\nEall middangeard geīeced\nHēafodgetæl geīeced\nDiscord-bend\nÆllþēodiga cyre bysena geīeced",
+  "rel.notes": "Ealdlic mappsceawung āfyrred\nLand ēacian: cnyle land būtan þǣre mappan tō ēacenne\nMiddangeardes rīce (ān) and (ǣlc eard ān rīce) on þǣm hēafodgetæle\nEfen mappa and eorþcyrnel folgiaþ ǣlces hīwes ansīne\nScearpran mearca and swiftran mappan\nEfen mappa and eorþcyrnel on þǣm Mac-tōle",
   "rel.ok": "Wel",
   "dl.releases": "Hladan of þæm GitHub ūtgifum",
   "bd.pick": "Rīce cēosan",

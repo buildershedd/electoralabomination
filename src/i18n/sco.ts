@@ -1440,7 +1440,7 @@ export const sco: Catalog = {
   "up.permission": "Let Electoral Abomination instaw apps, syne tap Update again.",
   "rel.title": "Whit's new",
   "rel.version": "Ye're on version {version}.",
-  "rel.notes": "Added Globe view\nAdded the entire World\nAdded Main Menu\nDiscord Link\nAdded Foreign Election Templates",
+  "rel.notes": "Taen oot the Classic map view\nEik land: click land aff the map tae pit it on\nWorld Government (Unitary) an (Ilka Kintra a State) in the main menu\nFlat an globe maps follae ilka theme's look\nSherper borders an quicker maps\nFlat an globe maps in the Mac app",
   "rel.ok": "OK",
   "dl.releases": "Doonload fae the GitHub releases",
   "bd.pick": "Wale a state",

@@ -1424,7 +1424,7 @@ export const ko: Catalog = {
   "up.permission": "Electoral Abomination의 앱 설치를 허용한 뒤 업데이트를 다시 누르세요.",
   "rel.title": "새로운 점",
   "rel.version": "버전 {version}입니다.",
-  "rel.notes": "지구본 보기 추가\n전 세계 추가\n메인 메뉴 추가\n디스코드 링크\n외국 선거 템플릿 추가",
+  "rel.notes": "클래식 지도 보기 제거\n땅 추가: 지도 밖의 땅을 클릭해 추가\n메인 메뉴에 세계 정부(단일)와 (각 나라가 주)\n평면 지도와 지구본이 각 테마의 모양을 따름\n더 선명한 경계와 더 빠른 지도\n네이티브 Mac 앱에도 평면 지도와 지구본",
   "rel.ok": "확인",
   "dl.releases": "GitHub 릴리스에서 받기",
   "bd.pick": "주 고르기",

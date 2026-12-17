@@ -1439,7 +1439,7 @@ export const nl: Catalog = {
   "up.permission": "Sta Electoral Abomination toe apps te installeren en tik daarna opnieuw op Bijwerken.",
   "rel.title": "Wat is nieuw",
   "rel.version": "Je gebruikt versie {version}.",
-  "rel.notes": "Globeweergave toegevoegd\nDe hele wereld toegevoegd\nHoofdmenu toegevoegd\nDiscord-link\nSjablonen voor buitenlandse verkiezingen toegevoegd",
+  "rel.notes": "Klassieke kaartweergave verwijderd\nLand toevoegen: klik op land buiten de kaart om het toe te voegen\nWereldregering (eenheidsstaat) en (elk land een staat) in het hoofdmenu\nPlatte kaart en globe volgen het uiterlijk van elk thema\nScherpere grenzen en snellere kaarten\nPlatte kaart en globe in de Mac-app",
   "rel.ok": "OK",
   "dl.releases": "Downloaden via de GitHub-releases",
   "bd.pick": "Een staat kiezen",

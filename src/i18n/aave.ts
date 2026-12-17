@@ -1424,7 +1424,7 @@ export const aave: Catalog = {
   "up.permission": "Let Electoral Abomination install apps, then hit Update again.",
   "rel.title": "What's new",
   "rel.version": "You on version {version}.",
-  "rel.notes": "Added Globe view\nAdded the entire World\nAdded Main Menu\nDiscord Link\nAdded Foreign Election Templates",
+  "rel.notes": "Took out the Classic map view\nAdd land: click land off the map to put it on\nWorld Government (Unitary) and (Each Country a State) in the main menu\nFlat and globe maps follow each theme's look\nSharper borders and faster maps\nFlat and globe maps in the Mac app too",
   "rel.ok": "OK",
   "dl.releases": "Download from the GitHub releases",
   "bd.pick": "Pick a state",

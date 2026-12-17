@@ -1424,7 +1424,7 @@ export const ja: Catalog = {
   "up.permission": "Electoral Abomination にアプリのインストールを許可してから、もう一度「アップデート」をタップしてください。",
   "rel.title": "更新内容",
   "rel.version": "バージョン {version} です。",
-  "rel.notes": "地球儀ビューを追加\n世界全体を追加\nメインメニューを追加\nDiscordリンク\n海外選挙テンプレートを追加",
+  "rel.notes": "クラシック地図表示を削除\n土地を追加：地図外の土地をクリックで追加\nメインメニューに世界政府（単一）と（各国が州）\n平面図と地球儀が各テーマの見た目に\nよりくっきりした境界と高速な地図\nネイティブMacアプリにも平面図と地球儀",
   "rel.ok": "OK",
   "dl.releases": "GitHubのリリースからダウンロード",
   "bd.pick": "州を選ぶ",

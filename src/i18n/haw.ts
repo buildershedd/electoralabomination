@@ -1424,7 +1424,7 @@ export const haw: Catalog = {
   "up.permission": "E ʻae iā Electoral Abomination e hoʻouka i nā polokalamu, a laila kaomi hou iā Hōʻano hou.",
   "rel.title": "He aha ka mea hou",
   "rel.version": "Aia ʻoe ma ka mana {version}.",
-  "rel.notes": "Added Globe view\nAdded the entire World\nAdded Main Menu\nDiscord Link\nAdded Foreign Election Templates",
+  "rel.notes": "Ua wehe ʻia ka ʻike palapala ʻāina Classic\nHoʻohui ʻāina: kaomi i ka ʻāina ma waho o ka palapala e hoʻohui\nAupuni Honua (Hoʻokahi) a me (Kēlā me Kēia ʻĀina he Mokuʻāina) ma ka papa kuhikuhi nui\nHahai nā palapala pālahalaha a me ka poepoe i ke ʻano o kēlā me kēia kumuhana\nNā palena ʻoi aku ka ʻoʻoi a me nā palapala ʻāina wikiwiki\nNā palapala pālahalaha a me ka poepoe ma ka polokalamu Mac",
   "rel.ok": "Hiki",
   "dl.releases": "Kiʻi mai nā hoʻopuka GitHub",
   "bd.pick": "Koho i mokuʻāina",

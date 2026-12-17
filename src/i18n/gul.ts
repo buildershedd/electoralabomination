@@ -1424,7 +1424,7 @@ export const gul: Catalog = {
   "up.permission": "Leh Electoral Abomination install app, den tap Update again.",
   "rel.title": "Wuh new",
   "rel.version": "Oona de pan version {version}.",
-  "rel.notes": "Added Globe view\nAdded the entire World\nAdded Main Menu\nDiscord Link\nAdded Foreign Election Templates",
+  "rel.notes": "Took out de Classic map view\nAdd land: click land off de map fa put um on\nWorld Government (Unitary) an (Ebry Country a State) een de main menu\nFlat an globe map dem follow ebry theme look\nSharper border an quicker map\nFlat an globe map een de Mac app",
   "rel.ok": "OK",
   "dl.releases": "Git um off de GitHub release",
   "bd.pick": "Pick a state",

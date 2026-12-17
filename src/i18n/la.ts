@@ -1438,7 +1438,7 @@ export const la: Catalog = {
   "up.permission": "Sine Electoral Abomination applicationes instituere, deinde Renovare iterum preme.",
   "rel.title": "Quid novi",
   "rel.version": "Editione {version} uteris.",
-  "rel.notes": "Aspectus globi additus\nTotus orbis terrarum additus\nIndex principalis additus\nNexus Discord\nFormae comitiorum externorum additae",
+  "rel.notes": "Aspectus tabulae classicus remotus\nTerram adde: preme terram extra tabulam ut addatur\nRegimen mundi (unum) et (quaeque patria civitas) in indice principali\nTabulae plana et globus speciem cuiusque thematis sequuntur\nFines acriores et tabulae celeriores\nTabulae plana et globus in applicatione Mac",
   "rel.ok": "Fiat",
   "dl.releases": "Ex editionibus GitHub deducere",
   "bd.pick": "Civitatem eligere",
