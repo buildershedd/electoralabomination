@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: the publish button was packing the whole sandbox
+
+- `.vercelignore` is not what this publish reads, and `/workspace` is not a git repo, so `.gitignore` was not applied either. The upload was the preview checkout, the release builds, and the DMGs: several GB, and files over 100MB. That is why ignoring more map folders never unblocked it.
+- `/workspace/.ignore` now has the same exclusions (the walker does read that). The preview checkout lives behind a symlink under `.cache`, which the walk does not enter. A walk of the upload is 486 files, about 13MB, largest file 1.3MB.
+- The site build is still the sandbox app, not the git checkout. Preview is still the git checkout.
+
 ## 2026-12-17 — Grok: publish was over the 512-file cap
 
 - The source upload was about 600 files after the map folders were ignored. The publish stops at 512. `public/cand` (143 portraits) and `docs/` are left out now. The upload is 444 files, about 12MB.
