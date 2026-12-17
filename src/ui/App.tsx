@@ -188,7 +188,7 @@ export default function App() {
                 {!selected && geoOk && (
                   <button
                     type="button"
-                    className={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state") ? "px-select on" : "px-select"}
+                    className={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state") ? "chip px-select on" : "chip px-select"}
                     aria-pressed={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state")}
                     onClick={() => {
                       const kind = effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state";

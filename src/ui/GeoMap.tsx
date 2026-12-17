@@ -1461,7 +1461,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
       {(
         <button
           type="button"
-          className={selecting === (effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct") ? "px-select on" : "px-select"}
+          className={selecting === (effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct") ? "chip px-select on" : "chip px-select"}
           aria-pressed={selecting === (effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct")}
           onClick={() => {
             const kind = effView === "districts" ? "district" : effView === "counties" ? "county" : "precinct";

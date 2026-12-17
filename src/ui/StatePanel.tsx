@@ -233,7 +233,7 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
   return (
     <div className="dlist">
       <div className="dlist-head">
-        <button type="button" className={selecting === "district" ? "px-select on" : "px-select"} aria-pressed={selecting === "district"} onClick={() => setUi({ selecting: selecting === "district" ? null : "district", view: "districts" })}>
+        <button type="button" className={selecting === "district" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "district"} onClick={() => setUi({ selecting: selecting === "district" ? null : "district", view: "districts" })}>
           {t("px.select")}
         </button>
         <label>
