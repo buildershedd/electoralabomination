@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: 3.6.2
+
+- Versions bumped like 3.6.1_1 was (npm/desktop/mobile 3.6.2, Android 3.6.2 / 29, RELEASE_VERSION 3.6.2, EAApp/3.6.2, Mac 3.6.2 build 26); 3.6.2 notes in every catalog.
+- Flat map loops at the sides (paths carry a copy a world over past the date line; a second cull box for the far side; drag keeps the middle within one world). Mac world map loops too.
+- World Government seams: places of one colour fill as one shape (web), each holder fills as one shape (Mac).
+- Native Mac 3.6.2 built on the owner's Mac; mac/release holds the .dmg only (in the owner's Downloads too).
+- Publish failure: read in the side chat; refused before packing, not size. Needs the button's own message.
+
 ## 2026-12-17 — Grok: publish errors, for Claude
 
 The owner still cannot publish. They asked for every error written down so Claude can take it. Nothing below is the app. The button archives `/workspace` (the sandbox), not this git checkout.

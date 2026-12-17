@@ -1,6 +1,6 @@
 # Electoral Abomination for macOS: the built app
 
-`Electoral Abomination 3.6.1_1.dmg` holds the native Mac app, version 3.6.1_1 (build 25), built on
+`Electoral Abomination 3.6.2.dmg` holds the native Mac app, version 3.6.2 (build 26), built on
 the owner's Mac on 17 December 2026: universal (Apple silicon and Intel), macOS 15 or later, with
 the map data, district plans and party symbols inside. It has the flat and globe world maps.
 
