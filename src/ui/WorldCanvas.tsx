@@ -508,10 +508,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   const roads = !pickMode && refs.roads ? getWorldRoads() : null;
   const otherList = useMemo(() => ({ list: feats.filter((f) => !onMap(String(f.properties?.abbr))) }), [feats, onMap]);
   const shown = useMemo(() => ({ list: mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))) }), [mine, land]);
-  // the land, for the coasts: an edited US map's states (drawn from counties) and the states' own
-  // outlines together, so no hairline of sea shows where the counties and the next country's
-  // outline don't quite meet
-  const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...mine, ...(land?.feats ?? [])] }), [otherLand, otherList, land, mine]);
+  // the land, for the coasts: what is drawn (an edited map's states as their counties and precincts
+  // lie, so the coast follows them wherever land was taken away)
+  const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...shown.list, ...(land?.feats ?? [])] }), [otherLand, otherList, land, shown]);
   // a new object whenever anything drawn changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const content = useMemo(() => ({}), [run, th, settings, eff, otherLand, otherList, shown, land, detail, pickMode?.chosen, fill, refs, places, roads, lang, pinyin, inscription]);
@@ -627,15 +626,35 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       // over it, so only the half of the line out over the water shows (and none runs between two
       // places, or along a seam between them)
       const landPath = all(landList.list);
+      const coastW = 2 * Math.max(0.6, Math.min(1.4, 0.34 * Math.sqrt(ppd)));
+      // an edited map's counties and the next country's outline come from different maps and don't
+      // quite meet: the other land is grown by a pixel and a half all round (its coast drawn as far
+      // out), so the hairline between them closes
+      const grow = land && otherLand && otherList.list.length ? 1.5 : 0;
+      const otherPath = otherLand && otherList.list.length ? all(otherList.list) : null;
       b.strokeStyle = "#000";
-      b.lineWidth = 2 * Math.max(0.6, Math.min(1.4, 0.34 * Math.sqrt(ppd)));
+      b.lineWidth = coastW;
       b.stroke(landPath);
+      if (grow && otherPath) {
+        b.lineWidth = coastW + 2 * grow;
+        b.stroke(otherPath);
+      }
       b.fillStyle = sea;
       b.fill(landPath);
+      if (grow && otherPath) {
+        b.strokeStyle = sea;
+        b.lineWidth = 2 * grow;
+        b.stroke(otherPath);
+      }
       // land that isn't on this map (unless it's switched off), as one shape
-      if (otherLand && otherList.list.length) {
+      if (otherPath) {
         b.fillStyle = th.map.fadedTile;
-        b.fill(all(otherList.list));
+        b.fill(otherPath);
+        if (grow) {
+          b.strokeStyle = th.map.fadedTile;
+          b.lineWidth = 2 * grow;
+          b.stroke(otherPath);
+        }
       }
       // an edited US map: each state's land, filled once
       if (land)
