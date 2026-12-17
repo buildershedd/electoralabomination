@@ -286,10 +286,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const otherLand = usePrefs().otherLand !== false || !!pickMode || !!onPlace;
   // what the pointer can find: the places on the map (the edited US as its states)
   const pickItems = useMemo(() => {
+    // the border editor picks the places themselves (a click gives the place under it, whoever holds
+    // it now, or nobody); elsewhere an edited map's states are picked as they're drawn
+    if (editMap) return mine.map((f) => ({ id: String(f.properties?.abbr), f }));
     const out = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
     if (land) land.ids.forEach((id, i) => out.push({ id, f: land.feats[i] }));
     return out;
-  }, [mine, land]);
+  }, [mine, land, editMap]);
 
   // a new region or mode starts framed on the region's places
   const selFeat = !pickMode && !onPlace && selected ? (land?.byId.get(selected) ?? feats.find((f) => f.properties?.abbr === selected)) : undefined;
