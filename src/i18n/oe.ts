@@ -1437,7 +1437,7 @@ export const oe: Catalog = {
   "up.permission": "Lǣt Electoral Abomination settan cræftas, and þonne hrīn Nīwian eft.",
   "rel.title": "Hwæt nīwe",
   "rel.version": "Þū eart on ūtgefene {version}.",
-  "rel.notes": "Eall middangeard: ceos mappan on þǣm nīwan hēafodgetæle oþþe wyrc þīne āgene. Flat and eorþcleot ansīen, and se gemǣrwrītere on eorþcleote. Rīces bysena: US, UK (nān rīces gemǣre) and Germānia (healf of getalum, mid sōþum scīrum). Brytene cēosstōwa sindon nū sōcna. Nīwe hīwas: GTK and Fallout Terminal.",
+  "rel.notes": "Eorþcyrnelsceawung geīeced\nEall middangeard geīeced\nHēafodgetæl geīeced\nDiscord-bend\nÆllþēodiga cyre bysena geīeced",
   "rel.ok": "Wel",
   "dl.releases": "Hladan of þæm GitHub ūtgifum",
   "bd.pick": "Rīce cēosan",

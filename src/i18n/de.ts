@@ -1436,7 +1436,7 @@ export const de: Catalog = {
   "up.permission": "Erlauben Sie Electoral Abomination, Apps zu installieren, und tippen Sie dann erneut auf Aktualisieren.",
   "rel.title": "Was neu ist",
   "rel.version": "Sie sind auf Version {version}.",
-  "rel.notes": "Die ganze Welt: wähle eine Karte im neuen Hauptmenü (USA, Vereinigtes Königreich, Deutschland, Nordamerika, EU, China, Weltregierung) oder baue deine eigene. Flache und Globus-Ansicht, und der Grenzeditor auf einem Globus. Regierungsvorlagen: USA, Vereinigtes Königreich (keine Staatsgrenzen) und Deutschland (halb über Listen, mit den echten Wahlkreisen). Britische Wahlbezirke sind jetzt Gemeinden; Großbritannien, Deutschland und die EU neigen nach ihren letzten Wahlen. Neue Designs: GTK und Fallout Terminal als Stildatei; Liquid Glass und Fluent folgen dem Mac- und Windows-Layout.",
+  "rel.notes": "Globusansicht hinzugefügt\nDie ganze Welt hinzugefügt\nHauptmenü hinzugefügt\nDiscord-Link\nVorlagen für ausländische Wahlen hinzugefügt",
   "rel.ok": "OK",
   "dl.releases": "Von den GitHub-Releases herunterladen",
   "bd.pick": "Staat wählen",

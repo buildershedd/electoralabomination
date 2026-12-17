@@ -1424,7 +1424,7 @@ export const ko: Catalog = {
   "up.permission": "Electoral Abomination의 앱 설치를 허용한 뒤 업데이트를 다시 누르세요.",
   "rel.title": "새로운 점",
   "rel.version": "버전 {version}입니다.",
-  "rel.notes": "전 세계: 새 메인 메뉴에서 지도를 고르거나(미국, 영국, 독일, 북아메리카, EU, 중국, 세계 정부) 직접 만드세요. 평면과 지구본 보기, 지구본 위의 경계 편집기. 정부 템플릿: 미국, 영국(주 경계 없음), 독일(절반은 명부, 실제 선거구). 영국 투표구는 이제 교구이며, 영국·독일·EU는 최근 선거를 따릅니다. 새 테마: GTK, 스타일 파일 Fallout Terminal. Liquid Glass와 Fluent는 Mac과 Windows 배치를 따릅니다.",
+  "rel.notes": "지구본 보기 추가\n전 세계 추가\n메인 메뉴 추가\n디스코드 링크\n외국 선거 템플릿 추가",
   "rel.ok": "확인",
   "dl.releases": "GitHub 릴리스에서 받기",
   "bd.pick": "주 고르기",

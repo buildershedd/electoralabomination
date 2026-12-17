@@ -1436,7 +1436,7 @@ export const es: Catalog = {
   "up.permission": "Permite que Electoral Abomination instale aplicaciones y vuelve a tocar Actualizar.",
   "rel.title": "Novedades",
   "rel.version": "Estás en la versión {version}.",
-  "rel.notes": "El mundo entero: elige un mapa en el nuevo menú principal (EE. UU., Reino Unido, Alemania, América del Norte, UE, China, Gobierno mundial) o crea el tuyo. Vistas plana y de globo, y el editor de fronteras en un globo. Plantillas de gobierno: EE. UU., Reino Unido (sin fronteras estatales) y Alemania (la mitad por listas, con las circunscripciones reales). Los precintos británicos ahora son parroquias, y Gran Bretaña, Alemania y la UE se inclinan según sus últimas elecciones. Temas nuevos: GTK, y Fallout Terminal como archivo de estilo; Liquid Glass y Fluent siguen los diseños de Mac y Windows.",
+  "rel.notes": "Vista de globo añadida\nAñadido el mundo entero\nMenú principal añadido\nEnlace de Discord\nPlantillas de elecciones extranjeras añadidas",
   "rel.ok": "Aceptar",
   "dl.releases": "Descargar desde las versiones de GitHub",
   "bd.pick": "Elegir un estado",

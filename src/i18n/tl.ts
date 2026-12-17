@@ -1424,7 +1424,7 @@ export const tl: Catalog = {
   "up.permission": "Payagan ang Electoral Abomination na mag-install ng apps, saka i-tap muli ang I-update.",
   "rel.title": "Ano ang bago",
   "rel.version": "Nasa bersyon {version} ka.",
-  "rel.notes": "Ang buong mundo: pumili ng mapa sa bagong pangunahing menu (Amerika, UK, Alemanya, Hilagang Amerika, EU, Tsina, Pamahalaang Pandaigdig) o gumawa ng sarili. Patag at globong tanaw, at ang editor ng hangganan sa globo. Mga template ng pamahalaan: Amerika, UK (walang hangganan ng estado) at Alemanya (kalahati mula sa listahan, totoong distrito). Ang mga presinto ng Britanya ay mga parokya na; ang Britanya, Alemanya at EU ay batay sa huling halalan. Bagong tema: GTK, at Fallout Terminal bilang style file.",
+  "rel.notes": "Idinagdag ang Globe view\nIdinagdag ang buong Mundo\nIdinagdag ang Main Menu\nDiscord Link\nIdinagdag ang mga template ng halalan sa ibang bansa",
   "rel.ok": "OK",
   "dl.releases": "I-download mula sa mga release sa GitHub",
   "bd.pick": "Pumili ng estado",

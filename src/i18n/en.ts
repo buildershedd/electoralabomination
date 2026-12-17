@@ -1479,7 +1479,7 @@ export const en = {
   "up.permission": "Allow Electoral Abomination to install apps, then tap Update again.",
   "rel.title": "What's new",
   "rel.version": "You're on version {version}.",
-  "rel.notes": "The whole world: pick a map from the new main menu (United States, United Kingdom, Germany, North America, European Union, China, World Government) or make your own. Flat and globe views, and the borders editor on a globe. Government templates: US, UK (no state lines) and Germany (half from party lists, with Germany's real constituencies). Britain's precincts are now parishes, and Britain, Germany and the EU lean by their latest elections. New themes: GTK, and Fallout Terminal as a style file; Liquid Glass and Fluent now follow the Mac and Windows layouts.",
+  "rel.notes": "Added Globe view\nAdded the entire World\nAdded Main Menu\nDiscord Link\nAdded Foreign Election Templates",
   "rel.ok": "OK",
   "dl.releases": "Download from the GitHub releases",
   "bd.pick": "Pick a state",

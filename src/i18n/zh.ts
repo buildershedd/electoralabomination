@@ -1455,7 +1455,7 @@ export const zh: Catalog = {
   "up.permission": "请允许 Electoral Abomination 安装应用，然后再次点按“更新”。",
   "rel.title": "更新说明",
   "rel.version": "你正在使用版本 {version}。",
-  "rel.notes": "全世界：在新的主菜单选一张地图（美国、英国、德国、北美洲、欧盟、中国、世界政府），或者自己做。平面和地球仪视图，地球仪上的边界编辑器。政府模板：美国、英国（没有州界）和德国（一半按名单，用真实选区）。英国的选区现在是教区；英国、德国和欧盟按最近的选举倾向。新主题：GTK，以及作为样式文件的Fallout Terminal；Liquid Glass和Fluent跟随Mac和Windows的布局。",
+  "rel.notes": "新增地球视图\n新增整个世界\n新增主菜单\nDiscord链接\n新增外国选举模板",
   "rel.ok": "好",
   "dl.releases": "从 GitHub 发布页下载",
   "bd.pick": "选择州",

@@ -1424,7 +1424,7 @@ export const py: Catalog = {
   "up.permission": "Qǐng yǔn xǔ Electoral Abomination ān zhuāng yìng yòng, rán hòu zài cì diǎn àn “gēng xīn”.",
   "rel.title": "Gēng xīn shuō míng",
   "rel.version": "Nǐ zhèng zài shǐ yòng bǎn běn {version}.",
-  "rel.notes": "Quán shì jiè: zài xīn de zhǔ cài dān xuǎn yī zhāng dì tú (měi guó, yīng guó, dé guó, běi měi zhōu, ōu méng, zhōng guó, shì jiè zhèng fǔ), huò zhě zì jǐ zuò. Píng miàn hé dì qiú yí shì tú, dì qiú yí shàng de biān jiè biān jí qì. Zhèng fǔ mó bǎn: měi guó, yīng guó (méi yǒu zhōu jiè) hé dé guó (yī bàn àn míng dān, yòng zhēn shí xuǎn qū). Xīn zhǔ tí: GTK, yǐ jí zuò wéi yàng shì wén jiàn de Fallout Terminal.",
+  "rel.notes": "Xīn zēng dì qiú shì tú\nXīn zēng zhěng gè shì jiè\nXīn zēng zhǔ cài dān\nDiscord liàn jiē\nXīn zēng wài guó xuǎn jǔ mó bǎn",
   "rel.ok": "Hǎo",
   "dl.releases": "Cóng GitHub fā bù yè xià zài",
   "bd.pick": "Xuǎn zé zhōu",
