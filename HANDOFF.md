@@ -10,7 +10,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Add land button: click land off the map to add it (shift: whole country); the map becomes custom and the view stays.
 - Main menu: World Government (Unitary) / (Each Country a State) open the world House with gov wu / wc.
 - Perf: framing only when a view starts; a turning globe projects every third point.
-- Mac: Info.plist 3.6.1 build 23 and prepare.sh run; not built yet (the bridge to the owner's Mac is offline). Build with mac/ElectoralAbomination/build.sh.
+- Mac: native app 3.6.1 build 23 built on the owner's Mac (universal, ~/src/ea-mac-3.6.1); mac/release zip updated. Grok: please ship it with 3.6.1.
 
 ## 2026-12-17 — Grok: published v3.6.0_1
 
