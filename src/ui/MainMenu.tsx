@@ -21,6 +21,7 @@ import { useTheme } from "../state/prefs.ts";
 import { seaColor } from "../theme/themes.ts";
 import { update } from "../state/store.ts";
 import { chooseRegion } from "./Ballot.tsx";
+import { chooseGov } from "./gov.ts";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
@@ -31,10 +32,13 @@ const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state").map((e) => 
 export const DISCORD = "https://discord.gg/9rtue9q8xJ";
 const RELEASES = "https://github.com/buildershedd/electoralabomination/releases";
 
-type Choice = Region | "custom";
-const CHOICES: Choice[] = [...REGIONS, "custom"];
-const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : t(`region.${c}` as Key));
-const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : t(`region.${c}.d` as Key));
+// the two world governments are templates on the world map: one state (every seat drawn across
+// the whole world) or every country a state
+type Choice = Region | "custom" | "wgu" | "wgc";
+const CHOICES: Choice[] = [...REGIONS, "wgu", "wgc", "custom"];
+const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" : c);
+const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
+const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
 type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast";
 function layoutOf(id: string): Layout {
@@ -62,7 +66,7 @@ export function rewound(f: WorldGeoFeature): Feature<Geometry> {
 
 /** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint.
  *  `places` names the places itself (a country of the world map); `fills` colours each place (a result). */
-export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels }: { region: Choice; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean; places?: ReadonlySet<string>; fills?: (id: string) => string | undefined; lines?: string; labels?: (id: string) => string | undefined }) {
+export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels }: { region: Region; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean; places?: ReadonlySet<string>; fills?: (id: string) => string | undefined; lines?: string; labels?: (id: string) => string | undefined }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const th = useTheme();
   useEffect(() => {
@@ -202,7 +206,13 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
 
   const go = (c: Choice) => {
     if (c === "custom") return setPicking(true);
-    chooseRegion(c);
+    chooseRegion(regionFor(c));
+    // a world government is the House drawn by its rule; any other map drops one
+    if (c === "wgu" || c === "wgc") {
+      update({ chamber: "house" });
+      chooseGov(c === "wgu" ? "wu" : "wc");
+    } else
+      update((st) => (st.gov === "wu" || st.gov === "wc" ? { gov: undefined } : {}));
     onClose();
   };
   const toggle = (id: string, whole: boolean) =>
@@ -231,7 +241,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     onClose();
   };
   const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...page} w={w} h={h} />;
-  const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={c} feats={feats} {...page} {...o} />;
+  const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={regionFor(c)} feats={feats} {...page} {...o} />;
 
   // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
   useEffect(() => {
