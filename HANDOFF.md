@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: the built site was still too big to publish
+
+- Ignoring `public/w` got the source upload under 100MB (about 16MB). The production build still copied `public/m`, `mb`, `g`, `p`, `xd`, `h` and `w` into `.vercel/output`, so the deploy itself was about 434MB and 7,400 files. `npm run build` now deletes those folders from the output. They stay in the repo for the apps and for local use, and the site still loads them from the data repo. After the strip the output is about 21MB and 313 files.
+
 ## 2026-12-17 — Grok: publish was 3MB over the limit
 
 - The world files in `public/w` (about 84MB) were still in the Vercel upload. With them, the upload was about 103MB, over the 100MB limit, so publish was refused. `.vercelignore` now leaves out `/public/w` as well. Those files are already on the data repo at `v2/w/` (all 36 of them), and the site fetches that copy first. The files stay in the repo for the apps and for local use.
