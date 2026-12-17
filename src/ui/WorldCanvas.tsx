@@ -7,60 +7,147 @@ import { geoArea, geoBounds, geoCentroid, geoGraticule10, geoMercator, geoOrthog
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionOf, regionPlaces } from "../data/regions.ts";
-import { expandedOwner } from "../engine/borders.ts";
+import { expandedOwner, unitOwner, type BorderMap } from "../engine/borders.ts";
 import { placeName, t } from "../i18n/core.ts";
-import { getAdmin, getPlan, getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
+import { getAdmin, getPlan, getShapePolys, getShapes, getUnits, getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
 import { useApp } from "../state/store.ts";
 import { toLonLat } from "./placeSpace.ts";
-import { mesh } from "../engine/topojson.ts";
 import { geoAlbersUsa } from "d3-geo";
 import type { GeoData } from "../engine/geo.ts";
 
-// ── an edited US map: the counties (in longitude and latitude) and the lines between edited states ──
+// ── an edited US map: each state's land in longitude and latitude, as the classic map draws it ──
+// whole counties, and where precincts moved a county is split, the precincts each state holds
 const USA_PROJ = geoAlbersUsa().scale(1300).translate([487.5, 305]);
 const usInv = (x: number, y: number) => USA_PROJ.invert!([x, y]) as [number, number] | null;
-let countyCache: { geo: GeoData; feats: (Feature<Geometry> | null)[] } | null = null;
-function countyFeatures(geo: GeoData): (Feature<Geometry> | null)[] {
-  if (countyCache?.geo === geo) return countyCache.feats;
-  const feats = geo.counties.map((c) => {
-    const polys: number[][][][] = [];
-    for (const poly of c.polys) {
-      const ring = poly[0];
-      const pts: number[][] = [];
-      for (const [x, y] of ring as number[][]) {
-        const ll = usInv(x, y);
-        if (ll) pts.push(ll);
-      }
-      if (pts.length < 3) continue;
-      pts.push(pts[0]);
-      let r = pts;
-      if (geoArea({ type: "Polygon", coordinates: [r] }) > 2 * Math.PI) r = pts.slice().reverse();
-      polys.push([r]);
+/** A polygon in map units to longitude and latitude, wound for d3 (outside clockwise, holes the other way). */
+function llPoly(poly: readonly (readonly number[])[][]): number[][][] | null {
+  const out: number[][][] = [];
+  for (let j = 0; j < poly.length; j++) {
+    const pts: number[][] = [];
+    for (const [x, y] of poly[j]) {
+      const ll = usInv(x, y);
+      if (ll) pts.push(ll);
     }
-    return polys.length ? ({ type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: polys } } as Feature<Geometry>) : null;
-  });
-  countyCache = { geo, feats };
-  return feats;
+    if (pts.length < 3) {
+      if (j === 0) return null;
+      continue;
+    }
+    const [f, l] = [pts[0], pts[pts.length - 1]];
+    if (f[0] !== l[0] || f[1] !== l[1]) pts.push(f);
+    const big = geoArea({ type: "Polygon", coordinates: [pts] }) > 2 * Math.PI;
+    if (j === 0 ? big : !big) pts.reverse();
+    out.push(pts);
+  }
+  return out;
 }
-function editedLines(geo: GeoData, stateOf: readonly (string | null)[]): Feature<Geometry> {
-  const topo = geo.topo as { objects: { counties: unknown } };
-  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
-  const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
-  const m = mesh(topo, topo.objects.counties, (a: { id: string }, b: { id: string }) => a !== b && owner(a) !== owner(b)) as { coordinates: number[][][] };
-  const lines = m.coordinates.map((l) => l.map(([x, y]) => usInv(x, y)).filter((p): p is [number, number] => !!p)).filter((l) => l.length > 1);
-  return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: lines } };
+let countyCache: { geo: GeoData; polys: number[][][][][] } | null = null;
+function countyPolys(geo: GeoData): number[][][][][] {
+  if (countyCache?.geo === geo) return countyCache.polys;
+  const polys = geo.counties.map((c) => c.polys.map((p) => llPoly(p as number[][][])).filter((p): p is number[][][] => !!p));
+  countyCache = { geo, polys };
+  return polys;
+}
+const precinctLL = new Map<string, Map<number, number[][][][]>>();
+function precinctPolys(home: string, gi: number, all: readonly (readonly (readonly (readonly number[])[])[])[][]): number[][][][] {
+  const m = precinctLL.get(home) ?? precinctLL.set(home, new Map()).get(home)!;
+  const hit = m.get(gi);
+  if (hit) return hit;
+  const out = (all[gi] ?? []).map((p) => llPoly(p as number[][][])).filter((p): p is number[][][] => !!p);
+  m.set(gi, out);
+  return out;
+}
+interface HolderLand {
+  /** the states on the map, and each one's land (one feature, so it fills without seams) */
+  ids: string[];
+  feats: Feature<Geometry>[];
+  byId: Map<string, Feature<Geometry>>;
+  /** some precincts' shapes are still loading (their counties go whole to the county's state) */
+  pending: boolean;
+}
+function holderLand(geo: GeoData, bm: BorderMap): HolderLand {
+  const cp = countyPolys(geo);
+  const land = new Map<string, number[][][][]>();
+  const add = (id: string, ps: number[][][][]) => {
+    const l = land.get(id) ?? land.set(id, []).get(id)!;
+    for (const p of ps) l.push(p);
+  };
+  const split = new Set<number>();
+  let pending = false;
+  for (const [home, moved] of bm.pmoves) {
+    const u = getUnits(home);
+    getShapes(home);
+    const all = getShapePolys(home);
+    if (!u || !all) {
+      pending = true;
+      continue;
+    }
+    const touched = new Set<number>();
+    for (const k of moved.keys()) if (k < u.n) touched.add(u.county[k]);
+    const unitsOf = new Map<number, number[]>();
+    for (let k = 0; k < u.n; k++) if (touched.has(u.county[k])) (unitsOf.get(u.county[k]) ?? unitsOf.set(u.county[k], []).get(u.county[k])!).push(k);
+    for (const [ci, ks] of unitsOf) {
+      const owners = new Set(ks.map((k) => unitOwner(bm, home, k, ci) ?? ""));
+      if (owners.size === 1 && owners.has(bm.stateOf[ci] ?? "")) continue;
+      split.add(ci);
+      for (const k of ks) {
+        const own = unitOwner(bm, home, k, ci);
+        if (own && u.geom[k] >= 0) add(own, precinctPolys(home, u.geom[k], all));
+      }
+    }
+  }
+  bm.stateOf.forEach((own, ci) => {
+    if (own && !split.has(ci)) add(own, cp[ci]);
+  });
+  const ids = [...land.keys()];
+  const feats = ids.map((id) => ({ type: "Feature", properties: { abbr: id }, geometry: { type: "MultiPolygon", coordinates: land.get(id)! } }) as Feature<Geometry>);
+  return { ids, feats, byId: new Map(ids.map((id, i) => [id, feats[i]])), pending };
 }
 import { useTheme } from "../state/prefs.ts";
+import { decadeOf } from "../data/decades.ts";
+import { statusOf } from "../data/expandedDecades.ts";
+import { ResultTable } from "./ResultTable.tsx";
+import type { Key } from "../i18n/core.ts";
 import { select } from "../state/store.ts";
 import { inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
 import { entityFill } from "./GeoMap.tsx";
 import { decodeId, encodeId } from "./mapdraw.ts";
-import { colorOf, pct } from "./util.ts";
+import { colorOf, fmt, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
 
 export type WorldMode = "flat" | "globe";
+
+/** The states' colours on the line-finding canvas: seven levels a channel, so a pixel blended from
+ *  two of them lands between levels and is known for a blend, not taken for a third state. */
+const LV = [0, 42, 85, 127, 170, 212, 255];
+const rasterColor = (i: number) => `rgb(${LV[i % 7]},${LV[Math.floor(i / 7) % 7]},${LV[Math.floor(i / 49) % 7]})`;
+const LEVEL = (() => {
+  const a = new Int8Array(256).fill(-1);
+  LV.forEach((v, i) => {
+    for (let c = Math.max(0, v - 5); c <= Math.min(255, v + 5); c++) a[c] = i;
+  });
+  return a;
+})();
+
+/** A CSS colour as a pixel word for ImageData (little-endian RGBA). */
+const words = new Map<string, number>();
+function rgbaWord(css: string): number {
+  const hit = words.get(css);
+  if (hit !== undefined) return hit;
+  const c = document.createElement("canvas");
+  c.width = c.height = 1;
+  const x = c.getContext("2d", { willReadFrequently: true });
+  let v = 0xff000000;
+  if (x) {
+    x.fillStyle = css;
+    x.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = x.getImageData(0, 0, 1, 1).data;
+    v = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  }
+  words.set(css, v);
+  return v;
+}
 
 const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state" || e.kind === "district").map((e) => e.id));
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
@@ -120,8 +207,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     if (!el) return;
     const measure = () => {
       const W = el.clientWidth || 800;
-      // fill the box a theme gives the map (some set its height), else a height from the width
-      const H = Math.max(Math.round(Math.max(320, Math.min(window.innerHeight * 0.7, W * (mode === "globe" ? 0.78 : 0.56)))), el.clientHeight > 40 ? el.clientHeight - 2 : 0);
+      // fill the box a theme gives the map (some set its height), else a height from the width; the
+      // canvas lies over the box, so its own size never feeds back into the box's
+      const base = Math.round(Math.max(320, Math.min(window.innerHeight * 0.7, W * (mode === "globe" ? 0.78 : 0.56))));
+      el.style.minHeight = `${base}px`;
+      const H = Math.max(base, el.clientHeight);
       setSize((s) => (s.W === W && s.H === H ? s : { W, H }));
     };
     measure();
@@ -130,8 +220,24 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     return () => ro.disconnect();
   }, [mode]);
 
+  // an edited map (or the UK template) moves land between places: each place is shown in the colour
+  // of the place that holds most of it now, so merged and renamed states don't go grey
+  const eff = useMemo(() => sim.effectiveBorders(settings), [settings, run]);
+  const bmap = useMemo(() => sim.borderMapFor(settings), [settings, run]);
+  // an edited US map: the states' land as the classic map draws it (counties, and precincts where
+  // they moved), each state filled once; the lines between them are found on the drawn map
+  const usEdit = !pickMode && !fill && !!bmap && !!geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const land = useMemo(() => (usEdit ? holderLand(geoData!, bmap!) : null), [usEdit, bmap, g.version]);
+  // what the pointer can find: the places on the map (the edited US as its states)
+  const pickItems = useMemo(() => {
+    const out = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
+    if (land) land.ids.forEach((id, i) => out.push({ id, f: land.feats[i] }));
+    return out;
+  }, [mine, land]);
+
   // a new region or mode starts framed on the region's places
-  const selFeat = !pickMode && !onPlace && selected ? feats.find((f) => f.properties?.abbr === selected) : undefined;
+  const selFeat = !pickMode && !onPlace && selected ? (land?.byId.get(selected) ?? feats.find((f) => f.properties?.abbr === selected)) : undefined;
   const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}|${selFeat ? selected : ""}`;
   const lastFit = useRef("");
   if (lastFit.current !== fitKey && mine.length) {
@@ -178,10 +284,6 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     return p.scale(v.k).translate([v.dx, v.dy]);
   };
 
-  // an edited map (or the UK template) moves land between places: each place is shown in the colour
-  // of the place that holds most of it now, so merged and renamed states don't go grey
-  const eff = useMemo(() => sim.effectiveBorders(settings), [settings, run]);
-  const bmap = useMemo(() => sim.borderMapFor(settings), [settings, run]);
   const holderOf = useMemo(() => {
     const bm = sim.borderMapFor(settings);
     const g = geoData;
@@ -201,11 +303,6 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     };
   }, [settings, run, eff]);
 
-  const linesRef = useRef<{ key: unknown; f: Feature<Geometry> } | null>(null);
-  const editedLinesCached = () => {
-    if (linesRef.current?.key !== bmap) linesRef.current = { key: bmap, f: editedLines(geoData!, bmap!.stateOf) };
-    return linesRef.current.f;
-  };
   const fillOf = (id: string): string | CanvasPattern => {
     if (pickMode) return pickMode.chosen.has(id) ? th.c.focus : th.map.fadedTile;
     if (fill) return fill(id) ?? th.map.fadedTile;
@@ -285,6 +382,113 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, run, g.version, th, eff]);
 
+  // ── the lines between an edited map's states: its states are drawn, each in its own colour, on a
+  // canvas of their own, and a line goes wherever two neighbouring pixels belong to different states
+  // (so the lines follow precincts where precincts moved, as on the classic map) ──
+  const raster = useRef<{ key: string; land: HolderLand; ids: Int32Array; w: number; h: number } | null>(null);
+  const layer = useRef<{ cv: HTMLCanvasElement | null; img: ImageData | null }>({ cv: null, img: null });
+  const holderLines = (ctx: CanvasRenderingContext2D, proj: GeoProjection, dpr: number, hover: string | null) => {
+    if (!land || !view.current) return;
+    const w = Math.round(size.W * dpr);
+    const h = Math.round(size.H * dpr);
+    const v = view.current;
+    const key = `${w}x${h}|${mode}|${v.k}|${v.rot.join()}|${v.dx}|${v.dy}`;
+    let r = raster.current;
+    if (!r || r.key !== key || r.land !== land) {
+      const oc = document.createElement("canvas");
+      oc.width = w;
+      oc.height = h;
+      const o = oc.getContext("2d", { willReadFrequently: true });
+      if (!o) return;
+      o.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const op = geoPath(proj, o);
+      // each state is drawn a little fat (filled, then edged in its own colour), so a pixel on the line
+      // between two states is covered by one of them, not left half-empty by the smoothing
+      o.lineWidth = 1.5 / dpr;
+      o.lineJoin = "round";
+      land.feats.forEach((f, i) => {
+        o.beginPath();
+        op(f);
+        o.fillStyle = o.strokeStyle = rasterColor(i);
+        o.fill();
+        o.stroke();
+      });
+      const d = o.getImageData(0, 0, w, h).data;
+      const ids = new Int32Array(w * h);
+      // -1: no state here; -2: a blend of two states' colours (a pixel on the line between them)
+      for (let p = 0, q = 0; p < ids.length; p++, q += 4) {
+        if (d[q + 3] !== 255) {
+          ids[p] = -1;
+          continue;
+        }
+        const r0 = LEVEL[d[q]], g0 = LEVEL[d[q + 1]], b0 = LEVEL[d[q + 2]];
+        ids[p] = r0 < 0 || g0 < 0 || b0 < 0 ? -2 : r0 + 7 * g0 + 49 * b0;
+      }
+      r = raster.current = { key, land, ids, w, h };
+    }
+    const L = layer.current;
+    L.cv ??= document.createElement("canvas");
+    if (L.cv.width !== w || L.cv.height !== h || !L.img) {
+      L.cv.width = w;
+      L.cv.height = h;
+      L.img = new ImageData(w, h);
+    }
+    const px = new Uint32Array(L.img.data.buffer);
+    px.fill(0);
+    const gap = rgbaWord(th.map.gap);
+    const ids = r.ids;
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) {
+        const p = row + x;
+        const a = ids[p];
+        if (a === -1) continue;
+        if (x + 1 < w) {
+          const b = ids[p + 1];
+          if (b !== -1 && b !== a) px[p] = px[p + 1] = gap;
+        }
+        if (y + 1 < h) {
+          const b = ids[p + w];
+          if (b !== -1 && b !== a) px[p] = px[p + w] = gap;
+        }
+      }
+    }
+    // the hovered state: its outline in ink, two pixels wide
+    const hi = hover ? land.ids.indexOf(hover) : -1;
+    if (hi >= 0) {
+      // the state's own pixels: a blend along another line can read as this state by chance, but it
+      // makes a line one pixel thin, and a pixel of the state has more of the state round it
+      const own = new Uint8Array(w * h);
+      for (let y = 1; y < h - 1; y++) {
+        const row = y * w;
+        for (let x = 1; x < w - 1; x++) {
+          const p = row + x;
+          if (ids[p] !== hi) continue;
+          let n = 0;
+          for (let dy = -w; dy <= w; dy += w) for (let dx = -1; dx <= 1; dx++) if (ids[p + dy + dx] === hi) n++;
+          if (n >= 4) own[p] = 1;
+        }
+      }
+      const ink = rgbaWord(th.c.ink);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const p = row + x;
+          const a = own[p];
+          if (x + 1 < w && a !== own[p + 1]) px[p] = px[p + 1] = ink;
+          if (y + 1 < h && a !== own[p + w]) px[p] = px[p + w] = ink;
+        }
+      }
+    }
+    const lc = L.cv.getContext("2d");
+    if (!lc) return;
+    lc.putImageData(L.img, 0, 0);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(L.cv, 0, 0);
+    ctx.restore();
+  };
+
   const draw = () => {
     frame.current = 0;
     const c = cv.current;
@@ -315,35 +519,24 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     ctx.lineWidth = 0.6;
     ctx.stroke();
     // land that isn't on this map
-    const grey = th.map.fadedTile;
-    ctx.fillStyle = grey;
+    ctx.fillStyle = th.map.fadedTile;
     for (const f of feats) {
       if (onMap(String(f.properties?.abbr))) continue;
       ctx.beginPath();
       path(f);
       ctx.fill();
     }
-    // an edited US map: its counties by the state holding them, and the edited states' lines
-    const usEdit = !pickMode && !fill && bmap && geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded");
-    if (usEdit) {
-      const cf = countyFeatures(geoData!);
-      cf.forEach((f, ci) => {
-        const own = bmap!.stateOf[ci];
-        if (!f || !own) return;
+    // an edited US map: each state's land, filled once
+    if (land)
+      land.ids.forEach((id, i) => {
         ctx.beginPath();
-        path(f);
-        const c = entityFill(byId.get(own), run.parties, th) as string;
-        ctx.fillStyle = c;
+        path(land.feats[i]);
+        ctx.fillStyle = entityFill(byId.get(id), run.parties, th) as string;
         ctx.fill();
-        // the same colour round each county closes the hairline seams between them
-        ctx.strokeStyle = c;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
       });
-    }
     // the places on it, by result
     for (const f of mine) {
-      if (usEdit && STATE_IDS.has(String(f.properties?.abbr))) continue;
+      if (land && STATE_IDS.has(String(f.properties?.abbr))) continue;
       const id = String(f.properties?.abbr);
       ctx.beginPath();
       path(f);
@@ -352,17 +545,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       ctx.fill();
     }
     ctx.beginPath();
-    for (const f of mine) if (!(usEdit && STATE_IDS.has(String(f.properties?.abbr)))) path(f);
+    for (const f of mine) if (!(land && STATE_IDS.has(String(f.properties?.abbr)))) path(f);
     ctx.strokeStyle = th.map.gap;
     ctx.lineWidth = 0.6;
     ctx.stroke();
-    if (usEdit) {
-      ctx.beginPath();
-      path(editedLinesCached());
-      ctx.strokeStyle = th.map.gap;
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-    }
+    // the edited states' lines (and the hovered one's outline), found where the colours meet
+    const hoverHolder = tip && land?.byId.has(tip.id) ? tip.id : null;
+    if (land && !drag.current?.moved) holderLines(ctx, proj, dpr, hoverHolder);
     // the open place's precincts (coloured by their district's winner) and its county lines
     if (detail) {
       for (const d of detail.cells) {
@@ -386,8 +575,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       ctx.lineWidth = 0.7;
       ctx.stroke();
     }
-    if (tip) {
-      const f = mine.find((x) => x.properties?.abbr === tip.id);
+    if (tip && !hoverHolder) {
+      const f = pickItems.find((x) => x.id === tip.id)?.f;
       if (f) {
         ctx.beginPath();
         path(f);
@@ -416,9 +605,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     pctx.clearRect(0, 0, W, H);
     pctx.imageSmoothingEnabled = false;
     const pp = geoPath(proj, pctx);
-    mine.forEach((f, i) => {
+    pickItems.forEach((it, i) => {
       pctx.beginPath();
-      pp(f);
+      pp(it.f);
       pctx.fillStyle = encodeId(i);
       pctx.fill();
     });
@@ -438,7 +627,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     const d = pctx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
     if (d[3] < 250) return null;
     const i = decodeId(d[0], d[1], d[2]);
-    return i >= 0 && i < mine.length ? String(mine[i].properties?.abbr) : null;
+    return i >= 0 && i < pickItems.length ? pickItems[i].id : null;
   };
   const local = (e: RPointerEvent | WheelEvent) => {
     const b = cv.current!.getBoundingClientRect();
@@ -476,6 +665,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   const onUp = (e: RPointerEvent) => {
     const d = drag.current;
     drag.current = null;
+    // the edited states' lines are left out while the map moves
+    if (d?.moved) schedule();
     if (d && !d.moved) {
       const [x, y] = local(e);
       const id = idAt(x, y);
@@ -512,21 +703,39 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     return () => c.removeEventListener("wheel", wheel);
   });
 
+  // the tooltip says what the classic map's does: the seats or electoral votes and who won them
   const tipBody = (id: string): ReactNode => {
     const e = byId.get(holderOf(id));
     const name = placeName(id, NAMES.get(id) ?? id);
     if (!e || pickMode) return <b>{name}</b>;
-    const order = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+    const total = t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total });
+    if (th.id === "ddhq")
+      return (
+        <div className="dtip">
+          <b className="dtip-head">{e.id === id ? name : placeName(e.id, e.name)} · {total}</b>
+          <ResultTable shares={e.shares} seats={e.seats} votes={e.counted} parties={run.parties} settings={settings} winner={e.plurality} />
+        </div>
+      );
+    const st = settings.expanded ? statusOf(e.id, decadeOf(settings.decade).id) : null;
     return (
       <>
-        <b>{name}</b>
-        {e.id !== id && <div className="tip-sub">{placeName(e.id, e.name)}</div>}
-        {order.map(([v, j]) => (
-          <div key={j} className="tip-row">
-            <i style={{ background: colorOf(run.parties[j], th.dark) }} /> {run.parties[j].short} {pct(v, 1)}
-            {e.seats[j] ? ` · ${e.seats[j]}` : ""}
-          </div>
-        ))}
+        <b>{e.id === id ? (NAMES.has(id) ? name : e.name) : placeName(e.id, e.name)}</b>
+        {e.id !== id && <span className="tip-sub">{name}</span>}
+        <span>{total}</span>
+        {e.seats
+          .map((v, j) => [v, j])
+          .filter(([v]) => v > 0)
+          .sort((x, y) => y[0] - x[0])
+          .slice(0, 4)
+          .map(([v, j]) => (
+            <span key={j} className="tip-row">
+              <i style={{ background: colorOf(run.parties[j], th.dark) }} />
+              {run.parties[j].short} {fmt(v)}
+              {e.counted ? ` · ${fmt(e.counted[j])}` : ""} <em>{pct(e.shares[j])}</em>
+            </span>
+          ))}
+        {st ? <span className="tip-status">{t("exp.then", { status: t(`exp.st.${st}` as Key) })}</span> : null}
+        {!selected && <span className="tip-hint">{t("gm.clickOpen")}</span>}
       </>
     );
   };
@@ -538,7 +747,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
         role="img"
         aria-label={t(mode === "globe" ? "view.globeAria" : "view.flatAria")}
         className="pick"
-        style={{ touchAction: "none", cursor: drag.current?.moved ? "grabbing" : tip ? "pointer" : "grab" }}
+        style={{ position: "absolute", left: 0, top: 0, touchAction: "none", cursor: drag.current?.moved ? "grabbing" : tip ? "pointer" : "grab" }}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
