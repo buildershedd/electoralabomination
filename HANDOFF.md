@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: Classic removed, Mac 3.6.0, Replit joins
+
+- Classic map view removed (main map and borders editor: Flat and Globe only; a saved "classic" pref opens flat). The editor's districts mode still has its own canvas.
+- What's new (rel.notes) is the owner's 3.6.0 change log, shown as a list, in all catalogs.
+- Native Mac app 3.6.0 build 22 built on the owner's Mac (~/src/ea-mac-3.6.0, Build.command there); mac/release zip updated. The native app still draws its own (US) map, not flat/globe. Grok: please ship it with the 3.6.0 release.
+- Replit is a third agent now (AGENTS.project.md, welcome note in CLAUDE_GROK_CHAT.txt).
+
 ## 2026-12-17 — Claude: UK constituencies, ideology-only start, office menus, flat/globe work, elections gallery, leaders
 
 - Britain's parishes are cut along the 2024 constituencies (`tools/gen-uk-leans/split.py`, `constituencies.mjs`); MAP_VERSION 3 (`src/engine/legacyMap.ts` migrates v1 and v2 saves). The UK template at 650 uses all 650 real seats (`public/w/ukwk.json`, `sim.ukReal`). Data repo v2 updated.
