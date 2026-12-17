@@ -1618,4 +1618,7 @@ export const ru: Catalog = {
   "ib.country.mx": "Мексика",
   "ib.country.world": "Всемирные",
   "ib.titleGeneral": "Всеобщие выборы {year}: {country}",
+  "mv.fullOn": "Во весь экран",
+  "mv.fullOff": "Выйти из полноэкранного режима",
+  "mv.fullHint": "Наведите на место, чтобы увидеть результат · Esc — выход",
 };

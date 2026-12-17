@@ -1618,4 +1618,7 @@ export const he: Catalog = {
   "ib.country.mx": "מקסיקו",
   "ib.country.world": "עולמיות",
   "ib.titleGeneral": "בחירות כלליות {year}: {country}",
+  "mv.fullOn": "מסך מלא",
+  "mv.fullOff": "יציאה ממסך מלא",
+  "mv.fullHint": "רחפו מעל מקום כדי לראות את התוצאה · Esc ליציאה",
 };

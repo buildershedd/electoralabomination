@@ -1606,4 +1606,7 @@ export const aave: Catalog = {
   "ib.country.mx": "Mexico",
   "ib.country.world": "World",
   "ib.titleGeneral": "{year} {country} general election",
+  "mv.fullOn": "Full screen",
+  "mv.fullOff": "Leave full screen",
+  "mv.fullHint": "Hover on a place to see how it went · Esc to leave",
 };

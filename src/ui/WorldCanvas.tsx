@@ -840,6 +840,38 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   });
 
   // the tooltip says what the classic map's does: the seats or electoral votes and who won them
+  // full screen: the map alone, hovering shows each place's result; the browser's own full screen
+  // where it has one, otherwise the map fills the window
+  const [full, setFull] = useState(false);
+  const toggleFull = () => {
+    const el = box.current;
+    if (!el) return;
+    if (full) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => setFull(false));
+      else setFull(false);
+      return;
+    }
+    if (el.requestFullscreen && document.fullscreenEnabled) void el.requestFullscreen().then(() => setFull(true)).catch(() => setFull(true));
+    else setFull(true);
+  };
+  useEffect(() => {
+    const on = () => {
+      if (!document.fullscreenElement) setFull(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && !document.fullscreenElement && setFull(false);
+    document.addEventListener("fullscreenchange", on);
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("fullscreenchange", on);
+      window.removeEventListener("keydown", esc);
+    };
+  }, []);
+  useEffect(() => {
+    view.current = null;
+    schedule();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [full]);
+
   const tipBody = (id: string): ReactNode => {
     const e = byId.get(holderOf(id));
     const name = placeName(id, NAMES.get(id) ?? id);
@@ -877,7 +909,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   };
 
   return (
-    <div className="mapview worldview" ref={box} dir="ltr">
+    <div className={`mapview worldview${full ? " wv-full" : ""}`} ref={box} dir="ltr">
       <canvas
         ref={cv}
         role="img"
@@ -900,8 +932,29 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
           <button type="button" onClick={() => zoomAt(1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomIn")}>+</button>
           <button type="button" onClick={() => zoomAt(1 / 1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomOut")}>−</button>
           <button type="button" onClick={() => { view.current = null; schedule(); }} aria-label={t("mv.fit")}>⤢</button>
+          {!pickMode && (
+            <button type="button" onClick={toggleFull} aria-pressed={full} aria-label={t(full ? "mv.fullOff" : "mv.fullOn")} title={t(full ? "mv.fullOff" : "mv.fullOn")}>
+              {full ? "⤡" : "⛶"}
+            </button>
+          )}
         </div>
       </div>
+      {full && (
+        <div className="wv-totals" aria-live="polite">
+          {run.parties
+            .map((p, j) => ({ p, j }))
+            .filter(({ j }) => run.totals[j] > 0)
+            .sort((a, b) => run.totals[b.j] - run.totals[a.j])
+            .slice(0, 6)
+            .map(({ p, j }) => (
+              <span key={p.id}>
+                <i style={{ background: colorOf(p, th.dark) }} />
+                <b>{p.short}</b> {fmt(run.totals[j])} <em>{pct(run.votes[j])}</em>
+              </span>
+            ))}
+          <span className="wv-hint">{t("mv.fullHint")}</span>
+        </div>
+      )}
       {!src && <div className="map-note">{t("view.loading")}</div>}
       {tip && (
         <div className="tip" style={{ left: Math.max(4, Math.min(tip.x + 14, size.W - 236)), top: tip.y + 16 > size.H - 120 ? Math.max(4, tip.y - 110) : tip.y + 16 }}>

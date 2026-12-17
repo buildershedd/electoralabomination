@@ -1621,4 +1621,7 @@ export const pt: Catalog = {
   "ib.country.mx": "México",
   "ib.country.world": "Mundiais",
   "ib.titleGeneral": "Eleições gerais de {year}: {country}",
+  "mv.fullOn": "Tela cheia",
+  "mv.fullOff": "Sair da tela cheia",
+  "mv.fullHint": "Passe sobre um lugar para ver o resultado · Esc para sair",
 };

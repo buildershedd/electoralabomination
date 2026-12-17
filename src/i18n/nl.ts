@@ -1621,4 +1621,7 @@ export const nl: Catalog = {
   "ib.country.mx": "Mexico",
   "ib.country.world": "Wereld",
   "ib.titleGeneral": "Parlementsverkiezingen {year}: {country}",
+  "mv.fullOn": "Volledig scherm",
+  "mv.fullOff": "Volledig scherm verlaten",
+  "mv.fullHint": "Beweeg over een plaats voor de uitslag · Esc om te verlaten",
 };

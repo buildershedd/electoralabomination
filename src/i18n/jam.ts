@@ -1623,4 +1623,7 @@ export const jam: Catalog = {
   "ib.country.mx": "Mexico",
   "ib.country.world": "World",
   "ib.titleGeneral": "{year} {country} general election",
+  "mv.fullOn": "Full screen",
+  "mv.fullOff": "Lef full screen",
+  "mv.fullHint": "Hover pon a place fi see di result · Esc fi lef",
 };

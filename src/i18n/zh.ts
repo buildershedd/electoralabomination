@@ -1637,4 +1637,7 @@ export const zh: Catalog = {
   "ib.country.mx": "墨西哥",
   "ib.country.world": "世界",
   "ib.titleGeneral": "{year}年{country}大选",
+  "mv.fullOn": "全屏",
+  "mv.fullOff": "退出全屏",
+  "mv.fullHint": "将鼠标移到某地即可查看结果 · 按 Esc 退出",
 };

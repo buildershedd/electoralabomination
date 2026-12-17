@@ -1620,4 +1620,7 @@ export const la: Catalog = {
   "ib.country.mx": "Mexicum",
   "ib.country.world": "Mundi",
   "ib.titleGeneral": "Comitia generalia {country} {year}",
+  "mv.fullOn": "Plena tabula",
+  "mv.fullOff": "Plenam tabulam relinque",
+  "mv.fullHint": "Super locum versare ut eventum videas · Esc ut exeas",
 };

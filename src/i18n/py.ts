@@ -1606,4 +1606,7 @@ export const py: Catalog = {
   "ib.country.mx": "Mòxīgē",
   "ib.country.world": "Shìjiè",
   "ib.titleGeneral": "{year} nián {country} dàxuǎn",
+  "mv.fullOn": "Quánpíng",
+  "mv.fullOff": "Tuìchū quánpíng",
+  "mv.fullHint": "Jiāng shǔbiāo yí dào mǒu dì jí kě chákàn jiéguǒ · àn Esc tuìchū",
 };

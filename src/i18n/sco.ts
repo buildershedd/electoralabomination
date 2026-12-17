@@ -1622,4 +1622,7 @@ export const sco: Catalog = {
   "ib.country.mx": "Mexico",
   "ib.country.world": "Warld",
   "ib.titleGeneral": "{year} {country} general election",
+  "mv.fullOn": "Fu screen",
+  "mv.fullOff": "Lea fu screen",
+  "mv.fullHint": "Hover ower a place for its result · Esc tae lea",
 };

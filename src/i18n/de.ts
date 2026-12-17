@@ -1618,4 +1618,7 @@ export const de: Catalog = {
   "ib.country.mx": "Mexiko",
   "ib.country.world": "Welt",
   "ib.titleGeneral": "Parlamentswahl {year}: {country}",
+  "mv.fullOn": "Vollbild",
+  "mv.fullOff": "Vollbild beenden",
+  "mv.fullHint": "Über einen Ort fahren zeigt sein Ergebnis · Esc beendet",
 };

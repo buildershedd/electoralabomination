@@ -1169,3 +1169,12 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .eg-card:hover, .eg-card:focus-visible { background: color-mix(in srgb, var(--focus) 10%, transparent); outline: none; }
 .eg-card.on { border-color: var(--focus); background: color-mix(in srgb, var(--focus) 14%, transparent); }
 .eg-none { margin-top: 10px; }
+
+/* the flat and globe map in full screen: the map alone, the totals along the top */
+.worldview.wv-full { position: fixed !important; inset: 0; z-index: 1000; width: 100vw !important; height: 100dvh !important; max-height: none !important; margin: 0; border-radius: 0; background: var(--bg, #fff); }
+.worldview:fullscreen { width: 100vw; height: 100vh; }
+.wv-totals { position: absolute; top: 10px; left: 10px; right: 70px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 6px 12px; border-radius: 8px; background: color-mix(in srgb, var(--panel) 90%, transparent); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); color: var(--ink); font-size: 13px; pointer-events: none; }
+.wv-totals span { display: inline-flex; align-items: center; gap: 5px; }
+.wv-totals i { width: 10px; height: 10px; border-radius: 2px; }
+.wv-totals em { color: var(--ink-2); font-style: normal; }
+.wv-totals .wv-hint { margin-left: auto; color: var(--ink-2); font-size: 12px; }

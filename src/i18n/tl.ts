@@ -1606,4 +1606,7 @@ export const tl: Catalog = {
   "ib.country.mx": "Mehiko",
   "ib.country.world": "Pandaigdig",
   "ib.titleGeneral": "Pangkalahatang halalan sa {country} {year}",
+  "mv.fullOn": "Buong screen",
+  "mv.fullOff": "Lumabas sa buong screen",
+  "mv.fullHint": "Itapat sa isang lugar para sa resulta · Esc para lumabas",
 };

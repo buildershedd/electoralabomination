@@ -1619,4 +1619,7 @@ export const oe: Catalog = {
   "ib.country.mx": "Mexico",
   "ib.country.world": "Middangeard",
   "ib.titleGeneral": "{country} folccyre {year}",
+  "mv.fullOn": "Full scīr",
+  "mv.fullOff": "Forlǣt full scīr",
+  "mv.fullHint": "Hlin ofer stōwe for hire ende · Esc tō forlǣtenne",
 };

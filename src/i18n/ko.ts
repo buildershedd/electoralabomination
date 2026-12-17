@@ -1606,4 +1606,7 @@ export const ko: Catalog = {
   "ib.country.mx": "멕시코",
   "ib.country.world": "세계",
   "ib.titleGeneral": "{year}년 {country} 총선",
+  "mv.fullOn": "전체 화면",
+  "mv.fullOff": "전체 화면 끝내기",
+  "mv.fullHint": "장소 위에 올리면 결과가 보입니다 · Esc로 나가기",
 };

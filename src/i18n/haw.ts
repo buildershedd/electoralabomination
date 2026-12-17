@@ -1606,4 +1606,7 @@ export const haw: Catalog = {
   "ib.country.mx": "Mekiko",
   "ib.country.world": "Honua",
   "ib.titleGeneral": "Koho nui {country} {year}",
+  "mv.fullOn": "Pākaukau piha",
+  "mv.fullOff": "Haʻalele i ka pākaukau piha",
+  "mv.fullHint": "Kau ma luna o kahi wahi no kāna hopena · Esc e haʻalele",
 };

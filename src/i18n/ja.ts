@@ -1606,4 +1606,7 @@ export const ja: Catalog = {
   "ib.country.mx": "メキシコ",
   "ib.country.world": "世界",
   "ib.titleGeneral": "{year}年 {country}総選挙",
+  "mv.fullOn": "全画面",
+  "mv.fullOff": "全画面を終了",
+  "mv.fullHint": "場所にマウスを重ねると結果を表示 · Escで終了",
 };

@@ -1607,4 +1607,7 @@ export const chr: Catalog = {
   "ib.country.mx": "ᎺᎩᏏᎪ",
   "ib.country.world": "ᎡᎶᎯ",
   "ib.titleGeneral": "{year} {country} ᎠᏑᏰᏍᏗ",
+  "mv.fullOn": "ᎧᏁᏉᏍᏗ",
+  "mv.fullOff": "ᎧᏁᏉᏍᏗ ᎠᏂᏙᎾᎥ",
+  "mv.fullHint": "ᎠᏂᏴᏫ ᎨᏒ ᎤᏙᏢᏒ · Esc",
 };

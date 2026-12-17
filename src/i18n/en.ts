@@ -1641,4 +1641,7 @@ export const en = {
   "ib.country.mx": "Mexico",
   "ib.country.world": "World",
   "ib.titleGeneral": "{year} {country} general election",
+  "mv.fullOn": "Full screen",
+  "mv.fullOff": "Leave full screen",
+  "mv.fullHint": "Hover over a place for its result · Esc to leave",
 } as const;
