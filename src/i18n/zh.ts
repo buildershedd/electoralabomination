@@ -1641,4 +1641,7 @@ export const zh: Catalog = {
   "mv.fullOff": "退出全屏",
   "mv.fullHint": "将鼠标移到某地即可查看结果 · 按 Esc 退出",
   "theme.breeze": "Breeze",
+  "view.addLand": "添加土地",
+  "view.addLandD": "点击地图外的土地将其加入；按住Shift加入整个国家",
+  "mv.addTip": "点击加入地图",
 };

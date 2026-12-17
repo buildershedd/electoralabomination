@@ -1610,4 +1610,7 @@ export const ja: Catalog = {
   "mv.fullOff": "全画面を終了",
   "mv.fullHint": "場所にマウスを重ねると結果を表示 · Escで終了",
   "theme.breeze": "Breeze",
+  "view.addLand": "土地を追加",
+  "view.addLandD": "地図外の土地をクリックで追加、Shiftで国全体",
+  "mv.addTip": "クリックで地図に追加",
 };

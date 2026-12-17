@@ -1610,4 +1610,7 @@ export const tl: Catalog = {
   "mv.fullOff": "Lumabas sa buong screen",
   "mv.fullHint": "Itapat sa isang lugar para sa resulta · Esc para lumabas",
   "theme.breeze": "Breeze",
+  "view.addLand": "Magdagdag ng lupa",
+  "view.addLandD": "I-click ang lupang wala sa mapa para idagdag; shift-click para sa buong bansa",
+  "mv.addTip": "I-click para idagdag sa mapa",
 };

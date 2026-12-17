@@ -157,6 +157,8 @@ export default function App() {
 
   // flat or globe (3.6 had a classic map too; it's gone)
   const mapView = prefs.mapView === "globe" ? "globe" : "flat";
+  // adding land: a click on land off the map puts it on (WorldCanvas)
+  const [adding, setAdding] = useState(false);
   const mapJsx = (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
@@ -169,11 +171,16 @@ export default function App() {
                   </div>
                 )}
                 {geoOk && (
+                  <>
+                  <button type="button" className="chip" aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
+                    {t("view.addLand")}
+                  </button>
                   <div className="seg" role="group" aria-label={t("view.otherLandD")}>
                     <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
                       {t("view.otherLand")}
                     </button>
                   </div>
+                  </>
                 )}
                 {!selected && geoOk && (
                   <button
@@ -198,7 +205,7 @@ export default function App() {
                 ) : null}
               </div>
               {geoOk ? (
-                <WorldCanvas mode={mapView} />
+                <WorldCanvas mode={mapView} adding={adding} />
               ) : g.status === "failed" ? (
                 <div className="map-failed" role="alert">
                   <p>

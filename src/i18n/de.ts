@@ -1622,4 +1622,7 @@ export const de: Catalog = {
   "mv.fullOff": "Vollbild beenden",
   "mv.fullHint": "Über einen Ort fahren zeigt sein Ergebnis · Esc beendet",
   "theme.breeze": "Breeze",
+  "view.addLand": "Land hinzufügen",
+  "view.addLandD": "Land außerhalb der Karte anklicken, um es aufzunehmen; mit Umschalt das ganze Land",
+  "mv.addTip": "Klicken, um es zur Karte hinzuzufügen",
 };

@@ -1645,4 +1645,7 @@ export const en = {
   "mv.fullOff": "Leave full screen",
   "mv.fullHint": "Hover over a place for its result · Esc to leave",
   "theme.breeze": "Breeze",
+  "view.addLand": "Add land",
+  "view.addLandD": "Click land off the map to put it on the map; shift-click adds its whole country",
+  "mv.addTip": "Click to add to the map",
 } as const;

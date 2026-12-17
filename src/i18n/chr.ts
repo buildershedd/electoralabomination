@@ -1611,4 +1611,7 @@ export const chr: Catalog = {
   "mv.fullOff": "ᎧᏁᏉᏍᏗ ᎠᏂᏙᎾᎥ",
   "mv.fullHint": "ᎠᏂᏴᏫ ᎨᏒ ᎤᏙᏢᏒ · Esc",
   "theme.breeze": "Breeze",
+  "view.addLand": "Add land",
+  "view.addLandD": "Click land off the map to put it on the map; shift-click adds its whole country",
+  "mv.addTip": "Click to add to the map",
 };

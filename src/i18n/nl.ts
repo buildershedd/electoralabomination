@@ -1625,4 +1625,7 @@ export const nl: Catalog = {
   "mv.fullOff": "Volledig scherm verlaten",
   "mv.fullHint": "Beweeg over een plaats voor de uitslag · Esc om te verlaten",
   "theme.breeze": "Breeze",
+  "view.addLand": "Land toevoegen",
+  "view.addLandD": "Klik op land buiten de kaart om het toe te voegen; met Shift het hele land",
+  "mv.addTip": "Klik om aan de kaart toe te voegen",
 };

@@ -1610,4 +1610,7 @@ export const py: Catalog = {
   "mv.fullOff": "Tuìchū quánpíng",
   "mv.fullHint": "Jiāng shǔbiāo yí dào mǒu dì jí kě chákàn jiéguǒ · àn Esc tuìchū",
   "theme.breeze": "Breeze",
+  "view.addLand": "Tiān jiā tǔ dì",
+  "view.addLandD": "Diǎn jī dì tú wài de tǔ dì jiāng qí jiā rù; àn zhù Shift jiā rù zhěng gè guó jiā",
+  "mv.addTip": "Diǎn jī jiā rù dì tú",
 };

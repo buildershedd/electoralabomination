@@ -1622,4 +1622,7 @@ export const he: Catalog = {
   "mv.fullOff": "יציאה ממסך מלא",
   "mv.fullHint": "רחפו מעל מקום כדי לראות את התוצאה · Esc ליציאה",
   "theme.breeze": "Breeze",
+  "view.addLand": "הוספת שטח",
+  "view.addLandD": "לחצו על שטח מחוץ למפה כדי להוסיף אותו; עם Shift — את כל המדינה",
+  "mv.addTip": "לחצו כדי להוסיף למפה",
 };

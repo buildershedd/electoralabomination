@@ -1610,4 +1610,7 @@ export const aave: Catalog = {
   "mv.fullOff": "Leave full screen",
   "mv.fullHint": "Hover on a place to see how it went · Esc to leave",
   "theme.breeze": "Breeze",
+  "view.addLand": "Add land",
+  "view.addLandD": "Click land off the map to put it on; shift-click add the whole country",
+  "mv.addTip": "Click to add it to the map",
 };

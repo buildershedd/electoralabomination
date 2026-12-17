@@ -1627,4 +1627,7 @@ export const jam: Catalog = {
   "mv.fullOff": "Lef full screen",
   "mv.fullHint": "Hover pon a place fi see di result · Esc fi lef",
   "theme.breeze": "Breeze",
+  "view.addLand": "Add lan",
+  "view.addLandD": "Click lan off di map fi put it pon it; shift-click add di whole country",
+  "mv.addTip": "Click fi add it to di map",
 };

@@ -1626,4 +1626,7 @@ export const sco: Catalog = {
   "mv.fullOff": "Lea fu screen",
   "mv.fullHint": "Hover ower a place for its result · Esc tae lea",
   "theme.breeze": "Breeze",
+  "view.addLand": "Eik land",
+  "view.addLandD": "Click land aff the map tae pit it on; shift-click eiks its hale kintra",
+  "mv.addTip": "Click tae eik it tae the map",
 };

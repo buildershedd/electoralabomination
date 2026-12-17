@@ -6,11 +6,13 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type
 import { geoArea, geoBounds, geoCentroid, geoDistance, geoGraticule10, geoMercator, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
-import { hasUS, regionOf, regionPlaces } from "../data/regions.ts";
+import { hasUS, regionOf, regionPlaces, setCustomPlaces } from "../data/regions.ts";
+import { WORLD_BY_ID, WORLD_PLACES } from "../data/world.ts";
+import { carryPreset } from "../engine/defaults.ts";
 import { expandedOwner, unitOwner, type BorderMap } from "../engine/borders.ts";
 import { placeName, t } from "../i18n/core.ts";
 import { ensurePlace, getAdmin, getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWorldRoads, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
-import { useApp } from "../state/store.ts";
+import { update, useApp } from "../state/store.ts";
 import { toLonLat } from "./placeSpace.ts";
 import { geoAlbersUsa } from "d3-geo";
 import type { GeoData } from "../engine/geo.ts";
@@ -230,7 +232,22 @@ export interface WorldPick {
   toggle: (id: string, whole: boolean) => void;
 }
 
-export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null }) {
+/** Put a place (or, `whole`, every place of its country) on the map: the map becomes a custom one
+ *  with what it had plus the new land. */
+function addLand(id: string, whole: boolean) {
+  const iso = WORLD_BY_ID.get(id)?.iso;
+  const add = whole && iso ? WORLD_PLACES.filter((p) => p.iso === iso).map((p) => p.id) : [id];
+  update((st) => {
+    const r = regionOf(st);
+    const had = r === "custom" ? (st.customPlaces ?? []) : [...(hasUS(r) ? STATE_IDS : []), ...regionPlaces(r)];
+    const next = [...new Set([...had, ...add])];
+    setCustomPlaces(next);
+    return { region: "custom", expanded: true, customPlaces: next, houseSize: carryPreset(st.houseSize, r, "custom", st.decade, st.decade) };
+  });
+}
+
+/** `adding`: a click on land that isn't on the map adds it (shift: its whole country). */
+export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
@@ -283,7 +300,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const usEdit = !pickMode && (editMap ? !!geoData : !fill && !!bmap && !!geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded"));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const land = useMemo(() => (usEdit && landMap ? holderLand(geoData!, landMap) : null), [usEdit, landMap, g.version]);
-  const otherLand = usePrefs().otherLand !== false || !!pickMode || !!onPlace;
+  const otherLand = usePrefs().otherLand !== false || !!pickMode || !!onPlace || !!adding;
   // what the pointer can find: the places on the map (the edited US as its states)
   const pickItems = useMemo(() => {
     // the border editor picks the places themselves (a click gives the place under it, whoever holds
@@ -291,16 +308,19 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     if (editMap) return mine.map((f) => ({ id: String(f.properties?.abbr), f }));
     const out = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
     if (land) land.ids.forEach((id, i) => out.push({ id, f: land.feats[i] }));
+    // adding land: the land that isn't on the map can be picked too
+    if (adding) for (const f of feats) if (!onMap(String(f.properties?.abbr))) out.push({ id: String(f.properties?.abbr), f });
     return out;
-  }, [mine, land, editMap]);
+  }, [mine, land, editMap, adding, feats, onMap]);
 
   // a new region or mode starts framed on the region's places
   const selFeat = !pickMode && !onPlace && selected ? (land?.byId.get(selected) ?? feats.find((f) => f.properties?.abbr === selected)) : undefined;
   const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}|${selFeat ? selected : ""}`;
   const lastFit = useRef("");
   if (lastFit.current !== fitKey && mine.length) {
+    // land added by a click keeps the view where it is
+    if (!adding) view.current = null;
     lastFit.current = fitKey;
-    view.current = null;
   }
 
   /** the projection for the current view (made once per draw) */
@@ -954,6 +974,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       if (id) {
         uiSound("click");
         if (pickMode) pickMode.toggle(id, e.shiftKey || e.altKey);
+        else if (adding && !onMap(id)) addLand(id, e.shiftKey || e.altKey);
         else if (onPlace) onPlace(id, e.shiftKey || e.altKey);
         else select(id);
       }
@@ -1027,6 +1048,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const tipBody = (id: string): ReactNode => {
     const e = byId.get(holderOf(id));
     const name = placeName(id, NAMES.get(id) ?? id);
+    if (adding && !onMap(id))
+      return (
+        <>
+          <b>{name}</b>
+          <span className="tip-sub">{t("mv.addTip")}</span>
+        </>
+      );
     if (!e || pickMode) return <b>{name}</b>;
     const total = t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total });
     if (th.id === "ddhq")

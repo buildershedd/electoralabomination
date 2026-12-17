@@ -1623,4 +1623,7 @@ export const oe: Catalog = {
   "mv.fullOff": "Forlǣt full scīr",
   "mv.fullHint": "Hlin ofer stōwe for hire ende · Esc tō forlǣtenne",
   "theme.breeze": "Breeze",
+  "view.addLand": "Land ēacian",
+  "view.addLandD": "Cnyle land būtan þǣre mappan tō ēacenne; mid Shift eall his eard",
+  "mv.addTip": "Cnyle tō ēacenne þǣre mappan",
 };

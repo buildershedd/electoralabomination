@@ -1625,4 +1625,7 @@ export const pt: Catalog = {
   "mv.fullOff": "Sair da tela cheia",
   "mv.fullHint": "Passe sobre um lugar para ver o resultado · Esc para sair",
   "theme.breeze": "Breeze",
+  "view.addLand": "Adicionar terra",
+  "view.addLandD": "Clique numa terra fora do mapa para a adicionar; com Shift, o país inteiro",
+  "mv.addTip": "Clique para adicionar ao mapa",
 };

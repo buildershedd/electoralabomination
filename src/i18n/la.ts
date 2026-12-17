@@ -1624,4 +1624,7 @@ export const la: Catalog = {
   "mv.fullOff": "Plenam tabulam relinque",
   "mv.fullHint": "Super locum versare ut eventum videas · Esc ut exeas",
   "theme.breeze": "Breeze",
+  "view.addLand": "Terram adde",
+  "view.addLandD": "Preme terram extra tabulam ut addatur; cum Shift, totam eius patriam",
+  "mv.addTip": "Preme ut tabulae addatur",
 };

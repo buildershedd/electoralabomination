@@ -1610,4 +1610,7 @@ export const ko: Catalog = {
   "mv.fullOff": "전체 화면 끝내기",
   "mv.fullHint": "장소 위에 올리면 결과가 보입니다 · Esc로 나가기",
   "theme.breeze": "Breeze",
+  "view.addLand": "땅 추가",
+  "view.addLandD": "지도 밖의 땅을 클릭해 추가, Shift로 나라 전체",
+  "mv.addTip": "클릭해 지도에 추가",
 };

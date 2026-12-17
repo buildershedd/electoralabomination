@@ -1610,4 +1610,7 @@ export const gul: Catalog = {
   "mv.fullOff": "Lef full screen",
   "mv.fullHint": "Hover pon a place fuh see e result · Esc fuh lef",
   "theme.breeze": "Breeze",
+  "view.addLand": "Add land",
+  "view.addLandD": "Click land off de map fa put um on; shift-click add de whole country",
+  "mv.addTip": "Click fa add um ta de map",
 };

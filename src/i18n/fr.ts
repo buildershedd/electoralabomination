@@ -1622,4 +1622,7 @@ export const fr: Catalog = {
   "mv.fullOff": "Quitter le plein écran",
   "mv.fullHint": "Survolez un lieu pour voir son résultat · Échap pour quitter",
   "theme.breeze": "Breeze",
+  "view.addLand": "Ajouter des terres",
+  "view.addLandD": "Cliquez sur une terre hors de la carte pour l’ajouter ; Maj-clic ajoute tout son pays",
+  "mv.addTip": "Cliquez pour l’ajouter à la carte",
 };
