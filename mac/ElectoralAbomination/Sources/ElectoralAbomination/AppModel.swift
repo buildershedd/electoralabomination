@@ -31,6 +31,11 @@ final class AppModel {
     var showOtherLand = UserDefaults.standard.object(forKey: "otherLand") as? Bool ?? true { didSet { UserDefaults.standard.set(showOtherLand, forKey: "otherLand") } }
     /// the places on the map → the place whose result colours each (itself, or its state or country)
     var mapPlaces: [String: String] = [:]
+    /// an edited US map: each holder's land (whole counties and split counties' precincts), drawn on
+    /// the world map in place of the states it covers (nil when the map isn't edited)
+    var holders: WorldShapes? = nil
+    var holderStates: Set<String> = []
+    @ObservationIgnored private var holderJSON = ""
     /// the world's land, from data/w/geo.json (loaded once)
     let world: WorldShapes? = WorldShapes.load(Engine.findResources().appendingPathComponent("data/w/geo.json"))
     /// county index → (winner, margin), for the counties layer; recomputed lazily
@@ -73,7 +78,8 @@ final class AppModel {
     var fileMessage: String?
     var version = 0
 
-    private var strings: [String: String] = [:]
+    // a cache filled while views draw: not observed (a change to an observed property during a view update crashes SwiftUI)
+    @ObservationIgnored private var strings: [String: String] = [:]
     private var countyVersion = -1
     private var districtVersion = -1
 
@@ -226,6 +232,8 @@ final class AppModel {
             let iss = eng.decode(IssuesModel.self, "issues") ?? .empty
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
             let mp = eng.decode([[String]].self, "mapPlaces") ?? []
+            let hj = eng.call("holderShapes")
+            let hs: (WorldShapes, Set<String>)?? = hj == self.holderJSON ? .none : .some(WorldShapes.holders(hj))
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let pc = wantCounties ? (eng.decode([Double].self, "pieceColors") ?? []) : nil
             // the districts also draw inside an opened state, on the States layer
@@ -264,6 +272,11 @@ final class AppModel {
                 self.detail = d
                 let places = Dictionary(mp.compactMap { $0.count == 2 ? ($0[0], $0[1]) : nil }, uniquingKeysWith: { a, _ in a })
                 if places != self.mapPlaces { self.mapPlaces = places }
+                if case .some(let h) = hs {
+                    self.holderJSON = hj
+                    self.holders = h?.0
+                    self.holderStates = h?.1 ?? []
+                }
                 self.version += 1
                 if let cc { self.countyColors = cc; self.countyVersion = self.version }
                 if let pc { self.pieceColors = pc }
