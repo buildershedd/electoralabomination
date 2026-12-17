@@ -739,8 +739,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       b.stroke(all(shown.list));
       // the edited states' lines, traced where their colours meet
       if (lines) {
-        b.lineJoin = "round";
-        b.lineCap = "round";
+        b.lineJoin = "miter";
+        b.miterLimit = 4;
+        b.lineCap = "butt";
         // the editor draws the states' own lines in ink, as the classic editor did
         if (editMap) {
           b.strokeStyle = th.c.ink;
@@ -805,7 +806,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const outline = hoverHolder ? holderOutline(hoverHolder) : tip ? (pickItems.find((x) => x.id === tip.id)?.f ?? null) : null;
     if (outline) {
       octx.setTransform(full, 0, 0, full, full * ox, full * oy);
-      octx.lineJoin = "round";
+      octx.lineJoin = "miter";
       octx.strokeStyle = th.c.ink;
       octx.lineWidth = 2;
       octx.stroke(P(outline));

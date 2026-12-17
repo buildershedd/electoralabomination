@@ -67,7 +67,7 @@ export interface Cull {
 
 // ── lines between colours: a canvas's pixels carry labels; a line runs wherever two neighbouring
 // pixels differ, traced as polylines through the middles of the pixel edges (so a stair of pixels
-// becomes a slope), straightened (Douglas-Peucker) and rounded (one pass of corner cutting) ──
+// becomes a slope) and straightened (Douglas-Peucker); a corner stays a corner ──
 /** Polylines, in pixels, along the edges between pixels p and q (p left of or above q) where diff says so. */
 export function gridChains(w: number, h: number, diff: (p: number, q: number) => boolean, tol = 0.7): number[][] {
   const W1 = w + 1;
@@ -134,7 +134,7 @@ export function gridChains(w: number, h: number, diff: (p: number, q: number) =>
     }
     if (closed) pts.push(pts[0], pts[1]);
     else pts.push(...at(cs.length - 1));
-    out.push(cut(simplify(pts, tol), closed));
+    out.push(simplify(pts, tol));
   };
   // lines between junctions (and from loose ends) first, then the loops that are left
   const open = (c: number) => eR[c] || eD[c] || (c % W1 > 0 && eR[c - 1]) || (c >= W1 && eD[c - W1]);
@@ -171,22 +171,6 @@ function simplify(pts: number[], tol: number): number[] {
   }
   const o: number[] = [];
   for (let i = 0; i < m; i++) if (keep[i]) o.push(pts[2 * i], pts[2 * i + 1]);
-  return o;
-}
-
-/** One pass of corner cutting (a quarter in from each end of every segment); the ends of an open line stay put. */
-function cut(pts: number[], closed: boolean): number[] {
-  const m = pts.length / 2;
-  if (m < 3) return pts;
-  const o: number[] = [];
-  if (!closed) o.push(pts[0], pts[1]);
-  for (let i = 0; i + 1 < m; i++) {
-    const ax = pts[2 * i], ay = pts[2 * i + 1], bx = pts[2 * i + 2], by = pts[2 * i + 3];
-    if (closed || i > 0) o.push(ax * 0.75 + bx * 0.25, ay * 0.75 + by * 0.25);
-    if (closed || i + 2 < m) o.push(ax * 0.25 + bx * 0.75, ay * 0.25 + by * 0.75);
-  }
-  if (closed) o.push(o[0], o[1]);
-  else o.push(pts[2 * m - 2], pts[2 * m - 1]);
   return o;
 }
 

@@ -560,7 +560,7 @@ function EditedInfoMap({ run, s }: { run: RunResult; s: Settings }) {
     // the lines between states, traced where their colours meet
     x.strokeStyle = "#ffffff";
     x.lineWidth = 1;
-    x.lineJoin = "round";
+    x.lineJoin = "miter";
     x.beginPath();
     for (const line of borderLines(land.feats, proj, W, H, 2)) {
       for (let k = 0; k < line.length; k += 2) (k ? x.lineTo(line[k], line[k + 1]) : x.moveTo(line[k], line[k + 1]));
