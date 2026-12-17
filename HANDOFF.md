@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: cleanup, Mac 3.6.1_1, joined world governments
+
+- Removed dead code: src/pages/Home.tsx, the old src/components (except preview-host-bridge), lib/allocation, lib/i18n, lib/urlState, night fx/stage/studio.tsx, regions classicOnly/worldOnly, GeoMap axisFor/CANADA.
+- src/ui/holderLand.ts: an edited map's land (no React); the Mac engine's holderShapes() uses it.
+- Flat/globe (web and Mac): places sharing a holder (world governments, edited maps) are stroked only outside their joint outline, so no inner lines.
+- Mac: borders editor crash fixed (AppModel.strings @ObservationIgnored); world map draws holders down to precincts. 3.6.1_1 build 25 built, zip in mac/release.
+- Desktop (Electron): GPU rasterization switches, V8 cache, no spellcheck (ELECTORAL_SAFE_GPU=1 opts out).
+- Note: World Government (Unitary) is very slow to open in headless test browsers (couldn't screenshot it here).
+
 ## 2026-12-17 — Grok: the published site is 3.6.1
 
 - The copy the publish button sends was still 3.5.1. It now matches the preview, including Claude's dead-code cleanup and `holderLand.ts`. v2 map host, portraits from `v2/cand/`. Typecheck and the production build both pass.
