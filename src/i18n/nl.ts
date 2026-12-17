@@ -1583,4 +1583,11 @@ export const nl: Catalog = {
   "ms.morning": "Goedemorgen",
   "ms.afternoon": "Goedemiddag",
   "ms.evening": "Goedenavond",
+  "ms.yourOwn": "Eigen",
+  "ms.maps": "Kaarten",
+  "ms.search": "Kaarten zoeken",
+  "ms.searchShort": "Zoeken",
+  "ms.suggested": "Voorgestelde zoekopdrachten:",
+  "ms.noneTitle": "Niet gevonden wat u zoekt?",
+  "ms.noneHint": "Geen kaart heet zo. Wis de zoekopdracht om ze allemaal te zien.",
 };

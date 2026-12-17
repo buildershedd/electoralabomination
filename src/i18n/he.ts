@@ -1580,4 +1580,11 @@ export const he: Catalog = {
   "ms.morning": "בוקר טוב",
   "ms.afternoon": "צהריים טובים",
   "ms.evening": "ערב טוב",
+  "ms.yourOwn": "משלך",
+  "ms.maps": "מפות",
+  "ms.search": "חיפוש מפות",
+  "ms.searchShort": "חיפוש",
+  "ms.suggested": "חיפושים מוצעים:",
+  "ms.noneTitle": "לא מצאתם?",
+  "ms.noneHint": "אין מפה בשם הזה. נקו את החיפוש כדי לראות את כולן.",
 };

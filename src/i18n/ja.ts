@@ -1568,4 +1568,11 @@ export const ja: Catalog = {
   "ms.morning": "おはようございます",
   "ms.afternoon": "こんにちは",
   "ms.evening": "こんばんは",
+  "ms.yourOwn": "自分で作る",
+  "ms.maps": "地図",
+  "ms.search": "地図を検索",
+  "ms.searchShort": "検索",
+  "ms.suggested": "検索の候補:",
+  "ms.noneTitle": "お探しのものが見つかりませんか?",
+  "ms.noneHint": "その名前の地図はありません。検索を消すとすべて表示されます。",
 };

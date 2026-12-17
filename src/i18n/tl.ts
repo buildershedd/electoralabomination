@@ -1568,4 +1568,11 @@ export const tl: Catalog = {
   "ms.morning": "Magandang umaga",
   "ms.afternoon": "Magandang hapon",
   "ms.evening": "Magandang gabi",
+  "ms.yourOwn": "Sarili mo",
+  "ms.maps": "Mga mapa",
+  "ms.search": "Maghanap ng mapa",
+  "ms.searchShort": "Maghanap",
+  "ms.suggested": "Mga mungkahing hanap:",
+  "ms.noneTitle": "Hindi mahanap?",
+  "ms.noneHint": "Walang mapang ganyan ang pangalan. Burahin ang hanap para makita lahat.",
 };

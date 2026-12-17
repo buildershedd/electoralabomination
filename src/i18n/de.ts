@@ -1580,4 +1580,11 @@ export const de: Catalog = {
   "ms.morning": "Guten Morgen",
   "ms.afternoon": "Guten Tag",
   "ms.evening": "Guten Abend",
+  "ms.yourOwn": "Eigene",
+  "ms.maps": "Karten",
+  "ms.search": "Nach Karten suchen",
+  "ms.searchShort": "Suchen",
+  "ms.suggested": "Vorgeschlagene Suchen:",
+  "ms.noneTitle": "Nicht gefunden, was Sie suchen?",
+  "ms.noneHint": "Keine Karte heißt so. Leeren Sie die Suche, um alle zu sehen.",
 };

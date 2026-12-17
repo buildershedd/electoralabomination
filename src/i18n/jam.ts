@@ -1585,4 +1585,11 @@ export const jam: Catalog = {
   "ms.morning": "Gud maanin",
   "ms.afternoon": "Gud aftanuun",
   "ms.evening": "Gud iivlin",
+  "ms.yourOwn": "Yuh own",
+  "ms.maps": "Map dem",
+  "ms.search": "Look fi map",
+  "ms.searchShort": "Look",
+  "ms.suggested": "Try dese:",
+  "ms.noneTitle": "Cyaan find it?",
+  "ms.noneHint": "No map name dat. Clear di search fi see dem all.",
 };

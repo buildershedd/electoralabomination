@@ -1568,4 +1568,11 @@ export const ko: Catalog = {
   "ms.morning": "좋은 아침입니다",
   "ms.afternoon": "좋은 오후입니다",
   "ms.evening": "좋은 저녁입니다",
+  "ms.yourOwn": "직접 만들기",
+  "ms.maps": "지도",
+  "ms.search": "지도 검색",
+  "ms.searchShort": "검색",
+  "ms.suggested": "추천 검색어:",
+  "ms.noneTitle": "찾는 것이 없나요?",
+  "ms.noneHint": "그 이름의 지도가 없습니다. 검색을 지우면 모두 보입니다.",
 };

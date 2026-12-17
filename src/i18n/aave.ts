@@ -1568,4 +1568,11 @@ export const aave: Catalog = {
   "ms.morning": "Good morning",
   "ms.afternoon": "Good afternoon",
   "ms.evening": "Good evening",
+  "ms.yourOwn": "Yo own",
+  "ms.maps": "Maps",
+  "ms.search": "Look fo maps",
+  "ms.searchShort": "Look",
+  "ms.suggested": "Try these:",
+  "ms.noneTitle": "Ain't findin it?",
+  "ms.noneHint": "Ain't no map named that. Clear it out to see em all.",
 };

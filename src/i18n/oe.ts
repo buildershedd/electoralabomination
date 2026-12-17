@@ -1581,4 +1581,11 @@ export const oe: Catalog = {
   "ms.morning": "Gōdne morgen",
   "ms.afternoon": "Gōdne ofernōn",
   "ms.evening": "Gōdne ǣfen",
+  "ms.yourOwn": "Þīn āgen",
+  "ms.maps": "Landbōc",
+  "ms.search": "Sēc landbēc",
+  "ms.searchShort": "Sēc",
+  "ms.suggested": "Rǣdde sēcinga:",
+  "ms.noneTitle": "Ne findest þū hit?",
+  "ms.noneHint": "Nis nān landbōc swā genemned. Ādīlega þā sēcinge.",
 };

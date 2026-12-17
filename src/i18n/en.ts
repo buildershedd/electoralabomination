@@ -1603,4 +1603,11 @@ export const en = {
   "ms.morning": "Good morning",
   "ms.afternoon": "Good afternoon",
   "ms.evening": "Good evening",
+  "ms.yourOwn": "Your own",
+  "ms.maps": "Maps",
+  "ms.search": "Search for maps",
+  "ms.searchShort": "Search",
+  "ms.suggested": "Suggested searches:",
+  "ms.noneTitle": "Not finding what you're looking for?",
+  "ms.noneHint": "No map has that name. Clear the search to see them all.",
 } as const;

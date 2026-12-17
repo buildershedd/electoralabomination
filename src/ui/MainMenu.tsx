@@ -106,6 +106,20 @@ function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline }: {
   return <canvas ref={cv} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }
 
+/** Line icons for the office-style pages (drawn here; no product's own artwork). */
+const svg = (d: ReactNode, vb = "0 0 24 24") => (
+  <svg className="mm-ico" viewBox={vb} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round">
+    {d}
+  </svg>
+);
+const ICON = {
+  home: svg(<path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h4.5v-5.5h2V20h4.5V9.5" />),
+  page: svg(<path d="M6.5 3.5h7l4 4v13h-11zM13.5 3.5v4h4" />),
+  folder: svg(<path d="M3.5 6.5h6l2 2h9v10h-17zM3.5 10.5h17" />),
+  open: svg(<path d="M3.5 6.5h6l2 2h7v2M3.5 6.5v12h14l3-8h-14l-3 8" />),
+  gear: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" /></>),
+};
+
 export default function MainMenu({ onClose }: { onClose: () => void }) {
   useGeo();
   const th = useTheme();
@@ -118,6 +132,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
   // the office-style pages' panes: the maps, or the display choices
   const [pane, setPane] = useState<"home" | "new" | "options">("home");
+  const [query, setQuery] = useState("");
 
   const go = (c: Choice) => {
     if (c === "custom") return setPicking(true);
@@ -341,7 +356,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </div>,
       );
 
-    // ── Aero: the 2010 office suite's File view; a pane of commands, the maps as templates, a preview ──
+    // ── Aero: the 2010 office suite's File view, in an Aero window: the File tab, a pane of commands
+    // (Open, New, Options), a path bar, the maps as templates under a section bar, a preview with a
+    // Create tile ──
     case "backstage":
       return shell(
         <div className="mm-bs-win">
@@ -352,9 +369,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           </div>
           <div className="mm-bs-body">
             <nav className="mm-bs-nav" aria-label={t("menu.title")}>
+              <button type="button" className="mm-bs-cmd" onClick={importFile}>{ICON.open}{t("ms.open")}</button>
               <button type="button" className={pane !== "options" ? "on" : ""} aria-current={pane !== "options"} onClick={() => setPane("new")}>{t("ms.new")}</button>
-              <button type="button" onClick={importFile}>{t("ms.open")}</button>
-              <button type="button" className={pane === "options" ? "on" : ""} aria-current={pane === "options"} onClick={() => setPane("options")}>{t("ms.options")}</button>
+              <button type="button" className={`mm-bs-cmd${pane === "options" ? " on" : ""}`} aria-current={pane === "options"} onClick={() => setPane("options")}>{ICON.gear}{t("ms.options")}</button>
               <div className="mm-bs-links">{online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}<a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a></div>
             </nav>
             {pane === "options" ? (
@@ -366,20 +383,41 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <>
                 <section className="mm-bs-main">
                   <h2 className="mm-bs-head">{t("ms.available")}</h2>
+                  <div className="mm-bs-path" aria-hidden="true">
+                    <span className="mm-bs-arrows">‹ ›</span>
+                    {ICON.home}
+                    <span>{t("ms.home")}</span>
+                  </div>
                   <div className="mm-bs-grid" role="listbox" aria-label={t("menu.choose")}>
-                    {CHOICES.map((c) => (
+                    {CHOICES.filter((c) => c !== "custom").map((c) => (
                       <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-bs-tpl${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
-                        {pic(c, { w: 112, h: 72 })}
+                        {pic(c, { w: 104, h: 68 })}
                         <span>{nameOf(c)}</span>
                       </button>
                     ))}
                   </div>
+                  <div className="mm-bs-section">
+                    <span>{t("ms.yourOwn")}</span>
+                  </div>
+                  <div className="mm-bs-grid" role="listbox" aria-label={t("ms.yourOwn")}>
+                    <button type="button" role="option" aria-selected={sel === "custom"} className={`mm-bs-tpl${sel === "custom" ? " on" : ""}`} onClick={choose("custom")} onDoubleClick={() => go("custom")}>
+                      {pic("custom", { w: 104, h: 68 })}
+                      <span>{nameOf("custom")}</span>
+                    </button>
+                    <button type="button" className="mm-bs-tpl" onClick={importFile}>
+                      <span className="mm-bs-folder">{ICON.folder}</span>
+                      <span>{t("menu.import")}</span>
+                    </button>
+                  </div>
                 </section>
                 <aside className="mm-bs-preview">
-                  {pic(sel, { w: 230, h: 150 })}
-                  <b>{nameOf(sel)}</b>
+                  <h2>{nameOf(sel)}</h2>
+                  <div className="mm-bs-page">{pic(sel, { w: 250, h: 170 })}</div>
                   <p>{descOf(sel)}</p>
-                  <button type="button" className="btn primary mm-go mm-bs-create" onClick={() => go(sel)}>{t("ms.create")}</button>
+                  <button type="button" className="mm-bs-create" onClick={() => go(sel)}>
+                    {ICON.page}
+                    <span>{t("ms.create")}</span>
+                  </button>
                 </aside>
               </>
             )}
@@ -388,65 +426,102 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </div>,
       );
 
-    // ── Metro: the 2016 office suite's start screen; a coloured pane, the maps as templates ──
-    case "start16":
+    // ── Metro: the 2016 office suite's start screen: a coloured pane with the title and every map as a
+    // recent file; on the right a search, suggested searches, the maps as templates ──
+    case "start16": {
+      const shownC = CHOICES.filter((c) => !query || nameOf(c).toLowerCase().includes(query.toLowerCase()));
       return shell(
         <div className="mm-s16">
           <aside className="mm-s16-side">
             <h1>{t("menu.title")}</h1>
-            <p>{t("menu.lead")}</p>
-            <div className="mm-s16-links">
-              <button type="button" className="mm-s16-open" onClick={importFile}>{t("menu.import")}</button>
-              {online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
-              <a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
-            </div>
-            <div className="mm-s16-prefs">{prefs}</div>
+            <h2>{t("ms.maps")}</h2>
+            <ul className="mm-s16-recent">
+              {CHOICES.map((c) => (
+                <li key={c}>
+                  <button type="button" onClick={() => go(c)}>
+                    <span className="mm-s16-ico">{ICON.page}</span>
+                    <b>{nameOf(c)}</b>
+                    <span>{descOf(c)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="mm-s16-open" onClick={importFile}>{ICON.folder}{t("menu.import")}</button>
           </aside>
           <main className="mm-s16-main">
-            <h2>{t("ms.available")}</h2>
+            <div className="mm-s16-top">
+              <label className="mm-s16-search">
+                <input type="search" value={query} placeholder={t("ms.search")} aria-label={t("ms.search")} onChange={(e) => setQuery(e.target.value)} />
+                <span aria-hidden="true">⌕</span>
+              </label>
+              <div className="mm-s16-prefs">{prefs}</div>
+            </div>
+            <p className="mm-s16-sugg">
+              <span>{t("ms.suggested")}</span>
+              {CHOICES.slice(0, 6).map((c) => (
+                <button key={c} type="button" onClick={() => setQuery(nameOf(c))}>{nameOf(c)}</button>
+              ))}
+            </p>
             <div className="mm-s16-grid">
-              {CHOICES.map((c) => (
-                <button key={c} type="button" className="mm-s16-tpl" onClick={() => go(c)}>
-                  <span className="mm-s16-thumb">{pic(c, { w: 220, h: 140 })}</span>
+              {shownC.map((c) => (
+                <button key={c} type="button" className={`mm-s16-tpl${sel === c ? " on" : ""}`} onClick={() => go(c)} onMouseEnter={() => setSel(c)}>
+                  <span className="mm-s16-thumb">{pic(c, { w: 150, h: 196 })}</span>
                   <span className="mm-s16-cap">{nameOf(c)}</span>
                 </button>
               ))}
             </div>
+            {!shownC.length && (
+              <div className="mm-s16-none">
+                <b>{t("ms.noneTitle")}</b>
+                <span>{t("ms.noneHint")}</span>
+              </div>
+            )}
+            <footer className="mm-s16-links">
+              {online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
+              <a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
+            </footer>
             {note}
           </main>
         </div>,
       );
+    }
 
-    // ── Fluent: the current office suite's Home; greeting, a row of new maps, then the list of all ──
+    // ── Fluent: the current office suite's Home: a title bar, a rail of icons over words (Home, New,
+    // Open; Options at the foot), a greeting, the New row with More maps, a search and tabs ──
     case "m365": {
       const hour = new Date().getHours();
       const greet = t(hour < 12 ? "ms.morning" : hour < 18 ? "ms.afternoon" : "ms.evening");
-      const nav = (id: "home" | "new" | "options", label: string, icon: string) => (
+      const nav = (id: "home" | "new" | "options", label: string, icon: ReactNode) => (
         <button type="button" className={pane === id ? "on" : ""} aria-current={pane === id} onClick={() => setPane(id)}>
-          <i aria-hidden="true">{icon}</i>
+          {icon}
           <span>{label}</span>
         </button>
       );
       const card = (c: Choice) => (
-        <button key={c} type="button" className="mm-365-card" onClick={() => go(c)}>
-          <span className="mm-365-thumb">{pic(c, { w: 200, h: 128 })}</span>
+        <button key={c} type="button" className={`mm-365-card${sel === c ? " on" : ""}`} onClick={() => go(c)} onFocus={() => setSel(c)}>
+          <span className="mm-365-thumb">{pic(c, { w: 150, h: 96 })}</span>
           <span className="mm-365-cap">{nameOf(c)}</span>
         </button>
       );
+      const listed = CHOICES.filter((c) => !query || nameOf(c).toLowerCase().includes(query.toLowerCase()));
       return shell(
         <div className="mm-365">
+          <header className="mm-365-bar">
+            <span className="mm-365-logo" aria-hidden="true" />
+            <span>{t("menu.title")}</span>
+            <span className="mm-365-barprefs">{prefs}</span>
+          </header>
           <nav className="mm-365-rail" aria-label={t("menu.title")}>
-            <div className="mm-365-app">{t("menu.title")}</div>
-            {nav("home", t("ms.home"), "⌂")}
-            {nav("new", t("ms.new"), "＋")}
+            {nav("home", t("ms.home"), ICON.home)}
+            {nav("new", t("ms.new"), ICON.page)}
             <button type="button" onClick={importFile}>
-              <i aria-hidden="true">⇪</i>
+              {ICON.folder}
               <span>{t("ms.open")}</span>
             </button>
             <div className="mm-365-foot">
-              {online() && <a href={RELEASES} target="_blank" rel="noopener noreferrer"><i aria-hidden="true">⤓</i><span>{t("dl.releases")}</span></a>}
-              <a href={DISCORD} target="_blank" rel="noopener noreferrer"><i aria-hidden="true">✉</i><span>{t("menu.discord")}</span></a>
-              {nav("options", t("ms.options"), "⚙")}
+              {online() && <a href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
+              <a href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
+              <button type="button" className={pane === "options" ? "on" : ""} onClick={() => setPane("options")}>{t("ms.options")}</button>
             </div>
           </nav>
           <main className="mm-365-main">
@@ -463,10 +538,17 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             ) : (
               <>
                 <h1>{greet}</h1>
-                <section className="mm-365-new">
-                  <div className="mm-365-row">{CHOICES.slice(0, 5).map(card)}</div>
-                  <button type="button" className="mm-365-more" onClick={() => setPane("new")}>{t("ms.more")} →</button>
-                </section>
+                <details className="mm-365-new" open>
+                  <summary>{t("ms.new")}</summary>
+                  <div className="mm-365-row">{CHOICES.slice(0, 6).map(card)}</div>
+                </details>
+                <div className="mm-365-morerow">
+                  <button type="button" className="mm-365-more" onClick={() => setPane("new")}>{t("ms.more")} <span aria-hidden="true">→</span></button>
+                </div>
+                <label className="mm-365-search">
+                  <span aria-hidden="true">⌕</span>
+                  <input type="search" value={query} placeholder={t("ms.searchShort")} aria-label={t("ms.search")} onChange={(e) => setQuery(e.target.value)} />
+                </label>
                 <div className="mm-365-tabs" role="tablist">
                   <span role="tab" aria-selected="true">{t("ms.all")}</span>
                 </div>
@@ -479,7 +561,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {CHOICES.map((c) => (
+                    {listed.map((c) => (
                       <tr key={c} tabIndex={0} onClick={() => go(c)} onKeyDown={(e) => e.key === "Enter" && go(c)}>
                         <td>{pic(c, { w: 36, h: 24 })}</td>
                         <td>{nameOf(c)}</td>
@@ -488,6 +570,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                     ))}
                   </tbody>
                 </table>
+                {!listed.length && <p className="mm-365-empty">{t("ms.noneHint")}</p>}
               </>
             )}
             {note}

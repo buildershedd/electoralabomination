@@ -1568,4 +1568,11 @@ export const haw: Catalog = {
   "ms.morning": "Aloha kakahiaka",
   "ms.afternoon": "Aloha ʻauinalā",
   "ms.evening": "Aloha ahiahi",
+  "ms.yourOwn": "Nou iho",
+  "ms.maps": "Nā palapala ʻāina",
+  "ms.search": "Huli i nā palapala ʻāina",
+  "ms.searchShort": "Huli",
+  "ms.suggested": "Nā huli i manaʻo ʻia:",
+  "ms.noneTitle": "ʻAʻole i loaʻa?",
+  "ms.noneHint": "ʻAʻohe palapala ʻāina me ia inoa. Holoi i ka huli e ʻike i nā mea a pau.",
 };

@@ -1568,4 +1568,11 @@ export const py: Catalog = {
   "ms.morning": "Zǎo shang hǎo",
   "ms.afternoon": "Xià wǔ hǎo",
   "ms.evening": "Wǎn shang hǎo",
+  "ms.yourOwn": "Zìjǐ de",
+  "ms.maps": "Dìtú",
+  "ms.search": "Sōusuǒ dìtú",
+  "ms.searchShort": "Sōusuǒ",
+  "ms.suggested": "Jiànyì sōusuǒ:",
+  "ms.noneTitle": "Méiyǒu zhǎodào?",
+  "ms.noneHint": "Méiyǒu zhège míngchēng de dìtú. Qīngchú sōusuǒ jí kě chákàn quánbù.",
 };

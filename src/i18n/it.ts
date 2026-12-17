@@ -1580,4 +1580,11 @@ export const it: Catalog = {
   "ms.morning": "Buongiorno",
   "ms.afternoon": "Buon pomeriggio",
   "ms.evening": "Buonasera",
+  "ms.yourOwn": "I tuoi",
+  "ms.maps": "Mappe",
+  "ms.search": "Cerca mappe",
+  "ms.searchShort": "Cerca",
+  "ms.suggested": "Ricerche suggerite:",
+  "ms.noneTitle": "Non trovi quello che cerchi?",
+  "ms.noneHint": "Nessuna mappa ha quel nome. Cancella la ricerca per vederle tutte.",
 };

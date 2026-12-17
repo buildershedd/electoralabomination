@@ -1582,4 +1582,11 @@ export const la: Catalog = {
   "ms.morning": "Salve",
   "ms.afternoon": "Salve",
   "ms.evening": "Salve",
+  "ms.yourOwn": "Tua",
+  "ms.maps": "Tabulae",
+  "ms.search": "Tabulas quaere",
+  "ms.searchShort": "Quaere",
+  "ms.suggested": "Quaesita suasa:",
+  "ms.noneTitle": "Non invenis?",
+  "ms.noneHint": "Nulla tabula hoc nomine est. Quaesitum dele ut omnes videas.",
 };

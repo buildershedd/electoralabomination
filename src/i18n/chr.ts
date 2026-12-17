@@ -1569,4 +1569,11 @@ export const chr: Catalog = {
   "ms.morning": "ᎣᏏᏲ",
   "ms.afternoon": "ᎣᏏᏲ",
   "ms.evening": "ᎣᏏᏲ",
+  "ms.yourOwn": "ᏣᏤᎵ",
+  "ms.maps": "ᏗᎦᏙᎵ",
+  "ms.search": "ᏗᎦᏙᎵ ᏲᎦ",
+  "ms.searchShort": "ᏲᎦ",
+  "ms.suggested": "ᎠᏓᏅᏖᏍᎩ:",
+  "ms.noneTitle": "ᎥᏝ ᏣᏩᏛ?",
+  "ms.noneHint": "ᎥᏝ ᎾᏍᎩ ᏚᏙᎥ. ᏲᎦ ᏩᏒᏅ.",
 };

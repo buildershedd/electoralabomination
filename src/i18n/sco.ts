@@ -1584,4 +1584,11 @@ export const sco: Catalog = {
   "ms.morning": "Guid mornin",
   "ms.afternoon": "Guid efternuin",
   "ms.evening": "Guid evenin",
+  "ms.yourOwn": "Yer ain",
+  "ms.maps": "Maps",
+  "ms.search": "Seek maps",
+  "ms.searchShort": "Seek",
+  "ms.suggested": "Things tae seek:",
+  "ms.noneTitle": "No findin it?",
+  "ms.noneHint": "Nae map's cried that. Clear the seek tae see them aw.",
 };

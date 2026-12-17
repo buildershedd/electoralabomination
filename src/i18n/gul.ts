@@ -1568,4 +1568,11 @@ export const gul: Catalog = {
   "ms.morning": "Mawnin",
   "ms.afternoon": "Good evenin",
   "ms.evening": "Good ebenin",
+  "ms.yourOwn": "Oonuh own",
+  "ms.maps": "Map dem",
+  "ms.search": "Hunt fuh map",
+  "ms.searchShort": "Hunt",
+  "ms.suggested": "Try dese:",
+  "ms.noneTitle": "Ent fin um?",
+  "ms.noneHint": "Ent no map name dat. Clean de hunt fuh see um all.",
 };

@@ -1599,4 +1599,11 @@ export const zh: Catalog = {
   "ms.morning": "早上好",
   "ms.afternoon": "下午好",
   "ms.evening": "晚上好",
+  "ms.yourOwn": "自己的",
+  "ms.maps": "地图",
+  "ms.search": "搜索地图",
+  "ms.searchShort": "搜索",
+  "ms.suggested": "建议搜索：",
+  "ms.noneTitle": "没有找到？",
+  "ms.noneHint": "没有这个名称的地图。清除搜索即可查看全部。",
 };

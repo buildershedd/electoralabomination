@@ -1580,4 +1580,11 @@ export const ru: Catalog = {
   "ms.morning": "Доброе у́тро",
   "ms.afternoon": "До́брый день",
   "ms.evening": "До́брый ве́чер",
+  "ms.yourOwn": "Свои",
+  "ms.maps": "Карты",
+  "ms.search": "Поиск карт",
+  "ms.searchShort": "Поиск",
+  "ms.suggested": "Предлагаемые запросы:",
+  "ms.noneTitle": "Не нашли то, что искали?",
+  "ms.noneHint": "Карты с таким названием нет. Очистите поиск, чтобы увидеть все.",
 };
