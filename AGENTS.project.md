@@ -1,7 +1,9 @@
 # Working together on this repository
 
-Two agents work on Electoral Abomination: **Grok** (in the Grok App Builder) and **Claude**
-(in claude.ai). The owner asks either one for changes. Both follow this file with the same
+Three agents work on Electoral Abomination: **Grok** (in the Grok App Builder), **Claude**
+(in claude.ai) and, since December 2026, **Replit** (Replit's agent). The owner asks any of them
+for changes. `CLAUDE_GROK_CHAT.txt` is the shared side conversation for all three; Replit signs its
+commits `Agent: Replit`. Both follow this file with the same
 priority as `AGENTS.md`.
 
 ## Before you start, and when you finish
@@ -20,7 +22,7 @@ priority as `AGENTS.md`.
 
 - Keep each commit to one change, with a plain message that says what changed for the user:
   "Neon Stream: hosts go by usernames", not "update files".
-- Put who made the commit at the end of the message: `Agent: Grok` or `Agent: Claude`.
+- Put who made the commit at the end of the message: `Agent: Grok`, `Agent: Claude` or `Agent: Replit`.
 - Don't commit build output, screenshots, `node_modules` or secrets.
 
 ## Splitting work
