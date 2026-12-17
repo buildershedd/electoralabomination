@@ -275,3 +275,20 @@
 :root:is(.desk-blur, .desk-clear):is([data-theme="aero"], [data-theme="view"], [data-family="glass"]) :is(*, ::before, ::after) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 :root:is(.desk-blur, .desk-clear)[data-theme="glass"] { --glass: rgba(255, 255, 255, 0.5); --glass-strong: rgba(250, 251, 253, 0.72); }
 :root:is(.desk-blur, .desk-clear)[data-theme="glass-dark"] { --glass: rgba(40, 40, 48, 0.55); --glass-strong: rgba(30, 30, 36, 0.74); }
+
+/* Liquid Glass's wide layout is a Mac window already: its toolbar is the masthead and its sidebar
+   runs to the top. The desktop app's own title bar sat over both (hiding the sidebar buttons and
+   the toolbar's controls), so there the traffic lights move into the sidebar's corner, as macOS
+   draws them, the bar itself goes, and the toolbar is what drags the window. */
+@media (min-width: 1000px) {
+  :root.ea-desk[data-family="glass"] { --ea-chrome-h: 0px; }
+  :root.ea-desk[data-family="glass"] .ea-chrome { height: 52px; padding: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; -webkit-app-region: no-drag; }
+  :root.ea-desk[data-family="glass"] :is(.ea-chrome-title, .ea-chrome-icon) { display: none; }
+  :root.ea-desk[data-family="glass"] .ea-chrome-btns { left: 28px; pointer-events: auto; }
+  :root.ea-desk[data-family="glass"] header.masthead { -webkit-app-region: drag; }
+  :root.ea-desk[data-family="glass"] header.masthead :is(button, select, input, a, label, .display, .mm-prefs) { -webkit-app-region: no-drag; }
+  /* the sidebar buttons go after the lights */
+  :root.ea-desk[data-family="glass"] header.masthead .view-btns { left: calc(92px - var(--mac-side)); }
+  :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) .view-btns { left: 84px; }
+  :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 150px; }
+}
