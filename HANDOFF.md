@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: publish was 3MB over the limit
+
+- The world files in `public/w` (about 84MB) were still in the Vercel upload. With them, the upload was about 103MB, over the 100MB limit, so publish was refused. `.vercelignore` now leaves out `/public/w` as well. Those files are already on the data repo at `v2/w/` (all 36 of them), and the site fetches that copy first. The files stay in the repo for the apps and for local use.
+
 ## 2026-12-17 — Grok: published v3.6.1
 
 - GitHub release [v3.6.1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.1) is commit 03ab8c1. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.1, versionCode 27), native Mac zip and DMG (3.6.1, build 24).

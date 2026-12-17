@@ -29,10 +29,12 @@ dist
 
 # The big data folders are served by GitHub Pages (see .env.production and tools/publish-data.mjs).
 # public/m is the raw plan binaries (108MB). The site loads the bundles in mb/, not these files.
-# Leaving them in the upload puts the publish over the 100MB source limit and the deploy fails.
+# public/w is the world map (about 84MB). Same host, v2/w/. Leaving either in the upload puts
+# the publish over the 100MB source limit and the deploy fails.
 /public/mb
 /public/m
 /public/g
 /public/p
 /public/xd
 /public/h
+/public/w
