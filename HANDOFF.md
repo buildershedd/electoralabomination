@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: the published site is 3.6.1
+
+- The copy the publish button sends was still 3.5.1. It now matches the preview: 3.6.1 source, the v2 map host, portraits from `v2/cand/`. Typecheck and the production build both pass. The upload is 438 files, about 11MB.
+- The preview checkout, release builds, and DMGs stay out of that upload.
+
 ## 2026-12-17 — Grok: the publish button was packing the whole sandbox
 
 - `.vercelignore` is not what this publish reads, and `/workspace` is not a git repo, so `.gitignore` was not applied either. The upload was the preview checkout, the release builds, and the DMGs: several GB, and files over 100MB. That is why ignoring more map folders never unblocked it.
