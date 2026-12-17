@@ -15,6 +15,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Share key for `customPlaces` is now "cq" (it clashed with `countyPref` "cp"; old "cp" lists still read).
 - Breeze theme (`breeze`, `breeze-dark`): data-family stays "adwaita" (themes.ts maps it) and the Breeze rules at the end of themes-platform.css restyle it; main-menu layout `kde`. The border editor's flat/globe draws the draft's states from counties (`editMap`/`holderFill` props on WorldCanvas). Infobox map: classic `InfoboxMap` for US maps, `WorldInfoMap` (MiniMap with fills/lines/labels) elsewhere.
 - Edited-state lines (`gridChains`) are straightened but no longer rounded, and drawn with mitre joins (flat/globe, hover, infobox `EditedInfoMap`): sharp corners stay sharp.
+- Flat/globe: the 1.5px grow of other land (closing the hairline at an edited map) is masked to a band around the edited map, so straits elsewhere stay open. `tools/gen-world/close_gaps.py` (run after geo_extra.py) joins each place's polygons and fills sliver holes; geo.json regenerated here and on data v2.
 - Still to do (asked by the owner): move everything the Classic view shows into flat/globe (county and district layers, labels, the Select tool) so Classic can go.
 
 ## 2026-12-16 — Claude: menu layouts per theme, themed controls, flat/globe edited maps
