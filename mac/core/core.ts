@@ -31,6 +31,7 @@ import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
+import { holderLandFrom } from "../../src/ui/holderLand.ts";
 import { REGIONS, hasUS, isRegion, regionOf, regionPlaces, type Region } from "../../src/data/regions.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
@@ -129,6 +130,25 @@ function mapPlaces(): [string, string][] {
   return ids.map((id) => [id, (FIPS.has(id) ? held(id) : eff ? expandedOwner(eff, id, "*") : id) || ""]);
 }
 const FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
+/** An edited US map's land as the web's flat and globe maps draw it: each holder's whole counties,
+ *  and the precincts it holds where a county is split, in longitude and latitude (outer rings, to
+ *  0.001°). Swift draws these in place of the states. null when the map isn't edited. */
+let holderCache: { key: unknown; json: string } | null = null;
+function holderShapes(): string {
+  const st = S();
+  const bm = sim.borderMapFor(st);
+  if (!bm || !geo) return "null";
+  if (holderCache?.key === bm) return holderCache.json;
+  const land = holderLandFrom(geo, bm, { units: getUnits, polys: getShapePolys });
+  const r = (v: number) => Math.round(v * 1000) / 1000;
+  const out = land.ids.map((id, i) => {
+    const g = land.feats[i].geometry as { coordinates: number[][][][] };
+    return [id, g.coordinates.map((poly) => poly[0].map(([x, y]) => [r(x), r(y)]))];
+  });
+  const json = J({ states: ENTITIES.filter((e) => e.kind === "state").map((e) => e.id), holders: out });
+  holderCache = { key: bm, json };
+  return json;
+}
 function setExpanded(on: boolean) {
   const s = S();
   update({ expanded: on, houseSize: carryPreset(s.houseSize, s.expanded, on, s.decade, s.decade) });
@@ -1000,6 +1020,7 @@ const EA = {
     return J({ settings: { ...st.settings, region: regionOf(st.settings) }, canUndo: st.past.length > 0, selected: st.selected });
   },
   mapPlaces: () => J(mapPlaces()),
+  holderShapes,
   act(json: string) {
     const a = JSON.parse(json) as Act;
     if (a.type === "addParty") return J({ id: addParty() });
