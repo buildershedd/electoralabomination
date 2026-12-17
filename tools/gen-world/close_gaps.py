@@ -6,6 +6,10 @@ Territories and Nunavut), and where their edges don't quite meet a long sliver o
 the land on the flat and globe maps. Each place's polygons are joined into one shape, and any hole
 left inside it that is thin (a sliver, not a lake) or tiny is filled.
 
+Long straight edges (a border along a parallel, like 60°N) get a point every degree: d3 draws an
+edge as a great circle, so a long one bows away from its neighbour's (which has more points) and
+opens a lens of sea between them.
+
   python3 tools/gen-world/close_gaps.py [path to geo.json]
 """
 import json, os, sys
@@ -39,10 +43,11 @@ for f in geo['features']:
         keep = [ri for ri in p.interiors if not sliver(ri.coords)]
         filled += len(p.interiors) - len(keep)
         polys.append(Polygon(p.exterior.coords, [ri.coords for ri in keep]))
-    if not filled and len(polys) == len(getattr(g, 'geoms', [g])):
+    out = shapely.segmentize(MultiPolygon(polys) if len(polys) > 1 else polys[0], 1.0)
+    if not filled and len(polys) == len(getattr(g, 'geoms', [g])) and shapely.get_num_coordinates(out) == shapely.get_num_coordinates(g):
         continue
     fixed += 1
-    m = mapping(MultiPolygon(polys) if len(polys) > 1 else polys[0])
+    m = mapping(out)
     if m['type'] == 'Polygon':
         f['geometry'] = {'type': 'Polygon', 'coordinates': [[r(c) for c in ring] for ring in m['coordinates']]}
     else:
