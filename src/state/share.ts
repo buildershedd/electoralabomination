@@ -59,7 +59,7 @@ const KEY: Record<string, string> = {
   expanded: "x",
   region: "rg",
   gov: "gv",
-  customPlaces: "cp",
+  customPlaces: "cq",
   majorEffect: "m",
   splitMeNe: "n",
   parties: "p",
@@ -315,6 +315,12 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
   const src = raw as Record<string, unknown>;
   const o: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(src)) o[KEY_BACK[k] ?? k] = v;
+  // links made on 16 December 2026 wrote a custom map's places under "cp" too (a list, where
+  // county leans are an object)
+  if (Array.isArray(src.cp)) {
+    o.customPlaces = src.cp;
+    if (Array.isArray(o.countyPref)) delete o.countyPref;
+  }
 
   const code = (table: Record<string, string>, v: unknown) => (typeof v === "string" ? (flip(table)[v] ?? v) : v);
   if ("chamber" in o) o.chamber = code(CHAMBER, o.chamber);

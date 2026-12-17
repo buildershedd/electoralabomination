@@ -12,7 +12,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Government templates `wc` (each country a state) and `wu` (unitary) in `govMap.ts`.
 - "Start from a past election" is now a gallery (`src/ui/ElectionGallery.tsx`): US presidential years plus the foreign elections behind the party templates. `applyPartyTemplate` moved out of the Parties component.
 - Party leaders for House/Senate: `Settings.leaders` (ticket shape, share key `ld`), edited with `TicketEditor leaders`, applied in `withTickets` (1.5 pts home). Infobox: leaders, flag by map/template (`public/flags`, user picture under `ib:flag`), country title, world-map results for non-US maps.
-- Known: share keys `customPlaces` and `countyPref` are both "cp" (custom-map links lose their places when read back) — needs a new key with a fallback.
+- Share key for `customPlaces` is now "cq" (it clashed with `countyPref` "cp"; old "cp" lists still read).
 - Still to do (asked by the owner): a KDE Breeze theme; move everything the Classic view shows into flat/globe so Classic can go; the border editor should look like Classic did.
 
 ## 2026-12-16 — Claude: menu layouts per theme, themed controls, flat/globe edited maps
