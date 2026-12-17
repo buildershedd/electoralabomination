@@ -8,6 +8,8 @@ R=mac/ElectoralAbomination/Resources/data
 rm -rf "$R" && mkdir -p "$R"
 # public/ is what the site ships; the web build copies these through unchanged
 cp -R public/geo.json public/reference.json public/p public/h public/mb public/g "$R/"
+# the world's land for the flat and globe maps (WorldMap.swift)
+mkdir -p "$R/w" && cp public/w/geo.json "$R/w/"
 rm -rf mac/ElectoralAbomination/Resources/logos
 cp -R public/logos mac/ElectoralAbomination/Resources/logos
 echo "mac/ElectoralAbomination/Resources is ready"

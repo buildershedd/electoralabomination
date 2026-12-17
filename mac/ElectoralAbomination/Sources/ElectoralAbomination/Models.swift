@@ -274,6 +274,8 @@ struct SettingsSnapshot: Codable {
     var houseSize: Int
     var system: String
     var expanded: Bool
+    /// 3.6: the map's region (usa, uk, de, na, eu, cn, world, legacy, custom)
+    var region: String?
     var advanced: Bool?
     var decade: String?
     var year: Int?

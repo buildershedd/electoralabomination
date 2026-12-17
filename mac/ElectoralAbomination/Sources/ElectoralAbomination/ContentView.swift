@@ -21,8 +21,11 @@ struct ContentView: View {
             ZStack {
                 if model.hidden {
                     MysteryVeil()
-                } else {
+                } else if detailOpen {
+                    // an opened US state: its counties, districts and precincts on the detailed map
                     MapView(zoom: $zoom).padding()
+                } else {
+                    WorldMapView(zoom: $zoom).padding()
                 }
             }
             .overlay(alignment: .bottomLeading) { legend.padding() }
@@ -45,6 +48,8 @@ struct ContentView: View {
         .sheet(isPresented: $showSetup) { SetupAssistant().environment(model) }
         .sheet(item: Binding(get: { model.updateOffer }, set: { model.updateOffer = $0 })) { o in UpdateSheet(offer: o).environment(model) }
         .onChange(of: model.setupRequest) { _, _ in showSetup = true }
+        // back on the world map, framed on the region again
+        .onChange(of: model.selected) { _, id in if id == nil { zoom = 1 } }
         .alert(model.fileMessage ?? "", isPresented: Binding(get: { model.fileMessage != nil }, set: { if !$0 { model.fileMessage = nil } })) {
             Button("OK", role: .cancel) {}
         }
@@ -56,6 +61,12 @@ struct ContentView: View {
         .overlay { if dropTarget { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3).padding(4).allowsHitTesting(false) } }
     }
 
+    /// a US state is open: the detailed (county, district and precinct) map shows it
+    private var detailOpen: Bool {
+        guard let sel = model.selected, let geo = model.geometry else { return false }
+        return geo.statePaths[sel] != nil
+    }
+
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItemGroup(placement: .navigation) {
             Button { showSetup = true } label: { Label(model.t("wiz.open"), systemImage: "wand.and.stars") }
@@ -65,24 +76,40 @@ struct ContentView: View {
                 .help(model.t("foot.undo"))
         }
         ToolbarItem(placement: .principal) {
-            Picker(model.t("mac.mapLayer"), selection: Binding(get: { model.layer }, set: { model.setLayer($0) })) {
-                Text(model.t("map.states")).tag(MapLayer.states)
-                Text(model.t("map.counties")).tag(MapLayer.counties)
-                Text(model.t("map.districts")).tag(MapLayer.districts)
-                Text(model.t("gm.precincts")).tag(MapLayer.precincts)
+            if detailOpen {
+                HStack(spacing: 8) {
+                    // back to the world map
+                    Button { model.select(nil) } label: { Label(model.t(model.mapView == "flat" ? "view.flat" : "view.globe"), systemImage: model.mapView == "flat" ? "map" : "globe.americas") }
+                        .help(model.t("view.label"))
+                    Picker(model.t("mac.mapLayer"), selection: Binding(get: { model.layer }, set: { model.setLayer($0) })) {
+                        Text(model.t("map.states")).tag(MapLayer.states)
+                        Text(model.t("map.counties")).tag(MapLayer.counties)
+                        Text(model.t("map.districts")).tag(MapLayer.districts)
+                        Text(model.t("gm.precincts")).tag(MapLayer.precincts)
+                    }
+                    .pickerStyle(.segmented)
+                    .help(model.t("mac.mapLayer"))
+                }
+            } else {
+                Picker(model.t("view.label"), selection: Binding(get: { model.mapView }, set: { model.mapView = $0 })) {
+                    Text(model.t("view.flat")).tag("flat")
+                    Text(model.t("view.globe")).tag("globe")
+                }
+                .pickerStyle(.segmented)
+                .help(model.t("view.label"))
             }
-            .pickerStyle(.segmented)
-            .help(model.t("mac.mapLayer"))
         }
         ToolbarItem(placement: .principal) {
             Menu {
+                Toggle(model.t("view.otherLand"), isOn: Binding(get: { model.showOtherLand }, set: { model.showOtherLand = $0 }))
+                Divider()
                 Toggle(model.t("map.cities"), isOn: Binding(get: { model.showCities }, set: { model.showCities = $0 }))
                 Toggle(model.t("map.towns"), isOn: Binding(get: { model.showTowns }, set: { model.showTowns = $0 }))
                 Toggle(model.t("map.roads"), isOn: Binding(get: { model.showRoads }, set: { model.showRoads = $0 }))
             } label: {
                 Label(model.t("map.cities"), systemImage: model.showCities || model.showTowns || model.showRoads ? "mappin.and.ellipse.circle.fill" : "mappin.and.ellipse.circle")
             }
-            .help("\(model.t("map.cities")), \(model.t("map.towns")), \(model.t("map.roads"))")
+            .help("\(model.t("view.otherLand")), \(model.t("map.cities")), \(model.t("map.towns")), \(model.t("map.roads"))")
         }
         ToolbarItemGroup(placement: .primaryAction) {
             if model.busy { ProgressView().controlSize(.small) }

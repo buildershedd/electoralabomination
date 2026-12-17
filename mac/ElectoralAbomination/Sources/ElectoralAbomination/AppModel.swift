@@ -25,6 +25,14 @@ final class AppModel {
     var detail: PlaceDetail?
     var geometry: MapGeometry?
     var layer: MapLayer = .states
+    /// 3.6 maps: the world map drawn flat or as a globe (WorldMap.swift); "flat" or "globe"
+    var mapView = UserDefaults.standard.string(forKey: "mapView") == "flat" ? "flat" : "globe" { didSet { UserDefaults.standard.set(mapView, forKey: "mapView") } }
+    /// the land off the map, drawn faint (on at first)
+    var showOtherLand = UserDefaults.standard.object(forKey: "otherLand") as? Bool ?? true { didSet { UserDefaults.standard.set(showOtherLand, forKey: "otherLand") } }
+    /// the places on the map → the place whose result colours each (itself, or its state or country)
+    var mapPlaces: [String: String] = [:]
+    /// the world's land, from data/w/geo.json (loaded once)
+    let world: WorldShapes? = WorldShapes.load(Engine.findResources().appendingPathComponent("data/w/geo.json"))
     /// county index → (winner, margin), for the counties layer; recomputed lazily
     var countyColors: [Double] = []
     /// the parts of split counties: winner and margin pairs, in the border overlay's pieces' order
@@ -217,6 +225,7 @@ final class AppModel {
             let tk = eng.decode(TicketsModel.self, "tickets") ?? .empty
             let iss = eng.decode(IssuesModel.self, "issues") ?? .empty
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
+            let mp = eng.decode([[String]].self, "mapPlaces") ?? []
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let pc = wantCounties ? (eng.decode([Double].self, "pieceColors") ?? []) : nil
             // the districts also draw inside an opened state, on the States layer
@@ -253,6 +262,8 @@ final class AppModel {
                 self.tickets = tk
                 self.issues = iss
                 self.detail = d
+                let places = Dictionary(mp.compactMap { $0.count == 2 ? ($0[0], $0[1]) : nil }, uniquingKeysWith: { a, _ in a })
+                if places != self.mapPlaces { self.mapPlaces = places }
                 self.version += 1
                 if let cc { self.countyColors = cc; self.countyVersion = self.version }
                 if let pc { self.pieceColors = pc }

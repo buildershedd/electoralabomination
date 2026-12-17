@@ -63,7 +63,11 @@ struct MapView: View {
                     }
                 }
                 .overlay(alignment: .topLeading) { tooltip(proxy.size) }
-                .onAppear { viewSize = proxy.size }
+                .onAppear {
+                    viewSize = proxy.size
+                    // opened from the world map: fly straight to the open place
+                    if interactive, override == nil, model.selected != nil { DispatchQueue.main.async { fly(to: model.selected) } }
+                }
                 .onChange(of: proxy.size) { _, sz in viewSize = sz }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.t("map.region"))
