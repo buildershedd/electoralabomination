@@ -1584,7 +1584,7 @@ export const chr: Catalog = {
   "eg.us": "{year} ᎠᎺᎵᎦ ᎤᎬᏫᏳᎯ ᎠᏑᏰᏍᏗ",
   "eg.tpl": "{year} {country} ᎠᑏᏰᏍᏗ",
   "ld.q": "ᎦᎪ ᏗᎨᏫ ᏂᎦᏓ ᏧᎾᏓᏡᎬ?",
-  "ld.note": "ᏂᎦᏓ ᏧᎾᏓᏡᎬ ᎬᏂᎨᏒ ᏗᎨᏫ.",
+  "ld.note": "ᏂᎦᏓ ᏧᎾᏓᏡᎬ ᎬᏂᎨᏒ ᏗᎨᏫ ({p}).",
   "ld.leader": "ᏗᎨᏫ",
   "ld.ph": "ᏗᎨᏫ ᏚᏙᎥ",
   "ld.unnamed": "{party}",

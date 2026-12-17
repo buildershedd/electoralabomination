@@ -1583,7 +1583,7 @@ export const py: Catalog = {
   "eg.us": "{year} nián Měiguó zǒngtǒng xuǎnjǔ",
   "eg.tpl": "{year} nián {country} xuǎnjǔ",
   "ld.q": "Gè dǎng yóu shéi lǐngdǎo?",
-  "ld.note": "Měi gè dǎng kě shè yī wèi lǐngdǎorén, shèzhì fāngshì yǔ zǒngtǒng hòuxuǎnrén xiāngtóng.",
+  "ld.note": "Měi gè dǎng kě shè yī wèi lǐngdǎorén, shèzhì fāngshì yǔ zǒngtǒng hòuxuǎnrén xiāngtóng (jiāxiāng jiā {p} gè bǎifēndiǎn).",
   "ld.leader": "Lǐngdǎorén",
   "ld.ph": "Lǐngdǎorén xìngmíng",
   "ld.unnamed": "{party} (wèi shè lǐngdǎorén)",
