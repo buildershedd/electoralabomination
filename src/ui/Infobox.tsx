@@ -7,7 +7,9 @@ import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore 
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { ENTITIES } from "../data/base.ts";
-import { geo, useGeo, getPlan } from "../state/geostore.ts";
+import { geo, useGeo, getPlan, getWorldGeo } from "../state/geostore.ts";
+import { MiniMap, rewound } from "./MainMenu.tsx";
+import { withTickets } from "../engine/tickets.ts";
 import { FLAG_PIC, fitImage, setPicture, usePictures } from "../state/pictures.ts";
 import { isoOf, regionOf } from "../data/regions.ts";
 import { PasteImage } from "./PasteImage.tsx";
@@ -287,9 +289,11 @@ function InfoboxDialog() {
   }, []);
   const winner = ib.winnerJ >= 0 ? ib.cols.find((c) => c.j === ib.winnerJ) : undefined;
   const inc = settings.year ? INCUMBENT_BY_YEAR[settings.year] ?? null : INCUMBENT[decadeOf(settings.decade).id];
-  const beforeName = ib.pres ? (inc ? inc[0] : "—") : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]).name : t("ib.none");
+  // the "before" figures come from the American starting map: another country's has none
+  const foreign = flagId !== "us";
+  const beforeName = foreign ? "—" : ib.pres ? (inc ? inc[0] : "—") : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]).name : t("ib.none");
   const incParty = inc ? run.parties.find((p) => p.id === inc[1]) : undefined;
-  const beforeParty = ib.pres ? (incParty ? localParty(incParty) : null) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;
+  const beforeParty = foreign ? null : ib.pres ? (incParty ? localParty(incParty) : null) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;
 
   const wikitext = () => {
     const L = ["{{Infobox election", `| election_name = ${title}`, "| country = United States", `| type = ${ib.pres ? "presidential" : "legislative"}`, "| ongoing = no"];
@@ -431,7 +435,7 @@ function InfoboxDialog() {
             <tr className="wb-map">
               <td colSpan={ib.cols.length + 1}>
                 <div className="wb-mapbox">
-                  <InfoboxMap run={run} expanded={!!settings.expanded} />
+                  {regionOf(settings) === "usa" && !settings.borders && !settings.gov ? <InfoboxMap run={run} expanded={!!settings.expanded} /> : <WorldInfoMap run={run} s={settings} />}
                   <div className="wb-legend">
                     {ib.cols.map((c) => (
                       <span key={c.j}>
@@ -470,6 +474,28 @@ function InfoboxDialog() {
       </div>
     </div>
   );
+}
+
+/** The results on the world map (any map but the plain 50 states): each place in the colour of
+ *  whoever carried it; land joined into another place (an edited map, a government template) takes
+ *  that place's colour. */
+function WorldInfoMap({ run, s }: { run: RunResult; s: Settings }) {
+  useGeo();
+  const src = getWorldGeo();
+  const feats = useMemo(() => (src ? src.map(rewound) : []), [src]);
+  const fills = useMemo(() => {
+    const byId = new Map(run.entities.map((e) => [e.id, e]));
+    const bm = sim.borderMapFor(withTickets(s));
+    const owner = new Map<string, string>();
+    if (bm) for (const [holder, donors] of bm.donors) for (const d of donors) if (!byId.has(d)) owner.set(d, holder);
+    return (id: string) => {
+      const e = byId.get(id) ?? byId.get(owner.get(id) ?? "");
+      return e && e.plurality >= 0 ? colorOf(run.parties[e.plurality], false) : undefined;
+    };
+  }, [run, s]);
+  const r = regionOf(s);
+  const places = useMemo(() => (r === "custom" ? new Set(s.customPlaces ?? []) : undefined), [r, s.customPlaces]);
+  return <MiniMap region={r} places={places} feats={feats} fills={fills} w={320} h={210} sea="#f4f7fb" land="#e6e9ed" />;
 }
 
 /** The results as a real map: each place filled with the colour of whoever carried it. */

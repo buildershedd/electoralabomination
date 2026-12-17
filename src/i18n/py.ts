@@ -1590,7 +1590,7 @@ export const py: Catalog = {
   "ld.win": "{name}: lǐngdǎorén",
   "ib.leader": "Lǐngdǎorén",
   "ib.leaderSeat": "Lǐngdǎorén xuǎnqū",
-  "ib.flag": "Qízhì",
+  "ib.flag": "Qízhì, biāozhì huò huīji",
   "ib.flagReset": "Dìtú de qízhì",
   "ib.country.gb": "Yīngguó",
   "ib.country.de": "Déguó",

@@ -1602,7 +1602,7 @@ export const de: Catalog = {
   "ld.win": "{name}: Spitze",
   "ib.leader": "Spitzenkandidat",
   "ib.leaderSeat": "Wahlkreis der Spitze",
-  "ib.flag": "Flagge",
+  "ib.flag": "Flagge, Logo oder Symbol",
   "ib.flagReset": "Flagge der Karte",
   "ib.country.gb": "Vereinigtes Königreich",
   "ib.country.de": "Deutschland",

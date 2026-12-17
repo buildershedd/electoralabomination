@@ -1621,7 +1621,7 @@ export const zh: Catalog = {
   "ld.win": "{name}：领导人",
   "ib.leader": "领导人",
   "ib.leaderSeat": "领导人选区",
-  "ib.flag": "旗帜",
+  "ib.flag": "旗帜、标志或徽记",
   "ib.flagReset": "地图的旗帜",
   "ib.country.gb": "英国",
   "ib.country.de": "德国",

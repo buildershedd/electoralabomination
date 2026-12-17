@@ -1606,7 +1606,7 @@ export const sco: Catalog = {
   "ld.win": "{name}: leader",
   "ib.leader": "Leader",
   "ib.leaderSeat": "Leader's seat",
-  "ib.flag": "Flag",
+  "ib.flag": "Flag, logo or seembol",
   "ib.flagReset": "The map's flag",
   "ib.country.gb": "Unitit Kinrick",
   "ib.country.de": "Germanie",

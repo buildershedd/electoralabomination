@@ -1602,7 +1602,7 @@ export const he: Catalog = {
   "ld.win": "{name}: מנהיג",
   "ib.leader": "מנהיג",
   "ib.leaderSeat": "מושב המנהיג",
-  "ib.flag": "דגל",
+  "ib.flag": "דגל, לוגו או סמל",
   "ib.flagReset": "דגל המפה",
   "ib.country.gb": "הממלכה המאוחדת",
   "ib.country.de": "גרמניה",

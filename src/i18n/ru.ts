@@ -1602,7 +1602,7 @@ export const ru: Catalog = {
   "ld.win": "{name}: лидер",
   "ib.leader": "Лидер",
   "ib.leaderSeat": "Округ лидера",
-  "ib.flag": "Флаг",
+  "ib.flag": "Флаг, логотип или символ",
   "ib.flagReset": "Флаг карты",
   "ib.country.gb": "Соединённое Королевство",
   "ib.country.de": "Германия",

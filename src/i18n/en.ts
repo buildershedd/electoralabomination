@@ -1625,7 +1625,7 @@ export const en = {
   "ld.win": "{name}: leader",
   "ib.leader": "Leader",
   "ib.leaderSeat": "Leader's seat",
-  "ib.flag": "Flag",
+  "ib.flag": "Flag, logo or symbol",
   "ib.flagReset": "Map's flag",
   "ib.country.gb": "United Kingdom",
   "ib.country.de": "Germany",

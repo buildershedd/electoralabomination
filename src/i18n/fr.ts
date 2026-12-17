@@ -1602,7 +1602,7 @@ export const fr: Catalog = {
   "ld.win": "{name} : chef",
   "ib.leader": "Chef",
   "ib.leaderSeat": "Siège du chef",
-  "ib.flag": "Drapeau",
+  "ib.flag": "Drapeau, logo ou symbole",
   "ib.flagReset": "Drapeau de la carte",
   "ib.country.gb": "Royaume-Uni",
   "ib.country.de": "Allemagne",

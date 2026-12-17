@@ -1602,7 +1602,7 @@ export const es: Catalog = {
   "ld.win": "{name}: líder",
   "ib.leader": "Líder",
   "ib.leaderSeat": "Escaño del líder",
-  "ib.flag": "Bandera",
+  "ib.flag": "Bandera, logotipo o símbolo",
   "ib.flagReset": "Bandera del mapa",
   "ib.country.gb": "Reino Unido",
   "ib.country.de": "Alemania",

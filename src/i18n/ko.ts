@@ -1590,7 +1590,7 @@ export const ko: Catalog = {
   "ld.win": "{name}: 대표",
   "ib.leader": "대표",
   "ib.leaderSeat": "대표의 지역구",
-  "ib.flag": "깃발",
+  "ib.flag": "깃발, 로고 또는 상징",
   "ib.flagReset": "지도의 깃발",
   "ib.country.gb": "영국",
   "ib.country.de": "독일",

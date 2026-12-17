@@ -1590,7 +1590,7 @@ export const aave: Catalog = {
   "ld.win": "{name}: leader",
   "ib.leader": "Leader",
   "ib.leaderSeat": "Leader seat",
-  "ib.flag": "Flag",
+  "ib.flag": "Flag, logo or symbol",
   "ib.flagReset": "Map flag",
   "ib.country.gb": "United Kingdom",
   "ib.country.de": "Germany",

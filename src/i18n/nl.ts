@@ -1605,7 +1605,7 @@ export const nl: Catalog = {
   "ld.win": "{name}: leider",
   "ib.leader": "Leider",
   "ib.leaderSeat": "Zetel van de leider",
-  "ib.flag": "Vlag",
+  "ib.flag": "Vlag, logo of symbool",
   "ib.flagReset": "Vlag van de kaart",
   "ib.country.gb": "Verenigd Koninkrijk",
   "ib.country.de": "Duitsland",

@@ -1590,7 +1590,7 @@ export const tl: Catalog = {
   "ld.win": "{name}: lider",
   "ib.leader": "Lider",
   "ib.leaderSeat": "Upuan ng lider",
-  "ib.flag": "Watawat",
+  "ib.flag": "Watawat, logo o simbolo",
   "ib.flagReset": "Watawat ng mapa",
   "ib.country.gb": "Nagkakaisang Kaharian",
   "ib.country.de": "Alemanya",

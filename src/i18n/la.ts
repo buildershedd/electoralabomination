@@ -1604,7 +1604,7 @@ export const la: Catalog = {
   "ld.win": "{name}: dux",
   "ib.leader": "Dux",
   "ib.leaderSeat": "Sedes ducis",
-  "ib.flag": "Vexillum",
+  "ib.flag": "Vexillum, signum vel symbolum",
   "ib.flagReset": "Vexillum tabulae",
   "ib.country.gb": "Regnum Unitum",
   "ib.country.de": "Germania",

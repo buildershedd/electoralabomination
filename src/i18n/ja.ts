@@ -1590,7 +1590,7 @@ export const ja: Catalog = {
   "ld.win": "{name}:党首",
   "ib.leader": "党首",
   "ib.leaderSeat": "党首の選挙区",
-  "ib.flag": "旗",
+  "ib.flag": "旗・ロゴ・シンボル",
   "ib.flagReset": "地図の旗",
   "ib.country.gb": "イギリス",
   "ib.country.de": "ドイツ",

@@ -1591,7 +1591,7 @@ export const chr: Catalog = {
   "ld.win": "{name}: ᏗᎨᏫ",
   "ib.leader": "ᏗᎨᏫ",
   "ib.leaderSeat": "ᏗᎨᏫ ᎤᏪᏴ",
-  "ib.flag": "ᎦᏅᎪᏗ",
+  "ib.flag": "ᎦᏅᎪᏗ ᎠᎴ ᎤᏰᎸᏗ",
   "ib.flagReset": "ᏗᎦᏙᎵ ᎦᏅᎪᏗ",
   "ib.country.gb": "ᎩᎵᏏ",
   "ib.country.de": "ᏧᏩᏂ",

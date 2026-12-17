@@ -33,7 +33,7 @@ const FOREIGN: Record<string, { year: number; iso: string; region?: Region; winn
   it24: { year: 1924, iso: "ITA", winner: "it-ln" },
 };
 
-interface Entry {
+export interface ElectionEntry {
   key: string;
   title: string;
   sub: string;
@@ -47,8 +47,9 @@ interface Entry {
 
 const surname = (n: string) => n.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop() ?? n;
 
-function entries(): Entry[] {
-  const out: Entry[] = [];
+/** every template election, newest first */
+export function electionEntries(): ElectionEntry[] {
+  const out: ElectionEntry[] = [];
   for (const x of PRES_TEMPLATES) {
     const res = PRES_RESULTS[String(x.year)] ?? {};
     const parties = eraParties(decadeOf(x.decade).id, x.year);
@@ -108,7 +109,7 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
   useGeo();
   const src = getWorldGeo();
   const feats = useMemo(() => (src ? src.map(rewound) : []), [src]);
-  const list = useMemo(entries, []);
+  const list = useMemo(electionEntries, []);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const cur = list.find((e) => e.on(s));

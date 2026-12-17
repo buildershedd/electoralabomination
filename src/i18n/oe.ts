@@ -1603,7 +1603,7 @@ export const oe: Catalog = {
   "ld.win": "{name}: lādþēow",
   "ib.leader": "Lādþēow",
   "ib.leaderSeat": "Lādþēowes setl",
-  "ib.flag": "Segn",
+  "ib.flag": "Segn oþþe tācn",
   "ib.flagReset": "Landbēc segn",
   "ib.country.gb": "Geānlǣht Cynerīce",
   "ib.country.de": "Germānia",

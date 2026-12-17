@@ -23,6 +23,7 @@ import { update } from "../state/store.ts";
 import { chooseRegion } from "./Ballot.tsx";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
+import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
@@ -147,6 +148,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   // the office-style pages' panes: the maps, or the display choices
   const [pane, setPane] = useState<"home" | "new" | "options">("home");
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"maps" | "elections">("maps");
+  const [eq, setEq] = useState("");
 
   const go = (c: Choice) => {
     if (c === "custom") return setPicking(true);
@@ -168,7 +171,18 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       if (r.ok) onClose();
       else setMsg(r.msg);
     });
-  const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={c} feats={feats} {...o} />;
+  /** the office pages show maps as pale pages, as the suites show templates, whatever the theme's mode */
+  const office = layout === "backstage" || layout === "start16" || layout === "m365";
+  const page = office ? { sea: "#f4f7fb", land: "#e3e8ee", ink: th.c.focus } : {};
+  // the template elections, offered as the suites offer their online templates
+  const elections = useMemo(() => (office ? electionEntries() : []), [office]);
+  const match = (e: ElectionEntry, q: string) => !q || `${e.title} ${e.sub}`.toLowerCase().includes(q.toLowerCase());
+  const startElection = (e: ElectionEntry) => {
+    e.apply();
+    onClose();
+  };
+  const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...page} w={w} h={h} />;
+  const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={c} feats={feats} {...page} {...o} />;
 
   // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
   useEffect(() => {
@@ -423,6 +437,18 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                       <span>{t("menu.import")}</span>
                     </button>
                   </div>
+                  <div className="mm-bs-section mm-bs-search">
+                    <span>{t("eg.button")}</span>
+                    <input type="search" value={eq} placeholder={t("ms.searchShort")} aria-label={t("eg.button")} onChange={(e) => setEq(e.target.value)} />
+                  </div>
+                  <div className="mm-bs-grid mm-bs-elections">
+                    {elections.filter((e) => match(e, eq)).map((e) => (
+                      <button key={e.key} type="button" className="mm-bs-tpl" title={e.sub} onClick={() => startElection(e)}>
+                        {epic(e, 104, 68)}
+                        <span>{e.title}</span>
+                      </button>
+                    ))}
+                  </div>
                 </section>
                 <aside className="mm-bs-preview">
                   <h2>{nameOf(sel)}</h2>
@@ -444,6 +470,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     // recent file; on the right a search, suggested searches, the maps as templates ──
     case "start16": {
       const shownC = CHOICES.filter((c) => !query || nameOf(c).toLowerCase().includes(query.toLowerCase()));
+      const anyE = elections.some((e) => match(e, query));
       return shell(
         <div className="mm-s16">
           <aside className="mm-s16-side">
@@ -461,6 +488,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               ))}
             </ul>
             <button type="button" className="mm-s16-open" onClick={importFile}>{ICON.folder}{t("menu.import")}</button>
+            <div className="mm-s16-prefs">{prefs}</div>
           </aside>
           <main className="mm-s16-main">
             <div className="mm-s16-top">
@@ -468,7 +496,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 <input type="search" value={query} placeholder={t("ms.search")} aria-label={t("ms.search")} onChange={(e) => setQuery(e.target.value)} />
                 <span aria-hidden="true">⌕</span>
               </label>
-              <div className="mm-s16-prefs">{prefs}</div>
             </div>
             <p className="mm-s16-sugg">
               <span>{t("ms.suggested")}</span>
@@ -479,12 +506,21 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <div className="mm-s16-grid">
               {shownC.map((c) => (
                 <button key={c} type="button" className={`mm-s16-tpl${sel === c ? " on" : ""}`} onClick={() => go(c)} onMouseEnter={() => setSel(c)}>
-                  <span className="mm-s16-thumb">{pic(c, { w: 150, h: 196 })}</span>
+                  <span className="mm-s16-thumb">{pic(c, { w: 116, h: 150 })}</span>
                   <span className="mm-s16-cap">{nameOf(c)}</span>
                 </button>
               ))}
             </div>
-            {!shownC.length && (
+            <h2 className="mm-s16-h">{t("eg.button")}</h2>
+            <div className="mm-s16-grid">
+              {elections.filter((e) => match(e, query)).map((e) => (
+                <button key={e.key} type="button" className="mm-s16-tpl" title={e.sub} onClick={() => startElection(e)}>
+                  <span className="mm-s16-thumb">{epic(e, 116, 150)}</span>
+                  <span className="mm-s16-cap">{e.title}</span>
+                </button>
+              ))}
+            </div>
+            {!shownC.length && !anyE && (
               <div className="mm-s16-none">
                 <b>{t("ms.noneTitle")}</b>
                 <span>{t("ms.noneHint")}</span>
@@ -548,6 +584,15 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <>
                 <h1>{t("ms.new")}</h1>
                 <div className="mm-365-grid">{CHOICES.map(card)}</div>
+                <h2 className="mm-365-h">{t("eg.button")}</h2>
+                <div className="mm-365-grid">
+                  {elections.map((e) => (
+                    <button key={e.key} type="button" className="mm-365-card" title={e.sub} onClick={() => startElection(e)}>
+                      <span className="mm-365-thumb">{epic(e, 150, 96)}</span>
+                      <span className="mm-365-cap">{e.title}</span>
+                    </button>
+                  ))}
+                </div>
               </>
             ) : (
               <>
@@ -564,8 +609,29 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                   <input type="search" value={query} placeholder={t("ms.searchShort")} aria-label={t("ms.search")} onChange={(e) => setQuery(e.target.value)} />
                 </label>
                 <div className="mm-365-tabs" role="tablist">
-                  <span role="tab" aria-selected="true">{t("ms.all")}</span>
+                  <button type="button" role="tab" aria-selected={tab === "maps"} onClick={() => setTab("maps")}>{t("ms.all")}</button>
+                  <button type="button" role="tab" aria-selected={tab === "elections"} onClick={() => setTab("elections")}>{t("eg.button")}</button>
                 </div>
+                {tab === "elections" ? (
+                  <table className="mm-365-list">
+                    <thead>
+                      <tr>
+                        <th scope="col" />
+                        <th scope="col">{t("ms.name")}</th>
+                        <th scope="col">{t("ms.about")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {elections.filter((e) => match(e, query)).map((e) => (
+                        <tr key={e.key} tabIndex={0} onClick={() => startElection(e)} onKeyDown={(ev) => ev.key === "Enter" && startElection(e)}>
+                          <td>{epic(e, 36, 24)}</td>
+                          <td>{e.title}</td>
+                          <td>{e.sub}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (<>
                 <table className="mm-365-list">
                   <thead>
                     <tr>
@@ -585,6 +651,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                   </tbody>
                 </table>
                 {!listed.length && <p className="mm-365-empty">{t("ms.noneHint")}</p>}
+                </>)}
               </>
             )}
             {note}

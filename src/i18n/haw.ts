@@ -1590,7 +1590,7 @@ export const haw: Catalog = {
   "ld.win": "{name}: alakaʻi",
   "ib.leader": "Alakaʻi",
   "ib.leaderSeat": "Noho o ke alakaʻi",
-  "ib.flag": "Hae",
+  "ib.flag": "Hae, lōkō a hōʻailona paha",
   "ib.flagReset": "Hae o ka palapala ʻāina",
   "ib.country.gb": "Aupuni Mōʻī Hui Pū ʻIa",
   "ib.country.de": "Kelemānia",
