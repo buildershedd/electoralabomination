@@ -608,9 +608,12 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     // what's in view: shapes outside it aren't projected at all
     const cull: Cull = flat
       ? (() => {
-          const a = proj.invert?.([0, 0]) ?? [-180, 85];
-          const bb = proj.invert?.([W, H]) ?? [180, -85];
-          return { box: [a[0], bb[1], bb[0], a[1]] as [number, number, number, number], center: [0, 0] as [number, number], radius: Math.PI };
+          // worked out directly, not by proj.invert: that wraps a longitude past the date line round
+          // to the other side, which turned the box inside out when zoomed out past the world's edge
+          const deg = 180 / Math.PI;
+          const lon = (sx: number) => Math.max(-180, Math.min(180, ((sx - ox) / v.k) * deg));
+          const lat = (sy: number) => Math.max(-90, Math.min(90, Math.atan(Math.sinh(-(sy - oy) / v.k)) * deg));
+          return { box: [lon(0), lat(H), lon(W), lat(0)] as [number, number, number, number], center: [0, 0] as [number, number], radius: Math.PI };
         })()
       : { box: null, center: [-v.rot[0], -v.rot[1]], radius: Math.hypot(W, H) / 2 >= scale ? Math.PI / 2 : Math.asin(Math.hypot(W, H) / 2 / scale) };
     const seen = (f: Feature<Geometry>) => inCull(f, cull);
@@ -664,7 +667,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       const sea = seaColor(th);
       // the sea, the graticule
       b.fillStyle = sea;
-      b.fill(P(SPHERE));
+      if (flat) b.fillRect(-ox, -oy, cw / dpr, ch / dpr);
+      else b.fill(P(SPHERE));
       b.strokeStyle = th.dark ? "rgba(255,255,255,0.07)" : "rgba(0,40,80,0.08)";
       b.lineWidth = 0.6;
       b.stroke(P(GRAT));
@@ -917,7 +921,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
     if (mode === "globe") v.k = Math.max(0.6, Math.min(60, v.k * f));
     else {
-      const k = Math.max(20, Math.min(400000, v.k * f));
+      // no further out than the whole world across the map
+      const k = Math.max(size.W / (2 * Math.PI), 20, Math.min(400000, v.k * f));
       const r = k / v.k;
       v.dx = x - (x - v.dx) * r;
       v.dy = y - (y - v.dy) * r;
