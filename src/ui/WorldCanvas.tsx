@@ -561,6 +561,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const content = useMemo(() => ({}), [run, th, settings, eff, otherLand, otherList, shown, land, detail, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
   const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
   const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
+  const growCanvas = useRef<HTMLCanvasElement | null>(null);
   const over = useRef<HTMLCanvasElement>(null);
   const pickState = useRef<{ key: string; items: unknown; img: ImageData | null }>({ key: "", items: null, img: null });
   const movedAt = useRef(0);
@@ -673,33 +674,54 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       const landPath = all(landList.list);
       const coastW = 2 * Math.max(0.6, Math.min(1.4, 0.34 * Math.sqrt(ppd)));
       // an edited map's counties and the next country's outline come from different maps and don't
-      // quite meet: the other land is grown by a pixel and a half all round (its coast drawn as far
-      // out), so the hairline between them closes
+      // quite meet: next to the edited map (only there, so a narrow strait elsewhere stays open) the
+      // other land is grown by a pixel and a half all round, its coast drawn as far out, so the
+      // hairline between them closes
       const grow = land && otherLand && otherList.list.length ? 1.5 : 0;
       const otherPath = otherLand && otherList.list.length ? all(otherList.list) : null;
       b.strokeStyle = "#000";
       b.lineWidth = coastW;
       b.stroke(landPath);
-      if (grow && otherPath) {
-        b.lineWidth = coastW + 2 * grow;
-        b.stroke(otherPath);
-      }
       b.fillStyle = sea;
       b.fill(landPath);
-      if (grow && otherPath) {
-        b.strokeStyle = sea;
-        b.lineWidth = 2 * grow;
-        b.stroke(otherPath);
-      }
       // land that isn't on this map (unless it's switched off), as one shape
       if (otherPath) {
         b.fillStyle = th.map.fadedTile;
         b.fill(otherPath);
-        if (grow) {
-          b.strokeStyle = th.map.fadedTile;
-          b.lineWidth = 2 * grow;
-          b.stroke(otherPath);
+      }
+      if (grow && otherPath && land) {
+        // the grown edge, drawn on a canvas of its own and kept only within a few pixels of the map
+        const g = (growCanvas.current ??= document.createElement("canvas"));
+        if (g.width !== cw || g.height !== ch) {
+          g.width = cw;
+          g.height = ch;
         }
+        const gx = g.getContext("2d")!;
+        gx.setTransform(1, 0, 0, 1, 0, 0);
+        gx.globalCompositeOperation = "source-over";
+        gx.clearRect(0, 0, cw, ch);
+        gx.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
+        gx.lineJoin = "bevel";
+        gx.strokeStyle = "#000";
+        gx.lineWidth = coastW + 2 * grow;
+        gx.stroke(otherPath);
+        gx.strokeStyle = th.map.fadedTile;
+        gx.lineWidth = 2 * grow;
+        gx.stroke(otherPath);
+        gx.fillStyle = th.map.fadedTile;
+        gx.fill(otherPath);
+        // the edited map's own land in the sea's colour, as on the map, so the grown coast doesn't
+        // run over it
+        gx.fillStyle = sea;
+        gx.fill(all(land.feats));
+        gx.globalCompositeOperation = "destination-in";
+        gx.strokeStyle = "#000";
+        gx.lineWidth = 2 * (grow + coastW + 1);
+        gx.stroke(all(land.feats));
+        gx.globalCompositeOperation = "source-over";
+        b.setTransform(1, 0, 0, 1, 0, 0);
+        b.drawImage(g, 0, 0);
+        b.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
       }
       // an edited US map: each state's land, filled once
       if (land)
