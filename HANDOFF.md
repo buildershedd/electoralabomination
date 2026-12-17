@@ -5,8 +5,9 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 ## 2026-12-17 — Grok: the published site is 3.6.1
 
-- The copy the publish button sends was still 3.5.1. It now matches the preview: 3.6.1 source, the v2 map host, portraits from `v2/cand/`. Typecheck and the production build both pass. The upload is 438 files, about 11MB.
-- The preview checkout, release builds, and DMGs stay out of that upload.
+- The copy the publish button sends was still 3.5.1. It now matches the preview, including Claude's dead-code cleanup and `holderLand.ts`. v2 map host, portraits from `v2/cand/`. Typecheck and the production build both pass.
+- Claude's cleanup left `src/lib/ideology.ts` importing the deleted `allocation` module. That import is now a local type so typecheck still passes. Nothing else used that module.
+- The preview checkout, release builds, and DMGs stay out of the upload.
 
 ## 2026-12-17 — Grok: the publish button was packing the whole sandbox
 

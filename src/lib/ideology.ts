@@ -1,6 +1,8 @@
 import type { PartyId } from "./parties";
 import { PARTIES, PARTY_ORDER } from "./parties";
-import type { RemovedParties } from "./allocation";
+
+/** Parties the player has taken off the ballot. The old allocation module owned this name. */
+export type RemovedParties = ReadonlySet<PartyId>;
 
 /**
  * Three-axis ideological position.
