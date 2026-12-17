@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: published v3.6.1_1
+
+- GitHub release [v3.6.1_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.1_1) is commit 2738f09. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.1_1, versionCode 28), native Mac DMG only (3.6.1_1, build 25). No Windows installer. No native Mac zip.
+- npm and Electron are 3.6.1-1, RELEASE_VERSION 3.6.1_1, desktop user agent EAApp/3.6.1_1. What's new is still the 3.6.1 list, so anyone who already dismissed 3.6.1 will see that list once.
+- The copy the publish button sends includes this version, the 3.6.1 notes, and the faster flat/globe map. Preview is still the git checkout.
+
 ## 2026-12-17 — Claude: cleanup, Mac 3.6.1_1, joined world governments
 
 - Removed dead code: src/pages/Home.tsx, the old src/components (except preview-host-bridge), lib/allocation, lib/i18n, lib/urlState, night fx/stage/studio.tsx, regions classicOnly/worldOnly, GeoMap axisFor/CANADA.
