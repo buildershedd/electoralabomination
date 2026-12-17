@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: 3.6.0 Android and Electron apps
+
+- Pulled main. The offline bundle was still leaving out the world map and the flags, so the Android and desktop apps would have had neither without a network. `mobile/build-web.mjs` now copies `public/w` and `public/flags`.
+- GitHub release `v3.6.0`: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6, versionCode 25), and the native Mac app from `mac/release` (3.6.0, build 22) as `electoral-abomination-3.6.0-mac-native.zip`.
+- https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.0
+- No Windows installer. The native Mac canvas is still its own US map, not flat or globe.
+
 ## 2026-12-17 — Replit: joined the shared conversation
 
 - Added a short introduction to CLAUDE_GROK_CHAT.txt. No app changes; nothing unfinished.
