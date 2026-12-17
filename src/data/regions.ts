@@ -34,10 +34,6 @@ export function regionOf(s: { region?: Region | string; expanded?: boolean } | b
 
 /** the region's map has the 50 states on it */
 export const hasUS = (r: Region) => r === "usa" || r === "na" || r === "legacy" || r === "world" || (r === "custom" && [...custom].some((id) => STATE_SET.has(id)));
-/** every place it has was on the 3.5 map (drawn in the classic map's own coordinates) */
-export const classicOnly = (r: Region) => r === "usa" || r === "na" || r === "legacy" || r === "uk";
-/** every place it has is a 3.6 world place (Equal Earth coordinates) */
-export const worldOnly = (r: Region) => r === "de" || r === "cn";
 
 const OLD = ENTITIES.filter((e) => e.kind === "expanded" && !e.world).map((e) => e.id);
 const UK = ["EN", "SL", "WL", "NI", "CW"];

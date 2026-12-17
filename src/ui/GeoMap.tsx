@@ -36,7 +36,6 @@ import { splitStateLines } from "../engine/splitlines.ts";
 
 export type Layer = "states" | "counties" | "districts";
 /** Canada's provinces and territories: their units carry real poll results (2021) */
-export const CANADA = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "ON", "PE", "QC", "SK", "NT"]);
 export const FRAME: Rect = [0, 0, 975, 610];
 const FIPS_TO_ID = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.fips!, e.id]));
 const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
@@ -50,21 +49,6 @@ const DETAIL0 = 8192; // the open state's districts or precincts
 
 export const bgTile = (th: Theme) => th.c.tile;
 export const inkRGB = (th: Theme) => th.c.ink;
-
-/** Main two-party axis (same rule as the simulator). */
-export function axisFor(shares: number[], s: Settings): [number, number] {
-  const ids = s.parties.map((p) => p.id);
-  const removed = new Set(s.removed);
-  let a = ids.indexOf("D");
-  let b = ids.indexOf("R");
-  if (a < 0 || b < 0 || removed.has("D") || removed.has("R")) {
-    const order = shares.map((v, j) => [v, j]).sort((x, y) => y[0] - x[0]);
-    a = order[0][1];
-    b = order[1]?.[1] ?? a;
-    if (s.parties[a].pos[0] > s.parties[b].pos[0]) [a, b] = [b, a];
-  }
-  return [a, b];
-}
 
 export function marginShade(p: PartyDef, margin: number, th: Theme) {
   // the console palette has two shades per colour: bright for a clear lead, dim for a close one
