@@ -3,11 +3,11 @@
 // follow the links to the downloads (on the website) and the Discord.
 //
 // Each theme gets a menu of its own build, not just its own colours: a ballot to fill in (Ballot),
-// cards (Version 1), a front page (the newspapers), a Mac window with a sidebar (Liquid Glass), a Settings page
-// (Fluent), a welcome carousel (Libadwaita), a phone's card list (Material), tabs (Holo), a Start
-// screen of tiles (Metro), a command room's status boards (New Generation), a setup wizard
-// (Redmond), an icon window (Aqua), Getting Started (Aero), a text menu (Terminal), drawing sheets
-// (Blueprint) and a plain large list (Contrast).
+// cards (Version 1), a front page (the newspapers), a Mac window with a sidebar (Liquid Glass),
+// a welcome carousel (Libadwaita), a phone's card list (Material), tabs (Holo), the office suites'
+// start pages (Aero: 2010's File view; Metro: 2016's start screen; Fluent: today's Home), a command
+// room's status boards (New Generation), a setup wizard (Redmond), an icon window (Aqua), Getting
+// Started (View), a text menu (Terminal), drawing sheets (Blueprint) and a plain large list (Contrast).
 // They share the same choices, labels and links.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { geoArea, geoMercator, geoPath } from "d3-geo";
@@ -35,12 +35,12 @@ const CHOICES: Choice[] = [...REGIONS, "custom"];
 const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : t(`region.${c}` as Key));
 const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : t(`region.${c}.d` as Key));
 
-type Layout = "ballot" | "cards" | "paper" | "glass" | "fluent" | "adwaita" | "material" | "holo" | "metro" | "nerv" | "terminal" | "wizard" | "aqua" | "aero" | "blueprint" | "contrast";
+type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast";
 function layoutOf(id: string): Layout {
   const base = id.replace(/-(dark|light)$/, "");
   const m: Record<string, Layout> = {
-    glass: "glass", fluent: "fluent", adwaita: "adwaita", material: "material", marshmallow: "material", holo: "holo", metro: "metro", newgen: "nerv",
-    terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "aero", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "paper",
+    glass: "glass", fluent: "m365", adwaita: "adwaita", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
+    terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "paper",
     civics: "paper", ddhq: "paper", encyclopedia: "paper", blueprint: "blueprint", contrast: "contrast",
   };
   return m[base] ?? "ballot";
@@ -116,6 +116,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const [sel, setSel] = useState<Choice>("usa");
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [msg, setMsg] = useState<string | null>(null);
+  // the office-style pages' panes: the maps, or the display choices
+  const [pane, setPane] = useState<"home" | "new" | "options">("home");
 
   const go = (c: Choice) => {
     if (c === "custom") return setPicking(true);
@@ -339,37 +341,160 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </div>,
       );
 
-    // ── Fluent: Windows Settings; a navigation pane, the page with a hero card ──
-    case "fluent":
+    // ── Aero: the 2010 office suite's File view; a pane of commands, the maps as templates, a preview ──
+    case "backstage":
       return shell(
-        <div className="mm-settings">
-          <nav className="mm-navpane" aria-label={t("menu.choose")}>
-            <div className="mm-app-title">{t("menu.title")}</div>
-            {CHOICES.map((c) => (
-              <button key={c} type="button" className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)}>
-                {pic(c, { w: 28, h: 18 })}
-                <span>{nameOf(c)}</span>
-              </button>
-            ))}
-            <div className="mm-nav-foot">{links}</div>
-          </nav>
-          <main className="mm-page">
-            <h1>{nameOf(sel)}</h1>
-            <div className="mm-card mm-hero">
-              {pic(sel, { w: 760, h: 380 })}
-              <div className="mm-hero-text">
-                <p>{descOf(sel)}</p>
-                <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
-              </div>
+        <div className="mm-bs-win">
+          <div className="mm-bs-title">{t("menu.title")}</div>
+          <div className="mm-bs-tabs" aria-hidden="true">
+            <span className="mm-bs-file">{t("ms.file")}</span>
+            <span>{t("ms.home")}</span>
+          </div>
+          <div className="mm-bs-body">
+            <nav className="mm-bs-nav" aria-label={t("menu.title")}>
+              <button type="button" className={pane !== "options" ? "on" : ""} aria-current={pane !== "options"} onClick={() => setPane("new")}>{t("ms.new")}</button>
+              <button type="button" onClick={importFile}>{t("ms.open")}</button>
+              <button type="button" className={pane === "options" ? "on" : ""} aria-current={pane === "options"} onClick={() => setPane("options")}>{t("ms.options")}</button>
+              <div className="mm-bs-links">{online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}<a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a></div>
+            </nav>
+            {pane === "options" ? (
+              <section className="mm-bs-main mm-bs-options">
+                <h2 className="mm-bs-head">{t("ms.options")}</h2>
+                {prefs}
+              </section>
+            ) : (
+              <>
+                <section className="mm-bs-main">
+                  <h2 className="mm-bs-head">{t("ms.available")}</h2>
+                  <div className="mm-bs-grid" role="listbox" aria-label={t("menu.choose")}>
+                    {CHOICES.map((c) => (
+                      <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-bs-tpl${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                        {pic(c, { w: 112, h: 72 })}
+                        <span>{nameOf(c)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <aside className="mm-bs-preview">
+                  {pic(sel, { w: 230, h: 150 })}
+                  <b>{nameOf(sel)}</b>
+                  <p>{descOf(sel)}</p>
+                  <button type="button" className="btn primary mm-go mm-bs-create" onClick={() => go(sel)}>{t("ms.create")}</button>
+                </aside>
+              </>
+            )}
+          </div>
+          {note}
+        </div>,
+      );
+
+    // ── Metro: the 2016 office suite's start screen; a coloured pane, the maps as templates ──
+    case "start16":
+      return shell(
+        <div className="mm-s16">
+          <aside className="mm-s16-side">
+            <h1>{t("menu.title")}</h1>
+            <p>{t("menu.lead")}</p>
+            <div className="mm-s16-links">
+              <button type="button" className="mm-s16-open" onClick={importFile}>{t("menu.import")}</button>
+              {online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
+              <a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
             </div>
-            <div className="mm-card mm-setting-row">
-              <span>{t("disp.theme")}</span>
-              {prefs}
+            <div className="mm-s16-prefs">{prefs}</div>
+          </aside>
+          <main className="mm-s16-main">
+            <h2>{t("ms.available")}</h2>
+            <div className="mm-s16-grid">
+              {CHOICES.map((c) => (
+                <button key={c} type="button" className="mm-s16-tpl" onClick={() => go(c)}>
+                  <span className="mm-s16-thumb">{pic(c, { w: 220, h: 140 })}</span>
+                  <span className="mm-s16-cap">{nameOf(c)}</span>
+                </button>
+              ))}
             </div>
             {note}
           </main>
         </div>,
       );
+
+    // ── Fluent: the current office suite's Home; greeting, a row of new maps, then the list of all ──
+    case "m365": {
+      const hour = new Date().getHours();
+      const greet = t(hour < 12 ? "ms.morning" : hour < 18 ? "ms.afternoon" : "ms.evening");
+      const nav = (id: "home" | "new" | "options", label: string, icon: string) => (
+        <button type="button" className={pane === id ? "on" : ""} aria-current={pane === id} onClick={() => setPane(id)}>
+          <i aria-hidden="true">{icon}</i>
+          <span>{label}</span>
+        </button>
+      );
+      const card = (c: Choice) => (
+        <button key={c} type="button" className="mm-365-card" onClick={() => go(c)}>
+          <span className="mm-365-thumb">{pic(c, { w: 200, h: 128 })}</span>
+          <span className="mm-365-cap">{nameOf(c)}</span>
+        </button>
+      );
+      return shell(
+        <div className="mm-365">
+          <nav className="mm-365-rail" aria-label={t("menu.title")}>
+            <div className="mm-365-app">{t("menu.title")}</div>
+            {nav("home", t("ms.home"), "⌂")}
+            {nav("new", t("ms.new"), "＋")}
+            <button type="button" onClick={importFile}>
+              <i aria-hidden="true">⇪</i>
+              <span>{t("ms.open")}</span>
+            </button>
+            <div className="mm-365-foot">
+              {online() && <a href={RELEASES} target="_blank" rel="noopener noreferrer"><i aria-hidden="true">⤓</i><span>{t("dl.releases")}</span></a>}
+              <a href={DISCORD} target="_blank" rel="noopener noreferrer"><i aria-hidden="true">✉</i><span>{t("menu.discord")}</span></a>
+              {nav("options", t("ms.options"), "⚙")}
+            </div>
+          </nav>
+          <main className="mm-365-main">
+            {pane === "options" ? (
+              <>
+                <h1>{t("ms.options")}</h1>
+                <div className="mm-365-options">{prefs}</div>
+              </>
+            ) : pane === "new" ? (
+              <>
+                <h1>{t("ms.new")}</h1>
+                <div className="mm-365-grid">{CHOICES.map(card)}</div>
+              </>
+            ) : (
+              <>
+                <h1>{greet}</h1>
+                <section className="mm-365-new">
+                  <div className="mm-365-row">{CHOICES.slice(0, 5).map(card)}</div>
+                  <button type="button" className="mm-365-more" onClick={() => setPane("new")}>{t("ms.more")} →</button>
+                </section>
+                <div className="mm-365-tabs" role="tablist">
+                  <span role="tab" aria-selected="true">{t("ms.all")}</span>
+                </div>
+                <table className="mm-365-list">
+                  <thead>
+                    <tr>
+                      <th scope="col" />
+                      <th scope="col">{t("ms.name")}</th>
+                      <th scope="col">{t("ms.about")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {CHOICES.map((c) => (
+                      <tr key={c} tabIndex={0} onClick={() => go(c)} onKeyDown={(e) => e.key === "Enter" && go(c)}>
+                        <td>{pic(c, { w: 36, h: 24 })}</td>
+                        <td>{nameOf(c)}</td>
+                        <td>{descOf(c)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+            {note}
+          </main>
+        </div>,
+      );
+    }
 
     // ── Libadwaita: a welcome window; one map at a time in a carousel ──
     case "adwaita": {
@@ -447,27 +572,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             {pic(sel, { w: 720, h: 360 })}
             <p>{descOf(sel)}</p>
             <button type="button" className="btn mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
-          </div>
-          <footer className="mm-foot">{links}{note}</footer>
-        </>,
-      );
-
-    // ── Metro: a Start screen of live tiles ──
-    case "metro":
-      return shell(
-        <>
-          <header className="mm-start-head">
-            <h1>{t("menu.start")}</h1>
-            {prefs}
-          </header>
-          <div className="mm-tiles">
-            {CHOICES.map((c, i) => (
-              <button key={c} type="button" className={`mm-tile mm-tile-${c === "world" ? "big" : c === "usa" || c === "eu" ? "wide" : "med"} mm-tile-c${i % 6}`} onClick={() => go(c)}>
-                {pic(c, { w: c === "world" ? 320 : 240, h: c === "world" ? 220 : 120, ink: "#ffffff", sea: "transparent", land: "rgba(255,255,255,0.22)" })}
-                <b>{nameOf(c)}</b>
-              </button>
-            ))}
-            <button type="button" className="mm-tile mm-tile-med mm-tile-c5 mm-tile-import" onClick={importFile}><b>{t("menu.import")}</b></button>
           </div>
           <footer className="mm-foot">{links}{note}</footer>
         </>,
