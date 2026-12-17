@@ -408,7 +408,7 @@ export default function Ballot() {
       {s.chamber === "house" && (
         <Contest id="gov" title={t("gov.q")}>
           <div className="opts">
-            {(["us", "uk", "de"] as const).map((g) => (
+            {(["us", "uk", "de", "wc", "wu"] as const).map((g) => (
               <Oval key={g} name="gov" checked={(s.gov ?? "us") === g} onChange={() => chooseGov(g)} label={t(`gov.${g}` as Key)} desc={t(`gov.${g}.d` as Key)} />
             ))}
           </div>

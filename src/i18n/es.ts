@@ -1587,4 +1587,8 @@ export const es: Catalog = {
   "ms.suggested": "Búsquedas sugeridas:",
   "ms.noneTitle": "¿No encuentra lo que busca?",
   "ms.noneHint": "Ningún mapa se llama así. Borre la búsqueda para verlos todos.",
+  "gov.wc": "Gobierno mundial (cada país un estado)",
+  "gov.wc.d": "Cada país es un estado: sus escaños se trazan por todo el país, sin fronteras internas",
+  "gov.wu": "Gobierno mundial (unitario)",
+  "gov.wu.d": "Sin fronteras: todo el mapa es un solo lugar y cada escaño se traza sobre él entero",
 };

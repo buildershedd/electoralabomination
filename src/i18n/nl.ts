@@ -1590,4 +1590,8 @@ export const nl: Catalog = {
   "ms.suggested": "Voorgestelde zoekopdrachten:",
   "ms.noneTitle": "Niet gevonden wat u zoekt?",
   "ms.noneHint": "Geen kaart heet zo. Wis de zoekopdracht om ze allemaal te zien.",
+  "gov.wc": "Wereldregering (elk land een staat)",
+  "gov.wc.d": "Elk land is één staat: de zetels worden over het hele land getrokken, zonder binnengrenzen",
+  "gov.wu": "Wereldregering (eenheidsstaat)",
+  "gov.wu.d": "Helemaal geen grenzen: de hele kaart is één plaats en elke zetel wordt over alles getrokken",
 };

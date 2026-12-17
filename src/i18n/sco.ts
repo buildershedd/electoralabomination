@@ -1591,4 +1591,8 @@ export const sco: Catalog = {
   "ms.suggested": "Things tae seek:",
   "ms.noneTitle": "No findin it?",
   "ms.noneHint": "Nae map's cried that. Clear the seek tae see them aw.",
+  "gov.wc": "Warld Govrenment (Ilka Kintra a State)",
+  "gov.wc.d": "Ilka kintra's ae state: its seats is drawn ower the hale kintra, wi nae inner mairches",
+  "gov.wu": "Warld Govrenment (Aw Ane)",
+  "gov.wu.d": "Nae mairches ava: the hale map's ae place, an ilka seat's drawn ower aw o it",
 };

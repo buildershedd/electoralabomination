@@ -1587,4 +1587,8 @@ export const fr: Catalog = {
   "ms.suggested": "Recherches suggérées :",
   "ms.noneTitle": "Vous ne trouvez pas ce que vous cherchez ?",
   "ms.noneHint": "Aucune carte ne porte ce nom. Effacez la recherche pour toutes les voir.",
+  "gov.wc": "Gouvernement mondial (chaque pays un État)",
+  "gov.wc.d": "Chaque pays est un État : ses sièges sont découpés sur tout le pays, sans frontières intérieures",
+  "gov.wu": "Gouvernement mondial (unitaire)",
+  "gov.wu.d": "Aucune frontière : toute la carte est un seul lieu et chaque siège est découpé sur l'ensemble",
 };

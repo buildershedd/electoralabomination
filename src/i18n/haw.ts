@@ -1575,4 +1575,8 @@ export const haw: Catalog = {
   "ms.suggested": "Nā huli i manaʻo ʻia:",
   "ms.noneTitle": "ʻAʻole i loaʻa?",
   "ms.noneHint": "ʻAʻohe palapala ʻāina me ia inoa. Holoi i ka huli e ʻike i nā mea a pau.",
+  "gov.wc": "Aupuni Honua (Mokuʻāina Kēlā me Kēia ʻĀina)",
+  "gov.wc.d": "Hoʻokahi mokuʻāina kēlā me kēia ʻāina: kaha ʻia nā noho ma ka ʻāina holoʻokoʻa",
+  "gov.wu": "Aupuni Honua (Hoʻokahi)",
+  "gov.wu.d": "ʻAʻohe palena: hoʻokahi wahi ka palapala ʻāina holoʻokoʻa",
 };

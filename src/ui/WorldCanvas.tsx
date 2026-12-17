@@ -267,6 +267,23 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       const near = core.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 45);
       if (near.length >= core.length * 0.6) core = near;
     }
+    // a few big places (a joined-up country, the whole map as one): frame their main land, not every
+    // island (the Aleutians across the date line would frame the whole world)
+    if (core.length <= 3) {
+      const parts: Feature<Geometry>[] = [];
+      for (const f of core) {
+        const g = f.geometry;
+        const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
+        for (const c of polys) parts.push({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c } });
+      }
+      if (parts.length > 1) {
+        const areas = parts.map((f) => geoArea(f));
+        const big = parts[areas.indexOf(Math.max(...areas))];
+        const bc = geoCentroid(big);
+        const keep = parts.filter((f, i) => areas[i] >= areas[areas.indexOf(Math.max(...areas))] * 0.002 && geoDistance(geoCentroid(f), bc) < (45 * Math.PI) / 180);
+        if (keep.length) core = keep;
+      }
+    }
     const [[bx0, by0], [bx1, by1]] = geoBounds({ type: "FeatureCollection", features: core });
     const minSpan = selFeat ? 1.5 : 12;
     const pad = (a: number, b: number) => (b - a < minSpan ? [(a + b) / 2 - minSpan / 2, (a + b) / 2 + minSpan / 2] : [a, b]);

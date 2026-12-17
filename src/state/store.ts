@@ -333,7 +333,7 @@ export function sanitize(raw: unknown): Settings | null {
     setCustomPlaces(merged.customPlaces);
   } else merged.customPlaces = undefined;
   merged.expanded = merged.region !== "usa";
-  if (merged.gov !== "uk" && merged.gov !== "de") merged.gov = undefined;
+  if (merged.gov !== "uk" && merged.gov !== "de" && merged.gov !== "wu" && merged.gov !== "wc") merged.gov = undefined;
   // custom sizes and the map controls are gone: old links snap to the nearest offered size
   merged.houseSize = nearestPreset(Math.round(merged.houseSize), merged.region, merged.decade);
   const loose = merged as Record<string, unknown>;

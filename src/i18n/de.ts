@@ -1587,4 +1587,8 @@ export const de: Catalog = {
   "ms.suggested": "Vorgeschlagene Suchen:",
   "ms.noneTitle": "Nicht gefunden, was Sie suchen?",
   "ms.noneHint": "Keine Karte heißt so. Leeren Sie die Suche, um alle zu sehen.",
+  "gov.wc": "Weltregierung (jedes Land ein Staat)",
+  "gov.wc.d": "Jedes Land ist ein Staat: seine Sitze werden über das ganze Land gezogen, ohne innere Grenzen",
+  "gov.wu": "Weltregierung (Einheitsstaat)",
+  "gov.wu.d": "Keine Grenzen: die ganze Karte ist ein Ort, und jeder Sitz wird über alles gezogen",
 };

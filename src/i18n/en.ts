@@ -1610,4 +1610,8 @@ export const en = {
   "ms.suggested": "Suggested searches:",
   "ms.noneTitle": "Not finding what you're looking for?",
   "ms.noneHint": "No map has that name. Clear the search to see them all.",
+  "gov.wc": "World Government (Each Country a State)",
+  "gov.wc.d": "Each country is one state: its seats are drawn across the whole country, with no inner borders",
+  "gov.wu": "World Government (Unitary)",
+  "gov.wu.d": "No borders at all: the whole map is one place, and every seat is drawn across all of it",
 } as const;

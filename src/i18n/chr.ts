@@ -1576,4 +1576,8 @@ export const chr: Catalog = {
   "ms.suggested": "ᎠᏓᏅᏖᏍᎩ:",
   "ms.noneTitle": "ᎥᏝ ᏣᏩᏛ?",
   "ms.noneHint": "ᎥᏝ ᎾᏍᎩ ᏚᏙᎥ. ᏲᎦ ᏩᏒᏅ.",
+  "gov.wc": "ᎡᎶᎯ ᎤᎬᏫᏳᎯ (ᏂᎦᏓ ᎤᎾᏤᎵᎪᎯ ᏌᏊ)",
+  "gov.wc.d": "ᏂᎦᏓ ᎤᎾᏤᎵᎪᎯ ᏌᏊ ᏂᎬᏁᎰ",
+  "gov.wu": "ᎡᎶᎯ ᎤᎬᏫᏳᎯ (ᏌᏊᎯᏉ)",
+  "gov.wu.d": "ᎥᏝ ᏗᏐᏴ: ᏂᎦᏛ ᏌᏊ ᎨᏒ",
 };

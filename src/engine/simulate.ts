@@ -999,7 +999,7 @@ export class Simulator {
   /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
   private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef>; land: Borders } | null {
     // 3.6: the UK template joins each country into one place (engine/govMap.ts), unless the map was edited by hand
-    const sb = s.gov === "uk" && s.chamber === "house" && this.geo && !hasLandEdits(s.borders) ? nationBorders(mapRegion(s), this.geo, this.entities, `${this.worldKey}|${[...customPlaces()].join(",")}`) : s.borders;
+    const sb = this.effectiveBorders(s);
     if (!sb || !hasLandEdits(sb) || !this.geo) {
       this.bcur = null;
       return null;
@@ -1260,7 +1260,8 @@ export class Simulator {
 
   /** 3.6: the land edit in force: the user's, or the UK template's joined-up countries. */
   effectiveBorders(s: Settings): Borders | null {
-    if (s.gov === "uk" && s.chamber === "house" && this.geo && !hasLandEdits(s.borders)) return nationBorders(mapRegion(s), this.geo, this.entities, `${this.worldKey}|${[...customPlaces()].join(",")}`) ?? null;
+    if ((s.gov === "uk" || s.gov === "wc" || s.gov === "wu") && s.chamber === "house" && this.geo && !hasLandEdits(s.borders))
+      return nationBorders(mapRegion(s), this.geo, this.entities, `${this.worldKey}|${[...customPlaces()].join(",")}`, s.gov) ?? null;
     return s.borders ?? null;
   }
 

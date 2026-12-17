@@ -11,15 +11,17 @@ import { WORLD_BY_ID } from "../data/world.ts";
 const NATION: Record<string, string> = { EN: "EN", CW: "EN", SL: "SL", WL: "WL", NI: "NI" };
 const cache = new Map<string, Borders | null>();
 
-/** The joined-up map for the UK template in a region (null: nothing to join). */
-export function nationBorders(region: Region, geo: GeoData, entities: readonly EntityDef[], key = ""): Borders | null {
-  const k = `${region}|${key}`;
+/** The joined-up map for a template in a region (null: nothing to join). "uk": each country one place,
+ *  Britain's nations apart; "wc" (World Government, each country a state): each country one place,
+ *  Britain too; "wu" (World Government, unitary): the whole map one place. */
+export function nationBorders(region: Region, geo: GeoData, entities: readonly EntityDef[], key = "", mode: "uk" | "wc" | "wu" = "uk"): Borders | null {
+  const k = `${mode}|${region}|${key}`;
   if (cache.has(k)) return cache.get(k)!;
   const groups = new Map<string, EntityDef[]>();
   for (const e of entities) {
     if ((e.kind !== "state" && e.kind !== "expanded") || !inRegion(region, e)) continue;
     const iso = isoOf(e.id);
-    const g = iso === "GBR" ? `GBR-${NATION[e.id] ?? e.id}` : iso;
+    const g = mode === "wu" ? "ONE" : iso === "GBR" && mode === "uk" ? `GBR-${NATION[e.id] ?? e.id}` : iso;
     (groups.get(g) ?? groups.set(g, []).get(g)!).push(e);
   }
   const b: Borders = { moves: {}, added: [], removed: [], xmoves: {}, renamed: {} };
@@ -28,8 +30,11 @@ export function nationBorders(region: Region, geo: GeoData, entities: readonly E
     if (list.length < 2) continue;
     any = true;
     const holder = list.reduce((a, e) => (e.pop > a.pop ? e : a));
-    const name = g === "USA" ? "United States" : g.startsWith("GBR") ? holder.name : (WORLD_BY_ID.get(holder.id)?.country ?? holder.name);
-    b.renamed![holder.id] = { name, short: g.startsWith("GBR") ? holder.id : g.slice(0, 3) };
+    const countries = new Set(list.map((e) => isoOf(e.id)));
+    const name =
+      g === "ONE" ? (countries.size > 1 ? "World" : countries.has("USA") ? "United States" : (WORLD_BY_ID.get(holder.id)?.country ?? holder.name))
+      : g === "USA" ? "United States" : g === "GBR" ? "United Kingdom" : g.startsWith("GBR") ? holder.name : (WORLD_BY_ID.get(holder.id)?.country ?? holder.name);
+    b.renamed![holder.id] = { name, short: g === "ONE" ? (countries.size > 1 ? "WLD" : [...countries][0]) : g.startsWith("GBR-") ? holder.id : g.slice(0, 3) };
     for (const e of list) {
       if (e === holder) continue;
       if (e.kind === "state" && e.fips) {

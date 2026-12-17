@@ -1575,4 +1575,8 @@ export const aave: Catalog = {
   "ms.suggested": "Try these:",
   "ms.noneTitle": "Ain't findin it?",
   "ms.noneHint": "Ain't no map named that. Clear it out to see em all.",
+  "gov.wc": "World Government (Every Country a State)",
+  "gov.wc.d": "Every country one state: its seats drawn cross the whole country, no lines inside",
+  "gov.wu": "World Government (All One)",
+  "gov.wu.d": "No borders at all: the whole map one place, every seat drawn cross all of it",
 };

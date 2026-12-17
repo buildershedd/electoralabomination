@@ -1592,4 +1592,8 @@ export const jam: Catalog = {
   "ms.suggested": "Try dese:",
   "ms.noneTitle": "Cyaan find it?",
   "ms.noneHint": "No map name dat. Clear di search fi see dem all.",
+  "gov.wc": "World Govament (Every Country a State)",
+  "gov.wc.d": "Every country one state: di seat dem draw cross di whole country, no line inside",
+  "gov.wu": "World Govament (All One)",
+  "gov.wu.d": "No border at all: di whole map one place, an every seat draw cross all a it",
 };

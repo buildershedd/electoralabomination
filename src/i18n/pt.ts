@@ -1590,4 +1590,8 @@ export const pt: Catalog = {
   "ms.suggested": "Pesquisas sugeridas:",
   "ms.noneTitle": "Não encontrou o que procura?",
   "ms.noneHint": "Nenhum mapa tem esse nome. Limpe a pesquisa para ver todos.",
+  "gov.wc": "Governo mundial (cada país um estado)",
+  "gov.wc.d": "Cada país é um estado: seus assentos são traçados pelo país inteiro, sem fronteiras internas",
+  "gov.wu": "Governo mundial (unitário)",
+  "gov.wu.d": "Sem fronteiras: o mapa inteiro é um lugar e cada assento é traçado sobre ele todo",
 };

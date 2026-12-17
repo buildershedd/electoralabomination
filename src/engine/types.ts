@@ -74,7 +74,7 @@ export type Chamber = "house" | "senate" | "president";
 export type System = "pr" | "fptp" | "mmp" | "parallel" | "wta";
 export type PrFormula = "dhondt" | "sainte-lague" | "hare";
 export type Baseline = "2024" | "2026" | "ideology";
-export type Gov = "us" | "uk" | "de";
+export type Gov = "us" | "uk" | "de" | "wu" | "wc";
 
 export interface Settings {
   /** the decade (census) the election is set in, e.g. "1930"; absent = the 2020s */

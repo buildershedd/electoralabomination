@@ -1588,4 +1588,8 @@ export const oe: Catalog = {
   "ms.suggested": "Rǣdde sēcinga:",
   "ms.noneTitle": "Ne findest þū hit?",
   "ms.noneHint": "Nis nān landbōc swā genemned. Ādīlega þā sēcinge.",
+  "gov.wc": "Middangeardes Rīce (Ǣlc Land ān Rīce)",
+  "gov.wc.d": "Ǣlc land is ān rīce: his setl bēoþ getogen ofer eall þæt land",
+  "gov.wu": "Middangeardes Rīce (Ānlīc)",
+  "gov.wu.d": "Nǣnig mearc: eall sēo landbōc is ān stōw",
 };

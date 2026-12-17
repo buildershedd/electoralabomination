@@ -1575,4 +1575,8 @@ export const py: Catalog = {
   "ms.suggested": "Jiànyì sōusuǒ:",
   "ms.noneTitle": "Méiyǒu zhǎodào?",
   "ms.noneHint": "Méiyǒu zhège míngchēng de dìtú. Qīngchú sōusuǒ jí kě chákàn quánbù.",
+  "gov.wc": "Shìjiè zhèngfǔ (měi guó yī zhōu)",
+  "gov.wc.d": "Měi gè guójiā wéi yī gè zhōu: xíwèi zài quánguó fànwéi nèi huàfēn",
+  "gov.wu": "Shìjiè zhèngfǔ (dānyī zhì)",
+  "gov.wu.d": "Wánquán méiyǒu biānjiè: zhěnggè dìtú wéi yī gè dìfāng",
 };

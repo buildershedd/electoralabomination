@@ -4,11 +4,12 @@ import { update } from "../state/store.ts";
 import { t } from "../i18n/core.ts";
 import { regionOf } from "../data/regions.ts";
 
-export function chooseGov(g: "us" | "uk" | "de") {
+export function chooseGov(g: "us" | "uk" | "de" | "wu" | "wc") {
   update((s) => {
     const r = regionOf(s);
     if (g === "de") return { gov: g, system: "mmp", threshold: 5, ...(r === "de" ? { houseSize: 598 } : {}) } as Partial<Settings>;
     if (g === "uk") return { gov: g, ...(r === "uk" ? { houseSize: 650 } : {}) } as Partial<Settings>;
+    if (g === "wu" || g === "wc") return { gov: g } as Partial<Settings>;
     return { gov: undefined } as Partial<Settings>;
   });
 }

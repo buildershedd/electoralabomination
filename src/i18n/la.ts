@@ -1589,4 +1589,8 @@ export const la: Catalog = {
   "ms.suggested": "Quaesita suasa:",
   "ms.noneTitle": "Non invenis?",
   "ms.noneHint": "Nulla tabula hoc nomine est. Quaesitum dele ut omnes videas.",
+  "gov.wc": "Regimen Mundi (Quaeque Gens Civitas)",
+  "gov.wc.d": "Quaeque gens una civitas est: sedes per totam gentem ducuntur, sine finibus interioribus",
+  "gov.wu": "Regimen Mundi (Unum)",
+  "gov.wu.d": "Nulli fines: tota tabula unus locus est, et omnis sedes per totam ducitur",
 };

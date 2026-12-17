@@ -1575,4 +1575,8 @@ export const tl: Catalog = {
   "ms.suggested": "Mga mungkahing hanap:",
   "ms.noneTitle": "Hindi mahanap?",
   "ms.noneHint": "Walang mapang ganyan ang pangalan. Burahin ang hanap para makita lahat.",
+  "gov.wc": "Pandaigdigang Pamahalaan (Bawat Bansa ay Estado)",
+  "gov.wc.d": "Bawat bansa ay isang estado: ang mga upuan ay iginuguhit sa buong bansa, walang panloob na hangganan",
+  "gov.wu": "Pandaigdigang Pamahalaan (Unitaryo)",
+  "gov.wu.d": "Walang hangganan: ang buong mapa ay iisang lugar, at bawat upuan ay iginuguhit sa kabuuan",
 };

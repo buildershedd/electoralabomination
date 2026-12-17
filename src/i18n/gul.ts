@@ -1575,4 +1575,8 @@ export const gul: Catalog = {
   "ms.suggested": "Try dese:",
   "ms.noneTitle": "Ent fin um?",
   "ms.noneHint": "Ent no map name dat. Clean de hunt fuh see um all.",
+  "gov.wc": "World Gubment (Ebry Country a State)",
+  "gov.wc.d": "Ebry country one state: e seat dem draw all cross de country, no line inside",
+  "gov.wu": "World Gubment (All One)",
+  "gov.wu.d": "No border tall: de whole map one place, an ebry seat draw cross all",
 };
