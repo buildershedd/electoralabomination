@@ -1178,3 +1178,6 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .wv-totals i { width: 10px; height: 10px; border-radius: 2px; }
 .wv-totals em { color: var(--ink-2); font-style: normal; }
 .wv-totals .wv-hint { margin-left: auto; color: var(--ink-2); font-size: 12px; }
+
+/* the infobox's world map keeps to the box */
+.wb-mapbox .mm-pic { display: block; width: 100%; max-width: 340px; height: auto; }

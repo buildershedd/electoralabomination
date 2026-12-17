@@ -435,7 +435,7 @@ function InfoboxDialog() {
             <tr className="wb-map">
               <td colSpan={ib.cols.length + 1}>
                 <div className="wb-mapbox">
-                  {regionOf(settings) === "usa" && !settings.borders && !settings.gov ? <InfoboxMap run={run} expanded={!!settings.expanded} /> : <WorldInfoMap run={run} s={settings} />}
+                  {regionOf(settings) === "usa" || regionOf(settings) === "legacy" ? <InfoboxMap run={run} expanded={!!settings.expanded} /> : <WorldInfoMap run={run} s={settings} />}
                   <div className="wb-legend">
                     {ib.cols.map((c) => (
                       <span key={c.j}>
@@ -495,7 +495,14 @@ function WorldInfoMap({ run, s }: { run: RunResult; s: Settings }) {
   }, [run, s]);
   const r = regionOf(s);
   const places = useMemo(() => (r === "custom" ? new Set(s.customPlaces ?? []) : undefined), [r, s.customPlaces]);
-  return <MiniMap region={r} places={places} feats={feats} fills={fills} w={320} h={210} sea="#f4f7fb" land="#e6e9ed" />;
+  const labels = useMemo(() => {
+    const byId = new Map(run.entities.map((e) => [e.id, e]));
+    return (id: string) => {
+      const e = byId.get(id);
+      return e && e.total > 0 ? String(e.total) : undefined;
+    };
+  }, [run]);
+  return <MiniMap region={r} places={places} feats={feats} fills={fills} lines="#ffffff" labels={labels} w={340} h={220} sea="#ffffff" land="#e4e4e4" />;
 }
 
 /** The results as a real map: each place filled with the colour of whoever carried it. */

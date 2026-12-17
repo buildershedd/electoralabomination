@@ -10,7 +10,7 @@
 // Started (View), a text menu (Terminal), drawing sheets (Blueprint) and a plain large list (Contrast).
 // They share the same choices, labels and links.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { geoArea, geoMercator, geoPath } from "d3-geo";
+import { geoArea, geoCentroid, geoMercator, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
 import { REGIONS, hasUS, isoOf, regionOf, regionPlaces, setCustomPlaces, type Region } from "../data/regions.ts";
@@ -62,7 +62,7 @@ export function rewound(f: WorldGeoFeature): Feature<Geometry> {
 
 /** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint.
  *  `places` names the places itself (a country of the world map); `fills` colours each place (a result). */
-export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills }: { region: Choice; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean; places?: ReadonlySet<string>; fills?: (id: string) => string | undefined }) {
+export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels }: { region: Choice; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean; places?: ReadonlySet<string>; fills?: (id: string) => string | undefined; lines?: string; labels?: (id: string) => string | undefined }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const th = useTheme();
   useEffect(() => {
@@ -79,6 +79,26 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
     // the EU and the US are framed on their main body, not their far-off islands and overseas regions
     if (region === "eu") mine = mine.filter((f) => !String(f.properties?.abbr).match(/^FR(GP|MQ|GF|RE|YT)$|^ESCN$/));
     if (region === "usa") mine = mine.filter((f) => !["AK", "HI"].includes(String(f.properties?.abbr)));
+    // frame the main body: places far from the middle of the rest (islands, overseas regions) are drawn, not framed
+    if (mine.length > 3) {
+      const cs = mine.map((f) => geoCentroid(f));
+      const mx = cs.map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
+      const my = cs.map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
+      const near = mine.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 28);
+      if (near.length >= mine.length * 0.6) mine = near;
+      // a place's own far-off pieces (an overseas region inside a country's shape) aren't framed either
+      const parts: Feature<Geometry>[] = [];
+      for (const f of mine) {
+        const g = f.geometry;
+        const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
+        for (const c of polys) {
+          const pf: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c } };
+          const [px, py] = geoCentroid(pf);
+          if (Math.hypot(px - mx, py - my) < 30) parts.push(pf);
+        }
+      }
+      if (parts.length) mine = parts;
+    }
     const fc: FeatureCollection = { type: "FeatureCollection", features: mine.length ? mine : feats };
     const p = geoMercator();
     if ((region === "custom" && !places) || region === "world") p.scale(w / (2 * Math.PI)).translate([w / 2, h * 0.62]);
@@ -101,6 +121,35 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
         ctx.fill();
         ctx.stroke();
       }
+      // the lines between places, then each place's figure where it fits (an infobox's map)
+      if (lines) {
+        ctx.strokeStyle = lines;
+        ctx.lineWidth = 0.7;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (const f of feats) if (on(String(f.properties?.abbr))) path(f);
+        ctx.stroke();
+      }
+      if (labels) {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (const f of feats) {
+          const id = String(f.properties?.abbr);
+          const txt = on(id) ? labels(id) : undefined;
+          if (!txt) continue;
+          const [[x0, y0], [x1, y1]] = path.bounds(f);
+          const room = Math.min(x1 - x0, y1 - y0);
+          if (room < 13) continue;
+          const [cx, cy] = path.centroid(f);
+          const fill = fills(id) ?? "#888";
+          const hex = fill.replace("#", "");
+          const n = Number.parseInt(hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex.slice(0, 6), 16);
+          const light = Number.isFinite(n) && 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 160;
+          ctx.font = `700 ${Math.min(11, Math.max(8, Math.floor(room * 0.32)))}px Helvetica, Arial, sans-serif`;
+          ctx.fillStyle = light ? "#202122" : "#ffffff";
+          ctx.fillText(txt, cx, cy);
+        }
+      }
       return;
     }
     ctx.beginPath();
@@ -117,7 +166,7 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
       ctx.lineWidth = 0.7;
       ctx.stroke();
     }
-  }, [feats, region, th, w, h, ink, sea, land, outline, places, fills]);
+  }, [feats, region, th, w, h, ink, sea, land, outline, places, fills, lines, labels]);
   return <canvas ref={cv} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }
 
