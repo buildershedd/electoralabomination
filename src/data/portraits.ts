@@ -54,7 +54,6 @@ export const CANDIDATE_PORTRAITS: CandidatePhoto[] = [
   { name: "Ed Davey", year: 2024, src: "/cand/2024-ed-davey.jpg" },
   { name: "Edmund Muskie", year: 1968, src: "/cand/1968-edmund-muskie.jpg" },
   { name: "Eduard Dingeldey", year: 1932, src: "/cand/1932-eduard-dingeldey.jpg" },
-  { name: "Eric Hass", year: 1952, src: "/cand/1952-eric-hass.jpg" },
   { name: "Ernst Thälmann", year: 1932, src: "/cand/1932-ernst-thalmann.jpg" },
   { name: "Eugenio Chiesa", year: 1924, src: "/cand/1924-eugenio-chiesa.jpg" },
   { name: "Evan McMullin", year: 2016, src: "/cand/2016-evan-mcmullin.png" },

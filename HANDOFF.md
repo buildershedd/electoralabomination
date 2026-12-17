@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: dropped the watermarked Eric Hass photo
+
+- The 1952 Eric Hass file is a Historic Images scan with their watermark across the face. The only other Commons hit under that name is a different man at a mud run. Hass is initials again on the 1952 and 1960 Socialist Labor tickets.
+- The v3.6.0_1 note below names a GitHub release that was never uploaded. Latest release is still v3.6.0. The version bump in the tree is real (npm 3.6.0-1, Android versionName 3.6.0_1 / code 26). Packages for it are not built in this push.
+
 ## 2026-12-17 — Grok: portraits, leaders, 3.6.0_1
 
 - Foreign templates now set a party leader (House and Senate). A US election, or switching back to the American slate, clears them. Homes stay empty, so no one gets a home bonus until a real place is filled in.
