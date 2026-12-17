@@ -1155,3 +1155,17 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .bd-map .bd-views { position: absolute; z-index: 3; left: 8px; top: 8px; }
 .bd-map .bd-globe-help { position: absolute; z-index: 3; left: 8px; bottom: 8px; max-width: 46ch; margin: 0; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); }
 .bd-map .worldview { height: 100%; }
+
+/* Template elections: a button that opens a gallery of elections, each pictured by its result */
+.eg { position: relative; }
+.eg-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.eg-btn b { overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.eg-pop { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; right: 0; min-width: 260px; max-height: min(70vh, 560px); overflow: auto; padding: 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); border-radius: var(--radius, 8px); background: var(--panel); color: var(--ink); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28); }
+.eg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.eg-card { display: grid; justify-items: start; gap: 4px; min-height: 0; padding: 6px; border: 1px solid transparent; border-radius: calc(var(--radius, 8px) * 0.6); background: none; box-shadow: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.eg-card .mm-pic { width: 100%; height: auto; border-radius: 4px; }
+.eg-card b { font-size: 13px; line-height: 1.25; }
+.eg-card span { color: var(--ink-2); font-size: 12px; }
+.eg-card:hover, .eg-card:focus-visible { background: color-mix(in srgb, var(--focus) 10%, transparent); outline: none; }
+.eg-card.on { border-color: var(--focus); background: color-mix(in srgb, var(--focus) 14%, transparent); }
+.eg-none { margin-top: 10px; }

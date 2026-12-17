@@ -1591,4 +1591,7 @@ export const de: Catalog = {
   "gov.wc.d": "Jedes Land ist ein Staat: seine Sitze werden über das ganze Land gezogen, ohne innere Grenzen",
   "gov.wu": "Weltregierung (Einheitsstaat)",
   "gov.wu.d": "Keine Grenzen: die ganze Karte ist ein Ort, und jeder Sitz wird über alles gezogen",
+  "eg.button": "Vorlagen-Wahlen",
+  "eg.us": "US-Präsidentschaftswahl {year}",
+  "eg.tpl": "Wahl {year}: {country}",
 };

@@ -194,6 +194,35 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
   );
 }
 
+/** in the slate's own language, its parties go by their own names */
+const localName = (p: PartyDef, id: string): PartyDef => {
+  const nat = NATIVE[id];
+  const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
+  if (!n) return p;
+  const { plural: _plural, ...rest } = p;
+  return { ...rest, name: n[0], short: n[1] };
+};
+/** Swap in a party template (another country's slate), or back to the era's American parties. */
+export function applyPartyTemplate(id: string) {
+  const tpl = TEMPLATES.find((x) => x.id === id);
+  if (!tpl) return;
+  const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
+  // back to American parties: the ones of the scenario's own era
+  if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "ideology" }));
+  else
+    update(() => ({
+      parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }, id))],
+      removed: us.map((p) => p.id),
+      majors: ["D", "R"],
+      heirs: { ...tpl.heirs },
+      template: id,
+      tweaks: {},
+      // each state's own American party strengths only fit American parties: a foreign slate runs on
+      // ideology, with each state placed between its two big parties by its 2024 vote
+      baseline: "ideology",
+    }));
+}
+
 export default function Parties() {
   const s = useApp((st) => st.settings);
   const { run } = useContext(RunCtx);
@@ -217,32 +246,8 @@ export default function Parties() {
   const setSwing = (id: string, v: number) => update((st) => ({ tweaks: { ...st.tweaks, [id]: Math.max(-50, Math.min(50, Math.round(v * 10) / 10)) } }), `swing:${id}`);
   /** swap in another country's slate; the American parties stay in the list, off the ballot, so the
    *  template's two big parties can take over their places in each state (Undo brings back the old slate) */
-  /** in the slate's own language, its parties go by their own names */
-  const localName = (p: PartyDef, id: string): PartyDef => {
-    const nat = NATIVE[id];
-    const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
-    if (!n) return p;
-    const { plural: _plural, ...rest } = p;
-    return { ...rest, name: n[0], short: n[1] };
-  };
   const applyTemplate = (id: string) => {
-    const tpl = TEMPLATES.find((x) => x.id === id);
-    if (!tpl) return;
-    const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
-    // back to American parties: the ones of the scenario's own era
-    if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" }));
-    else
-      update(() => ({
-        parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }, id))],
-        removed: us.map((p) => p.id),
-        majors: ["D", "R"],
-        heirs: { ...tpl.heirs },
-        template: id,
-        tweaks: {},
-        // each state's own American party strengths only fit American parties: a foreign slate runs on
-        // ideology, with each state placed between its two big parties by its 2024 vote
-        baseline: "ideology",
-      }));
+    applyPartyTemplate(id);
     setEditing(null);
   };
   const add = () => {

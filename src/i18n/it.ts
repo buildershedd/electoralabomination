@@ -1591,4 +1591,7 @@ export const it: Catalog = {
   "gov.wc.d": "Ogni paese è uno stato: i suoi seggi sono disegnati su tutto il paese, senza confini interni",
   "gov.wu": "Governo mondiale (unitario)",
   "gov.wu.d": "Nessun confine: tutta la mappa è un luogo solo e ogni seggio è disegnato su tutta",
+  "eg.button": "Elezioni modello",
+  "eg.us": "Elezioni presidenziali USA {year}",
+  "eg.tpl": "Elezioni {year}: {country}",
 };

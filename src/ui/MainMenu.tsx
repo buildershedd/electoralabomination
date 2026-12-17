@@ -53,14 +53,15 @@ function online(): boolean {
   return !w.eaWindow && !w.eaDesktop && !w.Capacitor?.isNativePlatform?.() && !w.webkit?.messageHandlers?.ea;
 }
 
-function rewound(f: WorldGeoFeature): Feature<Geometry> {
+export function rewound(f: WorldGeoFeature): Feature<Geometry> {
   const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
   const fixed = polys.map((poly) => (geoArea({ type: "Polygon", coordinates: poly }) > 2 * Math.PI ? poly.map((r) => r.slice().reverse()) : poly));
   return { type: "Feature", properties: { abbr: f.properties.abbr }, geometry: fixed.length === 1 ? { type: "Polygon", coordinates: fixed[0] } : { type: "MultiPolygon", coordinates: fixed } };
 }
 
-/** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint. */
-function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline }: { region: Choice; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean }) {
+/** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint.
+ *  `places` names the places itself (a country of the world map); `fills` colours each place (a result). */
+export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills }: { region: Choice; feats: Feature<Geometry>[]; w?: number; h?: number; ink?: string; sea?: string; land?: string; outline?: boolean; places?: ReadonlySet<string>; fills?: (id: string) => string | undefined }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const th = useTheme();
   useEffect(() => {
@@ -72,14 +73,14 @@ function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline }: {
     const ctx = c.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const on = (id: string) => region !== "custom" && ((hasUS(region) && STATE_IDS.has(id)) || regionPlaces(region).has(id));
+    const on = (id: string) => (places ? places.has(id) : region !== "custom" && ((hasUS(region) && STATE_IDS.has(id)) || regionPlaces(region).has(id)));
     let mine = feats.filter((f) => on(String(f.properties?.abbr)));
     // the EU and the US are framed on their main body, not their far-off islands and overseas regions
     if (region === "eu") mine = mine.filter((f) => !String(f.properties?.abbr).match(/^FR(GP|MQ|GF|RE|YT)$|^ESCN$/));
     if (region === "usa") mine = mine.filter((f) => !["AK", "HI"].includes(String(f.properties?.abbr)));
     const fc: FeatureCollection = { type: "FeatureCollection", features: mine.length ? mine : feats };
     const p = geoMercator();
-    if (region === "custom" || region === "world") p.scale(w / (2 * Math.PI)).translate([w / 2, h * 0.62]);
+    if ((region === "custom" && !places) || region === "world") p.scale(w / (2 * Math.PI)).translate([w / 2, h * 0.62]);
     else p.fitExtent([[6, 6], [w - 6, h - 6]], fc);
     const path = geoPath(p, ctx);
     ctx.fillStyle = sea ?? seaColor(th);
@@ -88,6 +89,19 @@ function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline }: {
     ctx.beginPath();
     for (const f of feats) if (!on(String(f.properties?.abbr))) path(f);
     ctx.fill();
+    if (fills) {
+      for (const f of feats) {
+        const id = String(f.properties?.abbr);
+        if (!on(id)) continue;
+        ctx.beginPath();
+        path(f);
+        ctx.fillStyle = ctx.strokeStyle = fills(id) ?? th.map.fadedTile;
+        ctx.lineWidth = 0.5;
+        ctx.fill();
+        ctx.stroke();
+      }
+      return;
+    }
     ctx.beginPath();
     for (const f of feats) if (on(String(f.properties?.abbr))) path(f);
     if (outline) {
@@ -102,7 +116,7 @@ function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outline }: {
       ctx.lineWidth = 0.7;
       ctx.stroke();
     }
-  }, [feats, region, th, w, h, ink, sea, land, outline]);
+  }, [feats, region, th, w, h, ink, sea, land, outline, places, fills]);
   return <canvas ref={cv} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }
 

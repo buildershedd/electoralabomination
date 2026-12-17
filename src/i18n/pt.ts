@@ -1594,4 +1594,7 @@ export const pt: Catalog = {
   "gov.wc.d": "Cada país é um estado: seus assentos são traçados pelo país inteiro, sem fronteiras internas",
   "gov.wu": "Governo mundial (unitário)",
   "gov.wu.d": "Sem fronteiras: o mapa inteiro é um lugar e cada assento é traçado sobre ele todo",
+  "eg.button": "Eleições modelo",
+  "eg.us": "Eleição presidencial dos EUA de {year}",
+  "eg.tpl": "Eleição de {year}: {country}",
 };

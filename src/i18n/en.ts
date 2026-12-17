@@ -1614,4 +1614,7 @@ export const en = {
   "gov.wc.d": "Each country is one state: its seats are drawn across the whole country, with no inner borders",
   "gov.wu": "World Government (Unitary)",
   "gov.wu.d": "No borders at all: the whole map is one place, and every seat is drawn across all of it",
+  "eg.button": "Template elections",
+  "eg.us": "{year} US presidential election",
+  "eg.tpl": "{year} {country} election",
 } as const;

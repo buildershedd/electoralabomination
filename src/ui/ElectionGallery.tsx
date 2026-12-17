@@ -1,0 +1,164 @@
+// Template elections: a button that opens a gallery of real elections (their candidates and
+// parties), each pictured by a map of its result. Picking one sets the map, the chamber, the
+// parties and (for an American one) the tickets and census of that year.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ENTITIES } from "../data/base.ts";
+import { decadeOf } from "../data/decades.ts";
+import { PRES_RESULTS } from "../data/decadeTables.ts";
+import { eraParties, PRES_TEMPLATES } from "../data/eras.ts";
+import { isoOf, regionOf, setCustomPlaces, type Region } from "../data/regions.ts";
+import { TEMPLATES } from "../data/templates.ts";
+import { carryPreset } from "../engine/defaults.ts";
+import type { Settings } from "../engine/types.ts";
+import { t, type Key } from "../i18n/core.ts";
+import { getWorldGeo, useGeo } from "../state/geostore.ts";
+import { update } from "../state/store.ts";
+import { chooseElection, chooseRegion } from "./Ballot.tsx";
+import { chooseGov } from "./gov.ts";
+import { MiniMap, rewound } from "./MainMenu.tsx";
+import { applyPartyTemplate } from "./Parties.tsx";
+
+const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
+
+/** the elections behind the party templates: year, country, region (or the country's places), winner */
+const FOREIGN: Record<string, { year: number; iso: string; region?: Region; winner: string }> = {
+  uk: { year: 2024, iso: "GBR", region: "uk", winner: "uk-lab" },
+  de: { year: 2025, iso: "DEU", region: "de", winner: "de-cdu" },
+  jp: { year: 2024, iso: "JPN", winner: "jp-ldp" },
+  kr: { year: 2024, iso: "KOR", winner: "kr-dpk" },
+  il: { year: 2022, iso: "ISR", winner: "il-likud" },
+  ru: { year: 2021, iso: "RUS", winner: "ru-ur" },
+  es26: { year: 2026, iso: "ESP", winner: "es-pp" },
+  weimar: { year: 1932, iso: "DEU", region: "de", winner: "wm-nsdap" },
+  it24: { year: 1924, iso: "ITA", winner: "it-ln" },
+};
+
+interface Entry {
+  key: string;
+  title: string;
+  sub: string;
+  year: number;
+  region: Region | "custom";
+  places?: ReadonlySet<string>;
+  fills: (id: string) => string | undefined;
+  apply: () => void;
+  on: (s: Settings) => boolean;
+}
+
+const surname = (n: string) => n.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop() ?? n;
+
+function entries(): Entry[] {
+  const out: Entry[] = [];
+  for (const x of PRES_TEMPLATES) {
+    const res = PRES_RESULTS[String(x.year)] ?? {};
+    const parties = eraParties(decadeOf(x.decade).id, x.year);
+    const color = (id: string) => parties.find((p) => p.id === id)?.color;
+    const third = Object.keys(x.tickets).find((id) => id !== "D" && id !== "R");
+    out.push({
+      key: `us${x.year}`,
+      title: t("eg.us", { year: String(x.year) }),
+      sub: Object.values(x.tickets).slice(0, 3).map((k) => surname(k.pres.name)).join(", "),
+      year: x.year,
+      region: "usa",
+      fills: (id) => {
+        const r = res[id];
+        if (!r) return undefined;
+        const [d, rr, o] = r;
+        return o > d && o > rr && third ? color(third) : d >= rr ? color("D") : color("R");
+      },
+      apply: () => {
+        chooseRegion("usa");
+        chooseElection(x.year);
+      },
+      on: (s) => s.year === x.year,
+    });
+  }
+  for (const tpl of TEMPLATES) {
+    const f = FOREIGN[tpl.id];
+    if (!f) continue;
+    const places = new Set(ALL_IDS.filter((id) => isoOf(id) === f.iso));
+    const win = tpl.parties.find((p) => p.id === f.winner)?.color ?? tpl.parties[0]?.color;
+    const country = t(`tpl.${tpl.id}` as Key).replace(/\s*\(.*\)\s*$/, "");
+    out.push({
+      key: tpl.id,
+      title: t("eg.tpl", { year: String(f.year), country }),
+      sub: tpl.parties.slice(0, 3).map((p) => p.short).join(", "),
+      year: f.year,
+      region: f.region ?? "custom",
+      places: f.region ? undefined : places,
+      fills: () => win,
+      apply: () => {
+        if (f.region) chooseRegion(f.region);
+        else {
+          const ids = [...places];
+          setCustomPlaces(ids);
+          update((st) => ({ region: "custom", expanded: true, customPlaces: ids, houseSize: carryPreset(st.houseSize, regionOf(st), "custom", st.decade, st.decade) }));
+        }
+        update(() => ({ chamber: "house", year: undefined, decade: undefined }));
+        applyPartyTemplate(tpl.id);
+        chooseGov(f.iso === "DEU" ? "de" : "uk");
+      },
+      on: (s) => s.template === tpl.id,
+    });
+  }
+  return out.sort((a, b) => b.year - a.year);
+}
+
+export default function ElectionGallery({ s, id = "past-election" }: { s: Settings; id?: string }) {
+  useGeo();
+  const src = getWorldGeo();
+  const feats = useMemo(() => (src ? src.map(rewound) : []), [src]);
+  const list = useMemo(entries, []);
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const cur = list.find((e) => e.on(s));
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div className="tpl-row past-row eg" ref={box}>
+      <button type="button" id={id} className="btn eg-btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+        <span>{t("eg.button")}</span>
+        {cur && <b>{cur.title}</b>}
+        <span aria-hidden="true">▾</span>
+      </button>
+      {open && (
+        <div className="eg-pop" role="dialog" aria-label={t("eg.button")}>
+          <div className="eg-grid">
+            {list.map((e) => (
+              <button
+                key={e.key}
+                type="button"
+                className={`eg-card${cur === e ? " on" : ""}`}
+                aria-pressed={cur === e}
+                onClick={() => {
+                  e.apply();
+                  setOpen(false);
+                }}
+              >
+                <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} w={168} h={100} />
+                <b>{e.title}</b>
+                <span>{e.sub}</span>
+              </button>
+            ))}
+          </div>
+          {cur && (
+            <button type="button" className="btn eg-none" onClick={() => { if (s.template) applyPartyTemplate("us"); else chooseElection(null); setOpen(false); }}>
+              {t("pe.none")}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

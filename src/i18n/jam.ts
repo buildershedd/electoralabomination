@@ -1596,4 +1596,7 @@ export const jam: Catalog = {
   "gov.wc.d": "Every country one state: di seat dem draw cross di whole country, no line inside",
   "gov.wu": "World Govament (All One)",
   "gov.wu.d": "No border at all: di whole map one place, an every seat draw cross all a it",
+  "eg.button": "Template election dem",
+  "eg.us": "{year} US president election",
+  "eg.tpl": "{year} {country} election",
 };

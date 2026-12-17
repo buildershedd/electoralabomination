@@ -1591,4 +1591,7 @@ export const fr: Catalog = {
   "gov.wc.d": "Chaque pays est un État : ses sièges sont découpés sur tout le pays, sans frontières intérieures",
   "gov.wu": "Gouvernement mondial (unitaire)",
   "gov.wu.d": "Aucune frontière : toute la carte est un seul lieu et chaque siège est découpé sur l'ensemble",
+  "eg.button": "Élections modèles",
+  "eg.us": "Présidentielle américaine de {year}",
+  "eg.tpl": "Élections de {year} : {country}",
 };

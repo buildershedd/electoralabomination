@@ -1593,4 +1593,7 @@ export const la: Catalog = {
   "gov.wc.d": "Quaeque gens una civitas est: sedes per totam gentem ducuntur, sine finibus interioribus",
   "gov.wu": "Regimen Mundi (Unum)",
   "gov.wu.d": "Nulli fines: tota tabula unus locus est, et omnis sedes per totam ducitur",
+  "eg.button": "Comitia exemplaria",
+  "eg.us": "Comitia praesidis Americae {year}",
+  "eg.tpl": "Comitia {country} {year}",
 };

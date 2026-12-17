@@ -1579,4 +1579,7 @@ export const tl: Catalog = {
   "gov.wc.d": "Bawat bansa ay isang estado: ang mga upuan ay iginuguhit sa buong bansa, walang panloob na hangganan",
   "gov.wu": "Pandaigdigang Pamahalaan (Unitaryo)",
   "gov.wu.d": "Walang hangganan: ang buong mapa ay iisang lugar, at bawat upuan ay iginuguhit sa kabuuan",
+  "eg.button": "Mga halimbawang halalan",
+  "eg.us": "Halalang pampanguluhan ng US {year}",
+  "eg.tpl": "Halalan sa {country} {year}",
 };

@@ -1579,4 +1579,7 @@ export const gul: Catalog = {
   "gov.wc.d": "Ebry country one state: e seat dem draw all cross de country, no line inside",
   "gov.wu": "World Gubment (All One)",
   "gov.wu.d": "No border tall: de whole map one place, an ebry seat draw cross all",
+  "eg.button": "Template election dem",
+  "eg.us": "{year} US president election",
+  "eg.tpl": "{year} {country} election",
 };

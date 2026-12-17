@@ -1579,4 +1579,7 @@ export const aave: Catalog = {
   "gov.wc.d": "Every country one state: its seats drawn cross the whole country, no lines inside",
   "gov.wu": "World Government (All One)",
   "gov.wu.d": "No borders at all: the whole map one place, every seat drawn cross all of it",
+  "eg.button": "Template elections",
+  "eg.us": "{year} US presidential election",
+  "eg.tpl": "{year} {country} election",
 };

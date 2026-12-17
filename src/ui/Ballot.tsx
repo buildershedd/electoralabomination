@@ -5,8 +5,9 @@ import type { Chamber, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import Cli from "./Cli.tsx";
+import ElectionGallery from "./ElectionGallery.tsx";
 import { getState, update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
-import { eraParties, PRES_TEMPLATES, templateSettings } from "../data/eras.ts";
+import { eraParties, templateSettings } from "../data/eras.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { fmt, pct } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
@@ -167,19 +168,7 @@ export function chooseElection(year: number | null) {
 export const electionOf = (s: Settings) => s.year ?? null;
 
 export function ElectionPick({ s, id = "past-election" }: { s: Settings; id?: string }) {
-  return (
-    <div className="tpl-row past-row">
-      <label htmlFor={id}>{t("pe.label")}</label>
-      <select id={id} value={electionOf(s) ?? ""} onChange={(e) => chooseElection(e.target.value ? Number(e.target.value) : null)}>
-        <option value="">{t("pe.none")}</option>
-        {PRES_TEMPLATES.map((x) => (
-          <option key={x.year} value={x.year}>
-            {t("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") })}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
+  return <ElectionGallery s={s} id={id} />;
 }
 
 function DecadePick({ s }: { s: Settings }) {

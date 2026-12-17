@@ -1610,4 +1610,7 @@ export const zh: Catalog = {
   "gov.wc.d": "每个国家为一个州：席位在全国范围内划分，没有内部边界",
   "gov.wu": "世界政府（单一制）",
   "gov.wu.d": "完全没有边界：整个地图为一个地方，所有席位在其上划分",
+  "eg.button": "模板选举",
+  "eg.us": "{year}年美国总统选举",
+  "eg.tpl": "{year}年{country}选举",
 };

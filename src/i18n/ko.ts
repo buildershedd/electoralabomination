@@ -1579,4 +1579,7 @@ export const ko: Catalog = {
   "gov.wc.d": "각 나라가 하나의 주가 되어 내부 경계 없이 나라 전체에 선거구를 그립니다",
   "gov.wu": "세계 정부(단일 국가)",
   "gov.wu.d": "경계가 전혀 없이 지도 전체가 한 곳이 되어 모든 의석을 그립니다",
+  "eg.button": "템플릿 선거",
+  "eg.us": "{year}년 미국 대통령 선거",
+  "eg.tpl": "{year}년 {country} 선거",
 };

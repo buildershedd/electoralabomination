@@ -1592,4 +1592,7 @@ export const oe: Catalog = {
   "gov.wc.d": "Ǣlc land is ān rīce: his setl bēoþ getogen ofer eall þæt land",
   "gov.wu": "Middangeardes Rīce (Ānlīc)",
   "gov.wu.d": "Nǣnig mearc: eall sēo landbōc is ān stōw",
+  "eg.button": "Bysencweala",
+  "eg.us": "Americanisc ealdormannes cyre {year}",
+  "eg.tpl": "{country} cyre {year}",
 };

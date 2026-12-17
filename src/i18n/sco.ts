@@ -1595,4 +1595,7 @@ export const sco: Catalog = {
   "gov.wc.d": "Ilka kintra's ae state: its seats is drawn ower the hale kintra, wi nae inner mairches",
   "gov.wu": "Warld Govrenment (Aw Ane)",
   "gov.wu.d": "Nae mairches ava: the hale map's ae place, an ilka seat's drawn ower aw o it",
+  "eg.button": "Template elections",
+  "eg.us": "{year} US presidential election",
+  "eg.tpl": "{year} {country} election",
 };

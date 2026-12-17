@@ -1594,4 +1594,7 @@ export const nl: Catalog = {
   "gov.wc.d": "Elk land is één staat: de zetels worden over het hele land getrokken, zonder binnengrenzen",
   "gov.wu": "Wereldregering (eenheidsstaat)",
   "gov.wu.d": "Helemaal geen grenzen: de hele kaart is één plaats en elke zetel wordt over alles getrokken",
+  "eg.button": "Sjabloonverkiezingen",
+  "eg.us": "Amerikaanse presidentsverkiezingen {year}",
+  "eg.tpl": "Verkiezingen {year}: {country}",
 };

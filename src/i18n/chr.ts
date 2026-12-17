@@ -1580,4 +1580,7 @@ export const chr: Catalog = {
   "gov.wc.d": "ᏂᎦᏓ ᎤᎾᏤᎵᎪᎯ ᏌᏊ ᏂᎬᏁᎰ",
   "gov.wu": "ᎡᎶᎯ ᎤᎬᏫᏳᎯ (ᏌᏊᎯᏉ)",
   "gov.wu.d": "ᎥᏝ ᏗᏐᏴ: ᏂᎦᏛ ᏌᏊ ᎨᏒ",
+  "eg.button": "ᏗᏎᎯᎯ ᎠᏑᏰᏍᏗ",
+  "eg.us": "{year} ᎠᎺᎵᎦ ᎤᎬᏫᏳᎯ ᎠᏑᏰᏍᏗ",
+  "eg.tpl": "{year} {country} ᎠᑏᏰᏍᏗ",
 };
