@@ -113,6 +113,15 @@ const xprop = process.platform === "linux" ? (process.env.PATH ?? "/usr/bin").sp
 const kdeBlur = process.platform === "linux" && /kde/i.test(process.env.XDG_CURRENT_DESKTOP ?? "") && !!xprop && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
 if (kdeBlur && process.env.WAYLAND_DISPLAY) app.commandLine.appendSwitch("ozone-platform", "x11");
 const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.platform === "darwin" || kdeBlur);
+// speed: draw the page and its canvases on the GPU even where Chromium's list of graphics chips
+// would leave it to the CPU (most of the maps' time goes on filling shapes), and copy tiles to the
+// screen without an extra pass. ELECTORAL_SAFE_GPU=1 leaves Chromium's own choices.
+if (process.env.ELECTORAL_SAFE_GPU !== "1") {
+  app.commandLine.appendSwitch("ignore-gpu-blocklist");
+  app.commandLine.appendSwitch("enable-gpu-rasterization");
+  app.commandLine.appendSwitch("enable-zero-copy");
+  app.commandLine.appendSwitch("canvas-oop-rasterization");
+}
 /** ask KWin to blur what is behind the window (all of it) */
 function askKdeBlur(w) {
   try {
@@ -229,6 +238,10 @@ async function open() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // the page's code is compiled once and kept (starts faster after the first run); no spell
+      // checker going over every field
+      v8CacheOptions: "bypassHeatCheck",
+      spellcheck: false,
     },
   });
   const tell = () => {
