@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: version 3.6.1
+
+- npm and Electron are 3.6.1, Android versionName 3.6.1 / versionCode 27, RELEASE_VERSION 3.6.1, desktop user agent EAApp/3.6.1. That is newer than 3.6.0_1.
+- The native Mac app is already 3.6.1 build 24: the zip in mac/release, and the DMG the owner attached (same version and build). What's new in the app is still the 3.6 list.
+- Android, Electron, and the native Mac zip and DMG are not uploaded yet.
+
 ## 2026-12-17 — Claude: native Mac app gets flat and globe (3.6.1 build 24)
 
 - mac/core: a `map` action and places choice (the 3.6 regions + World Government Unitary / Each Country a State); `state()` has `region`; `mapPlaces()` → [place, holder].
