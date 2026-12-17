@@ -43,6 +43,28 @@ export const CATEGORIES = [
 export type CategoryId = (typeof CATEGORIES)[number][0];
 export const NCAT = CATEGORIES.length;
 
+/**
+ * How each group voted in 2024 (Harris, Trump): the national exit poll (Edison Research, for
+ * NBC, CNN, ABC and CBS) for race, age, sex and education; Pew Research Center's validated
+ * voters for religion. Ages are 18–29, 30–64 (30–44 and 45–64 weighted together) and 65+.
+ */
+export const EXIT_2024: Record<CategoryId, [number, number]> = {
+  white: [43, 55], black: [86, 12], hispanic: [52, 46], asian: [56, 38], otherRace: [43, 53],
+  young: [55, 42], middle: [46, 52], senior: [49, 50],
+  men: [44, 54], women: [54, 44],
+  college: [55, 42], noCollege: [42, 56],
+  evangelical: [18, 81], mainline: [41, 58], blackProtestant: [83, 15], catholic: [43, 55], lds: [33, 62], jewish: [67, 32], none: [70, 28], otherFaith: [60, 33],
+};
+/**
+ * The exit poll's group gaps come from each group's issue positions; these log-odds offsets
+ * (Democrats against Republicans, per group) bring the default parties' 2024 result in line
+ * with EXIT_2024 across the country. Fitted by tools/fit-exit-poll.ts; used from 2010 on.
+ */
+export const EXIT_CAL: Record<CategoryId, number> = {
+  white: 0.177, black: 0.879, hispanic: -0.081, asian: -0.518, otherRace: -0.456, young: -0.651, middle: 0.186, senior: 0.466, men: 0.306, women: -0.306, college: -0.543, noCollege: 0.544,
+  evangelical: 0.458, mainline: -0.149, blackProtestant: 1.058, catholic: -0.037, lds: 0.784, jewish: -0.973, none: -0.778, otherFaith: -0.361,
+};
+
 type Band = "newDeal" | "sixties" | "nineties" | "today";
 /** the era band of a slate year */
 export const bandOf = (slate: string): Band => {

@@ -7,7 +7,7 @@ import { Simulator } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
 import { exitPoll, stancesOf } from "../src/engine/issues.ts";
 import { countyComposition, stateComposition } from "../src/data/demography.ts";
-import { CATEGORIES, DIMENSIONS, ISSUES, NCAT } from "../src/data/issues.ts";
+import { CATEGORIES, DIMENSIONS, EXIT_2024, ISSUES, NCAT } from "../src/data/issues.ts";
 import { DECADE_IDS } from "../src/data/decades.ts";
 import type { Settings } from "../src/engine/types.ts";
 
@@ -148,5 +148,30 @@ test("the Blank Slate template takes every party off the ballot without breaking
   for (const s of [blank, { ...blank, chamber: "president" as const }, { ...blank, advanced: true }]) {
     const r = sim.run(s);
     assert.ok(r.totals.every((x) => Number.isFinite(x)) && r.votes.every((x) => Number.isFinite(x)));
+  }
+});
+
+test("advanced: the 2024 exit poll comes out close to the real one across the country", () => {
+  const s: Settings = { ...DEFAULT_SETTINGS, advanced: true };
+  const sim2 = new Simulator(ENTITIES, BUILTIN_PARTIES);
+  const run = sim2.run(s);
+  const D = run.parties.findIndex((p) => p.id === "D");
+  const R = run.parties.findIndex((p) => p.id === "R");
+  const sum: Record<string, { d: number; r: number }> = {};
+  for (const e of run.entities.filter((x) => x.id.length === 2 && x.shares.length)) {
+    const comp = stateComposition(e.id, "2020");
+    if (!comp) continue;
+    const ep = exitPoll(comp, e.shares, s, "2024");
+    const w = ENTITIES.find((x) => x.id === e.id)!.pop;
+    for (const d of DIMENSIONS) for (const r of ep[d]) {
+      const k = (sum[r.cat] ??= { d: 0, r: 0 });
+      k.d += r.shares[D] * r.weight * w;
+      k.r += r.shares[R] * r.weight * w;
+    }
+  }
+  for (const [cat] of CATEGORIES) {
+    const [h, t] = EXIT_2024[cat];
+    const got = sum[cat].d / (sum[cat].d + sum[cat].r);
+    assert.ok(Math.abs(got - h / (h + t)) < 0.035, `${cat}: ${(got * 100).toFixed(1)} vs ${((100 * h) / (h + t)).toFixed(1)}`);
   }
 });

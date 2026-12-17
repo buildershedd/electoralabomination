@@ -6,7 +6,7 @@
 // constants (fitted so the era's default parties, at their default stances, reproduce the place's
 // result). The axes then only matter as the starting point for a stance nobody has set.
 import type { PartyDef, Settings } from "./types.ts";
-import { CATEGORIES, DIMENSIONS, ISSUES, NCAT, eraIssues, stanceFromAxes, type CategoryId, type DimensionId, type IssueId } from "../data/issues.ts";
+import { CATEGORIES, DIMENSIONS, EXIT_CAL, ISSUES, NCAT, bandOf, eraIssues, stanceFromAxes, type CategoryId, type DimensionId, type IssueId } from "../data/issues.ts";
 
 /** logit points per unit of appeal: how strongly an issue change moves the vote */
 export const ISSUE_PULL = 0.4;
@@ -288,6 +288,11 @@ export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Sett
   for (let c = 0; c < NCAT; c++) m += (use[c] / NDIM) * (u[c * P + j1] - u[c * P + j2]);
   for (let c = 0; c < NCAT; c++) ms += (use[c] / NDIM) * (u[c * P + j1] - u[c * P + j2] - m) ** 2;
   const spread = j1 === j2 ? 0 : Math.min(3, EXIT_GAP / Math.max(Math.sqrt(ms), 1e-6));
+  // today's groups lean as the 2024 exit polls found, beyond what their issue positions explain
+  const jD = s.parties.findIndex((p) => p.id === "D");
+  const jR = s.parties.findIndex((p) => p.id === "R");
+  const cal = bandOf(slate) === "today" ? CATEGORIES.map(([cat]) => EXIT_CAL[cat]) : null;
+  const calOf = (c: number, j: number) => (!cal ? 0 : j === jD ? cal[c] / 2 : j === jR ? -cal[c] / 2 : 0);
   const out = {} as Record<DimensionId, ExitRow[]>;
   for (const dim of DIMENSIONS) {
     const cats = CATEGORIES.map(([cat, d], c) => ({ cat, d, c })).filter((x) => x.d === dim);
@@ -300,7 +305,7 @@ export function exitPoll(comp: ArrayLike<number>, shares: number[], s: Pick<Sett
       rows = cats.map((x) => {
         const r = new Float64Array(P);
         let t = 0;
-        for (let j = 0; j < P; j++) t += r[j] = target[j] > 0 ? Math.exp(a[j] + spread * u[x.c * P + j] + (aff ? aff[x.c * P + j] : 0)) : 0;
+        for (let j = 0; j < P; j++) t += r[j] = target[j] > 0 ? Math.exp(a[j] + spread * u[x.c * P + j] + (aff ? aff[x.c * P + j] : 0) + calOf(x.c, j)) : 0;
         for (let j = 0; j < P; j++) r[j] /= t || 1;
         return r;
       });
