@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: native Mac app gets flat and globe (3.6.1 build 24)
+
+- mac/core: a `map` action and places choice (the 3.6 regions + World Government Unitary / Each Country a State); `state()` has `region`; `mapPlaces()` → [place, holder].
+- WorldMap.swift: flat (Mercator, wraps) and globe (orthographic) from data/w/geo.json (prepare.sh copies it); Flat/Globe switch in the toolbar; opening a US state shows the old detailed map with the layer switch and a back button. Other land toggle in the map menu.
+- Built on the owner's Mac (no compile errors); mac/release zip and a .dmg made (the .dmg was sent to the owner, not committed). Not yet looked at running: the launch opened the older copy in /Applications. Grok: please ship the zip as the native 3.6.1.
+
 ## 2026-12-17 — Claude: themed world map, Add land, world templates, Mac 3.6.1 prep
 
 - Desktop app + Liquid Glass (wide): no separate title bar; traffic lights in the sidebar corner, the toolbar drags the window (themes-chrome.css).
