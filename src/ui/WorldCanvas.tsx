@@ -754,10 +754,17 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         b.stroke(all(land.feats));
       }
       // the places on it, by result
+      // a colour's places filled as one shape: filled one by one, neighbours of one colour (a world
+      // government's states) left a faint seam of the sea between them
+      const byColour = new Map<string | CanvasPattern, Path2D>();
       for (const f of shown.list) {
         if (!seen(f)) continue;
-        b.fillStyle = fillOf(String(f.properties?.abbr));
-        b.fill(P(f));
+        const c = fillOf(String(f.properties?.abbr));
+        (byColour.get(c) ?? byColour.set(c, new Path2D()).get(c)!).addPath(P(f));
+      }
+      for (const [c, p] of byColour) {
+        b.fillStyle = c;
+        b.fill(p);
       }
       // the open place's precincts (coloured by their district's winner), a path a colour
       if (detail) {
