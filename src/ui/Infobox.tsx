@@ -8,7 +8,10 @@ import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan } from "../state/geostore.ts";
-import { fmt, lang, localParty, num, pct, placeName, placeShort, shownName, t } from "../i18n/core.ts";
+import { FLAG_PIC, fitImage, setPicture, usePictures } from "../state/pictures.ts";
+import { isoOf, regionOf } from "../data/regions.ts";
+import { PasteImage } from "./PasteImage.tsx";
+import { type Key, fmt, lang, localParty, num, pct, placeName, placeShort, shownName, t } from "../i18n/core.ts";
 import { RunCtx, sim } from "./context.ts";
 import { Avatar } from "./Tickets.tsx";
 import { Symbol } from "./Symbol.tsx";
@@ -101,6 +104,10 @@ interface Column {
   rawName: string;
   mate: string;
   home: string;
+  /** House and Senate: the party's leader, as shown and as stored, and their home place */
+  leader: string;
+  rawLeader: string;
+  leaderHome: string;
   seats: number;
   seatsBefore: number | null;
   states: number;
@@ -162,6 +169,8 @@ function useInfobox(run: RunResult, s: Settings) {
     const cols: Column[] = shown.map((j) => {
       const party = run.parties[j];
       const tk = s.tickets[party.id];
+      const ld = pres ? undefined : s.leaders?.[party.id];
+      const ldHome = ld?.pres.home ? (ENTITIES.find((e) => e.id === ld.pres.home)?.name ?? ld.pres.home) : "";
       const bj = before.parties.findIndex((p) => p.id === party.id);
       const homeId = tk?.pres.home ?? null;
       const homeName = homeId ? (ENTITIES.find((e) => e.id === homeId)?.name ?? homeId) : "";
@@ -171,6 +180,9 @@ function useInfobox(run: RunResult, s: Settings) {
         nominee: shownName(tk?.pres.name.trim() ?? "") || t("tk.unnamed", { party: localParty(party).name }),
         rawName: tk?.pres.name.trim() ?? "",
         mate: shownName(tk?.vp.name.trim() ?? ""),
+        leader: shownName(ld?.pres.name.trim() ?? ""),
+        rawLeader: ld?.pres.name.trim() ?? "",
+        leaderHome: ld?.pres.home ? placeName(ld.pres.home, ldHome) : "",
         home: homeId ? placeName(homeId, homeName) : "",
         seats: run.totals[j],
         seatsBefore: bj >= 0 ? before.totals[bj] : null,
@@ -187,11 +199,70 @@ function useInfobox(run: RunResult, s: Settings) {
   }, [run, s]);
 }
 
+const FLAG_BY_TEMPLATE: Record<string, string> = { uk: "gb", de: "de", weimar: "de", jp: "jp", kr: "kr", il: "il", ru: "ru", es26: "es", it24: "it" };
+const FLAG_BY_ISO: Record<string, string> = { USA: "us", GBR: "gb", DEU: "de", JPN: "jp", KOR: "kr", ISR: "il", RUS: "ru", ESP: "es", ITA: "it", CHN: "cn", CAN: "ca", MEX: "mx" };
+const FLAG_BY_REGION: Record<string, string> = { usa: "us", uk: "gb", de: "de", eu: "eu", cn: "cn" };
+/** The flag the infobox opens with: the template's country, else the map's (a map of several countries gets a world flag). */
+function defaultFlag(s: Settings): string {
+  const r = regionOf(s);
+  let f = (s.template && FLAG_BY_TEMPLATE[s.template]) || FLAG_BY_REGION[r];
+  if (!f && r === "custom") {
+    const isos = new Set((s.customPlaces ?? []).map((id) => isoOf(id)));
+    if (isos.size === 1) f = FLAG_BY_ISO[[...isos][0]];
+  }
+  return `/flags/${f ?? "world"}.svg`;
+}
+
+/** The flag's own controls: a picture of the user's (file or paste), or back to the map's flag. */
+function FlagControls() {
+  const pics = usePictures();
+  const [err, setErr] = useState(false);
+  const take = async (f: File) => {
+    try {
+      setPicture(FLAG_PIC, await fitImage(f));
+      setErr(false);
+    } catch {
+      setErr(true);
+    }
+  };
+  return (
+    <span className="ib-flag-ctl">
+      <label className="chip file-chip">
+        {t("ib.flag")}
+        <input
+          type="file"
+          accept="image/*"
+          onChange={(ev) => {
+            const f = ev.target.files?.[0];
+            ev.target.value = "";
+            if (f) void take(f);
+          }}
+        />
+      </label>
+      <PasteImage onFile={(f) => void take(f)} label={t("ib.flag")} />
+      {pics[FLAG_PIC] && (
+        <button type="button" className="chip" onClick={() => setPicture(FLAG_PIC, null)}>
+          {t("ib.flagReset")}
+        </button>
+      )}
+      {err && <span className="sub-note">{t("tk.badPic")}</span>}
+    </span>
+  );
+}
+
 function InfoboxDialog() {
   const { run, settings } = useContext(RunCtx);
   const ib = useInfobox(run, settings);
+  const pics = usePictures();
+  const flag = pics[FLAG_PIC] || defaultFlag(settings);
+  const leaders = !ib.pres && ib.cols.some((c) => c.leader);
+  const leaderSeats = leaders && ib.cols.some((c) => c.leaderHome);
   const locale = lang().locale;
-  const defaultTitle = t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(settings)) });
+  const flagId = /\/flags\/(\w+)\.svg$/.exec(defaultFlag(settings))?.[1] ?? "us";
+  const defaultTitle =
+    ib.pres || flagId === "us"
+      ? t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(settings)) })
+      : t("ib.titleGeneral", { year: String(startYear(settings)), country: t(`ib.country.${flagId}` as Key) });
   const [isThemed, setThemed] = useState(themed);
   const flipThemed = () => {
     themed = !isThemed;
@@ -231,6 +302,7 @@ function InfoboxDialog() {
       if (ib.pres) {
         L.push(`| nominee${n} = ${c.nominee}`, `| party${n} = ${c.party.name}`, `| home_state${n} = ${c.home}`, `| running_mate${n} = ${c.mate}`, `| electoral_vote${n} = ${c.seats}`, `| states_carried${n} = ${c.carried}`);
       } else {
+        if (c.leader) L.push(`| leader${n} = ${c.leader}`, ...(c.leaderHome ? [`| leaders_seat${n} = ${c.leaderHome}`] : []));
         L.push(`| party${n} = ${c.party.name}`, `| last_election${n} = ${c.seatsBefore ?? ""}`, `| seats${n} = ${c.seats}`, `| seat_change${n} = ${c.seatsBefore === null ? "" : (c.seats - c.seatsBefore >= 0 ? "{{increase}} " : "{{decrease}} ") + Math.abs(c.seats - c.seatsBefore)}`);
       }
       L.push(`| popular_vote${n} = ${en(c.votes)}`, `| percentage${n} = ${(c.share * 100).toFixed(1)}%`);
@@ -238,7 +310,7 @@ function InfoboxDialog() {
     });
     L.push(`| map_caption = ${t("ib.mapCap")}`);
     L.push(`| title = ${ib.pres ? "President" : "Majority"}`, `| before_election = ${beforeName}`, `| before_party = ${beforeParty?.name ?? ""}`);
-    L.push(`| after_election = ${winner ? (ib.pres ? winner.nominee : winner.party.name) : ""}`, `| after_party = ${winner?.party.name ?? ""}`, "}}");
+    L.push(`| after_election = ${winner ? (ib.pres ? winner.nominee : winner.leader || winner.party.name) : ""}`, `| after_party = ${winner?.party.name ?? ""}`, "}}");
     return L.join("\n");
   };
   const copy = async () => {
@@ -264,6 +336,8 @@ function InfoboxDialog() {
         { label: t("ib.swing"), cell: (c) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
       ]
     : [
+        ...(leaders ? [{ label: t("ib.leader"), cell: (c: Column) => c.leader, cls: "link", bold: true }] : []),
+        ...(leaderSeats ? [{ label: t("ib.leaderSeat"), cell: (c: Column) => c.leaderHome, cls: "link" }] : []),
         { label: t("ib.party"), cell: (c) => c.party.name, cls: "link" },
         { label: t("ib.seatsBefore"), cell: (c) => (c.seatsBefore === null ? "" : fmt(c.seatsBefore)) },
         { label: t("ib.seatsWon"), cell: (c) => fmt(c.seats), cls: "ev" },
@@ -295,6 +369,7 @@ function InfoboxDialog() {
             <input type="checkbox" checked={isThemed} onChange={flipThemed} />
             <span>{t("ib.themed")}</span>
           </label>
+          <FlagControls />
           <button type="button" className="chip" onClick={copy}>{copied ? t("ib.copied") : t("ib.copy")}</button>
           <button type="button" className="chip" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
         </div>
@@ -312,7 +387,7 @@ function InfoboxDialog() {
           <tbody>
             <tr className="wb-flag">
               <td colSpan={ib.cols.length + 1}>
-                <img src="/us-flag.svg" alt="" />
+                <img src={flag} alt="" />
               </td>
             </tr>
             <tr className="wb-nav">
@@ -340,7 +415,7 @@ function InfoboxDialog() {
               <td />
               {ib.cols.map((c) => (
                 <td key={c.j}>
-                  <span className="wb-pic">{ib.pres ? <Avatar party={c.party} role="pres" name={c.rawName || c.nominee} size={160} /> : <span className="wb-symframe"><Symbol party={c.party} className="wb-sym" /></span>}</span>
+                  <span className="wb-pic">{ib.pres ? <Avatar party={c.party} role="pres" name={c.rawName || c.nominee} size={160} /> : c.leader ? <Avatar party={c.party} role="lead" name={c.rawLeader || c.leader} size={160} /> : <span className="wb-symframe"><Symbol party={c.party} className="wb-sym" /></span>}</span>
                   <i className="wb-bar" style={{ background: colorOf(c.party, false) }} />
                 </td>
               ))}
@@ -383,7 +458,7 @@ function InfoboxDialog() {
                   </div>
                   <div>
                     <span>{t(ib.pres ? "ib.afterPres" : "ib.after")}</span>
-                    <b>{winner ? (ib.pres ? winner.nominee : winner.party.name) : t(ib.pres ? "ib.toHouse" : "ib.none")}</b>
+                    <b>{winner ? (ib.pres ? winner.nominee : winner.leader || winner.party.name) : t(ib.pres ? "ib.toHouse" : "ib.none")}</b>
                     {winner && <small>{winner.party.name}</small>}
                   </div>
                 </div>

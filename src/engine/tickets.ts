@@ -46,10 +46,14 @@ export function ticketShift(t: Ticket): Vec3 {
   return [0, 1, 2].map((k) => clampDiv(t.pres.div[k]) + VP_WEIGHT * clampDiv(t.vp.div[k])) as Vec3;
 }
 
-/** Settings with the tickets applied: parties moved, home-state bonuses per place. */
+/** points a party leader gains in their home place (a House or Senate election) */
+export const HOME_LEADER = 1.5;
+
+/** Settings with the tickets applied: parties moved, home-state bonuses per place. In a House or
+ *  Senate election the party leaders count the same way, without a running mate. */
 export function withTickets(s: Settings): Settings {
-  if (s.chamber !== "president") return s;
-  const tk = s.tickets ?? {};
+  const leaders = s.chamber !== "president";
+  const tk = (leaders ? s.leaders : s.tickets) ?? {};
   const ids = Object.keys(tk);
   if (!ids.length) return s;
   const homeSwing: Record<string, Record<string, number>> = {};
@@ -64,8 +68,8 @@ export function withTickets(s: Settings): Settings {
     if (!t || removed.has(p.id)) return p;
     // a past election's ticket: its home-state lift is already in that year's results
     if (!t.baked) {
-      bump(t.pres.home, p.id, HOME_PRES);
-      bump(t.vp.home, p.id, HOME_VP);
+      bump(t.pres.home, p.id, leaders ? HOME_LEADER : HOME_PRES);
+      if (!leaders) bump(t.vp.home, p.id, HOME_VP);
     }
     // Advanced mode: the issue stances and who the candidates are take the place of the axes
     if (s.advanced) return advancedTicket(p, t);

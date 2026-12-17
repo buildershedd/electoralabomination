@@ -408,7 +408,7 @@ export default function Ballot() {
       <Parties />
 
       <IssuesContest />
-      {s.chamber === "president" && <TicketEditor />}
+      {s.chamber === "president" ? <TicketEditor /> : <TicketEditor leaders />}
 
       </div>
       <div className="ribbon-tools">

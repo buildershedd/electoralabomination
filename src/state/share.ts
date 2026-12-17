@@ -69,6 +69,7 @@ const KEY: Record<string, string> = {
   template: "g",
   tweaks: "w",
   tickets: "k",
+  leaders: "ld",
   borders: "d",
   ballotOff: "q",
   precinctDiv: "i",
@@ -263,24 +264,27 @@ export function packSettings(s: Settings): Record<string, unknown> {
   // what's numbered by precinct says which numbering it uses, so an old link can be told apart
   if (s.mapVersion && (s.precinctDiv || s.precinctPref || s.borders?.xmoves || s.borders?.plans)) put("mapVersion", s.mapVersion);
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
-  if (s.tickets && Object.keys(s.tickets).length) {
-    const tickets: Record<string, unknown[]> = {};
-    for (const [id, tk] of Object.entries(s.tickets)) {
-      const extra = (c: Ticket["pres"]) => {
-        const o: Record<string, unknown> = {};
-        if (c.idiv && Object.keys(c.idiv).length) o.i = c.idiv;
-        if (c.race) o.r = c.race;
-        if (c.age) o.a = c.age;
-        if (c.sex) o.x = c.sex;
-        return Object.keys(o).length ? o : null;
-      };
-      const ex = { p: extra(tk.pres), v: extra(tk.vp) };
-      const more = ex.p || ex.v ? [{ ...(ex.p ? { p: ex.p } : {}), ...(ex.v ? { v: ex.v } : {}) }] : [];
-      tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div, ...(tk.baked || more.length ? [tk.baked ? 1 : 0] : []), ...more];
-    }
-    put("tickets", tickets);
-  }
+  if (s.tickets && Object.keys(s.tickets).length) put("tickets", packTickets(s.tickets));
+  if (s.leaders && Object.keys(s.leaders).length) put("leaders", packTickets(s.leaders));
   return out;
+}
+
+function packTickets(src: Record<string, Ticket>): Record<string, unknown[]> {
+  const tickets: Record<string, unknown[]> = {};
+  for (const [id, tk] of Object.entries(src)) {
+    const extra = (c: Ticket["pres"]) => {
+      const o: Record<string, unknown> = {};
+      if (c.idiv && Object.keys(c.idiv).length) o.i = c.idiv;
+      if (c.race) o.r = c.race;
+      if (c.age) o.a = c.age;
+      if (c.sex) o.x = c.sex;
+      return Object.keys(o).length ? o : null;
+    };
+    const ex = { p: extra(tk.pres), v: extra(tk.vp) };
+    const more = ex.p || ex.v ? [{ ...(ex.p ? { p: ex.p } : {}), ...(ex.v ? { v: ex.v } : {}) }] : [];
+    tickets[id] = [tk.pres.name, tk.pres.home, tk.pres.div, tk.vp.name, tk.vp.home, tk.vp.div, ...(tk.baked || more.length ? [tk.baked ? 1 : 0] : []), ...more];
+  }
+  return tickets;
 }
 
 function expandTickets(raw: unknown): Record<string, Ticket> {
@@ -341,6 +345,7 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
     if (!("baseline" in o)) o.baseline = "ideology";
   }
   if ("tickets" in o) o.tickets = expandTickets(o.tickets);
+  if ("leaders" in o) o.leaders = expandTickets(o.leaders);
   if (o.borders && typeof o.borders === "object") {
     const b = o.borders as { plans?: Record<string, { n: number; d: string }> };
     if (b.plans && typeof b.plans === "object")

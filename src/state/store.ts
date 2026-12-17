@@ -317,6 +317,12 @@ export function sanitize(raw: unknown): Settings | null {
     merged.tweaks = {};
   }
   merged.tickets = sanitizeTickets(merged.tickets);
+  if (merged.leaders) {
+    const ld = sanitizeTickets(merged.leaders);
+    for (const v of Object.values(ld)) v.vp = { name: "", home: null, div: [0, 0, 0] };
+    merged.leaders = Object.keys(ld).length ? ld : undefined;
+  }
+  if (!merged.leaders) delete merged.leaders;
   merged.borders = sanitizeBorders(merged.borders, STATE_IDS, EXPANDED_IDS);
   if (!merged.borders) delete merged.borders;
   delete merged.homeSwing;

@@ -3,7 +3,7 @@ import { useContext, useMemo, useState } from "react";
 import { useTheme } from "../state/prefs.ts";
 import { PopWindow } from "./PopWindow.tsx";
 import type { Candidate, PartyDef, Settings } from "../engine/types.ts";
-import { emptyTicket, HOME_PRES, HOME_VP, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV, ticketLabel } from "../engine/tickets.ts";
+import { emptyTicket, HOME_LEADER, HOME_PRES, HOME_VP, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV, ticketLabel } from "../engine/tickets.ts";
 import { ISSUES } from "../data/issues.ts";
 import type { Key } from "../i18n/core.ts";
 export { ticketLabel };
@@ -18,7 +18,7 @@ import { Contest, ElectionPick } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { cssColor, fmt, nationalBallots, pct, signed } from "./util.ts";
 
-type Role = "pres" | "vp";
+type Role = "pres" | "vp" | "lead";
 
 const initials = (name: string, fallback: string) => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -123,7 +123,7 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
       <div className="cand-head">
         <Avatar party={party} role={role} name={c.name} size={56} />
         <div className="cand-pic">
-          <span className="ed-label">{t(role === "pres" ? "tk.pres" : "tk.vp")}</span>
+          <span className="ed-label">{t(role === "lead" ? "ld.leader" : role === "pres" ? "tk.pres" : "tk.vp")}</span>
           <label className="chip file-chip">
             {t("tk.upload")}
             <input
@@ -136,7 +136,7 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
               }}
             />
           </label>
-          <PasteImage onFile={(f) => void take(f)} label={t(role === "pres" ? "tk.pres" : "tk.vp")} />
+          <PasteImage onFile={(f) => void take(f)} label={t(role === "lead" ? "ld.leader" : role === "pres" ? "tk.pres" : "tk.vp")} />
           {pics[key] && (
             <button type="button" className="chip" onClick={() => setPicture(key, null)}>
               {t("tk.removePic")}
@@ -147,7 +147,7 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
       </div>
       <div className="ed-row">
         <label htmlFor={`${id}-n`}>{t("ed.name")}</label>
-        <input id={`${id}-n`} type="text" value={c.name} maxLength={40} placeholder={t(role === "pres" ? "tk.presPh" : "tk.vpPh")} onChange={(e) => onChange({ ...c, name: e.target.value })} />
+        <input id={`${id}-n`} type="text" value={c.name} maxLength={40} placeholder={t(role === "lead" ? "ld.ph" : role === "pres" ? "tk.presPh" : "tk.vpPh")} onChange={(e) => onChange({ ...c, name: e.target.value })} />
       </div>
       <div className="ed-row">
         <label htmlFor={`${id}-h`}>{t("tk.home")}</label>
@@ -181,39 +181,50 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
   );
 }
 
-/** Settings: one ticket per party on the ballot. */
-export function TicketEditor() {
+/** Settings: one ticket per party on the ballot; or, for the House and Senate (`leaders`), one leader. */
+export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
   const s = useApp((st) => st.settings);
+  const book = (leaders ? s.leaders : s.tickets) ?? {};
+  const role1: Role = leaders ? "lead" : "pres";
   const [open, setOpen] = useState<string | null>(null);
   const aero = useTheme().id === "aero";
   const list = useMemo(() => places(s), [s.expanded]);
   const removed = new Set(s.removed);
   const set = (pid: string, role: Role, c: Candidate, field: string) =>
     update((st) => {
-      const cur = st.tickets[pid] ?? emptyTicket();
+      const all = (leaders ? st.leaders : st.tickets) ?? {};
+      const cur = all[pid] ?? emptyTicket();
       // a new home state is a real change: its bonus counts from now on (the old one stays in the results)
       const baked = cur.baked && field !== "home";
       const { baked: _b, ...rest } = cur;
-      return { tickets: { ...st.tickets, [pid]: { ...rest, [role]: c, ...(baked ? { baked: true } : {}) } } };
+      const next = { ...all, [pid]: { ...rest, [role === "lead" ? "pres" : role]: c, ...(baked ? { baked: true } : {}) } };
+      return leaders ? { leaders: next } : { tickets: next };
     }, `ticket:${pid}:${role}:${field}`);
   return (
-    <Contest id="tickets" title={t("tk.q")} note={t(s.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP })}>
-      <ElectionPick s={s} />
+    <Contest id={leaders ? "leaders" : "tickets"} title={t(leaders ? "ld.q" : "tk.q")} note={leaders ? t("ld.note", { p: HOME_LEADER }) : t(s.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP })}>
+      {!leaders && <ElectionPick s={s} />}
       <ul className="tickets">
         {s.parties
           .filter((p) => !removed.has(p.id))
           .map((raw) => {
             const p = localParty(raw);
-            const tk = s.tickets[p.id] ?? emptyTicket();
-            const label = shownName(ticketLabel(tk) ?? "") || t("tk.unnamed", { party: p.name });
+            const tk = book[p.id] ?? emptyTicket();
+            const label = shownName((leaders ? tk.pres.name.trim() : ticketLabel(tk)) ?? "") || t(leaders ? "ld.unnamed" : "tk.unnamed", { party: p.name });
+            const title = t(leaders ? "ld.win" : "win.ticket", { name: p.name });
+            const editors = (
+              <>
+                <CandidateEditor party={p} role={role1} c={tk.pres} list={list} onChange={(c) => set(p.id, role1, c, diffField(tk.pres, c))} />
+                {!leaders && <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />}
+              </>
+            );
             // Aero: each ticket is one large ribbon button (the faces, the ticket, the party); the window holds the rest
             if (aero)
               return (
                 <li key={p.id} className="ticket rib-ticket">
-                  <button type="button" className="rib-party-btn" aria-expanded={open === p.id} aria-label={t("win.ticket", { name: p.name })} onClick={() => setOpen(open === p.id ? null : p.id)}>
+                  <button type="button" className="rib-party-btn" aria-expanded={open === p.id} aria-label={title} onClick={() => setOpen(open === p.id ? null : p.id)}>
                     <span className="rib-ticket-faces">
-                      <Avatar party={p} role="pres" name={tk.pres.name} size={34} />
-                      {(tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={22} />}
+                      <Avatar party={p} role={role1} name={tk.pres.name} size={34} />
+                      {!leaders && (tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={22} />}
                     </span>
                     <span className="rib-party-name">{label}</span>
                     <span className="rib-party-figs">
@@ -221,10 +232,9 @@ export function TicketEditor() {
                     </span>
                   </button>
                   {open === p.id && (
-                    <PopWindow title={t("win.ticket", { name: p.name })} onClose={() => setOpen(null)}>
+                    <PopWindow title={title} onClose={() => setOpen(null)}>
                       <div className="editor ticket-ed">
-                        <CandidateEditor party={p} role="pres" c={tk.pres} list={list} onChange={(c) => set(p.id, "pres", c, diffField(tk.pres, c))} />
-                        <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />
+                        {editors}
                         <p className="sub-note">{t("tk.picNote")}</p>
                         <div className="ed-actions">
                           <button type="button" onClick={() => setOpen(null)}>
@@ -240,8 +250,8 @@ export function TicketEditor() {
               <li key={p.id} className="ticket">
                 <div className="ticket-line">
                   <span className="ticket-faces">
-                    <Avatar party={p} role="pres" name={tk.pres.name} size={34} />
-                    {(tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={34} />}
+                    <Avatar party={p} role={role1} name={tk.pres.name} size={34} />
+                    {!leaders && (tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={34} />}
                   </span>
                   <span className="ticket-names">
                     <b>{label}</b>
@@ -252,10 +262,9 @@ export function TicketEditor() {
                   </button>
                 </div>
                 {open === p.id && (
-                  <PopWindow title={t("win.ticket", { name: p.name })} onClose={() => setOpen(null)}>
+                  <PopWindow title={title} onClose={() => setOpen(null)}>
                   <div className="editor ticket-ed">
-                    <CandidateEditor party={p} role="pres" c={tk.pres} list={list} onChange={(c) => set(p.id, "pres", c, diffField(tk.pres, c))} />
-                    <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />
+                    {editors}
                     <p className="sub-note">{t("tk.picNote")}</p>
                     <div className="ed-actions">
                       <button type="button" onClick={() => setOpen(null)}>

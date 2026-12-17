@@ -28,7 +28,9 @@ const save = () => {
   scheduleUpload();
 };
 
-export const picKey = (party: string, role: "pres" | "vp" | "sym") => `${party}:${role}`;
+export const picKey = (party: string, role: "pres" | "vp" | "sym" | "lead") => `${party}:${role}`;
+/** the infobox's flag, when the user has set their own */
+export const FLAG_PIC = "ib:flag";
 /** the broadcast's own pictures: the network logo, and each presenter's picture and how it's used */
 export const NB_LOGO = "nb:logo";
 export const nbPic = (who: number) => `nb:p${who}`;
@@ -178,6 +180,28 @@ export function shrinkFigure(file: File, max = 280): Promise<string> {
 }
 
 /** Read an image file, crop it to the centre square and shrink it to size × size. */
+/** An image cut down to fit `max` px on its longer side, its shape kept (a flag). */
+export function fitImage(file: File, max = 320): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * k));
+      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/png"));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("not an image"));
+    };
+    img.src = url;
+  });
+}
+
 export function shrinkImage(file: File, size = 160): Promise<string> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);

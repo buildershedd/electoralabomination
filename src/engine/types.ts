@@ -149,6 +149,8 @@ export interface Settings {
   precinctPref?: Record<string, Record<string, Vec3>>;
   /** presidential tickets by party id (names, home states, divergences) */
   tickets: Record<string, Ticket>;
+  /** House and Senate: each party's leader (the ticket's first name; the second is unused) */
+  leaders?: Record<string, Ticket>;
   /** edited state borders (counties moved, states added or deleted); absent = the real map */
   borders?: import("./borders.ts").Borders;
   /** the precinct numbering this was saved with (absent: before 3.6, migrated on load) */
