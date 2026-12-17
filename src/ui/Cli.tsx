@@ -47,7 +47,7 @@ const bar = (n: number, of: number, w = 24) => {
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
 };
 const FORMULAS: PrFormula[] = ["dhondt", "sainte-lague", "hare"];
-const BASELINES: Baseline[] = ["2024", "2026", "ideology"];
+const BASELINES: Baseline[] = ["ideology"];
 const CHAMBERS: Chamber[] = ["house", "senate", "president"];
 
 /** what each setting is called on the ballot (reusing the ballot's own questions) */

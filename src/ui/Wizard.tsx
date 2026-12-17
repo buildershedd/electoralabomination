@@ -163,7 +163,7 @@ function finish(d: Draft, _s: Settings) {
     houseSize: nearestPreset(d.houseSize, d.expanded, d.decade),
     prFormula: d.prFormula,
     threshold: d.threshold,
-    baseline: d.decade !== "2020" && d.baseline === "2026" ? "2024" : d.baseline,
+    baseline: "ideology",
     majorEffect: d.majorEffect,
     expanded: d.expanded,
     splitMeNe: d.splitMeNe,
@@ -240,7 +240,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
         decade: id,
         year: null,
         houseSize,
-        baseline: id !== "2020" && cur.baseline === "2026" ? "2024" : cur.baseline,
+        baseline: "ideology",
       };
       if (!s0.template) {
         next.parties = withCustoms(eraParties(id), s0);
@@ -271,7 +271,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
         year,
         decade: tpl.decade,
         houseSize,
-        baseline: tpl.decade !== "2020" && cur.baseline === "2026" ? "2024" : cur.baseline,
+        baseline: "ideology",
         parties: withCustoms(eraParties(tpl.decade, year), s0),
         removed: [],
         tweaks: {},
@@ -427,17 +427,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
   else if (step === "base")
     body = (
       <>
-        <div className="wiz-choices" role="radiogroup" aria-label={t("wiz.baseHead")}>
-          {(["2024", "2026", "ideology"] as const).filter((b) => b !== "2026" || d.decade === "2020").map((b) => (
-            <label key={b} className="wiz-choice">
-              <input type="radio" name="wiz-base" checked={d.baseline === b} onChange={() => setD((cur) => ({ ...cur, baseline: b }))} />
-              <span>
-                {t(`base.${b}` as Key)}
-                <small>{t(`base.${b}.d` as Key)}</small>
-              </span>
-            </label>
-          ))}
-        </div>
+        <p className="wiz-note">{t("base.ideology.d")}</p>
         <label className="wiz-field">
           <span>{t("base.squeeze")}</span>
           <input type="range" min={0} max={2} step={0.05} value={d.majorEffect} onChange={(e) => setD((cur) => ({ ...cur, majorEffect: Number(e.target.value) }))} />

@@ -143,7 +143,7 @@ export function chooseRegion(r: Region) {
 export function chooseDecade(d: DecadeId) {
   update((s) => {
     const houseSize = carryPreset(s.houseSize, regionOf(s), regionOf(s), s.decade, d, mapPops(s), mapPops({ ...s, decade: d }));
-    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: "ideology" as const };
     // another country's slate stays; otherwise the decade brings its own parties (custom ones stay too)
     if (s.template) return base;
     const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
@@ -386,11 +386,7 @@ export default function Ballot() {
       </Contest>
 
       <Contest id="baseline" title={t("base.q")}>
-        <div className="opts">
-          <Oval name="baseline" checked={s.baseline === "2024"} onChange={() => update({ baseline: "2024" })} label={t("base.2024")} desc={t("base.2024.d")} />
-          <Oval name="baseline" checked={s.baseline === "2026"} onChange={() => update({ baseline: "2026" })} label={t("base.2026")} desc={t("base.2026.d")} />
-          <Oval name="baseline" checked={s.baseline === "ideology"} onChange={() => update({ baseline: "ideology" })} label={t("base.ideology")} desc={t("base.ideology.d")} />
-        </div>
+        <p className="sub-note">{t("base.ideology.d")}</p>
         <div className="sub">
           <div className="sub-row">
             <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>

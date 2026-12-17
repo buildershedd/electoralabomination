@@ -288,7 +288,8 @@ export function sanitize(raw: unknown): Settings | null {
   }
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
-  if (!["2024", "2026", "ideology"].includes(merged.baseline)) merged.baseline = "2024";
+  // 3.6: the votes always start from the ideology model (the 2024 and 2026 starts are gone)
+  merged.baseline = "ideology";
   if (typeof merged.decade !== "string" || !DECADE_IDS.includes(merged.decade as DecadeId) || merged.decade === "2020") merged.decade = undefined;
   merged.advanced = merged.advanced === true ? true : undefined;
   {
@@ -315,8 +316,6 @@ export function sanitize(raw: unknown): Settings | null {
     merged.removed = [];
     merged.tweaks = {};
   }
-  // the 2026 House vote only exists in the 2020s
-  if (merged.decade && merged.baseline === "2026") merged.baseline = "2024";
   merged.tickets = sanitizeTickets(merged.tickets);
   merged.borders = sanitizeBorders(merged.borders, STATE_IDS, EXPANDED_IDS);
   if (!merged.borders) delete merged.borders;

@@ -10,7 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   system: "fptp",
   prFormula: "dhondt",
   threshold: 0,
-  baseline: "2024",
+  baseline: "ideology",
   expanded: false,
   majorEffect: 1,
   splitMeNe: true,
