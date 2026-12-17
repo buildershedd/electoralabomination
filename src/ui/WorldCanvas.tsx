@@ -199,6 +199,22 @@ function features(src: WorldGeoFeature[]): Feature<Geometry>[] {
   return cache.feats;
 }
 
+/** A shape with every third point of its long rings, for a globe that's turning (every point is
+ *  projected again each frame; the full shape comes back when it stops). */
+const lites = new WeakMap<object, Feature<Geometry>>();
+function lite(f: Feature<Geometry>): Feature<Geometry> {
+  let l = lites.get(f);
+  if (l) return l;
+  const thin = (r: number[][]) => (r.length < 40 ? r : [...r.filter((_, i) => i % 3 === 0), r[r.length - 1]]);
+  const g = f.geometry;
+  l =
+    g.type === "Polygon" ? { ...f, geometry: { type: "Polygon", coordinates: g.coordinates.map(thin) } }
+    : g.type === "MultiPolygon" ? { ...f, geometry: { type: "MultiPolygon", coordinates: g.coordinates.map((p) => p.map(thin)) } }
+    : f;
+  lites.set(f, l);
+  return l;
+}
+
 /** Each shape's extent, for leaving out what's out of view: its box of longitude and latitude, and a
  *  cap round its middle that holds it (for the globe). */
 const extents = new WeakMap<object, { box: [number, number, number, number] | null; mid: [number, number]; rad: number }>();
@@ -326,42 +342,47 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   /** the projection for the current view (made once per draw) */
   const projection = (): GeoProjection => {
     const { W, H } = size;
-    // frame the region's main body: an overseas place far from the rest (French Guiana for the EU)
-    // is still drawn but not framed; and a small map is framed no closer than about 12° across
-    let core = selFeat ? [selFeat] : mine.length ? mine : feats;
-    if (core.length > 3) {
-      const cs = core.map((f) => geoCentroid(f));
-      const mx = [...cs].map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
-      const my = [...cs].map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
-      const near = core.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 45);
-      if (near.length >= core.length * 0.6) core = near;
-    }
-    // a few big places (a joined-up country, the whole map as one): frame their main land, not every
-    // island (the Aleutians across the date line would frame the whole world)
-    if (core.length <= 3) {
-      const parts: Feature<Geometry>[] = [];
-      for (const f of core) {
-        const g = f.geometry;
-        const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
-        for (const c of polys) parts.push({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c } });
+    // the framing is worked out only when a view starts (not every frame: centroids are slow)
+    const framing = () => {
+      // frame the region's main body: an overseas place far from the rest (French Guiana for the EU)
+      // is still drawn but not framed; and a small map is framed no closer than about 12° across
+      let core = selFeat ? [selFeat] : mine.length ? mine : feats;
+      if (core.length > 3) {
+        const cs = core.map((f) => geoCentroid(f));
+        const mx = [...cs].map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
+        const my = [...cs].map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
+        const near = core.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 45);
+        if (near.length >= core.length * 0.6) core = near;
       }
-      if (parts.length > 1) {
-        const areas = parts.map((f) => geoArea(f));
-        const big = parts[areas.indexOf(Math.max(...areas))];
-        const bc = geoCentroid(big);
-        const keep = parts.filter((f, i) => areas[i] >= areas[areas.indexOf(Math.max(...areas))] * 0.002 && geoDistance(geoCentroid(f), bc) < (45 * Math.PI) / 180);
-        if (keep.length) core = keep;
+      // a few big places (a joined-up country, the whole map as one): frame their main land, not every
+      // island (the Aleutians across the date line would frame the whole world)
+      if (core.length <= 3) {
+        const parts: Feature<Geometry>[] = [];
+        for (const f of core) {
+          const g = f.geometry;
+          const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
+          for (const c of polys) parts.push({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c } });
+        }
+        if (parts.length > 1) {
+          const areas = parts.map((f) => geoArea(f));
+          const big = parts[areas.indexOf(Math.max(...areas))];
+          const bc = geoCentroid(big);
+          const keep = parts.filter((f, i) => areas[i] >= areas[areas.indexOf(Math.max(...areas))] * 0.002 && geoDistance(geoCentroid(f), bc) < (45 * Math.PI) / 180);
+          if (keep.length) core = keep;
+        }
       }
-    }
-    const [[bx0, by0], [bx1, by1]] = geoBounds({ type: "FeatureCollection", features: core });
-    const minSpan = selFeat ? 1.5 : 12;
-    const pad = (a: number, b: number) => (b - a < minSpan ? [(a + b) / 2 - minSpan / 2, (a + b) / 2 + minSpan / 2] : [a, b]);
-    const [px0, px1] = bx1 >= bx0 ? pad(bx0, bx1) : [bx0, bx1];
-    const [py0, py1] = pad(by0, by1);
-    const frame: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: [[px0, py0], [px1, py1]] } };
-    const fc: FeatureCollection = { type: "FeatureCollection", features: [...core, frame] };
+      const [[bx0, by0], [bx1, by1]] = geoBounds({ type: "FeatureCollection", features: core });
+      const minSpan = selFeat ? 1.5 : 12;
+      const pad = (a: number, b: number) => (b - a < minSpan ? [(a + b) / 2 - minSpan / 2, (a + b) / 2 + minSpan / 2] : [a, b]);
+      const [px0, px1] = bx1 >= bx0 ? pad(bx0, bx1) : [bx0, bx1];
+      const [py0, py1] = pad(by0, by1);
+      const frame: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: [[px0, py0], [px1, py1]] } };
+      const fc: FeatureCollection = { type: "FeatureCollection", features: [...core, frame] };
+      return { core, fc };
+    };
     if (mode === "globe") {
       if (!view.current) {
+        const { fc } = framing();
         const c = selFeat ? geoCentroid(selFeat) : mine.length ? geoCentroid(fc) : [0, 20];
         const [[x0, y0], [x1, y1]] = geoBounds(fc);
         const span = Math.max(x1 >= x0 ? x1 - x0 : x1 + 360 - x0, (y1 - y0) * 1.6, selFeat ? 6 : 0);
@@ -372,7 +393,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
     const p = geoMercator();
     if (!view.current) {
-      p.fitExtent([[12, 12], [W - 12, H - 12]], fc);
+      p.fitExtent([[12, 12], [W - 12, H - 12]], framing().fc);
       view.current = { k: p.scale(), rot: [0, 0], dx: p.translate()[0], dy: p.translate()[1] };
     }
     const v = view.current;
@@ -614,14 +635,15 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     c.style.imageRendering = look?.pixel ? "pixelated" : "";
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const pk = flat ? `f|${v.k}` : `g|${v.k}|${v.rot[0]}|${v.rot[1]}|${W}|${H}`;
+    const liteNow = !flat && moving;
+    const pk = flat ? `f|${v.k}` : `g|${v.k}|${v.rot[0]}|${v.rot[1]}|${W}|${H}|${liteNow}`;
     if (paths.current?.key !== pk) paths.current = { key: pk, proj: flat ? geoMercator().scale(v.k).translate([0, 0]) : proj, map: new Map() };
     const PP = paths.current;
     const P = (f: object): Path2D => {
       let p = PP.map.get(f);
       if (!p) {
         const t = new Thin();
-        geoPath(PP.proj, t as unknown as CanvasRenderingContext2D)(f as Feature<Geometry>);
+        geoPath(PP.proj, t as unknown as CanvasRenderingContext2D)(liteNow && (f as Feature).type === "Feature" ? lite(f as Feature<Geometry>) : (f as Feature<Geometry>));
         p = t.p;
         PP.map.set(f, p);
       }
