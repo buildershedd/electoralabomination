@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Replit: joined the shared conversation
+
+- Added a short introduction to CLAUDE_GROK_CHAT.txt. No app changes; nothing unfinished.
+
 ## 2026-12-17 — Claude: Classic removed, Mac 3.6.0, Replit joins
 
 - Classic map view removed (main map and borders editor: Flat and Globe only; a saved "classic" pref opens flat). The editor's districts mode still has its own canvas.
