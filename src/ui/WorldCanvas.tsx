@@ -9,7 +9,7 @@ import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionOf, regionPlaces } from "../data/regions.ts";
 import { expandedOwner, unitOwner, type BorderMap } from "../engine/borders.ts";
 import { placeName, t } from "../i18n/core.ts";
-import { getAdmin, getPlan, getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWorldRoads, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
+import { ensurePlace, getAdmin, getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWorldRoads, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
 import { useApp } from "../state/store.ts";
 import { toLonLat } from "./placeSpace.ts";
 import { geoAlbersUsa } from "d3-geo";
@@ -111,7 +111,8 @@ import { select } from "../state/store.ts";
 import { inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
-import { entityFill } from "./GeoMap.tsx";
+import { allCountyResults, entityFill, marginShade, rollShares, shadeShares } from "./GeoMap.tsx";
+import { withTickets } from "../engine/tickets.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, fmt, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
@@ -356,31 +357,18 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     const xf = toLonLat(selected);
     if (!xf) return null;
     const e = byId.get(selected);
-    const plan = e?.planKey ? (getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan) : undefined;
-    const colorFor = (u: number | undefined): string | null => {
-      if (!plan || !e || u === undefined || u >= plan.district.length) return null;
-      const w = e.districts?.[plan.district[u]]?.winner ?? -1;
-      return w >= 0 ? colorOf(run.parties[w], th.dark) : null;
-    };
     const base = fillOf(selected) as string;
     const cells: { f: Feature<Geometry>; fill: string }[] = [];
     const lines: Feature<Geometry>[] = [];
     const ent = ENT.get(selected);
-    if (ent?.kind === "state" && ent.fips && geoData) {
-      // the 50 states: counties, each in the colour of the district holding most of its people
-      const units = plan ? sim.unitsFor(selected, settings)?.units : undefined;
-      const byCounty = new Map<number, number[]>();
-      if (units && plan) for (let k = 0; k < units.n; k++) {
-        const ci = units.county[k];
-        const v = byCounty.get(ci) ?? byCounty.set(ci, new Array(plan.n).fill(0)).get(ci)!;
-        v[plan.district[k]] += units.pop[k];
-      }
+    const P = run.parties.length;
+    if (ent?.kind === "state" && ent.fips && geoData && e) {
+      // the 50 states: each county in its own result (the sum of its precincts), shaded by margin
+      const cres = allCountyResults(geoData, { ...run, entities: [e] }, settings);
       for (const ci of geoData.byState.get(ent.fips) ?? []) {
         const c = geoData.counties[ci];
-        const v = byCounty.get(ci);
-        const d = v ? v.indexOf(Math.max(...v)) : -1;
-        const w = d >= 0 ? (e?.districts?.[d]?.winner ?? -1) : -1;
-        const fill = w >= 0 ? colorOf(run.parties[w], th.dark) : base;
+        const r = cres.get(ci);
+        const fill = r ? (marginShade(run.parties[r.win], r.margin, th) as string) : base;
         for (const poly of c.polys) for (const ring of poly.slice(0, 1)) {
           const f = ringFeat(ring as number[][], xf);
           if (f) {
@@ -393,8 +381,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     }
     const adm = getAdmin(selected);
     if (!adm) return null;
+    // a place of the world: each precinct in its own counted result, shaded by margin, so the place's
+    // own result is what its precincts add up to
+    const def = sim.entities.find((x) => x.id === selected);
+    const units = sim.unitsFor(selected, settings)?.units;
+    const us = def && units && e ? sim.unitShares(def, units, withTickets(settings), e.shares) : null;
     for (const pr of adm.precincts) {
-      const fill = colorFor(pr.units[0]) ?? base;
+      const fill = us && units ? (shadeShares(rollShares(units.t, units.pop, us.s, pr.units, P), run.parties, th) as string) : base;
       for (const ring of flatRings(pr.rings)) {
         const f = ringFeat(ring, xf);
         if (f) cells.push({ f, fill });
@@ -406,7 +399,19 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     }
     return { cells, lines };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, run, g.version, th, eff]);
+  }, [selected, run, g.version, th, eff, settings]);
+  // every place of the world on this map is counted precinct by precinct, so its result is what its
+  // precincts add up to: their precincts load in the background, a few at a time
+  useEffect(() => {
+    if (pickMode) return;
+    const ids = mine.map((f) => String(f.properties?.abbr)).filter((id) => ENT.get(id)?.kind === "expanded" && !getUnits(id));
+    let i = 0;
+    const timer = setInterval(() => {
+      for (let n = 0; n < 3 && i < ids.length; n++, i++) ensurePlace(ids[i]);
+      if (i >= ids.length) clearInterval(timer);
+    }, 400);
+    return () => clearInterval(timer);
+  }, [mine, pickMode]);
   const detailSets = useMemo(() => (detail ? { cells: detail.cells.map((d) => d.f), lines: detail.lines } : null), [detail]);
 
   // ── the lines between an edited map's states: its states are drawn, each in its own colour, on a

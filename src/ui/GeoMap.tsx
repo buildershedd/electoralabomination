@@ -73,7 +73,7 @@ export function marginShade(p: PartyDef, margin: number, th: Theme) {
 }
 
 /** Colour a rolled-up share vector the same way a precinct is coloured. */
-function shadeShares(s: ArrayLike<number>, parties: PartyDef[], th: Theme): MapItem["fill"] {
+export function shadeShares(s: ArrayLike<number>, parties: PartyDef[], th: Theme): MapItem["fill"] {
   let win = 0;
   let top = -1;
   let second = 0;
