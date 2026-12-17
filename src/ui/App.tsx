@@ -3,8 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
 import MainMenu from "./MainMenu.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
-import { classicOnly, regionOf, worldOnly } from "../data/regions.ts";
-import GeoMap, { districtsAvailable, type Layer } from "./GeoMap.tsx";
+import { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { getRealDE, getRealUK, loadGeo } from "../state/geostore.ts";
@@ -124,7 +123,8 @@ export default function App() {
     if (liveNow && liveNow.t >= NIGHT_END) revealMystery(base.key);
   }, [liveNow, base.key]);
   useEffect(installScenarioDrop, []);
-  const [layer, setLayer] = useState<Layer>("states");
+  // the map shows states (the classic map had county and district layers too)
+  const layer = "states" as Layer;
   const selecting = useUi((u) => u.selecting);
   const selected = useApp((s) => s.selected);
   const stateView = useUi((u) => u.view);
@@ -155,34 +155,24 @@ export default function App() {
   useEffect(() => setUi({ zoomed: null, hover: null }), [selected]);
 
 
-  // 3.6: classic, flat or globe. The classic map can't hold a region that mixes the 3.5 places with
-  // the world's (the EU, the world): those open flat.
-  const regionNow = regionOf(settings);
-  const classicOk = classicOnly(regionNow) || worldOnly(regionNow);
-  const mapView = prefs.mapView === "classic" && !classicOk ? "flat" : (prefs.mapView ?? "classic");
+  // flat or globe (3.6 had a classic map too; it's gone)
+  const mapView = prefs.mapView === "globe" ? "globe" : "flat";
   const mapJsx = (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
               <div className="map-tools">
                 {!selected && geoOk && (
                   <div className="seg map-views" role="radiogroup" aria-label={t("view.label")}>
-                    {(["classic", "flat", "globe"] as const).map((v) => (
-                      <button key={v} type="button" role="radio" aria-checked={mapView === v} disabled={v === "classic" && !classicOk} onClick={() => setPrefs({ mapView: v })}>{t(`view.${v}`)}</button>
+                    {(["flat", "globe"] as const).map((v) => (
+                      <button key={v} type="button" role="radio" aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}>{t(`view.${v}`)}</button>
                     ))}
                   </div>
                 )}
-                {geoOk && mapView !== "classic" && (
+                {geoOk && (
                   <div className="seg" role="group" aria-label={t("view.otherLandD")}>
                     <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
                       {t("view.otherLand")}
                     </button>
-                  </div>
-                )}
-                {!selected && geoOk && mapView === "classic" && (
-                  <div className="seg" role="radiogroup" aria-label={t("map.layer")}>
-                    <button type="button" role="radio" aria-checked={effLayer === "states"} onClick={() => setLayer("states")}>{t("map.states")}</button>
-                    <button type="button" role="radio" aria-checked={effLayer === "counties"} onClick={() => setLayer("counties")}>{t("map.counties")}</button>
-                    <button type="button" role="radio" aria-checked={effLayer === "districts"} onClick={() => setLayer("districts")} disabled={!canDistricts}>{t("map.districts")}</button>
                   </div>
                 )}
                 {!selected && geoOk && (
@@ -207,10 +197,8 @@ export default function App() {
                   <span className="drawing">{t("map.loadingPlansShort")}</span>
                 ) : null}
               </div>
-              {geoOk && mapView !== "classic" ? (
+              {geoOk ? (
                 <WorldCanvas mode={mapView} />
-              ) : geoOk ? (
-                <GeoMap layer={effLayer} />
               ) : g.status === "failed" ? (
                 <div className="map-failed" role="alert">
                   <p>
@@ -222,7 +210,7 @@ export default function App() {
                 <div className="map-loading" aria-live="polite">{t("map.loadingCounties")}</div>
               )}
               <p className="map-key">
-                {!selected && mapView !== "classic"
+                {!selected
                   ? t("key.world")
                   : selected
                   ? `${t(stateView === "counties" ? "key.selCounties" : selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`

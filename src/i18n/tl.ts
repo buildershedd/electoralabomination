@@ -1547,7 +1547,7 @@ export const tl: Catalog = {
   "size.realUK": "650: ang House of Commons",
   "size.realDE": "598: ang Bundestag nang walang sobrang upuan",
   "gov.deReal": "Ginagamit ang 299 totoong distrito ng Alemanya",
-  "bd.globeHelp": "I-click ang lugar para ibigay sa napiling estado; Shift-click (o ang Bansa) para sa buong bansa. Lumipat sa Klasiko para sa mga county at presinto.",
+  "bd.globeHelp": "I-click ang lugar para ibigay sa napiling estado; Shift-click (o ang Bansa) para sa buong bansa.",
   "menu.import": "Mag-import ng senaryo",
   "menu.discord": "Sumali sa Discord",
   "menu.choose": "Pumili ng mapa",

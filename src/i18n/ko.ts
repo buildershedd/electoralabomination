@@ -1547,7 +1547,7 @@ export const ko: Catalog = {
   "size.realUK": "650: 영국 하원",
   "size.realDE": "598: 초과 의석 없는 연방하원",
   "gov.deReal": "독일의 실제 299개 선거구를 씁니다",
-  "bd.globeHelp": "지역을 눌러 고른 주에 줍니다. Shift+클릭(또는 나라 도구)은 나라 전체를 줍니다. 카운티와 투표구는 클래식에서.",
+  "bd.globeHelp": "지역을 눌러 고른 주에 줍니다. Shift+클릭(또는 나라 도구)은 나라 전체를 줍니다.",
   "menu.import": "시나리오 가져오기",
   "menu.discord": "Discord 참여",
   "menu.choose": "지도 선택",

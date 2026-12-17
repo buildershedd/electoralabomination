@@ -1559,7 +1559,7 @@ export const fr: Catalog = {
   "size.realUK": "650 : la Chambre des communes",
   "size.realDE": "598 : le Bundestag sans mandats excédentaires",
   "gov.deReal": "Les 299 vraies circonscriptions allemandes sont utilisées",
-  "bd.globeHelp": "Cliquez sur un lieu pour le donner à l’État choisi ; Maj+clic (ou l’outil Pays) donne tout le pays. Passez en Classique pour les comtés et les bureaux.",
+  "bd.globeHelp": "Cliquez sur un lieu pour le donner à l’État choisi ; Maj+clic (ou l’outil Pays) donne tout le pays.",
   "menu.import": "Importer un scénario",
   "menu.discord": "Rejoindre le Discord",
   "menu.choose": "Choisissez une carte",

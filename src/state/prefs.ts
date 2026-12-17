@@ -18,7 +18,7 @@ export interface Prefs {
   /** dark mode: follow the device, or switched on or off by hand */
   dark: DarkMode;
   /** 3.6: the election map's view: the classic map, the world laid flat, or a globe */
-  mapView?: "classic" | "flat" | "globe";
+  mapView?: "flat" | "globe";
   /** 3.6: the flat and globe views draw the land that isn't on the map (grey); off leaves only the sea */
   otherLand?: boolean;
 }
@@ -56,7 +56,7 @@ function read(): Prefs {
     theme: isThemePick(saved.theme) ? saved.theme : (systemTheme() ?? "auto"),
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
-    mapView: saved.mapView === "flat" || saved.mapView === "globe" ? saved.mapView : "classic",
+    mapView: saved.mapView === "globe" ? "globe" : "flat",
     otherLand: saved.otherLand !== false,
   };
 }

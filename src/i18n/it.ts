@@ -1559,7 +1559,7 @@ export const it: Catalog = {
   "size.realUK": "650: la Camera dei Comuni",
   "size.realDE": "598: il Bundestag senza seggi in eccedenza",
   "gov.deReal": "Si usano i 299 collegi reali della Germania",
-  "bd.globeHelp": "Clicca un luogo per darlo allo stato scelto; Maiusc+clic (o lo strumento Paese) dà tutto il paese. Passa a Classica per contee e sezioni.",
+  "bd.globeHelp": "Clicca un luogo per darlo allo stato scelto; Maiusc+clic (o lo strumento Paese) dà tutto il paese.",
   "menu.import": "Importa uno scenario",
   "menu.discord": "Entra nel Discord",
   "menu.choose": "Scegli una mappa",

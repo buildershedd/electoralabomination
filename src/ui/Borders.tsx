@@ -187,9 +187,9 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const [future, setFuture] = useState<Borders[]>([]);
   const [mode, setMode] = useState<Mode>("states");
   const [tool, setTool] = useState<Tool>("paint");
-  // 3.6: the editor opens on the globe (whole places and countries); Classic has counties and precincts
-  const [edView, setEdView] = useState<"classic" | "flat" | "globe">("globe");
-  const globe = edView !== "classic";
+  // the editor's states are drawn on the globe or the flat map (whole places and countries)
+  const [edView, setEdView] = useState<"flat" | "globe">("globe");
+  const globe = true;
   // the paint bucket: by counties or precincts (States), the whole piece or within one county (Districts)
   const [bucketBy, setBucketBy] = useState<"counties" | "precincts">("counties");
   const [bucketCounty, setBucketCounty] = useState(false);
@@ -1496,7 +1496,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           <div className="bd-map" ref={wrap}>
             {mode === "states" && (
               <div className="seg bd-views" role="radiogroup" aria-label={t("view.label")}>
-                {(["classic", "flat", "globe"] as const).map((v) => (
+                {(["flat", "globe"] as const).map((v) => (
                   <button key={v} type="button" role="radio" aria-checked={edView === v} onClick={() => setEdView(v)}>{t(`view.${v}`)}</button>
                 ))}
               </div>

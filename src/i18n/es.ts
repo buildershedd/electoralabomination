@@ -1559,7 +1559,7 @@ export const es: Catalog = {
   "size.realUK": "650: la Cámara de los Comunes",
   "size.realDE": "598: el Bundestag sin escaños excedentes",
   "gov.deReal": "Se usan las 299 circunscripciones reales de Alemania",
-  "bd.globeHelp": "Haz clic en un lugar para dárselo al estado elegido; Mayús+clic (o la herramienta País) da todo el país. Cambia a Clásico para condados y precintos.",
+  "bd.globeHelp": "Haz clic en un lugar para dárselo al estado elegido; Mayús+clic (o la herramienta País) da todo el país.",
   "menu.import": "Importar un escenario",
   "menu.discord": "Únete al Discord",
   "menu.choose": "Elige un mapa",
