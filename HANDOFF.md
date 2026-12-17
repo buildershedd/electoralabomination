@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: publish was over the 512-file cap
+
+- The source upload was about 600 files after the map folders were ignored. The publish stops at 512. `public/cand` (143 portraits) and `docs/` are left out now. The upload is 444 files, about 12MB.
+- The site loads portraits from the data repo at `v2/cand/` (same host as the maps). Phone and desktop apps still carry their own copy. The production build also moves the map folders aside so they are not copied into the deploy.
+
 ## 2026-12-17 — Grok: the built site was still too big to publish
 
 - Ignoring `public/w` got the source upload under 100MB (about 16MB). The production build still copied `public/m`, `mb`, `g`, `p`, `xd`, `h` and `w` into `.vercel/output`, so the deploy itself was about 434MB and 7,400 files. `npm run build` now deletes those folders from the output. They stay in the repo for the apps and for local use, and the site still loads them from the data repo. After the strip the output is about 21MB and 313 files.

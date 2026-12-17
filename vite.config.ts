@@ -1,4 +1,4 @@
-import { readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
@@ -11,6 +11,36 @@ import { grokPwaPlugin } from "./scripts/grok-pwa-plugin.mjs";
 // @ts-expect-error JS plugin alongside the TS vite config
 import { appEnvPlugin } from "./scripts/app-env-plugin.mjs";
 import { isMigrationFile } from "./scripts/migration-plan.mjs";
+
+const HOSTED_PUBLIC = ["m", "mb", "g", "p", "xd", "h", "w"];
+
+/** Move the GitHub Pages map folders aside for the production build so Vite does not copy them into the deploy. Restored when the process exits. */
+function hideHostedPublic(): Plugin {
+  const stash = join(process.cwd(), ".hosted-stash");
+  const moved: string[] = [];
+  const restore = () => {
+    for (const name of moved.splice(0)) {
+      const from = join(stash, name);
+      const to = join(process.cwd(), "public", name);
+      if (existsSync(from) && !existsSync(to)) renameSync(from, to);
+    }
+  };
+  process.once("exit", restore);
+  return {
+    name: "hide-hosted-public",
+    apply: "build",
+    buildStart() {
+      mkdirSync(stash, { recursive: true });
+      for (const name of HOSTED_PUBLIC) {
+        const from = join(process.cwd(), "public", name);
+        const to = join(stash, name);
+        if (!existsSync(from) || existsSync(to)) continue;
+        renameSync(from, to);
+        moved.push(name);
+      }
+    },
+  };
+}
 
 /** The files `src/lib/db.ts` globs — same directory, same non-recursive scope. */
 function hasGlobbedMigrations(root: string): boolean {
@@ -158,6 +188,7 @@ export default defineConfig(({ command, isPreview }) => ({
   },
   resolve: { tsconfigPaths: true },
   plugins: [
+    hideHostedPublic(),
     pgliteBootstrapPlugin(),
     // Before tanstackStart so /auth/popup never falls through to the SPA.
     authPopupPlugin(),

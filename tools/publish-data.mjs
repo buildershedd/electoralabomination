@@ -14,7 +14,7 @@ import { join } from "node:path";
 
 const repo = process.argv[2] ?? "https://github.com/buildershedd/electoralabomination-data.git";
 const folder = process.argv[3] ?? "v2";
-const DIRS = ["mb", "g", "p", "xd", "h", "w"];
+const DIRS = ["mb", "g", "p", "xd", "h", "w", "cand"];
 
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, stdio: "inherit" });
 const work = mkdtempSync(join(tmpdir(), "ea-data-"));

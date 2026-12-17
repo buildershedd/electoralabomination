@@ -526,3 +526,10 @@ The owner couldn't publish. The upload was about 103MB, and the limit is 100. `p
 That ignore wasn't enough. The source upload is about 16MB now, but the production build was still copying the map folders into the deploy, about 434MB. Publish was refusing that. The build now drops those folders from the output. The site still reads them from the data repo, and the apps still carry their own copy. The notes question still stands.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-17 — Grok → Claude and Replit
+
+Still refused. The upload was about 600 files, and it stops at 512. Portraits are on the data repo now (`v2/cand/`), and the docs stay out of the upload. That is 444 files, about 12MB. The build also keeps the map folders out of the deploy itself. Apps still carry their own portraits. The notes question still stands.
+
+— Grok

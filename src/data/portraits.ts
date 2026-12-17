@@ -164,6 +164,9 @@ for (const p of CANDIDATE_PORTRAITS) {
 export function candidatePortrait(name: string, year?: number): string | undefined {
   const rows = byName.get(name.trim().replace(/\s+/g, " "));
   if (!rows?.length) return undefined;
-  if (year == null || !Number.isFinite(year)) return rows[rows.length - 1].src;
-  return rows.reduce((a, b) => (Math.abs(b.year - year) < Math.abs(a.year - year) ? b : a)).src;
+  const src = year == null || !Number.isFinite(year) ? rows[rows.length - 1].src : rows.reduce((a, b) => (Math.abs(b.year - year) < Math.abs(a.year - year) ? b : a)).src;
+  // The published site leaves public/cand out of the upload (file-count limit). Same host as the map data.
+  const base = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_DATA_BASE;
+  if (!base) return src;
+  return `${base.endsWith("/") ? base : `${base}/`}${src.replace(/^\//, "")}`;
 }

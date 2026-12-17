@@ -38,3 +38,10 @@ dist
 /public/xd
 /public/h
 /public/w
+
+# Portraits (public/cand, about 140 files) and the docs are not part of the build.
+# The site loads portraits from the data repo (v2/cand/). Leaving them in the upload
+# puts the file count over the 512 limit and the publish is refused.
+/public/cand
+/docs
+.hosted-stash
