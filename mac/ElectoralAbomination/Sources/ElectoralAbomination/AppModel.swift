@@ -222,6 +222,7 @@ final class AppModel {
         let havePrecincts = precinctPaths?.place
         let oldBorderKey = borders?.key
         let geo = geometry
+        let oldHolders = holderJSON
         busy = true
         eng.queue.async {
             let st = eng.decode(EngineState.self, "state")
@@ -233,7 +234,7 @@ final class AppModel {
             let d = st?.selected.flatMap { eng.decode(PlaceDetail.self, "place", $0) }
             let mp = eng.decode([[String]].self, "mapPlaces") ?? []
             let hj = eng.call("holderShapes")
-            let hs: (WorldShapes, Set<String>)?? = hj == self.holderJSON ? .none : .some(WorldShapes.holders(hj))
+            let hs: (WorldShapes, Set<String>)?? = hj == oldHolders ? .none : .some(WorldShapes.holders(hj))
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let pc = wantCounties ? (eng.decode([Double].self, "pieceColors") ?? []) : nil
             // the districts also draw inside an opened state, on the States layer

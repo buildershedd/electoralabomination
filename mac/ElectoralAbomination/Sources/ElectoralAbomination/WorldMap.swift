@@ -297,7 +297,7 @@ struct WorldMapView: View {
         // each place's shape in this view (left out: the far side of the globe, and what's off the map
         // when the other land is hidden)
         let visibleCap = snap.globe ? Double.pi / 2 + 0.02 : 0
-        var shapes: [(id: String, owner: String, path: Path, on: Bool)] = []
+        var shapes: [(id: String, owner: String, path: Path, on: Bool, seams: Bool)] = []
         shapes.reserveCapacity(world.places.count)
         let minX = -k * 0.2, maxX = Double(size.width) + k * 0.2
         // an edited US map: the holders' land in place of the states
@@ -329,7 +329,7 @@ struct WorldMapView: View {
                 }
             }
             if path.isEmpty { continue }
-            shapes.append((pl.id, owner, path, on))
+            shapes.append((pl.id, owner, path, on, isHolder))
         }
 
         // the coasts: every shape's outline in ink, then the land over it, so only the half out over
@@ -348,6 +348,9 @@ struct WorldMapView: View {
         for s in shapes where s.on {
             let cols = pal.entity(byId[s.owner], parties)
             ctx.fill(s.path, with: .color(cols[0].color))
+            // a holder is many counties and precincts side by side: a hairline of its own colour
+            // closes the seams between them (the coast's ink would show through)
+            if s.seams { ctx.stroke(s.path, with: .color(cols[0].color), lineWidth: 0.9) }
             groups[s.owner, default: Path()].addPath(s.path)
             count[s.owner, default: 0] += 1
         }
