@@ -21,7 +21,7 @@ import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/nig
 import { liveRun, liveClock } from "../../src/ui/live/live.ts";
 import { countyComposition, stateComposition } from "../../src/data/demography.ts";
 import { mesh } from "../../src/engine/topojson.ts";
-import { unitOwner, type BorderMap } from "../../src/engine/borders.ts";
+import { expandedOwner, unitOwner, type BorderMap } from "../../src/engine/borders.ts";
 import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
@@ -31,6 +31,7 @@ import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
+import { REGIONS, hasUS, isRegion, regionOf, regionPlaces, type Region } from "../../src/data/regions.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 const J = (v: unknown) => JSON.stringify(v);
@@ -80,6 +81,54 @@ function chooseElection(year: number | null) {
   const patch = templateSettings(year);
   if (patch) update(() => patch);
 }
+/** Populations of the places on a region's map, so the Wyoming rule follows its smallest (web: Ballot). */
+function mapPops(s: Settings, region: Region = regionOf(s)): Record<string, number> {
+  return Object.fromEntries(sim.inPlay({ ...s, region, expanded: region !== "usa" }).filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => [e.id, e.pop]));
+}
+/** 3.6 maps: a region, or a world government (the world map's House drawn as one state, "wgu", or
+ *  with every country a state, "wgc"). Any other map drops a world government. */
+function chooseMap(v: string) {
+  const r: Region = v === "wgu" || v === "wgc" ? "world" : isRegion(v) ? v : "usa";
+  update((s) => {
+    const from = regionOf(s);
+    const houseSize = carryPreset(s.houseSize, from, r, s.decade, s.decade, mapPops(s), mapPops(s, r));
+    const gov = v === "wgu" ? "wu" : v === "wgc" ? "wc" : s.gov === "wu" || s.gov === "wc" ? undefined : s.gov;
+    return { region: r, expanded: r !== "usa", houseSize, gov, ...(v === "wgu" || v === "wgc" ? { chamber: "house" as Chamber } : {}) };
+  });
+}
+/** which map the settings are on, as the places menu names it */
+function mapChoice(s: Settings): string {
+  const r = regionOf(s);
+  if (r === "world" && s.gov === "wu") return "wgu";
+  if (r === "world" && s.gov === "wc") return "wgc";
+  return r;
+}
+/** the places on the map, each with the place whose result colours it (itself, or the state or
+ *  country it is part of under a world government or edited borders); Swift draws the rest of the
+ *  world's land faint */
+function mapPlaces(): [string, string][] {
+  const st = S();
+  const r = regionOf(st);
+  const eff = sim.effectiveBorders(st);
+  const ids = [...regionPlaces(r)];
+  if (hasUS(r)) ids.push(...ENTITIES.filter((e) => e.kind === "state").map((e) => e.id));
+  const bm = sim.borderMapFor(st);
+  // a state is coloured by whoever holds most of its people (web: WorldCanvas holderOf)
+  const held = (id: string): string => {
+    const f = FIPS.get(id);
+    if (!bm || !geo || !f) return id;
+    const tally = new Map<string, number>();
+    for (const ci of geo.byState.get(f) ?? []) {
+      const own = bm.stateOf[ci];
+      if (own) tally.set(own, (tally.get(own) ?? 0) + geo.counties[ci].pop);
+    }
+    let best = id, bp = -1;
+    for (const [k, v] of tally) if (v > bp) [best, bp] = [k, v];
+    return best;
+  };
+  return ids.map((id) => [id, (FIPS.has(id) ? held(id) : eff ? expandedOwner(eff, id, "*") : id) || ""]);
+}
+const FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
 function setExpanded(on: boolean) {
   const s = S();
   update({ expanded: on, houseSize: carryPreset(s.houseSize, s.expanded, on, s.decade, s.decade) });
@@ -147,6 +196,7 @@ function act(a: Act): void {
     case "baseline": return update({ baseline: v as Settings["baseline"] });
     case "squeeze": return update({ majorEffect: Number(v) });
     case "expanded": return setExpanded(!!v);
+    case "map": return chooseMap(String(v));
     case "advanced": return update(() => ({ advanced: v ? true : undefined }));
     case "issueWeight": return update((st) => ({ issueWeight: { ...st.issueWeight, [a.issue as string]: Math.round(Number(v) * 10) / 10 } }), `iw:${a.issue}`);
     case "baseTurnout": return setTurnout("baseTurnout", String(a.party ?? ""), v);
@@ -227,7 +277,10 @@ function ballot(): Section[] {
     { kind: "slider", action: "squeeze", label: tr("base.squeeze"), value: s.majorEffect, min: 0, max: 2, step: 0.05, display: pct(s.majorEffect * 100, 0) },
     { kind: "note", text: tr("base.squeezeNote") },
   ]);
-  sec("places", "tab.places", tr("places.q"), [{ kind: "toggle", action: "expanded", value: s.expanded, label: tr("places.expanded"), desc: tr("places.expanded.d") }]);
+  const maps: Opt[] = REGIONS.map((r) => ({ value: r, label: tr(`region.${r}`), desc: tr(`region.${r}.d`) }));
+  maps.push({ value: "wgu", label: tr("gov.wu"), desc: tr("gov.wu.d") }, { value: "wgc", label: tr("gov.wc"), desc: tr("gov.wc.d") });
+  if (regionOf(s) === "legacy" || regionOf(s) === "custom") maps.push({ value: regionOf(s), label: tr(regionOf(s) === "custom" ? "menu.custom" : "region.legacy") });
+  sec("places", "tab.places", tr("places.q"), [{ kind: "choice", action: "map", value: mapChoice(s), options: maps }]);
   sec("issues", "tab.issues", tr("iss.q"), [
     { kind: "choice", action: "advanced", value: s.advanced ? "1" : "", options: [{ value: "", label: tr("iss.simple"), desc: tr("iss.simpleD") }, { value: "1", label: tr("iss.advanced"), desc: tr("iss.advancedD") }] },
   ], tr("iss.note"));
@@ -944,8 +997,9 @@ const EA = {
   strings: (keys: string) => J(Object.fromEntries((JSON.parse(keys) as string[]).map((k) => [k, tr(k)]))),
   state() {
     const st = getState();
-    return J({ settings: st.settings, canUndo: st.past.length > 0, selected: st.selected });
+    return J({ settings: { ...st.settings, region: regionOf(st.settings) }, canUndo: st.past.length > 0, selected: st.selected });
   },
+  mapPlaces: () => J(mapPlaces()),
   act(json: string) {
     const a = JSON.parse(json) as Act;
     if (a.type === "addParty") return J({ id: addParty() });
