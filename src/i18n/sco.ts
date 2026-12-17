@@ -1568,4 +1568,6 @@ export const sco: Catalog = {
   "menu.discord": "Jine the Discord",
   "menu.choose": "Wale a map",
   "menu.cast": "Cast yer vote",
+  "view.otherLand": "Ither laund",
+  "view.otherLandD": "Shaw the laund ootwith this map",
 };

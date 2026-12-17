@@ -1552,4 +1552,6 @@ export const py: Catalog = {
   "menu.discord": "Jiā rù Discord",
   "menu.choose": "Xuǎn zé dì tú",
   "menu.cast": "Tóu piào",
+  "view.otherLand": "Qí tā lù dì",
+  "view.otherLandD": "Xiǎn shì běn dì tú yǐ wài de lù dì",
 };

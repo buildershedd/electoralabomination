@@ -102,7 +102,7 @@ function holderLand(geo: GeoData, bm: BorderMap): HolderLand {
   const feats = ids.map((id) => ({ type: "Feature", properties: { abbr: id }, geometry: { type: "MultiPolygon", coordinates: land.get(id)! } }) as Feature<Geometry>);
   return { ids, feats, byId: new Map(ids.map((id, i) => [id, feats[i]])), pending };
 }
-import { useTheme } from "../state/prefs.ts";
+import { usePrefs, useTheme } from "../state/prefs.ts";
 import { decadeOf } from "../data/decades.ts";
 import { statusOf } from "../data/expandedDecades.ts";
 import { ResultTable } from "./ResultTable.tsx";
@@ -229,6 +229,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   const usEdit = !pickMode && !fill && !!bmap && !!geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded");
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const land = useMemo(() => (usEdit ? holderLand(geoData!, bmap!) : null), [usEdit, bmap, g.version]);
+  const otherLand = usePrefs().otherLand !== false || !!pickMode || !!onPlace;
   // what the pointer can find: the places on the map (the edited US as its states)
   const pickItems = useMemo(() => {
     const out = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
@@ -518,13 +519,15 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     ctx.strokeStyle = th.dark ? "rgba(255,255,255,0.07)" : "rgba(0,40,80,0.08)";
     ctx.lineWidth = 0.6;
     ctx.stroke();
-    // land that isn't on this map
-    ctx.fillStyle = th.map.fadedTile;
-    for (const f of feats) {
-      if (onMap(String(f.properties?.abbr))) continue;
-      ctx.beginPath();
-      path(f);
-      ctx.fill();
+    // land that isn't on this map (unless it's switched off)
+    if (otherLand) {
+      ctx.fillStyle = th.map.fadedTile;
+      for (const f of feats) {
+        if (onMap(String(f.properties?.abbr))) continue;
+        ctx.beginPath();
+        path(f);
+        ctx.fill();
+      }
     }
     // an edited US map: each state's land, filled once
     if (land)

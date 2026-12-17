@@ -1564,4 +1564,6 @@ export const de: Catalog = {
   "menu.discord": "Dem Discord beitreten",
   "menu.choose": "Karte wählen",
   "menu.cast": "Stimme abgeben",
+  "view.otherLand": "Übriges Land",
+  "view.otherLandD": "Land außerhalb dieser Karte zeigen",
 };

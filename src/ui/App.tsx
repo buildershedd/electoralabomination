@@ -169,6 +169,13 @@ export default function App() {
                     ))}
                   </div>
                 )}
+                {geoOk && mapView !== "classic" && (
+                  <div className="seg" role="group" aria-label={t("view.otherLandD")}>
+                    <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
+                      {t("view.otherLand")}
+                    </button>
+                  </div>
+                )}
                 {!selected && geoOk && mapView === "classic" && (
                   <div className="seg" role="radiogroup" aria-label={t("map.layer")}>
                     <button type="button" role="radio" aria-checked={effLayer === "states"} onClick={() => setLayer("states")}>{t("map.states")}</button>

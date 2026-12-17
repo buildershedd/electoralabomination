@@ -1569,4 +1569,6 @@ export const jam: Catalog = {
   "menu.discord": "Jain di Discord",
   "menu.choose": "Pick a map",
   "menu.cast": "Cast di ballot",
+  "view.otherLand": "Adda lan",
+  "view.otherLandD": "Show di lan weh nuh deh pon dis map",
 };

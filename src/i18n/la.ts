@@ -1566,4 +1566,6 @@ export const la: Catalog = {
   "menu.discord": "Discordiae accede",
   "menu.choose": "Tabulam elige",
   "menu.cast": "Suffragium fer",
+  "view.otherLand": "Terrae ceterae",
+  "view.otherLandD": "Terras extra hanc tabulam ostende",
 };

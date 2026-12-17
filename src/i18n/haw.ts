@@ -1552,4 +1552,6 @@ export const haw: Catalog = {
   "menu.discord": "Komo i ka Discord",
   "menu.choose": "E koho i ka palapala ʻāina",
   "menu.cast": "E koho pāloka",
+  "view.otherLand": "Nā ʻāina ʻē aʻe",
+  "view.otherLandD": "E hōʻike i nā ʻāina ma waho o kēia palapala",
 };

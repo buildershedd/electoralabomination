@@ -1552,4 +1552,6 @@ export const tl: Catalog = {
   "menu.discord": "Sumali sa Discord",
   "menu.choose": "Pumili ng mapa",
   "menu.cast": "Iboto",
+  "view.otherLand": "Ibang lupain",
+  "view.otherLandD": "Ipakita ang lupaing wala sa mapang ito",
 };

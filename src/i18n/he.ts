@@ -1564,4 +1564,6 @@ export const he: Catalog = {
   "menu.discord": "הצטרפו לדיסקורד",
   "menu.choose": "בחרו מפה",
   "menu.cast": "הטילו את הפתק",
+  "view.otherLand": "שאר היבשה",
+  "view.otherLandD": "הצגת היבשה שמחוץ למפה",
 };

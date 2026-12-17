@@ -1564,4 +1564,6 @@ export const fr: Catalog = {
   "menu.discord": "Rejoindre le Discord",
   "menu.choose": "Choisissez une carte",
   "menu.cast": "Déposer le bulletin",
+  "view.otherLand": "Autres terres",
+  "view.otherLandD": "Afficher les terres hors de cette carte",
 };

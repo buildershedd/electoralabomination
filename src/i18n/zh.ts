@@ -1583,4 +1583,6 @@ export const zh: Catalog = {
   "menu.discord": "加入Discord",
   "menu.choose": "选择地图",
   "menu.cast": "投票",
+  "view.otherLand": "其他陆地",
+  "view.otherLandD": "显示本地图以外的陆地",
 };

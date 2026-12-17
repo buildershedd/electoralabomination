@@ -19,6 +19,8 @@ export interface Prefs {
   dark: DarkMode;
   /** 3.6: the election map's view: the classic map, the world laid flat, or a globe */
   mapView?: "classic" | "flat" | "globe";
+  /** 3.6: the flat and globe views draw the land that isn't on the map (grey); off leaves only the sea */
+  otherLand?: boolean;
 }
 const KEY = "ea-prefs";
 
@@ -55,6 +57,7 @@ function read(): Prefs {
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
     mapView: saved.mapView === "flat" || saved.mapView === "globe" ? saved.mapView : "classic",
+    otherLand: saved.otherLand !== false,
   };
 }
 

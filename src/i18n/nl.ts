@@ -1567,4 +1567,6 @@ export const nl: Catalog = {
   "menu.discord": "Word lid van de Discord",
   "menu.choose": "Kies een kaart",
   "menu.cast": "Stem uitbrengen",
+  "view.otherLand": "Overig land",
+  "view.otherLandD": "Land buiten deze kaart tonen",
 };

@@ -1552,4 +1552,6 @@ export const ja: Catalog = {
   "menu.discord": "Discordに参加",
   "menu.choose": "地図を選ぶ",
   "menu.cast": "投票する",
+  "view.otherLand": "その他の陸地",
+  "view.otherLandD": "この地図の外の陸地を表示",
 };

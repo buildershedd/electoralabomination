@@ -1552,4 +1552,6 @@ export const ko: Catalog = {
   "menu.discord": "Discord 참여",
   "menu.choose": "지도 선택",
   "menu.cast": "투표하기",
+  "view.otherLand": "다른 땅",
+  "view.otherLandD": "이 지도 밖의 땅 표시",
 };

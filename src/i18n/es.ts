@@ -1564,4 +1564,6 @@ export const es: Catalog = {
   "menu.discord": "Únete al Discord",
   "menu.choose": "Elige un mapa",
   "menu.cast": "Emitir el voto",
+  "view.otherLand": "Otras tierras",
+  "view.otherLandD": "Mostrar la tierra fuera de este mapa",
 };

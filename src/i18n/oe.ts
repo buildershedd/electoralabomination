@@ -1565,4 +1565,6 @@ export const oe: Catalog = {
   "menu.discord": "Gang on þone Discord",
   "menu.choose": "Ceos ǣnne landmearc",
   "menu.cast": "Sele þīne stefne",
+  "view.otherLand": "Ōðer land",
+  "view.otherLandD": "Ēow þæt land būtan þissum landmearce",
 };

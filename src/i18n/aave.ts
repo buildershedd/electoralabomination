@@ -1552,4 +1552,6 @@ export const aave: Catalog = {
   "menu.discord": "Join the Discord",
   "menu.choose": "Pick a map",
   "menu.cast": "Cast the ballot",
+  "view.otherLand": "Other land",
+  "view.otherLandD": "Show the land that ain't on this map",
 };

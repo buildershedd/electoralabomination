@@ -1553,4 +1553,6 @@ export const chr: Catalog = {
   "menu.discord": "Join the Discord",
   "menu.choose": "Choose a map",
   "menu.cast": "Cast ballot",
+  "view.otherLand": "Other land",
+  "view.otherLandD": "Show the land outside this map",
 };

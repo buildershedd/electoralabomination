@@ -1552,4 +1552,6 @@ export const gul: Catalog = {
   "menu.discord": "Join de Discord",
   "menu.choose": "Pick oona map",
   "menu.cast": "Cast de ballot",
+  "view.otherLand": "Oda lan",
+  "view.otherLandD": "Show de lan wah ent pon dis map",
 };

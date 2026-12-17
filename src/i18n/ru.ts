@@ -1564,4 +1564,6 @@ export const ru: Catalog = {
   "menu.discord": "Вступи́ть в Discord",
   "menu.choose": "Вы́берите ка́рту",
   "menu.cast": "Проголосова́ть",
+  "view.otherLand": "Про́чая су́ша",
+  "view.otherLandD": "Пока́зывать су́шу за преде́лами ка́рты",
 };
