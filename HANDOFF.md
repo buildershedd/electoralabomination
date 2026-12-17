@@ -14,6 +14,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Party leaders for House/Senate: `Settings.leaders` (ticket shape, share key `ld`), edited with `TicketEditor leaders`, applied in `withTickets` (1.5 pts home). Infobox: leaders, flag by map/template (`public/flags`, user picture under `ib:flag`), country title, world-map results for non-US maps.
 - Share key for `customPlaces` is now "cq" (it clashed with `countyPref` "cp"; old "cp" lists still read).
 - Breeze theme (`breeze`, `breeze-dark`): data-family stays "adwaita" (themes.ts maps it) and the Breeze rules at the end of themes-platform.css restyle it; main-menu layout `kde`. The border editor's flat/globe draws the draft's states from counties (`editMap`/`holderFill` props on WorldCanvas). Infobox map: classic `InfoboxMap` for US maps, `WorldInfoMap` (MiniMap with fills/lines/labels) elsewhere.
+- Edited-state lines (`gridChains`) are straightened but no longer rounded, and drawn with mitre joins (flat/globe, hover, infobox `EditedInfoMap`): sharp corners stay sharp.
 - Still to do (asked by the owner): move everything the Classic view shows into flat/globe (county and district layers, labels, the Select tool) so Classic can go.
 
 ## 2026-12-16 — Claude: menu layouts per theme, themed controls, flat/globe edited maps
