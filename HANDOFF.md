@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: published v3.6.0_1
+
+- GitHub release [v3.6.0_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.0_1) is commit 4d24d2f, so the watermarked Eric Hass photo is not in the packages. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.0_1, versionCode 26).
+- No Windows installer. The native Mac app was not rebuilt (still 3.6.0, build 22). The note below that said the release was never uploaded is out of date.
+
 ## 2026-12-17 — Grok: dropped the watermarked Eric Hass photo
 
 - The 1952 Eric Hass file is a Historic Images scan with their watermark across the face. The only other Commons hit under that name is a different man at a mud run. Hass is initials again on the 1952 and 1960 Socialist Labor tickets.
