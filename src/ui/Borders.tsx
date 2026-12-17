@@ -1504,7 +1504,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           {mode === "states" && globe && (
             <>
               <p className="bd-help bd-globe-help">{t("bd.globeHelp")}</p>
-              <WorldCanvas mode={edView === "flat" ? "flat" : "globe"} fill={(id) => {
+              <WorldCanvas mode={edView === "flat" ? "flat" : "globe"} editMap={map} holderFill={(h) => colors.get(h) ?? null} fill={(id) => {
                 // each place in the colour of the state that holds it now (the draft, not the last run)
                 const e = sim.entities.find((q) => q.id === id);
                 if (e?.kind === "state" && e.fips) {

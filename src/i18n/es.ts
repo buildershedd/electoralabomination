@@ -1621,4 +1621,5 @@ export const es: Catalog = {
   "mv.fullOn": "Pantalla completa",
   "mv.fullOff": "Salir de pantalla completa",
   "mv.fullHint": "Pase sobre un lugar para ver su resultado · Esc para salir",
+  "theme.breeze": "Breeze",
 };

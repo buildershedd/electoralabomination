@@ -1609,4 +1609,5 @@ export const tl: Catalog = {
   "mv.fullOn": "Buong screen",
   "mv.fullOff": "Lumabas sa buong screen",
   "mv.fullHint": "Itapat sa isang lugar para sa resulta · Esc para lumabas",
+  "theme.breeze": "Breeze",
 };

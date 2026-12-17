@@ -1624,4 +1624,5 @@ export const nl: Catalog = {
   "mv.fullOn": "Volledig scherm",
   "mv.fullOff": "Volledig scherm verlaten",
   "mv.fullHint": "Beweeg over een plaats voor de uitslag · Esc om te verlaten",
+  "theme.breeze": "Breeze",
 };

@@ -1610,4 +1610,5 @@ export const chr: Catalog = {
   "mv.fullOn": "ᎧᏁᏉᏍᏗ",
   "mv.fullOff": "ᎧᏁᏉᏍᏗ ᎠᏂᏙᎾᎥ",
   "mv.fullHint": "ᎠᏂᏴᏫ ᎨᏒ ᎤᏙᏢᏒ · Esc",
+  "theme.breeze": "Breeze",
 };

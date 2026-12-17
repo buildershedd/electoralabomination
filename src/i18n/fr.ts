@@ -1621,4 +1621,5 @@ export const fr: Catalog = {
   "mv.fullOn": "Plein écran",
   "mv.fullOff": "Quitter le plein écran",
   "mv.fullHint": "Survolez un lieu pour voir son résultat · Échap pour quitter",
+  "theme.breeze": "Breeze",
 };

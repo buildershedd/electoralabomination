@@ -1640,4 +1640,5 @@ export const zh: Catalog = {
   "mv.fullOn": "全屏",
   "mv.fullOff": "退出全屏",
   "mv.fullHint": "将鼠标移到某地即可查看结果 · 按 Esc 退出",
+  "theme.breeze": "Breeze",
 };

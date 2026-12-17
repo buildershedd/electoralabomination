@@ -1609,4 +1609,5 @@ export const py: Catalog = {
   "mv.fullOn": "Quánpíng",
   "mv.fullOff": "Tuìchū quánpíng",
   "mv.fullHint": "Jiāng shǔbiāo yí dào mǒu dì jí kě chákàn jiéguǒ · àn Esc tuìchū",
+  "theme.breeze": "Breeze",
 };

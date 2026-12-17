@@ -1626,4 +1626,5 @@ export const jam: Catalog = {
   "mv.fullOn": "Full screen",
   "mv.fullOff": "Lef full screen",
   "mv.fullHint": "Hover pon a place fi see di result · Esc fi lef",
+  "theme.breeze": "Breeze",
 };

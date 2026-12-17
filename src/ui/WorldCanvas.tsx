@@ -187,7 +187,7 @@ export interface WorldPick {
   toggle: (id: string, whole: boolean) => void;
 }
 
-export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null }) {
+export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
@@ -235,9 +235,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   const bmap = useMemo(() => sim.borderMapFor(settings), [settings, run]);
   // an edited US map: the states' land as the classic map draws it (counties, and precincts where
   // they moved), each state filled once; the lines between them are found on the drawn map
-  const usEdit = !pickMode && !fill && !!bmap && !!geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded");
+  // (the borders editor passes its draft's map, so its states show as they stand now)
+  const landMap = editMap ?? bmap;
+  const usEdit = !pickMode && (editMap ? !!geoData : !fill && !!bmap && !!geoData && bmap.changed.size > 0 && [...bmap.changed].some((id) => !ENT.get(id) || ENT.get(id)!.kind !== "expanded"));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const land = useMemo(() => (usEdit ? holderLand(geoData!, bmap!) : null), [usEdit, bmap, g.version]);
+  const land = useMemo(() => (usEdit && landMap ? holderLand(geoData!, landMap) : null), [usEdit, landMap, g.version]);
   const otherLand = usePrefs().otherLand !== false || !!pickMode || !!onPlace;
   // what the pointer can find: the places on the map (the edited US as its states)
   const pickItems = useMemo(() => {
@@ -513,7 +515,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
   const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...shown.list, ...(land?.feats ?? [])] }), [otherLand, otherList, land, shown]);
   // a new object whenever anything drawn changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const content = useMemo(() => ({}), [run, th, settings, eff, otherLand, otherList, shown, land, detail, pickMode?.chosen, fill, refs, places, roads, lang, pinyin, inscription]);
+  const content = useMemo(() => ({}), [run, th, settings, eff, otherLand, otherList, shown, land, detail, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
   const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
   const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
   const over = useRef<HTMLCanvasElement>(null);
@@ -660,9 +662,15 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       if (land)
         land.ids.forEach((id, i) => {
           if (!seen(land.feats[i])) return;
-          b.fillStyle = entityFill(byId.get(id), run.parties, th) as string;
+          b.fillStyle = (holderFill ? holderFill(id) ?? th.map.fadedTile : entityFill(byId.get(id), run.parties, th)) as string;
           b.fill(P(land.feats[i]));
         });
+      // the editor: every county's line, faint, as the classic editor shows them
+      if (land && editMap) {
+        b.strokeStyle = "rgba(255,255,255,0.55)";
+        b.lineWidth = Math.max(0.25, Math.min(0.7, 0.08 * Math.sqrt(ppd)));
+        b.stroke(all(land.feats));
+      }
       // the places on it, by result
       for (const f of shown.list) {
         if (!seen(f)) continue;
@@ -690,6 +698,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       if (lines) {
         b.lineJoin = "round";
         b.lineCap = "round";
+        // the editor draws the states' own lines in ink, as the classic editor did
+        if (editMap) {
+          b.strokeStyle = th.c.ink;
+          b.lineWidth = Math.max(1, lw * 1.4);
+        }
         b.stroke(P(lines));
         b.lineJoin = "bevel";
         b.lineCap = "butt";

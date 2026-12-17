@@ -1625,4 +1625,5 @@ export const sco: Catalog = {
   "mv.fullOn": "Fu screen",
   "mv.fullOff": "Lea fu screen",
   "mv.fullHint": "Hover ower a place for its result · Esc tae lea",
+  "theme.breeze": "Breeze",
 };

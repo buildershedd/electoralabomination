@@ -1609,4 +1609,5 @@ export const aave: Catalog = {
   "mv.fullOn": "Full screen",
   "mv.fullOff": "Leave full screen",
   "mv.fullHint": "Hover on a place to see how it went · Esc to leave",
+  "theme.breeze": "Breeze",
 };

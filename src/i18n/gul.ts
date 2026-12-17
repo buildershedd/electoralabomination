@@ -1609,4 +1609,5 @@ export const gul: Catalog = {
   "mv.fullOn": "Full screen",
   "mv.fullOff": "Lef full screen",
   "mv.fullHint": "Hover pon a place fuh see e result · Esc fuh lef",
+  "theme.breeze": "Breeze",
 };

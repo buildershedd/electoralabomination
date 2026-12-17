@@ -1621,4 +1621,5 @@ export const he: Catalog = {
   "mv.fullOn": "מסך מלא",
   "mv.fullOff": "יציאה ממסך מלא",
   "mv.fullHint": "רחפו מעל מקום כדי לראות את התוצאה · Esc ליציאה",
+  "theme.breeze": "Breeze",
 };

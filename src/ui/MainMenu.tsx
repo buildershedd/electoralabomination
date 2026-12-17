@@ -36,11 +36,11 @@ const CHOICES: Choice[] = [...REGIONS, "custom"];
 const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : t(`region.${c}` as Key));
 const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : t(`region.${c}.d` as Key));
 
-type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast";
+type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast";
 function layoutOf(id: string): Layout {
   const base = id.replace(/-(dark|light)$/, "");
   const m: Record<string, Layout> = {
-    glass: "glass", fluent: "m365", adwaita: "adwaita", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
+    glass: "glass", fluent: "m365", adwaita: "adwaita", breeze: "kde", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
     terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "paper",
     civics: "paper", ddhq: "paper", encyclopedia: "paper", blueprint: "blueprint", contrast: "contrast",
   };
@@ -221,7 +221,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       else setMsg(r.msg);
     });
   /** the office pages show maps as pale pages, as the suites show templates, whatever the theme's mode */
-  const office = layout === "backstage" || layout === "start16" || layout === "m365";
+  const office = layout === "backstage" || layout === "start16" || layout === "m365" || layout === "kde";
   const page = office ? { sea: "#f4f7fb", land: "#e3e8ee", ink: th.c.focus } : {};
   // the template elections, offered as the suites offer their online templates
   const elections = useMemo(() => (office ? electionEntries() : []), [office]);
@@ -703,6 +703,75 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 </>)}
               </>
             )}
+            {note}
+          </main>
+        </div>,
+      );
+    }
+
+    // ── Breeze: a Kirigami app as KDE builds them: a toolbar with the search, a sidebar of maps (the
+    // chosen one highlighted), cards with a picture, a heading, a line and an Open button ──
+    case "kde": {
+      const shownC = CHOICES.filter((c) => !query || nameOf(c).toLowerCase().includes(query.toLowerCase()));
+      const shownE = elections.filter((e) => match(e, query));
+      return shell(
+        <div className="mm-kde">
+          <header className="mm-kde-tool">
+            <span className="mm-kde-app" aria-hidden="true" />
+            <b>{t("menu.title")}</b>
+            <label className="mm-kde-search">
+              <span aria-hidden="true">⌕</span>
+              <input type="search" value={query} placeholder={t("ms.searchShort")} aria-label={t("ms.search")} onChange={(e) => setQuery(e.target.value)} />
+            </label>
+            <span className="mm-kde-prefs">{prefs}</span>
+          </header>
+          <nav className="mm-kde-side" aria-label={t("ms.maps")}>
+            <span className="mm-kde-sidehead">{t("ms.maps")}</span>
+            {CHOICES.map((c) => (
+              <button key={c} type="button" className={sel === c ? "on" : ""} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                {pic(c, { w: 32, h: 22 })}
+                <span>{nameOf(c)}</span>
+              </button>
+            ))}
+            <span className="mm-kde-sep" />
+            <button type="button" onClick={importFile}>{ICON.open}<span>{t("menu.import")}</span></button>
+            <div className="mm-kde-links">
+              {online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
+              <a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
+            </div>
+          </nav>
+          <main className="mm-kde-main">
+            <section className="mm-kde-hero">
+              {pic(sel, { w: 300, h: 170 })}
+              <div>
+                <h1>{nameOf(sel)}</h1>
+                <p>{descOf(sel)}</p>
+                <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+              </div>
+            </section>
+            <h2>{t("ms.maps")}</h2>
+            <div className="mm-kde-cards">
+              {shownC.map((c) => (
+                <article key={c} className={`mm-kde-card${sel === c ? " on" : ""}`}>
+                  {pic(c, { w: 240, h: 130 })}
+                  <b>{nameOf(c)}</b>
+                  <span>{descOf(c)}</span>
+                  <button type="button" className="btn" onClick={() => go(c)}>{t("ms.create")}</button>
+                </article>
+              ))}
+            </div>
+            <h2>{t("eg.button")}</h2>
+            <div className="mm-kde-cards">
+              {shownE.map((e) => (
+                <article key={e.key} className="mm-kde-card">
+                  {epic(e, 240, 130)}
+                  <b>{e.title}</b>
+                  <span>{e.sub}</span>
+                  <button type="button" className="btn" onClick={() => startElection(e)}>{t("ms.create")}</button>
+                </article>
+              ))}
+            </div>
+            {!shownC.length && !shownE.length && <p className="mm-kde-none">{t("ms.noneHint")}</p>}
             {note}
           </main>
         </div>,

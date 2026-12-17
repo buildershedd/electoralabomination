@@ -1609,4 +1609,5 @@ export const haw: Catalog = {
   "mv.fullOn": "Pākaukau piha",
   "mv.fullOff": "Haʻalele i ka pākaukau piha",
   "mv.fullHint": "Kau ma luna o kahi wahi no kāna hopena · Esc e haʻalele",
+  "theme.breeze": "Breeze",
 };

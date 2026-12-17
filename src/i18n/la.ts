@@ -1623,4 +1623,5 @@ export const la: Catalog = {
   "mv.fullOn": "Plena tabula",
   "mv.fullOff": "Plenam tabulam relinque",
   "mv.fullHint": "Super locum versare ut eventum videas · Esc ut exeas",
+  "theme.breeze": "Breeze",
 };

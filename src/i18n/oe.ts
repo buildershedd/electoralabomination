@@ -1622,4 +1622,5 @@ export const oe: Catalog = {
   "mv.fullOn": "Full scīr",
   "mv.fullOff": "Forlǣt full scīr",
   "mv.fullHint": "Hlin ofer stōwe for hire ende · Esc tō forlǣtenne",
+  "theme.breeze": "Breeze",
 };

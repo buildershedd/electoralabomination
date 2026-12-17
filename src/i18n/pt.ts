@@ -1624,4 +1624,5 @@ export const pt: Catalog = {
   "mv.fullOn": "Tela cheia",
   "mv.fullOff": "Sair da tela cheia",
   "mv.fullHint": "Passe sobre um lugar para ver o resultado · Esc para sair",
+  "theme.breeze": "Breeze",
 };

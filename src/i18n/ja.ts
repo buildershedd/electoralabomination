@@ -1609,4 +1609,5 @@ export const ja: Catalog = {
   "mv.fullOn": "全画面",
   "mv.fullOff": "全画面を終了",
   "mv.fullHint": "場所にマウスを重ねると結果を表示 · Escで終了",
+  "theme.breeze": "Breeze",
 };

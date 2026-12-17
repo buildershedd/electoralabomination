@@ -1621,4 +1621,5 @@ export const de: Catalog = {
   "mv.fullOn": "Vollbild",
   "mv.fullOff": "Vollbild beenden",
   "mv.fullHint": "Über einen Ort fahren zeigt sein Ergebnis · Esc beendet",
+  "theme.breeze": "Breeze",
 };

@@ -1621,4 +1621,5 @@ export const ru: Catalog = {
   "mv.fullOn": "Во весь экран",
   "mv.fullOff": "Выйти из полноэкранного режима",
   "mv.fullHint": "Наведите на место, чтобы увидеть результат · Esc — выход",
+  "theme.breeze": "Breeze",
 };

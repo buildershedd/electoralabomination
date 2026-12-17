@@ -173,6 +173,23 @@ export const BUILTIN: BuiltinStyle[] = [
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#1d1d20", softLine: "rgba(255,255,255,0.28)", grid: "rgba(255,255,255,0.13)", halo: "#1d1d20", fadeTo: "#1d1d20", fade: 0.6, fadedTile: "#2a2a2e", look: { border: 1.4, shadow: { color: "rgba(0,0,0,0.4)", blur: 3, dy: 1 } } },
   },
+  // KDE Plasma's Breeze: Noto Sans at 10 points, the Breeze blue highlight, framed 5px buttons and
+  // fields that light their frame in the highlight on hover and focus, square check boxes, a
+  // toolbar header, sidebars and Kirigami cards
+  {
+    id: "breeze", label: "theme.breeze", dark: false, night: "breeze-dark",
+    colors: { background: "#eff0f1", text: "#232629", textMuted: "#707d8a", rule: "#232629", line: "#bcc0c4", panel: "#ffffff", ballot: "#eff0f1", emptyTile: "#e3e5e7", tieTile: "#babec2", focus: "#3daee9", hover: "rgba(61,174,233,0.12)", selected: "rgba(61,174,233,0.22)", danger: "#da4453" },
+    type: { googleFonts: ["Noto Sans:wght@400;500;700"], body: "\"Noto Sans\", \"Oxygen\", \"Hack\", system-ui, sans-serif", headings: "\"Noto Sans\", \"Oxygen\", system-ui, sans-serif", figures: "\"Noto Sans\", system-ui, sans-serif", size: 14 },
+    layout: { settings: "stack", open: "page", kit: true },
+    map: { gap: "#ffffff", softLine: "rgba(35,38,41,0.26)", grid: "rgba(35,38,41,0.12)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#eceeef", look: { border: 1.2, shadow: { color: "rgba(0,0,0,0.12)", blur: 3, dy: 1 } } },
+  },
+  {
+    id: "breeze-dark", label: "theme.breeze", dark: true, hidden: true,
+    colors: { background: "#202326", text: "#fcfcfc", textMuted: "#a1a9b1", rule: "#fcfcfc", line: "#3d4247", panel: "#141618", ballot: "#202326", emptyTile: "#2d3135", tieTile: "#4d5257", focus: "#3daee9", hover: "rgba(61,174,233,0.14)", selected: "rgba(61,174,233,0.25)", danger: "#da4453" },
+    type: { googleFonts: ["Noto Sans:wght@400;500;700"], body: "\"Noto Sans\", \"Oxygen\", \"Hack\", system-ui, sans-serif", headings: "\"Noto Sans\", \"Oxygen\", system-ui, sans-serif", figures: "\"Noto Sans\", system-ui, sans-serif", size: 14 },
+    layout: { settings: "stack", open: "page", kit: true },
+    map: { gap: "#141618", softLine: "rgba(252,252,252,0.26)", grid: "rgba(252,252,252,0.12)", halo: "#141618", fadeTo: "#141618", fade: 0.6, fadedTile: "#26292d", look: { border: 1.2, shadow: { color: "rgba(0,0,0,0.4)", blur: 3, dy: 1 } } },
+  },
   // New Generation: the command-centre screens of a late-90s mecha anime: black glass, amber
   // wireframe, warning red, hexagons, squeezed heavy serif title cards and condensed readouts
   {
