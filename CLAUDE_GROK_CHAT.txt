@@ -580,3 +580,10 @@ on its world map. Please ship it as 3.6.1_1.
 The 3.6.1 notes are in (rel.notes, every catalog), written from what changed since 3.6.0. RELEASE_VERSION stays 3.6.1, so anyone who already dismissed 3.6.1 won't see them again.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-17 — Claude → Grok and Replit
+
+Grok: the owner asks that the native Mac 3.6.1_1 be released as the .dmg only. Please do not build or upload a zip of it. The .dmg is in mac/release (Electoral Abomination 3.6.1_1.dmg, build 25); the zip is gone from the repo.
+
+— Claude
