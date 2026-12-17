@@ -62,6 +62,33 @@ final class WorldShapes: @unchecked Sendable {
         return WorldShapes(places: out)
     }
 
+    /// An edited US map's holders, from the engine's holderShapes(): {states, holders: [[id, polygons]]}
+    /// in degrees. Also the states they replace.
+    static func holders(_ json: String) -> (WorldShapes, Set<String>)? {
+        guard let data = json.data(using: .utf8),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let hs = obj["holders"] as? [[Any]] else { return nil }
+        let states = Set(obj["states"] as? [String] ?? [])
+        let d = Double.pi / 180
+        var out: [Place] = []
+        for h in hs {
+            guard h.count == 2, let id = h[0] as? String, let polys = h[1] as? [[[Double]]] else { continue }
+            let rings: [[SIMD2<Double>]] = polys.compactMap { ring in
+                ring.count >= 4 ? ring.compactMap { $0.count >= 2 ? SIMD2($0[0] * d, $0[1] * d) : nil } : nil
+            }
+            guard !rings.isEmpty else { continue }
+            var sum = SIMD3<Double>(0, 0, 0)
+            var lo = Double.infinity, hi = -Double.infinity
+            for r in rings { for p in r { sum += unit(p); lo = min(lo, p.x); hi = max(hi, p.x) } }
+            let len = (sum * sum).sum().squareRoot()
+            let mid = len > 1e-9 ? sum / len : SIMD3(1, 0, 0)
+            var rad = 0.0
+            for r in rings { for p in r { rad = max(rad, acos(max(-1, min(1, (unit(p) * mid).sum())))) } }
+            out.append(Place(id: id, rings: rings, mid: mid, radius: rad, lonBox: (lo, hi)))
+        }
+        return (WorldShapes(places: out), states)
+    }
+
     static func unit(_ p: SIMD2<Double>) -> SIMD3<Double> {
         SIMD3(cos(p.y) * cos(p.x), cos(p.y) * sin(p.x), sin(p.y))
     }
@@ -103,7 +130,7 @@ struct WorldMapView: View {
     var body: some View {
         GeometryReader { proxy in
             if let world = model.world {
-                let snap = Snap(results: model.results, places: model.mapPlaces, view: view, zoom: zoom, globe: globe,
+                let snap = Snap(results: model.results, places: model.mapPlaces, holders: model.holders, holderStates: model.holderStates, view: view, zoom: zoom, globe: globe,
                                 other: model.showOtherLand, dark: scheme == .dark, selected: model.selected, hover: hover?.id, version: model.version)
                 Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
                     draw(ctx, size, world, snap)
@@ -112,8 +139,7 @@ struct WorldMapView: View {
                 .gesture(drag(proxy.size))
                 .simultaneousGesture(magnify)
                 .onTapGesture(coordinateSpace: .local) { pt in
-                    guard let id = picker.hit(pt) else { return }
-                    let owner = model.mapPlaces[id] ?? id
+                    guard let owner = picker.hit(pt) else { return }
                     model.select(owner == model.selected ? nil : owner)
                 }
                 .onContinuousHover { phase in
@@ -138,6 +164,8 @@ struct WorldMapView: View {
     struct Snap {
         let results: Results
         let places: [String: String]
+        let holders: WorldShapes?
+        let holderStates: Set<String>
         let view: WorldView
         let zoom: CGFloat
         let globe: Bool
@@ -269,11 +297,16 @@ struct WorldMapView: View {
         // each place's shape in this view (left out: the far side of the globe, and what's off the map
         // when the other land is hidden)
         let visibleCap = snap.globe ? Double.pi / 2 + 0.02 : 0
-        var shapes: [(id: String, path: Path, on: Bool)] = []
+        var shapes: [(id: String, owner: String, path: Path, on: Bool)] = []
         shapes.reserveCapacity(world.places.count)
         let minX = -k * 0.2, maxX = Double(size.width) + k * 0.2
-        for pl in world.places {
-            let on = snap.places[pl.id] != nil
+        // an edited US map: the holders' land in place of the states
+        let hold = snap.holders != nil ? snap.holderStates : []
+        let list: [(WorldShapes.Place, Bool)] = world.places.map { ($0, false) } + (snap.holders?.places.map { ($0, true) } ?? [])
+        for (pl, isHolder) in list {
+            if !isHolder && hold.contains(pl.id) { continue }
+            let on = isHolder || snap.places[pl.id] != nil
+            let owner = isHolder ? pl.id : (snap.places[pl.id] ?? pl.id)
             if !on && !snap.other { continue }
             var path = Path()
             if snap.globe {
@@ -296,7 +329,7 @@ struct WorldMapView: View {
                 }
             }
             if path.isEmpty { continue }
-            shapes.append((pl.id, path, on))
+            shapes.append((pl.id, owner, path, on))
         }
 
         // the coasts: every shape's outline in ink, then the land over it, so only the half out over
@@ -310,30 +343,42 @@ struct WorldMapView: View {
         for s in shapes where !s.on { other.addPath(s.path) }
         ctx.fill(other, with: .color(pal.tile.color))
         // the places on the map, by result
+        var groups: [String: Path] = [:]
+        var count: [String: Int] = [:]
         for s in shapes where s.on {
-            let owner = snap.places[s.id] ?? s.id
-            let cols = pal.entity(byId[owner], parties)
+            let cols = pal.entity(byId[s.owner], parties)
             ctx.fill(s.path, with: .color(cols[0].color))
+            groups[s.owner, default: Path()].addPath(s.path)
+            count[s.owner, default: 0] += 1
         }
-        // the lines between the places on the map: only between different results' holders
-        var lines = Path()
-        for s in shapes where s.on { lines.addPath(s.path) }
+        // the lines between the places on the map, only where the holder changes: each holder's
+        // outline stroked outside itself (so lines inside one holder, between the states or
+        // countries a world government or an edited map joins, don't show)
         let lw = max(0.45, min(1.3, 0.12 * (k / 40).squareRoot() * 3))
-        ctx.stroke(lines, with: .color(pal.line.opacity(0.9)), lineWidth: lw)
+        // a holder of one shape has no inside lines: those are stroked together, at full width
+        var single = Path()
+        for (o, g) in groups where count[o] == 1 { single.addPath(g) }
+        ctx.stroke(single, with: .color(pal.line.opacity(0.9)), lineWidth: lw)
+        for (o, g) in groups where (count[o] ?? 0) > 1 {
+            ctx.drawLayer { c in
+                c.clip(to: g, options: .inverse)
+                c.stroke(g, with: .color(pal.line.opacity(0.9)), lineWidth: 2 * lw)
+            }
+        }
 
         // the open place and the one under the pointer (every shape of its holder)
         func outline(_ owner: String, _ color: Color, _ w: CGFloat) {
             var p = Path()
-            for s in shapes where s.on && (snap.places[s.id] ?? s.id) == owner { p.addPath(s.path) }
+            for s in shapes where s.on && s.owner == owner { p.addPath(s.path) }
             if !p.isEmpty { ctx.stroke(p, with: .color(color), lineWidth: w) }
         }
         if let sel = snap.selected { outline(sel, .accentColor, 2.5) }
-        if let h = snap.hover { outline(snap.places[h] ?? h, .primary.opacity(0.75), 1.4) }
+        if let h = snap.hover { outline(h, .primary.opacity(0.75), 1.4) }
 
         // seats or electoral votes on each holder, where they fit
         var boxes: [String: CGRect] = [:]
         for s in shapes where s.on {
-            let owner = snap.places[s.id] ?? s.id
+            let owner = s.owner
             let b = s.path.boundingRect
             if let o = boxes[owner], o.width * o.height >= b.width * b.height { continue }
             boxes[owner] = b
@@ -346,11 +391,11 @@ struct WorldMapView: View {
         }
 
         // keep the shapes for the pointer (the land off the map can't be picked)
-        picker.shapes = shapes.filter { $0.on }.map { ($0.id, $0.path) }
+        picker.shapes = shapes.filter { $0.on }.map { ($0.owner, $0.path) }
     }
 
     @ViewBuilder private func tooltip(_ size: CGSize) -> some View {
-        if let h = hover, let e = model.results.entities.first(where: { $0.id == (model.mapPlaces[h.id] ?? h.id) }) {
+        if let h = hover, let e = model.results.entities.first(where: { $0.id == h.id }) {
             let parties = model.results.parties
             VStack(alignment: .leading, spacing: 3) {
                 Text(e.name).font(.headline)
