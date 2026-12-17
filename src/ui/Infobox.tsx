@@ -9,6 +9,8 @@ import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan, getWorldGeo } from "../state/geostore.ts";
 import { MiniMap, rewound } from "./MainMenu.tsx";
+import { borderLines, holderLand } from "./WorldCanvas.tsx";
+import { geoAlbersUsa, geoPath } from "d3-geo";
 import { withTickets } from "../engine/tickets.ts";
 import { FLAG_PIC, fitImage, setPicture, usePictures } from "../state/pictures.ts";
 import { isoOf, regionOf } from "../data/regions.ts";
@@ -435,7 +437,11 @@ function InfoboxDialog() {
             <tr className="wb-map">
               <td colSpan={ib.cols.length + 1}>
                 <div className="wb-mapbox">
-                  {regionOf(settings) === "usa" || regionOf(settings) === "legacy" ? <InfoboxMap run={run} expanded={!!settings.expanded} /> : <WorldInfoMap run={run} s={settings} />}
+                  {regionOf(settings) === "usa" || regionOf(settings) === "legacy" ? (
+                    editedUS(settings) ? <EditedInfoMap run={run} s={settings} /> : <InfoboxMap run={run} expanded={!!settings.expanded} />
+                  ) : (
+                    <WorldInfoMap run={run} s={settings} />
+                  )}
                   <div className="wb-legend">
                     {ib.cols.map((c) => (
                       <span key={c.j}>
@@ -503,6 +509,100 @@ function WorldInfoMap({ run, s }: { run: RunResult; s: Settings }) {
     };
   }, [run]);
   return <MiniMap region={r} places={places} feats={feats} fills={fills} lines="#ffffff" labels={labels} w={340} h={220} sea="#ffffff" land="#e4e4e4" />;
+}
+
+/** an American map whose states were redrawn (by hand or by a template) */
+function editedUS(s: Settings): boolean {
+  const bm = sim.borderMapFor(withTickets(s));
+  return !!bm && bm.changed.size > 0;
+}
+
+/**
+ * An edited American map in the infobox: each state as its counties and precincts now lie (the
+ * flat map's land), in its winner's colour, white lines where two states meet (traced on the
+ * drawn picture, so they follow precincts too), the electoral votes or seats on each and called
+ * out at the side where a state is too small, Alaska and Hawaii inset.
+ */
+function EditedInfoMap({ run, s }: { run: RunResult; s: Settings }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const g = useGeo();
+  useEffect(() => {
+    const c = ref.current;
+    const bm = sim.borderMapFor(withTickets(s));
+    if (!c || !geo || !bm) return;
+    const land = holderLand(geo, bm);
+    if (!land.feats.length) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = 340, H = 220, padR = 26;
+    c.width = Math.round(W * dpr);
+    c.height = Math.round(H * dpr);
+    const x = c.getContext("2d");
+    if (!x) return;
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    x.clearRect(0, 0, W, H);
+    const proj = geoAlbersUsa().fitExtent([[4, 4], [W - padR - 4, H - 4]], { type: "FeatureCollection", features: land.feats });
+    const path = geoPath(proj, x);
+    const byId = new Map(run.entities.map((e) => [e.id, e]));
+    const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
+    land.ids.forEach((id, i) => {
+      const e = byId.get(id);
+      const fill = e && e.plurality >= 0 ? colorOf(run.parties[e.plurality], false) : "#d5d5d5";
+      x.beginPath();
+      path(land.feats[i]);
+      x.fillStyle = fill;
+      x.fill();
+      if (e && e.total > 0) {
+        const [[x0, y0], [x1, y1]] = path.bounds(land.feats[i]);
+        const [cx, cy] = path.centroid(land.feats[i]);
+        if (Number.isFinite(cx)) labels.push({ n: e.total, cx, cy, room: Math.min(x1 - x0, y1 - y0), fill });
+      }
+    });
+    // the lines between states, traced where their colours meet
+    x.strokeStyle = "#ffffff";
+    x.lineWidth = 1;
+    x.lineJoin = "round";
+    x.beginPath();
+    for (const line of borderLines(land.feats, proj, W, H, 2)) {
+      for (let k = 0; k < line.length; k += 2) (k ? x.lineTo(line[k], line[k + 1]) : x.moveTo(line[k], line[k + 1]));
+    }
+    x.stroke();
+    // the figures: on the state where they fit, called out at the side where they don't
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    const ink = (hex: string) => {
+      const h = hex.replace("#", "");
+      const n = Number.parseInt(h.length === 3 ? [...h].map((ch) => ch + ch).join("") : h.slice(0, 6), 16);
+      return Number.isFinite(n) && 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 160 ? "#202122" : "#ffffff";
+    };
+    const callouts: typeof labels = [];
+    for (const L of labels) {
+      const size = Math.min(12, Math.floor(L.room * 0.38));
+      if (size < 8) {
+        callouts.push(L);
+        continue;
+      }
+      x.font = `700 ${size}px Helvetica, Arial, sans-serif`;
+      x.fillStyle = ink(L.fill);
+      x.fillText(String(L.n), L.cx, L.cy);
+    }
+    callouts.sort((a, b) => a.cy - b.cy);
+    let stack = 8;
+    x.lineWidth = 1;
+    x.font = "700 9px Helvetica, Arial, sans-serif";
+    x.textAlign = "left";
+    for (const L of callouts) {
+      const ly = Math.max(stack, Math.min(H - 6, L.cy));
+      stack = ly + 11;
+      x.strokeStyle = "#202122";
+      x.beginPath();
+      x.moveTo(L.cx, L.cy);
+      x.lineTo(W - 22, ly);
+      x.stroke();
+      x.fillStyle = "#202122";
+      x.fillText(String(L.n), W - 20, ly);
+    }
+  }, [run, s, g]);
+  return <canvas ref={ref} className="wb-canvas" aria-hidden="true" />;
 }
 
 /** The results as a real map: each place filled with the colour of whoever carried it. */

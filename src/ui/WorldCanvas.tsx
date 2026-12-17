@@ -56,7 +56,7 @@ function precinctPolys(home: string, gi: number, all: readonly (readonly (readon
   m.set(gi, out);
   return out;
 }
-interface HolderLand {
+export interface HolderLand {
   /** the states on the map, and each one's land (one feature, so it fills without seams) */
   ids: string[];
   feats: Feature<Geometry>[];
@@ -64,7 +64,7 @@ interface HolderLand {
   /** some precincts' shapes are still loading (their counties go whole to the county's state) */
   pending: boolean;
 }
-function holderLand(geo: GeoData, bm: BorderMap): HolderLand {
+export function holderLand(geo: GeoData, bm: BorderMap): HolderLand {
   const cp = countyPolys(geo);
   const land = new Map<string, number[][][][]>();
   const add = (id: string, ps: number[][][][]) => {
@@ -133,6 +133,49 @@ const LEVEL = (() => {
   });
   return a;
 })();
+
+/** The lines between shapes as drawn by a projection on a w×h picture: each shape drawn in its own
+ *  colour at `r` pixels a point, a line traced where two shapes' pixels meet (smoothed). Polylines in
+ *  points. */
+export function borderLines(feats: readonly Feature<Geometry>[], proj: GeoProjection, w: number, h: number, r = 2): number[][] {
+  const W = Math.round(w * r), H = Math.round(h * r);
+  const oc = document.createElement("canvas");
+  oc.width = W;
+  oc.height = H;
+  const o = oc.getContext("2d", { willReadFrequently: true });
+  if (!o) return [];
+  o.setTransform(r, 0, 0, r, 0, 0);
+  const op = geoPath(proj, o);
+  o.lineWidth = 1.5 / r;
+  o.lineJoin = "round";
+  feats.forEach((f, i) => {
+    o.beginPath();
+    op(f);
+    o.fillStyle = o.strokeStyle = rasterColor(i);
+    o.fill();
+    o.stroke();
+  });
+  const d = o.getImageData(0, 0, W, H).data;
+  const ids = new Int32Array(W * H);
+  for (let p = 0, q = 0; p < ids.length; p++, q += 4) {
+    if (d[q + 3] !== 255) {
+      ids[p] = -1;
+      continue;
+    }
+    const r0 = LEVEL[d[q]], g0 = LEVEL[d[q + 1]], b0 = LEVEL[d[q + 2]];
+    ids[p] = r0 < 0 || g0 < 0 || b0 < 0 ? -2 : r0 + 7 * g0 + 49 * b0;
+  }
+  for (let p = 0; p < ids.length; p++) {
+    if (ids[p] !== -2) continue;
+    const x = p % W;
+    const near = [x > 0 ? ids[p - 1] : -1, p >= W ? ids[p - W] : -1, x + 1 < W ? ids[p + 1] : -1, p + W < ids.length ? ids[p + W] : -1];
+    ids[p] = near.find((n) => n >= 0) ?? -1;
+  }
+  return gridChains(W, H, (p, q) => {
+    const a = ids[p], b = ids[q];
+    return a !== b && a >= 0 && b >= 0;
+  }).map((c) => c.map((v) => v / r));
+}
 
 const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state" || e.kind === "district").map((e) => e.id));
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
