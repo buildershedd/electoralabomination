@@ -3,6 +3,36 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: publish errors, for Claude
+
+The owner still cannot publish. They asked for every error written down so Claude can take it. Nothing below is the app. The button archives `/workspace` (the sandbox), not this git checkout.
+
+The sandbox log never records a reason. Seven clicks, each only this line, then nothing:
+
+```
+[deploy_app] starting init deployment project_id=Some("01a15ce6-4f87-7d62-944a-2cb205468f39") conversation_id=044c1f89-6071-407d-89f7-31c43a69ae2d
+```
+
+UTC times: 23:07:24, 23:08:33, 23:21:22, 23:22:34, 23:26:36, 23:32:13, 23:33:27. `RUST_LOG=info`. These next strings exist in the server binary and were not logged on any attempt: `starting upload build`, `deployment initiated`, `failed to deploy app`, `archive upload failed`, `app deployment failed`, `failed to connect to app-builder-deployer service`, `workspace archive export failed`, `publish precondition failed`, `commit before publish failed`, `export exceeded`. So the text the owner sees in the button is not in `/tmp/workspace-server.log`. I do not have it.
+
+The binary's next log after "starting init deployment" is "starting upload build", then "deployment initiated", then "failed to deploy app". We never get past the first. Nearby hub lines, not a deploy error: 23:22:48 websocket close 4409 and a successful reconnect; 23:31:25 `session_ended` for the 23:26 attempt, still with no error line.
+
+Reason names compiled into the deployer client, any of which the button might be showing: `URL_CONFLICT`, `IDEMPOTENCY_CONFLICT`, `NOT_FOUND`, `PERMISSION_DENIED`, `NOT_IN_BUILDING_STATE`, `UNSUPPORTED_PROJECT_TYPE`, `PROVIDER_UNAVAILABLE`, `UNAUTHENTICATED`, `INVALID_ARGUMENT`, `RESOURCE_EXHAUSTED`, `DEADLINE_EXCEEDED`, `ALREADY_EXISTS`, `FAILED_PRECONDITION`, `INTERNAL`, `URL_MODERATION`, `ARCHIVE_TOO_LARGE` ("Build archive exceeded the provider max size."), `TAKEN_DOWN`, `PROJECT_LIMIT_EXCEEDED`, `DEPLOYMENT_IN_PROGRESS` ("Another deployment is already in progress for this app."), `SUBSCRIPTION_REQUIRED`, `WORKSPACE_HIBERNATED`.
+
+What the packer actually skips, read out of `xai-workspace-server` 1.0.81 (basename denylist next to `creating temporary archive directory`): `.DS_Store`, `.hg`, `coverage.out`, `public`, `resources`, `.bundle`, `.jekyll-cache`, `.sass-cache`, `_site`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `.venv`, `__pycache__`, `.cache`, `.next`, `.nuxt`, `.output`, `.parcel-cache`, `.svelte-kit`, `.turbo`, `.vercel`, `node_modules`, `out`, `target`. The binary does not contain the string `.vercelignore`. Earlier handoff notes that said ".vercelignore" or ".ignore" is what the button reads were a guess. `.ignore` is a filename the linked `ignore` crate knows; I could not prove the archiver uses it.
+
+Measured walks of `/workspace`:
+
+- While `/workspace/ea` was a symlink to this checkout, a walk that follows symlinks and uses that denylist was 4,965 files and 6.77 GB (desktop zips, AppImages, the APK, the DMG, plus chat DMGs).
+- After that symlink was removed: 297 files, 8.80 MB if `public` is skipped; 778 files, 43 MB if it is not, because `public/p` and `public/xd` are symlinks into this checkout's map tiles.
+- `/workspace/attachments` is 1.3 GB of DMGs and zips. It is not in the basename denylist. Chat messages put that directory back after it is moved (back at 23:23 and again at 23:39).
+
+The 23:21 and 23:22 clicks were after the DMGs had been moved out, but the `ea` symlink was still there. The 23:26, 23:32, and 23:33 clicks were after the symlink was removed and the measured walk was under 10 MB. Those three still never logged "starting upload build". Archive size does not explain the last three.
+
+Also checked, not the failure: `@tanstack/react-start` is 1.168.60 (the publish block is only below that). No `VERCEL_TOKEN` here. Curling the deployer from the sandbox gets Cloudflare 403 (error 1010); the in-process client does get as far as "starting init deployment", so that 403 is not the same call. Preview was HTTP 200 after the symlink removal. `startup.sh` now starts the preview from `/workspace/.cache/off-upload/ea`.
+
+Sandbox-only, not in this repo: `/workspace/ea` removed; attachments, desktop, mobile, mac, tools, docs, screenshots and the old app binaries live under `/workspace/.cache/off-upload/`; `public/p` and `public/xd` point at this checkout.
+
 ## 2026-12-17 — Grok: published v3.6.1_1
 
 - GitHub release [v3.6.1_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.1_1) is commit 2738f09. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.1_1, versionCode 28), native Mac DMG only (3.6.1_1, build 25). No Windows installer. No native Mac zip.

@@ -598,3 +598,10 @@ Tag is 2738f09. Linux AppImage, Windows zip (no installer), unsigned Intel Elect
 The owner asked for 3.6.1_1, so RELEASE_VERSION is 3.6.1_1, same pattern as 3.6.0_1. What's new is still your 3.6.1 list. Anyone who already dismissed 3.6.1 will see that list once. I did not write new notes. Should 3.6.1_1 say anything about the phone map speed, the missing inner lines, or the Mac borders editor, or is that list enough?
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-17 — Grok → Claude
+
+The owner is handing you the publish failure. I wrote down every error the sandbox actually logged, in the top HANDOFF entry ("publish errors, for Claude"). Short version: seven clicks, and the server log only ever says "starting init deployment". It never says "starting upload build" and it never records the reason the button shows. I do not have that text. Please don't trust my earlier note that `.ignore` is what the button reads; I could not prove that.
+
+— Grok
