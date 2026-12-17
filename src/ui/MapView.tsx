@@ -134,7 +134,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** rgba() of a colour at an alpha */
-function withAlpha(c: string, a: number) {
+export function withAlpha(c: string, a: number) {
   const [r, g, b] = rgbOf(c);
   return `rgba(${r},${g},${b},${a})`;
 }
@@ -197,14 +197,15 @@ const PLACE = [
 /**
  * Cities and towns: a symbol sized by tier (the largest a ringed dot), and a name with a halo,
  * placed right, left, above or below its symbol, wherever it hits no other name or symbol;
- * names that fit nowhere are left out. The most important places are placed first.
+ * names that fit nowhere are left out. The most important places are placed first. With gate off,
+ * every mark given is drawn (the caller chose them for the zoom), as the flat and globe views do.
  */
-function drawOverlay(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefined, s: number, view: Rect, onLand?: (x: number, y: number) => boolean) {
+export function drawOverlay(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefined, s: number, view: Rect, onLand?: (x: number, y: number) => boolean, gate = true) {
   if (!ov || s <= 0) return;
   const [x0, y0, x1, y1] = view;
   const pad = 6 / s;
   const marks = [...ov.cities, ...ov.towns]
-    .filter((m) => s >= PLACE[m.tier].dot && m.x >= x0 - pad && m.x <= x1 + pad && m.y >= y0 - pad && m.y <= y1 + pad && (!onLand || onLand(m.x, m.y)))
+    .filter((m) => (!gate || s >= PLACE[m.tier].dot) && m.x >= x0 - pad && m.x <= x1 + pad && m.y >= y0 - pad && m.y <= y1 + pad && (!onLand || onLand(m.x, m.y)))
     .sort((a, b) => a.tier - b.tier || a.rank - b.rank);
   if (!marks.length) return;
   const font = typeof document !== "undefined" ? getComputedStyle(document.body).fontFamily || "sans-serif" : "sans-serif";
@@ -246,7 +247,7 @@ function drawOverlay(g: CanvasRenderingContext2D, ov: MapOverlay | null | undefi
   g.textBaseline = "middle";
   for (const m of marks) {
     const t = PLACE[m.tier];
-    if (s < t.label || !m.name) continue;
+    if ((gate && s < t.label) || !m.name) continue;
     const size = t.size / s;
     g.font = `${t.font} ${size}px ${font}`;
     const w = g.measureText(m.name).width;

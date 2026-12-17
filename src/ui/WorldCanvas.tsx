@@ -3,13 +3,13 @@
 // or on a globe that turns when dragged. Places on the map are coloured by their result;
 // the rest of the land is grey. Clicking a place opens it (its page draws its districts).
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
-import { geoArea, geoBounds, geoCentroid, geoGraticule10, geoMercator, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
+import { geoArea, geoBounds, geoCentroid, geoDistance, geoGraticule10, geoMercator, geoOrthographic, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionOf, regionPlaces } from "../data/regions.ts";
 import { expandedOwner, unitOwner, type BorderMap } from "../engine/borders.ts";
 import { placeName, t } from "../i18n/core.ts";
-import { getAdmin, getPlan, getShapePolys, getShapes, getUnits, getWorldGeo, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
+import { getAdmin, getPlan, getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWorldRoads, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
 import { useApp } from "../state/store.ts";
 import { toLonLat } from "./placeSpace.ts";
 import { geoAlbersUsa } from "d3-geo";
@@ -115,6 +115,9 @@ import { entityFill } from "./GeoMap.tsx";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, fmt, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
+import { drawOverlay } from "./MapView.tsx";
+import { useMapRef } from "./mapref.tsx";
+import { drawWorldRoads, gridChains, Thin, webZoom, worldMarks, type Cull } from "./worldRef.ts";
 
 export type WorldMode = "flat" | "globe";
 
@@ -129,25 +132,6 @@ const LEVEL = (() => {
   });
   return a;
 })();
-
-/** A CSS colour as a pixel word for ImageData (little-endian RGBA). */
-const words = new Map<string, number>();
-function rgbaWord(css: string): number {
-  const hit = words.get(css);
-  if (hit !== undefined) return hit;
-  const c = document.createElement("canvas");
-  c.width = c.height = 1;
-  const x = c.getContext("2d", { willReadFrequently: true });
-  let v = 0xff000000;
-  if (x) {
-    x.fillStyle = css;
-    x.fillRect(0, 0, 1, 1);
-    const [r, g, b, a] = x.getImageData(0, 0, 1, 1).data;
-    v = ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
-  }
-  words.set(css, v);
-  return v;
-}
 
 const STATE_IDS = new Set(ENTITIES.filter((e) => e.kind === "state" || e.kind === "district").map((e) => e.id));
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
@@ -167,6 +151,30 @@ let cache: { src: WorldGeoFeature[]; feats: Feature<Geometry>[] } | null = null;
 function features(src: WorldGeoFeature[]): Feature<Geometry>[] {
   if (cache?.src !== src) cache = { src, feats: src.map(rewind) };
   return cache.feats;
+}
+
+/** Each shape's extent, for leaving out what's out of view: its box of longitude and latitude, and a
+ *  cap round its middle that holds it (for the globe). */
+const extents = new WeakMap<object, { box: [number, number, number, number] | null; mid: [number, number]; rad: number }>();
+function inCull(f: Feature<Geometry>, cull: Cull): boolean {
+  let e = extents.get(f);
+  if (!e) {
+    const [[x0, y0], [x1, y1]] = geoBounds(f);
+    const mid = geoCentroid(f) as [number, number];
+    let rad = 0;
+    const corners: [number, number][] = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
+    for (const p of corners) rad = Math.max(rad, geoDistance(mid, p));
+    // a shape across the date line has its box the other way round: always drawn on a flat map
+    const wide = x1 < x0 || x1 - x0 > 170 || !Number.isFinite(rad);
+    e = { box: x1 >= x0 ? [x0, y0, x1, y1] : null, mid, rad: wide ? Math.PI : rad * 1.1 + 0.02 };
+    extents.set(f, e);
+  }
+  if (cull.box) {
+    if (!e.box) return true;
+    const [a, b, c, d] = cull.box;
+    return e.box[2] >= a && e.box[0] <= c && e.box[3] >= b && e.box[1] <= d;
+  }
+  return geoDistance(e.mid, cull.center) <= cull.radius + e.rad;
 }
 
 const GRAT = geoGraticule10();
@@ -382,238 +390,329 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     return { cells, lines };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, run, g.version, th, eff]);
+  const detailSets = useMemo(() => (detail ? { cells: detail.cells.map((d) => d.f), lines: detail.lines } : null), [detail]);
 
   // ── the lines between an edited map's states: its states are drawn, each in its own colour, on a
-  // canvas of their own, and a line goes wherever two neighbouring pixels belong to different states
-  // (so the lines follow precincts where precincts moved, as on the classic map) ──
-  const raster = useRef<{ key: string; land: HolderLand; ids: Int32Array; w: number; h: number } | null>(null);
-  const layer = useRef<{ cv: HTMLCanvasElement | null; img: ImageData | null }>({ cv: null, img: null });
-  const holderLines = (ctx: CanvasRenderingContext2D, proj: GeoProjection, dpr: number, hover: string | null) => {
-    if (!land || !view.current) return;
-    const w = Math.round(size.W * dpr);
-    const h = Math.round(size.H * dpr);
-    const v = view.current;
-    const key = `${w}x${h}|${mode}|${v.k}|${v.rot.join()}|${v.dx}|${v.dy}`;
-    let r = raster.current;
-    if (!r || r.key !== key || r.land !== land) {
-      const oc = document.createElement("canvas");
-      oc.width = w;
-      oc.height = h;
-      const o = oc.getContext("2d", { willReadFrequently: true });
-      if (!o) return;
-      o.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const op = geoPath(proj, o);
-      // each state is drawn a little fat (filled, then edged in its own colour), so a pixel on the line
-      // between two states is covered by one of them, not left half-empty by the smoothing
-      o.lineWidth = 1.5 / dpr;
-      o.lineJoin = "round";
-      land.feats.forEach((f, i) => {
-        o.beginPath();
-        op(f);
-        o.fillStyle = o.strokeStyle = rasterColor(i);
-        o.fill();
-        o.stroke();
-      });
-      const d = o.getImageData(0, 0, w, h).data;
-      const ids = new Int32Array(w * h);
-      // -1: no state here; -2: a blend of two states' colours (a pixel on the line between them)
-      for (let p = 0, q = 0; p < ids.length; p++, q += 4) {
-        if (d[q + 3] !== 255) {
-          ids[p] = -1;
-          continue;
-        }
-        const r0 = LEVEL[d[q]], g0 = LEVEL[d[q + 1]], b0 = LEVEL[d[q + 2]];
-        ids[p] = r0 < 0 || g0 < 0 || b0 < 0 ? -2 : r0 + 7 * g0 + 49 * b0;
-      }
-      r = raster.current = { key, land, ids, w, h };
-    }
-    const L = layer.current;
-    L.cv ??= document.createElement("canvas");
-    if (L.cv.width !== w || L.cv.height !== h || !L.img) {
-      L.cv.width = w;
-      L.cv.height = h;
-      L.img = new ImageData(w, h);
-    }
-    const px = new Uint32Array(L.img.data.buffer);
-    px.fill(0);
-    const gap = rgbaWord(th.map.gap);
-    const ids = r.ids;
-    for (let y = 0; y < h; y++) {
-      const row = y * w;
-      for (let x = 0; x < w; x++) {
-        const p = row + x;
-        const a = ids[p];
-        if (a === -1) continue;
-        if (x + 1 < w) {
-          const b = ids[p + 1];
-          if (b !== -1 && b !== a) px[p] = px[p + 1] = gap;
-        }
-        if (y + 1 < h) {
-          const b = ids[p + w];
-          if (b !== -1 && b !== a) px[p] = px[p + w] = gap;
+  // canvas of their own, and a line is traced wherever two neighbouring pixels belong to different
+  // states (so the lines follow precincts where precincts moved, as on the classic map). The lines
+  // are kept in longitude and latitude, so they move with the map; they're traced again once it
+  // settles. The hovered state's outline is traced the same way. ──
+  const hl = useRef<{ key: string; land: HolderLand; ids: Int32Array; w: number; h: number; inv: (x: number, y: number) => [number, number] | null; lines: Feature<Geometry>; hover: Map<string, Feature<Geometry>> } | null>(null);
+  const toFeature = (chains: number[][], inv: (x: number, y: number) => [number, number] | null): Feature<Geometry> => {
+    const coords: number[][][] = [];
+    for (const c of chains) {
+      let line: number[][] = [];
+      for (let i = 0; i < c.length; i += 2) {
+        const ll = inv(c[i], c[i + 1]);
+        if (ll) line.push(ll);
+        else if (line.length) {
+          if (line.length > 1) coords.push(line);
+          line = [];
         }
       }
+      if (line.length > 1) coords.push(line);
     }
-    // the hovered state: its outline in ink, two pixels wide
-    const hi = hover ? land.ids.indexOf(hover) : -1;
-    if (hi >= 0) {
-      // the state's own pixels: a blend along another line can read as this state by chance, but it
-      // makes a line one pixel thin, and a pixel of the state has more of the state round it
-      const own = new Uint8Array(w * h);
-      for (let y = 1; y < h - 1; y++) {
-        const row = y * w;
-        for (let x = 1; x < w - 1; x++) {
-          const p = row + x;
-          if (ids[p] !== hi) continue;
-          let n = 0;
-          for (let dy = -w; dy <= w; dy += w) for (let dx = -1; dx <= 1; dx++) if (ids[p + dy + dx] === hi) n++;
-          if (n >= 4) own[p] = 1;
-        }
-      }
-      const ink = rgbaWord(th.c.ink);
-      for (let y = 0; y < h; y++) {
-        const row = y * w;
-        for (let x = 0; x < w; x++) {
-          const p = row + x;
-          const a = own[p];
-          if (x + 1 < w && a !== own[p + 1]) px[p] = px[p + 1] = ink;
-          if (y + 1 < h && a !== own[p + w]) px[p] = px[p + w] = ink;
-        }
-      }
-    }
-    const lc = L.cv.getContext("2d");
-    if (!lc) return;
-    lc.putImageData(L.img, 0, 0);
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.drawImage(L.cv, 0, 0);
-    ctx.restore();
+    return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: coords } };
   };
+  const traceHolders = (lnd: HolderLand, proj: GeoProjection, key: string, dpr: number) => {
+    // a pixel and a half per screen pixel at most: the lines are smoothed after
+    const rr = Math.min(dpr, 1.5);
+    const w = Math.round(size.W * rr);
+    const h = Math.round(size.H * rr);
+    const oc = document.createElement("canvas");
+    oc.width = w;
+    oc.height = h;
+    const o = oc.getContext("2d", { willReadFrequently: true });
+    if (!o) return;
+    o.setTransform(rr, 0, 0, rr, 0, 0);
+    const op = geoPath(proj, o);
+    // each state is drawn a little fat (filled, then edged in its own colour), so a pixel on the line
+    // between two states is covered by one of them, not left half-empty by the smoothing
+    o.lineWidth = 1.5 / rr;
+    o.lineJoin = "round";
+    lnd.feats.forEach((f, i) => {
+      o.beginPath();
+      op(f);
+      o.fillStyle = o.strokeStyle = rasterColor(i);
+      o.fill();
+      o.stroke();
+    });
+    const d = o.getImageData(0, 0, w, h).data;
+    const ids = new Int32Array(w * h);
+    // -1: no state here; a blend of two states' colours (a pixel on the line between them) goes to
+    // a neighbour's state
+    for (let p = 0, q = 0; p < ids.length; p++, q += 4) {
+      if (d[q + 3] !== 255) {
+        ids[p] = -1;
+        continue;
+      }
+      const r0 = LEVEL[d[q]], g0 = LEVEL[d[q + 1]], b0 = LEVEL[d[q + 2]];
+      ids[p] = r0 < 0 || g0 < 0 || b0 < 0 ? -2 : r0 + 7 * g0 + 49 * b0;
+    }
+    for (let p = 0; p < ids.length; p++) {
+      if (ids[p] !== -2) continue;
+      const x = p % w;
+      const near = [x > 0 ? ids[p - 1] : -1, p >= w ? ids[p - w] : -1, x + 1 < w ? ids[p + 1] : -1, p + w < ids.length ? ids[p + w] : -1];
+      ids[p] = near.find((n) => n >= 0) ?? -1;
+    }
+    const inv = (x: number, y: number) => (proj.invert?.([x / rr, y / rr]) as [number, number] | null) ?? null;
+    const chains = gridChains(w, h, (p, q) => {
+      const a = ids[p], b = ids[q];
+      return a !== b && a >= 0 && b >= 0;
+    });
+    hl.current = { key, land: lnd, ids, w, h, inv, lines: toFeature(chains, inv), hover: new Map() };
+  };
+  const holderOutline = (id: string): Feature<Geometry> | null => {
+    const H = hl.current;
+    if (!H || !land || H.land !== land) return null;
+    const hit = H.hover.get(id);
+    if (hit) return hit;
+    const hi = land.ids.indexOf(id);
+    if (hi < 0) return null;
+    const { ids } = H;
+    const f = toFeature(gridChains(H.w, H.h, (p, q) => (ids[p] === hi) !== (ids[q] === hi)), H.inv);
+    H.hover.set(id, f);
+    return f;
+  };
+
+  // ── drawing. Each shape is projected once per view into a path (a flat map's paths are kept for its
+  // zoom and only shifted when it's dragged); the map under the pointer's outline is kept as a
+  // picture, so hovering only draws the outline; the picking canvas is drawn only when the view
+  // changes. Lines between edited states, roads on a globe and the picking canvas wait while the
+  // map moves. ──
+  const refs = useMapRef();
+  const { lang, pinyin, inscription } = usePrefs();
+  const places = !pickMode && (refs.cities || refs.towns) ? getWorldPlaces() : null;
+  const roads = !pickMode && refs.roads ? getWorldRoads() : null;
+  const otherList = useMemo(() => ({ list: feats.filter((f) => !onMap(String(f.properties?.abbr))) }), [feats, onMap]);
+  const shown = useMemo(() => ({ list: mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))) }), [mine, land]);
+  // the land, for the coasts: an edited US map's states (drawn from counties) and the states' own
+  // outlines together, so no hairline of sea shows where the counties and the next country's
+  // outline don't quite meet
+  const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...mine, ...(land?.feats ?? [])] }), [otherLand, otherList, land, mine]);
+  // a new object whenever anything drawn changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const content = useMemo(() => ({}), [run, th, settings, eff, otherLand, otherList, shown, land, detail, pickMode?.chosen, fill, refs, places, roads, lang, pinyin, inscription]);
+  const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
+  const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
+  const over = useRef<HTMLCanvasElement>(null);
+  const pickState = useRef<{ key: string; items: unknown; img: ImageData | null }>({ key: "", items: null, img: null });
+  const movedAt = useRef(0);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const draw = () => {
     frame.current = 0;
     const c = cv.current;
-    if (!c) return;
+    if (!c || (!mine.length && !feats.length)) return;
     const { W, H } = size;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) {
-      c.width = Math.round(W * dpr);
-      c.height = Math.round(H * dpr);
-      c.style.width = `${W}px`;
-      c.style.height = `${H}px`;
+    const proj = projection();
+    const v = view.current!;
+    const flat = mode !== "globe";
+    const moving = !!drag.current?.moved || performance.now() - movedAt.current < 240;
+    const full = Math.min(2, window.devicePixelRatio || 1);
+    // a moving map is drawn at one pixel a point (four times fewer to fill), and sharp once it stops
+    const dpr = moving ? Math.min(full, 1) : full;
+    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    if (c.width !== cw || c.height !== ch) {
+      c.width = cw;
+      c.height = ch;
     }
+    c.style.width = `${W}px`;
+    c.style.height = `${H}px`;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const proj = projection();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const path = geoPath(proj, ctx);
-    const sea = seaColor(th);
-    // the sea, the graticule
-    ctx.beginPath();
-    path(SPHERE);
-    ctx.fillStyle = sea;
-    ctx.fill();
-    ctx.beginPath();
-    path(GRAT);
-    ctx.strokeStyle = th.dark ? "rgba(255,255,255,0.07)" : "rgba(0,40,80,0.08)";
-    ctx.lineWidth = 0.6;
-    ctx.stroke();
-    // land that isn't on this map (unless it's switched off)
-    if (otherLand) {
-      ctx.fillStyle = th.map.fadedTile;
-      for (const f of feats) {
-        if (onMap(String(f.properties?.abbr))) continue;
-        ctx.beginPath();
-        path(f);
-        ctx.fill();
+    const pk = flat ? `f|${v.k}` : `g|${v.k}|${v.rot[0]}|${v.rot[1]}|${W}|${H}`;
+    if (paths.current?.key !== pk) paths.current = { key: pk, proj: flat ? geoMercator().scale(v.k).translate([0, 0]) : proj, map: new Map() };
+    const PP = paths.current;
+    const P = (f: object): Path2D => {
+      let p = PP.map.get(f);
+      if (!p) {
+        const t = new Thin();
+        geoPath(PP.proj, t as unknown as CanvasRenderingContext2D)(f as Feature<Geometry>);
+        p = t.p;
+        PP.map.set(f, p);
       }
-    }
-    // an edited US map: each state's land, filled once
-    if (land)
-      land.ids.forEach((id, i) => {
-        ctx.beginPath();
-        path(land.feats[i]);
-        ctx.fillStyle = entityFill(byId.get(id), run.parties, th) as string;
-        ctx.fill();
-      });
-    // the places on it, by result
-    for (const f of mine) {
-      if (land && STATE_IDS.has(String(f.properties?.abbr))) continue;
-      const id = String(f.properties?.abbr);
-      ctx.beginPath();
-      path(f);
-      const fill = fillOf(id);
-      ctx.fillStyle = fill;
-      ctx.fill();
-    }
-    ctx.beginPath();
-    for (const f of mine) if (!(land && STATE_IDS.has(String(f.properties?.abbr)))) path(f);
-    ctx.strokeStyle = th.map.gap;
-    ctx.lineWidth = 0.6;
-    ctx.stroke();
-    // the edited states' lines (and the hovered one's outline), found where the colours meet
-    const hoverHolder = tip && land?.byId.has(tip.id) ? tip.id : null;
-    if (land && !drag.current?.moved) holderLines(ctx, proj, dpr, hoverHolder);
-    // the open place's precincts (coloured by their district's winner) and its county lines
-    if (detail) {
-      for (const d of detail.cells) {
-        ctx.beginPath();
-        path(d.f);
-        ctx.fillStyle = d.fill;
-        ctx.fill();
-      }
-      ctx.beginPath();
-      for (const d of detail.cells) path(d.f);
-      ctx.strokeStyle = th.map.gap;
-      ctx.globalAlpha = 0.5;
-      ctx.lineWidth = 0.25;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.stroke();
-      ctx.beginPath();
-      for (const f of detail.lines) path(f);
-      ctx.strokeStyle = inkA(th, 0.35);
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
-    }
-    if (tip && !hoverHolder) {
-      const f = pickItems.find((x) => x.id === tip.id)?.f;
-      if (f) {
-        ctx.beginPath();
-        path(f);
-        ctx.strokeStyle = th.c.ink;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-    }
-    if (mode === "globe") {
-      ctx.beginPath();
-      path(SPHERE);
-      ctx.strokeStyle = inkA(th, 0.35);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    // the picking canvas: each place in its own colour
+      return p;
+    };
+    const ox = flat ? v.dx : 0, oy = flat ? v.dy : 0;
+    const scale = flat ? v.k : (Math.min(W, H) / 2 - 8) * v.k;
+    const z = webZoom(scale);
+    const ppd = (scale * Math.PI) / 180;
+    // what's in view: shapes outside it aren't projected at all
+    const cull: Cull = flat
+      ? (() => {
+          const a = proj.invert?.([0, 0]) ?? [-180, 85];
+          const bb = proj.invert?.([W, H]) ?? [180, -85];
+          return { box: [a[0], bb[1], bb[0], a[1]] as [number, number, number, number], center: [0, 0] as [number, number], radius: Math.PI };
+        })()
+      : { box: null, center: [-v.rot[0], -v.rot[1]], radius: Math.hypot(W, H) / 2 >= scale ? Math.PI / 2 : Math.asin(Math.hypot(W, H) / 2 / scale) };
+    const seen = (f: Feature<Geometry>) => inCull(f, cull);
+    /** the shapes in view as one path */
+    const all = (list: readonly Feature<Geometry>[]): Path2D => {
+      const p = new Path2D();
+      for (const f of list) if (seen(f)) p.addPath(P(f));
+      return p;
+    };
+    const vkey = `${mode}|${v.k}|${v.rot[0]}|${v.rot[1]}|${v.dx}|${v.dy}|${W}x${H}`;
+    if (land && !moving && (hl.current?.key !== vkey || hl.current.land !== land)) traceHolders(land, proj, vkey, full);
+    const lines = hl.current && hl.current.land === land ? hl.current.lines : null;
+
+    // the picking canvas: each place in its own colour (drawn once the map stops)
     let pc = pick.current;
     if (!pc) pc = pick.current = document.createElement("canvas");
-    if (pc.width !== W || pc.height !== H) {
-      pc.width = W;
-      pc.height = H;
+    const PS = pickState.current;
+    const pkey = `${pk}|${ox}|${oy}|${W}x${H}`;
+    if (!moving && (PS.key !== pkey || PS.items !== pickItems)) {
+      if (pc.width !== W || pc.height !== H) {
+        pc.width = W;
+        pc.height = H;
+      }
+      const pctx = pc.getContext("2d", { willReadFrequently: true });
+      if (pctx) {
+        pctx.setTransform(1, 0, 0, 1, 0, 0);
+        pctx.clearRect(0, 0, W, H);
+        pctx.setTransform(1, 0, 0, 1, ox, oy);
+        pickItems.forEach((it, i) => {
+          if (!seen(it.f)) return;
+          pctx.fillStyle = encodeId(i);
+          pctx.fill(P(it.f));
+        });
+        PS.key = pkey;
+        PS.items = pickItems;
+        PS.img = null;
+      }
     }
-    const pctx = pc.getContext("2d", { willReadFrequently: true });
-    if (!pctx) return;
-    pctx.setTransform(1, 0, 0, 1, 0, 0);
-    pctx.clearRect(0, 0, W, H);
-    pctx.imageSmoothingEnabled = false;
-    const pp = geoPath(proj, pctx);
-    pickItems.forEach((it, i) => {
-      pctx.beginPath();
-      pp(it.f);
-      pctx.fillStyle = encodeId(i);
-      pctx.fill();
-    });
+
+    // the map: the canvas keeps it, and it's drawn again only when the view or what's on it changes
+    const B = base.current;
+    const bkey = `${pk}|${ox}|${oy}|${cw}x${ch}|${lines ? hl.current!.key : ""}|${moving ? 1 : 0}`;
+    if (B.key !== bkey || B.content !== content) {
+      B.key = bkey;
+      B.content = content;
+      const b = ctx;
+      b.setTransform(1, 0, 0, 1, 0, 0);
+      b.clearRect(0, 0, cw, ch);
+      b.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
+      b.lineJoin = "bevel";
+      const sea = seaColor(th);
+      // the sea, the graticule
+      b.fillStyle = sea;
+      b.fill(P(SPHERE));
+      b.strokeStyle = th.dark ? "rgba(255,255,255,0.07)" : "rgba(0,40,80,0.08)";
+      b.lineWidth = 0.6;
+      b.stroke(P(GRAT));
+      // the coasts in black: the land's outline stroked, then the land as one shape in the sea's colour
+      // over it, so only the half of the line out over the water shows (and none runs between two
+      // places, or along a seam between them)
+      const landPath = all(landList.list);
+      b.strokeStyle = "#000";
+      b.lineWidth = 2 * Math.max(0.6, Math.min(1.4, 0.34 * Math.sqrt(ppd)));
+      b.stroke(landPath);
+      b.fillStyle = sea;
+      b.fill(landPath);
+      // land that isn't on this map (unless it's switched off), as one shape
+      if (otherLand && otherList.list.length) {
+        b.fillStyle = th.map.fadedTile;
+        b.fill(all(otherList.list));
+      }
+      // an edited US map: each state's land, filled once
+      if (land)
+        land.ids.forEach((id, i) => {
+          if (!seen(land.feats[i])) return;
+          b.fillStyle = entityFill(byId.get(id), run.parties, th) as string;
+          b.fill(P(land.feats[i]));
+        });
+      // the places on it, by result
+      for (const f of shown.list) {
+        if (!seen(f)) continue;
+        b.fillStyle = fillOf(String(f.properties?.abbr));
+        b.fill(P(f));
+      }
+      // the open place's precincts (coloured by their district's winner), a path a colour
+      if (detail) {
+        const byFill = new Map<string, Path2D>();
+        for (const d of detail.cells) {
+          const p = byFill.get(d.fill) ?? byFill.set(d.fill, new Path2D()).get(d.fill)!;
+          p.addPath(P(d.f));
+        }
+        for (const [fillC, p] of byFill) {
+          b.fillStyle = fillC;
+          b.fill(p);
+        }
+      }
+      // the lines between places: thin when the whole world is in view, firmer close in
+      const lw = Math.max(0.45, Math.min(1.3, 0.28 * Math.sqrt(ppd)));
+      b.strokeStyle = th.map.gap;
+      b.lineWidth = lw;
+      b.stroke(all(shown.list));
+      // the edited states' lines, traced where their colours meet
+      if (lines) {
+        b.lineJoin = "round";
+        b.lineCap = "round";
+        b.stroke(P(lines));
+        b.lineJoin = "bevel";
+        b.lineCap = "butt";
+      }
+      // the open place's precinct and county lines
+      if (detail && detailSets) {
+        b.globalAlpha = 0.5;
+        b.lineWidth = 0.25;
+        b.stroke(all(detailSets.cells));
+        b.globalAlpha = 1;
+        b.strokeStyle = inkA(th, 0.35);
+        b.lineWidth = 0.7;
+        b.stroke(all(detailSets.lines));
+      }
+      // roads and places, from Natural Earth (the roads wait while a globe turns)
+      const col = { ink: th.c.ink, halo: th.map.halo, dark: th.dark };
+      if (roads && !(moving && !flat)) drawWorldRoads(b, roads, PP.proj, z, cull, col, landPath);
+      if (places) {
+        let onLand: ((x: number, y: number) => boolean) | undefined;
+        if (!otherLand) {
+          const pctx = pc.getContext("2d", { willReadFrequently: true });
+          if (pctx && PS.key === pkey) {
+            PS.img ??= pctx.getImageData(0, 0, W, H);
+            const img = PS.img;
+            onLand = (x, y) => {
+              const px = Math.round(x + ox), py = Math.round(y + oy);
+              return px >= 0 && py >= 0 && px < img.width && py < img.height && img.data[(py * img.width + px) * 4 + 3] >= 250;
+            };
+          }
+        }
+        const vr: [number, number, number, number] = [-ox, -oy, W - ox, H - oy];
+        const marks = worldMarks(places, PP.proj, z, cull, refs, vr, onLand);
+        drawOverlay(b, { roads: null, cities: marks, towns: [], ink: th.c.ink, halo: th.map.halo, dark: th.dark }, 1, vr, undefined, false);
+      }
+      if (mode === "globe") {
+        b.strokeStyle = inkA(th, 0.35);
+        b.lineWidth = 1;
+        b.stroke(P(SPHERE));
+      }
+    }
+
+    // the place under the pointer, outlined in ink on a canvas of its own over the map
+    const oc = over.current;
+    if (!oc) return;
+    const ow = Math.round(W * full), oh = Math.round(H * full);
+    if (oc.width !== ow || oc.height !== oh) {
+      oc.width = ow;
+      oc.height = oh;
+      oc.style.width = `${W}px`;
+      oc.style.height = `${H}px`;
+    }
+    const octx = oc.getContext("2d");
+    if (!octx) return;
+    octx.setTransform(1, 0, 0, 1, 0, 0);
+    octx.clearRect(0, 0, ow, oh);
+    const hoverHolder = tip && land?.byId.has(tip.id) ? tip.id : null;
+    const outline = hoverHolder ? holderOutline(hoverHolder) : tip ? (pickItems.find((x) => x.id === tip.id)?.f ?? null) : null;
+    if (outline) {
+      octx.setTransform(full, 0, 0, full, full * ox, full * oy);
+      octx.lineJoin = "round";
+      octx.strokeStyle = th.c.ink;
+      octx.lineWidth = 2;
+      octx.stroke(P(outline));
+    }
   };
   const schedule = () => {
     if (!frame.current) frame.current = requestAnimationFrame(draw);
@@ -622,7 +721,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     schedule();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   });
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      clearTimeout(settleTimer.current);
+    },
+    [],
+  );
 
   const idAt = (x: number, y: number): string | null => {
     const pctx = pick.current?.getContext("2d", { willReadFrequently: true });
@@ -681,9 +786,15 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
       }
     }
   };
-  const zoomAt = (f: number, x: number, y: number) => {
+  const zoomAt = (f: number, x: number, y: number, live = false) => {
     const v = view.current;
     if (!v) return;
+    // a wheel turning: the slow parts wait until it stops
+    if (live) {
+      movedAt.current = performance.now();
+      clearTimeout(settleTimer.current);
+      settleTimer.current = setTimeout(schedule, 260);
+    }
     if (mode === "globe") v.k = Math.max(0.6, Math.min(60, v.k * f));
     else {
       const k = Math.max(20, Math.min(400000, v.k * f));
@@ -700,7 +811,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
     const wheel = (e: WheelEvent) => {
       e.preventDefault();
       const [x, y] = local(e);
-      zoomAt(Math.exp(-e.deltaY * 0.0015), x, y);
+      zoomAt(Math.exp(-e.deltaY * 0.0015), x, y, true);
     };
     c.addEventListener("wheel", wheel, { passive: false });
     return () => c.removeEventListener("wheel", wheel);
@@ -761,6 +872,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill }: { mode: W
           zoomAt(2, x, y);
         }}
       />
+      <canvas ref={over} aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }} />
       <div className="map-ctl">
         <div className="zoom-btns">
           <button type="button" onClick={() => zoomAt(1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomIn")}>+</button>

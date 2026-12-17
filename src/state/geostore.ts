@@ -569,6 +569,38 @@ export function getWorldGeo(): WorldGeoFeature[] | null {
   return null;
 }
 
+// ── cities, towns and roads for the flat and globe views (public/w/places.json, roads.json;
+// tools/gen-world/reference.py): Natural Earth's, in longitude and latitude ──
+/** [lon×100, lat×100, name, thousands of people, Natural Earth's min zoom ×10, national capital 0/1], most important first */
+export type WorldPlace = [number, number, string, number, number, number];
+/** [class 0 trunk 1 major 2 minor, min zoom ×10, lon×1000, lat×1000, then each step dlon, dlat] */
+export type WorldRoad = number[];
+const worldRef: { places?: WorldPlace[]; roads?: WorldRoad[] } = {};
+const worldRefState = new Map<string, "loading" | "failed">();
+function loadWorldRef(kind: "places" | "roads") {
+  if (worldRef[kind] || worldRefState.has(kind)) return;
+  worldRefState.set(kind, "loading");
+  dataFetch(`w/${kind}.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((o: { c?: WorldPlace[]; r?: WorldRoad[] }) => {
+      if (kind === "places") worldRef.places = o.c ?? [];
+      else worldRef.roads = o.r ?? [];
+      worldRefState.delete(kind);
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => worldRefState.set(kind, "failed"));
+}
+/** The world's cities and towns; starts loading them the first time it's asked. Null until they're in. */
+export function getWorldPlaces(): WorldPlace[] | null {
+  loadWorldRef("places");
+  return worldRef.places ?? null;
+}
+/** The world's roads; starts loading them the first time it's asked. Null until they're in. */
+export function getWorldRoads(): WorldRoad[] | null {
+  loadWorldRef("roads");
+  return worldRef.roads ?? null;
+}
+
 // ── 3.6 Britain's 2024 constituencies (public/w/ukwk.json): each precinct's constituency ──
 // `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland);
 // `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
