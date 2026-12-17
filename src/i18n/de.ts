@@ -1436,7 +1436,7 @@ export const de: Catalog = {
   "up.permission": "Erlauben Sie Electoral Abomination, Apps zu installieren, und tippen Sie dann erneut auf Aktualisieren.",
   "rel.title": "Was neu ist",
   "rel.version": "Sie sind auf Version {version}.",
-  "rel.notes": "Klassische Kartenansicht entfernt\nLand hinzufügen: Land außerhalb der Karte anklicken, um es aufzunehmen\nWeltregierung (Einheitsstaat) und (Jedes Land ein Staat) im Hauptmenü\nFlache Karte und Globus folgen dem Aussehen jedes Themas\nSchärfere Grenzen und schnellere Karten\nFlache Karte und Globus in der nativen Mac-App",
+  "rel.notes": "Die flache Weltkarte geht an den Seiten rundherum\nWeltregierung: keine Linien mehr innerhalb eines Staates\nSchnellere Karten auf Handys\nMac-App: Der Grenzeditor stürzt nicht mehr ab, und bearbeitete Grenzen zeigen sich bis auf den Wahlbezirk",
   "rel.ok": "OK",
   "dl.releases": "Von den GitHub-Releases herunterladen",
   "bd.pick": "Staat wählen",

@@ -1455,7 +1455,7 @@ export const zh: Catalog = {
   "up.permission": "请允许 Electoral Abomination 安装应用，然后再次点按“更新”。",
   "rel.title": "更新说明",
   "rel.version": "你正在使用版本 {version}。",
-  "rel.notes": "移除经典地图视图\n添加土地：点击地图外的土地将其加入\n主菜单新增世界政府（单一）和（每国一州）\n平面地图和地球仪随各主题外观\n更清晰的边界，更快的地图\n原生Mac应用也有平面地图和地球仪",
+  "rel.notes": "平面世界地图左右循环\n世界政府：同一州内不再有边线\n手机上的地图更快\nMac应用：边界编辑器不再崩溃，编辑过的边界细到选区",
   "rel.ok": "好",
   "dl.releases": "从 GitHub 发布页下载",
   "bd.pick": "选择州",

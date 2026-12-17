@@ -1436,7 +1436,7 @@ export const fr: Catalog = {
   "up.permission": "Autorisez Electoral Abomination à installer des applications, puis touchez de nouveau Mettre à jour.",
   "rel.title": "Nouveautés",
   "rel.version": "Vous êtes sur la version {version}.",
-  "rel.notes": "Vue de carte classique retirée\nAjouter des terres : cliquez sur une terre hors de la carte pour l’ajouter\nGouvernement mondial (unitaire) et (chaque pays un État) dans le menu principal\nLes cartes plane et globe suivent l’aspect de chaque thème\nFrontières plus nettes et cartes plus rapides\nCartes plane et globe dans l’app Mac native",
+  "rel.notes": "La carte plane du monde fait le tour par les côtés\nGouvernement mondial : plus de lignes à l’intérieur d’un même État\nCartes plus rapides sur téléphone\nApp Mac : l’éditeur de frontières ne plante plus, et les frontières modifiées s’affichent jusqu’au bureau de vote",
   "rel.ok": "OK",
   "dl.releases": "Télécharger depuis les versions GitHub",
   "bd.pick": "Choisir un État",

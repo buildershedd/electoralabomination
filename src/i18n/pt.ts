@@ -1439,7 +1439,7 @@ export const pt: Catalog = {
   "up.permission": "Permita que o Electoral Abomination instale apps e toque em Atualizar de novo.",
   "rel.title": "Novidades",
   "rel.version": "Você está na versão {version}.",
-  "rel.notes": "Removida a vista de mapa clássica\nAdicionar terra: clique numa terra fora do mapa para a adicionar\nGoverno mundial (unitário) e (cada país um estado) no menu principal\nOs mapas plano e de globo seguem o aspeto de cada tema\nFronteiras mais nítidas e mapas mais rápidos\nMapas plano e de globo na app nativa para Mac",
+  "rel.notes": "O mapa-múndi plano dá a volta pelos lados\nGoverno mundial: sem linhas dentro de um mesmo estado\nMapas mais rápidos nos telemóveis\nApp para Mac: o editor de fronteiras já não falha, e as fronteiras editadas veem-se até à secção de voto",
   "rel.ok": "OK",
   "dl.releases": "Baixar nas versões do GitHub",
   "bd.pick": "Escolher um estado",

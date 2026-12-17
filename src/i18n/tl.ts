@@ -1424,7 +1424,7 @@ export const tl: Catalog = {
   "up.permission": "Payagan ang Electoral Abomination na mag-install ng apps, saka i-tap muli ang I-update.",
   "rel.title": "Ano ang bago",
   "rel.version": "Nasa bersyon {version} ka.",
-  "rel.notes": "Inalis ang Classic na tanaw ng mapa\nMagdagdag ng lupa: i-click ang lupang wala sa mapa para idagdag\nWorld Government (Unitary) at (Bawat Bansa ay Estado) sa main menu\nSinusunod ng flat at globe na mapa ang hitsura ng bawat tema\nMas matalas na hangganan at mas mabilis na mapa\nFlat at globe na mapa sa Mac app",
+  "rel.notes": "Umiikot na sa gilid ang patag na mapa ng mundo\nWorld Government: wala nang linya sa loob ng isang estado\nMas mabilis na mapa sa telepono\nMac app: hindi na nagka-crash ang borders editor, at kita ang binagong hangganan hanggang presinto",
   "rel.ok": "OK",
   "dl.releases": "I-download mula sa mga release sa GitHub",
   "bd.pick": "Pumili ng estado",

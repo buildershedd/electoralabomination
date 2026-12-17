@@ -1441,7 +1441,7 @@ export const jam: Catalog = {
   "up.permission": "Mek Electoral Abomination install app dem, den tap Update again.",
   "rel.title": "Wah new",
   "rel.version": "Yu de pan version {version}.",
-  "rel.notes": "Tek out di Classic map view\nAdd lan: click lan off di map fi put it pon it\nWorld Government (Unitary) an (Every Country a State) inna di main menu\nFlat an globe map dem follow every theme look\nSharper border an faster map\nFlat an globe map inna di Mac app",
+  "rel.notes": "Di flat world map loop roun at di side dem\nWorld Government: no more line inside one state\nFaster map pon phone\nMac app: di borders editor nuh crash again, an edit border show dung to di precinct",
   "rel.ok": "OK",
   "dl.releases": "Download fram di GitHub release dem",
   "bd.pick": "Pik a stiet",

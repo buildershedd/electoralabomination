@@ -1425,7 +1425,7 @@ export const chr: Catalog = {
   "up.permission": "Allow Electoral Abomination to install apps, then tap Update again.",
   "rel.title": "ᎢᏤ",
   "rel.version": "ᎯᎠ ᎠᏓᏁᎸ {version}.",
-  "rel.notes": "Removed Classic map view\nAdd land: click land off the map to put it on\nWorld Government (Unitary) and (Each Country a State) in the main menu\nFlat and globe maps follow each theme's look\nSharper borders and faster maps\nFlat and globe maps in the native Mac app",
+  "rel.notes": "The flat world map loops round at the sides\nWorld Government: no more lines inside one state\nFaster maps on phones\nMac app: the borders editor no longer crashes, and edited borders show down to the precinct",
   "rel.ok": "ᎣᏏᏊ",
   "dl.releases": "GitHub ᎤᏩᏒ ᎠᏓᏅᏖᏍᏗ",
   "bd.pick": "ᎤᎬᏩᏓᏍᏗ ᏑᎦᏑᎲ",
