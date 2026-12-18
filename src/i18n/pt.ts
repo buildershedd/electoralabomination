@@ -666,6 +666,7 @@ export const pt: Catalog = {
   "live.upClose": "As urnas fecharam em {state}",
   "live.upIn": "{state}: {p} do voto esperado já entrou",
   "live.noUpdates": "Nenhum voto chegou ainda.",
+  "live.voice": "Voz",
   "tty.hLive": "acompanhar a apuração em tempo real, como num site de resultados",
   "tty.hMystery": "esconder os resultados até a noite eleitoral acabar",
   "nb.dialog": "Transmissão da noite eleitoral",

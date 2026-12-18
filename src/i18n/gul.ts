@@ -651,6 +651,7 @@ export const gul: Catalog = {
   "live.upClose": "De poll dem done shet inna {state}",
   "live.upIn": "{state}: {p} ob de vote we expect done come in",
   "live.noUpdates": "Een no vote come in yet.",
+  "live.voice": "Voice",
   "tty.hLive": "follow de count inna real time, same as a result website",
   "tty.hMystery": "hide de result dem til lection night done",
   "nb.dialog": "Lection night broadcast",

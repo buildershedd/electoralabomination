@@ -663,6 +663,7 @@ export const he: Catalog = {
   "live.upClose": "הקלפיות נסגרו ב{state}",
   "live.upIn": "{state}: נספרו {p} מהקולות הצפויים",
   "live.noUpdates": "עוד לא הגיעו קולות.",
+  "live.voice": "קול",
   "tty.hLive": "לעקוב אחר הספירה בזמן אמת, כמו באתר תוצאות",
   "tty.hMystery": "להסתיר את התוצאות עד סוף ליל הבחירות",
   "nb.dialog": "שידור ליל הבחירות",

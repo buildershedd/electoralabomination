@@ -663,6 +663,7 @@ export const es: Catalog = {
   "live.upClose": "Han cerrado los colegios en {state}",
   "live.upIn": "{state}: {p} del voto esperado escrutado",
   "live.noUpdates": "Todavía no hay votos.",
+  "live.voice": "Voz",
   "tty.hLive": "seguir el recuento en tiempo real, como en una web de resultados",
   "tty.hMystery": "ocultar los resultados hasta que termine la noche electoral",
   "nb.dialog": "Transmisión de la noche electoral",

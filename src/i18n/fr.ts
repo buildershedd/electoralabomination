@@ -663,6 +663,7 @@ export const fr: Catalog = {
   "live.upClose": "Les bureaux ont fermé : {state}",
   "live.upIn": "{state} : {p} des votes attendus dépouillés",
   "live.noUpdates": "Aucun vote n'est encore arrivé.",
+  "live.voice": "Voix",
   "tty.hLive": "suivre le dépouillement en temps réel, comme sur un site de résultats",
   "tty.hMystery": "cacher les résultats jusqu'à la fin de la soirée électorale",
   "nb.dialog": "Émission de la soirée électorale",

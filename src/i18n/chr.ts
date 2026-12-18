@@ -652,6 +652,7 @@ export const chr: Catalog = {
   "live.upClose": "{state} ᎠᏓᏑᏰᏍᎬ ᎢᎸᎯᏢ ᎠᏍᏚᎢᏍᏔᏅ",
   "live.upIn": "{state}: {p} ᎤᏓᏛᏁᎲ ᎠᏓᏑᏰᏍᎬ ᎤᎷᎯ",
   "live.noUpdates": "Ꮭ ᎠᏓᏑᏰᏍᎬ ᎤᎷᎯ ᎾᏃ.",
+  "live.voice": "ᎧᏃᎩᏍᎩ",
   "tty.hLive": "ᏃᎴ ᎠᏎᏍᏗ ᎠᎩᏛ, ᎤᏓᏛᏁᎲ ᎪᏪᎵ ᎢᏳᏍᏗ",
   "tty.hMystery": "ᎤᏓᏛᏁᎲ ᎠᏕᏬᎢ ᏓᎾᏓᏑᏰᏍᎬ ᏒᏃᏱ ᎠᎩᎶᏍᏗ ᏗᏜ",
   "nb.dialog": "ᏓᎾᏓᏑᏰᏍᎬ ᏒᏃᏱ ᎠᎪᏩᏛᏗ",

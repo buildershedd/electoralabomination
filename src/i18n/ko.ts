@@ -651,6 +651,7 @@ export const ko: Catalog = {
   "live.upClose": "{state} 투표 마감",
   "live.upIn": "{state}: 예상 투표의 {p} 개표",
   "live.noUpdates": "아직 들어온 표가 없습니다.",
+  "live.voice": "음성",
   "tty.hLive": "결과 사이트처럼 개표를 실시간으로 따라가기",
   "tty.hMystery": "선거의 밤이 끝날 때까지 결과 숨기기",
   "nb.dialog": "개표 방송",

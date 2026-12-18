@@ -651,6 +651,7 @@ export const tl: Catalog = {
   "live.upClose": "Nagsara na ang mga presinto sa {state}",
   "live.upIn": "{state}: {p} ng inaasahang boto ang nabilang",
   "live.noUpdates": "Wala pang dumarating na boto.",
+  "live.voice": "Boses",
   "tty.hLive": "sundan ang bilangan nang real time, gaya sa website ng resulta",
   "tty.hMystery": "itago ang resulta hanggang matapos ang gabi ng halalan",
   "nb.dialog": "Gabi ng halalan",

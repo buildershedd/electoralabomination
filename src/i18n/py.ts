@@ -651,6 +651,7 @@ export const py: Catalog = {
   "live.upClose": "{state} de tóu piào zhàn yǐ guān bì",
   "live.upIn": "{state}: yù qī xuǎn piào yǐ jìn rù {p}",
   "live.noUpdates": "Hái méi yǒu xuǎn piào jìn lái.",
+  "live.voice": "Yǔ yīn",
   "tty.hLive": "Xiàng jié guǒ wǎng zhàn nà yàng shí shí gēn zhe jì piào",
   "tty.hMystery": "Xuǎn jǔ zhī yè jié shù qián yǐn cáng jié guǒ",
   "nb.dialog": "Xuǎn jǔ zhī yè zhuǎn bō",

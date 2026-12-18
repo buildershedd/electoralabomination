@@ -728,6 +728,7 @@ html[lang="ja"] { line-break: strict; }
 .live-news.call { font-weight: 700; }
 .live-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .live-ctl button, .live-ctl select { min-height: 34px; padding: 4px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 13.5px/1 var(--font); cursor: pointer; }
+.live-ctl button.live-voice[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .live-ctl button:disabled { opacity: 0.45; cursor: default; }
 .live-ctl label { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 13px; }
 .live-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }

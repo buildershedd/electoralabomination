@@ -663,6 +663,7 @@ export const it: Catalog = {
   "live.upClose": "Seggi chiusi in {state}",
   "live.upIn": "{state}: {p} dei voti attesi scrutinati",
   "live.noUpdates": "Non sono ancora arrivati voti.",
+  "live.voice": "Voce",
   "tty.hLive": "seguire lo spoglio in tempo reale, come su un sito di risultati",
   "tty.hMystery": "nascondere i risultati fino alla fine della notte elettorale",
   "nb.dialog": "Diretta della notte elettorale",

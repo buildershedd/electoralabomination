@@ -664,6 +664,7 @@ export const oe: Catalog = {
   "live.upClose": "Cēosstōwa sindon belocene on {state}",
   "live.upIn": "{state}: {p} þāra wēndra stefna geteald",
   "live.noUpdates": "Nān stefn gīet ne cōm.",
+  "live.voice": "Stefn",
   "tty.hLive": "folga þǣre tellunge on sōþre tīde, swā on ǣfterfylgendra webbe",
   "tty.hMystery": "hȳd þā ǣfterfylgendan oþ þæt sēo cēosniht geendod sīe",
   "nb.dialog": "Cēosnihte sceawung",

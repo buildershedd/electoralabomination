@@ -651,6 +651,7 @@ export const ja: Catalog = {
   "live.upClose": "{state} の投票が締め切られました",
   "live.upIn": "{state}：予想投票数の {p} を開票",
   "live.noUpdates": "まだ票は届いていません。",
+  "live.voice": "音声",
   "tty.hLive": "速報サイトのように開票をリアルタイムで追う",
   "tty.hMystery": "選挙の夜が終わるまで結果を隠す",
   "nb.dialog": "選挙特番",

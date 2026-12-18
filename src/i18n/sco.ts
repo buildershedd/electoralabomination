@@ -667,6 +667,7 @@ export const sco: Catalog = {
   "live.upClose": "Polls hae steekit in {state}",
   "live.upIn": "{state}: {p} o the expectit vote in",
   "live.noUpdates": "Nae votes hae come in yet.",
+  "live.voice": "Voice",
   "tty.hLive": "follae the coont in real time, as on an ootcomes wabsite",
   "tty.hMystery": "hide the ootcomes till walin nicht is owre",
   "nb.dialog": "Walin nicht broadcast",

@@ -682,6 +682,7 @@ export const zh: Catalog = {
   "live.upClose": "{state}的投票站已关闭",
   "live.upIn": "{state}：预期选票已进入{p}",
   "live.noUpdates": "还没有选票进来。",
+  "live.voice": "语音",
   "tty.hLive": "像结果网站那样实时跟着计票",
   "tty.hMystery": "选举之夜结束前隐藏结果",
   "nb.dialog": "选举之夜转播",

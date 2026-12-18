@@ -663,6 +663,7 @@ export const de: Catalog = {
   "live.upClose": "Wahllokale geschlossen in {state}",
   "live.upIn": "{state}: {p} der erwarteten Stimmen ausgezählt",
   "live.noUpdates": "Noch keine Stimmen eingegangen.",
+  "live.voice": "Stimme",
   "tty.hLive": "die Auszählung in Echtzeit verfolgen, wie auf einer Ergebnisseite",
   "tty.hMystery": "die Ergebnisse bis zum Ende der Wahlnacht verbergen",
   "nb.dialog": "Sendung zur Wahlnacht",

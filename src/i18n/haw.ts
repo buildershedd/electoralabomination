@@ -651,6 +651,7 @@ export const haw: Catalog = {
   "live.upClose": "Ua pani ʻia nā wahi koho ma {state}",
   "live.upIn": "{state}: ua helu ʻia ka {p} o nā pāloka i manaʻo ʻia",
   "live.noUpdates": "ʻAʻohe pāloka i hiki mai.",
+  "live.voice": "Leo",
   "tty.hLive": "e hahai i ka helu ʻana i ka manawa maoli, e like me ka pūnaewele hopena",
   "tty.hMystery": "e hūnā i nā hopena a pau ka pō koho pāloka",
   "nb.dialog": "Pō koho pāloka",

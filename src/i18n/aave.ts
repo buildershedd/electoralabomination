@@ -651,6 +651,7 @@ export const aave: Catalog = {
   "live.upClose": "Polls done closed in {state}",
   "live.upIn": "{state}: {p} of the expected vote in",
   "live.noUpdates": "Ain't no votes come in yet.",
+  "live.voice": "Voice",
   "tty.hLive": "follow the count in real time, like on a results website",
   "tty.hMystery": "hide the results till election night over",
   "nb.dialog": "Election night broadcast",

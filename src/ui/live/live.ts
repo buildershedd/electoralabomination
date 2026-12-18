@@ -227,5 +227,11 @@ export function updateText(u: Update, night: Night, settings: Settings, placeNam
   return t("live.upIn", { state: placeName(u.c), p: pct(Math.round(reported(u.c, u.at + 1e-6) * 100), 0) });
 }
 
+/** a batch at high speed would be a new line every moment; calls and closings still get read, up to 30× */
+export function liveLineSpoken(kind: Update["kind"], speed: number): boolean {
+  if (kind === "batch") return speed <= 2;
+  return speed <= 30;
+}
+
 /** the speed as shown in the picker */
 export const speedText = (s: number) => (s === 1 ? t("live.realtime") : `${num(s, 0)}×`);

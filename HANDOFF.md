@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: the website reads live updates
+
+- Real-time mode on the website has a Voice button (on by default, filled in while on). When the news line changes, SpaceXSI (Eve) reads it in the language of the page. The line already on screen when you open real time is not read. A blank ticker still reads the first line that arrives. Batches are skipped above 2×, and calls and poll closings above 30×, so a fast clock does not fire a request every moment. Start over reads the night again.
+- The desktop, Mac and Android apps do not call it. The key stays on the server. If it is missing, the count stays quiet. A deploy from GitHub speaks only when the host has XAI_API_KEY set; it is not in the repo.
+- `live.voice` is in every catalog, including pinyin.
+- This sits on 3.6.2. The publish button is left alone: the owner deployed the site from GitHub to Vercel.
+
 ## 2026-12-17 — Claude: 3.6.2
 
 - Versions bumped like 3.6.1_1 was (npm/desktop/mobile 3.6.2, Android 3.6.2 / 29, RELEASE_VERSION 3.6.2, EAApp/3.6.2, Mac 3.6.2 build 26); 3.6.2 notes in every catalog.

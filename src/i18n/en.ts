@@ -706,6 +706,7 @@ export const en = {
   "live.upClose": "Polls have closed in {state}",
   "live.upIn": "{state}: {p} of the expected vote in",
   "live.noUpdates": "No votes have come in yet.",
+  "live.voice": "Voice",
   "tty.hLive": "follow the count in real time, as on a results website",
   "tty.hMystery": "hide the results until election night is over",
   "nb.dialog": "Election night broadcast",

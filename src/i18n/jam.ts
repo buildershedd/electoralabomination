@@ -668,6 +668,7 @@ export const jam: Catalog = {
   "live.upClose": "Pal dem kluos inna {state}",
   "live.upIn": "{state}: {p} a di vuot wi ekspek kom in",
   "live.noUpdates": "Nuh no vuot kom in yet.",
+  "live.voice": "Vois",
   "tty.hLive": "follo di kount inna riil taim, laik pan wan risolt websait",
   "tty.hMystery": "aid di risolt til ilekshan nait dun",
   "nb.dialog": "Ilekshan nait brodkas",

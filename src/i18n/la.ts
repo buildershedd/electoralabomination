@@ -665,6 +665,7 @@ export const la: Catalog = {
   "live.upClose": "Urnae clausae sunt in {state}",
   "live.upIn": "{state}: {p} suffragiorum exspectatorum numerata",
   "live.noUpdates": "Nulla suffragia adhuc advenerunt.",
+  "live.voice": "Vox",
   "tty.hLive": "numerationem tempore vero sequi, ut in situ eventuum",
   "tty.hMystery": "eventus celare donec nox comitiorum finiatur",
   "nb.dialog": "Nox comitiorum",

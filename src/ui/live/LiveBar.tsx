@@ -1,10 +1,11 @@
 // The strip along the top of the page in real-time mode: live or final, the clock, the latest news,
 // and the controls for the clock.
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { NIGHT_END, type Contest } from "../../engine/night.ts";
 import { t } from "../../i18n/core.ts";
 import { RunCtx } from "../context.ts";
 import { LIVE_SPEEDS, liveClock, liveMinute, nextUpdateAt, restartLive, setLiveSpeed, skipLive, speedText, startLive, stopLive, toggleLivePause, updatesOf, updateText, useLive } from "./live.ts";
+import { liveVoiceOn, onTheWeb, resetLiveVoice, sayLiveUpdate, setLiveVoice, stopLiveVoice } from "./voice.ts";
 
 /** the button beside Watch election night */
 export function LiveButton() {
@@ -22,25 +23,50 @@ export function LiveButton() {
 export function LiveBar() {
   const { live, run, settings } = useContext(RunCtx);
   const c = useLive();
+  const [web, setWeb] = useState(false);
+  const [voice, setVoice] = useState(true);
+  const heard = useRef<string | null>(null);
   const [, setTick] = useState(0);
+  useEffect(() => {
+    setWeb(onTheWeb());
+    setVoice(liveVoiceOn());
+  }, []);
   useEffect(() => {
     if (c.paused) return;
     const id = setInterval(() => setTick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [c.paused]);
   const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e.name])), [run]);
-  if (!live) return null;
-  const { night } = live;
-  const minute = liveMinute(c);
-  const done = minute >= NIGHT_END;
+  const night = live?.night;
+  const minute = live ? liveMinute(c) : 0;
   const placeName = (x: Contest) => (x.district === null ? (byId.get(x.place) ?? x.place) : t("nb.district", { state: byId.get(x.place) ?? x.place, n: x.district + 1 }));
-  const ups = updatesOf(night);
+  const ups = night ? updatesOf(night) : [];
   let last = -1;
   for (let i = 0; i < ups.length && ups[i].at <= minute; i++) last = i;
-  // the latest call stays up a while; otherwise the latest batch
   let shown = last;
   for (let i = last; i >= 0 && minute - ups[i].at < 3; i--) if (ups[i].kind === "call") shown = i;
   const u = shown >= 0 ? ups[shown] : null;
+  const line = u && night ? updateText(u, night, settings, placeName) : "";
+  const lineId = u ? `${u.at}|${u.kind}|${u.c.place}|${u.c.district ?? ""}` : "";
+  useEffect(() => {
+    if (!web || !voice || c.paused) return;
+    // nothing on the ticker yet: remember the blank, so the first line that arrives is read
+    if (!u) {
+      if (heard.current === null) heard.current = "";
+      return;
+    }
+    // the line already on screen when real time opens is not read; the next change is
+    if (heard.current === null) {
+      heard.current = lineId;
+      return;
+    }
+    if (heard.current === lineId) return;
+    heard.current = lineId;
+    sayLiveUpdate(lineId, line, u.kind, c.speed);
+  }, [web, voice, c.paused, c.speed, lineId, line, u]);
+  useEffect(() => () => stopLiveVoice(), []);
+  if (!live || !night) return null;
+  const done = minute >= NIGHT_END;
   return (
     <div className="live-bar" role="region" aria-label={t("live.title")}>
       <span className={`lv-badge${done ? " final" : ""}`}>{done ? t("live.final") : t("live.live")}</span>
@@ -65,7 +91,22 @@ export function LiveBar() {
         <button type="button" onClick={() => skipLive(night)} disabled={nextUpdateAt(night, minute) === null}>
           {t("live.skip")}
         </button>
-        <button type="button" onClick={restartLive}>{t("live.restart")}</button>
+        <button type="button" onClick={() => { heard.current = null; resetLiveVoice(); restartLive(); }}>{t("live.restart")}</button>
+        {web && (
+          <button
+            type="button"
+            className="live-voice"
+            aria-pressed={voice}
+            onClick={() => {
+              const next = !voice;
+              setVoice(next);
+              setLiveVoice(next);
+              if (!next) stopLiveVoice();
+            }}
+          >
+            {t("live.voice")}
+          </button>
+        )}
         <button type="button" onClick={stopLive}>{t("live.leave")}</button>
       </span>
     </div>

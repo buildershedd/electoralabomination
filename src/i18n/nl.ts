@@ -666,6 +666,7 @@ export const nl: Catalog = {
   "live.upClose": "De stembureaus zijn gesloten in {state}",
   "live.upIn": "{state}: {p} van de verwachte stem binnen",
   "live.noUpdates": "Er zijn nog geen stemmen binnengekomen.",
+  "live.voice": "Stem",
   "tty.hLive": "volg de telling in echte tijd, zoals op een uitslagensite",
   "tty.hMystery": "verberg de uitslagen tot de verkiezingsavond voorbij is",
   "nb.dialog": "Uitzending van de verkiezingsavond",
