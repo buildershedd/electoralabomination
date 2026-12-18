@@ -286,6 +286,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const selFeat = !pickMode && !onPlace && selected ? (land?.byId.get(selected) ?? feats.find((f) => f.properties?.abbr === selected)) : undefined;
   const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}|${selFeat ? selected : ""}`;
   const lastFit = useRef("");
+  const autoFit = useRef<{ W: number; H: number } | null>(null);
   if (lastFit.current !== fitKey && mine.length) {
     // land added by a click keeps the view where it is
     if (!adding) view.current = null;
@@ -295,6 +296,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   /** the projection for the current view (made once per draw) */
   const projection = (): GeoProjection => {
     const { W, H } = size;
+    // a view framed by the map itself is framed again when the map's size changes (full screen, a
+    // resized window): going full screen framed it before the new size was in, small in a corner.
+    // Once the map has been dragged or zoomed it stays where it was put
+    if (view.current && autoFit.current && (autoFit.current.W !== W || autoFit.current.H !== H)) view.current = null;
+    if (!view.current) autoFit.current = { W, H };
     // the framing is worked out only when a view starts (not every frame: centroids are slow)
     const framing = () => {
       // frame the region's main body: an overseas place far from the rest (French Guiana for the EU)
@@ -1007,7 +1013,10 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     if (d && v) {
       const mx = e.clientX - d.x;
       const my = e.clientY - d.y;
-      if (Math.abs(mx) + Math.abs(my) > 3) d.moved = true;
+      if (Math.abs(mx) + Math.abs(my) > 3) {
+        d.moved = true;
+        autoFit.current = null;
+      }
       if (d.moved) {
         if (mode === "globe") {
           const k = 90 / ((Math.min(size.W, size.H) / 2) * v.k);
@@ -1047,6 +1056,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
   };
   const zoomAt = (f: number, x: number, y: number, live = false) => {
+    autoFit.current = null;
     const v = view.current;
     if (!v) return;
     // a wheel turning: the slow parts wait until it stops
