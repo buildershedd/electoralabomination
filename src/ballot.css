@@ -1155,6 +1155,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .bd-map .bd-views { position: absolute; z-index: 3; left: 8px; top: 8px; }
 .bd-map .bd-globe-help { position: absolute; z-index: 3; left: 8px; bottom: 8px; max-width: 46ch; margin: 0; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); }
 .bd-map .worldview { height: 100%; }
+.bd-map .worldview[hidden] { display: none !important; }
 
 /* Template elections: a button that opens a gallery of elections, each pictured by its result */
 .eg { position: relative; }

@@ -1518,10 +1518,11 @@ function BordersEditor({ geo }: { geo: GeoData }) {
                 ))}
               </div>
             )}
-          {mode === "states" && globe && (
+          {globe && (
             <>
-              <p className="bd-help bd-globe-help">{t("bd.globeHelp")}</p>
-              <WorldCanvas mode={edView === "flat" ? "flat" : "globe"} editMap={map} holderFill={holderFill} fill={placeFill} onPlace={(id, whole) => {
+              {mode === "states" && <p className="bd-help bd-globe-help">{t("bd.globeHelp")}</p>}
+              {/* kept while the districts show (hidden), so coming back to the states is instant */}
+              <WorldCanvas mode={edView === "flat" ? "flat" : "globe"} hidden={mode !== "states"} editMap={map} holderFill={holderFill} fill={placeFill} onPlace={(id, whole) => {
                 // a click gives the whole place (or with Shift, or the Country tool, its whole country) to the chosen state
                 const country = whole || tool === "country";
                 const ids = country ? (isoOf(id) === "USA" ? ["*US"] : placesOfCountry(countryOfPlace(id))) : [id];

@@ -213,7 +213,7 @@ function addLand(id: string, whole: boolean) {
 const PHONE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
 /** `adding`: a click on land that isn't on the map adds it (shift: its whole country). */
-export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean }) {
+export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding, hidden }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean; hidden?: boolean }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
@@ -241,6 +241,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const el = box.current;
     if (!el) return;
     const measure = () => {
+      // a hidden map (the borders editor's, while it shows districts) keeps its size and its picture:
+      // shown again, it is there at once, drawn again only if something changed meanwhile
+      if (!el.clientWidth && el.closest("[hidden]")) return;
       const W = el.clientWidth || 800;
       // fill the box a theme gives the map (some set its height), else a height from the width; the
       // canvas lies over the box, so its own size never feeds back into the box's
@@ -568,6 +571,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     frame.current = 0;
     const c = cv.current;
     if (!c || (!mine.length && !feats.length)) return;
+    if (hidden) return;
     const { W, H } = size;
     const proj = projection();
     const v = view.current!;
@@ -1151,7 +1155,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   };
 
   return (
-    <div className={`mapview worldview${full ? " wv-full" : ""}`} ref={box} dir="ltr">
+    <div className={`mapview worldview${full ? " wv-full" : ""}`} ref={box} dir="ltr" hidden={hidden}>
       <canvas
         ref={cv}
         role="img"
