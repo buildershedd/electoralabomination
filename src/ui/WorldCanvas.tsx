@@ -44,7 +44,7 @@ import { colorOf, fmt, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
 import { drawOverlay, textureTile } from "./MapView.tsx";
 import { useMapRef } from "./mapref.tsx";
-import { drawWorldRoads, gridChains, Thin, webZoom, worldMarks, type Cull } from "./worldRef.ts";
+import { drawWorldRoads, gridChains, openRings, Thin, webZoom, worldMarks, type Cull } from "./worldRef.ts";
 
 export type WorldMode = "flat" | "globe";
 
@@ -71,7 +71,7 @@ export function borderLines(feats: readonly Feature<Geometry>[], proj: GeoProjec
   const o = oc.getContext("2d", { willReadFrequently: true });
   if (!o) return [];
   o.setTransform(r, 0, 0, r, 0, 0);
-  const op = geoPath(proj, o);
+  const op = geoPath(proj, openRings(o));
   o.lineWidth = 1.5 / r;
   o.lineJoin = "round";
   feats.forEach((f, i) => {
@@ -465,7 +465,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const o = oc.getContext("2d", { willReadFrequently: true });
     if (!o) return;
     o.setTransform(rr, 0, 0, rr, 0, 0);
-    const op = geoPath(proj, o);
+    const op = geoPath(proj, openRings(o));
     // each state is drawn a little fat (filled, then edged in its own colour), so a pixel on the line
     // between two states is covered by one of them, not left half-empty by the smoothing
     o.lineWidth = 1.5 / rr;

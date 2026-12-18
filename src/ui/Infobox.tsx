@@ -24,6 +24,7 @@ import { planPieces } from "./mapdraw.ts";
 import { akMove, hiMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
 import { fitFrame, onMap, placeBox, placeEdge, placeShape, plainPlace } from "./night/maps.ts";
 import { decadeOf } from "../data/decades.ts";
+import { openRings } from "./worldRef.ts";
 
 /** who held the presidency going into each decade's election (the 2030s' isn't known) */
 const INCUMBENT: Record<string, [string, string] | null> = {
@@ -541,7 +542,7 @@ function EditedInfoMap({ run, s }: { run: RunResult; s: Settings }) {
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, W, H);
     const proj = geoAlbersUsa().fitExtent([[4, 4], [W - padR - 4, H - 4]], { type: "FeatureCollection", features: land.feats });
-    const path = geoPath(proj, x);
+    const path = geoPath(proj, openRings(x));
     const byId = new Map(run.entities.map((e) => [e.id, e]));
     const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
     land.ids.forEach((id, i) => {

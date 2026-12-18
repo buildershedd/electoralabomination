@@ -14,9 +14,11 @@ export class Thin {
   p = new Path2D();
   private x = NaN;
   private y = NaN;
+  private x0 = NaN;
+  private y0 = NaN;
   moveTo(x: number, y: number) {
-    this.x = Math.round(x * 4) / 4;
-    this.y = Math.round(y * 4) / 4;
+    this.x = this.x0 = Math.round(x * 4) / 4;
+    this.y = this.y0 = Math.round(y * 4) / 4;
     this.p.moveTo(this.x, this.y);
   }
   lineTo(x: number, y: number) {
@@ -26,13 +28,39 @@ export class Thin {
     this.x = sx;
     this.y = sy;
   }
+  // a line back to the ring's start, not closePath (see openRings)
   closePath() {
-    this.p.closePath();
+    this.lineTo(this.x0, this.y0);
   }
   arc(x: number, y: number, r: number, a0: number, a1: number) {
     this.p.moveTo(x + r, y);
     this.p.arc(x, y, r, a0, a1);
   }
+}
+
+/** A canvas (or Path2D) for d3's geoPath that ends each ring with a line back to its start, not
+ *  closePath: in Chromium closePath takes longer the more the path already holds, so a map drawn as
+ *  one path of thousands of rings took seconds (the main menu's thumbnails, a whole world each,
+ *  froze the app for many seconds at start). Filling closes each ring all the same. */
+export function openRings(c: CanvasPath): CanvasRenderingContext2D {
+  let x0 = 0, y0 = 0;
+  const ctx = {
+    moveTo(x: number, y: number) {
+      x0 = x;
+      y0 = y;
+      c.moveTo(x, y);
+    },
+    lineTo(x: number, y: number) {
+      c.lineTo(x, y);
+    },
+    closePath() {
+      c.lineTo(x0, y0);
+    },
+    arc(x: number, y: number, r: number, a0: number, a1: number, ccw?: boolean) {
+      c.arc(x, y, r, a0, a1, ccw);
+    },
+  };
+  return ctx as unknown as CanvasRenderingContext2D;
 }
 
 /** A projection stream's end that draws lines into a Thin path. */

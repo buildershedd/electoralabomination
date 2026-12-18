@@ -24,6 +24,7 @@ import { chooseRegion } from "./Ballot.tsx";
 import { chooseGov } from "./gov.ts";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
+import { openRings } from "./worldRef.ts";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
 
@@ -107,7 +108,7 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
     const p = geoMercator();
     if ((region === "custom" && !places) || region === "world") p.scale(w / (2 * Math.PI)).translate([w / 2, h * 0.62]);
     else p.fitExtent([[6, 6], [w - 6, h - 6]], fc);
-    const path = geoPath(p, ctx);
+    const path = geoPath(p, openRings(ctx));
     ctx.fillStyle = sea ?? seaColor(th);
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = land ?? th.map.fadedTile;
