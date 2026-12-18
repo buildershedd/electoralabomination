@@ -11,7 +11,7 @@
 // They share the same choices, labels and links.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { geoArea, geoCentroid, geoMercator, geoPath } from "d3-geo";
-import type { Feature, FeatureCollection, Geometry } from "geojson";
+import type { Feature, Geometry } from "geojson";
 import { ENTITIES } from "../data/base.ts";
 import { REGIONS, hasUS, isoOf, regionOf, regionPlaces, setCustomPlaces, type Region } from "../data/regions.ts";
 import { carryPreset } from "../engine/defaults.ts";
@@ -59,10 +59,59 @@ function online(): boolean {
   return !w.eaWindow && !w.eaDesktop && !w.Capacitor?.isNativePlatform?.() && !w.webkit?.messageHandlers?.ea;
 }
 
+const rewoundOf = new WeakMap<object, Feature<Geometry>>();
+/** A world place wound for d3 (kept, so the thumbnails' shapes below are worked out once a session). */
 export function rewound(f: WorldGeoFeature): Feature<Geometry> {
+  const hit = rewoundOf.get(f);
+  if (hit) return hit;
   const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
   const fixed = polys.map((poly) => (geoArea({ type: "Polygon", coordinates: poly }) > 2 * Math.PI ? poly.map((r) => r.slice().reverse()) : poly));
-  return { type: "Feature", properties: { abbr: f.properties.abbr }, geometry: fixed.length === 1 ? { type: "Polygon", coordinates: fixed[0] } : { type: "MultiPolygon", coordinates: fixed } };
+  const out: Feature<Geometry> = { type: "Feature", properties: { abbr: f.properties.abbr }, geometry: fixed.length === 1 ? { type: "Polygon", coordinates: fixed[0] } : { type: "MultiPolygon", coordinates: fixed } };
+  rewoundOf.set(f, out);
+  return out;
+}
+
+// ── the thumbnails' shapes: each place on a Mercator map of scale 1 (x the longitude in radians),
+// projected once; a thumbnail is a scale and a shift of these, so it draws in a few milliseconds
+// instead of projecting the whole world again (the main menu has a dozen or more) ──
+const RAW = geoMercator().scale(1).translate([0, 0]);
+const rawPath = geoPath(RAW);
+type Box = [[number, number], [number, number]];
+type Raw = { p: Path2D; box: Box; c: [number, number]; mid?: [number, number]; parts?: { mid: [number, number]; box: Box }[] };
+const raws = new WeakMap<object, Raw>();
+function rawOf(f: Feature<Geometry>): Raw {
+  let r = raws.get(f);
+  if (!r) {
+    const p = new Path2D();
+    geoPath(RAW, openRings(p))(f);
+    r = { p, box: rawPath.bounds(f) as Box, c: rawPath.centroid(f) as [number, number] };
+    raws.set(f, r);
+  }
+  return r;
+}
+/** a place's middle in longitude and latitude */
+function midOf(f: Feature<Geometry>): [number, number] {
+  const r = rawOf(f);
+  return (r.mid ??= geoCentroid(f) as [number, number]);
+}
+/** a place's polygons each with its middle and its box on the scale-1 map */
+function partsOf(f: Feature<Geometry>): { mid: [number, number]; box: Box }[] {
+  const r = rawOf(f);
+  if (!r.parts) {
+    const g = f.geometry;
+    const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
+    r.parts = polys.map((c) => {
+      const pf: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c } };
+      return { mid: geoCentroid(pf) as [number, number], box: rawPath.bounds(pf) as Box };
+    });
+  }
+  return r.parts;
+}
+/** the shapes as one path on the scale-1 map */
+function joined(list: Feature<Geometry>[]): Path2D {
+  const p = new Path2D();
+  for (const f of list) p.addPath(rawOf(f).p);
+  return p;
 }
 
 /** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint.
@@ -80,61 +129,65 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const on = (id: string) => (places ? places.has(id) : region !== "custom" && ((hasUS(region) && STATE_IDS.has(id)) || regionPlaces(region).has(id)));
-    let mine = feats.filter((f) => on(String(f.properties?.abbr)));
-    // the EU and the US are framed on their main body, not their far-off islands and overseas regions
-    if (region === "eu") mine = mine.filter((f) => !String(f.properties?.abbr).match(/^FR(GP|MQ|GF|RE|YT)$|^ESCN$/));
-    if (region === "usa") mine = mine.filter((f) => !["AK", "HI"].includes(String(f.properties?.abbr)));
-    // frame the main body: places far from the middle of the rest (islands, overseas regions) are drawn, not framed
-    if (mine.length > 3) {
-      const cs = mine.map((f) => geoCentroid(f));
-      const mx = cs.map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
-      const my = cs.map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
-      const near = mine.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 28);
-      if (near.length >= mine.length * 0.6) mine = near;
-      // a place's own far-off pieces (an overseas region inside a country's shape) aren't framed either
-      const parts: Feature<Geometry>[] = [];
-      for (const f of mine) {
-        const g = f.geometry;
-        const polys = g.type === "MultiPolygon" ? g.coordinates : g.type === "Polygon" ? [g.coordinates] : [];
-        for (const c of polys) {
-          const pf: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: c } };
-          const [px, py] = geoCentroid(pf);
-          if (Math.hypot(px - mx, py - my) < 30) parts.push(pf);
-        }
+    const fixed = (region === "custom" && !places) || region === "world";
+    // the scale and shift from the scale-1 map to the picture
+    let k = w / (2 * Math.PI), tx = w / 2, ty = h * 0.62;
+    if (!fixed) {
+      let mine = feats.filter((f) => on(String(f.properties?.abbr)));
+      // the EU and the US are framed on their main body, not their far-off islands and overseas regions
+      if (region === "eu") mine = mine.filter((f) => !String(f.properties?.abbr).match(/^FR(GP|MQ|GF|RE|YT)$|^ESCN$/));
+      if (region === "usa") mine = mine.filter((f) => !["AK", "HI"].includes(String(f.properties?.abbr)));
+      let boxes: Box[] = (mine.length ? mine : feats).map((f) => rawOf(f).box);
+      // frame the main body: places far from the middle of the rest (islands, overseas regions) are drawn, not framed
+      if (mine.length > 3) {
+        const cs = mine.map(midOf);
+        const mx = cs.map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
+        const my = cs.map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
+        const near = mine.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 28);
+        if (near.length >= mine.length * 0.6) mine = near;
+        // a place's own far-off pieces (an overseas region inside a country's shape) aren't framed either
+        const parts: Box[] = [];
+        for (const f of mine) for (const pt of partsOf(f)) if (Math.hypot(pt.mid[0] - mx, pt.mid[1] - my) < 30) parts.push(pt.box);
+        boxes = parts.length ? parts : mine.map((f) => rawOf(f).box);
       }
-      if (parts.length) mine = parts;
+      // as d3's fitExtent: the framed shapes' box into the picture, 6 points in from its edges
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [[a, b], [cc, d]] of boxes) {
+        if (a < x0) x0 = a;
+        if (b < y0) y0 = b;
+        if (cc > x1) x1 = cc;
+        if (d > y1) y1 = d;
+      }
+      if (Number.isFinite(x0) && x1 > x0 && y1 > y0) {
+        const W = w - 12, H = h - 12;
+        k = Math.min(W / (x1 - x0), H / (y1 - y0));
+        tx = 6 + (W - k * (x1 + x0)) / 2;
+        ty = 6 + (H - k * (y1 + y0)) / 2;
+      }
     }
-    const fc: FeatureCollection = { type: "FeatureCollection", features: mine.length ? mine : feats };
-    const p = geoMercator();
-    if ((region === "custom" && !places) || region === "world") p.scale(w / (2 * Math.PI)).translate([w / 2, h * 0.62]);
-    else p.fitExtent([[6, 6], [w - 6, h - 6]], fc);
-    const path = geoPath(p, openRings(ctx));
     ctx.fillStyle = sea ?? seaColor(th);
     ctx.fillRect(0, 0, w, h);
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * tx, dpr * ty);
     ctx.fillStyle = land ?? th.map.fadedTile;
-    ctx.beginPath();
-    for (const f of feats) if (!on(String(f.properties?.abbr))) path(f);
-    ctx.fill();
+    ctx.fill(joined(feats.filter((f) => !on(String(f.properties?.abbr)))));
     if (fills) {
       for (const f of feats) {
         const id = String(f.properties?.abbr);
         if (!on(id)) continue;
-        ctx.beginPath();
-        path(f);
+        const p = rawOf(f).p;
         ctx.fillStyle = ctx.strokeStyle = fills(id) ?? th.map.fadedTile;
-        ctx.lineWidth = 0.5;
-        ctx.fill();
-        ctx.stroke();
+        ctx.lineWidth = 0.5 / k;
+        ctx.fill(p);
+        ctx.stroke(p);
       }
       // the lines between places, then each place's figure where it fits (an infobox's map)
       if (lines) {
         ctx.strokeStyle = lines;
-        ctx.lineWidth = 0.7;
+        ctx.lineWidth = 0.7 / k;
         ctx.lineJoin = "round";
-        ctx.beginPath();
-        for (const f of feats) if (on(String(f.properties?.abbr))) path(f);
-        ctx.stroke();
+        ctx.stroke(joined(feats.filter((f) => on(String(f.properties?.abbr)))));
       }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (labels) {
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -142,10 +195,11 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
           const id = String(f.properties?.abbr);
           const txt = on(id) ? labels(id) : undefined;
           if (!txt) continue;
-          const [[x0, y0], [x1, y1]] = path.bounds(f);
-          const room = Math.min(x1 - x0, y1 - y0);
+          const r = rawOf(f);
+          const [[x0, y0], [x1, y1]] = r.box;
+          const room = Math.min(x1 - x0, y1 - y0) * k;
           if (room < 13) continue;
-          const [cx, cy] = path.centroid(f);
+          const cx = r.c[0] * k + tx, cy = r.c[1] * k + ty;
           const fill = fills(id) ?? "#888";
           const hex = fill.replace("#", "");
           const n = Number.parseInt(hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex.slice(0, 6), 16);
@@ -157,20 +211,20 @@ export function MiniMap({ region, feats, w = 240, h = 130, ink, sea, land, outli
       }
       return;
     }
-    ctx.beginPath();
-    for (const f of feats) if (on(String(f.properties?.abbr))) path(f);
+    const mineAll = joined(feats.filter((f) => on(String(f.properties?.abbr))));
     if (outline) {
       ctx.strokeStyle = ink ?? th.c.ink;
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.lineWidth = 1 / k;
+      ctx.stroke(mineAll);
     } else {
       ctx.fillStyle = ink ?? th.c.focus;
-      ctx.fill();
+      ctx.fill(mineAll);
       // close the hairline seams between neighbouring places
       ctx.strokeStyle = ctx.fillStyle;
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
+      ctx.lineWidth = 0.7 / k;
+      ctx.stroke(mineAll);
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }, [feats, region, th, w, h, ink, sea, land, outline, places, fills, lines, labels]);
   return <canvas ref={cv} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }
