@@ -907,8 +907,12 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       octx.stroke(P(outline));
     }
   };
+  // the frame draws with this render's values, even when it was asked for by an earlier render (a
+  // frame already waiting when the map went full screen drew the old size, and nothing asked again)
+  const drawNow = useRef(draw);
+  drawNow.current = draw;
   const schedule = () => {
-    if (!frame.current) frame.current = requestAnimationFrame(draw);
+    if (!frame.current) frame.current = requestAnimationFrame(() => drawNow.current());
   };
   useEffect(() => {
     schedule();
