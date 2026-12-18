@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: the apps can build with the website voice in the tree
+
+- The offline bundle was importing the website's SpaceXSI function, which needs Node, so the Android and Electron build stopped. `mobile/build-web.mjs` now points that import at a stand-in that stays quiet, the same way picture packs do. The website still uses the real function. The key is not in the app bundle.
+
 ## 2026-12-17 — Grok: the website reads live updates
 
 - Real-time mode on the website has a Voice button (on by default, filled in while on). When the news line changes, SpaceXSI (Eve) reads it in the language of the page. The line already on screen when you open real time is not read. A blank ticker still reads the first line that arrives. Batches are skipped above 2×, and calls and poll closings above 30×, so a fast clock does not fire a request every moment. Start over reads the night again.

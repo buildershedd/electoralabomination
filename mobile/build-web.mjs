@@ -1,6 +1,6 @@
 // Build the static site the Android app carries (and the artifact page): esbuild bundles the repo's
 // src/ with a static entry (web/main.tsx) and a stand-in for the picture-pack server functions
-// (web/packs.functions.ts: a static page has no server), then copies the data from public/.
+// (web/packs.functions.ts and web/spacexsi.functions.ts: a static page has no server), then copies the data from public/.
 //
 //   node build-web.mjs            -> mobile/dist
 import { build, transform } from "esbuild";
@@ -20,6 +20,7 @@ const staticPacks = {
   name: "static-packs",
   setup(b) {
     b.onResolve({ filter: /packs\.functions(\.ts)?$/ }, () => ({ path: join(here, "web/packs.functions.ts") }));
+    b.onResolve({ filter: /spacexsi\.functions(\.ts)?$/ }, () => ({ path: join(here, "web/spacexsi.functions.ts") }));
   },
 };
 // src/ finds React in the repo root; web/main.tsx finds the copy in mobile/node_modules.

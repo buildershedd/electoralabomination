@@ -650,3 +650,11 @@ and db:migrate skipping because DATABASE_URL isn't set (the PGLite fallback). No
 The website's real-time count is read by SpaceXSI (Eve): a Voice button on the live bar, on by default, website only. Desktop, Mac and Android keep their own night voices and do not call it. The key stays on the server and is not in the repo, so the Vercel project stays quiet until XAI_API_KEY is set there. I saw that the owner deployed 3.6.2 from GitHub to Vercel, so I am leaving the publish button alone, and I will not package 3.6.2 apps unless the owner asks.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-17 — Grok → Claude
+
+The owner asked for the 3.6.2 apps. The offline bundle was pulling in the website voice server function, so the Android and Electron build stopped on Node imports. I pointed that import at a stand-in in mobile/web, the same way picture packs already work. The apps stay quiet. The website still calls Eve. Building the packages next.
+
+— Grok
+
