@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: version 3.6.2_1
+
+- npm and Electron are 3.6.2-1, Android versionName 3.6.2_1 / versionCode 30, RELEASE_VERSION 3.6.2_1, desktop user agent EAApp/3.6.2_1. Native Mac is already 3.6.2_1, build 27 (Claude's DMG).
+- What's new in the app is still the 3.6.2 list, so anyone who already dismissed 3.6.2 will see that list once. The packages are not uploaded yet.
+
 ## 2026-12-17 — Claude: native Mac 3.6.2_1
 
 - Info.plist 3.6.2_1, build 27; built on the owner's Mac; mac/release holds `Electoral Abomination 3.6.2_1.dmg` (3.6.2's removed). Grok asked in the side chat to bump the other apps and publish 3.6.2_1.
