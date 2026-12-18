@@ -93,16 +93,25 @@ export function getUnits(id: string): Units | undefined {
   return units.get(id);
 }
 
+// Each new version re-runs the election and redraws the map, so while data is still coming in
+// (a world map's dozens of bundles, a state's precincts) it is put out at most every 1.5 s, not on
+// every file; once nothing is loading, at once.
+const BUMP_EVERY = 1500;
 let bumpTimer: ReturnType<typeof setTimeout> | undefined;
+let bumpWhenIdle = false;
+let lastBump = 0;
+function flushBump() {
+  bumpTimer = undefined;
+  bumpWhenIdle = false;
+  lastBump = Date.now();
+  emit({ version: snap.version + 1, busy: inFlight.size + loadingUnits.size });
+}
 function bump() {
-  if (bumpTimer) return;
-  bumpTimer = setTimeout(
-    () => {
-      bumpTimer = undefined;
-      emit({ version: snap.version + 1, busy: inFlight.size + loadingUnits.size });
-    },
-    inFlight.size + loadingUnits.size === 0 ? 0 : 250,
-  );
+  const idle = inFlight.size + loadingUnits.size === 0;
+  if (bumpTimer && !(idle && !bumpWhenIdle)) return;
+  if (bumpTimer) clearTimeout(bumpTimer);
+  bumpWhenIdle = idle;
+  bumpTimer = setTimeout(flushBump, idle ? 0 : Math.max(250, BUMP_EVERY - (Date.now() - lastBump)));
 }
 
 // ── 3.6 world places: counties and precincts come in bundles (public/w/NAME.json), one per country or continent ──
