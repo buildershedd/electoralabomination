@@ -97,6 +97,51 @@ function rawShares(e: Place, parties: { pos: number[] }[], alpha: number[], vote
   return out;
 }
 
+/** Each voter's distance term for each party at a place (−BETA × weighted squared distance), the
+ *  part of rawShares that doesn't depend on the constants: worked out once, a fit's 50-odd rounds
+ *  only add the constants (the same sums in the same order, so the same numbers as rawShares). */
+function distTerms(e: Place, parties: { pos: number[] }[], voters = VOTERS): Float64Array {
+  const n = parties.length;
+  const out = new Float64Array(voters.length * n);
+  const w0 = weight(e.imp[0]);
+  const w1 = weight(e.imp[1]);
+  const w2 = weight(e.imp[2]);
+  for (let i = 0; i < voters.length; i++) {
+    const v = voters[i];
+    const x0 = e.pos[0] + v[0];
+    const x1 = e.pos[1] + v[1];
+    const x2 = e.pos[2] + v[2];
+    for (let j = 0; j < n; j++) {
+      const p = parties[j].pos;
+      const d = w0 * (x0 - p[0]) ** 2 + w1 * (x1 - p[1]) ** 2 + w2 * (x2 - p[2]) ** 2;
+      out[i * n + j] = -BETA * d;
+    }
+  }
+  return out;
+}
+
+/** rawShares from distTerms */
+function sharesFrom(dt: Float64Array, n: number, alpha: number[]): number[] {
+  const out = new Array(n).fill(0);
+  const u = new Array(n);
+  const m = dt.length / n;
+  for (let i = 0; i < m; i++) {
+    let max = -Infinity;
+    for (let j = 0; j < n; j++) {
+      u[j] = dt[i * n + j] + alpha[j];
+      if (u[j] > max) max = u[j];
+    }
+    let sum = 0;
+    for (let j = 0; j < n; j++) {
+      u[j] = Math.exp(u[j] - max);
+      sum += u[j];
+    }
+    for (let j = 0; j < n; j++) out[j] += u[j] / sum;
+  }
+  for (let j = 0; j < n; j++) out[j] /= m;
+  return out;
+}
+
 export class VoteModel {
   readonly builtins: PartyDef[];
   /** α fitted to 2024, per entity id (US states + DC) */
@@ -140,7 +185,8 @@ export class VoteModel {
     const fit = (e: EntityDef, result: [number, number, number]) => {
       // Targets: D and R from the result; "other" split among minor parties by
       // their relative ideological appeal in this state.
-      const raw = rawShares(e, builtins, ids.map(() => 0));
+      const dt = distTerms(e, builtins);
+      const raw = sharesFrom(dt, ids.length, ids.map(() => 0));
       const minorRaw = minorIdx.reduce((a, j) => a + raw[j], 0);
       // a slate with real shares (seed) weights each minor party by the square of its national
       // result, so the year's third-party vote goes to the party that really won it
@@ -153,7 +199,7 @@ export class VoteModel {
       });
       const alpha = ids.map(() => 0);
       for (let it = 0; it < 200; it++) {
-        const s = rawShares(e, builtins, alpha);
+        const s = sharesFrom(dt, ids.length, alpha);
         let err = 0;
         for (let j = 0; j < ids.length; j++) {
           const t = Math.max(target[j], 1e-6);
@@ -202,12 +248,13 @@ export class VoteModel {
     // re-placed on the D–R line by its lean
     const ideo = ids.map((id) => (DEFAULT_MAJORS.has(id) ? 0 : -3));
     const placed = entities.filter((e) => leanOf(e) !== null);
+    // only the states count toward the national totals here; every place is placed after the fit
+    const placedStates = placed.filter((e) => e.kind === "state");
     for (let it = 0; it < 40; it++) {
       const tot = ids.map(() => 0);
-      for (const e of placed) {
+      for (const e of placedStates) {
         const pos = this.placeOnLine(e, leanOf(e)!, ideo);
-        this.ideoPos.set(e.id, pos);
-        if (e.kind === "state") rawShares({ pos, imp: e.imp }, builtins, ideo).forEach((v, j) => (tot[j] += v * e.pop));
+        rawShares({ pos, imp: e.imp }, builtins, ideo).forEach((v, j) => (tot[j] += v * e.pop));
       }
       let err = 0;
       for (const j of minorIdx) {
