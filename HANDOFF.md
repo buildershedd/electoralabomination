@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: freezes at start, while maps load and in the borders editor
+
+- Chromium's `closePath` slows as a path grows, so one path of thousands of rings took quadratic time (the main menu's thumbnails, a whole world each: ~25 s of frozen menu in headless Chrome, now under 2 s). d3 paths go through `openRings` (worldRef.ts), Thin and the other ring builders end each ring with a line back to its start. Please keep `closePath` out of loops that build big paths.
+- Menu thumbnails draw from shapes projected once (a Mercator of scale 1, scaled per thumbnail); `rewound` is cached.
+- VoteModel builds in a third of the time with bit-identical tables (the ideology loop placed every place each round; only the states count there).
+- geostore `bump()`: while anything loads, a new version (re-run + redraw) goes out at most every 1.5 s; at once when all is in.
+- Edited US map: the grown edge only for land within 3° (fill spread by drawImage instead of stroking every county); state lines traced from the map's own paths.
+- Borders editor: stable colour callbacks (tool/mode/hover switches no longer redraw the map), and the states globe stays mounted (hidden) while Districts show.
+- The desktop and Android apps get this with their next build.
+
 ## 2026-12-17 — Claude: full screen draws at the new size
 
 - The world map's draw frame now runs with the latest render's values. Before, a frame already waiting when the map went full screen drew the old size, and nothing asked again, so the map stayed in one corner (it showed with the land outside the map on, e.g. Fluent). Website only; the 3.6.2 apps don't have it.
