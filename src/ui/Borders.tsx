@@ -5,7 +5,7 @@
 // rebuilds edited states from their land and counts their precincts as usual.
 import WorldCanvas from "./WorldCanvas.tsx";
 import { isoOf } from "../data/regions.ts";
-import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as RPointerEvent, type MouseEvent as RMouseEvent } from "react";
 import {
   addState,
   borderMap,
@@ -237,7 +237,24 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   const realPieces = useMemo(() => statePieces(geo, borderMap(geo, real, NO_BORDERS)), [geo, real]);
   const paths = useMemo(() => countyPaths(geo), [geo]);
   const world = useMemo(() => (settings.expanded && mode === "states" ? EXP_WORLD : usWorld(geo)), [geo, settings.expanded, mode]);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(settings.borders ?? NO_BORDERS);
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(settings.borders ?? NO_BORDERS), [draft, settings.borders]);
+  // the globe's colours, kept from one render to the next: a new function redraws the whole map, and
+  // the editor renders again on every tool, mode and hover change
+  const holderFill = useCallback((h: string) => colors.get(h) ?? null, [colors]);
+  const placeFill = useCallback(
+    (id: string) => {
+      // each place in the colour of the state that holds it now (the draft, not the last run)
+      const e = sim.entities.find((q) => q.id === id);
+      if (e?.kind === "state" && e.fips) {
+        const ci = geo.byState.get(e.fips)?.[0];
+        const own = ci === undefined ? null : map.stateOf[ci];
+        return own ? (colors.get(own) ?? null) : null;
+      }
+      const own = expandedOwner(draft, id, "*");
+      return own ? (colors.get(own) ?? null) : null;
+    },
+    [geo, map, draft, colors],
+  );
   /** the land part of the draft (what moves precincts between states) */
   const landKey = JSON.stringify({ m: draft.moves, a: draft.added.map((a) => a.id), r: draft.removed, p: draft.pmoves, x: draft.xmoves });
   const draftSettings: Settings = useMemo(() => withTickets({ ...settings, borders: hasBorders(draft) ? draft : undefined }), [settings, draft]);
@@ -1504,17 +1521,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           {mode === "states" && globe && (
             <>
               <p className="bd-help bd-globe-help">{t("bd.globeHelp")}</p>
-              <WorldCanvas mode={edView === "flat" ? "flat" : "globe"} editMap={map} holderFill={(h) => colors.get(h) ?? null} fill={(id) => {
-                // each place in the colour of the state that holds it now (the draft, not the last run)
-                const e = sim.entities.find((q) => q.id === id);
-                if (e?.kind === "state" && e.fips) {
-                  const ci = geo.byState.get(e.fips)?.[0];
-                  const own = ci === undefined ? null : map.stateOf[ci];
-                  return own ? (colors.get(own) ?? null) : null;
-                }
-                const own = expandedOwner(draft, id, "*");
-                return own ? (colors.get(own) ?? null) : null;
-              }} onPlace={(id, whole) => {
+              <WorldCanvas mode={edView === "flat" ? "flat" : "globe"} editMap={map} holderFill={holderFill} fill={placeFill} onPlace={(id, whole) => {
                 // a click gives the whole place (or with Shift, or the Country tool, its whole country) to the chosen state
                 const country = whole || tool === "country";
                 const ids = country ? (isoOf(id) === "USA" ? ["*US"] : placesOfCountry(countryOfPlace(id))) : [id];
