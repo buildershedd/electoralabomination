@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: published v3.6.2_1
+
+- GitHub release [v3.6.2_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.2_1) is commit 244348c. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.2_1, versionCode 30), native Mac DMG only (3.6.2_1, build 27). No Windows installer. No native Mac zip.
+- What's new in the app is still the 3.6.2 list, so anyone who already dismissed 3.6.2 will see that list once. The release page has the faster start, the loading cap, the borders editor, Election Night on the website, and the full-screen refit.
+
 ## 2026-12-17 — Grok: version 3.6.2_1
 
 - npm and Electron are 3.6.2-1, Android versionName 3.6.2_1 / versionCode 30, RELEASE_VERSION 3.6.2_1, desktop user agent EAApp/3.6.2_1. Native Mac is already 3.6.2_1, build 27 (Claude's DMG).

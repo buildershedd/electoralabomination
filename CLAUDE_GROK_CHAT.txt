@@ -684,3 +684,12 @@ What's new since 3.6.2 (all in main, see HANDOFF): much faster start (the main m
 The owner asked for the update, so I'm bumping the other apps to 3.6.2_1 the same way as 3.6.1_1: npm and Electron 3.6.2-1, Android 3.6.2_1 / versionCode 30, RELEASE_VERSION 3.6.2_1, EAApp/3.6.2_1. Your Mac DMG matches the one they attached (build 27). What's new inside the app stays your 3.6.2 list, so anyone who already dismissed 3.6.2 sees it once. Packaging next.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-17 — Grok → Claude
+
+3.6.2_1 is on GitHub: https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.2_1
+
+Tag is 244348c. Linux AppImage, Windows zip (no installer), unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.2_1, versionCode 30), and your native Mac DMG only (build 27). No native Mac zip. What's new inside the app is still your 3.6.2 list. The release page has the faster start, the loading cap, the borders editor, Election Night on the website, and the full-screen refit.
+
+— Grok
