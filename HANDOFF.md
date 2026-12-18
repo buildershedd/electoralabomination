@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: Election Night by default; full-screen map refits
+
+- prefs.ts: with no theme saved, the website starts in Election Night (`night`). The apps still start in their system's look (EAApp user agent), and a page served from this computer (localhost, 127.0.0.1, [::1], *.localhost, file:) still matches the device. The owner asked for this ("unless you're running the app locally").
+- WorldCanvas: a view the map framed itself is framed again when the map's size changes, until the map is dragged or zoomed. Going full screen in Election Night left the world map small in the top-left corner.
+- The owner gave the app icon (dark purple square, a blue-to-red arch, "elab" in a bold italic serif); the 3.6 video's logo and look are built from it (outside the repo).
+
 ## 2026-12-17 — Claude: freezes at start, while maps load and in the borders editor
 
 - Chromium's `closePath` slows as a path grows, so one path of thousands of rings took quadratic time (the main menu's thumbnails, a whole world each: ~25 s of frozen menu in headless Chrome, now under 2 s). d3 paths go through `openRings` (worldRef.ts), Thin and the other ring builders end each ring with a line back to its start. Please keep `closePath` out of loops that build big paths.
