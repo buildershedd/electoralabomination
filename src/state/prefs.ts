@@ -24,6 +24,17 @@ export interface Prefs {
 }
 const KEY = "ea-prefs";
 
+/** the page is served from this computer (a dev server, a preview, a file), not the website */
+function runsLocally(): boolean {
+  try {
+    if (location.protocol === "file:") return true;
+    const h = location.hostname;
+    return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h === "::1" || h === "0.0.0.0" || h.endsWith(".localhost") || h === "";
+  } catch {
+    return true;
+  }
+}
+
 function read(): Prefs {
   let saved: Partial<Prefs> = {};
   try {
@@ -52,8 +63,9 @@ function read(): Prefs {
     zhNum: saved.zhNum === true,
     inscription: saved.inscription !== false,
     // the apps start in their system's own look (Android Material You, Windows Fluent, Linux
-    // Libadwaita, macOS Liquid Glass), light or dark as the device is; the website, "Match device"
-    theme: isThemePick(saved.theme) ? saved.theme : (systemTheme() ?? "auto"),
+    // Libadwaita, macOS Liquid Glass), light or dark as the device is; the website in Election Night;
+    // run locally (a dev server, a file), "Match device"
+    theme: isThemePick(saved.theme) ? saved.theme : (systemTheme() ?? (runsLocally() ? "auto" : "night")),
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
     mapView: saved.mapView === "globe" ? "globe" : "flat",
