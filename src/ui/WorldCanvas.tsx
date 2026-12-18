@@ -141,20 +141,43 @@ function lite(f: Feature<Geometry>): Feature<Geometry> {
 
 /** Each shape's extent, for leaving out what's out of view: its box of longitude and latitude, and a
  *  cap round its middle that holds it (for the globe). */
-const extents = new WeakMap<object, { box: [number, number, number, number] | null; mid: [number, number]; rad: number }>();
-function inCull(f: Feature<Geometry>, cull: Cull): boolean {
+type Extent = { box: [number, number, number, number] | null; bounds: [[number, number], [number, number]]; mid: [number, number]; rad: number };
+const extents = new WeakMap<object, Extent>();
+function extentOf(f: Feature<Geometry>): Extent {
   let e = extents.get(f);
   if (!e) {
-    const [[x0, y0], [x1, y1]] = geoBounds(f);
+    const bounds = geoBounds(f) as [[number, number], [number, number]];
+    const [[x0, y0], [x1, y1]] = bounds;
     const mid = geoCentroid(f) as [number, number];
     let rad = 0;
     const corners: [number, number][] = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]];
     for (const p of corners) rad = Math.max(rad, geoDistance(mid, p));
     // a shape across the date line has its box the other way round: always drawn on a flat map
     const wide = x1 < x0 || x1 - x0 > 170 || !Number.isFinite(rad);
-    e = { box: x1 >= x0 ? [x0, y0, x1, y1] : null, mid, rad: wide ? Math.PI : rad * 1.1 + 0.02 };
+    e = { box: x1 >= x0 ? [x0, y0, x1, y1] : null, bounds, mid, rad: wide ? Math.PI : rad * 1.1 + 0.02 };
     extents.set(f, e);
   }
+  return e;
+}
+/** a shape's longitudes as one or two spans (two when its box runs across the date line) */
+function lonSpans(e: Extent): [number, number][] {
+  const [[x0], [x1]] = e.bounds;
+  return x1 >= x0 ? [[x0, x1]] : [[x0, 180], [-180, x1]];
+}
+/** the shapes of `others` that come within `m` degrees of any of `of` (by their boxes) */
+function nearShapes(others: readonly Feature<Geometry>[], of: readonly Feature<Geometry>[], m: number): Feature<Geometry>[] {
+  const boxes = of.map(extentOf).filter((e) => Number.isFinite(e.bounds[0][0]));
+  return others.filter((f) => {
+    const e = extentOf(f);
+    if (!Number.isFinite(e.bounds[0][0])) return true;
+    return boxes.some((o) => {
+      if (e.bounds[1][1] < o.bounds[0][1] - m || e.bounds[0][1] > o.bounds[1][1] + m) return false;
+      return lonSpans(e).some(([a, b]) => lonSpans(o).some(([c, d]) => b >= c - m && a <= d + m));
+    });
+  });
+}
+function inCull(f: Feature<Geometry>, cull: Cull): boolean {
+  const e = extentOf(f);
   if (cull.box) {
     if (!e.box) return true;
     const [a, b, c, d] = cull.box;
@@ -535,6 +558,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
   const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
   const growCanvas = useRef<HTMLCanvasElement | null>(null);
+  const maskCanvas = useRef<HTMLCanvasElement | null>(null);
+  const nearCache = useRef<{ land: unknown; other: unknown; list: Feature<Geometry>[] }>({ land: null, other: null, list: [] });
   const over = useRef<HTMLCanvasElement>(null);
   const pickState = useRef<{ key: string; items: unknown; img: ImageData | null }>({ key: "", items: null, img: null });
   const movedAt = useRef(0);
@@ -685,6 +710,14 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       // hairline between them closes
       const grow = land && otherLand && otherList.list.length ? 1.5 : 0;
       const otherPath = otherLand && otherList.list.length ? all(otherList.list) : null;
+      // only the other land near the edited map can meet it (the US: Canada, Mexico, Cuba and the
+      // like), so only that is grown, not every country in the world
+      let near: Feature<Geometry>[] = [];
+      if (grow && land) {
+        const NC = nearCache.current;
+        if (NC.land !== land || NC.other !== otherList) nearCache.current = { land, other: otherList, list: nearShapes(otherList.list, land.feats, 3) };
+        near = nearCache.current.list;
+      }
       // the theme's shadow or glow under the land (not while moving: blur is slow)
       if (look?.shadow && !moving) {
         b.save();
@@ -706,13 +739,16 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         b.fillStyle = th.map.fadedTile;
         b.fill(otherPath);
       }
-      if (grow && otherPath && land) {
+      const nearPath = near.length ? all(near) : null;
+      if (grow && nearPath && land) {
         // the grown edge, drawn on a canvas of its own and kept only within a few pixels of the map
         const g = (growCanvas.current ??= document.createElement("canvas"));
-        if (g.width !== cw || g.height !== ch) {
-          g.width = cw;
-          g.height = ch;
-        }
+        const mk = (maskCanvas.current ??= document.createElement("canvas"));
+        for (const c of [g, mk])
+          if (c.width !== cw || c.height !== ch) {
+            c.width = cw;
+            c.height = ch;
+          }
         const gx = g.getContext("2d")!;
         gx.setTransform(1, 0, 0, 1, 0, 0);
         gx.globalCompositeOperation = "source-over";
@@ -721,20 +757,39 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         gx.lineJoin = "bevel";
         gx.strokeStyle = coastC;
         gx.lineWidth = coastW + 2 * grow;
-        gx.stroke(otherPath);
+        gx.stroke(nearPath);
         gx.strokeStyle = th.map.fadedTile;
         gx.lineWidth = 2 * grow;
-        gx.stroke(otherPath);
+        gx.stroke(nearPath);
         gx.fillStyle = th.map.fadedTile;
-        gx.fill(otherPath);
+        gx.fill(nearPath);
         // the edited map's own land in the sea's colour, as on the map, so the grown coast doesn't
         // run over it
+        const landAll = all(land.feats);
         gx.fillStyle = sea;
-        gx.fill(all(land.feats));
+        gx.fill(landAll);
+        // what's kept: the edited land spread out by the grown width and the coast. It is spread by
+        // drawing its fill over itself shifted by 1, 2, 4… pixels each way (a stroke of every county's
+        // edge took far longer); its own inside is filled over by the states just after
+        const mx = mk.getContext("2d")!;
+        mx.setTransform(1, 0, 0, 1, 0, 0);
+        mx.globalCompositeOperation = "source-over";
+        mx.clearRect(0, 0, cw, ch);
+        mx.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
+        mx.fillStyle = "#000";
+        mx.fill(landAll);
+        mx.setTransform(1, 0, 0, 1, 0, 0);
+        const R = Math.ceil((grow + coastW + 1) * dpr);
+        for (const [sx, sy] of [[1, 0], [0, 1]] as const)
+          for (let done = 0, step = 1; done < R; step *= 2) {
+            const d = Math.min(step, R - done);
+            mx.drawImage(mk, d * sx, d * sy);
+            mx.drawImage(mk, -d * sx, -d * sy);
+            done += d;
+          }
+        gx.setTransform(1, 0, 0, 1, 0, 0);
         gx.globalCompositeOperation = "destination-in";
-        gx.strokeStyle = "#000";
-        gx.lineWidth = 2 * (grow + coastW + 1);
-        gx.stroke(all(land.feats));
+        gx.drawImage(mk, 0, 0);
         gx.globalCompositeOperation = "source-over";
         b.setTransform(1, 0, 0, 1, 0, 0);
         b.drawImage(g, 0, 0);
