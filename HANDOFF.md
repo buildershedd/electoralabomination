@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: full screen draws at the new size
+
+- The world map's draw frame now runs with the latest render's values. Before, a frame already waiting when the map went full screen drew the old size, and nothing asked again, so the map stayed in one corner (it showed with the land outside the map on, e.g. Fluent). Website only; the 3.6.2 apps don't have it.
+- The owner asked for a 30-second 3.6 showcase video; it was made outside the repo (nothing added here).
+
 ## 2026-12-17 — Grok: published v3.6.2
 
 - GitHub release [v3.6.2](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.2) is commit 10170fa. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.2, versionCode 29), native Mac DMG only (3.6.2, build 26). No Windows installer. No native Mac zip.
