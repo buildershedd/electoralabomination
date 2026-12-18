@@ -4,6 +4,9 @@ import type { GeoData, Polygon, Ring } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
 import { mesh } from "../engine/topojson.ts";
 
+/** The polygons as a path (added to `into` if given). Each ring ends with a line back to its start,
+ *  not closePath: in Chromium closePath takes longer the more the path holds, and a district's
+ *  path gathers thousands of rings. */
 export function polysPath(polys: Polygon[], into?: Path2D): Path2D {
   const p = into ?? new Path2D();
   for (const poly of polys)
@@ -11,7 +14,7 @@ export function polysPath(polys: Polygon[], into?: Path2D): Path2D {
       if (r.length < 3) continue;
       p.moveTo(r[0][0], r[0][1]);
       for (let i = 1; i < r.length; i++) p.lineTo(r[i][0], r[i][1]);
-      p.closePath();
+      p.lineTo(r[0][0], r[0][1]);
     }
   return p;
 }

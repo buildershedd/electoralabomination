@@ -407,7 +407,7 @@ export function getShapes(abbr: string): Path2D[] | null {
               if (r.length < 3) continue;
               p.moveTo(r[0][0], r[0][1]);
               for (let i = 1; i < r.length; i++) p.lineTo(r[i][0], r[i][1]);
-              p.closePath();
+              p.lineTo(r[0][0], r[0][1]);
             }
           return p;
         });
@@ -438,7 +438,8 @@ function ringsPath(rings: number[][]): Path2D {
     if (ring.length < 6) continue;
     p.moveTo(ring[0] / 10, ring[1] / 10);
     for (let i = 2; i < ring.length; i += 2) p.lineTo(ring[i] / 10, ring[i + 1] / 10);
-    p.closePath();
+    // a line back to the start, not closePath: Chromium's closePath slows as the path grows
+    p.lineTo(ring[0] / 10, ring[1] / 10);
   }
   return p;
 }

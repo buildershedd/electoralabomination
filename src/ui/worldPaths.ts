@@ -22,16 +22,22 @@ export function outlinePath(f: WorldGeoFeature): { path: Path2D; bbox: [number, 
   const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
   for (const poly of polys)
     for (const ring of poly) {
+      // the ring ends with a line back to its start, not closePath (slow on a path of many rings)
+      let sx = 0, sy = 0;
       ring.forEach(([lon, lat], i) => {
         const [x, y] = eeXY(lon, lat);
         if (i) path.lineTo(x, y);
-        else path.moveTo(x, y);
+        else {
+          path.moveTo(x, y);
+          sx = x;
+          sy = y;
+        }
         if (x < x0) x0 = x;
         if (y < y0) y0 = y;
         if (x > x1) x1 = x;
         if (y > y1) y1 = y;
       });
-      path.closePath();
+      if (ring.length) path.lineTo(sx, sy);
     }
   return { path, bbox: [x0, y0, x1, y1] };
 }

@@ -302,7 +302,8 @@ export const EXP = XMAP.places.map((p) => {
       if (x > x1) x1 = x;
       if (y > y1) y1 = y;
     }
-    if (HAS_PATH) path.closePath();
+    // a line back to the start, not closePath (Chromium's closePath slows as the path grows)
+    if (HAS_PATH && r.length >= 2) path.lineTo(r[0] / 10, r[1] / 10);
   }
   return { id: p.id, path, bbox: [x0, y0, x1, y1] as Rect, world: false };
 });
@@ -564,9 +565,10 @@ function pointDistrictItems(plan: Plan, fill: (d: number) => MapItem["fill"]): M
         path = new Path2D();
         merged.set(d, path);
       }
+      // a line back to the start, not closePath (slow on a path of many cells: see polysPath)
       path.moveTo(cell[0][0], cell[0][1]);
       for (let k = 1; k < cell.length; k++) path.lineTo(cell[k][0], cell[k][1]);
-      path.closePath();
+      path.lineTo(cell[0][0], cell[0][1]);
     }
     return [...merged].map(([d, path]) => ({ path, id: DETAIL0 + d, fill: fill(d) }));
   } catch {
