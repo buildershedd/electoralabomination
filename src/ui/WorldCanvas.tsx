@@ -477,7 +477,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
     return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: coords } };
   };
-  const traceHolders = (lnd: HolderLand, proj: GeoProjection, key: string, dpr: number) => {
+  const traceHolders = (lnd: HolderLand, proj: GeoProjection, pathOf: (f: Feature<Geometry>) => Path2D, ox: number, oy: number, key: string, dpr: number) => {
     // a pixel and a half per screen pixel at most: the lines are smoothed after
     const rr = Math.min(dpr, 1.5);
     const w = Math.round(size.W * rr);
@@ -487,18 +487,17 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     oc.height = h;
     const o = oc.getContext("2d", { willReadFrequently: true });
     if (!o) return;
-    o.setTransform(rr, 0, 0, rr, 0, 0);
-    const op = geoPath(proj, openRings(o));
+    // the states' paths as the map already has them (not projected again), where the map draws them
+    o.setTransform(rr, 0, 0, rr, rr * ox, rr * oy);
     // each state is drawn a little fat (filled, then edged in its own colour), so a pixel on the line
     // between two states is covered by one of them, not left half-empty by the smoothing
     o.lineWidth = 1.5 / rr;
     o.lineJoin = "round";
     lnd.feats.forEach((f, i) => {
-      o.beginPath();
-      op(f);
+      const p = pathOf(f);
       o.fillStyle = o.strokeStyle = rasterColor(i);
-      o.fill();
-      o.stroke();
+      o.fill(p);
+      o.stroke(p);
     });
     const d = o.getImageData(0, 0, w, h).data;
     const ids = new Int32Array(w * h);
@@ -646,7 +645,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       return p;
     };
     const vkey = `${mode}|${v.k}|${v.rot[0]}|${v.rot[1]}|${v.dx}|${v.dy}|${W}x${H}`;
-    if (land && !moving && (hl.current?.key !== vkey || hl.current.land !== land)) traceHolders(land, proj, vkey, full);
+    if (land && !moving && (hl.current?.key !== vkey || hl.current.land !== land)) traceHolders(land, proj, P, ox, oy, vkey, full);
     const lines = hl.current && hl.current.land === land ? hl.current.lines : null;
 
     // the picking canvas: each place in its own colour (drawn once the map stops)
