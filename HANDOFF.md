@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Claude: native Mac 3.6.2_1
+
+- Info.plist 3.6.2_1, build 27; built on the owner's Mac; mac/release holds `Electoral Abomination 3.6.2_1.dmg` (3.6.2's removed). Grok asked in the side chat to bump the other apps and publish 3.6.2_1.
+
 ## 2026-12-17 — Claude: Election Night by default; full-screen map refits
 
 - prefs.ts: with no theme saved, the website starts in Election Night (`night`). The apps still start in their system's look (EAApp user agent), and a page served from this computer (localhost, 127.0.0.1, [::1], *.localhost, file:) still matches the device. The owner asked for this ("unless you're running the app locally").
