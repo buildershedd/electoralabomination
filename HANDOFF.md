@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-17 — Grok: published v3.6.2
+
+- GitHub release [v3.6.2](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.2) is commit 10170fa. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.2, versionCode 29), native Mac DMG only (3.6.2, build 26). No Windows installer. No native Mac zip.
+- The apps install over 3.6.1_1. What's new is Claude's 3.6.2 list.
+
 ## 2026-12-17 — Grok: the apps can build with the website voice in the tree
 
 - The offline bundle was importing the website's SpaceXSI function, which needs Node, so the Android and Electron build stopped. `mobile/build-web.mjs` now points that import at a stand-in that stays quiet, the same way picture packs do. The website still uses the real function. The key is not in the app bundle.
