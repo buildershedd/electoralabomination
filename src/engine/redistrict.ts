@@ -299,9 +299,17 @@ const tolFor = (c: Ctx, k: number) => (k === 1 ? c.tolLeaf : Math.max(0.003, (c.
  * most even split wins.
  */
 function bisect(c: Ctx, nodes: Int32Array, edges: Int32Array, k: number, balanceOnly = false, maxPhase = 5): Cut | null {
+  const run = bisector(c, nodes, edges, k, balanceOnly, maxPhase);
+  while (run.step());
+  return run.pick();
+}
+
+/** `bisect` a tree at a time: `step` draws and scores one spanning tree and is false once there are
+ *  no more to draw, then `pick` gives the cut. */
+function bisector(c: Ctx, nodes: Int32Array, edges: Int32Array, k: number, balanceOnly: boolean, maxPhase: number): { step(): boolean; pick(): Cut | null } {
   const { G, ideal, rand, loc } = c;
   const m = nodes.length;
-  if (m < 2) return null;
+  if (m < 2) return { step: () => false, pick: () => null };
   const k1 = Math.floor(k / 2);
   const k2 = k - k1;
   let P = 0;
@@ -389,12 +397,9 @@ function bisect(c: Ctx, nodes: Int32Array, edges: Int32Array, k: number, balance
   const T = balanceOnly ? Math.min(base, 8) : base;
   // tolerance ×1, ×1.5, ×2.5; then the most even cut from a fresh batch of trees
   const phases = balanceOnly ? [Infinity] : [1, 1.5, 2.5, Infinity];
-  let trees = 0;
-  for (let ph = 0; ph <= Math.min(maxPhase, phases.length - 1) && !pool.length; ph++) {
-    const mult = phases[ph];
-    const count = mult === Infinity ? T : ph < 2 ? T : Math.max(4, T >> 1);
-    for (let it = 0; it < count; it++) {
-      trees++;
+  let broken = false; // region not connected (should not happen)
+  // one tree of a phase; true: this phase has what it needs
+  const tree = (ph: number, it: number, count: number, mult: number): boolean => {
       // random spanning tree: Kruskal on noisy weights, sorted by bucket
       cnt.fill(0);
       for (let t = 0; t < L; t++) {
@@ -425,7 +430,10 @@ function bisect(c: Ctx, nodes: Int32Array, edges: Int32Array, k: number, balance
         tB[te] = lb[t];
         te++;
       }
-      if (te < m - 1) return null; // region not connected (should not happen)
+      if (te < m - 1) {
+        broken = true;
+        return true;
+      }
       deg.fill(0);
       for (let t = 0; t < te; t++) {
         deg[tA[t] + 1]++;
@@ -553,11 +561,29 @@ function bisect(c: Ctx, nodes: Int32Array, edges: Int32Array, k: number, balance
         for (let q = a0; q < a1; q++) S[q - a0] = nodes[order[q]];
         consider({ score, E: Ev, dev, S, ka, kb });
       }
-      if (pool.length && mult !== Infinity && it + 1 >= Math.min(count, ph === 0 ? T : 1)) break;
+      return pool.length > 0 && mult !== Infinity && it + 1 >= Math.min(count, ph === 0 ? T : 1);
+  };
+  let ph = 0;
+  let it = 0;
+  const step = (): boolean => {
+    if (broken || ph > Math.min(maxPhase, phases.length - 1)) return false;
+    const mult = phases[ph];
+    const count = mult === Infinity ? T : ph < 2 ? T : Math.max(4, T >> 1);
+    const enough = tree(ph, it, count, mult);
+    if (broken) return false;
+    it++;
+    if (enough || it >= count) {
+      // the next phase only while nothing fits
+      if (pool.length) return false;
+      ph++;
+      it = 0;
     }
-  }
-  void trees;
-  if (!pool.length) return null;
+    return ph <= Math.min(maxPhase, phases.length - 1);
+  };
+  return { step, pick: () => (broken || !pool.length ? null : choose(c, pool, balanceOnly)) };
+}
+
+function choose(c: Ctx, pool: Cut[], balanceOnly: boolean): Cut {
   let pick = pool[0];
   if (c.sign && c.g > 0 && !balanceOnly) {
     const lim = pool[0].score * (1 + 3 * c.g) + 60 * c.g;
@@ -577,7 +603,10 @@ function inner(G: Graph, edges: Int32Array, mark: Uint8Array, val: number): Int3
   return out;
 }
 
-function drawMap(c: Ctx, n: number): Int32Array {
+/** Draws a map, pausing (`yield`) after every spanning tree and balancing step, so a page can spread
+ *  a big one over many frames. `once`: each region is cut once, at its best cut, never sent back to try
+ *  another (a world map's islands and chains make most tries fail, which took a minute). */
+function* drawMap(c: Ctx, n: number, once = false): Generator<void, Int32Array> {
   const { G } = c;
   const district = new Int32Array(G.N);
   const all = Int32Array.from({ length: G.N }, (_, i) => i);
@@ -585,8 +614,10 @@ function drawMap(c: Ctx, n: number): Int32Array {
   // Within blocks of up to 8 districts, a split must land within 1.5× tolerance,
   // and a part that can't be split that well sends its parent back to try
   // another cut (a few times). Bigger regions take the best cut they find.
-  const cutRegion = (nodes: Int32Array, edges: Int32Array, k: number, maxPhase: number) => {
-    const cut = bisect(c, nodes, edges, k, false, maxPhase);
+  const cutRegion = function* (nodes: Int32Array, edges: Int32Array, k: number, maxPhase: number) {
+    const trees = bisector(c, nodes, edges, k, false, maxPhase);
+    while (trees.step()) yield;
+    const cut = trees.pick();
     if (!cut) return null;
     const mark = c.mark;
     for (const v of nodes) mark[v] = 2;
@@ -598,7 +629,7 @@ function drawMap(c: Ctx, n: number): Int32Array {
     for (const v of nodes) mark[v] = 0;
     return { cut, R: Int32Array.from(R), eS, eR };
   };
-  const split = (nodes: Int32Array, edges: Int32Array, k: number, off: number, strict: boolean): boolean => {
+  const split = function* (nodes: Int32Array, edges: Int32Array, k: number, off: number, strict: boolean): Generator<void, boolean> {
     if (k <= 1 || nodes.length < 2) {
       for (const v of nodes) district[v] = off;
       return k <= 1 || !strict;
@@ -608,50 +639,60 @@ function drawMap(c: Ctx, n: number): Int32Array {
       // one point) asks its parent for a different cut; one that keeps failing
       // is drawn anyway.
       for (let a = 0; a < 3; a++) {
-        const r = cutRegion(nodes, edges, k, 3);
+        const r = yield* cutRegion(nodes, edges, k, 3);
         if (!r) break;
         if (strict && r.cut.dev > 0.02 + 4 * tolFor(c, r.cut.ka)) return false;
         let ok = true;
         for (const [part, ee, kk, o] of [[r.cut.S, r.eS, r.cut.ka, off], [r.R, r.eR, r.cut.kb, off + r.cut.ka]] as const) {
           if (kk <= 8) {
-            if (!split(part, ee, kk, o, true)) split(part, ee, kk, o, false);
-          } else if (!split(part, ee, kk, o, true)) {
+            if (!(yield* split(part, ee, kk, o, true))) yield* split(part, ee, kk, o, false);
+          } else if (!(yield* split(part, ee, kk, o, true))) {
             ok = false;
             break;
           }
         }
         if (ok) return true;
       }
-      const r = cutRegion(nodes, edges, k, 3);
+      const r = yield* cutRegion(nodes, edges, k, 3);
       if (!r) {
         for (const v of nodes) district[v] = off;
         return true;
       }
-      split(r.cut.S, r.eS, r.cut.ka, off, false);
-      split(r.R, r.eR, r.cut.kb, off + r.cut.ka, false);
+      yield* split(r.cut.S, r.eS, r.cut.ka, off, false);
+      yield* split(r.R, r.eR, r.cut.kb, off + r.cut.ka, false);
       return true;
     }
     if (!strict) {
-      const r = cutRegion(nodes, edges, k, 3);
+      const r = yield* cutRegion(nodes, edges, k, 3);
       if (!r) {
         for (const v of nodes) district[v] = off;
         return true;
       }
-      split(r.cut.S, r.eS, r.cut.ka, off, false);
-      split(r.R, r.eR, r.cut.kb, off + r.cut.ka, false);
+      yield* split(r.cut.S, r.eS, r.cut.ka, off, false);
+      yield* split(r.R, r.eR, r.cut.kb, off + r.cut.ka, false);
       return true;
     }
     // blocks of up to 8 districts: every split within 1.5× tolerance, retrying the parent cut a few times
     for (let a = 0; a < 3; a++) {
-      const r = cutRegion(nodes, edges, k, 1);
+      const r = yield* cutRegion(nodes, edges, k, 1);
       if (!r) continue;
-      if (split(r.cut.S, r.eS, r.cut.ka, off, true) && split(r.R, r.eR, r.cut.kb, off + r.cut.ka, true)) return true;
+      if ((yield* split(r.cut.S, r.eS, r.cut.ka, off, true)) && (yield* split(r.R, r.eR, r.cut.kb, off + r.cut.ka, true))) return true;
     }
     return false;
   };
-  if (!split(all, allE, n, 0, n > 8)) split(all, allE, n, 0, false);
-  balance(c, n, district);
-  polish(c, n, district);
+  const splitOnce = function* (nodes: Int32Array, edges: Int32Array, k: number, off: number): Generator<void, void> {
+    const r = k <= 1 || nodes.length < 2 ? null : yield* cutRegion(nodes, edges, k, 3);
+    if (!r) {
+      for (const v of nodes) district[v] = off;
+      return;
+    }
+    yield* splitOnce(r.cut.S, r.eS, r.cut.ka, off);
+    yield* splitOnce(r.R, r.eR, r.cut.kb, off + r.cut.ka);
+  };
+  if (once) yield* splitOnce(all, allE, n, 0);
+  else if (!(yield* split(all, allE, n, 0, n > 8))) yield* split(all, allE, n, 0, false);
+  yield* balance(c, n, district);
+  yield* polish(c, n, district);
   return district;
 }
 
@@ -660,7 +701,7 @@ function drawMap(c: Ctx, n: number): Int32Array {
  * (or pieces) across a border to a neighbour that needs people, as long as
  * the giving district stays in one piece.
  */
-function polish(c: Ctx, n: number, district: Int32Array) {
+function* polish(c: Ctx, n: number, district: Int32Array): Generator<void, void> {
   const { G, ideal } = c;
   const members: Set<number>[] = Array.from({ length: n }, () => new Set());
   const dPop = new Float64Array(n);
@@ -675,24 +716,40 @@ function polish(c: Ctx, n: number, district: Int32Array) {
   const leaving = (d: number, v: number): number[] | null => {
     const mem = members[d];
     if (mem.size <= 1) return null;
+    // v's own neighbours in d (2 = still to be reached): once one search has reached them all, v
+    // leaves nothing behind, and there's no need to walk the rest of the district
+    let left = 0;
+    for (let q = G.nadj0[v]; q < G.nadj0[v + 1]; q++) {
+      const y = other(G.nadj[q], v);
+      if (y === v || seen[y] || district[y] !== d) continue;
+      seen[y] = 2;
+      left++;
+    }
+    if (left <= 1) {
+      for (let q = G.nadj0[v]; q < G.nadj0[v + 1]; q++) seen[other(G.nadj[q], v)] = 0;
+      return [v];
+    }
     const comps: number[][] = [];
     seen[v] = 1;
     const touched = [v];
     for (let q = G.nadj0[v]; q < G.nadj0[v + 1]; q++) {
       const s0 = other(G.nadj[q], v);
-      if (seen[s0] || district[s0] !== d) continue;
+      if (seen[s0] === 1 || district[s0] !== d) continue;
       const comp = [s0];
       seen[s0] = 1;
+      left--;
       touched.push(s0);
       for (let i = 0; i < comp.length; i++) {
         const x = comp[i];
         for (let z = G.nadj0[x]; z < G.nadj0[x + 1]; z++) {
           const y = other(G.nadj[z], x);
-          if (seen[y] || district[y] !== d) continue;
+          if (seen[y] === 1 || district[y] !== d) continue;
+          if (seen[y] === 2) left--;
           seen[y] = 1;
           touched.push(y);
           comp.push(y);
         }
+        if (!left && !comps.length) break;
       }
       comps.push(comp);
     }
@@ -720,6 +777,7 @@ function polish(c: Ctx, n: number, district: Int32Array) {
     order.sort((p, q) => dev(q) - dev(p));
     let moved = 0;
     for (const A of order) {
+      yield;
       for (let step = 0; step < 6 && moves < cap; step++) {
         let best: number[] | null = null;
         let bestTo = -1;
@@ -761,7 +819,7 @@ function polish(c: Ctx, n: number, district: Int32Array) {
 }
 
 /** Re-split neighbouring pairs of districts until every district is within tolerance. */
-function balance(c: Ctx, n: number, district: Int32Array) {
+function* balance(c: Ctx, n: number, district: Int32Array): Generator<void, void> {
   const { G, ideal } = c;
   const members: number[][] = Array.from({ length: n }, () => []);
   const dPop = new Float64Array(n);
@@ -801,6 +859,7 @@ function balance(c: Ctx, n: number, district: Int32Array) {
         }
       for (const v of nodes) mark[v] = 0;
       const before = Math.max(Math.abs(dev(A)), Math.abs(dev(B)));
+      yield;
       const cut = bisect(c, nodes, Int32Array.from(es), 2, true);
       if (!cut || cut.dev >= before - 1e-6) continue;
       for (const v of nodes) mark[v] = 2;
@@ -872,7 +931,21 @@ export function mapsFor(N: number, n: number) {
 }
 
 export function buildPlan(geo: GeoData, u: Units, n: number, drawerSign: number, g: number, key = "", maps?: number): Plan {
+  return finishSteps(planSteps(geo, u, n, drawerSign, g, key, maps));
+}
+
+/** Run a map's steps to the end. */
+export function finishSteps(steps: Generator<void, Plan>): Plan {
+  for (;;) {
+    const r = steps.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** `buildPlan`, a small piece at a time: the same map, with a pause after each piece. */
+export function* planSteps(geo: GeoData, u: Units, n: number, drawerSign: number, g: number, key = "", maps?: number, once = false): Generator<void, Plan> {
   const G = buildGraph(geo, u, n);
+  yield;
   let total = 0;
   for (let v = 0; v < G.N; v++) total += G.pop[v];
   const ideal = total / Math.max(1, n);
@@ -886,7 +959,7 @@ export function buildPlan(geo: GeoData, u: Units, n: number, drawerSign: number,
   else
     for (let m = 0; m < tries; m++) {
       const c: Ctx = { G, ideal, tolLeaf: Math.max(0.02, 0.35 * cap), tolMid: 0, sign: drawerSign, g, rand: mulberry(hash(`${key}#${m}`)), cPop, loc: new Int32Array(G.N), mark: new Uint8Array(G.N) };
-      const d = drawMap(c, n);
+      const d = yield* drawMap(c, n, once);
       const s = scoreMap(c, n, d);
       if (!bestS || s.score < bestS.score) [best, bestS] = [d, s];
     }

@@ -17,7 +17,7 @@
  * land in no state is off the map and votes nowhere.
  */
 import type { EntityDef, Vec3 } from "./types.ts";
-import type { GeoData, Units } from "./geo.ts";
+import { connectAll, Links, type GeoData, type Units } from "./geo.ts";
 
 export interface AddedState {
   /** "N1", "N2", … */
@@ -274,7 +274,7 @@ export function borderMap(geo: GeoData, entities: readonly EntityDef[], b: Borde
  * from their counties (population, ideology centre and 2024 result from the land they hold),
  * deleted and emptied states left out. Expanded places are rebuilt when their land moves.
  */
-export function editedEntities(original: readonly EntityDef[], geo: GeoData, map: BorderMap, b: Borders, unitsOf?: (id: string) => Units | undefined, xOf?: (id: string) => XLand | undefined): EntityDef[] {
+export function editedEntities(original: readonly EntityDef[], geo: GeoData, map: BorderMap, b: Borders, unitsOf?: (id: string) => Units | undefined, xOf?: (id: string, whole: boolean) => XLand | undefined): EntityDef[] {
   const removed = new Set(b.removed);
   const byId = new Map(original.map((e) => [e.id, e]));
   // each real state's share of its own counties' people, for scaling a decade's population
@@ -319,6 +319,8 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
     }
   }
   const out: EntityDef[] = [];
+  const byFips = new Map<string, EntityDef>();
+  for (const e of original) if (e.fips && !byFips.has(e.fips)) byFips.set(e.fips, e);
   const build = (id: string, name: string, base: EntityDef | undefined): EntityDef | null => {
     const list = map.counties.get(id) ?? [];
     const dx = deltas.get(id);
@@ -329,7 +331,7 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
     const fips = new Map<string, number>(dx?.fips ?? []);
     for (const ci of list) {
       const c = geo.counties[ci];
-      const home = original.find((e) => e.fips === c.state);
+      const home = byFips.get(c.state);
       const people = c.pop * scaleOf(home);
       pop += people;
       d += c.d;
@@ -351,7 +353,7 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
     const r2024: [number, number, number] | null = t > 0 ? [(d / t) * 100, (r / t) * 100, Math.max(0, 100 - ((d + r) / t) * 100)] : (base?.r2024 ?? null);
     // the tile: its own, or the biggest donor's
     const main = [...fips].sort((a, b2) => b2[1] - a[1])[0]?.[0];
-    const anchor = base ?? original.find((e) => e.fips === main);
+    const anchor = base ?? (main === undefined ? undefined : byFips.get(main));
     return {
       id,
       name,
@@ -397,19 +399,31 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
     return { d: 0, r: 0, t: 0 };
   };
   const splitDone = new Set<string>();
+  // each place's own moves (looking through every move for every place, county and precinct took
+  // seconds when a world government moves the whole world)
+  const movesOf = new Map<string, { star?: string; partial: boolean; split: Set<number> }>();
+  for (const [k, v] of Object.entries(b.xmoves ?? {})) {
+    const at = k.indexOf(":");
+    const id = k.slice(0, at);
+    const rest = k.slice(at + 1);
+    const m = movesOf.get(id) ?? movesOf.set(id, { partial: false, split: new Set() }).get(id)!;
+    if (rest === "*") m.star = v;
+    else {
+      m.partial = true;
+      // single precincts of an admin county
+      const dot = rest.indexOf(".");
+      if (dot > 0) m.split.add(Number(rest.slice(0, dot)));
+    }
+  }
   for (const e of original) {
     if (e.kind !== "expanded") continue;
-    const prefix = `${e.id}:`;
-    let star: string | undefined;
-    let partial = false;
-    for (const [k, v] of Object.entries(b.xmoves ?? {})) {
-      if (!k.startsWith(prefix)) continue;
-      if (k.slice(prefix.length) === "*") star = v;
-      else partial = true;
-    }
+    const own = movesOf.get(e.id);
+    const star = own?.star;
+    const partial = !!own?.partial;
     const gone = removed.has(e.id);
-    const stats = xOf?.(e.id);
-    if (stats && (star !== undefined || partial || gone)) {
+    if (star === undefined && !partial && !gone) continue;
+    const stats = xOf?.(e.id, !partial);
+    if (stats) {
       let sum = 0;
       for (let i = 0; i < stats.n; i++) sum += stats.pop[i];
       const scale = sum > 0 ? e.pop / sum : 0;
@@ -424,12 +438,9 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
           takeRaw(to, e.id, raw);
         }
       };
-      const xkeys = Object.keys(b.xmoves ?? {});
       for (let i = 0; i < stats.n; i++) {
-        const mine = stats.prec
-          ?.map((p, j) => ({ ...p, j }))
-          .filter((p) => p.county === i && xkeys.some((k) => k.startsWith(`${e.id}:${i}.`)));
-        if (mine && mine.length && xkeys.some((k) => k.startsWith(`${e.id}:${i}.`))) {
+        const mine = own?.split.has(i) ? stats.prec?.map((p, j) => ({ ...p, j })).filter((p) => p.county === i) : undefined;
+        if (mine && mine.length) {
           const psum = mine.reduce((a, p) => a + Math.max(0, p.pop), 0);
           for (const p of mine) {
             const f = psum > 0 ? Math.max(0, p.pop) / psum : 1 / mine.length;
@@ -456,7 +467,7 @@ export function editedEntities(original: readonly EntityDef[], geo: GeoData, map
         give(expandedOwner(b, e.id, i), raw, vd, vr, vt);
       }
       splitDone.add(e.id);
-    } else if (!stats && !partial && (star !== undefined || gone)) {
+    } else if (!partial) {
       const to = expandedOwner(b, e.id, "*");
       const syn = votesOf(e);
       if (to && to !== e.id) {
@@ -585,6 +596,8 @@ export interface UnitPart {
   state: string;
   units: Units;
   keep: number[];
+  /** the place's precincts, when `units` are its counties or regions instead */
+  fine?: Units;
 }
 
 /**
@@ -612,13 +625,13 @@ export function mergeUnits(geo: GeoData, id: string, parts: UnitPart[]): { units
     adj: new Int32Array(0),
   };
   const from: { part: number; unit: number }[] = [];
-  const nb: Set<number>[] = Array.from({ length: n }, () => new Set<number>());
+  const nb = new Links(n);
   let at = 0;
-  const local: Map<number, number>[] = [];
   parts.forEach((p, pi) => {
-    const m = new Map<number, number>();
+    // unit in the part → unit in the joined list (-1: not kept)
+    const m = new Int32Array(p.units.n).fill(-1);
     for (const k of p.keep) {
-      m.set(k, at);
+      m[k] = at;
       u.x[at] = p.units.x[k];
       u.y[at] = p.units.y[k];
       u.area[at] = p.units.area[k];
@@ -634,16 +647,12 @@ export function mergeUnits(geo: GeoData, id: string, parts: UnitPart[]): { units
       at++;
     }
     for (const k of p.keep) {
-      const i = m.get(k)!;
+      const i = m[k];
       for (let a = p.units.adj0[k]; a < p.units.adj0[k + 1]; a++) {
-        const j = m.get(p.units.adj[a]);
-        if (j !== undefined && j !== i) {
-          nb[i].add(j);
-          nb[j].add(i);
-        }
+        const j = m[p.units.adj[a]];
+        if (j >= 0 && j !== i) nb.add(i, j);
       }
     }
-    local.push(m);
   });
   // across parts: neighbouring counties held by different parts meet at their nearest units
   if (parts.length > 1) {
@@ -662,58 +671,14 @@ export function mergeUnits(geo: GeoData, id: string, parts: UnitPart[]): { units
           const dd = (u.x[i] - u.x[j]) ** 2 + (u.y[i] - u.y[j]) ** 2;
           if (dd < bd) { bd = dd; bi = i; bj = j; }
         }
-        if (bi >= 0) {
-          nb[bi].add(bj);
-          nb[bj].add(bi);
-        }
+        if (bi >= 0) nb.add(bi, bj);
       }
     }
   }
-  joinComponents(n, u.x, u.y, nb);
-  const flat: number[] = [];
-  for (let i = 0; i < n; i++) {
-    u.adj0[i] = flat.length;
-    for (const j of nb[i]) flat.push(j);
-  }
-  u.adj0[n] = flat.length;
-  u.adj = Int32Array.from(flat);
+  // any separate group of units joins its nearest neighbour, so a district map can be drawn
+  connectAll(u.x, u.y, nb);
+  Object.assign(u, nb.rows());
   return { units: u, from };
-}
-
-/** Join every separate group of units to its nearest neighbour, so a district map can be drawn. */
-function joinComponents(n: number, x: ArrayLike<number>, y: ArrayLike<number>, nb: Set<number>[]) {
-  for (;;) {
-    const comp = new Int32Array(n).fill(-1);
-    let c = 0;
-    for (let s = 0; s < n; s++) {
-      if (comp[s] >= 0) continue;
-      const stack = [s];
-      comp[s] = c;
-      while (stack.length) {
-        const i = stack.pop()!;
-        for (const j of nb[i]) if (comp[j] < 0) { comp[j] = c; stack.push(j); }
-      }
-      c++;
-    }
-    if (c <= 1) return;
-    // join the smallest group to its nearest unit outside it
-    const size = new Int32Array(c);
-    for (let i = 0; i < n; i++) size[comp[i]]++;
-    let small = 0;
-    for (let k = 1; k < c; k++) if (size[k] < size[small]) small = k;
-    let bi = -1, bj = -1, bd = Infinity;
-    for (let i = 0; i < n; i++) {
-      if (comp[i] !== small) continue;
-      for (let j = 0; j < n; j++) {
-        if (comp[j] === small) continue;
-        const dd = (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2;
-        if (dd < bd) { bd = dd; bi = i; bj = j; }
-      }
-    }
-    if (bi < 0) return;
-    nb[bi].add(bj);
-    nb[bj].add(bi);
-  }
 }
 
 // ── checks the editor shows ────────────────────────────────────────────────────

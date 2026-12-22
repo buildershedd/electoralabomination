@@ -10,7 +10,7 @@ import { barredIn } from "./ballot.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
 import { countyUnits, type GeoData, type Units } from "./geo.ts";
-import { buildPlan, unitDistricts, type Plan } from "./redistrict.ts";
+import { buildPlan, finishSteps, planSteps, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, expandedOwner, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
@@ -35,8 +35,9 @@ export interface PlanProvider {
   /**
    * Admin-county population of an expanded place (raw people and 2024-style votes).
    * Undefined until both the admin file and the voting units are loaded. May start those loads.
+   * `whole`: the place moves as one, so its totals will do (the admin file isn't needed).
    */
-  xland?(place: string): XLand | undefined;
+  xland?(place: string, whole?: boolean): XLand | undefined;
 }
 
 /** Past elections' votes by county, for decades that start from them (loaded on demand). */
@@ -173,6 +174,37 @@ function collapseRegions(u: Units): Units {
 
 /** original region index → collapsed unit index, for the units `collapseRegions` just built */
 const regionOf = new WeakMap<Units, Int32Array>();
+/** For units collapsed to regions: each unit's region in the place's own admin file (null: not collapsed). */
+export function unitRegions(u: Units): Int32Array | null {
+  const map = regionOf.get(u);
+  if (!map) return null;
+  const out = new Int32Array(u.n).fill(-1);
+  map.forEach((unit, region) => {
+    if (unit >= 0) out[unit] = region;
+  });
+  return out;
+}
+
+/** A joined-up place (a world government's) with more precincts than this is drawn from whole
+ *  counties and regions, as every other place on an Expanded map is: the whole world as one state
+ *  is 417,000 precincts (the United States as one is 164,000). */
+const JOIN_COARSE = 200000;
+/** Past this many units each cut of a joined-up place is made once, not tried several ways (see drawMap). */
+const CUT_ONCE = 100000;
+/** Whether a map takes long enough to be drawn in the background where the page can (Simulator.later):
+ *  many units, or so many districts that each has only a few to balance with. */
+const slowToDraw = (units: number, n: number) => units > 1200 || (n > 40 && units > 300);
+
+/** A district map being drawn a piece at a time. */
+export interface PlanJob {
+  key: string;
+  steps: Generator<void, Plan>;
+  units: Units;
+  /** where the finished map is kept */
+  keep: (got: { plan: Plan; units: Units }) => void;
+  /** the last run that asked for it (side calculations count as part of the run before them) */
+  seen: number;
+}
 
 /**
  * D/R odds factor for a place whose file gave every unit the same lean.
@@ -262,6 +294,10 @@ function atLarge(sharesPct: number[], keep: boolean, counted?: number[]): Distri
 /** Areas inside a place (districts, counties, precincts) placed by ideology; see Simulator.areaIdeology. */
 type Ideo = { pos: Float32Array; off: Float32Array; w: Float64Array; ok: Uint8Array };
 
+/** an edited state's voting units, and where each came from */
+type JoinedUnits = { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] };
+/** an edit applied to the map (`gov`: made by a government template, not by hand) */
+type BordersNow = { key: string; landKey: string; gov: boolean; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef>; land: Borders };
 /** one decade's places, vote model and 435-seat apportionment */
 interface World {
   entities: EntityDef[];
@@ -282,6 +318,37 @@ export class Simulator {
   /** decade, year and slate of the world in use: what every per-world cache is keyed by */
   private worldKey = "2020@2024@2024";
   history: HistoryProvider | null = null;
+  /**
+   * Set by a page that can work between frames: a big edited map's districts are drawn by it a piece
+   * at a time (see ui/background.ts), and the run says `pending` until they're in. Not set (tests,
+   * the Mac app's engine): drawn at once.
+   */
+  later: ((job: PlanJob) => void) | null = null;
+  /** With `later`: how long (ms) one run may spend on first-time work (counting a place's precincts,
+   *  joining edited land, drawing small maps). The rest keep the model's figures, and `unfinished`
+   *  says how much a further run has to do. */
+  budget = Infinity;
+  unfinished = 0;
+  private spent = 0;
+  /** in a run that keeps to the budget (side calculations don't: nothing would run them again) */
+  private counting = false;
+  /** whether first-time work must wait for the next run */
+  private over(): boolean {
+    if (!this.counting || this.spent < this.budget) return false;
+    this.unfinished++;
+    return true;
+  }
+  private timed<T>(work: () => T): T {
+    if (!this.counting || this.budget === Infinity) return work();
+    const t0 = performance.now();
+    try {
+      return work();
+    } finally {
+      this.spent += performance.now() - t0;
+    }
+  }
+  private jobs = new Map<string, PlanJob>();
+  private runNo = 0;
   private offsetCache = new Map<string, number[]>();
   geo: GeoData | null = null;
   plans: PlanProvider | null = null;
@@ -324,6 +391,14 @@ export class Simulator {
     const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? ""]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
+    // first counts are spread over several runs where the page asks for it
+    if (!prev && this.over()) return null;
+    return this.timed(() => this.countNow(e, s, modelShares, tf, got.units, ckey, modelKey));
+  }
+
+  private countNow(e: EntityDef, s: Settings, modelShares: number[], tf: number, units: Units, ckey: string, modelKey: string): { shares: number[]; counted: number[] } | null {
+    const P = s.parties.length;
+    const got = { units };
     const u = this.unitsIn(got.units);
     // each precinct's lean: its county's modelled result (the state's, without counties), moved by
     // how the precinct voted against its county last time, then balanced to the statewide vote
@@ -460,9 +535,16 @@ export class Simulator {
   }
 
   private noiseCache = new Map<string, Float32Array>();
+  /** the round the cached noise belongs to (another round's is never asked for again) */
+  private noiseFor = "";
   /** per precinct: a turnout factor, then a swing factor per party ([unit * (P + 1) + …]) */
   private precinctNoise(id: string, n: number, P: number): Float32Array {
     const key = `${id}|${this.worldKey}|${this.countRound}|${n}|${P}`;
+    const round = `${this.worldKey}|${this.countRound}|${P}`;
+    if (this.noiseFor !== round) {
+      this.noiseCache.clear();
+      this.noiseFor = round;
+    }
     const hit = this.noiseCache.get(key);
     if (hit) return hit;
     let rnd = hashSeed(key);
@@ -481,7 +563,6 @@ export class Simulator {
       // its own small swing on top of its lean
       for (let j = 0; j < P; j++) out[k * (P + 1) + 1 + j] = Math.exp(0.02 * gauss());
     }
-    if (this.noiseCache.size > 120) this.noiseCache.clear();
     this.noiseCache.set(key, out);
     return out;
   }
@@ -992,12 +1073,15 @@ export class Simulator {
 
   // ── edited borders (see borders.ts) ─────────────────────────────────────────────
   /** the edit in force: its county map and the states in play under it */
-  private bcur: { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef>; land: Borders } | null = null;
-  private bUnits = new Map<string, { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] } | null>();
+  private bcur: BordersNow | null = null;
+  /** each edit's moves written out (its identity), once per edit */
+  private landJson = new WeakMap<Borders, string>();
+  /** joined units by edit (its landKey), then place; the last few edits are kept (undo) */
+  private bUnits = new Map<string, Map<string, JoinedUnits>>();
   private bPlans = new Map<string, { plan: Plan; units: Units }>();
 
   /** The edit for these settings (null: the real map, or the county map isn't loaded yet). */
-  private bordersFor(s: Settings): { key: string; map: BorderMap; list: EntityDef[]; byId: Map<string, EntityDef>; land: Borders } | null {
+  private bordersFor(s: Settings): BordersNow | null {
     // 3.6: the UK template joins each country into one place (engine/govMap.ts), unless the map was edited by hand
     const sb = this.effectiveBorders(s);
     if (!sb || !hasLandEdits(sb) || !this.geo) {
@@ -1008,19 +1092,30 @@ export class Simulator {
     // single moved precincts need their home state's units; expanded splits need admin counties. Rebuilt once they load.
     const homes = Object.keys(land.pmoves ?? {}).map((k) => k.split(":")[0]);
     const unitsOf = (id: string) => this.plans?.get(id, 1, false, null)?.units;
-    const xOf = (id: string) => this.plans?.xland?.(id);
-    const xids = new Set<string>();
-    for (const k of Object.keys(land.xmoves ?? {})) xids.add(k.split(":")[0]);
-    for (const id of land.removed) if (this.entities.some((e) => e.id === id && e.kind === "expanded")) xids.add(id);
+    const xOf = (id: string, whole: boolean) => this.plans?.xland?.(id, whole);
+    // each place's moves: whole (its totals do), or some of its admin counties (their file is needed)
+    const xids = new Map<string, boolean>();
+    for (const k of Object.keys(land.xmoves ?? {})) {
+      const at = k.indexOf(":");
+      const id = k.slice(0, at);
+      xids.set(id, xids.get(id) !== false && k.slice(at + 1) === "*");
+    }
+    for (const id of land.removed) if (!xids.has(id) && this.realState(id)?.kind === "expanded") xids.set(id, true);
     const loaded = [...new Set(homes)].filter((h) => !!unitsOf(h)).sort().join(",");
-    const xloaded = [...xids].filter((id) => !!xOf(id)).sort().join(",");
-    const key = `${this.worldKey}|${JSON.stringify(land)}|${loaded}|${xloaded}|${sb === s.borders ? "" : "gov"}`;
+    const xloaded = [...xids].filter(([id, whole]) => !!xOf(id, whole)).map(([id]) => id).sort().join(",");
+    let json = this.landJson.get(sb);
+    if (json === undefined) this.landJson.set(sb, (json = JSON.stringify(land)));
+    const gov = sb !== s.borders;
+    const key = `${this.worldKey}|${json}|${loaded}|${xloaded}|${gov ? "gov" : ""}`;
     if (this.bcur?.key === key) return this.bcur;
+    // what the units and districts depend on: not on the admin files, which arrive a few at a time
+    // (each would start the district map over)
+    const landKey = `${this.worldKey}|${json}|${loaded}||${gov ? "gov" : ""}`;
     const real = this.entities.filter((e) => e.kind !== "expanded");
     const map = borderMap(this.geo, real, land);
     let list = editedEntities(this.entities, this.geo, map, land, unitsOf, xOf);
     if (sb !== s.borders && sb.renamed) list = list.map((e) => (sb.renamed![e.id]?.name ? { ...e, name: sb.renamed![e.id].name! } : e));
-    this.bcur = { key, map, list, byId: new Map(list.map((e) => [e.id, e])), land };
+    this.bcur = { key, landKey, gov, map, list, byId: new Map(list.map((e) => [e.id, e])), land };
     return this.bcur;
   }
 
@@ -1077,45 +1172,82 @@ export class Simulator {
     return w > 0 ? out.map((v) => v / w) : this.model.shares(e, s);
   }
 
-  /** An edited state's voting units: its donors' units in its counties. Null while a donor's are loading. */
-  private editedUnits(e: EntityDef): { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] } | null {
-    if (!this.bcur || !this.geo || !this.plans) return null;
-    const key = `${this.bcur.key}|${e.id}`;
-    const hit = this.bUnits.get(key);
-    if (hit) return hit;
-    const map = this.bcur.map;
-    const land = this.bcur.land;
-    const parts: UnitPart[] = [];
-    // the places it takes land from: US states by their counties and moved precincts; expanded
-    // places (whole, by admin county, or by admin precinct) through their own moves
-    const donors = new Set(map.donors.get(e.id) ?? []);
-    for (const x of this.entities) {
-      if (x.kind !== "expanded") continue;
-      if (x.id === e.id || Object.entries(land.xmoves ?? {}).some(([k, to]) => to === e.id && k.startsWith(`${x.id}:`))) donors.add(x.id);
+  /** The places an edited state's land comes from, its own first (so its own units keep their numbers when they're joined). */
+  private donorsOf(id: string): string[] {
+    const { map, land } = this.bcur!;
+    const byId = new Map(this.entities.map((x) => [x.id, x]));
+    // US states by their counties and moved precincts; expanded places (whole, by admin county, or by
+    // admin precinct) through their own moves
+    const donors = new Set(map.donors.get(id) ?? []);
+    if (byId.get(id)?.kind === "expanded") donors.add(id);
+    for (const [k, to] of Object.entries(land.xmoves ?? {})) {
+      if (to !== id) continue;
+      const from = k.slice(0, k.indexOf(":"));
+      if (byId.get(from)?.kind === "expanded") donors.add(from);
     }
-    // the place's own land first, so its own units keep their numbers in the merged list
-    for (const d of [...donors].sort((x, y) => (x === e.id ? -1 : y === e.id ? 1 : x < y ? -1 : 1))) {
-      const got = this.plans.get(d, 1, false, null);
-      if (!got) return null;
-      const x = this.entities.find((q) => q.id === d)?.kind === "expanded";
+    // (a new state is listed as its own donor when all its land is expanded; it has no units of its own)
+    return [...donors].filter((d) => byId.has(d)).sort((x, y) => (x === id ? -1 : y === id ? 1 : x < y ? -1 : 1));
+  }
+
+  /** The places an edited state is joined from, and whether a government template joined them (null: not edited). */
+  joinedFrom(id: string, s: Settings): { places: string[]; gov: boolean } | null {
+    this.use(s);
+    const b = this.bordersFor(s);
+    const e = b?.byId.get(id);
+    return b && e && this.edited(e) ? { places: this.donorsOf(id), gov: b.gov } : null;
+  }
+
+  /** An edited state's voting units: its donors' units in its counties. Null while a donor's are loading. */
+  private editedUnits(e: EntityDef): JoinedUnits | null {
+    if (!this.bcur || !this.geo || !this.plans) return null;
+    const hit = this.bUnits.get(this.bcur.landKey)?.get(e.id);
+    if (hit) return hit;
+    const order = this.donorsOf(e.id);
+    const got = new Map<string, Units>();
+    let missing = false;
+    for (const d of order) {
+      const g = this.plans.get(d, 1, false, null);
+      // ask for all that's missing at once, not one per run
+      if (!g) missing = true;
+      else got.set(d, g.units);
+    }
+    if (missing || this.over()) return null;
+    const made = this.timed(() => this.joinUnits(e, order, got));
+    if (!made) return null;
+    let mine = this.bUnits.get(this.bcur.landKey);
+    if (!mine) {
+      if (this.bUnits.size >= 5) this.bUnits.delete(this.bUnits.keys().next().value!);
+      this.bUnits.set(this.bcur.landKey, (mine = new Map()));
+    }
+    mine.set(e.id, made);
+    return made;
+  }
+
+  private joinUnits(e: EntityDef, order: string[], got: Map<string, Units>): JoinedUnits | null {
+    const geo = this.geo!;
+    const { map, land, gov } = this.bcur!;
+    // a government template moves whole places: the biggest joined maps are drawn from counties and regions
+    const coarse = gov && !map.pmoves.size && order.reduce((a, d) => a + got.get(d)!.n, 0) > JOIN_COARSE;
+    const parts: UnitPart[] = [];
+    for (const d of order) {
+      const fine = got.get(d)!;
+      const def = this.entities.find((x) => x.id === d);
+      const x = def?.kind === "expanded";
+      const units = !coarse ? fine : x ? this.regionUnits(fine) : def?.fips && geo.byState.has(def.fips) ? this.stateCounties(def.fips) : fine;
       const keep: number[] = [];
-      for (let k = 0; k < got.units.n; k++) {
-        const c = got.units.county[k];
-        const own = x ? expandedOwner(land, d, c <= -2 ? -2 - c : "*", k) : unitOwner(map, d, k, c);
+      for (let k = 0; k < units.n; k++) {
+        const c = units.county[k];
+        const own = x ? expandedOwner(land, d, coarse || c > -2 ? "*" : -2 - c, k) : unitOwner(map, d, k, c);
         if (own === e.id) keep.push(k);
       }
-      if (keep.length) parts.push({ state: d, units: got.units, keep });
+      if (keep.length) parts.push({ state: d, units, keep, ...(units !== fine ? { fine } : {}) });
     }
     if (!parts.length) return null;
-    const merged = mergeUnits(this.geo, e.id, parts);
-    const out = { ...merged, parts };
-    if (this.bUnits.size > 200) this.bUnits.clear();
-    this.bUnits.set(key, out);
-    return out;
+    return { ...mergeUnits(geo, e.id, parts), parts };
   }
 
   /** For a place the UK template joined (England with Cornwall), each unit's real constituency (null: not that case). */
-  private ukRealAssign(eu: { units: Units; from: { part: number; unit: number }[]; parts: UnitPart[] }, n: number, s: Settings): Int32Array | null {
+  private ukRealAssign(eu: JoinedUnits, n: number, s: Settings): Int32Array | null {
     if (n < 2 || !this.ukReal(s) || !this.realDistricts?.nation) return null;
     const out = new Int32Array(eu.units.n);
     const local = new Map<number, number>();
@@ -1134,9 +1266,15 @@ export class Simulator {
     const eu = this.editedUnits(e);
     if (!eu || !this.geo) return null;
     const real = s ? this.ukRealAssign(eu, n, s) : null;
-    const key = `${real ? "U" : "B"}${hashSeed(this.bcur!.key) >>> 0}|${e.id}|${n}`;
+    const key = `${real ? "U" : "B"}${hashSeed(this.bcur!.landKey) >>> 0}|${e.id}|${n}`;
     const hit = this.bPlans.get(key);
     if (hit && hit.units === eu.units) return hit;
+    const once = eu.units.n > CUT_ONCE || eu.parts.some((p) => p.fine);
+    const draw = (): Generator<void, Plan> => planSteps(this.geo!, eu.units, n, 0, 0, key, once ? 1 : 2, once);
+    if (!real && n > 1 && this.later && slowToDraw(eu.units.n, n)) {
+      this.drawLater(key, eu.units, draw, (got) => this.keepPlan(key, got));
+      return null;
+    }
     let plan: Plan;
     if (real) {
       // the UK template: Britain's real constituencies
@@ -1147,11 +1285,41 @@ export class Simulator {
       plan.dPop = new Float64Array(n);
       for (let i = 0; i < eu.units.n; i++) plan.dPop[real[i]] += eu.units.pop[i];
       plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: "uk" };
-    } else plan = n <= 1 ? wholePlan(eu.units, key) : buildPlan(this.geo, eu.units, n, 0, 0, key, 2);
-    if (this.bPlans.size > 300) this.bPlans.clear();
+    } else if (n <= 1) plan = wholePlan(eu.units, key);
+    else if (this.over()) return null;
+    else plan = this.timed(() => finishSteps(draw()));
     const out = { plan, units: eu.units };
-    this.bPlans.set(key, out);
+    this.keepPlan(key, out);
     return out;
+  }
+  /** Have a slow map drawn between frames; the run is pending until it's in. */
+  private drawLater(key: string, units: Units, draw: () => Generator<void, Plan>, keep: PlanJob["keep"]) {
+    let job = this.jobs.get(key);
+    if (!job || job.units !== units) {
+      job = { key, units, steps: draw(), keep, seen: this.runNo };
+      this.jobs.set(key, job);
+      this.later!(job);
+    }
+    job.seen = this.runNo;
+  }
+  private keepPlan(key: string, got: { plan: Plan; units: Units }) {
+    // room for a few edits' maps; one edit can hold hundreds (every country of the world joined up)
+    if (this.bPlans.size > 1200) this.bPlans.clear();
+    this.bPlans.set(key, got);
+  }
+
+  /** Whether a background map is still wanted (asked for in the last run or two: another edit or size may have replaced it). */
+  wanted(job: PlanJob): boolean {
+    if (this.jobs.get(job.key) !== job) return false;
+    if (this.runNo - job.seen <= 1) return true;
+    this.jobs.delete(job.key);
+    return false;
+  }
+  /** A background map is drawn: the next run uses it. */
+  finish(job: PlanJob, plan: Plan) {
+    if (this.jobs.get(job.key) !== job) return;
+    this.jobs.delete(job.key);
+    job.keep({ plan, units: job.units });
   }
 
   private hPlans = new Map<string, { plan: Plan; units: Units }>();
@@ -1159,6 +1327,18 @@ export class Simulator {
   private countyCache = new Map<string, Units>();
   /** Region units collapsed from an expanded place's precincts, once per units object. */
   private regionCache = new WeakMap<Units, Units>();
+  /** a US state's counties as units */
+  private stateCounties(fips: string): Units {
+    let u = this.countyCache.get(fips);
+    if (!u) this.countyCache.set(fips, (u = countyUnits(this.geo!, fips)));
+    return u;
+  }
+  /** an expanded place's regions as units */
+  private regionUnits(raw: Units): Units {
+    let u = this.regionCache.get(raw);
+    if (!u) this.regionCache.set(raw, (u = collapseRegions(raw)));
+    return u;
+  }
   /** Fair maps from the borders editor's automatic draw, keyed by place and seat count. */
   private autoPlans = new Map<string, { plan: Plan; units: Units }>();
 
@@ -1171,33 +1351,30 @@ export class Simulator {
   private automaticPlan(e: EntityDef, n: number): { plan: Plan; units: Units } | null {
     if (!this.geo || n < 1 || n > 2000) return null;
     let units: Units | undefined;
-    if (e.kind === "state" && e.fips && this.geo.byState.has(e.fips)) {
-      units = this.countyCache.get(e.fips);
-      if (!units) {
-        units = countyUnits(this.geo, e.fips);
-        this.countyCache.set(e.fips, units);
-      }
-    } else if (e.kind === "expanded") {
+    if (e.kind === "state" && e.fips && this.geo.byState.has(e.fips)) units = this.stateCounties(e.fips);
+    else if (e.kind === "expanded") {
       const raw = this.plans?.loaded?.(e.id);
       if (!raw) return null;
-      let collapsed = this.regionCache.get(raw);
-      if (!collapsed) {
-        collapsed = collapseRegions(raw);
-        this.regionCache.set(raw, collapsed);
-      }
-      units = collapsed;
+      units = this.regionUnits(raw);
     }
     // one seat is the whole place; more seats than pieces can't be cut
     if (!units || units.n < 1 || (n > 1 && (units.n < 2 || n > units.n))) return null;
     const key = `auto|${e.id}|${n}|${units.n}`;
     const hit = this.autoPlans.get(key);
     if (hit && hit.units === units) return hit;
+    const keep = (got: { plan: Plan; units: Units }) => {
+      // (the whole world is 800 places: a smaller limit had each run drawing them all again)
+      if (this.autoPlans.size > 4000) this.autoPlans.clear();
+      this.autoPlans.set(key, got);
+      return got;
+    };
+    if (n > 1 && this.later && slowToDraw(units.n, n)) {
+      this.drawLater(key, units, () => planSteps(this.geo!, units, n, 0, 0, key, 1), keep);
+      return null;
+    }
     try {
-      const plan = n <= 1 ? wholePlan(units, key) : buildPlan(this.geo, units, n, 0, 0, key, 1);
-      const out = { plan, units };
-      if (this.autoPlans.size > 400) this.autoPlans.clear();
-      this.autoPlans.set(key, out);
-      return out;
+      if (n > 1 && this.over()) return null;
+      return keep({ plan: n <= 1 ? wholePlan(units, key) : this.timed(() => buildPlan(this.geo!, units, n, 0, 0, key, 1)), units });
     } catch {
       return null;
     }
@@ -1336,20 +1513,44 @@ export class Simulator {
   private countEdited(e: EntityDef, s: Settings): { shares: number[]; counted: number[] } | null {
     const eu = this.editedUnits(e);
     if (!eu) return null;
+    // expanded land blended into the vote (xweight): the blend stands whatever its precincts say, so
+    // the biggest joined places (the whole world) aren't counted for nothing
+    const xw = this.bcur!.map.xweight.get(e.id);
+    if (eu.parts.some((p) => p.fine) && xw && (xw.own > 0 || xw.take.size)) return null;
     const P = s.parties.length;
     const votes = new Float64Array(eu.units.n * P);
     const sums = new Array<number>(P).fill(0);
-    const donorVotes: Float64Array[] = [];
+    const donorVotes: (Float64Array | null)[] = [];
+    let waiting = false;
     for (const part of eu.parts) {
       const d = this.realState(part.state);
       if (!d) return null;
       const got = this.countPlace(d, s, this.model.shares(d, s), this.model.ballotScale(d, s));
       const c = got ? this.counts.get(this.countKey(d)) : undefined;
-      if (!c) return null;
-      donorVotes.push(c.votes);
+      if (!c) {
+        // go on: the others can be counted meanwhile
+        waiting = true;
+        continue;
+      }
+      if (!part.fine) donorVotes.push(c.votes);
+      else {
+        // drawn from counties (or regions): each one's precincts added up
+        const at = new Map<number, number>();
+        const map = regionOf.get(part.units);
+        for (let k = 0; k < part.units.n; k++) at.set(part.units.county[k], k);
+        const v = new Float64Array(part.units.n * P);
+        for (let k = 0; k < part.fine.n; k++) {
+          const ci = part.fine.county[k];
+          const u = map && ci <= -2 ? map[-2 - ci] : at.get(ci);
+          if (u === undefined || u < 0) continue;
+          for (let j = 0; j < P; j++) v[u * P + j] += c.votes[k * P + j];
+        }
+        donorVotes.push(v);
+      }
     }
+    if (waiting) return null;
     eu.from.forEach((f, i) => {
-      const src = donorVotes[f.part];
+      const src = donorVotes[f.part]!;
       for (let j = 0; j < P; j++) {
         const v = src[f.unit * P + j];
         votes[i * P + j] = v;
@@ -1421,7 +1622,7 @@ export class Simulator {
     let o = this.offsetCache.get(key);
     if (!o) {
       const nat = naturalOffsets(n, spreadFor(this.seatsAt435[e.id] ?? 1));
-      const t0 = this.model.baseTwoParty.get(e.id) ?? 0.5;
+      const t0 = this.model.baseTwoParty(e.id) ?? 0.5;
       o = gerrymander(nat, 2 * t0 - 1, drawerSign, MAP_LEAN);
       if (this.offsetCache.size > 4000) this.offsetCache.clear();
       this.offsetCache.set(key, o);
@@ -1543,9 +1744,88 @@ export class Simulator {
    * One election. Each place's result is its precinct count when its precincts are loaded (see
    * countPlace); `count: false` skips counting (for side calculations, such as the comparison run
    * without swings), using the model's statewide vote and leaving the last count in place.
+   * `budget`: a side calculation that's run again until nothing is `unfinished`, so it keeps to the
+   * budget ("shared" with the main run before it, or its "own").
    */
-  run(s: Settings, opts: { count?: boolean } = {}): RunResult {
+  run(s: Settings, opts: { count?: boolean; budget?: "shared" | "own" } = {}): RunResult {
     const doCount = opts.count !== false;
+    if (doCount) this.runNo++;
+    if (doCount || opts.budget === "own") {
+      this.spent = 0;
+      this.unfinished = 0;
+    }
+    this.counting = doCount || !!opts.budget;
+    try {
+      return this.runNow(s, doCount);
+    } finally {
+      this.counting = false;
+    }
+  }
+
+  /**
+   * Count places that haven't been, for as long as the budget lasts: the first part of `run` alone,
+   * so a run's worth of districts isn't worked out again for every few places. True: more to count.
+   */
+  countMore(s: Settings): boolean {
+    this.use(s);
+    this.runNo++;
+    this.spent = 0;
+    this.unfinished = 0;
+    const entities = this.inPlay(s);
+    const { sharesOf } = this.beforeCount(entities, s);
+    this.counting = true;
+    try {
+      for (const e of entities) {
+        this.countPlace(e, s, sharesOf(e), this.edited(e) ? 1 : this.model.ballotScale(e, s));
+        if (this.unfinished) return true;
+      }
+      return false;
+    } finally {
+      this.counting = false;
+    }
+  }
+
+  private warmed = new WeakMap<VoteModel, number>();
+  /** Fit the model's constants for places not on the map yet, for `ms` at most, so opening the world's
+   *  800 doesn't do them all at once. True: more to do. */
+  warm(s: Settings, ms: number): boolean {
+    this.use(s);
+    const t0 = performance.now();
+    let i = this.warmed.get(this.model) ?? 0;
+    for (; i < this.entities.length && performance.now() - t0 < ms; i++) this.model.shares(this.entities[i], s);
+    this.warmed.set(this.model, i);
+    return i < this.entities.length;
+  }
+
+  /** The model's vote everywhere: the country's, and each place's with its own divergence from it. */
+  private beforeCount(entities: EntityDef[], s: Settings): { national: number[]; sharesOf: (e: EntityDef) => number[] } {
+    // the country's share before any place is moved off it, so a state's +5 is five points above the country
+    const raws = new Map<string, number[]>();
+    const nation = new Array<number>(s.parties.length).fill(0);
+    let pop = 0;
+    for (const e of entities) {
+      const raw = this.modelShares(e, s);
+      raws.set(e.id, raw);
+      pop += e.pop;
+      raw.forEach((v, j) => (nation[j] += v * e.pop));
+    }
+    const national = nation.map((v) => (pop > 0 ? v / pop : 0));
+    const sharesOf = (e: EntityDef) => {
+      if (!s.stateDiv?.[e.id] && !s.statePref?.[e.id]) return raws.get(e.id)!;
+      const pref = s.statePref?.[e.id];
+      let delta: number[] | undefined;
+      if (pref?.some((v) => v)) {
+        const prep = this.model.prepare(e, s);
+        const at = this.model.evaluate(prep, [...e.pos]);
+        const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
+        delta = moved.map((v, j) => v - at[j]);
+      }
+      return divergeFromState(national, s.parties, s.stateDiv?.[e.id], delta);
+    };
+    return { national, sharesOf };
+  }
+
+  private runNow(s: Settings, doCount: boolean): RunResult {
     this.use(s);
     const P = s.parties.length;
     const entities = this.inPlay(s);
@@ -1564,34 +1844,12 @@ export class Simulator {
     const districtTotal = entities.reduce((a, e) => a + sizeOf(e), 0);
     const keep = districtTotal <= KEEP_SHARES_LIMIT;
 
-    // the country's share before any place is moved off it, so a state's +5 is five points above the country
-    const rawShare = new Map<string, number[]>();
-    const nation = new Array<number>(P).fill(0);
-    let nationPop = 0;
-    for (const e of entities) {
-      const raw = this.modelShares(e, s);
-      rawShare.set(e.id, raw);
-      nationPop += e.pop;
-      raw.forEach((v, j) => (nation[j] += v * e.pop));
-    }
-    const national = nation.map((v) => (nationPop > 0 ? v / nationPop : 0));
-
+    const { national, sharesOf } = this.beforeCount(entities, s);
     const counted = new Array<number>(P).fill(0);
     let anyCounted = false;
     for (const e of entities) {
       // the model's statewide vote, then the precincts' own count of it when they're loaded
-      let shares = rawShare.get(e.id) ?? this.modelShares(e, s);
-      if (s.stateDiv?.[e.id] || s.statePref?.[e.id]) {
-        const pref = s.statePref?.[e.id];
-        let delta: number[] | undefined;
-        if (pref?.some((v) => v)) {
-          const prep = this.model.prepare(e, s);
-          const at = this.model.evaluate(prep, [...e.pos]);
-          const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
-          delta = moved.map((v, j) => v - at[j]);
-        }
-        shares = divergeFromState(national, s.parties, s.stateDiv?.[e.id], delta);
-      }
+      let shares = sharesOf(e);
       const tf = this.edited(e) ? 1 : this.model.ballotScale(e, s);
       const count = doCount ? this.countPlace(e, s, shares, tf) : null;
       // A precinct count only covers the place's own units. Expanded land blended in

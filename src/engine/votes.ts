@@ -142,22 +142,40 @@ function sharesFrom(dt: Float64Array, n: number, alpha: number[]): number[] {
   return out;
 }
 
+/** what the later stages of a vote model need from the first */
+interface Late {
+  ids: string[];
+  minorIdx: number[];
+  natTarget: number[];
+  wsum: number;
+  two24: number;
+  fit: (e: EntityDef, result: [number, number, number]) => { a: Alpha; target: number[] };
+}
+
 export class VoteModel {
   readonly builtins: PartyDef[];
   /** α fitted to 2024, per entity id (US states + DC) */
   private fitted = new Map<string, Alpha>();
+  // Everything below is worked out the first time it's asked for: a map of the 50 states from 2024
+  // needs only the 2024 fit, and doing it all up front froze a phone for seconds as the app started.
+  private late: Late;
+  private made2026: { fitted: Map<string, Alpha>; swing: number } | null = null;
+  private madeIdeo: { alpha: Alpha; v: number[] } | null = null;
+  private ideoPos = new Map<string, Vec3 | undefined>();
+  private ideoPos2026 = new Map<string, Vec3 | undefined>();
+  private twoParty = new Map<string, number>();
   /** α fitted to the 2026 House vote (US states; DC by the national swing) */
-  private fitted2026 = new Map<string, Alpha>();
-  /** Expanded places for "2026 midterms": on the D–R line at their lean moved by the national swing */
-  private ideoPos2026 = new Map<string, Vec3>();
+  private get fitted2026() {
+    return this.for2026().fitted;
+  }
   /** national two-party swing from 2024 to the 2026 House vote, on the logit scale (+ = toward the Democrats) */
-  readonly swing2026: number;
+  get swing2026(): number {
+    return this.for2026().swing;
+  }
   /** "ideology only" (and the Expanded places): one national constant per party */
-  readonly ideologyAlpha: Alpha = {};
-  /** "ideology only": each place's position, on the D–R line where its lean puts it */
-  private ideoPos = new Map<string, Vec3>();
-  /** baseline two-party D share, per entity, used to draw the fixed district maps */
-  readonly baseTwoParty = new Map<string, number>();
+  get ideologyAlpha(): Alpha {
+    return this.ideology().alpha;
+  }
   /**
    * Typical minor-party constant across the states, per starting point. A new
    * party's constant in a state is the state's own minor-party constant held
@@ -165,7 +183,7 @@ export class VoteModel {
    * at all, or an unusually strong independent) doesn't decide a new party's
    * fate there.
    */
-  private minorRef = new Map<Settings["baseline"], number>();
+  private minorRef = new Map<Settings["baseline"], number | undefined>();
   private entities: EntityDef[];
   /** Advanced mode: per-place constants for the issue model, by place, starting point and slate */
   private advFit = new Map<string, Alpha>();
@@ -225,31 +243,42 @@ export class VoteModel {
       }
     }
 
-    // 2026: each state's House vote; the national swing moves everywhere else
+    this.late = { ids, minorIdx, natTarget, wsum, two24, fit };
+  }
+
+  /** 2026: each state's House vote; the national swing moves everywhere else */
+  private for2026() {
+    if (this.made2026) return this.made2026;
+    const { fit, two24, wsum } = this.late;
+    const fitted = new Map<string, Alpha>();
     let vd = 0;
     let vr = 0;
-    for (const e of entities) {
+    for (const e of this.entities) {
       const h = house2026(e.id);
       if (!h) continue;
-      this.fitted2026.set(e.id, fit(e, h).a);
+      fitted.set(e.id, fit(e, h).a);
       vd += h[0] * e.pop;
       vr += h[1] * e.pop;
     }
-    this.swing2026 = vd + vr > 0 ? logit(vd / (vd + vr)) - logit(two24 / wsum) : 0;
-    for (const e of entities) {
-      if (this.fitted2026.has(e.id) || !e.r2024) continue;
-      const two = sigmoid(logit(e.r2024[0] / (e.r2024[0] + e.r2024[1])) + this.swing2026);
+    const swing = vd + vr > 0 ? logit(vd / (vd + vr)) - logit(two24 / wsum) : 0;
+    for (const e of this.entities) {
+      if (fitted.has(e.id) || !e.r2024) continue;
+      const two = sigmoid(logit(e.r2024[0] / (e.r2024[0] + e.r2024[1])) + swing);
       const big = e.r2024[0] + e.r2024[1];
-      this.fitted2026.set(e.id, fit(e, [big * two, big * (1 - two), e.r2024[2]]).a);
+      fitted.set(e.id, fit(e, [big * two, big * (1 - two), e.r2024[2]]).a);
     }
+    return (this.made2026 = { fitted, swing });
+  }
 
-    // "ideology only": national constants, Democrats and Republicans level;
-    // minor parties fitted to their national totals while every place is
-    // re-placed on the D–R line by its lean
+  /** "ideology only": national constants, Democrats and Republicans level; minor parties fitted to
+   *  their national totals while every place is re-placed on the D–R line by its lean */
+  private ideology() {
+    if (this.madeIdeo) return this.madeIdeo;
+    const { ids, minorIdx, natTarget, wsum } = this.late;
+    const builtins = this.builtins;
     const ideo = ids.map((id) => (DEFAULT_MAJORS.has(id) ? 0 : -3));
-    const placed = entities.filter((e) => leanOf(e) !== null);
     // only the states count toward the national totals here; every place is placed after the fit
-    const placedStates = placed.filter((e) => e.kind === "state");
+    const placedStates = this.entities.filter((e) => e.kind === "state" && leanOf(e) !== null);
     for (let it = 0; it < 40; it++) {
       const tot = ids.map(() => 0);
       for (const e of placedStates) {
@@ -265,25 +294,63 @@ export class VoteModel {
       }
       if (err < 5e-5) break;
     }
-    for (const e of placed) this.ideoPos.set(e.id, this.placeOnLine(e, leanOf(e)!, ideo));
-    ids.forEach((id, j) => (this.ideologyAlpha[id] = ideo[j]));
-    for (const e of placed)
-      if (!this.fitted2026.has(e.id)) this.ideoPos2026.set(e.id, this.placeOnLine(e, sigmoid(logit(leanOf(e)!) + this.swing2026), ideo));
+    const alpha: Alpha = {};
+    ids.forEach((id, j) => (alpha[id] = ideo[j]));
+    return (this.madeIdeo = { alpha, v: ideo });
+  }
 
-    const medianMinor = (a: Alpha) => {
-      const v = minorIdx.map((j) => a[ids[j]]).sort((x, y) => x - y);
-      return v[Math.floor(v.length / 2)];
-    };
-    for (const [mode, fits] of [["2024", this.fitted], ["2026", this.fitted2026]] as const) {
-      const v = entities.filter((e) => e.kind === "state" && fits.has(e.id)).map((e) => medianMinor(fits.get(e.id)!)).sort((x, y) => x - y);
-      if (v.length) this.minorRef.set(mode, v[Math.floor(v.length / 2)]);
+  /** "ideology only": a place's position, on the D–R line where its lean puts it (its own without a lean) */
+  private ideoAt(e: EntityDef): Vec3 | undefined {
+    if (!this.ideoPos.has(e.id)) {
+      // by this world's own place of that id (an edited state sits where the real one does)
+      const own = this.ownById().get(e.id);
+      const lean = own ? leanOf(own) : null;
+      this.ideoPos.set(e.id, own && lean !== null ? this.placeOnLine(own, lean, this.ideology().v) : undefined);
     }
+    return this.ideoPos.get(e.id);
+  }
+  /** Expanded places for "2026 midterms": on the D–R line at their lean moved by the national swing */
+  private ideoAt2026(e: EntityDef): Vec3 | undefined {
+    if (!this.ideoPos2026.has(e.id)) {
+      const own = this.ownById().get(e.id);
+      const lean = own ? leanOf(own) : null;
+      this.ideoPos2026.set(e.id, own && lean !== null ? this.placeOnLine(own, sigmoid(logit(lean) + this.swing2026), this.ideology().v) : undefined);
+    }
+    return this.ideoPos2026.get(e.id);
+  }
 
-    for (const e of entities) {
-      const pl = this.placeFor(e, "2024");
-      const s = rawShares({ pos: pl.pos, imp: e.imp }, builtins, ids.map((id) => pl.alpha[id]));
-      this.baseTwoParty.set(e.id, s[0] / (s[0] + s[1]));
+  /** the typical minor party's constant across the states, for one starting point */
+  private minorRefFor(mode: Settings["baseline"]): number | undefined {
+    if (mode !== "2024" && mode !== "2026") return undefined;
+    if (!this.minorRef.has(mode)) {
+      const { ids, minorIdx } = this.late;
+      const fits = mode === "2024" ? this.fitted : this.fitted2026;
+      const medianMinor = (a: Alpha) => {
+        const v = minorIdx.map((j) => a[ids[j]]).sort((x, y) => x - y);
+        return v[Math.floor(v.length / 2)];
+      };
+      const v = this.entities.filter((e) => e.kind === "state" && fits.has(e.id)).map((e) => medianMinor(fits.get(e.id)!)).sort((x, y) => x - y);
+      this.minorRef.set(mode, v.length ? v[Math.floor(v.length / 2)] : undefined);
     }
+    return this.minorRef.get(mode);
+  }
+
+  /** a place's baseline two-party D share, used to draw the fixed district maps (undefined: not a place of this world) */
+  baseTwoParty(id: string): number | undefined {
+    const hit = this.twoParty.get(id);
+    if (hit !== undefined) return hit;
+    const e = this.ownById().get(id);
+    if (!e) return undefined;
+    const pl = this.placeFor(e, "2024");
+    const s = rawShares({ pos: pl.pos, imp: e.imp }, this.builtins, this.late.ids.map((k) => pl.alpha[k]));
+    const v = s[0] / (s[0] + s[1]);
+    this.twoParty.set(id, v);
+    return v;
+  }
+
+  private own: Map<string, EntityDef> | null = null;
+  private ownById() {
+    return (this.own ??= new Map(this.entities.map((e) => [e.id, e])));
   }
 
   /**
@@ -304,12 +371,45 @@ export class VoteModel {
     const along = [0, 1, 2].reduce((a, k) => a + (e.pos[k] - D[k]) * u[k], 0);
     const perp = [0, 1, 2].map((k) => e.pos[k] - (D[k] + along * u[k]));
     const at = (t: number) => [0, 1, 2].map((k) => D[k] + t * len * u[k] + perp[k]) as Vec3;
+    const over = (t: number) => {
+      const sh = rawShares({ pos: at(t), imp: e.imp }, ps, alpha);
+      return sh[iD] / (sh[iD] + sh[iR]) - lean;
+    };
+    // The answer is a bisection of [-1.5, 2.5] in 28 halvings. The crossing itself is found first in
+    // a handful of evaluations (regula falsi, Illinois), so the halvings needn't evaluate the model
+    // unless they land right on it: the same point, bit for bit, in a third of the time.
     let lo = -1.5;
     let hi = 2.5;
+    let a = lo, b = hi, fa = over(a), fb = over(b);
+    let sure = fa > 0 && fb <= 0;
+    let x = 0;
+    if (sure) {
+      let side = 0;
+      sure = false;
+      for (let it = 0; it < 24; it++) {
+        x = (a * fb - b * fa) / (fb - fa);
+        const fx = over(x);
+        if (Math.abs(fx) < 1e-14 || b - a < 1e-11) {
+          sure = true;
+          break;
+        }
+        if (fx > 0) {
+          a = x;
+          fa = fx;
+          if (side === 1) fb /= 2;
+          side = 1;
+        } else {
+          b = x;
+          fb = fx;
+          if (side === -1) fa /= 2;
+          side = -1;
+        }
+      }
+    }
     for (let it = 0; it < 28; it++) {
       const mid = (lo + hi) / 2;
-      const sh = rawShares({ pos: at(mid), imp: e.imp }, ps, alpha);
-      if (sh[iD] / (sh[iD] + sh[iR]) > lean) lo = mid;
+      const more = sure && Math.abs(mid - x) > 1e-7 ? mid < x : over(mid) > 0;
+      if (more) lo = mid;
       else hi = mid;
     }
     return at((lo + hi) / 2);
@@ -320,9 +420,9 @@ export class VoteModel {
     if (baseline === "2024" && this.fitted.has(e.id)) return { pos: e.pos, alpha: this.fitted.get(e.id)! };
     if (baseline === "2026") {
       if (this.fitted2026.has(e.id)) return { pos: e.pos, alpha: this.fitted2026.get(e.id)! };
-      return { pos: this.ideoPos2026.get(e.id) ?? this.ideoPos.get(e.id) ?? e.pos, alpha: this.ideologyAlpha };
+      return { pos: this.ideoAt2026(e) ?? this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
     }
-    return { pos: this.ideoPos.get(e.id) ?? e.pos, alpha: this.ideologyAlpha };
+    return { pos: this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
   }
 
   /** a place's voter makeup for the issue model (the nation's average where it has none of its own) */
@@ -397,7 +497,7 @@ export class VoteModel {
     const base = adv ? this.advancedAlpha(e, s.baseline, decade, slate) : place.alpha;
     const minors = this.builtins.filter((p) => !DEFAULT_MAJORS.has(p.id)).map((p) => base[p.id]).sort((a, b) => a - b);
     const med = minors[Math.floor(minors.length / 2)];
-    const ref = base === this.ideologyAlpha || adv ? undefined : this.minorRef.get(s.baseline);
+    const ref = base === this.ideologyAlpha || adv ? undefined : this.minorRefFor(s.baseline);
     const customAlpha = ref === undefined ? med : ref + Math.max(-NEW_PARTY_BAND, Math.min(NEW_PARTY_BAND, med - ref));
     const removed = new Set(s.removed);
     for (const p of s.parties) if (!removed.has(p.id) && barredIn(p, e.id, s)) removed.add(p.id);

@@ -89,6 +89,7 @@ export function nearestPreset(n: number, expanded: Region | boolean, decade?: st
   return best;
 }
 
+const presets = new Map<string, ReturnType<typeof sizePresets>>();
 /**
  * The premade-map bundle a district count belongs to: one file per apportionment
  * (s = 50 states, x = Expanded US), preset House size and seat type (f = every
@@ -101,7 +102,11 @@ export function planGroup(where: Region | boolean, houseSize: number, full: bool
   // premade bundles exist for the 50 states and the 3.5 Expanded map only
   if (region !== "usa" && region !== "legacy") return null;
   const expanded = region === "legacy";
-  const hit = sizePresets(region, d).find((p) => p.n === Math.round(houseSize));
+  // (asked for every place in every run; these two maps' places don't change)
+  const k = `${region}|${d}`;
+  let sizes = presets.get(k);
+  if (!sizes) presets.set(k, (sizes = sizePresets(region, d)));
+  const hit = sizes.find((p) => p.n === Math.round(houseSize));
   // Double (870) and 10× (4,350) have no premade bundles. A live Wyoming-rule
   // count that isn't the full-map preset also misses, and the map is drawn here.
   if (!hit || hit.slot >= 8) return null;

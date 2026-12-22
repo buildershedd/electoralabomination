@@ -164,49 +164,244 @@ export function decodeGeo(raw: RawGeo): GeoData {
   return { counties, byState, stateVotes, stateBBox, countyNb, topo: raw.topo };
 }
 
-/** Adjacency as compressed rows: neighbours of i are adj[adj0[i] .. adj0[i+1]). */
-function toCSR(n: number, nb: Set<number>[]): { adj0: Int32Array; adj: Int32Array } {
-  const adj0 = new Int32Array(n + 1);
-  for (let i = 0; i < n; i++) adj0[i + 1] = adj0[i] + nb[i].size;
-  const adj = new Int32Array(adj0[n]);
-  for (let i = 0; i < n; i++) {
-    let k = adj0[i];
-    for (const j of nb[i]) adj[k++] = j;
+/** Which units touch, as it's being built: each unit's neighbours in the order they were added, each
+ *  once. (A Set per unit is most of a second's work for a country's 164,000 precincts.) */
+export class Links {
+  readonly n: number;
+  private head: Int32Array;
+  private tail: Int32Array;
+  private next: Int32Array;
+  private to: Int32Array;
+  private used = 0;
+  constructor(n: number) {
+    this.n = n;
+    this.head = new Int32Array(n).fill(-1);
+    this.tail = new Int32Array(n).fill(-1);
+    this.next = new Int32Array(Math.max(16, n * 6));
+    this.to = new Int32Array(this.next.length);
   }
-  return { adj0, adj };
+  /** i and j touch */
+  add(i: number, j: number) {
+    this.one(i, j);
+    this.one(j, i);
+  }
+  /** j is listed as i's neighbour (one way only) */
+  one(i: number, j: number) {
+    for (let k = this.head[i]; k >= 0; k = this.next[k]) if (this.to[k] === j) return;
+    if (this.used === this.to.length) {
+      const bigger = (a: Int32Array) => {
+        const b = new Int32Array(a.length * 2);
+        b.set(a);
+        return b;
+      };
+      this.next = bigger(this.next);
+      this.to = bigger(this.to);
+    }
+    const k = this.used++;
+    this.to[k] = j;
+    this.next[k] = -1;
+    if (this.head[i] < 0) this.head[i] = k;
+    else this.next[this.tail[i]] = k;
+    this.tail[i] = k;
+  }
+  /** as compressed rows: neighbours of i are adj[adj0[i] .. adj0[i+1]) */
+  rows(): { adj0: Int32Array; adj: Int32Array } {
+    const adj0 = new Int32Array(this.n + 1);
+    const adj = new Int32Array(this.used);
+    let at = 0;
+    for (let i = 0; i < this.n; i++) {
+      adj0[i] = at;
+      for (let k = this.head[i]; k >= 0; k = this.next[k]) adj[at++] = this.to[k];
+    }
+    adj0[this.n] = at;
+    return { adj0, adj };
+  }
+  /** every link added so far, once from each end */
+  each(f: (i: number, j: number) => void) {
+    for (let i = 0; i < this.n; i++) for (let k = this.head[i]; k >= 0; k = this.next[k]) f(i, this.to[k]);
+  }
 }
 
 /** Join stray pieces (islands) to the nearest unit outside them until the graph is connected. */
-function connectAll(n: number, x: ArrayLike<number>, y: ArrayLike<number>, nb: Set<number>[]) {
+export function connectAll(x: ArrayLike<number>, y: ArrayLike<number>, nb: Links) {
+  const n = nb.n;
   const parent = Int32Array.from({ length: n }, (_, i) => i);
   const find = (a: number): number => {
     while (parent[a] !== a) a = parent[a] = parent[parent[a]];
     return a;
   };
-  for (let i = 0; i < n; i++) for (const j of nb[i]) parent[find(i)] = find(j);
-  for (let guard = 0; guard < n; guard++) {
-    const comps = new Map<number, number[]>();
-    for (let i = 0; i < n; i++) {
-      const r = find(i);
-      const l = comps.get(r);
-      if (l) l.push(i);
-      else comps.set(r, [i]);
+  nb.each((i, j) => (parent[find(i)] = find(j)));
+  // each group: its size, its lowest unit, and its units as a chain
+  const size = new Int32Array(n);
+  const low = new Int32Array(n).fill(-1);
+  const head = new Int32Array(n).fill(-1);
+  const tail = new Int32Array(n).fill(-1);
+  const next = new Int32Array(n).fill(-1);
+  let groups = 0;
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    if (low[r] < 0) {
+      low[r] = head[r] = i;
+      groups++;
+    } else next[tail[r]] = i;
+    tail[r] = i;
+    size[r]++;
+  }
+  if (groups <= 1) return;
+  // the smallest group first, then the one with the lowest unit (a heap; stale entries are skipped)
+  const heap: { r: number; size: number; low: number }[] = [];
+  const less = (p: { size: number; low: number }, q: { size: number; low: number }) => p.size < q.size || (p.size === q.size && p.low < q.low);
+  const push = (r: number) => {
+    const v = { r, size: size[r], low: low[r] };
+    let i = heap.push(v) - 1;
+    while (i > 0) {
+      const up = (i - 1) >> 1;
+      if (!less(v, heap[up])) break;
+      heap[i] = heap[up];
+      i = up;
     }
-    if (comps.size <= 1) return;
-    const small = [...comps.values()].sort((a, b) => a.length - b.length)[0];
-    const r0 = find(small[0]);
-    let bi = -1;
-    let bj = -1;
-    let bd = Infinity;
-    for (const i of small)
-      for (let j = 0; j < n; j++) {
-        if (find(j) === r0) continue;
-        const d = (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2;
-        if (d < bd) [bi, bj, bd] = [i, j, d];
+    heap[i] = v;
+  };
+  const pop = () => {
+    const top = heap[0];
+    const v = heap.pop()!;
+    if (heap.length) {
+      let i = 0;
+      for (;;) {
+        let c = 2 * i + 1;
+        if (c >= heap.length) break;
+        if (c + 1 < heap.length && less(heap[c + 1], heap[c])) c++;
+        if (!less(heap[c], v)) break;
+        heap[i] = heap[c];
+        i = c;
       }
-    nb[bi].add(bj);
-    nb[bj].add(bi);
-    parent[find(bi)] = find(bj);
+      heap[i] = v;
+    }
+    return top;
+  };
+  for (let i = 0; i < n; i++) if (parent[i] === i) push(i);
+
+  // a k-d tree of the units, each node with its box and, when all its units are in one group, a unit
+  // of it: a search skips its own group's parts of the map
+  const LEAF = 12;
+  const perm = Int32Array.from({ length: n }, (_, i) => i);
+  const box: number[] = [];
+  const kids: number[] = [];
+  const span: number[] = [];
+  const build = (lo: number, hi: number): number => {
+    const id = span.length >> 1;
+    span.push(lo, hi);
+    kids.push(-1, -1);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let q = lo; q < hi; q++) {
+      const px = x[perm[q]], py = y[perm[q]];
+      if (px < x0) x0 = px;
+      if (px > x1) x1 = px;
+      if (py < y0) y0 = py;
+      if (py > y1) y1 = py;
+    }
+    box.push(x0, y0, x1, y1);
+    if (hi - lo <= LEAF) return id;
+    const v = x1 - x0 >= y1 - y0 ? x : y;
+    // the middle unit along the longer side (quickselect)
+    const mid = (lo + hi) >> 1;
+    let a = lo, b = hi - 1;
+    while (a < b) {
+      const pv = v[perm[(a + b) >> 1]];
+      let i = a, j = b;
+      while (i <= j) {
+        while (v[perm[i]] < pv) i++;
+        while (v[perm[j]] > pv) j--;
+        if (i <= j) {
+          const t = perm[i];
+          perm[i] = perm[j];
+          perm[j] = t;
+          i++;
+          j--;
+        }
+      }
+      if (mid <= j) b = j;
+      else if (mid >= i) a = i;
+      else break;
+    }
+    const l = build(lo, mid);
+    const r = build(mid, hi);
+    kids[2 * id] = l;
+    kids[2 * id + 1] = r;
+    return id;
+  };
+  build(0, n);
+  const nodes = span.length >> 1;
+  const one = new Int32Array(nodes);
+  const mark = () => {
+    for (let id = nodes - 1; id >= 0; id--) {
+      if (kids[2 * id] < 0) {
+        const u = perm[span[2 * id]];
+        const r = find(u);
+        let same = true;
+        for (let q = span[2 * id] + 1; q < span[2 * id + 1] && same; q++) same = find(perm[q]) === r;
+        one[id] = same ? u : -1;
+      } else {
+        const l = one[kids[2 * id]], r = one[kids[2 * id + 1]];
+        one[id] = l >= 0 && r >= 0 && find(l) === find(r) ? l : -1;
+      }
+    }
+  };
+  mark();
+  let marked = groups;
+  let bi = -1, bj = -1, bd = Infinity;
+  const away = (id: number, px: number, py: number) => {
+    const dx = px < box[4 * id] ? box[4 * id] - px : px > box[4 * id + 2] ? px - box[4 * id + 2] : 0;
+    const dy = py < box[4 * id + 1] ? box[4 * id + 1] - py : py > box[4 * id + 3] ? py - box[4 * id + 3] : 0;
+    return dx * dx + dy * dy;
+  };
+  const search = (id: number, i: number, r0: number) => {
+    if (one[id] >= 0 && find(one[id]) === r0) return;
+    const l = kids[2 * id];
+    if (l < 0) {
+      for (let q = span[2 * id]; q < span[2 * id + 1]; q++) {
+        const j = perm[q];
+        const d = (x[i] - x[j]) ** 2 + (y[i] - y[j]) ** 2;
+        // equal distances: the lowest unit of the group, then the lowest outside it
+        if (d > bd || (d === bd && (i > bi || (i === bi && j > bj))) || find(j) === r0) continue;
+        bi = i;
+        bj = j;
+        bd = d;
+      }
+      return;
+    }
+    const r = kids[2 * id + 1];
+    const dl = away(l, x[i], y[i]), dr = away(r, x[i], y[i]);
+    if (dl <= dr) {
+      if (dl <= bd) search(l, i, r0);
+      if (dr <= bd) search(r, i, r0);
+    } else {
+      if (dr <= bd) search(r, i, r0);
+      if (dl <= bd) search(l, i, r0);
+    }
+  };
+  while (groups > 1) {
+    const top = pop();
+    if (find(top.r) !== top.r || size[top.r] !== top.size) continue;
+    const r0 = top.r;
+    bi = bj = -1;
+    bd = Infinity;
+    for (let i = head[r0]; i >= 0; i = next[i]) search(0, i, r0);
+    if (bi < 0) return;
+    nb.add(bi, bj);
+    // the smaller group goes under the other; its chain is added to the end
+    const r1 = find(bj);
+    parent[r0] = r1;
+    size[r1] += size[r0];
+    low[r1] = Math.min(low[r1], low[r0]);
+    next[tail[r1]] = head[r0];
+    tail[r1] = tail[r0];
+    groups--;
+    push(r1);
+    if (groups * 2 < marked) {
+      mark();
+      marked = groups;
+    }
   }
 }
 
@@ -243,7 +438,14 @@ export function countyUnits(geo: GeoData, fips: string): Units {
   const n = ids.length;
   const u: Units = { state: fips, precinct: false, n, x: new Float32Array(n), y: new Float32Array(n), area: new Float32Array(n), pop: new Float64Array(n), d: new Float64Array(n), r: new Float64Array(n), t: new Float64Array(n), county: new Int32Array(n), geom: new Int32Array(n).fill(-1), adj0: new Int32Array(n + 1), adj: new Int32Array(0) };
   const local = new Map(ids.map((ci, i) => [ci, i]));
-  const nb = ids.map((ci) => new Set((geo.countyNb[ci] ?? []).map((cj) => local.get(cj)).filter((j): j is number => j !== undefined)));
+  // each county's neighbours in the order the county map lists them
+  const nb = new Links(n);
+  ids.forEach((ci, i) => {
+    for (const cj of geo.countyNb[ci] ?? []) {
+      const j = local.get(cj);
+      if (j !== undefined) nb.one(i, j);
+    }
+  });
   ids.forEach((ci, i) => {
     const c = geo.counties[ci];
     u.x[i] = c.cx;
@@ -255,8 +457,8 @@ export function countyUnits(geo: GeoData, fips: string): Units {
     u.t[i] = c.t;
     u.county[i] = ci;
   });
-  connectAll(n, u.x, u.y, nb);
-  Object.assign(u, toCSR(n, nb));
+  connectAll(u.x, u.y, nb);
+  Object.assign(u, nb.rows());
   return u;
 }
 
@@ -279,19 +481,16 @@ export function decodeUnits(geo: GeoData, fips: string, raw: { c: string[]; u: n
     u.regions = raw.c;
     u.names = raw.n;
   }
-  const nb = Array.from({ length: n }, () => new Set<number>());
+  const nb = new Links(n);
   if (raw.a)
     raw.a.forEach((row, i) => {
       let j = i;
       for (const dlt of row) {
         j += dlt;
-        if (j < n) {
-          nb[i].add(j);
-          nb[j].add(i);
-        }
+        if (j < n) nb.add(i, j);
       }
     });
-  connectAll(n, u.x, u.y, nb);
-  Object.assign(u, toCSR(n, nb));
+  connectAll(u.x, u.y, nb);
+  Object.assign(u, nb.rows());
   return u;
 }
