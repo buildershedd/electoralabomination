@@ -25,7 +25,7 @@ import { gul } from "./gul.ts";
 import { aave } from "./aave.ts";
 import { PLACE_NAMES } from "./places.ts";
 import type { PartyDef, RunResult } from "../engine/types.ts";
-import { BUILTIN_PARTIES } from "../data/base.ts";
+import { BUILTIN_PARTIES, ENTITIES } from "../data/base.ts";
 import { ERA_PARTIES } from "../data/eras.ts";
 import { localizeTemplateParty } from "../data/partyNames.ts";
 
@@ -298,9 +298,45 @@ export function placeName(id: string, english: string): string {
   const own = LABELS.get(id)?.name;
   return own ? (latinInscription() ? romanise(own) : own) : placeNameOwn(id, english);
 }
+const ENGLISH = new Map(ENTITIES.map((e) => [e.id, e.name]));
+let regions: Map<string, string> | null = null;
+/** the catalogs' own country names, by the English one */
+const NAMED = new Map((Object.keys(en) as (keyof typeof en)[]).filter((k) => k === "region.usa" || (k.startsWith("ib.country.") && k !== "ib.country.world")).map((k) => [String(en[k]), k as Key]));
+/** the world, where the system has no name for it */
+const WORLD_IN: Partial<Record<Lang, string>> = { la: "Orbis terrarum", oe: "Middangeard", haw: "Honua" };
+/** A country's name (or "World") in the language, from its English one (null: not a country's name). */
+function countryName(english: string): string | null {
+  if (english === "World" && WORLD_IN[L.id]) return WORLD_IN[L.id]!;
+  const own = NAMED.get(english);
+  if (own && t(own) !== english) return t(own);
+  try {
+    if (!regions) {
+      regions = new Map([["World", "001"]]);
+      const en = new Intl.DisplayNames("en", { type: "region", fallback: "none" });
+      for (let a = 65; a < 91; a++)
+        for (let b = 65; b < 91; b++) {
+          const code = String.fromCharCode(a, b);
+          const n = en.of(code);
+          if (n && !regions.has(n)) regions.set(n, code);
+        }
+    }
+    const code = regions.get(english);
+    if (!code) return null;
+    if (L.locale.startsWith("en")) return english;
+    const n = new Intl.DisplayNames(L.locale, { type: "region", fallback: "none" }).of(code);
+    return n ? n[0].toUpperCase() + n.slice(1) : english;
+  } catch {
+    return english === "World" ? english : null;
+  }
+}
 /** A place's own name in the language, whatever the user renamed it. */
 export function placeNameOwn(id: string, english: string): string {
   const show = (s: string) => (latinInscription() ? romanise(s) : s);
+  // a place that a government template joined goes by its country's name, not by the member's whose id it has
+  if (english !== ENGLISH.get(id)) {
+    const c = countryName(english);
+    if (c) return show(c);
+  }
   const n = PLACE_NAMES[textLang()]?.[id];
   return n ? show(n) : L.id === "la" ? show(english) : english;
 }

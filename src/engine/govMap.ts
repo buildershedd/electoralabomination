@@ -9,6 +9,8 @@ import { inRegion, isoOf, type Region } from "../data/regions.ts";
 import { WORLD_BY_ID } from "../data/world.ts";
 
 const NATION: Record<string, string> = { EN: "EN", CW: "EN", SL: "SL", WL: "WL", NI: "NI" };
+/** the countries whose places aren't in the world list, which has the others' names */
+const COUNTRY: Record<string, string> = { USA: "United States", GBR: "United Kingdom", CAN: "Canada", MEX: "Mexico" };
 const cache = new Map<string, Borders | null>();
 
 /** The joined-up map for a template in a region (null: nothing to join). "uk": each country one place,
@@ -32,8 +34,8 @@ export function nationBorders(region: Region, geo: GeoData, entities: readonly E
     const holder = list.reduce((a, e) => (e.pop > a.pop ? e : a));
     const countries = new Set(list.map((e) => isoOf(e.id)));
     const name =
-      g === "ONE" ? (countries.size > 1 ? "World" : countries.has("USA") ? "United States" : (WORLD_BY_ID.get(holder.id)?.country ?? holder.name))
-      : g === "USA" ? "United States" : g === "GBR" ? "United Kingdom" : g.startsWith("GBR") ? holder.name : (WORLD_BY_ID.get(holder.id)?.country ?? holder.name);
+      g === "ONE" ? (countries.size > 1 ? "World" : COUNTRY[[...countries][0]] ?? (WORLD_BY_ID.get(holder.id)?.country ?? holder.name))
+      : COUNTRY[g] ? COUNTRY[g] : g.startsWith("GBR") ? holder.name : (WORLD_BY_ID.get(holder.id)?.country ?? holder.name);
     b.renamed![holder.id] = { name, short: g === "ONE" ? (countries.size > 1 ? "WLD" : [...countries][0]) : g.startsWith("GBR-") ? holder.id : g.slice(0, 3) };
     for (const e of list) {
       if (e === holder) continue;
