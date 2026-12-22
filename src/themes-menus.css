@@ -277,6 +277,7 @@
 .main-menu :is(.mm-appbar, .mm-actionbar) > h1 { flex: 1; }
 .main-menu.mm-l-terminal { position: relative; }
 .main-menu .mm-boot-logo { position: absolute; top: clamp(16px, 4vw, 48px); inset-inline-end: clamp(16px, 4vw, 48px); }
+@media (min-width: 620.02px) { .main-menu.mm-l-terminal .mm-lead { padding-inline-end: 110px; } }
 @media (max-width: 620px) { .main-menu .mm-boot-logo { position: static; } }
 .main-menu.mm-l-paper .mm-masthead h1 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 22px; }
 .main-menu.mm-l-paper .mm-masthead h1 .ea-logo { width: clamp(48px, 7vw, 88px); height: auto; }
