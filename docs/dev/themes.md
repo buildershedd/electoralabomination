@@ -11,8 +11,13 @@
 | `src/theme/elabstyle.ts`, `src/theme/stylemap.ts` | The `.elabstyle` file format: parse, validate, export; mapping between a style and a `Theme` |
 | `src/theme/fx.ts` | Effects run in script: Liquid Glass refraction and light, Material ripples, Metro press tilt, Material You's seed palette |
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
-| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `wizard` (the Set up wizard), `editor` (the borders editor) |
+| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
+
+The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own
+icon, and a theme without a drawing gets that one). Its word is outlines, made by `tools/logo-glyphs.py`.
+The main menu's page for each theme is chosen by `layoutOf` in `src/ui/MainMenu.tsx`; the most elaborate ones
+are in `src/ui/menus.tsx`.
 
 Every stylesheet must be linked in `src/routes/__root.tsx` **and** listed in `mobile/build-web.mjs`
 (and in any other static build), or the apps will miss it.
@@ -58,6 +63,7 @@ Colours and fonts reach CSS as variables (`--bg`, `--ink`, `--rule`, `--line`, `
 3. Add `theme.<name>` to every catalog in `src/i18n/` (including `py.ts`).
 4. Style it in a stylesheet keyed on `:root[data-family="<name>"]`, link that stylesheet everywhere
    (see above), and give it a wizard kind in `Wizard.tsx`.
+5. Draw its logo in `Logo.tsx`, and give it a main menu page in `MainMenu.tsx` (`layoutOf`).
 5. Check every part with screenshots: page, map, segmented buttons, dialogs, the borders editor, the
    wizard, the infobox, phone width.
 

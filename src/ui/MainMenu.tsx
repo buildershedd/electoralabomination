@@ -6,8 +6,10 @@
 // cards (Version 1), a front page (the newspapers), a Mac window with a sidebar (Liquid Glass),
 // a welcome carousel (Libadwaita), a phone's card list (Material), tabs (Holo), the office suites'
 // start pages (Aero: 2010's File view; Metro: 2016's start screen; Fluent: today's Home), a command
-// room's status boards (New Generation), a setup wizard (Redmond), an icon window (Aqua), Getting
-// Started (View), a text menu (Terminal), drawing sheets (Blueprint) and a plain large list (Contrast).
+// room (New Generation), the studio (Election Night), a decision desk (Decision Maker), an engrossed
+// sheet (Charter), a classroom (Civics), an encyclopedia's front page, a setup wizard (Redmond), an
+// icon window (Aqua), Getting Started (View), a text menu (Terminal), drawing sheets (Blueprint) and a
+// plain large list (Contrast).
 // They share the same choices, labels and links.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ENTITIES } from "../data/base.ts";
@@ -21,6 +23,8 @@ import { chooseRegion } from "./Ballot.tsx";
 import { chooseGov } from "./gov.ts";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
+import { Logo } from "./Logo.tsx";
+import { CharterMenu, ClassMenu, CommandMenu, DeskMenu, ShowMenu, WikiMenu } from "./menus.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
@@ -37,13 +41,13 @@ const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" :
 const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
 const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
-type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast";
+type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "desk" | "charter" | "class" | "wiki";
 function layoutOf(id: string): Layout {
   const base = id.replace(/-(dark|light)$/, "");
   const m: Record<string, Layout> = {
     glass: "glass", fluent: "m365", adwaita: "adwaita", breeze: "kde", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
-    terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "paper",
-    civics: "paper", ddhq: "paper", encyclopedia: "paper", blueprint: "blueprint", contrast: "contrast",
+    terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "charter",
+    civics: "class", ddhq: "desk", encyclopedia: "wiki", night: "show", blueprint: "blueprint", contrast: "contrast",
   };
   return m[base] ?? "ballot";
 }
@@ -111,15 +115,16 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     });
   /** the office pages show maps as pale pages, as the suites show templates, whatever the theme's mode */
   const office = layout === "backstage" || layout === "start16" || layout === "m365" || layout === "kde";
-  const page = office ? { sea: "#f4f7fb", land: "#e3e8ee", ink: th.c.focus } : {};
+  const page = office ? { sea: "#f4f7fb", land: "#e3e8ee", ink: th.c.focus } : th.id === "broadsheet" ? { sea: "#e3dfd4", land: "#d2cdbf", ink: "#27231d" } : {};
   // the template elections, offered as the suites offer their online templates
-  const elections = useMemo(() => (office ? electionEntries() : []), [office]);
+  const past = office || layout === "desk" || layout === "wiki";
+  const elections = useMemo(() => (past ? electionEntries() : []), [past]);
   const match = (e: ElectionEntry, q: string) => !q || `${e.title} ${e.sub}`.toLowerCase().includes(q.toLowerCase());
   const startElection = (e: ElectionEntry) => {
     e.apply();
     onClose();
   };
-  const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...page} w={w} h={h} />;
+  const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...(layout === "desk" ? { sea: "#0c0c0f", land: "#24262d" } : page)} w={w} h={h} />;
   const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={regionFor(c)} feats={feats} {...page} {...o} />;
 
   // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
@@ -196,15 +201,34 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   );
   const choose = (c: Choice) => () => setSel(c);
 
+  const parts = { choices: CHOICES, sel, choose, go, nameOf, descOf, regionOf: regionFor, pic, epic, elections, startElection, prefs, links, note };
+
   switch (layout) {
+    // ── the most dressed-up pages (menus.tsx) ──
+    case "show":
+      return shell(<ShowMenu {...parts} />);
+    case "nerv":
+      return shell(<CommandMenu {...parts} />);
+    case "desk":
+      return shell(<DeskMenu {...parts} />);
+    case "charter":
+      return shell(<CharterMenu {...parts} />);
+    case "class":
+      return shell(<ClassMenu {...parts} />);
+    case "wiki":
+      return shell(<WikiMenu {...parts} />);
+
     // ── Ballot: a paper ballot; fill in one oval, then cast it ──
     case "ballot":
       return shell(
         <>
           <header className="mm-head">
-            <div className="mm-titles">
-              <h1>{t("menu.title")}</h1>
-              <p className="mm-lead">{t("menu.lead")}</p>
+            <div className="mm-titles mm-titles-logo">
+              <Logo size={84} />
+              <div>
+                <h1>{t("menu.title")}</h1>
+                <p className="mm-lead">{t("menu.lead")}</p>
+              </div>
             </div>
             {prefs}
           </header>
@@ -240,9 +264,12 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-head">
-            <div className="mm-titles">
-              <h1>{t("menu.title")}</h1>
-              <p className="mm-lead">{t("menu.lead")}</p>
+            <div className="mm-titles mm-titles-logo">
+              <Logo size={84} />
+              <div>
+                <h1>{t("menu.title")}</h1>
+                <p className="mm-lead">{t("menu.lead")}</p>
+              </div>
             </div>
             {prefs}
           </header>
@@ -267,7 +294,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <header className="mm-masthead">
             <div className="mm-ears"><span>{date}</span>{prefs}</div>
-            <h1>{t("menu.title")}</h1>
+            <h1><Logo size={92} /><span>{t("menu.title")}</span></h1>
             <p className="mm-lead">{t("menu.lead")}</p>
           </header>
           <div className="mm-front">
@@ -298,7 +325,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-window">
           <aside className="mm-side">
-            <div className="mm-side-title">{t("menu.title")}</div>
+            <div className="mm-side-title"><Logo size={34} />{t("menu.title")}</div>
             <nav className="mm-nav" aria-label={t("menu.choose")}>
               {CHOICES.map((c) => (
                 <button key={c} type="button" className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
@@ -328,7 +355,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     case "backstage":
       return shell(
         <div className="mm-bs-win">
-          <div className="mm-bs-title">{t("menu.title")}</div>
+          <div className="mm-bs-title"><Logo size={18} />{t("menu.title")}</div>
           <div className="mm-bs-tabs" aria-hidden="true">
             <span className="mm-bs-file">{t("ms.file")}</span>
             <span>{t("ms.home")}</span>
@@ -412,6 +439,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-s16">
           <aside className="mm-s16-side">
+            <Logo size={72} />
             <h1>{t("menu.title")}</h1>
             <h2>{t("ms.maps")}</h2>
             <ul className="mm-s16-recent">
@@ -495,7 +523,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-365">
           <header className="mm-365-bar">
-            <span className="mm-365-logo" aria-hidden="true" />
+            <Logo size={20} />
             <span>{t("menu.title")}</span>
             <span className="mm-365-barprefs">{prefs}</span>
           </header>
@@ -606,7 +634,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-kde">
           <header className="mm-kde-tool">
-            <span className="mm-kde-app" aria-hidden="true" />
+            <Logo size={26} />
             <b>{t("menu.title")}</b>
             <label className="mm-kde-search">
               <span aria-hidden="true">⌕</span>
@@ -674,7 +702,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-headerbar">
-            <span />
+            <Logo size={24} />
             <b>{t("menu.title")}</b>
             {prefs}
           </header>
@@ -703,6 +731,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-appbar">
+            <Logo size={38} />
             <h1>{t("menu.title")}</h1>
             {prefs}
           </header>
@@ -731,6 +760,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-actionbar">
+            <Logo size={34} />
             <h1>{t("menu.title")}</h1>
             {prefs}
           </header>
@@ -748,38 +778,11 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </>,
       );
 
-    // ── New Generation: a command room's status boards, in orange on black ──
-    case "nerv":
-      return shell(
-        <>
-          <header className="mm-nv-head">
-            <div className="mm-titles">
-              <h1>{t("menu.title")}</h1>
-              <p className="mm-lead">{t("menu.lead")}</p>
-            </div>
-            {prefs}
-          </header>
-          <div className="mm-nv-grid">
-            {CHOICES.map((c, i) => (
-              <button key={c} type="button" className={`mm-nv-panel${sel === c ? " on" : ""}`} onMouseEnter={choose(c)} onFocus={choose(c)} onClick={() => go(c)}>
-                <span className="mm-nv-code">{String(i + 1).padStart(2, "0")}</span>
-                {pic(c, { w: 260, h: 140, ink: th.c.rule, sea: "transparent", land: th.c.line })}
-                <b>{nameOf(c)}</b>
-              </button>
-            ))}
-          </div>
-          <div className="mm-nv-status" aria-live="polite">
-            <b>{nameOf(sel)}</b>
-            <span>{descOf(sel)}</span>
-          </div>
-          <footer className="mm-foot">{links}{note}</footer>
-        </>,
-      );
-
     // ── Terminal: a text menu, numbered; arrows and Enter, or a number ──
     case "terminal":
       return shell(
         <>
+          <Logo size={108} className="mm-boot-logo" />
           <pre className="mm-boot" aria-hidden="true">{`${t("menu.title").toUpperCase()}\n${"=".repeat(Math.min(60, t("menu.title").length))}`}</pre>
           <p className="mm-lead">{t("menu.lead")}</p>
           <ol className="mm-textmenu" role="listbox" aria-label={t("menu.choose")}>
@@ -799,7 +802,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     case "wizard":
       return shell(
         <div className="mm-dialog">
-          <div className="mm-titlebar"><span>{t("menu.title")}</span><span className="mm-tb-btns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
+          <div className="mm-titlebar"><Logo size={16} /><span>{t("menu.title")}</span><span className="mm-tb-btns" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span></div>
           <div className="mm-dlg-body">
             <div className="mm-wiz-art">{pic(sel, { w: 180, h: 300 })}</div>
             <div className="mm-wiz-main">
@@ -833,7 +836,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <div className="mm-aqua-win">
           <div className="mm-aqua-bar">
             <span className="mm-lights" aria-hidden="true"><i /><i /><i /></span>
-            <b>{t("menu.title")}</b>
+            <b><Logo size={16} />{t("menu.title")}</b>
           </div>
           <div className="mm-aqua-tools">{prefs}</div>
           <div className="mm-icons" role="listbox" aria-label={t("menu.choose")}>
@@ -857,7 +860,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-gs">
           <header className="mm-gs-head">
-            <h1>{t("menu.title")}</h1>
+            <h1><Logo size={24} />{t("menu.title")}</h1>
             {prefs}
           </header>
           <div className="mm-gs-body">
@@ -888,9 +891,12 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-head">
-            <div className="mm-titles">
-              <h1>{t("menu.title")}</h1>
-              <p className="mm-lead">{t("menu.lead")}</p>
+            <div className="mm-titles mm-titles-logo">
+              <Logo size={84} />
+              <div>
+                <h1>{t("menu.title")}</h1>
+                <p className="mm-lead">{t("menu.lead")}</p>
+              </div>
             </div>
             {prefs}
           </header>
@@ -916,9 +922,12 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-head">
-            <div className="mm-titles">
-              <h1>{t("menu.title")}</h1>
-              <p className="mm-lead">{t("menu.lead")}</p>
+            <div className="mm-titles mm-titles-logo">
+              <Logo size={84} />
+              <div>
+                <h1>{t("menu.title")}</h1>
+                <p className="mm-lead">{t("menu.lead")}</p>
+              </div>
             </div>
             {prefs}
           </header>

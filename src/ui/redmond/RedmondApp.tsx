@@ -18,6 +18,7 @@ import { chamberName } from "../util.ts";
 import { currentTheme, setPrefs } from "../../state/prefs.ts";
 import { exportStyle, pickStyleFile } from "../../theme/elabstyle.ts";
 import { openWizard } from "../Wizard.tsx";
+import { Logo } from "../Logo.tsx";
 
 export interface RedmondParts {
   head: ReactNode;
@@ -408,7 +409,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   return (
     <div className="mmc">
       <div className="mmc-title">
-        <Icon kind="root" />
+        <Logo size={16} />
         <span>
           {t("app.title")} - [{path.map((p) => p.label).join("\\")}]
         </span>

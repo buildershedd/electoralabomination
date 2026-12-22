@@ -1,0 +1,367 @@
+// The main menu's most dressed-up pages, one per theme: election night's studio, the command room, the
+// decision desk, the charter, the civics classroom and the encyclopedia's front page. MainMenu.tsx has
+// the choices and what they do, and the plainer pages.
+import type { KeyboardEvent, ReactNode } from "react";
+import { ENTITIES } from "../data/base.ts";
+import { hasUS, regionPlaces, type Region } from "../data/regions.ts";
+import { t } from "../i18n/core.ts";
+import type { ElectionEntry } from "./ElectionGallery.tsx";
+import { Logo } from "./Logo.tsx";
+import type { MiniMap } from "./MiniMap.tsx";
+
+type Pic = Partial<Parameters<typeof MiniMap>[0]>;
+export interface MenuParts<C extends string> {
+  choices: readonly C[];
+  sel: C;
+  choose: (c: C) => () => void;
+  go: (c: C) => void;
+  nameOf: (c: C) => string;
+  descOf: (c: C) => string;
+  regionOf: (c: C) => Region;
+  pic: (c: C, o?: Pic) => ReactNode;
+  epic: (e: ElectionEntry, w: number, h: number) => ReactNode;
+  elections: ElectionEntry[];
+  startElection: (e: ElectionEntry) => void;
+  prefs: ReactNode;
+  links: ReactNode;
+  note: ReactNode;
+}
+
+// ── what each place's vote leans to, for the pictures that show a result ──
+const LEFT = new Set(ENTITIES.filter((e) => (e.r2024 ? e.r2024[0] > e.r2024[1] : (e.lean ?? 0) > 0.5)).map((e) => e.id));
+/** a place's colour on a result map: its 2024 result, or the way it leans */
+const leanFill = (blue: string, red: string) => (id: string) => (LEFT.has(id) ? blue : red);
+/** how many places a map has */
+const sizeOf = (r: Region) => regionPlaces(r).size + (hasUS(r) ? 50 : 0);
+const two = (n: number) => String(n).padStart(2, "0");
+const pad3 = (n: number) => String(n).padStart(3, "0");
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+/** a listbox's arrows are MainMenu's own; Enter opens the one in focus */
+const onEnter = (f: () => void) => (e: KeyboardEvent) => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  f();
+};
+
+/** Election Night: the studio's arch with the chosen map under it, the others on a wall of screens. */
+export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, prefs, links, note }: MenuParts<C>) {
+  const lit = leanFill("#4b8dff", "#ff4f55");
+  const at = choices.indexOf(sel);
+  return (
+    <div className="mm-show">
+      <header className="mm-show-bar">
+        <Logo size={56} />
+        <div className="mm-show-titles">
+          <h1>{t("menu.title")}</h1>
+          <p className="mm-lead">{t("menu.lead")}</p>
+        </div>
+        {prefs}
+      </header>
+      <section className="mm-show-stage" aria-live="polite">
+        <svg className="mm-show-arch" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="mmArch" x1="60" x2="1140" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#2f46ff" /><stop offset="0.48" stopColor="#9a2ad4" /><stop offset="1" stopColor="#e10600" /></linearGradient>
+            <radialGradient id="mmGlow" cx="600" cy="560" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#3850d8" stopOpacity="0.42" /><stop offset="0.7" stopColor="#1a2360" stopOpacity="0.22" /><stop offset="1" stopColor="#0b1433" stopOpacity="0" /></radialGradient>
+            <filter id="mmBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22" /></filter>
+          </defs>
+          <path d="M60 560a540 540 0 0 1 1080 0z" fill="url(#mmGlow)" />
+          <path className="halo" d="M82 560a518 518 0 0 1 1036 0" fill="none" stroke="url(#mmArch)" strokeWidth="46" filter="url(#mmBlur)" opacity="0.65" />
+          <path d="M82 560a518 518 0 0 1 1036 0" fill="none" stroke="url(#mmArch)" strokeWidth="44" />
+          <path d="M106 560a494 494 0 0 1 988 0M58.500 560a541.500 541.5 0 0 1 1083 0" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" />
+        </svg>
+        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "rgba(8,14,40,0.85)" })}</div>
+        <div className="mm-show-cap">
+          <b className="mm-show-no" aria-hidden="true">{two(at + 1)}</b>
+          <div>
+            <h2>{nameOf(sel)}</h2>
+            <p>{descOf(sel)}</p>
+          </div>
+          <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+        </div>
+      </section>
+      <div className="mm-show-wall" role="listbox" aria-label={t("menu.choose")}>
+        {choices.map((c) => (
+          <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
+            {pic(c, { w: 168, h: 92, ink: "#7fd3ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
+            <span>{nameOf(c)}</span>
+            {c !== choices[choices.length - 1] && <i aria-hidden="true">{sizeOf(regionOf(c))}</i>}
+          </button>
+        ))}
+      </div>
+      <footer className="mm-show-foot">
+        <span className="mm-show-live" aria-hidden="true" />
+        {links}
+        {note}
+      </footer>
+    </div>
+  );
+}
+
+/** New Generation: a command room. A honeycomb of sectors, the chosen one in the sights, its readouts, and a launch plate. */
+export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, prefs, links, note }: MenuParts<C>) {
+  const at = choices.indexOf(sel);
+  const n = sizeOf(regionOf(sel));
+  const words = t("menu.title").split(" ");
+  const ticks = Array.from({ length: 72 }, (_, i) => {
+    const a = (i * Math.PI) / 36, r = i % 6 ? 246 : 238;
+    return `M${(260 + r * Math.cos(a)).toFixed(1)} ${(260 + r * Math.sin(a)).toFixed(1)}L${(260 + 254 * Math.cos(a)).toFixed(1)} ${(260 + 254 * Math.sin(a)).toFixed(1)}`;
+  }).join("");
+  // the readouts' waves: three signals, different for each map
+  const wave = (k: number) => Array.from({ length: 61 }, (_, i) => `${i ? "L" : "M"}${i * 5} ${(22 + Math.sin(i * (0.21 + 0.05 * ((at + k) % 5)) + k * 2) * 11 * Math.cos(i * 0.11 + at + k) + Math.sin(i * 1.9 + at) * 2).toFixed(1)}`).join("");
+  return (
+    <div className="mm-cr">
+      <header className="mm-cr-head">
+        <Logo size={92} />
+        <h1 aria-label={t("menu.title")}>{words.map((w, i) => <span key={i}>{w}</span>)}</h1>
+        <div className="mm-cr-sub">
+          <p className="mm-lead">{t("menu.lead")}</p>
+          {prefs}
+        </div>
+      </header>
+      <div className="mm-cr-body">
+        <div className="mm-cr-hive" role="listbox" aria-label={t("menu.choose")}>
+          {choices.map((c, i) => (
+            <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-cr-cell${sel === c ? " on" : ""}`} onMouseEnter={choose(c)} onFocus={choose(c)} onClick={() => go(c)}>
+              <span className="mm-cr-hex">
+                <i aria-hidden="true">{two(i + 1)}</i>
+                {pic(c, { w: 150, h: 84, ink: sel === c ? "#000000" : "#ff8a00", sea: "transparent", land: sel === c ? "rgba(0,0,0,0.22)" : "rgba(255,138,0,0.16)" })}
+                <b className={nameOf(c).length > 24 ? "long" : undefined}>{nameOf(c)}</b>
+              </span>
+            </button>
+          ))}
+        </div>
+        <section className="mm-cr-scope" aria-live="polite">
+          <svg viewBox="0 0 520 520" aria-hidden="true">
+            <circle cx="260" cy="260" r="256" className="r1" />
+            <path d={ticks} className="tk" />
+            <circle cx="260" cy="260" r="206" className="r2" />
+            <circle cx="260" cy="260" r="120" className="r3" />
+            <path d="M260 0v118M260 402v118M0 260h118M402 260h118" className="cx" />
+            <g className="sweep"><path d="M260 260L260 4A256 256 0 0 1 388 38.3z" /></g>
+          </svg>
+          <div className="mm-cr-map" key={sel}>{pic(sel, { w: 560, h: 340, ink: "#ff8a00", sea: "transparent", land: "transparent" })}</div>
+          <span className="mm-cr-code" aria-hidden="true">{two(at + 1)}／{two(choices.length)}</span>
+          <span className="mm-cr-corner" aria-hidden="true" />
+        </section>
+        <aside className="mm-cr-side">
+          <h2>{nameOf(sel)}</h2>
+          <p>{descOf(sel)}</p>
+          <div className="mm-cr-read" aria-hidden="true">
+            <b>{pad3(n)}</b>
+            <span className="mm-cr-bars">{Array.from({ length: 24 }, (_, i) => <i key={i} className={i < Math.max(1, Math.round(Math.log2(Math.max(2, n)) * 2.5)) ? "on" : ""} />)}</span>
+          </div>
+          <svg className="mm-cr-wave" viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true">
+            <path d={wave(0)} className="g" /><path d={wave(1)} className="a" /><path d={wave(2)} className="r" />
+          </svg>
+          <button type="button" className="mm-cr-launch" onClick={() => go(sel)}><span>{t("menu.start")}</span></button>
+          <div className="mm-cr-links">{links}{note}</div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Decision Maker: the desk's call for the chosen map, the board of the others, and past nights' maps. */
+export function DeskMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
+  const most = Math.max(...choices.map((c) => sizeOf(regionOf(c))));
+  return (
+    <div className="mm-desk">
+      <header className="mm-desk-bar">
+        <Logo size={44} />
+        <h1>{t("menu.title")}</h1>
+        {prefs}
+      </header>
+      <div className="mm-desk-body">
+        <section className="mm-desk-call" aria-live="polite">
+          <div className="mm-desk-banner"><span aria-hidden="true">✓</span><h2>{nameOf(sel)}</h2><b aria-hidden="true">{sizeOf(regionOf(sel)) || "+"}</b></div>
+          <div className="mm-desk-map" key={sel}>{pic(sel, { w: 760, h: 400, ink: "#f5c400", sea: "#0c0c0f", land: "#1d1e24" })}</div>
+          <div className="mm-desk-act">
+            <p>{descOf(sel)}</p>
+            <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+          </div>
+        </section>
+        <section className="mm-desk-board">
+          <h3>{t("menu.choose")}</h3>
+          <ul role="listbox" aria-label={t("menu.choose")}>
+            {choices.map((c) => {
+              const k = sizeOf(regionOf(c));
+              return (
+                <li key={c}>
+                  <button type="button" role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
+                    <span className="tick" aria-hidden="true">✓</span>
+                    <b>{nameOf(c)}</b>
+                    <span className="n" aria-hidden="true">{k || "+"}</span>
+                    <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(2, (k / most) * 100)}%` }} /></span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+      <section className="mm-desk-past">
+        <h3>{t("eg.button")}</h3>
+        <div className="mm-desk-cards">
+          {elections.map((e) => (
+            <button key={e.key} type="button" title={e.sub} onClick={() => startElection(e)}>
+              {epic(e, 150, 88)}
+              <span>{e.title}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <footer className="mm-foot">{links}{note}</footer>
+    </div>
+  );
+}
+
+/** Charter: an engrossed sheet. The maps are its articles, the chosen one an engraving in a cartouche, sealed to begin. */
+export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, prefs, links, note }: MenuParts<C>) {
+  const rose = Array.from({ length: 16 }, (_, i) => {
+    const a = (i * Math.PI) / 8, r = i % 4 === 0 ? 46 : i % 2 === 0 ? 32 : 20, b = Math.PI / 16;
+    const p = (q: number, z: number) => `${(50 + z * Math.sin(q)).toFixed(1)} ${(50 - z * Math.cos(q)).toFixed(1)}`;
+    return { full: `M50 50L${p(a - b, 11)}L${p(a, r)}z`, line: `M50 50L${p(a + b, 11)}L${p(a, r)}z` };
+  });
+  return (
+    <div className="mm-ch">
+      <div className="mm-ch-prefs">{prefs}</div>
+      <header className="mm-ch-head">
+        <h1>{t("menu.title")}</h1>
+        <svg className="mm-ch-flourish" viewBox="0 0 600 34" aria-hidden="true"><path d="M300 17C250 2 214 3 196 17s-44 14-58 0c-10-11 8-20 16-10 7 10-10 21-34 17C80 18 48 14 4 17M300 17c50-15 86-14 104 0s44 14 58 0c10-11-8-20-16-10-7 10 10 21 34 17 40-6 72-10 116-7" /><path d="M300 9l8 8-8 8-8-8z" className="f" /></svg>
+        <p className="mm-lead">{t("menu.lead")}</p>
+      </header>
+      <div className="mm-ch-body">
+        <ol className="mm-ch-articles" role="listbox" aria-label={t("menu.choose")}>
+          {choices.map((c, i) => (
+            <li key={c}>
+              <button type="button" role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
+                <i aria-hidden="true">{ROMAN[i]}.</i>
+                <span><b>{nameOf(c)}</b> {descOf(c)}.</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <section className="mm-ch-plate" aria-live="polite">
+          <div className="mm-ch-frame">
+            {pic(sel, { w: 600, h: 360, ink: "#3a2511", sea: "transparent", land: "rgba(90,55,20,0.12)", outline: true })}
+            <svg className="mm-ch-rose" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="24" /><circle cx="50" cy="50" r="27" />{rose.map((x, i) => <g key={i}><path d={x.full} className="f" /><path d={x.line} /></g>)}</svg>
+            <h2>{nameOf(sel)}</h2>
+          </div>
+          <button type="button" className="mm-ch-seal" onClick={() => go(sel)}>
+            <Logo size={132} theme="charter" />
+            <span>{t("menu.start")}</span>
+          </button>
+        </section>
+      </div>
+      <footer className="mm-foot">{links}{note}</footer>
+    </div>
+  );
+}
+
+const CLASSROOM = ["#f4a6b4", "#f8d27a", "#a8d8a0", "#a9c8ef", "#cdb4e6", "#f7b98c"];
+/** each place in one of the classroom map's colours */
+const schoolFill = (id: string) => CLASSROOM[[...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % CLASSROOM.length];
+/** Civics class: a quiz on ruled paper beside the classroom's pull-down map. */
+export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, prefs, links, note }: MenuParts<C>) {
+  return (
+    <div className="mm-cl">
+      <header className="mm-cl-head">
+        <Logo size={84} />
+        <div>
+          <h1>{t("menu.title")}</h1>
+          <p className="mm-lead">{t("menu.lead")}</p>
+        </div>
+        {prefs}
+      </header>
+      <div className="mm-cl-body">
+        <section className="mm-cl-quiz">
+          <h2><span aria-hidden="true">1.</span> {t("menu.choose")}</h2>
+          <div className="mm-cl-opts" role="radiogroup" aria-label={t("menu.choose")}>
+            {choices.map((c, i) => (
+              <label key={c} className={sel === c ? "on" : ""}>
+                <input type="radio" name="mm-quiz" checked={sel === c} onChange={choose(c)} />
+                <i aria-hidden="true">{String.fromCharCode(65 + i)}</i>
+                <span>{nameOf(c)}</span>
+              </label>
+            ))}
+          </div>
+          <div className="mm-cl-note" aria-live="polite">
+            <p>{descOf(sel)}</p>
+            <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+          </div>
+        </section>
+        <section className="mm-cl-wall">
+          <div className="mm-cl-roller" aria-hidden="true" />
+          <div className="mm-cl-map">
+            <h2>{nameOf(sel)}</h2>
+            {pic(sel, { w: 720, h: 420, sea: "#cfe6f5", land: "#f3eedd", fills: schoolFill, lines: "#5b5a55" })}
+          </div>
+          <div className="mm-cl-rod" aria-hidden="true" />
+        </section>
+      </div>
+      <footer className="mm-foot">{links}{note}</footer>
+    </div>
+  );
+}
+
+/** Encyclopedia: its front page. The sidebar, the tabs, a featured map, the past elections, and every map in a table. */
+export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
+  return (
+    <div className="mm-wk">
+      <aside className="mm-wk-side">
+        <Logo size={118} />
+        <b className="mm-wk-name">{t("menu.title")}</b>
+        <h3>{t("ms.maps")}</h3>
+        <ul>{choices.map((c) => <li key={c}><button type="button" className="mm-link" onClick={() => go(c)}>{nameOf(c)}</button></li>)}</ul>
+        <div className="mm-wk-links">{links}</div>
+      </aside>
+      <main className="mm-wk-main">
+        <div className="mm-wk-top">{prefs}</div>
+        <div className="mm-wk-tabs" aria-hidden="true"><span className="on">{t("ms.home")}</span></div>
+        <article>
+          <header className="mm-wk-hello">
+            <h1>{t("menu.title")}</h1>
+            <p className="mm-lead">{t("menu.lead")}</p>
+          </header>
+          {note}
+          <div className="mm-wk-cols">
+            <section className="mm-wk-box a" aria-live="polite">
+              <h2>{nameOf(sel)}</h2>
+              <div>
+                {pic(sel, { w: 420, h: 230, ink: "#3366cc", sea: "#d6e6f5", land: "#f6f6ee" })}
+                <p>{descOf(sel)}</p>
+                <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+              </div>
+            </section>
+            <section className="mm-wk-box b">
+              <h2>{t("eg.button")}</h2>
+              <ul>
+                {elections.slice(0, 9).map((e) => (
+                  <li key={e.key}>
+                    <button type="button" title={e.sub} onClick={() => startElection(e)}>
+                      {epic(e, 54, 34)}
+                      <span className="mm-link">{e.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+          <table className="mm-wk-table">
+            <caption>{t("ms.all")}</caption>
+            <thead><tr><th scope="col" aria-hidden="true" /><th scope="col">{t("ms.name")}</th><th scope="col">{t("ms.about")}</th></tr></thead>
+            <tbody>
+              {choices.map((c) => (
+                <tr key={c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
+                  <td>{pic(c, { w: 72, h: 42, ink: "#3366cc", sea: "#d6e6f5", land: "#f6f6ee" })}</td>
+                  <th scope="row"><button type="button" className="mm-link" onFocus={choose(c)} onClick={(e) => (e.stopPropagation(), go(c))}>{nameOf(c)}</button></th>
+                  <td>{descOf(c)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+      </main>
+    </div>
+  );
+}

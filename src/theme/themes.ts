@@ -220,8 +220,15 @@ export function inkA(th: Theme, a: number): string {
   return `rgba(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(",")},${a})`;
 }
 
+/** seas of their own: where the accent is no colour for water (a pink, a yellow, a green phosphor) */
+const SEAS: Partial<Record<ThemeId, string>> = {
+  civics: "#cfe6f5", ddhq: "#101319", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
+  marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3",
+};
 /** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */
 export function seaColor(th: Theme): string {
+  const own = SEAS[th.id];
+  if (own) return own;
   const rgb = (h: string) => (/^#[0-9a-f]{6}$/i.test(h) ? [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) : null);
   const a = rgb(th.c.bg), b = rgb(th.c.focus);
   if (!a || !b) return th.dark ? "#0f2a3d" : "#d8e9f3";

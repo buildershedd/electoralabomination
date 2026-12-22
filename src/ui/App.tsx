@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
 import { countOn, workBehind } from "./background.ts";
 import MainMenu from "./MainMenu.tsx";
+import { Logo, TabIcon } from "./Logo.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
@@ -116,7 +117,12 @@ export default function App() {
     was.current = menu;
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [menu]);
-  return menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />;
+  return (
+    <>
+      {menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />}
+      <TabIcon />
+    </>
+  );
 }
 
 /** The main menu, a page of its own. No election is run behind it: that froze a phone for seconds as the app opened. */
@@ -368,6 +374,7 @@ function MainPage() {
       <header className="masthead">
         {ribbon && <Qat />}
         <div className="mast-text">
+          <Logo size={44} />
           <h1>{t("app.title")}</h1>
         </div>
         <Display />
