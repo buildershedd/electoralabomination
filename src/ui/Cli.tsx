@@ -21,7 +21,7 @@ import { ascii, lead } from "./tty/AsciiMap.tsx";
 import { onTtyRun, setZoom } from "./tty/ttyState.ts";
 import { keyClick, kindOf, setSound, soundOn } from "./tty/keys.ts";
 import { scanlinesOn, setScanlines } from "./tty/scanlines.ts";
-import { openNight } from "./night/Night.tsx";
+import { openNight, setMiss } from "./night/Night.tsx";
 import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
@@ -195,7 +195,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
               ["borders", t("bd.title")],
-              ["live [off|pause|skip|restart|speed <n>]", t("tty.hLive")],
+              ["live [off|pause|skip|restart|speed <n>|miss <n>]", t("tty.hLive")],
               ["mystery on|off", t("tty.hMystery")],
               ["about", t("tty.hAbout")],
               ["sound on|off", t("tty.hSound")],
@@ -519,7 +519,13 @@ export default function Cli({ app = false }: { app?: boolean }) {
           const n = Number(args[1]);
           if (!LIVE_SPEEDS.includes(n)) return [err(t("cli.badValue", { name: "speed", list: LIVE_SPEEDS.join(" | ") }))];
           setLiveSpeed(n);
-        } else return [err(t("cli.choices", { list: "on | off | pause | skip | restart | end | speed <n>" }))];
+        } else if (v === "miss") {
+          // points, below 0 toward the left-hand ticket: the broadcast's polling miss
+          const n = Number(args[1]);
+          if (args[1] === undefined || !Number.isFinite(n) || Math.abs(n) > 20) return [err(t("cli.badValue", { name: "miss", list: "-20 … 20" }))];
+          setMiss(n);
+          return [out(t("cli.set", { name: "miss", value: String(n) }), "ok")];
+        } else return [err(t("cli.choices", { list: "on | off | pause | skip | restart | end | speed <n> | miss <n>" }))];
         return [out(t("live.updated", { time: liveClock(liveMinute()) }), "ok")];
       }
       case "mystery": {

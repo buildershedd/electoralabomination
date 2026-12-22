@@ -5,6 +5,7 @@ import { NIGHT_END, type Contest } from "../../engine/night.ts";
 import { t } from "../../i18n/core.ts";
 import { RunCtx } from "../context.ts";
 import { LIVE_SPEEDS, liveClock, liveMinute, nextUpdateAt, restartLive, setLiveSpeed, skipLive, speedText, startLive, stopLive, toggleLivePause, updatesOf, updateText, useLive } from "./live.ts";
+import { MissControl } from "../night/Night.tsx";
 import { liveVoiceOn, onTheWeb, resetLiveVoice, sayLiveUpdate, setLiveVoice, stopLiveVoice } from "./voice.ts";
 
 /** the button beside Watch election night */
@@ -88,6 +89,7 @@ export function LiveBar() {
             ))}
           </select>
         </label>
+        <MissControl night={night} className="live-miss" />
         <button type="button" onClick={() => skipLive(night)} disabled={nextUpdateAt(night, minute) === null}>
           {t("live.skip")}
         </button>

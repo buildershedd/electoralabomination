@@ -3,7 +3,7 @@
 // built-in voice reading the captions. Everything on screen is a function of the minute of the night,
 // so it can be played, paused, scrubbed and replayed exactly.
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { buildNight, NIGHT_END, type Contest } from "../../engine/night.ts";
+import { buildNight, NIGHT_END, type Contest, type Night } from "../../engine/night.ts";
 import { withTickets } from "../../engine/tickets.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { ENTITIES } from "../../data/base.ts";
@@ -144,6 +144,30 @@ export function useNightPick() {
   return { seed: u.seed, miss: u.miss };
 }
 
+/** set the polling miss, in points (below 0 toward the left-hand ticket), for the broadcast and real time alike */
+export const setMiss = (n: number) => setNight({ miss: Math.max(-20, Math.min(20, n)) });
+
+/** The polling miss: how far the night strays from the polls, and toward whom. The broadcast and the
+ *  real-time page share it. The label follows the slider at once; the night is recounted when it rests. */
+export function MissControl({ night, className, disabled }: { night: Night; className: string; disabled?: boolean }) {
+  const { miss } = useNightUi();
+  const [at, setAt] = useState(miss);
+  useEffect(() => setAt(miss), [miss]);
+  useEffect(() => {
+    if (at === miss) return;
+    const id = setTimeout(() => setMiss(at), 140);
+    return () => clearTimeout(id);
+  }, [at, miss]);
+  const text = at === 0 ? t("nb.missNone") : t("nb.missToward", { p: night.parties[at < 0 ? night.pair[0] : night.pair[1]].short, n: num(Math.abs(at), 1) });
+  return (
+    <label className={className}>
+      <span>{t("nb.random")}</span>
+      <input type="range" min={-20} max={20} step={0.5} value={at} disabled={disabled} onChange={(e) => setAt(Number(e.target.value))} aria-valuetext={text} />
+      <output>{text}</output>
+    </label>
+  );
+}
+
 /** The button in President mode that opens the broadcast. */
 /** open the election-night broadcast (the Terminal theme's `night` command) */
 export const openNight = () => setNight({ open: true });
@@ -264,7 +288,6 @@ function NightView() {
     };
   }, []);
   const voiceKind = voiceFor(langId, u.voicePref);
-  const missText = u.miss === 0 ? t("nb.missNone") : t("nb.missToward", { p: night.parties[u.miss < 0 ? night.pair[0] : night.pair[1]].short, n: num(Math.abs(u.miss), 1) });
 
   // ── pre-rendered video ─────────────────────────────────────────────────────
   const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
@@ -542,11 +565,7 @@ function NightView() {
           <button type="button" className="nb-close" onClick={close}>{t("nb.close")}</button>
         </div>
         <div className="nb-row nb-row2">
-          <label className="nb-random">
-            <span>{t("nb.random")}</span>
-            <input type="range" min={-20} max={20} step={0.5} value={u.miss} disabled={!!job} onChange={(e) => setNight({ miss: Number(e.target.value) })} aria-valuetext={missText} />
-            <output>{missText}</output>
-          </label>
+          <MissControl night={night} className="nb-random" disabled={!!job} />
           <span className="nb-seed">
             {t("nb.seed")} <b>{fmt(u.seed)}</b>
           </span>

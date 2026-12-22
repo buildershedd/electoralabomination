@@ -181,7 +181,8 @@ function MainPage() {
   const pick = useNightPick();
   const isPres = settings.chamber === "president";
   const night = useMemo(() => (liveState.on && isPres ? liveNight(base.run, settings, pick.seed, pick.miss) : null), [liveState.on, isPres, base, settings, pick.seed, pick.miss]);
-  const nightKey = `${base.key}|${pick.seed}|${pick.miss}`;
+  // a different polling miss recounts the same night where the clock stands; a re-roll starts a new one
+  const nightKey = `${base.key}|${pick.seed}`;
   useEffect(() => {
     if (night) claimLive(nightKey);
   }, [night, nightKey]);
