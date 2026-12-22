@@ -4,7 +4,7 @@
 // electoral-vote bar, and a cursor that wanders to the race being watched with its tooltip).
 import { fmt, pct, t } from "../../../i18n/core.ts";
 import { keyRace, leadPair } from "../../nightScript.ts";
-import { drawNation, fitFrame, LIGHT_MAP, placeBox } from "../maps.ts";
+import { drawNation, LIGHT_MAP, nightBox, nightFit } from "../maps.ts";
 import type { Plan, Scene } from "../plan.ts";
 import { alpha, avatar, lin, pc, picture, rr, text, type Fonts } from "./draw.ts";
 import type { Pictures } from "./studio.ts";
@@ -174,7 +174,6 @@ export class NeonPainter {
     const mx = bx + ((night.majority - 0.5) / night.total) * bw;
     g.fillStyle = "#121212";
     g.fillRect(mx - 1, yb - 8, 2, 38);
-    text(g, f, t("nb.toWin", { n: night.majority }), mx, yb + 50, { size: 17, weight: 600, color: "#121212", align: "center" });
     // the map (redrawn a few times a second at most while live)
     const MW = 1250, MH = 720, mx0 = 335, my0 = 342;
     const key = `${p.minute}|${settings.expanded}`;
@@ -186,9 +185,10 @@ export class NeonPainter {
     if (key !== this.mapKey && (!this.live || now - this.mapAt > 0.4)) {
       this.mapKey = key;
       this.mapAt = now;
-      drawNation(this.map.getContext("2d")!, MW, MH, night, p.now, counties, !!settings.expanded, LIGHT_MAP);
+      drawNation(this.map.getContext("2d")!, MW, MH, night, p.now, counties, settings, LIGHT_MAP);
     }
     g.drawImage(this.map, mx0, my0, MW, MH);
+    text(g, f, t("nb.toWin", { n: night.majority }), mx, yb + 50, { size: 17, weight: 600, color: "#121212", align: "center" });
     // the legend
     const lg: [string, string][] = [[pc(night.parties[A]), names.screen(A)], [pc(night.parties[B]), names.screen(B)], ["#dcdcdc", t("nb.neonCounting")]];
     lg.forEach(([c, s], i) => {
@@ -219,9 +219,9 @@ export class NeonPainter {
     const x = keyRace(p.now, p.minute);
     let target: [number, number] = [mx0 + MW * 0.55, my0 + MH * 0.5];
     if (x) {
-      const box = placeBox(x.c.place, !!settings.expanded);
+      const box = nightBox(x.c.place, settings);
       if (box) {
-        const { s, ox, oy } = fitFrame(MW, MH, !!settings.expanded);
+        const { s, ox, oy } = nightFit(MW, MH, settings);
         target = [mx0 + ox + ((box[0] + box[2]) / 2) * s, my0 + oy + ((box[1] + box[3]) / 2) * s];
       }
     }

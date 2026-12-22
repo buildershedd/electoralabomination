@@ -19,8 +19,6 @@ export interface Look {
   /** text on the accent */
   onAccent: string;
   wall: string;
-  /** a colour wash over the set (before the maps and presenters are drawn), with its strength */
-  tint?: [string, number];
   /** bars: lower third and ticker background, the ticker label, soft text */
   bar: [string, string];
   barText: string;
@@ -77,14 +75,14 @@ const base = {
 export const LOOKS: Look[] = [
   { ...base, id: "studio", label: "nb.lookStudio", accent: "theme", wall: "theme", tickerLabel: "theme" },
   {
-    ...base, id: "board", label: "nb.lookBoard", accent: "#ffffff", onAccent: "#0a1a4a", wall: "#0a1b4d", tint: ["#173a9e", 0.35],
+    ...base, id: "board", label: "nb.lookBoard", accent: "#ffffff", onAccent: "#0a1a4a", wall: "#0a1b4d",
     bar: ["rgba(9,22,64,0.95)", "rgba(16,40,110,0.9)"], soft: "#c6d4f5", ticker: "#06122f", tickerLabel: "#ffffff",
     tabMid: ["#2a5bd7", "#0d2a7a"], tabDark: "#081a52", banner: ["#ffffff", "#e9efff", "#c9d6f7"], bannerInk: "#0a1a4a",
     strip: ["#ffffff", "#dbe4fb"], check: ["#ffffff", "#e9eefc", "#b7c6ee"], checkInk: "#0d2a7a", round: 6,
     head: '"Inter Tight", "Helvetica Neue", Arial, sans-serif',
   },
   {
-    ...base, id: "alert", label: "nb.lookAlert", accent: "#d71920", onAccent: "#ffffff", wall: "#0b1f56", tint: ["#103080", 0.3],
+    ...base, id: "alert", label: "nb.lookAlert", accent: "#d71920", onAccent: "#ffffff", wall: "#0b1f56",
     bar: ["rgba(6,22,70,0.97)", "rgba(10,40,120,0.95)"], soft: "#d4def5", ticker: "#ffffff", tickerLabel: "#d71920", tickerLabelInk: "#ffffff", live: "#d71920",
     tabLight: ["#ffffff", "#d8dee8"], tabInk: "#0a1f5c", tabMid: ["#d71920", "#8d0d12"], tabDark: "#0a1f5c",
     banner: ["#ff5a5f", "#d71920", "#8d0d12"], bannerInk: "#ffffff", strip: ["#e8ecf3", "#aeb8c9"], stripInk: "#0a1f5c", stripInk2: "#d71920",
@@ -92,7 +90,7 @@ export const LOOKS: Look[] = [
     head: '"Roboto Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif',
   },
   {
-    ...base, id: "public", label: "nb.lookPublic", accent: "#e1001a", onAccent: "#ffffff", wall: "#140a12", tint: ["#3a0c1c", 0.55],
+    ...base, id: "public", label: "nb.lookPublic", accent: "#e1001a", onAccent: "#ffffff", wall: "#140a12",
     bar: ["rgba(255,255,255,0.97)", "rgba(255,255,255,0.97)"], barText: "#111111", soft: "#4a4a4a", ticker: "#111111", tickerLabel: "#e1001a", tickerLabelInk: "#ffffff", live: "#e1001a",
     tabLight: ["#111111", "#111111"], tabInk: "#ffffff", tabMid: ["#e1001a", "#b80015"], tabDark: "#111111",
     banner: ["#ffffff", "#ffffff", "#f0f0f0"], bannerInk: "#111111", strip: ["#111111", "#111111"], stripInk: "#ffffff", stripInk2: "#ff6b7a",
@@ -100,7 +98,7 @@ export const LOOKS: Look[] = [
     head: '"Helvetica Neue", Helvetica, Arial, sans-serif',
   },
   {
-    ...base, id: "central", label: "nb.lookCentral", accent: "#f2c14e", onAccent: "#5a0a0a", wall: "#5a0b0b", tint: ["#b3121a", 0.62],
+    ...base, id: "central", label: "nb.lookCentral", accent: "#f2c14e", onAccent: "#5a0a0a", wall: "#5a0b0b",
     bar: ["rgba(120,8,12,0.96)", "rgba(165,18,22,0.94)"], soft: "#ffe2a6", ticker: "#6d0a0d", tickerLabel: "#f2c14e", tickerLabelInk: "#6d0a0d", live: "#c8102e",
     tabLight: ["#fff3cf", "#f2c14e"], tabInk: "#6d0a0d", tabMid: ["#c8102e", "#7a0a0e"], tabDark: "#5a0a0a",
     banner: ["#ffe7a3", "#f2c14e", "#b7861d"], bannerInk: "#6d0a0d", strip: ["#fff3cf", "#e8b84a"], stripInk: "#6d0a0d", stripInk2: "#a3141a",

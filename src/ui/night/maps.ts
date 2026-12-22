@@ -13,6 +13,8 @@ import { getState } from "../../state/store.ts";
 import type { BorderMap } from "../../engine/borders.ts";
 import { akMove, hiMove, EXP_ALL, EXP_BY_ID, EXP_WORLD, FRAME, movePath, moveRect, SPECKS } from "../GeoMap.tsx";
 import type { Rect } from "../MapView.tsx";
+import type { Settings } from "../../engine/types.ts";
+import { drawRegion, drawRegionPlace, regionBox, regionFit, regionMap, regionSilhouette, usesRegion } from "./region.ts";
 
 export const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
 export const MAP_W = 1250;
@@ -49,7 +51,10 @@ const plain = (place: string) => !bmap()?.changed.has(place) && ID_TO_FIPS.has(p
 /** each county's own result at the end of the night, and the share of its state's count at which it reports */
 export function useCounties(night: Night): Counties {
   const { settings } = useContext(RunCtx);
-  const g = useGeo();
+  useGeo();
+  // (not with every file that arrives: a map of the world loads for a minute, and new county results
+  // each time started the picture's animations over and over)
+  const ready = !!geo;
   return useMemo(() => {
     const out: Counties = new Map();
     if (!geo) return out;
@@ -80,7 +85,7 @@ export function useCounties(night: Night): Counties {
       }
     }
     return out;
-  }, [night, settings, g]);
+  }, [night, settings, ready]);
 }
 
 const statePathCache = new Map<string, Path2D>();
@@ -178,13 +183,33 @@ export function fitFrame(w: number, h: number, expanded = false) {
   return { s, ox: (w - (x1 - x0) * s) / 2 - x0 * s, oy: (h - (y1 - y0) * s) / 2 - y0 * s };
 }
 
-/** The national map at minute t: projected states solid, counting states county by county as they report. */
-/** colours for a national map: the studio's dark ones, or a light page's */
-export interface MapPal { bg: string; grey: string; open: string; line: string; line2: string; close: string }
+/** colours for a national map: the studio's dark ones, or a light page's (`land`: what isn't on the map; `sea`: round the world) */
+export interface MapPal { bg: string; grey: string; open: string; line: string; line2: string; close: string; land?: string; sea?: string }
 export const DARK_MAP: MapPal = { bg: BG, grey: GREY, open: OPEN, line: "rgba(255,255,255,0.8)", line2: "rgba(255,255,255,0.4)", close: "#ffd23f" };
-export const LIGHT_MAP: MapPal = { bg: "#ffffff", grey: "#dcdcdc", open: "#ececec", line: "#ffffff", line2: "rgba(0,0,0,0.25)", close: "#222222" };
+export const LIGHT_MAP: MapPal = { bg: "#ffffff", grey: "#dcdcdc", open: "#ececec", line: "#ffffff", line2: "rgba(0,0,0,0.25)", close: "#222222", land: "#f6f6f6", sea: "#fafbfc" };
 
-export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, night: Night, now: NightNow, counties: Counties, expanded = false, pal: MapPal = DARK_MAP) {
+// ── the night's map, whatever area is chosen: the US (and the 3.5 Expanded map) here, the rest in region.ts ──
+/** is this place drawn on the night's map? */
+export function mapped(place: string, settings: Settings): boolean {
+  if (usesRegion(settings)) return !!regionMap(settings)?.holds.has(place);
+  return ID_TO_FIPS.has(place) || onMap(place) || (!!settings.expanded && isExp(place));
+}
+/** map units → a w × h canvas (`low`: how much of its foot to leave free, for the caption on the studio floor) */
+export function nightFit(w: number, h: number, settings: Settings, low = 0): { s: number; ox: number; oy: number } {
+  const rm = usesRegion(settings) ? regionMap(settings) : null;
+  return rm ? regionFit(rm, w, h, low) : fitFrame(w, h, !!settings.expanded);
+}
+/** a place's box in map units */
+export function nightBox(place: string, settings: Settings): Rect | null {
+  if (!usesRegion(settings)) return placeBox(place, !!settings.expanded);
+  const rm = regionMap(settings);
+  return rm ? regionBox(rm, place) : null;
+}
+
+/** The night's map at minute t: projected states solid, counting states county by county as they report. */
+export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, night: Night, now: NightNow, counties: Counties, settings: Settings, pal: MapPal = DARK_MAP, low = 0) {
+  if (usesRegion(settings)) return drawRegion(g, w, h, night, now, counties, settings, pal, low);
+  const expanded = !!settings.expanded;
   const BG = pal.bg, GREY = pal.grey, OPEN = pal.open;
   if (!geo) return;
   g.setTransform(1, 0, 0, 1, 0, 0);
@@ -260,7 +285,8 @@ export function drawNation(g: CanvasRenderingContext2D, w: number, h: number, ni
 }
 
 /** One state's counties, filling in as they report (for the magic wall). */
-export function drawState(g: CanvasRenderingContext2D, w: number, h: number, place: string, night: Night, r: number, called: number, counties: Counties) {
+export function drawState(g: CanvasRenderingContext2D, w: number, h: number, place: string, night: Night, r: number, called: number, counties: Counties, settings: Settings) {
+  if (usesRegion(settings) && !plain(place)) return drawRegionPlace(g, w, h, place, night, r, called, counties, settings, DARK_MAP);
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, w, h);
   const ex = EXP_BY_ID.get(place);
@@ -303,8 +329,9 @@ export function drawState(g: CanvasRenderingContext2D, w: number, h: number, pla
 }
 
 /** A state's silhouette in one colour, on its own canvas (for flying states and rising states). */
-export function silhouette(place: string, color: string, size = 360): HTMLCanvasElement | null {
+export function silhouette(place: string, color: string, size: number, settings: Settings): HTMLCanvasElement | null {
   if (typeof document === "undefined") return null;
+  if (usesRegion(settings) && !plain(place)) return regionSilhouette(place, color, size, settings);
   const ex = EXP_BY_ID.get(place);
   if (ex) {
     const [x0, y0, x1, y1] = ex.bbox;

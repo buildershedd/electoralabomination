@@ -8,7 +8,8 @@ import { withTickets } from "../../engine/tickets.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { ENTITIES } from "../../data/base.ts";
 import { useTheme, usePrefs } from "../../state/prefs.ts";
-import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, shownName, t, zhClock } from "../../i18n/core.ts";
+import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, shownName, t, zhClock, type Key } from "../../i18n/core.ts";
+import { regionOf } from "../../data/regions.ts";
 import { RunCtx, sim } from "../context.ts";
 import { buildScript, events, type Namer } from "../nightScript.ts";
 import { unlockAudio } from "../../tts/synth.ts";
@@ -200,6 +201,14 @@ function clockText(tm: number): string {
   return new Intl.DateTimeFormat(lang().locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h24, m)));
 }
 
+/** the time with its zone: Eastern, or (a map without the US) the map's own time */
+const stampText = (night: Night, tm: number) => (night.local ? clockText(tm) : t("nb.clock", { time: clockText(tm) }));
+/** the map's name for the titles: the country or region counted, or just "Election Night" */
+function nightTitle(settings: Settings): string {
+  const r = regionOf(settings);
+  return r === "usa" ? t("nb.nation") : r === "custom" || r === "legacy" ? t("nb.show") : t(`region.${r}` as Key);
+}
+
 export function useNames(settings: Settings, parties: PartyDef[]) {
   return useMemo(() => {
     const pres = (j: number) => settings.tickets[parties[j]?.id]?.pres.name.trim() ?? "";
@@ -217,10 +226,17 @@ const WALL: Record<string, string> = { encyclopedia: "#132a5c", blueprint: "#0d2
 let kept: Rendered | null = null;
 
 function NightView() {
-  const { run, settings, key: resultKey } = useContext(RunCtx);
+  const { run: latest, settings, key: resultKey } = useContext(RunCtx);
   const u = useNightUi();
   const th = useTheme();
   const prefs = usePrefs();
+  // a map of the world is still being counted, place by place, long after it opens, and each new count
+  // changes the results a little: the show keeps the ones it started with (starting over takes the latest)
+  const clock = useRef(0);
+  const holding = [resultKey, lang().id, prefs.pinyin, prefs.inscription].join("|");
+  const heldRun = useRef({ run: latest, holding });
+  if (heldRun.current.holding !== holding || clock.current === 0) heldRun.current = { run: latest, holding };
+  const run = heldRun.current.run;
   const pics = usePictures();
   const eff = useMemo(() => withTickets(settings), [settings]);
   const night = useMemo(() => buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
@@ -253,7 +269,7 @@ function NightView() {
   const accent = look.accent;
   const wall = look.wall;
   const scene: Scene = useMemo(
-    () => ({ night, script, marks, names, placeName, flipped, settings, counties, clockText, accent, wall, look }),
+    () => ({ night, script, marks, names, placeName, flipped, settings, counties, clockText, stamp: (tm: number) => stampText(night, tm), title: nightTitle(settings), accent, wall, look }),
     [night, script, marks, names, placeName, flipped, settings, counties, accent, wall, look],
   );
   const reduced = useMemo(() => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches, []);
@@ -302,7 +318,6 @@ function NightView() {
   const [minute, setMinute] = useState(0);
   const [playing, setPlaying] = useState(!reduced);
   const [speed, setSpeed] = useState(1);
-  const clock = useRef(0);
   const hold = useRef(false);
   const holdSince = useRef(0);
   const speedRef = useRef(speed);
@@ -548,8 +563,8 @@ function NightView() {
           <button type="button" onClick={() => (seek(0), setPlaying(!reduced))}>{t("nb.restart")}</button>
           <label className="nb-time">
             <span className="sr-only">{t("nb.time")}</span>
-            <input type="range" min={0} max={NIGHT_END} step={1} value={minute} aria-valuetext={t("nb.clock", { time: clockText(minute) })} onChange={(e) => seek(Number(e.target.value))} />
-            <output>{t("nb.clock", { time: clockText(minute) })}</output>
+            <input type="range" min={0} max={NIGHT_END} step={1} value={minute} aria-valuetext={stampText(night, minute)} onChange={(e) => seek(Number(e.target.value))} />
+            <output>{stampText(night, minute)}</output>
           </label>
           <label className="nb-speed">
             <span>{t("nb.speed")}</span>

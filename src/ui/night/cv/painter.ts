@@ -12,9 +12,7 @@ import type { Shot } from "../plan.ts";
 
 /** each look's camera habits: the shots it would rather take instead of the usual ones */
 const SHOTS: Record<string, Partial<Record<Shot, Shot>>> = {
-  board: { floor: "wall", desk: "wide" },
   alert: { floor: "desk" },
-  public: { floor: "wide", wall: "wide" },
 };
 
 export interface PainterOpts {

@@ -41,7 +41,7 @@ export class CardPainter {
   constructor(private sc: Scene, private f: Fonts, private pics: Pictures, private lite: boolean, private reduced: boolean) {}
 
   private data(card: Card): Data {
-    const { night, placeName, clockText } = this.sc;
+    const { night, placeName } = this.sc;
     const list = card.ids.map((id) => night.contests.find((c) => c.id === id)!).filter(Boolean);
     const groups = new Map<number, Contest[]>();
     for (const c of list) groups.set(c.winner, [...(groups.get(c.winner) ?? []), c]);
@@ -56,14 +56,14 @@ export class CardPainter {
       col: j >= 0 ? pc(night.parties[j]) : "#8b1d24",
       ev: card.kind === "win" && j >= 0 ? night.finalEV[j] : list.reduce((s, c) => s + c.ev, 0),
       head: card.kind === "calls" ? t(many ? "nb.projWinners" : "nb.projWinner") : t(none ? "nb.sHouse" : "nb.sWin"),
-      where: card.kind === "calls" ? (many ? t("nb.clock", { time: clockText(card.t) }) : placeName(list[0])) : t("nb.nation"),
+      where: card.kind === "calls" ? (many ? this.sc.stamp(card.t) : placeName(list[0])) : this.sc.title,
       flip: card.kind === "calls" && !many && !!list[0] && this.sc.flipped(list[0]),
       none,
     };
   }
   private silOf(place: string, color: string) {
     const k = place + color;
-    if (!this.sil.has(k)) this.sil.set(k, silhouette(place, color, 520));
+    if (!this.sil.has(k)) this.sil.set(k, silhouette(place, color, 520, this.sc.settings));
     return this.sil.get(k);
   }
   private nameParts(j: number) {
@@ -393,8 +393,9 @@ export class CardPainter {
       g.fillStyle = d.col;
       g.fillRect(X, Y, 360 * bu, H);
       if (bu > 0.95) {
-        avatar(g, f, X + 40, Y + 40, 180, night.parties[d.j], this.pics.name(d.j), this.pics.pic(d.j));
-        text(g, f, night.parties[d.j].short, X + 240, Y + 140, { size: 56, weight: 700, head: true, max: 110 });
+        avatar(g, f, X + (this.pics.pic(d.j) ? 40 : 90), Y + 40, 180, night.parties[d.j], this.pics.name(d.j), this.pics.pic(d.j));
+        // (without a portrait the badge already says the party's name)
+        if (this.pics.pic(d.j)) text(g, f, night.parties[d.j].short, X + 240, Y + 140, { size: 56, weight: 700, head: true, max: 110 });
       }
       const tu = clamp01((a - 0.6) / 0.3);
       g.globalAlpha = tu;

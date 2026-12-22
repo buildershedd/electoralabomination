@@ -1,7 +1,7 @@
 // The graphics over the canvas picture: the top bar, lower thirds, the crawl, the Theo Cam, stamps,
 // the countdown, the heart monitor and the projection cards. Same design as the DOM graphics.
 import { fmt, isLatin, num, pct, shownName, t, type Key } from "../../../i18n/core.ts";
-import type { Contest } from "../../../engine/night.ts";
+import { firstOf, type Contest } from "../../../engine/night.ts";
 import { keyRace, leadPair, type Card, type Moment } from "../../nightScript.ts";
 import { member, roleOf } from "../cast.tsx";
 import { silhouette } from "../maps.ts";
@@ -83,7 +83,8 @@ export class HudPainter {
     }
     // stacked like the DOM graphics: heart monitor, Theo Cam, countdown, card, bars, stamp, flash
     if (p.moment?.kind === "nail") this.ecg(g, now);
-    if (this.L.id === "public" && !p.card && !p.showCam) this.swingometer(g, p, now);
+    // the studio's own swingometer fills the other shots
+    if (this.L.id === "public" && !p.card && !p.showCam && p.shot === "desk") this.swingometer(g, p, now);
     if (p.showCam && this.L.id !== "central") this.theoCam(g, p, now);
     else this.seen.delete("camOn");
     if (p.moment?.kind === "countdown") this.countdown(g, p.moment, p.minute, now);
@@ -202,7 +203,7 @@ export class HudPainter {
     g.fillStyle = this.L.live;
     g.fill();
     text(g, f, t("nb.live"), x - lw / 2, y + 21, { size: 18, weight: 800, upper: true, track: 0.1, align: "center" });
-    text(g, f, t("nb.clock", { time: this.sc.clockText(p.minute) }), x, y + 70, { size: 34, weight: 700, head: true, align: "right", max: 300, color, shadow: color === "#ffffff" ? { c: "rgba(0,0,0,0.6)", blur: 8, x: 0, y: 2 } : undefined });
+    text(g, f, this.sc.stamp(p.minute), x, y + 70, { size: 34, weight: 700, head: true, align: "right", max: 300, color, shadow: color === "#ffffff" ? { c: "rgba(0,0,0,0.6)", blur: 8, x: 0, y: 2 } : undefined });
   }
 
   // ── the scoreboard, laid out per look ─────────────────────────────────────
@@ -475,7 +476,7 @@ export class HudPainter {
   // ── the swingometer (the public broadcaster's look) ───────────────────────
   private swing = new Tween();
   private swingometer(g: CanvasRenderingContext2D, p: Plan, now: number) {
-    const { night, names } = this.sc;
+    const { night } = this.sc;
     const f = this.f;
     const [A, B] = leadPair(night);
     const a = p.now.popular[A] ?? 0, b = p.now.popular[B] ?? 0;
@@ -529,8 +530,6 @@ export class HudPainter {
     g.fill();
     const lead = m >= 0 ? A : B;
     text(g, f, `${night.parties[lead].short} +${pct(Math.abs(m) * 100, 1)}`, cx, cy + 36, { size: 24, weight: 800, head: true, align: "center", color: "#111", max: 300 });
-    text(g, f, names.screen(A), cx - R, cy + 36, { size: 13, color: "#444", align: "left", max: 90 });
-    text(g, f, names.screen(B), cx + R, cy + 36, { size: 13, color: "#444", align: "right", max: 90 });
     g.restore();
   }
 
@@ -712,9 +711,9 @@ export class HudPainter {
       return;
     }
     if (!x) {
-      const first = night.contests.filter((c) => c.major && c.close === 60).sort((a, b) => b.ev - a.ev).slice(0, 6);
+      const first = night.contests.filter((c) => c.major && c.close === firstOf(night)).sort((a, b) => b.ev - a.ev).slice(0, 6);
       const y = this.lowerBox(g, "pre", 112, now);
-      const w = this.tag(g, y, 112, t("nb.firstClose", { time: clockText(60) }), null, accent, this.L.onAccent);
+      const w = this.tag(g, y, 112, t("nb.firstClose", { time: clockText(firstOf(night)) }), null, accent, this.L.onAccent);
       text(g, f, listText(first.map(placeName)), 36 + w + 28, y + 66, { size: 29, max: 1848 - w - 56, color: this.L.barText });
       g.restore();
       return;
@@ -819,7 +818,7 @@ export class HudPainter {
         { s: x.status === "called" ? "✓" : t("nb.in", { p: pct(x.r * 100, 0) }), o: { size: 18, color: ink === "#111111" ? "#5a6478" : "#9aa6c3" } },
       ];
     });
-    if (!raw.length) raw.push([{ s: t("nb.firstClose", { time: clockText(60) }), o: { size: 24, color: ink } }]);
+    if (!raw.length) raw.push([{ s: t("nb.firstClose", { time: clockText(firstOf(night)) }), o: { size: 24, color: ink } }]);
     if (this.L.id === "central") {
       // the announcements run between the results
       const sl = (["nb.slogan1", "nb.slogan2", "nb.slogan3", "nb.slogan4"] as const).map((k) => [{ s: `★ ${t(k)}`, o: { size: 25, weight: 700, head: true, color: "#f2c14e" } }]);
@@ -1094,7 +1093,7 @@ export class HudPainter {
 
   /** paint the card flat (with its own entrance animations); returns its height */
   private paintCard(card: Card, a: number, W: number, M: number): number {
-    const { night, names, placeName, clockText, accent } = this.sc;
+    const { night, names, placeName, accent } = this.sc;
     const f = this.f;
     const win = card.kind === "win" && night.winner >= 0;
     const many = card.kind === "calls" && card.ids.length > 1;
@@ -1133,7 +1132,7 @@ export class HudPainter {
       x.globalAlpha = clamp01(e * 1.2);
       x.translate(34 - 80 * (1 - e), 0);
       const office = t("nb.office");
-      const mid = card.kind === "calls" ? (many ? t("nb.clock", { time: clockText(card.t) }) : placeName(list[0])) : t("nb.nation");
+      const mid = card.kind === "calls" ? (many ? this.sc.stamp(card.t) : placeName(list[0])) : this.sc.title;
       const right = card.kind === "win" && win ? t("n.ev", { n: night.finalEV[night.winner] }) : card.kind === "nomajority" ? t("nb.toWin", { n: night.majority }) : t("n.ev", { n: list.reduce((s, c) => s + c.ev, 0) });
       const ow = measure(x, f, office, { size: 40, weight: 900, head: true, upper: true }) + 48 + 42;
       const rw = measure(x, f, right, { size: 28, weight: 800, head: true, upper: true }) + 40;
@@ -1245,7 +1244,7 @@ export class HudPainter {
       if (card.kind === "calls" && list[0]) {
         // the state's outline, faint, behind the name
         const pl = list[0].place;
-        if (!this.marks.has(pl)) this.marks.set(pl, silhouette(pl, "#ffffff", 340));
+        if (!this.marks.has(pl)) this.marks.set(pl, silhouette(pl, "#ffffff", 340, this.sc.settings));
         const mk = this.marks.get(pl);
         if (mk) {
           x.save();

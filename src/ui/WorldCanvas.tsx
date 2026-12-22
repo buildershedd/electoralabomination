@@ -136,7 +136,8 @@ function rewind(f: WorldGeoFeature): Feature<Geometry> {
   return { type: "Feature", properties: { abbr: f.properties.abbr }, geometry };
 }
 let cache: { src: WorldGeoFeature[]; feats: Feature<Geometry>[] } | null = null;
-function features(src: WorldGeoFeature[]): Feature<Geometry>[] {
+/** the world's outlines, wound for d3 */
+export function features(src: WorldGeoFeature[]): Feature<Geometry>[] {
   if (cache?.src !== src) cache = { src, feats: src.map(rewind) };
   return cache.feats;
 }

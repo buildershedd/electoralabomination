@@ -23,6 +23,8 @@ export interface Card {
   kind: "calls" | "win" | "nomajority";
   t: number;
   ids: string[];
+  /** projected the same minute and not on the card (a map of hundreds of places) */
+  more?: number;
 }
 /** a reaction on air: what happened, who reacts, and what they say */
 export type MomentKind = "countdown" | "first" | "safe" | "batch" | "mega" | "landslide" | "nail" | "flip24" | "shock" | "third" | "leadflip" | "win" | "nomajority";
@@ -215,13 +217,19 @@ export function buildScript(night: Night, name: Namer): Script {
   // the winner's minute too, when the call that clinched it is one not shown (a district, say)
   const minutes = new Set(byMinute.keys());
   if (night.winAt !== null) minutes.add(night.winAt);
+  // a map of hundreds of places (the EU, the world) has far more projections than minutes: each card
+  // has its minute's biggest places, the rest only fill in on the map, and a card that would come late
+  // is left out unless it has one of the big ones
+  const crowd = majors.length > 70;
+  const big = crowd ? new Set(majors.slice().sort((a, b) => b.ev - a.ev || b.turnout - a.turnout).slice(0, 24)) : null;
   for (const t of [...minutes].sort((a, b) => a - b)) {
-    const list = (byMinute.get(t) ?? []).sort((a, b) => b.ev - a.ev);
-    for (let i = 0; i < list.length; i += 12) {
+    const list = (byMinute.get(t) ?? []).sort((a, b) => b.ev - a.ev || (crowd ? b.turnout - a.turnout : 0));
+    for (let i = 0; i < (crowd ? Math.min(1, list.length) : list.length); i += 12) {
       const part = list.slice(i, i + 12);
       const start = Math.max(t, free);
+      if (big && start - t > (part.some((c) => big.has(c)) ? 12 : 3)) continue;
       const end = start + (part.length === 1 ? 3 : 4 + Math.floor(part.length / 4));
-      cards.push({ start, end, kind: "calls", t, ids: part.map((c) => c.id) });
+      cards.push({ start, end, kind: "calls", t, ids: part.map((c) => c.id), ...(crowd && list.length > 12 ? { more: list.length - 12 } : {}) });
       free = end;
     }
     if (night.winAt === t) {
@@ -391,7 +399,7 @@ function moments(night: Night, cards: Card[], name: Namer, A: number, B: number)
     const star = cs[kinds.indexOf(top)] ?? cs[0];
     if (!star) continue;
     const m = star.final.slice().sort((x, y) => y - x);
-    const vars = { state: name.place(star), who: name.who(star.winner), ev: star.ev, d: name.pts(m[0] - (m[1] ?? 0)), n: cs.length };
+    const vars = { state: name.place(star), who: name.who(star.winner), ev: star.ev, d: name.pts(m[0] - (m[1] ?? 0)), n: cs.length + (card.more ?? 0) };
     const kind: MomentKind = top === "safe" && cs.length >= 4 ? "batch" : top;
     const who: 0 | 1 | 2 = kind === "landslide" || kind === "flip24" ? 2 : kind === "batch" || kind === "third" ? 0 : 1;
     const quiet = kind === "safe" && star.ev < 10;

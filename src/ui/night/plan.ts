@@ -27,6 +27,9 @@ export interface Scene {
   settings: Settings;
   counties: Counties;
   clockText: (t: number) => string;
+  /** the time with its zone, and the map's name for the titles */
+  stamp: (t: number) => string;
+  title: string;
   accent: string;
   wall: string;
   look: Look;

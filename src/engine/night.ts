@@ -24,6 +24,8 @@
 import type { EntityDef, PartyDef, RunResult, Settings } from "./types.ts";
 import { proportional } from "./allocate.ts";
 import { clamp, hash, invNorm } from "./math.ts";
+import { hasUS, regionOf } from "../data/regions.ts";
+import { WORLD_BY_ID } from "../data/world.ts";
 
 /** minutes after 6 PM Eastern; the night ends at 2 AM */
 export const NIGHT_END = 480;
@@ -48,6 +50,28 @@ const CLOSE: Record<string, [number, number?]> = {
   NL: [30], NS: [60], NB: [60], PE: [60], PR: [60], CU: [60], VE: [60], GL: [60], QC: [210], ON: [210], MB: [240], SK: [270], NT: [270], AB: [270], BC: [300],
   JP: [-420], KR: [-420], KP: [-420], PH: [-480], GU: [-540], AS: [300],
 };
+/** The closing times of a map that isn't the US's own (null: the table above has them). The world's
+ *  polls close from east to west across the evening, the Americas at about their real hours; on a map
+ *  without the US the clock is that map's own, and each time zone closes in half-hour waves. */
+function closings(settings: Settings, homes: string[]): ((home: string) => number | undefined) | null {
+  const region = regionOf(settings);
+  if (region === "usa" || region === "legacy") return null;
+  const lonOf = (id: string) => WORLD_BY_ID.get(id)?.ll[0];
+  if (hasUS(region))
+    return (id) => {
+      const known = CLOSE[id]?.[0];
+      if (known !== undefined && known >= 0) return undefined;
+      const lon = lonOf(id) ?? FAR_EAST[id];
+      if (lon === undefined) return undefined;
+      return lon < -30 ? Math.max(90, 120 - (Math.round(lon / 15) + 5) * 60) : Math.round((((180 - lon) / 210) * 150) / 15) * 15;
+    };
+  const zones = homes.map((id) => Math.round((lonOf(id) ?? 0) / 15));
+  // (the easternmost few don't count: Réunion would have all Europe wait)
+  const east = [...zones].sort((a, b) => a - b)[Math.floor((zones.length - 1) * 0.92)] ?? 0;
+  return (id) => 60 + clamp((east - Math.round((lonOf(id) ?? 0) / 15)) * 60, 0, 120) + 30 * (hash(`close:${id}`) % 4);
+}
+/** the Pacific places of the 3.5 Expanded map (their longitudes) */
+const FAR_EAST: Record<string, number> = { JP: 138, KR: 128, KP: 127, PH: 122, GU: 145 };
 /** states that count mail late (the early count leans right, then shifts left) */
 const MAIL_LATE = new Set(["PA", "WI", "MI", "NY", "CA", "NV", "AZ", "UT", "OR", "WA", "AK", "MN", "ME", "MD", "NJ", "CO", "HI"]);
 /** states still counting at the end of the night */
@@ -115,6 +139,8 @@ export interface Night {
   winBy: string | null;
   /** the two leading parties nationally in the scenario (by votes), left then right */
   pair: [number, number];
+  /** the map has no US on it: the clock is its own time, not Eastern */
+  local: boolean;
 }
 
 /** mulberry32 */
@@ -227,6 +253,9 @@ export interface NightInput {
 /** how uneven the count is: batches, the mirage's size and the noise on the way (not the result) */
 const LUMP = 0.35;
 
+/** when the first polls close (0: some had closed before the night began) */
+export const firstOf = (n: Night) => Math.max(0, n.contests.reduce((a, c) => Math.min(a, c.close), NIGHT_END));
+
 export function buildNight({ run, settings, entities, seed, miss, homeOf }: NightInput): Night {
   const P = run.parties.length;
   const signed = clamp(miss, -20, 20);
@@ -248,14 +277,17 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
   const natLean = (run.votes[A] - run.votes[B]) / vt;
 
   const contests: Contest[] = [];
+  const homes = new Map(run.entities.map((e) => [e.id, CLOSE[e.id] && !homeOf ? e.id : (homeOf?.(e.id) ?? e.id)]));
+  const closeAt = closings(settings, [...homes.values()]);
   const tooMany = run.entities.reduce((a, e) => a + (e.districts?.length ?? 0), 0) > 1500;
   for (const e of run.entities) {
     const def = byId.get(e.id);
     if (!def || e.total <= 0) continue;
     const R = rng(hash(`night:${seed}:${e.id}`));
     // a new or redrawn state keeps the hours and region of the real state most of its people come from
-    const home = CLOSE[e.id] && !homeOf ? e.id : (homeOf?.(e.id) ?? e.id);
-    const [close, all] = CLOSE[home] ?? CLOSE[e.id] ?? [120];
+    const home = homes.get(e.id)!;
+    const own = closeAt?.(home);
+    const [close, all] = own !== undefined ? [own] : (CLOSE[home] ?? CLOSE[e.id] ?? [120]);
     const callAfter = Math.max(close, all ?? close);
     const tf = e.turnout ?? 1;
     const turnout = tf <= 0 ? 0 : Math.max(1000, def.pop * TURNOUT * tf);
@@ -368,7 +400,7 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
       }
     }
   }
-  return { seed, miss: signed, natMiss: natErr, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B] };
+  return { seed, miss: signed, natMiss: natErr, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B], local: !!closeAt && !hasUS(regionOf(settings)) };
 }
 
 export type Status = "open" | "early" | "close" | "called";

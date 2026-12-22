@@ -20,7 +20,7 @@ const night = buildNight({ run, settings: pres, entities: ENTITIES, seed: 3, mis
 const names = { screen: (j: number) => run.parties[j].name, spoken: (j: number) => run.parties[j].name };
 const placeName = (c: Contest) => c.place;
 const script = buildScript(night, { place: placeName, who: names.spoken, anchor: "Marion", clock: (t) => `${t}`, pct: (f) => `${f}`, pts: (f) => `${f}`, list: (xs) => xs.join(", "), prior: () => -1 });
-const scene: Scene = { night, script, marks: events(script), names, placeName, flipped: () => false, settings: pres, counties: new Map(), clockText: (t) => `${t}`, accent: "#ffd23f", wall: "#08112e", look: resolveLook("studio", "#ffd23f", "#08112e") };
+const scene: Scene = { night, script, marks: events(script), names, placeName, flipped: () => false, settings: pres, counties: new Map(), clockText: (t) => `${t}`, stamp: (t) => `${t}`, title: "United States", accent: "#ffd23f", wall: "#08112e", look: resolveLook("studio", "#ffd23f", "#08112e") };
 
 test("the plan for a minute is the same every time, and the night is projected by the end", () => {
   for (const m of [0, 60, 61, 150, 300, NIGHT_END]) assert.deepEqual(JSON.stringify(planAt(scene, m)), JSON.stringify(planAt(scene, m)));
