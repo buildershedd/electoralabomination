@@ -1567,6 +1567,8 @@ export const nl: Catalog = {
   "menu.cast": "Stem uitbrengen",
   "view.otherLand": "Overig land",
   "view.otherLandD": "Land buiten deze kaart tonen",
+  "view.clear": "Doorzichtig",
+  "view.clearD": "Laat de pagina door de zee en de wereldbol heen zien",
   "ms.file": "Bestand",
   "ms.home": "Start",
   "ms.new": "Nieuw",

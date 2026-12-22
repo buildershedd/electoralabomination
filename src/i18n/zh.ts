@@ -1583,6 +1583,8 @@ export const zh: Catalog = {
   "menu.cast": "投票",
   "view.otherLand": "其他陆地",
   "view.otherLandD": "显示本地图以外的陆地",
+  "view.clear": "透明",
+  "view.clearD": "让页面透过海洋和地球仪显示出来",
   "ms.file": "文件",
   "ms.home": "开始",
   "ms.new": "新建",

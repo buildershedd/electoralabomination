@@ -1564,6 +1564,8 @@ export const ru: Catalog = {
   "menu.cast": "Проголосова́ть",
   "view.otherLand": "Про́чая су́ша",
   "view.otherLandD": "Пока́зывать су́шу за преде́лами ка́рты",
+  "view.clear": "Прозра́чный",
+  "view.clearD": "Пока́зывать страни́цу сквозь мо́ре и гло́бус",
   "ms.file": "Файл",
   "ms.home": "Главная",
   "ms.new": "Создать",

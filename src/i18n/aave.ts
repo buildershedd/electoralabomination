@@ -1552,6 +1552,8 @@ export const aave: Catalog = {
   "menu.cast": "Cast the ballot",
   "view.otherLand": "Other land",
   "view.otherLandD": "Show the land that ain't on this map",
+  "view.clear": "See-through",
+  "view.clearD": "Let the page show through the sea and the globe",
   "ms.file": "File",
   "ms.home": "Home",
   "ms.new": "New",

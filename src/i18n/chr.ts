@@ -1553,6 +1553,8 @@ export const chr: Catalog = {
   "menu.cast": "Cast ballot",
   "view.otherLand": "Other land",
   "view.otherLandD": "Show the land outside this map",
+  "view.clear": "See-through",
+  "view.clearD": "Let the page show through the sea and the globe",
   "ms.file": "File",
   "ms.home": "Home",
   "ms.new": "New",

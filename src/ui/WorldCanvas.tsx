@@ -52,7 +52,7 @@ import { statusOf } from "../data/expandedDecades.ts";
 import { ResultTable } from "./ResultTable.tsx";
 import type { Key } from "../i18n/core.ts";
 import { select } from "../state/store.ts";
-import { fadeColor, inkA, seaColor } from "../theme/themes.ts";
+import { canSeeThrough, fadeColor, fadeTo, inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
 import { allCountyResults, entityFill, marginShade, rollShares, shadeShares } from "./GeoMap.tsx";
@@ -634,7 +634,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...shown.list, ...(land?.feats ?? [])] }), [otherLand, otherList, land, shown]);
   // a new object whenever anything drawn changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const content = useMemo(() => ({}), [colours, th, settings, eff, otherLand, otherList, shown, land, detail, districts, districtFills, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
+  // see-through: the page shows through the sea and the globe (not in the editor or a picker)
+  const clear = usePrefs().clearMap === true && canSeeThrough(th) && !pickMode && !editMap;
+  const content = useMemo(() => ({}), [clear, colours, th, settings, eff, otherLand, otherList, shown, land, detail, districts, districtFills, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
   const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
   const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
   const growCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -772,10 +774,36 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       const sea = seaColor(th);
       // the sea, the graticule
       b.fillStyle = sea;
-      if (flat) b.fillRect(-ox, -oy, cw / dpr, ch / dpr);
+      if (clear) {
+        // no sea on the flat map; the globe is a clear ball, tinted toward its rim, with the far
+        // side of the world showing faintly through it
+        if (!flat) {
+          const cx = W / 2, cy = H / 2;
+          if (!moving) {
+            const far = geoOrthographic().rotate([v.rot[0] + 180, -v.rot[1]]).reflectX(true).scale(scale).translate([cx, cy]).clipAngle(90);
+            const t = new Thin();
+            const line = geoPath(far, t as unknown as CanvasRenderingContext2D);
+            for (const f of landList.list) if (extentOf(f).part > 2) line(lite(f));
+            b.fillStyle = inkA(th, th.dark ? 0.2 : 0.14);
+            b.fill(t.p);
+            const m = new Thin();
+            geoPath(far, m as unknown as CanvasRenderingContext2D)(GRAT);
+            b.globalAlpha = 0.25;
+            b.strokeStyle = th.map.grid;
+            b.lineWidth = 0.5;
+            b.stroke(m.p);
+          }
+          b.globalAlpha = 1;
+          const rim = b.createRadialGradient(cx, cy, scale * 0.55, cx, cy, scale);
+          rim.addColorStop(0, fadeTo(sea, 0.1));
+          rim.addColorStop(1, fadeTo(sea, 0.62));
+          b.fillStyle = rim;
+          b.fill(P(SPHERE));
+        }
+      } else if (flat) b.fillRect(-ox, -oy, cw / dpr, ch / dpr);
       else b.fill(P(SPHERE));
       // the graticule in the theme's grid colour, fainter than its map grid
-      b.globalAlpha = 0.55;
+      b.globalAlpha = clear ? 0.4 : 0.55;
       b.strokeStyle = th.map.grid;
       b.lineWidth = 0.6;
       b.stroke(P(GRAT));
@@ -1341,7 +1369,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   };
 
   return (
-    <div className={`mapview worldview${full ? " wv-full" : ""}`} ref={box} dir="ltr" hidden={hidden}>
+    <div className={`mapview worldview${full ? " wv-full" : ""}${clear ? " see-through" : ""}`} ref={box} dir="ltr" hidden={hidden}>
       <canvas
         ref={cv}
         role="img"

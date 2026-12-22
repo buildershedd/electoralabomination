@@ -1552,6 +1552,8 @@ export const ko: Catalog = {
   "menu.cast": "투표하기",
   "view.otherLand": "다른 땅",
   "view.otherLandD": "이 지도 밖의 땅 표시",
+  "view.clear": "투명하게",
+  "view.clearD": "바다와 지구본 너머로 페이지가 비쳐 보이게 하기",
   "ms.file": "파일",
   "ms.home": "홈",
   "ms.new": "새로 만들기",

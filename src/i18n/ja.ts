@@ -1552,6 +1552,8 @@ export const ja: Catalog = {
   "menu.cast": "投票する",
   "view.otherLand": "その他の陸地",
   "view.otherLandD": "この地図の外の陸地を表示",
+  "view.clear": "透かし",
+  "view.clearD": "海と地球儀を透かしてページを見せる",
   "ms.file": "ファイル",
   "ms.home": "ホーム",
   "ms.new": "新規",

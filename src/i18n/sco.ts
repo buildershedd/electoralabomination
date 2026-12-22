@@ -1568,6 +1568,8 @@ export const sco: Catalog = {
   "menu.cast": "Cast yer vote",
   "view.otherLand": "Ither laund",
   "view.otherLandD": "Shaw the laund ootwith this map",
+  "view.clear": "See-throu",
+  "view.clearD": "Lat the page shaw throu the sea an the globe",
   "ms.file": "File",
   "ms.home": "Hame",
   "ms.new": "New",

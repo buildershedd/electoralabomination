@@ -1552,6 +1552,8 @@ export const tl: Catalog = {
   "menu.cast": "Iboto",
   "view.otherLand": "Ibang lupain",
   "view.otherLandD": "Ipakita ang lupaing wala sa mapang ito",
+  "view.clear": "Naaaninag",
+  "view.clearD": "Ipakita ang pahina sa likod ng dagat at ng globo",
   "ms.file": "File",
   "ms.home": "Home",
   "ms.new": "Bago",

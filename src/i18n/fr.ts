@@ -1564,6 +1564,8 @@ export const fr: Catalog = {
   "menu.cast": "Déposer le bulletin",
   "view.otherLand": "Autres terres",
   "view.otherLandD": "Afficher les terres hors de cette carte",
+  "view.clear": "Transparent",
+  "view.clearD": "Laisser voir la page à travers la mer et le globe",
   "ms.file": "Fichier",
   "ms.home": "Accueil",
   "ms.new": "Nouveau",

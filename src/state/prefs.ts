@@ -21,6 +21,8 @@ export interface Prefs {
   mapView?: "flat" | "globe";
   /** 3.6: the flat and globe views draw the land that isn't on the map (grey); off leaves only the sea */
   otherLand?: boolean;
+  /** the page shows through the sea and the globe, in the themes that offer it (canSeeThrough) */
+  clearMap?: boolean;
 }
 const KEY = "ea-prefs";
 
@@ -70,6 +72,7 @@ function read(): Prefs {
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
     mapView: saved.mapView === "globe" ? "globe" : "flat",
     otherLand: saved.otherLand !== false,
+    clearMap: saved.clearMap === true,
   };
 }
 

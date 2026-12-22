@@ -26,6 +26,7 @@ import TerminalApp from "./tty/TerminalApp.tsx";
 import RedmondApp from "./redmond/RedmondApp.tsx";
 import { NightButton, NightLayer, useNightPick } from "./night/Night.tsx";
 import { claimLive, liveHeadline, liveNight, liveRun, useLive, useLiveNow } from "./live/live.ts";
+import { canSeeThrough } from "../theme/themes.ts";
 import { LiveBar, LiveButton } from "./live/LiveBar.tsx";
 import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
@@ -240,6 +241,11 @@ function MainPage() {
                     <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
                       {t("view.otherLand")}
                     </button>
+                    {canSeeThrough(th) && (
+                      <button type="button" className="chip" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
+                        {t("view.clear")}
+                      </button>
+                    )}
                   </div>
                   </>
                 )}

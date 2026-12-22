@@ -1565,6 +1565,8 @@ export const oe: Catalog = {
   "menu.cast": "Sele þīne stefne",
   "view.otherLand": "Ōðer land",
   "view.otherLandD": "Ēow þæt land būtan þissum landmearce",
+  "view.clear": "Þurhsīene",
+  "view.clearD": "Lǣt þone tramet þurh þā sǣ and þæt clīewen scīnan",
   "ms.file": "Gewrit",
   "ms.home": "Hām",
   "ms.new": "Nīwe",

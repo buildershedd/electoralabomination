@@ -1190,3 +1190,6 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* the infobox's world map keeps to the box */
 .wb-mapbox .mm-pic { display: block; width: 100%; max-width: 340px; height: auto; }
+
+/* see-through: the page's own background shows through the sea and the globe */
+:root .mapview.worldview.see-through:not(.wv-full) { border-color: transparent !important; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; outline: 0; }

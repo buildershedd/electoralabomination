@@ -1552,6 +1552,8 @@ export const haw: Catalog = {
   "menu.cast": "E koho pāloka",
   "view.otherLand": "Nā ʻāina ʻē aʻe",
   "view.otherLandD": "E hōʻike i nā ʻāina ma waho o kēia palapala",
+  "view.clear": "ʻAniʻani",
+  "view.clearD": "E ʻike ʻia ka ʻaoʻao ma o ke kai a me ka poepoe",
   "ms.file": "Waihona",
   "ms.home": "Home",
   "ms.new": "Hou",

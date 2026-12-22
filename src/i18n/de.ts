@@ -1564,6 +1564,8 @@ export const de: Catalog = {
   "menu.cast": "Stimme abgeben",
   "view.otherLand": "Übriges Land",
   "view.otherLandD": "Land außerhalb dieser Karte zeigen",
+  "view.clear": "Durchsichtig",
+  "view.clearD": "Die Seite durch das Meer und den Globus scheinen lassen",
   "ms.file": "Datei",
   "ms.home": "Start",
   "ms.new": "Neu",

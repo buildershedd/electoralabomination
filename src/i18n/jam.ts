@@ -1569,6 +1569,8 @@ export const jam: Catalog = {
   "menu.cast": "Cast di ballot",
   "view.otherLand": "Adda lan",
   "view.otherLandD": "Show di lan weh nuh deh pon dis map",
+  "view.clear": "Sii-chruu",
+  "view.clearD": "Mek di piej shuo chruu di sii an di gluob",
   "ms.file": "Fail",
   "ms.home": "Uom",
   "ms.new": "Nyuu",

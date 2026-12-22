@@ -1552,6 +1552,8 @@ export const py: Catalog = {
   "menu.cast": "Tóu piào",
   "view.otherLand": "Qí tā lù dì",
   "view.otherLandD": "Xiǎn shì běn dì tú yǐ wài de lù dì",
+  "view.clear": "Tòu míng",
+  "view.clearD": "Ràng yè miàn tòu guò hǎi yáng hé dì qiú yí xiǎn shì chū lái",
   "ms.file": "Wén jiàn",
   "ms.home": "Kāi shǐ",
   "ms.new": "Xīn jiàn",

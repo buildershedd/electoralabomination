@@ -1564,6 +1564,8 @@ export const he: Catalog = {
   "menu.cast": "הטילו את הפתק",
   "view.otherLand": "שאר היבשה",
   "view.otherLandD": "הצגת היבשה שמחוץ למפה",
+  "view.clear": "שקוף",
+  "view.clearD": "להראות את הדף דרך הים והגלובוס",
   "ms.file": "קובץ",
   "ms.home": "בית",
   "ms.new": "חדש",

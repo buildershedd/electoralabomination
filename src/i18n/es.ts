@@ -1564,6 +1564,8 @@ export const es: Catalog = {
   "menu.cast": "Emitir el voto",
   "view.otherLand": "Otras tierras",
   "view.otherLandD": "Mostrar la tierra fuera de este mapa",
+  "view.clear": "Transparente",
+  "view.clearD": "Deja ver la página a través del mar y del globo",
   "ms.file": "Archivo",
   "ms.home": "Inicio",
   "ms.new": "Nuevo",

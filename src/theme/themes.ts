@@ -229,6 +229,12 @@ export function seaColor(th: Theme): string {
   return `rgb(${a.map((v, i) => Math.round(v * (1 - k) + b[i] * k)).join(",")})`;
 }
 
+/** themes with something behind the map worth showing: they offer the see-through sea and globe */
+const SEE_THROUGH = new Set<ThemeId>(["night", "nyt", "ddhq", "broadsheet", "blueprint", "charter", "civics", "glass", "glass-dark", "holo", "marshmallow", "marshmallow-dark", "breeze", "breeze-dark", "newgen", "view", "metro", "aqua"]);
+export const canSeeThrough = (th: Theme) => SEE_THROUGH.has(th.id);
+/** a colour at an opacity */
+export const fadeTo = (c: string, a: number) => `rgba(${rgbOf(c).join(",")},${a})`;
+
 // ---------- the 16-colour text-console palette (Terminal) ----------
 const VGA: Record<string, [string, string]> = {
   red: ["#ff5555", "#aa0000"], yellow: ["#ffff55", "#aa5500"], green: ["#55ff55", "#00aa00"], cyan: ["#55ffff", "#00aaaa"],

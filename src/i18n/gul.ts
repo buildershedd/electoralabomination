@@ -1552,6 +1552,8 @@ export const gul: Catalog = {
   "menu.cast": "Cast de ballot",
   "view.otherLand": "Oda lan",
   "view.otherLandD": "Show de lan wah ent pon dis map",
+  "view.clear": "See-t'ru",
+  "view.clearD": "Leh de page show t'ru de sea an de globe",
   "ms.file": "File",
   "ms.home": "Home",
   "ms.new": "New",

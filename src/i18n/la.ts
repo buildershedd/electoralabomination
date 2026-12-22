@@ -1566,6 +1566,8 @@ export const la: Catalog = {
   "menu.cast": "Suffragium fer",
   "view.otherLand": "Terrae ceterae",
   "view.otherLandD": "Terras extra hanc tabulam ostende",
+  "view.clear": "Perlucidum",
+  "view.clearD": "Pagina per mare et globum perluceat",
   "ms.file": "Plica",
   "ms.home": "Domus",
   "ms.new": "Novum",
