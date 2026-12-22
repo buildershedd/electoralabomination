@@ -78,7 +78,7 @@ export class HudPainter {
 
   draw(g: CanvasRenderingContext2D, p: Plan, now: number, playing: boolean) {
     if (this.L.id === "neon") {
-      this.neonHud(g, p, now, playing);
+      this.neonHud(g, p, playing);
       return;
     }
     // stacked like the DOM graphics: heart monitor, Theo Cam, countdown, card, bars, stamp, flash
@@ -535,12 +535,12 @@ export class HudPainter {
   }
 
   private crew: Streamers | null = null;
-  // ── the stream: captions as subtitles, a corner bug, cards as page pop-ups ─
-  private neonHud(g: CanvasRenderingContext2D, p: Plan, now: number, playing: boolean) {
+  // ── the stream: captions as subtitles, the chat, a corner bug. Nothing pops up over it: a call shows
+  // on the results page itself (neon.ts), and the countdown on the holding screen.
+  private neonHud(g: CanvasRenderingContext2D, p: Plan, playing: boolean) {
     const f = this.f;
     const hold = holding(p.minute);
-    if (p.card) this.card(g, p.card, now);
-    (this.crew ??= new Streamers(this.sc, f, this.lite, this.reduced)).draw(g, p, now);
+    (this.crew ??= new Streamers(this.sc, f)).draw(g, p);
     // live badge and the channel's corner mark
     const lw = measure(g, f, t("nb.live"), { size: 18, weight: 800, upper: true, track: 0.06 }) + 34;
     rr(g, 36, 1010, lw, 30, 4);
@@ -559,7 +559,7 @@ export class HudPainter {
       const lines = wrap(g, f, s, 1180, { size: 34 });
       const shown = lines.slice(-2);
       const lh = 46;
-      const top = 1000 - 70 - shown.length * lh;
+      const top = (hold ? 1050 : 930) - shown.length * lh;
       shown.forEach((l, i) => {
         const w = measure(g, f, l, { size: 34 });
         g.fillStyle = "rgba(8,8,8,0.75)";
@@ -567,8 +567,6 @@ export class HudPainter {
         text(g, f, l, 960, top + i * lh + 34, { size: 34, align: "center", color: "#fff" });
       });
     }
-    if (p.moment && p.moment.kind !== "countdown" && p.minute - p.moment.start < 3 && hold) this.stamp(g, p.moment, p.momentColor, now);
-    if (p.moment?.kind === "countdown") this.countdown(g, p.moment, p.minute, now);
     if (p.minute < 1 && !playing) {
       g.fillStyle = "rgba(0,0,0,0.5)";
       g.fillRect(0, 0, 1920, 1080);
@@ -624,9 +622,9 @@ export class HudPainter {
       g.translate(-960, -(yy + h / 2));
     }
     const a = clamp01(age / this.A(0.4));
-    const e = id === "studio" || id === "neon" ? easeOut(a) : 1;
+    const e = id === "studio" ? easeOut(a) : 1;
     const y = yy + 24 * (1 - e);
-    if (id === "studio" || id === "neon") g.globalAlpha = e;
+    if (id === "studio") g.globalAlpha = e;
     // a soft shadow under the bar (a gradient: blurred shadows are costly to draw every frame)
     g.fillStyle = lin(g, 0, y + h, 0, y + h + 30, [[0, "rgba(0,0,0,0.45)"], [1, "rgba(0,0,0,0)"]]);
     g.fillRect(36, y + h, 1848, 30);
@@ -1155,10 +1153,10 @@ export class HudPainter {
       x.fillStyle = L.tabDark;
       x.fillRect(ow + mw, 0, rw, tabH);
       text(x, f, right, ow + mw + 20, 50, { size: 28, weight: 800, head: true, upper: true, color: this.inkOn(L.tabDark) === "#111111" ? L.tabInk : accent });
-      x.strokeStyle = L.id === "neon" ? "#d0d0d0" : "#fff";
+      x.strokeStyle = "#fff";
       x.lineWidth = 3;
       x.strokeRect(1.5, 1.5, ow + mw + rw - 3, tabH - 3);
-      x.fillStyle = L.id === "neon" ? "#d0d0d0" : "#fff";
+      x.fillStyle = "#fff";
       x.fillRect(ow - 1.5, 0, 3, tabH);
       x.fillRect(ow + mw - 1.5, 0, 3, tabH);
       x.restore();
@@ -1212,7 +1210,7 @@ export class HudPainter {
     };
     const bodyBg = (x0: number, y0: number, w: number, h: number, c0: string) => {
       if (!this.L.ornate) {
-        x.fillStyle = this.L.id === "neon" ? c0 : lin(x, x0, y0, x0, y0 + h, [[0, c0], [1, mix(c0, "#000000", 0.25)]]);
+        x.fillStyle = lin(x, x0, y0, x0, y0 + h, [[0, c0], [1, mix(c0, "#000000", 0.25)]]);
         x.fillRect(x0, y0, w, h);
         return;
       }
@@ -1296,14 +1294,13 @@ export class HudPainter {
           const w = Math.min(W - padR - 46 - tx, measure(x, f, s, { size: 28, weight: 800, head: true, upper: true, track: 0.04 }) + 40);
           if (w < 60) break;
           x.fillStyle = hi ? accent : "rgba(8,14,40,0.86)";
-          if (hi && this.L.id === "neon") x.fillStyle = "#121212";
           x.fillRect(tx, 0, w, 46);
           if (!hi) {
             x.strokeStyle = "rgba(255,255,255,0.55)";
             x.lineWidth = 2;
             x.strokeRect(tx + 1, 1, w - 2, 44);
           }
-          text(x, f, s, tx + 20, 33, { size: 28, weight: 800, head: true, upper: true, track: 0.04, color: hi ? (this.L.id === "neon" ? "#fff" : this.L.onAccent) : "#fff", max: w - 40, italic: this.L.italic });
+          text(x, f, s, tx + 20, 33, { size: 28, weight: 800, head: true, upper: true, track: 0.04, color: hi ? this.L.onAccent : "#fff", max: w - 40, italic: this.L.italic });
           tx += w + 14;
         }
         x.restore();
@@ -1459,7 +1456,7 @@ export class HudPainter {
       x.lineTo(51, 18);
       x.setLineDash([60, 60]);
       x.lineDashOffset = 60 * (1 - easeOut(d));
-      x.strokeStyle = this.L.id === "neon" ? "#ffffff" : this.L.checkInk;
+      x.strokeStyle = this.L.checkInk;
       x.lineWidth = small ? 11 : 9;
       x.lineCap = "round";
       x.lineJoin = "round";

@@ -1,7 +1,9 @@
-// Neon Stream's two meters. The stream leans right, so its hosts take every result personally:
-//   the Crashout Meter fills when a party that isn't right-wing does shockingly well (an upset, a state
+// Neon Stream's two hidden meters. Nothing on screen shows them: they decide what the hosts blurt out
+// (nightScript.ts) and how the chat behaves (cv/streamers.ts). The stream leans right, so its hosts take
+// every result personally:
+//   the crashout meter fills when a party that isn't right-wing does shockingly well (an upset, a state
 //   flipped from 2024, a result well past what the polls said), and with every big win for one;
-//   the Excitement Meter fills the same way for right-wing parties.
+//   the excitement meter fills the same way for right-wing parties.
 // Each meter drains slowly, and good news for one side cools the other. Both are worked out minute by
 // minute from the night itself, so a replay, a scrub and a pre-rendered video all agree.
 import type { Contest, Night } from "../../engine/night.ts";

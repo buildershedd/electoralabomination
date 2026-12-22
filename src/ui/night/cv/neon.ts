@@ -6,7 +6,7 @@ import { fmt, pct, t } from "../../../i18n/core.ts";
 import { keyRace, leadPair } from "../../nightScript.ts";
 import { drawNation, fitFrame, LIGHT_MAP, placeBox } from "../maps.ts";
 import type { Plan, Scene } from "../plan.ts";
-import { alpha, avatar, lin, measure, pc, picture, rad, rr, text, type Fonts } from "./draw.ts";
+import { alpha, avatar, lin, pc, picture, rr, text, type Fonts } from "./draw.ts";
 import type { Pictures } from "./studio.ts";
 import { bezier, clamp01, lerp } from "./three.ts";
 
@@ -35,12 +35,12 @@ export class NeonPainter {
   }
 
   draw(g: CanvasRenderingContext2D, p: Plan, now: number) {
-    if (holding(p.minute)) this.holdingScreen(g, now);
+    if (holding(p.minute)) this.holdingScreen(g, p, now);
     else this.page(g, p, now);
   }
 
   // ── the holding screen ─────────────────────────────────────────────────────
-  private holdingScreen(g: CanvasRenderingContext2D, now: number) {
+  private holdingScreen(g: CanvasRenderingContext2D, p: Plan, now: number) {
     const H0 = 640;
     g.fillStyle = lin(g, 0, 0, 0, H0, [[0, "#12061f"], [0.55, "#2c0b3a"], [0.85, "#5a1638"], [1, "#8a2a3a"]]);
     g.fillRect(0, 0, 1920, H0);
@@ -108,18 +108,21 @@ export class NeonPainter {
     // the channel's name in neon
     const logo = this.pics.logo ? picture(this.pics.logo) : null;
     if (logo) {
-      const k = Math.min(900 / logo.naturalWidth, 180 / logo.naturalHeight);
+      const k = Math.min(900 / logo.naturalWidth, 170 / logo.naturalHeight);
       g.save();
       g.shadowColor = PINK;
       g.shadowBlur = 40;
-      g.drawImage(logo, 960 - (logo.naturalWidth * k) / 2, 800 - (logo.naturalHeight * k) / 2, logo.naturalWidth * k, logo.naturalHeight * k);
+      g.drawImage(logo, 960 - (logo.naturalWidth * k) / 2, 780 - (logo.naturalHeight * k) / 2, logo.naturalWidth * k, logo.naturalHeight * k);
       g.restore();
     } else {
       const flick = this.lite || Math.floor(now * 7) % 37 !== 0;
       const name = t("nb.network");
-      text(g, this.f, name, 960, 840, { size: 120, weight: 800, head: true, upper: true, align: "center", track: 0.04, color: flick ? "#ffd1dc" : "#7a2238", stroke: { c: PINK, w: 5 }, shadow: this.lite ? undefined : { c: PINK, blur: flick ? 50 : 8 }, max: 1600 });
+      text(g, this.f, name, 960, 820, { size: 120, weight: 800, head: true, upper: true, align: "center", track: 0.04, color: flick ? "#ffd1dc" : "#7a2238", stroke: { c: PINK, w: 5 }, shadow: this.lite ? undefined : { c: PINK, blur: flick ? 50 : 8 }, max: 1260 });
     }
-    text(g, this.f, t("nb.show"), 960, 920, { size: 40, weight: 700, head: true, upper: true, align: "center", track: 0.3, color: CYAN, shadow: this.lite ? undefined : { c: CYAN, blur: 20 }, max: 1500 });
+    // under the name: the show, or the last minutes before a poll closing
+    const left = p.moment?.kind === "countdown" ? p.moment.end - 1 - p.minute : -1;
+    const under = left > 0 ? `${t("nb.sCountdown")} ${fmt(left)}` : left === 0 ? t("nb.sClosed") : t("nb.show");
+    text(g, this.f, under, 960, 896, { size: 40, weight: 700, head: true, upper: true, align: "center", track: 0.3, color: CYAN, shadow: this.lite ? undefined : { c: CYAN, blur: 20 }, max: 1200 });
   }
 
   // ── the screen-shared results page ─────────────────────────────────────────
@@ -155,7 +158,8 @@ export class NeonPainter {
       avatar(g, f, right ? x - 64 : x, by - 30, 64, night.parties[j], this.pics.name(j), this.pics.pic(j));
       const nx = right ? x - 80 : x + 80;
       text(g, f, names.screen(j), nx, by - 2, { size: 22, weight: 700, color: "#121212", align: al, max: 420 });
-      text(g, f, fmt(p.now.ev[j]), nx, by + 32, { size: 36, weight: 800, head: true, color: pc(night.parties[j]), align: al });
+      const won = p.now.won && night.winner === j;
+      text(g, f, won && !right ? `${fmt(p.now.ev[j])} ✓` : won ? `✓ ${fmt(p.now.ev[j])}` : fmt(p.now.ev[j]), nx, by + 32, { size: 36, weight: 800, head: true, color: pc(night.parties[j]), align: al });
     };
     side(A, false);
     side(B, true);
@@ -192,6 +196,25 @@ export class NeonPainter {
       g.fillRect(160, 420 + i * 34, 22, 22);
       text(g, f, s, 194, 438 + i * 34, { size: 17, color: "#333", max: 150 });
     });
+    // the latest calls, in a plain list under the legend, the newest first
+    const calls = p.now.contests.filter((q) => q.c.major && q.status === "called" && q.c.callAt !== null).sort((a, b) => b.c.callAt! - a.c.callAt!).slice(0, 9);
+    if (calls.length) {
+      text(g, f, t("live.stCalled"), 160, 562, { size: 18, weight: 700, head: true, color: "#121212", max: 180 });
+      g.fillStyle = "#121212";
+      g.fillRect(160, 572, 180, 2);
+      calls.forEach((q, i) => {
+        const y = 604 + i * 34;
+        const col = pc(night.parties[q.c.winner]);
+        const fresh = p.minute - q.c.callAt! < 4;
+        if (fresh) {
+          g.fillStyle = alpha(col, 0.14);
+          g.fillRect(154, y - 24, 192, 32);
+        }
+        text(g, f, "✓", 160, y, { size: 17, weight: 900, color: col });
+        const ew = text(g, f, fmt(q.c.ev), 340, y, { size: 17, weight: 700, color: "#121212", align: "right" });
+        text(g, f, placeName(q.c), 182, y, { size: 17, weight: fresh ? 700 : 400, color: "#222", max: 150 - ew });
+      });
+    }
     // the cursor wanders to the race being watched, with its tooltip
     const x = keyRace(p.now, p.minute);
     let target: [number, number] = [mx0 + MW * 0.55, my0 + MH * 0.5];
@@ -211,7 +234,8 @@ export class NeonPainter {
     if (x && x.r > 0 && now - this.cursor.at > 0.9) {
       const rows = x.shares.map((v, j) => [v, j]).filter(([v]) => v > 0.004).sort((a, b) => b[0] - a[0]).slice(0, 3);
       const tw = 330, th = 64 + rows.length * 32;
-      const tx = Math.min(1900 - tw, cx + 22), ty = Math.min(1060 - th, cy + 20);
+      // beside the pointer, kept clear of the chat
+      const tx = cx + 22 + tw > 1590 ? cx - 14 - tw : cx + 22, ty = Math.min(1060 - th, cy + 20);
       g.save();
       g.shadowColor = "rgba(0,0,0,0.25)";
       g.shadowBlur = 16;
@@ -255,9 +279,6 @@ export class NeonPainter {
     g.lineWidth = 2;
     g.stroke();
     g.restore();
-    void alpha;
-    void rad;
-    void measure;
   }
   private cursorAt(now: number): [number, number] {
     const e = ease(clamp01((now - this.cursor.at) / 0.9));

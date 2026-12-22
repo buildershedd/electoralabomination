@@ -8,7 +8,7 @@
 //            it; the winner takes the whole screen in their colour
 //   central  the proclamation: a red and gold scroll unrolls from the centre, rays turn behind it,
 //            the lines appear one by one
-//   neon     the results page's pop-up: the page dims and a white dialog settles in
+// (neon, the stream, has no cards: its results page fills in by itself)
 import { fmt, isLatin, t } from "../../../i18n/core.ts";
 import type { Contest } from "../../../engine/night.ts";
 import type { Card } from "../../nightScript.ts";
@@ -82,7 +82,6 @@ export class CardPainter {
       case "alert": return this.alert(g, card, d, a);
       case "public": return this.publicCard(g, card, d, a);
       case "central": return this.central(g, card, d, a);
-      case "neon": return this.neon(g, card, d, a);
     }
   }
 
@@ -523,59 +522,6 @@ export class CardPainter {
       rr(g, X - 40, yy, W + 80, 28, 14);
       g.fill();
     }
-  }
-
-  // ── the page's pop-up ──────────────────────────────────────────────────────
-  private neon(g: CanvasRenderingContext2D, card: Card, d: Data, a: number) {
-    const { night, placeName } = this.sc;
-    const f = this.f;
-    const u = easeOut(clamp01(a / 0.3));
-    g.save();
-    g.globalAlpha = u;
-    g.fillStyle = "rgba(0,0,0,0.4)";
-    g.fillRect(0, 0, 1920, 1080);
-    const W = 920, rows = d.many ? Math.min(8, d.list.length) : 0;
-    const H = d.many ? 170 + rows * 56 : 380;
-    g.translate(960, 540);
-    g.scale(lerp(0.96, 1, u), lerp(0.96, 1, u));
-    g.translate(-W / 2, -H / 2);
-    g.shadowColor = "rgba(0,0,0,0.3)";
-    g.shadowBlur = 40;
-    g.shadowOffsetY = 12;
-    rr(g, 0, 0, W, H, 12);
-    g.fillStyle = "#ffffff";
-    g.fill();
-    g.shadowColor = "transparent";
-    // header: a green pill and a close mark
-    const pw = measure(g, f, `✓ ${d.head}`, { size: 18, weight: 700 }) + 30;
-    rr(g, 32, 30, pw, 34, 17);
-    g.fillStyle = d.none ? "#9e9e9e" : "#2e7d32";
-    g.fill();
-    text(g, f, `✓ ${d.head}`, 47, 53, { size: 18, weight: 700 });
-    text(g, f, "×", W - 34, 58, { size: 34, color: "#888", align: "right" });
-    g.fillStyle = "#e6e6e6";
-    g.fillRect(32, 86, W - 64, 1);
-    if (!d.many && d.j >= 0) {
-      avatar(g, f, 32, 120, 150, night.parties[d.j], this.pics.name(d.j), this.pics.pic(d.j));
-      text(g, f, this.sc.names.screen(d.j), 210, 180, { size: 50, weight: 700, head: true, color: "#121212", max: W - 250 });
-      text(g, f, night.parties[d.j].name, 210, 220, { size: 22, color: "#5a5a5a", max: W - 250 });
-      text(g, f, `${d.where} · ${t("n.ev", { n: d.ev })}`, 210, 262, { size: 22, weight: 700, color: pc(night.parties[d.j]), max: W - 250 });
-      if (card.kind === "win") text(g, f, t("nb.presWinSub", { x: night.finalEV[d.j] }), 32, 330, { size: 24, weight: 700, color: "#121212", max: W - 64 });
-      else if (d.flip) text(g, f, t("nb.flipTag"), 32, 330, { size: 22, weight: 700, color: "#c62828", max: W - 64 });
-    } else if (d.many) {
-      text(g, f, d.where, 32, 130, { size: 22, weight: 700, color: "#121212" });
-      d.list.slice(0, rows).forEach((c, i) => {
-        const y = 150 + i * 56;
-        g.fillStyle = i % 2 ? "#ffffff" : "#f7f7f7";
-        g.fillRect(32, y, W - 64, 52);
-        g.fillStyle = pc(night.parties[c.winner]);
-        g.fillRect(46, y + 18, 16, 16);
-        text(g, f, placeName(c), 76, y + 34, { size: 20, weight: 700, color: "#121212", max: W - 360 });
-        text(g, f, `${this.sc.names.screen(c.winner)} ✓`, W - 160, y + 34, { size: 18, color: "#2e7d32", align: "right", max: 300 });
-        text(g, f, fmt(c.ev), W - 48, y + 34, { size: 20, weight: 700, color: "#121212", align: "right" });
-      });
-    } else this.noneText(g, 32, 150, W - 64, 99, "#121212");
-    g.restore();
   }
 
   private noneText(g: CanvasRenderingContext2D, x: number, y: number, w: number, a: number, color = "#ffffff") {
