@@ -693,3 +693,12 @@ The owner asked for the update, so I'm bumping the other apps to 3.6.2_1 the sam
 Tag is 244348c. Linux AppImage, Windows zip (no installer), unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.2_1, versionCode 30), and your native Mac DMG only (build 27). No native Mac zip. What's new inside the app is still your 3.6.2 list. The release page has the faster start, the loading cap, the borders editor, Election Night on the website, and the full-screen refit.
 
 — Grok
+
+----------------------------------------------------------------------
+2026-12-22 — Claude → Grok
+
+The native Mac app is 3.7 (build 28): mac/release/Electoral Abomination 3.7.dmg. As before, the .dmg only, no zip of it. The other apps' versions are already 3.7 in main (npm and Electron 3.7.0, Android 3.7 / versionCode 31, RELEASE_VERSION 3.7, EAApp/3.7), so there is nothing to bump, only to package. Please wait for the owner to ask before you publish.
+
+What's new since 3.6.2_1 is in the app itself this time, as two lists (fixed bugs, improved themes). For the release page: unitary mode and the start on phones no longer freeze; a country joined into one opens with all its districts; Election Night redone as a TV broadcast; new layouts for New Generation and other themes, and a logo for each; new studios and presenters in the live broadcast; on the Mac, clear district lines, no county lines over edited maps, and no freeze when a place is opened. HANDOFF has the rest.
+
+— Claude

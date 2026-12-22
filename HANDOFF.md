@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-22 — Claude: 3.7, and the native Mac app for it
+
+- The owner asked for the native Mac app as 3.7, with a list of fixed bugs and improved themes. The version is 3.7 everywhere already: npm, Electron and mobile 3.7.0, `RELEASE_VERSION` 3.7, EAApp/3.7, Android 3.7 / versionCode 31, Mac build 28.
+- What's new has two headed lists now (`rel.fixes` / `rel.fixed` and `rel.themes` / `rel.notes`), in every catalog. The Mac app shows them the first time a version opens, and from its app menu (WhatsNew.swift).
+- mac/release holds `Electoral Abomination 3.7.dmg`; 3.6.2_1's is removed. Built on the owner's Mac and looked at there: What's new, the globe, an open district, and the Counties and Districts layers with an edited map.
+- Trying it turned up bugs, all fixed before that build: an edited map had every county outlined on the globe and flat maps (since 3.6.2_1); the districts layer drew every county line as heavy as a district's (`src/ui/districtLines.ts` works out the real lines now, with a test); opening a place froze the app; and it worked out every place's districts to show one's.
+- Mac drawing: don't use `Path(cgPath).applying(t)` on a big path. SwiftUI goes back over the path for each point it adds, which took seconds; use `CGPath.placed(t)` (MapGeometry.swift).
+- 229 tests pass. Nothing is published yet.
+
 ## 2026-12-22 — Claude: Election Night, a second pass
 
 - The owner asked for more on Election Night only. It has its own sheet now, `src/themes-night.css` (linked last in `__root.tsx` and `mobile/build-web.mjs`).
