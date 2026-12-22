@@ -58,6 +58,8 @@ final class AppModel {
     var editorUndo: BordersController?
     /// a newer release on GitHub with a native Mac file (checked at launch; nil: none, or not checked)
     var updateOffer: UpdateOffer?
+    /// what's new in this version is on screen (WhatsNew.swift)
+    var whatsNew = false
     /// bumped by the menu command to open the Set up assistant
     var setupRequest = 0
     private var overlayKey = ""
@@ -110,9 +112,21 @@ final class AppModel {
                 self.geometry = paths
                 self.ready = true
                 self.refresh()
-                Task { @MainActor in self.updateOffer = await Updater.check() }
+                // what's new first, the first time this version opens; the update check waits until it is closed
+                if UserDefaults.standard.string(forKey: AppModel.seenKey) != Updater.currentVersion { self.whatsNew = true } else { self.checkForUpdate() }
             }
         }
+    }
+
+    static let seenKey = "releaseSeen"
+    func closeWhatsNew() {
+        whatsNew = false
+        let first = UserDefaults.standard.string(forKey: AppModel.seenKey) != Updater.currentVersion
+        UserDefaults.standard.set(Updater.currentVersion, forKey: AppModel.seenKey)
+        if first { checkForUpdate() }
+    }
+    private func checkForUpdate() {
+        Task { @MainActor in self.updateOffer = await Updater.check() }
     }
 
     static func systemLang() -> String {

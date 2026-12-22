@@ -46,6 +46,7 @@ struct ContentView: View {
         .sheet(isPresented: $showTickets) { TicketEditor().environment(model) }
         .sheet(isPresented: $showIssues) { IssuesEditor().environment(model) }
         .sheet(isPresented: $showSetup) { SetupAssistant().environment(model) }
+        .sheet(isPresented: Binding(get: { model.whatsNew }, set: { if !$0 { model.closeWhatsNew() } })) { WhatsNewSheet().environment(model) }
         .sheet(item: Binding(get: { model.updateOffer }, set: { model.updateOffer = $0 })) { o in UpdateSheet(offer: o).environment(model) }
         .onChange(of: model.setupRequest) { _, _ in showSetup = true }
         // back on the world map, framed on the region again

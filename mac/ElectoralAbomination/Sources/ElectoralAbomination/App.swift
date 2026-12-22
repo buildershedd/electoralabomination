@@ -50,6 +50,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct AppCommands: Commands {
     let model: AppModel
     var body: some Commands {
+        CommandGroup(after: .appInfo) {
+            Button(model.t("rel.title")) { model.whatsNew = true }
+        }
         CommandGroup(replacing: .newItem) {
             Button(model.t("mac.new")) { model.resetAll(); model.fileURL = nil }.keyboardShortcut("n")
             Button(model.t("mac.openDots")) { FilePanels.open(model) }.keyboardShortcut("o")
