@@ -196,6 +196,18 @@ struct MapView: View {
             }
         }
 
+        // district lines, in ink so they stand out from the palest and the deepest fills, wider as the map
+        // is zoomed in. They go over all the districts at once: drawn one by one, each district's fill
+        // covered half of its neighbours' lines.
+        let ink: Color = snap.dark ? .white : .black
+        let districtInk = ink.opacity(snap.dark ? 0.8 : 0.7)
+        let districtWidth = min(2, max(0.8, 0.55 * s + 0.25))
+        func district(_ id: String, _ d: DistrictPaths.District) -> CGPath {
+            guard id == "AK" && expanded else { return d.path }
+            var tt = geo.akTransform
+            return d.path.copy(using: &tt) ?? d.path
+        }
+
         let layer = snap.layer
         let counties = expanded ? geo.countyPathsExpanded : geo.countyPaths
         switch layer {
@@ -218,16 +230,17 @@ struct MapView: View {
             ctx.stroke(path(geo.countyLines), with: .color(pal.line.opacity(0.55)), lineWidth: max(0.25, 0.35 * s / 2))
         case .districts where snap.districts != nil && !(snap.districts!.byPlace.isEmpty):
             let dp = snap.districts!
+            let edges = CGMutablePath()
             for (id, p) in states {
                 if let ds = dp.byPlace[id] {
                     for d in ds {
-                        var dpath = d.path
-                        if id == "AK" && expanded, let moved = { var tt = geo.akTransform; return d.path.copy(using: &tt) }() { dpath = moved }
+                        let dpath = district(id, d)
                         ctx.fill(path(dpath), with: .color(pal.margin(d.winner, d.margin, parties).color))
-                        ctx.stroke(path(dpath), with: .color(pal.line.opacity(0.7)), lineWidth: 0.4)
+                        edges.addPath(dpath)
                     }
                 } else { fill(p, pal.entity(byId[id], parties)) }
             }
+            ctx.stroke(path(edges), with: .color(districtInk), lineWidth: districtWidth)
         default:
             for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
             // a county split between states: each state's part in that state's colour
@@ -237,12 +250,13 @@ struct MapView: View {
             }
             // an opened state shows its districts
             if layer == .states, let sel = snap.selected, states[sel] != nil, let ds = snap.districts?.byPlace[sel] {
+                let edges = CGMutablePath()
                 for d in ds {
-                    var dpath = d.path
-                    if sel == "AK" && expanded, let moved = { var tt = geo.akTransform; return d.path.copy(using: &tt) }() { dpath = moved }
+                    let dpath = district(sel, d)
                     ctx.fill(path(dpath), with: .color(pal.margin(d.winner, d.margin, parties).color))
-                    ctx.stroke(path(dpath), with: .color(pal.line.opacity(0.7)), lineWidth: 0.4)
+                    edges.addPath(dpath)
                 }
+                ctx.stroke(path(edges), with: .color(districtInk), lineWidth: max(1.2, districtWidth))
             }
         }
         // the open state's precincts, coloured by their winner and margin. The state lines go under them and
@@ -278,7 +292,9 @@ struct MapView: View {
         }
         if snap.roads, let o = snap.overlay { OverlayDraw.roads(ctx, o, t, land: expanded ? geo.landExpanded : geo.land, dark: snap.dark) }
         if openPrecincts == nil {
-            ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(pal.line), lineWidth: max(0.6, 0.9 * s / 2))
+            // among districts, the states' lines are ink too, and wider, so they still read as the states'
+            let byDistrict = layer == .districts && !(snap.districts?.byPlace.isEmpty ?? true)
+            ctx.stroke(path(ov.map { expanded ? $0.linesExpanded : $0.lines } ?? (expanded ? geo.stateLinesExpanded : geo.stateLines)), with: .color(byDistrict ? ink : pal.line), lineWidth: byDistrict ? districtWidth + 1 : max(0.6, 0.9 * s / 2))
         }
         ctx.stroke(path((expanded ? ov?.coastExpanded : ov?.coast) ?? (expanded ? geo.nationExpanded : geo.nation)), with: .color(.secondary.opacity(0.6)), lineWidth: 0.6)
 

@@ -785,7 +785,7 @@ struct BDMapLayer: View, Equatable {
                 for p in u.paths where p.boundingBoxOfPath.intersects(view) { ctx.stroke(path(p), with: .color(seam), lineWidth: 0.5) }
                 if let h = bd.hover, h.unit >= 0, h.unit < u.paths.count { ctx.stroke(path(u.paths[h.unit]), with: .color(ink), lineWidth: 2) }
             }
-            ctx.stroke(path(bd.lines), with: .color(ink), lineWidth: 1.2)
+            ctx.stroke(path(bd.lines), with: .color(ink), lineWidth: 2)
             labels(ctx, map.labels, t, size: 13, ink: ink, halo: halo)
             return
         }
