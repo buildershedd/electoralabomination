@@ -45,7 +45,7 @@ const onEnter = (f: () => void) => (e: KeyboardEvent) => {
 
 /** Election Night: the studio's arch with the chosen map under it, the others on a wall of screens. */
 export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, prefs, links, note }: MenuParts<C>) {
-  const lit = leanFill("#4b8dff", "#ff4f55");
+  const lit = leanFill("#2a76dc", "#e2101f");
   const at = choices.indexOf(sel);
   return (
     <div className="mm-show">
@@ -82,9 +82,8 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
       <div className="mm-show-wall" role="listbox" aria-label={t("menu.choose")}>
         {choices.map((c) => (
           <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
-            {pic(c, { w: 168, h: 92, ink: "#7fd3ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
-            <span>{nameOf(c)}</span>
-            {c !== choices[choices.length - 1] && <i aria-hidden="true">{sizeOf(regionOf(c))}</i>}
+            {pic(c, { w: 168, h: 92, ink: "#b7c6ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
+            <span className="mm-show-name">{nameOf(c)}{c !== choices[choices.length - 1] && <i aria-hidden="true">{sizeOf(regionOf(c))}</i>}</span>
           </button>
         ))}
       </div>
