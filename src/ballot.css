@@ -125,6 +125,8 @@ td.strong { font-weight: 800; }
 .mapview canvas.pick { cursor: pointer; }
 .map-ctl { position: absolute; inset: 8px 8px auto 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
 .map-ctl > * { pointer-events: auto; }
+.map-ctl > .zoom-btns { flex: none; }
+.map-ctl > .map-mode { min-width: 0; }
 .map-mode { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
 /* Back is a plain button with an arrow, so it never reads as the selected segment beside it */
 .map-mode .back { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--rule); background: var(--bg); color: var(--ink); font-weight: 700; padding: 6px 12px 6px 10px; min-height: 36px; font-size: 14px; }
