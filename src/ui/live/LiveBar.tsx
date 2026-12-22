@@ -10,7 +10,7 @@ import { liveVoiceOn, onTheWeb, resetLiveVoice, sayLiveUpdate, setLiveVoice, sto
 
 /** back up to the headline and map, where the count shows, when the button that started it is below them */
 const toTheCount = () => {
-  const top = document.querySelector(".results.top");
+  const top = document.querySelector(".finding");
   if (top && top.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
 };
 
