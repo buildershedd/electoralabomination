@@ -16,6 +16,8 @@ const wasStill = () => {
 };
 /** the most places in the strip: a world of countries would take a quarter of an hour to pass */
 const MOST = 72;
+/** enough of them to fill the widest window */
+const FULL = 20;
 
 export default function Crawl() {
   const { run, settings } = useContext(RunCtx);
@@ -43,10 +45,12 @@ export default function Crawl() {
       });
   }, [run, president]);
 
+  // a few places come round more than once, so that the strip is always full
+  const turns = still ? 1 : Math.max(1, Math.ceil(FULL / Math.max(1, items.length)));
   const row = (copy: number) => (
     <span className="cr-row" key={copy}>
-      {items.map((x) => (
-        <button type="button" tabIndex={-1} key={x.id} onClick={() => { select(x.id); window.scrollTo(0, 0); }}>
+      {Array.from({ length: turns }, () => items).flat().map((x, k) => (
+        <button type="button" tabIndex={-1} key={`${x.id}.${k}`} onClick={() => { select(x.id); window.scrollTo(0, 0); }}>
           <b>{x.name}</b>
           {x.n && <i>{x.n}</i>}
           {x.marks.map((m) => <em key={m.j} style={paint(m.j)}>{m.text}</em>)}
@@ -73,7 +77,7 @@ export default function Crawl() {
         <span className="cr-goal">{t("live.toWin", { n: fmt(run.majority) })}</span>
       </div>
       <div className="cr-window" aria-hidden="true">
-        {items.length > 0 && <div className="cr-belt" style={{ ["--dur" as string]: `${Math.max(24, items.length * 3.4)}s` }}>{row(0)}{!still && row(1)}</div>}
+        {items.length > 0 && <div className="cr-belt" style={{ ["--dur" as string]: `${items.length * turns * 3.4}s` }}>{row(0)}{!still && row(1)}</div>}
       </div>
       <button type="button" className="cr-stop" onClick={flip}>{t(still ? "live.resume" : "live.pause")}</button>
     </div>
