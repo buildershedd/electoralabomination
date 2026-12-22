@@ -32,6 +32,7 @@ import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
 import { holderLandFrom } from "../../src/ui/holderLand.ts";
+import { districtLines } from "../../src/ui/districtLines.ts";
 import { REGIONS, hasUS, isRegion, regionOf, regionPlaces, type Region } from "../../src/data/regions.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
@@ -573,27 +574,31 @@ function districtsAvailable(run: RunResult): boolean {
   const total = withD.reduce((a, e) => a + (e.districts?.length ?? 0), 0);
   return total <= 5000 && withD.every((e) => e.drawn);
 }
+const lineCache = new WeakMap<Plan, number[][]>();
+/** a place's districts: their pieces, the lines between them and how each voted (null: none to draw) */
+function districtsOf(e: RunResult["entities"][number]) {
+  const plan = e.districts && e.planKey ? (getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan) : undefined;
+  if (!plan || !geo) return null;
+  const polys = editedUnitPolys(e.id);
+  const pieces = planPieces(plan, polys);
+  if (!pieces.length) return null;
+  let lines = lineCache.get(plan);
+  if (!lines) lineCache.set(plan, (lines = districtLines(geo, plan, polys, polys ? partCounties() : undefined)));
+  // `loose`: drawn from precincts' own shapes, which leave hairline gaps between them
+  return { place: e.id, pieces, lines, loose: !!polys, results: (e.districts ?? []).map((d) => [d.winner, d.margin]) };
+}
 /** one place's districts (an opened place), whether or not the whole map can draw its districts */
 function placeDistrictGeometry(id: string) {
   const { run } = current();
   const e = run.entities.find((x) => x.id === id);
-  if (!e?.districts || !e.planKey) return null;
-  const plan = getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan;
-  const pieces = plan ? planPieces(plan, editedUnitPolys(e.id)) : [];
-  return pieces.length ? [{ place: e.id, pieces, results: e.districts.map((d) => [d.winner, d.margin]) }] : null;
+  const d = e && districtsOf(e);
+  return d ? [d] : null;
 }
-/** the districts layer: per place, its pieces (district index + polygons); null when the run has no drawn districts */
+/** the districts layer: per place, its pieces (district index + polygons) and lines; null when the run has no drawn districts */
 function districtGeometry() {
   const { run } = current();
   if (!districtsAvailable(run)) return null;
-  return run.entities
-    .filter((e) => e.districts && e.planKey)
-    .map((e) => {
-      const plan = getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined);
-      const pieces = plan ? planPieces(plan, editedUnitPolys(e.id)) : [];
-      return pieces.length ? { place: e.id, pieces, results: (e.districts ?? []).map((d) => [d.winner, d.margin]) } : null;
-    })
-    .filter(Boolean);
+  return run.entities.map(districtsOf).filter(Boolean);
 }
 
 // ── one state's precincts (the web map's precinct results when a state is open) ─────

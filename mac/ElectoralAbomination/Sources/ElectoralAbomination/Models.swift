@@ -307,6 +307,7 @@ struct BorderView: Codable { var key: String; var owners: [String?]; var lines: 
 /// a county split between states: one state's part of it
 struct BorderPiece: Codable { var ci: Int; var state: String; var polys: [[[Double]]] }
 struct DistrictPiece: Codable { var d: Int; var polys: [[[Double]]] }
-struct PlaceDistricts: Codable { var place: String; var pieces: [DistrictPiece]; var results: [[Double]] }
+/// `lines`: the lines between the districts, as runs of points; `loose`: the pieces leave hairline gaps
+struct PlaceDistricts: Codable { var place: String; var pieces: [DistrictPiece]; var lines: [[Double]]; var loose: Bool; var results: [[Double]] }
 
 struct PrecinctShapes: Codable { var place: String; var polys: [[[[Double]]]] }

@@ -197,15 +197,28 @@ struct MapView: View {
         }
 
         // district lines, in ink so they stand out from the palest and the deepest fills, wider as the map
-        // is zoomed in. They go over all the districts at once: drawn one by one, each district's fill
-        // covered half of its neighbours' lines.
+        // is zoomed in. They're the lines between districts alone (the engine works them out): a district is
+        // drawn as its counties, whose outlines would put every county line on the map as well.
         let ink: Color = snap.dark ? .white : .black
         let districtInk = ink.opacity(snap.dark ? 0.8 : 0.7)
         let districtWidth = min(2, max(0.8, 0.55 * s + 0.25))
-        func district(_ id: String, _ d: DistrictPaths.District) -> CGPath {
-            guard id == "AK" && expanded else { return d.path }
+        func placed(_ id: String, _ p: CGPath) -> CGPath {
+            guard id == "AK" && expanded else { return p }
             var tt = geo.akTransform
-            return d.path.copy(using: &tt) ?? d.path
+            return p.copy(using: &tt) ?? p
+        }
+        /// a place's districts, by result; its lines go on `edges`
+        func districts(_ id: String, _ dp: DistrictPaths, _ edges: CGMutablePath) {
+            for d in dp.byPlace[id] ?? [] {
+                let p = path(placed(id, d.path)), color = pal.margin(d.winner, d.margin, parties).color
+                // an edited state's precincts: a hairline of the district's own colour closes the gaps between them
+                if dp.loose.contains(id) { ctx.stroke(p, with: .color(color), lineWidth: 1) }
+                ctx.fill(p, with: .color(color))
+            }
+            if let l = dp.lines[id] { edges.addPath(placed(id, l)) }
+        }
+        func strokeDistricts(_ edges: CGPath, _ width: CGFloat) {
+            ctx.stroke(path(edges), with: .color(districtInk), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
         }
 
         let layer = snap.layer
@@ -232,15 +245,9 @@ struct MapView: View {
             let dp = snap.districts!
             let edges = CGMutablePath()
             for (id, p) in states {
-                if let ds = dp.byPlace[id] {
-                    for d in ds {
-                        let dpath = district(id, d)
-                        ctx.fill(path(dpath), with: .color(pal.margin(d.winner, d.margin, parties).color))
-                        edges.addPath(dpath)
-                    }
-                } else { fill(p, pal.entity(byId[id], parties)) }
+                if dp.byPlace[id] != nil { districts(id, dp, edges) } else { fill(p, pal.entity(byId[id], parties)) }
             }
-            ctx.stroke(path(edges), with: .color(districtInk), lineWidth: districtWidth)
+            strokeDistricts(edges, districtWidth)
         default:
             for (id, p) in states { fill(p, pal.entity(byId[id], parties)) }
             // a county split between states: each state's part in that state's colour
@@ -249,14 +256,10 @@ struct MapView: View {
                 if pc.state.isEmpty { var c = ctx; c.blendMode = .clear; c.fill(path(pc.path), with: .color(.black)) } else { fill(pc.path, pal.entity(byId[pc.state], parties)) }
             }
             // an opened state shows its districts
-            if layer == .states, let sel = snap.selected, states[sel] != nil, let ds = snap.districts?.byPlace[sel] {
+            if layer == .states, let sel = snap.selected, states[sel] != nil, let dp = snap.districts, dp.byPlace[sel] != nil {
                 let edges = CGMutablePath()
-                for d in ds {
-                    let dpath = district(sel, d)
-                    ctx.fill(path(dpath), with: .color(pal.margin(d.winner, d.margin, parties).color))
-                    edges.addPath(dpath)
-                }
-                ctx.stroke(path(edges), with: .color(districtInk), lineWidth: max(1.2, districtWidth))
+                districts(sel, dp, edges)
+                strokeDistricts(edges, max(1.2, districtWidth))
             }
         }
         // the open state's precincts, coloured by their winner and margin. The state lines go under them and

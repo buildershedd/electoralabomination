@@ -146,13 +146,24 @@ final class MapGeometry: @unchecked Sendable {
     }
 }
 
-/// The districts layer's shapes: per place, each district's pieces as one path, with its winner and margin.
+/// The districts layer's shapes: per place, each district's pieces as one path, with its winner and margin,
+/// and the lines between the districts (the pieces are counties: their outlines would be county lines).
 final class DistrictPaths: @unchecked Sendable {
     struct District { let path: CGPath; let winner: Int; let margin: Double }
     let byPlace: [String: [District]]
+    let lines: [String: CGPath]
+    /// places whose pieces leave hairline gaps between them
+    let loose: Set<String>
     init(_ list: [PlaceDistricts]) {
         var out: [String: [District]] = [:]
+        var ln: [String: CGPath] = [:]
         for pl in list {
+            let edges = CGMutablePath()
+            for run in pl.lines where run.count >= 4 {
+                edges.move(to: CGPoint(x: run[0], y: run[1]))
+                for i in stride(from: 2, to: run.count - 1, by: 2) { edges.addLine(to: CGPoint(x: run[i], y: run[i + 1])) }
+            }
+            ln[pl.place] = edges
             var merged: [Int: CGMutablePath] = [:]
             for piece in pl.pieces {
                 let p = merged[piece.d] ?? CGMutablePath()
@@ -165,6 +176,8 @@ final class DistrictPaths: @unchecked Sendable {
             }
         }
         byPlace = out
+        lines = ln
+        loose = Set(list.filter { $0.loose }.map { $0.place })
     }
 }
 
