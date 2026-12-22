@@ -16,7 +16,7 @@ import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
 import { Contest, ElectionPick } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
-import { cssColor, fmt, nationalBallots, pct, signed } from "./util.ts";
+import { cssColor, fmt, ideologicalOrder, nationalBallots, pct, signed } from "./util.ts";
 
 type Role = "pres" | "vp" | "lead";
 
@@ -300,13 +300,15 @@ export default function TicketCards() {
     .sort((a, b) => run.totals[b.j] - run.totals[a.j] || run.votes[b.j] - run.votes[a.j])
     .slice(0, 4);
   const ballots = nationalBallots(run);
+  // each ticket's place from left to right, as in the seat bar (a head-to-head puts the cards over their ends of it)
+  const place = ideologicalOrder(run.parties).filter((j) => shown.some((s) => s.j === j));
   return (
-    <section className="tcards" aria-label={t("tk.cards")}>
+    <section className={shown.length === 2 ? "tcards duel" : "tcards"} aria-label={t("tk.cards")}>
       {shown.map(({ p, j }) => {
         const tk = settings.tickets[p.id];
         const won = run.totals[j] >= run.majority;
         return (
-          <article key={p.id} className={won ? "tcard won" : "tcard"} style={{ ["--party" as string]: cssColor(p) }}>
+          <article key={p.id} className={`tcard${won ? " won" : ""}${place.indexOf(j) ? " far" : ""}`} style={{ ["--party" as string]: cssColor(p), ["--place" as string]: place.indexOf(j) }}>
             <div className="tcard-in">
               <span className="tcard-faces">
                 <Avatar party={p} role="pres" name={tk?.pres.name ?? ""} size={64} />

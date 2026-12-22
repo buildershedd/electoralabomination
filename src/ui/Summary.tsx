@@ -159,7 +159,7 @@ export default function Tally() {
           {shown.map((j) => {
             const d = run.totals[j] - (base.totals[j] ?? 0);
             return (
-              <tr key={j}>
+              <tr key={j} style={{ ["--party" as string]: cssColor(run.parties[j]) }}>
                 <th scope="row">
                   <Symbol party={run.parties[j]} />
                   {run.parties[j].name}

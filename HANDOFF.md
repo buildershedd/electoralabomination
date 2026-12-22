@@ -9,6 +9,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Logos: `ui/Logo.tsx` draws one variant per theme (`SKINS`), also in the browser tab and the wizard's title bars. Lettering comes from `tools/logo-glyphs.py`; no fonts are loaded for it.
 - Menus of their own (`ui/menus.tsx`, `themes-menus.css`): Election Night, New Generation, Charter, Civics class, Encyclopedia. Map pages (`themes-stage.css`, loaded last): those plus Broadsheet and Blueprint. The seat bar stays a straight bar everywhere: the owner didn't want it as an arch.
 - Winner cards: `.tcard-win` is styled per theme at the end of `themes-stage.css`; `--party` on a card is its party's colour.
+- Election Night (the website's default) is the most worked-over: a call strap, the tickets head to head over the seat bar (`.duel`, `.far`, `--place` in Tickets.tsx), the map as the wall, closest races as cards, and the same dress on state pages and in real-time election night. The app icon's arch and its blue, purple and red (`--nt-sweep`) run through it.
 - See-through: a map button in the themes with something behind the map (`canSeeThrough`), stored as `clearMap`.
 - Real-time election night has the polling-miss control. Neon Stream keeps its look, its two meters run unseen and its pop-ups are gone.
 - Live broadcast: new studios, desks and presenters, and `ui/night/region.ts` draws whatever area is chosen (Germany, the US with Canada, the world). `test-ea/night-regions.test.ts` covers it.

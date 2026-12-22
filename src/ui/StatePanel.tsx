@@ -170,7 +170,7 @@ function Closest() {
       <p className="sub-note">{t("sp.closestNote")}</p>
       <ol>
         {races.slice(0, 8).map((r, k) => (
-          <li key={k}>
+          <li key={k} style={{ ["--party" as string]: cssColor(run.parties[r.w]) }}>
             <button type="button" onClick={() => select(r.id)}>
               <span className="sw" style={{ background: cssColor(run.parties[r.w]) }} aria-hidden="true" />
               <span className="cl-name">{r.name}</span>
