@@ -366,22 +366,24 @@ struct WorldMapView: View {
         // outline stroked outside itself (so lines inside one holder, between the states or
         // countries a world government or an edited map joins, don't show)
         let lw = max(0.45, min(1.3, 0.12 * (k / 40).squareRoot() * 3))
-        // a holder of one shape has no inside lines: those are stroked together, at full width
-        var single = Path()
-        for (o, g) in groups where count[o] == 1 { single.addPath(g) }
-        ctx.stroke(single, with: .color(pal.line.opacity(0.9)), lineWidth: lw)
-        for (o, g) in groups where (count[o] ?? 0) > 1 {
+        // a holder of one shape has no inside lines: those are stroked together, at full width. An edited
+        // holder is one shape too, but of many counties side by side, so it has them.
+        func joined(_ o: String) -> Bool { (count[o] ?? 0) > 1 || seams[o] != nil }
+        func around(_ g: Path, _ color: Color, _ w: CGFloat) {
             ctx.drawLayer { c in
                 c.clip(to: g, options: .inverse)
-                c.stroke(g, with: .color(pal.line.opacity(0.9)), lineWidth: 2 * lw)
+                c.stroke(g, with: .color(color), lineWidth: 2 * w)
             }
         }
+        var single = Path()
+        for (o, g) in groups where !joined(o) { single.addPath(g) }
+        ctx.stroke(single, with: .color(pal.line.opacity(0.9)), lineWidth: lw)
+        for (o, g) in groups where joined(o) { around(g, pal.line.opacity(0.9), lw) }
 
         // the open place and the one under the pointer (every shape of its holder)
         func outline(_ owner: String, _ color: Color, _ w: CGFloat) {
-            var p = Path()
-            for s in shapes where s.on && s.owner == owner { p.addPath(s.path) }
-            if !p.isEmpty { ctx.stroke(p, with: .color(color), lineWidth: w) }
+            guard let p = groups[owner] else { return }
+            if joined(owner) { around(p, color, w) } else { ctx.stroke(p, with: .color(color), lineWidth: w) }
         }
         if let sel = snap.selected { outline(sel, .accentColor, 2.5) }
         if let h = snap.hover { outline(h, .primary.opacity(0.75), 1.4) }
