@@ -1218,6 +1218,14 @@
 /* the text console's setup screen fills the screen, as the Set up window does */
 .wk-dos.wiz.up-wiz { width: 100%; height: 100%; max-height: none; }
 .wiz.up-wiz .wiz-head { border-bottom: 0; }
+/* what's new: two short lists */
+.rel-head { margin: 16px 0 5px; font-size: 1em; font-weight: 700; }
+.rel-head:first-child { margin-top: 0; }
+.rel-list { margin: 0; padding-inline-start: 1.35em; }
+.rel-list li { margin: 4px 0; }
+/* longer than a small phone: the lists scroll, OK stays in sight */
+.wiz.up-wiz:has(.rel-list) .wiz-frame { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.wiz.up-wiz:is(.wk-dos, .wk-metro) .wiz-mark { display: none; }
 .wiz.up-wiz .up-status { flex: none; overflow: visible; padding-top: 0; }
 .wiz.up-wiz .up-status p { margin: 0; }
 /* the download bar, in each frame's own manner */

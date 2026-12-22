@@ -55,7 +55,10 @@ export function ReleaseNotes() {
               <p id="rel-body">{t("rel.version", { version: RELEASE_VERSION })}</p>
             </header>
             <div className="wiz-body">
+              <h3 className="rel-head">{t("rel.themes")}</h3>
               <ul className="rel-list">{t("rel.notes").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
+              <h3 className="rel-head">{t("rel.fixes")}</h3>
+              <ul className="rel-list">{t("rel.fixed").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
             </div>
           </div>
         </div>
