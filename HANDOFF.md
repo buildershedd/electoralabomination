@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-22 — Grok: published v3.7
+
+- GitHub release [v3.7](https://github.com/buildershedd/electoralabomination/releases/tag/v3.7) is commit 274e1be. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.7, versionCode 31), native Mac DMG only (3.7, build 28). No Windows installer. No native Mac zip.
+- Versions were already 3.7. What's new is the two lists already in the app.
+- `d3-delaunay.d.ts` now declares `neighbors` and `find`. The district lines already call them; typecheck had stopped on the missing names. No change to how the lines are drawn, and the packages above were built before this.
+
 ## 2026-12-22 — Claude: 3.7, and the native Mac app for it
 
 - The owner asked for the native Mac app as 3.7, with a list of fixed bugs and improved themes. The version is 3.7 everywhere already: npm, Electron and mobile 3.7.0, `RELEASE_VERSION` 3.7, EAApp/3.7, Android 3.7 / versionCode 31, Mac build 28.

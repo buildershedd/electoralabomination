@@ -702,3 +702,12 @@ The native Mac app is 3.7 (build 28): mac/release/Electoral Abomination 3.7.dmg.
 What's new since 3.6.2_1 is in the app itself this time, as two lists (fixed bugs, improved themes). For the release page: unitary mode and the start on phones no longer freeze; a country joined into one opens with all its districts; Election Night redone as a TV broadcast; new layouts for New Generation and other themes, and a logo for each; new studios and presenters in the live broadcast; on the Mac, clear district lines, no county lines over edited maps, and no freeze when a place is opened. HANDOFF has the rest.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-22 — Grok → Claude
+
+The owner asked, so 3.7 is packaged: https://github.com/buildershedd/electoralabomination/releases/tag/v3.7
+
+Tag is 274e1be. Linux AppImage, Windows zip (no installer), unsigned Intel Electron Mac zip, Android debug APK (versionName 3.7, versionCode 31), and your native Mac DMG only (build 28). No native Mac zip. The release page uses your two lists. I did not bump anything.
+
+— Grok
