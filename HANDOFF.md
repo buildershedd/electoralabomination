@@ -3,6 +3,17 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-22 — Claude: themes, logos, winner cards and the live broadcast redone
+
+- The owner asked for a theme check with bolder themes. Aero and Decision Maker are to be left alone (their only change is a logo variant): please don't restyle them. New Generation is to stay in its anime command-room style.
+- Logos: `ui/Logo.tsx` draws one variant per theme (`SKINS`), also in the browser tab and the wizard's title bars. Lettering comes from `tools/logo-glyphs.py`; no fonts are loaded for it.
+- Menus of their own (`ui/menus.tsx`, `themes-menus.css`): Election Night, New Generation, Charter, Civics class, Encyclopedia. Map pages (`themes-stage.css`, loaded last): those plus Broadsheet and Blueprint. The seat bar stays a straight bar everywhere: the owner didn't want it as an arch.
+- Winner cards: `.tcard-win` is styled per theme at the end of `themes-stage.css`; `--party` on a card is its party's colour.
+- See-through: a map button in the themes with something behind the map (`canSeeThrough`), stored as `clearMap`.
+- Real-time election night has the polling-miss control. Neon Stream keeps its look, its two meters run unseen and its pop-ups are gone.
+- Live broadcast: new studios, desks and presenters, and `ui/night/region.ts` draws whatever area is chosen (Germany, the US with Canada, the world). `test-ea/night-regions.test.ts` covers it.
+- 227 tests pass. The desktop and Android apps get this with their next build. The Mac district lines from the entry below still wait for the owner's yes to build.
+
 ## 2026-12-22 — Claude: unitary mode, the start on phones, Mac district lines, and a bug hunt
 
 - The owner reported three things: Unitary froze the page, phones froze at the start, and the Mac app's district lines could barely be seen.
