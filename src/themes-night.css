@@ -196,13 +196,17 @@
 :root[data-theme="night"] .layout:not(.paged) .map-col, :root[data-theme="night"] .layout:not(.paged) .mystery-veil { order: 3; margin-top: 18px; }
 :root[data-theme="night"] .layout:not(.paged) .results.top > .extras-row { order: 4; margin-top: 14px; }
 :root[data-theme="night"] .layout:not(.paged) .statepanel { order: 5; margin-top: 14px; }
+.ballot-slot { display: contents; }
+/* (real-time election night has its bar along the top) */
+:root[data-theme="night"]:has(.top-stack) { --nt-top: 78px; }
 @media (min-width: 1000px) and (max-width: 2399.98px) {
   /* the result and the map beside the settings; everything after the map goes right across. The settings
      may be taller than what is beside them: the last of their rows takes up the difference */
   :root[data-theme="night"] .layout:not(.paged, .no-ballot) { grid-template-rows: repeat(6, auto) 1fr; gap: 0 26px; grid-template-columns: minmax(0, 1fr) clamp(320px, 21vw, 440px); }
   :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.top { display: contents; }
   :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.top > :not(.summary, .mapsec), :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.top > :is(.summary, .mapsec) > * { grid-column: 1; min-width: 0; }
-  :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .ballot { position: sticky; grid-column: 2; grid-row: 1 / span 7; align-self: start; max-height: calc(100dvh - 32px - var(--nt-foot, 0px)); }
+  :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .ballot-slot { display: block; grid-column: 2; grid-row: 1 / span 7; }
+  :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .ballot-slot > .ballot { position: sticky; top: calc(16px + var(--nt-top, 0px)); max-height: calc(100dvh - 32px - var(--nt-top, 0px) - var(--nt-foot, 0px)); }
   :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.top > .extras-row, :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.top > .mapsec > .statepanel, :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.bottom { grid-column: 1 / -1; }
   :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.bottom { grid-row: auto; order: 6; margin-top: 24px; }
   :root[data-theme="night"] .layout:not(.paged, .no-ballot) > .results.bottom .chamber { grid-template-columns: repeat(2, minmax(0, 1fr)); }

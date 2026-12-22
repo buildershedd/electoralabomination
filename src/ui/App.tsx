@@ -405,7 +405,9 @@ function MainPage() {
         </div>
         )}
         {!top && (panel ? (
-          <Ballot />
+          // Election Night's settings follow the page beside the map and stop where it ends: that takes a
+          // box of its own (browsers let a grid item that follows the page run on over the rows below it)
+          th.id === "night" ? <div className="ballot-slot"><Ballot /></div> : <Ballot />
         ) : (
           <button type="button" className="ballot-reopen" aria-controls="ballot" aria-expanded={false} onClick={togglePanel}>
             <span>{t("view.show")}</span>
