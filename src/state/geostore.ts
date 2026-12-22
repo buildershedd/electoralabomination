@@ -114,6 +114,80 @@ function bump() {
   bumpTimer = setTimeout(flushBump, idle ? 0 : Math.max(250, BUMP_EVERY - (Date.now() - lastBump)));
 }
 
+/** Run the election again with what has come in or been worked out since (at most every 1.5 s while files load). */
+export const refresh = bump;
+
+// ── a little at a time ──
+// The states' precincts at the start, and a world map's 800 places (90 MB of them under a world
+// government, which asks for them all at once), are fetched a few files at a time and decoded a
+// place at a time, with a gap after every few milliseconds, so the page never stops for them. The
+// place being looked at goes first.
+/** a phone or tablet: a slower processor, and less memory for files held at once */
+const PHONE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+const LANES = PHONE ? 2 : 4;
+interface Waiting {
+  id: string;
+  go: () => void;
+}
+let first = "";
+/** The place being looked at: its files go ahead of the others waiting. */
+export function wantFirst(id: string | null) {
+  first = id ?? "";
+}
+function nextOf(list: Waiting[]): Waiting | undefined {
+  if (first && list.length > 1) {
+    const b = worldBundleOf(first);
+    const i = list.findIndex((x) => x.id === first || (!!b && worldBundleOf(x.id) === b));
+    if (i > 0) return list.splice(i, 1)[0];
+  }
+  return list.shift();
+}
+const fetches: Waiting[] = [];
+let lanes = 0;
+/** Fetch a place's file when there's a lane free. */
+function inLane<T>(id: string, job: () => Promise<T>): Promise<T> {
+  return new Promise<T>((ok, no) => {
+    const go = () => {
+      lanes++;
+      job()
+        .then(ok, no)
+        .finally(() => {
+          lanes--;
+          nextOf(fetches)?.go();
+        });
+    };
+    if (lanes < LANES) go();
+    else fetches.push({ id, go });
+  });
+}
+const turns: Waiting[] = [];
+let turning = false;
+/** Decode a place's file when its turn comes. */
+function inTurn<T>(id: string, work: () => T): Promise<T> {
+  return new Promise<T>((ok, no) => {
+    turns.push({
+      id,
+      go: () => {
+        try {
+          ok(work());
+        } catch (err) {
+          no(err);
+        }
+      },
+    });
+    if (turning) return;
+    turning = true;
+    setTimeout(takeTurns, 0);
+  });
+}
+function takeTurns() {
+  const t0 = performance.now();
+  do nextOf(turns)?.go();
+  while (turns.length && performance.now() - t0 < 8);
+  if (turns.length) setTimeout(takeTurns, PHONE ? 24 : 4);
+  else turning = false;
+}
+
 // ── 3.6 world places: counties and precincts come in bundles (public/w/NAME.json), one per country or continent ──
 type WorldPart = { xd: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }; p: unknown };
 const worldBundles = new Map<string, Promise<Record<string, WorldPart>>>();
@@ -123,8 +197,7 @@ function worldPart(id: string): Promise<WorldPart> {
   if (!b) return Promise.reject(new Error("not a world place"));
   let hit = worldBundles.get(b);
   if (!hit) {
-    hit = dataFetch(`w/${b}.json`)
-      .then((r) => (r.ok ? (r.json() as Promise<Record<string, WorldPart>>) : Promise.reject(new Error(String(r.status)))))
+    hit = inLane(id, () => dataFetch(`w/${b}.json`).then((r) => (r.ok ? (r.json() as Promise<Record<string, WorldPart>>) : Promise.reject(new Error(String(r.status))))))
       .then((all) => {
         // the rural / suburban / urban class of each voting unit is in the bundle, not settle.json
         const add: Record<string, string> = {};
@@ -145,15 +218,26 @@ function worldPart(id: string): Promise<WorldPart> {
 async function fetchUnits(id: string, fips: string) {
   if (worldBundleOf(id)) {
     const part = await worldPart(id);
-    if (!geo) throw new Error("no map");
-    const u = decodeUnits(geo, fips, part.p as Parameters<typeof decodeUnits>[2]);
-    if (u.n) units.set(id, u);
+    await inTurn(id, () => {
+      keepUnits(id, fips, part.p as RawUnits);
+      // read once: the bundle stays (its other places may be wanted), this place's raw rows needn't
+      part.p = null;
+    });
     return;
   }
-  const r = await dataFetch(`p/${id}.json`);
-  if (!r.ok || !geo) throw new Error(String(r.status));
-  const u = decodeUnits(geo, fips, await r.json());
-  if (u.n) units.set(id, u);
+  const raw = await inLane(id, async () => {
+    const r = await dataFetch(`p/${id}.json`);
+    if (!r.ok) throw new Error(String(r.status));
+    return (await r.json()) as RawUnits;
+  });
+  await inTurn(id, () => keepUnits(id, fips, raw));
+}
+type RawUnits = Parameters<typeof decodeUnits>[2];
+function keepUnits(id: string, fips: string, raw: RawUnits) {
+  if (!geo) throw new Error("no map");
+  const u = decodeUnits(geo, fips, raw);
+  if (!u.n) throw new Error("no voting units");
+  units.set(id, u);
 }
 
 function ensureUnits(id: string) {
@@ -218,6 +302,8 @@ function missing(key: string, group: string | null | undefined): boolean {
   return !!b && !b.has(key);
 }
 
+const wholes = new WeakMap<Units, XLand>();
+const xlands = new Map<string, { ad: AdminDiv; u: Units; land: XLand }>();
 export const provider: PlanProvider = {
   get(place, n, real, group) {
     if (!geo) return undefined;
@@ -256,11 +342,29 @@ export const provider: PlanProvider = {
   loaded(place) {
     return units.get(place);
   },
-  xland(place) {
-    const ad = getAdmin(place);
+  xland(place, whole) {
     const u = units.get(place);
     if (!u) ensureUnits(place);
+    if (whole) {
+      if (!u) return undefined;
+      const kept = wholes.get(u);
+      if (kept) return kept;
+      let pop = 0, d = 0, r = 0, t = 0;
+      for (let i = 0; i < u.n; i++) {
+        pop += u.pop[i];
+        d += u.d[i];
+        r += u.r[i];
+        t += u.t[i];
+      }
+      const land: XLand = { n: 1, pop: [pop], d: [d], r: [r], t: [t] };
+      wholes.set(u, land);
+      return land;
+    }
+    const ad = getAdmin(place);
     if (!ad || !u) return undefined;
+    // added up once: an edited world map asks for every place's on every run
+    const kept = xlands.get(place);
+    if (kept && kept.ad === ad && kept.u === u) return kept.land;
     const n = ad.counties.length;
     const pop = new Array<number>(n).fill(0);
     const d = new Array<number>(n).fill(0);
@@ -291,6 +395,7 @@ export const provider: PlanProvider = {
       return { county: pr.county, pop: pp, d: pd, r: prr, t: pt };
     });
     const land: XLand = { n, pop, d, r, t, prec };
+    xlands.set(place, { ad, u, land });
     return land;
   },
 };
@@ -321,9 +426,6 @@ export const history: HistoryProvider = {
   },
 };
 
-export function beginRun() {}
-export function endRun() {}
-
 export function getPlan(key: string | null): Plan | undefined {
   return key ? plans.get(key) : undefined;
 }
@@ -335,19 +437,22 @@ async function loadPrecinctUnits() {
   const next = async (): Promise<void> => {
     const s = list.shift();
     if (!s) return;
-    loadingUnits.add(s.id);
-    try {
-      await fetchUnits(s.id, s.fips);
-    } catch {
-      failedUnits.add(s.id);
+    // (a map opened meanwhile may have asked for it already)
+    if (!units.has(s.id) && !loadingUnits.has(s.id)) {
+      loadingUnits.add(s.id);
+      try {
+        await fetchUnits(s.id, s.fips);
+      } catch {
+        failedUnits.add(s.id);
+      }
+      loadingUnits.delete(s.id);
     }
-    loadingUnits.delete(s.id);
     done++;
     snap = { ...snap, precinctStates: done };
     bump();
     return next();
   };
-  await Promise.all([next(), next(), next(), next()]);
+  await Promise.all(Array.from({ length: LANES }, next));
 }
 
 export async function loadGeo() {
@@ -441,6 +546,15 @@ export interface AdminDiv {
 }
 const admins = new Map<string, AdminDiv | "loading" | "failed">();
 
+/** An admin division with its path and box worked out the first time they're asked for: a world map
+ *  loads tens of thousands of them and draws few. */
+function lazyShape<T extends object>(o: T, rings: number[][]): T & { path: Path2D; bbox: [number, number, number, number] } {
+  let path: Path2D | undefined, bbox: [number, number, number, number] | undefined;
+  return Object.defineProperties(o, {
+    path: { enumerable: true, get: () => (path ??= ringsPath(rings)) },
+    bbox: { enumerable: true, get: () => (bbox ??= ringsBox(rings)) },
+  }) as T & { path: Path2D; bbox: [number, number, number, number] };
+}
 function ringsPath(rings: number[][]): Path2D {
   const p = new Path2D();
   for (const ring of rings) {
@@ -473,17 +587,11 @@ export function getAdmin(id: string): AdminDiv | null {
   if (hit && hit !== "loading" && hit !== "failed") return hit;
   if (!hit) {
     admins.set(id, "loading");
-    (worldBundleOf(id) ? worldPart(id).then((x) => x.xd) : dataFetch(`xd/${id}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))))
-      .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => {
-        const precincts = raw.p.map(([name, county, kind, rings, list]) => ({
-          name,
-          county,
-          kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u",
-          path: ringsPath(rings),
-          bbox: ringsBox(rings),
-          rings,
-          units: list,
-        }));
+    (worldBundleOf(id) ? worldPart(id).then((x) => x.xd) : inLane(id, () => dataFetch(`xd/${id}.json`).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))))
+      .then((raw: { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] }) => inTurn(id, () => {
+        const precincts = raw.p.map(([name, county, kind, rings, list]) =>
+          lazyShape({ name, county, kind: (kind === "u" || kind === "s" ? kind : "r") as "r" | "s" | "u", rings, units: list }, rings),
+        );
         const countyUnits = raw.c.map(() => [] as number[]);
         for (const pr of precincts) {
           const list = countyUnits[pr.county];
@@ -491,14 +599,14 @@ export function getAdmin(id: string): AdminDiv | null {
           for (const i of pr.units) list.push(i);
         }
         admins.set(id, {
-          counties: raw.c.map(([name, rings]) => ({ name, path: ringsPath(rings), bbox: ringsBox(rings), rings })),
+          counties: raw.c.map(([name, rings]) => lazyShape({ name, rings }, rings)),
           precincts,
           countyUnits,
         });
         // One notice for the whole batch. A separate update per place (every
         // Mexican state arrives together) re-renders the map enough times to loop.
         bump();
-      })
+      }))
       .catch(() => {
         admins.set(id, "failed");
         bump();
@@ -578,6 +686,16 @@ export function getWorldGeo(): WorldGeoFeature[] | null {
     });
   return null;
 }
+/** The same for a page that draws nothing else from here: it renders again when they arrive, not with every file. */
+export const useWorldGeo = () =>
+  useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    getWorldGeo,
+    getWorldGeo,
+  );
 
 // ── cities, towns and roads for the flat and globe views (public/w/places.json, roads.json;
 // tools/gen-world/reference.py): Natural Earth's, in longitude and latitude ──

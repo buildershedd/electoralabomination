@@ -3,7 +3,7 @@
 import { useContext, useEffect, useState } from "react";
 import type { Chamber, RunResult } from "../engine/types.ts";
 import { withTickets } from "../engine/tickets.ts";
-import { beginRun, endRun, useGeo } from "../state/geostore.ts";
+import { useGeo } from "../state/geostore.ts";
 import { useTheme } from "../state/prefs.ts";
 import { localParty, t } from "../i18n/core.ts";
 import { RunCtx, sim } from "./context.ts";
@@ -32,22 +32,20 @@ export default function RacePicker() {
   const g = useGeo();
   const [other, setOther] = useState<Partial<Record<Chamber, Sum>>>({});
   useEffect(() => {
-    let alive = true;
-    const id = setTimeout(() => {
-      const out: Partial<Record<Chamber, Sum>> = {};
-      for (const c of CHAMBERS) {
-        if (c === settings.chamber) continue;
-        beginRun();
-        const r = sim.run(withTickets({ ...settings, chamber: c, system: SYSTEMS[c].includes(settings.system) ? settings.system : SYSTEMS[c][0] }), { count: false });
-        endRun();
+    // the other races, one at a time and a little at a time, once the page has settled
+    const out: Partial<Record<Chamber, Sum>> = {};
+    const todo = CHAMBERS.filter((c) => c !== settings.chamber);
+    let id = setTimeout(function go() {
+      const c = todo[0];
+      const r = sim.run(withTickets({ ...settings, chamber: c, system: SYSTEMS[c].includes(settings.system) ? settings.system : SYSTEMS[c][0] }), { count: false, budget: "own" });
+      if (!sim.unfinished) {
         out[c] = summarize(r, th.dark);
+        todo.shift();
       }
-      if (alive) setOther(out);
+      if (todo.length) id = setTimeout(go, 40);
+      else setOther(out);
     }, 40);
-    return () => {
-      alive = false;
-      clearTimeout(id);
-    };
+    return () => clearTimeout(id);
   }, [settings, g.version, g.status, th.dark]);
   const sums: Partial<Record<Chamber, Sum>> = { ...other, [settings.chamber]: summarize(run, th.dark) };
   return (

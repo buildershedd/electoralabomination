@@ -1,13 +1,15 @@
 import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useMemo, useState } from "react";
-import { history, beginRun, endRun, geo, provider, useGeo, TOTAL_STATES } from "../state/geostore.ts";
+import { history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
+import { countOn, workBehind } from "./background.ts";
 import MainMenu from "./MainMenu.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { getRealDE, getRealUK, loadGeo } from "../state/geostore.ts";
-import { RunCtx, sim } from "./context.ts";
+import { RunCtx, sim, type RunInfo } from "./context.ts";
+import type { RunResult } from "../engine/types.ts";
 import Ballot from "./Ballot.tsx";
 import Tally, { Headline, SeatBar } from "./Summary.tsx";
 import StatePanel from "./StatePanel.tsx";
@@ -70,44 +72,103 @@ function Veil() {
   );
 }
 
+/** give the simulation the map once it has loaded */
+function attachMap() {
+  if (!geo || sim.geo) return;
+  sim.geo = geo;
+  sim.plans = provider;
+  // 3.6: Germany's and Britain's real constituencies, for their templates on their maps
+  const UK = new Set(["EN", "CW", "SL", "WL", "NI"]);
+  sim.realDistricts = {
+    count: (id) => (id.startsWith("DE") ? (getRealDE()?.count.get(id) ?? 0) : UK.has(id) ? (getRealUK()?.count.get(id) ?? 0) : 0),
+    assign: (id) => (id.startsWith("DE") ? (getRealDE()?.assign.get(id) ?? null) : UK.has(id) ? (getRealUK()?.assign.get(id) ?? null) : null),
+    nation: (id) => (UK.has(id) ? (getRealUK()?.nation.get(id) ?? null) : null),
+  };
+  sim.history = history;
+  workBehind(sim, refresh);
+}
+
+/** the winning party's colour, for themes that tint the page with it (--win) */
+function tintPage(r: RunResult, dark: boolean, hidden: boolean) {
+  let j = -1;
+  r.totals.forEach((v, k) => (j < 0 || v > r.totals[j] ? (j = k) : 0));
+  const root = document.documentElement.style;
+  if (!hidden && j >= 0 && r.totals[j] >= r.majority && r.totals[j] > 0) root.setProperty("--win", colorOf(r.parties[j], dark));
+  else root.removeProperty("--win");
+}
+
 let lastNonce = 0;
 
+// 3.6: the main menu opens with the app (not when a shared link opened a map)
 export default function App() {
-  const settings = useApp((s) => s.settings);
-  const nonce = useApp((s) => s.nonce);
-  const g = useGeo();
-  const prefs = usePrefs();
-  // 3.6: the main menu opens with the app (not when a shared link opened a map)
   const [menu, setMenu] = useState(() => !location.hash.slice(1));
   useEffect(() => {
     const open = () => setMenu(true);
     window.addEventListener("ea:mainmenu", open);
     return () => window.removeEventListener("ea:mainmenu", open);
   }, []);
+  useEffect(installScenarioDrop, []);
+  return menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />;
+}
+
+/** The main menu, a page of its own. No election is run behind it: that froze a phone for seconds as the app opened. */
+function MenuPage({ onClose }: { onClose: () => void }) {
+  const settings = useApp((s) => s.settings);
+  // the world map the menu's own map picker draws on: nobody's results
+  const info = useMemo<RunInfo>(() => {
+    const run: RunResult = { parties: settings.parties, entities: [], totals: [], totalSeats: 0, majority: 1, votes: [], pending: 0 };
+    return { run, base: run, settings, key: "menu", live: null };
+  }, [settings]);
+  return (
+    <RunCtx.Provider value={info}>
+      <MainMenu onClose={onClose} />
+      <CountAhead />
+    </RunCtx.Provider>
+  );
+}
+
+/** Behind the main menu, once the map's files are in and the page is still: the places are counted a
+ *  few at a time, so the map opens with its results (and the page takes the winner's tint). */
+function CountAhead() {
+  const settings = useApp((s) => s.settings);
+  const nonce = useApp((s) => s.nonce);
+  const g = useGeo();
+  const th = useTheme();
+  const mystery = useMystery();
+  const ready = g.status === "ready" && g.precinctStates >= TOTAL_STATES;
+  useEffect(() => {
+    if (!ready) return;
+    attachMap();
+    let stop: () => void = () => undefined;
+    const wait = setTimeout(() => {
+      stop = countOn(sim, withTickets(settings), (run) => tintPage(run, th.dark, settings.chamber === "president" && hiddenFor(mystery, resultKey(settings, nonce))), true);
+    }, 1200);
+    return () => {
+      clearTimeout(wait);
+      stop();
+    };
+  }, [ready, settings, nonce, th, mystery]);
+  return null;
+}
+
+function MainPage() {
+  const settings = useApp((s) => s.settings);
+  const nonce = useApp((s) => s.nonce);
+  const g = useGeo();
+  const prefs = usePrefs();
   const base = useMemo(() => {
     if (nonce !== lastNonce) {
       lastNonce = nonce;
       sim.reset();
     }
-    if (g.status === "ready" && geo && !sim.geo) {
-      sim.geo = geo;
-      sim.plans = provider;
-      // 3.6: Germany's and Britain's real constituencies, for their templates on their maps
-      const UK = new Set(["EN", "CW", "SL", "WL", "NI"]);
-      sim.realDistricts = {
-        count: (id) => (id.startsWith("DE") ? (getRealDE()?.count.get(id) ?? 0) : UK.has(id) ? (getRealUK()?.count.get(id) ?? 0) : 0),
-        assign: (id) => (id.startsWith("DE") ? (getRealDE()?.assign.get(id) ?? null) : UK.has(id) ? (getRealUK()?.assign.get(id) ?? null) : null),
-        nation: (id) => (UK.has(id) ? (getRealUK()?.nation.get(id) ?? null) : null),
-      };
-      sim.history = history;
-    }
-    beginRun();
+    if (g.status === "ready") attachMap();
     const eff = withTickets(settings);
     const run = sim.run(eff);
-    const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }, { count: false }) : run;
-    endRun();
+    const base = Object.keys(settings.tweaks).some((k) => settings.tweaks[k]) ? sim.run({ ...eff, tweaks: {} }, { count: false, budget: "shared" }) : run;
     return { run: localizeRun(run), base, settings, key: resultKey(settings, nonce), live: null };
   }, [settings, g.status, g.version, nonce, prefs.pinyin, prefs.inscription]);
+  // places the run had no time to count are counted between frames
+  useEffect(() => countOn(sim, withTickets(settings), refresh), [base, settings]);
   // real-time election night: the same page, showing the count so far
   const liveState = useLive();
   const pick = useNightPick();
@@ -122,11 +183,11 @@ export default function App() {
   useEffect(() => {
     if (liveNow && liveNow.t >= NIGHT_END) revealMystery(base.key);
   }, [liveNow, base.key]);
-  useEffect(installScenarioDrop, []);
   // the map shows states (the classic map had county and district layers too)
   const layer = "states" as Layer;
   const selecting = useUi((u) => u.selecting);
   const selected = useApp((s) => s.selected);
+  useEffect(() => wantFirst(selected), [selected]);
   const stateView = useUi((u) => u.view);
   const selHasDistricts = !!info.run.entities.find((e) => e.id === selected)?.districts;
   const geoOk = g.status === "ready";
@@ -135,16 +196,8 @@ export default function App() {
   const effLayer: Layer = layer === "districts" && !canDistricts ? "states" : layer;
   const mystery = useMystery();
   const hidden = settings.chamber === "president" && !info.live && hiddenFor(mystery, info.key);
-  // the winning party's colour, for themes that tint the page with it (--win)
   const th = useTheme();
-  useEffect(() => {
-    const r = info.run;
-    let j = -1;
-    r.totals.forEach((v, k) => (j < 0 || v > r.totals[j] ? (j = k) : 0));
-    const root = document.documentElement.style;
-    if (!hidden && j >= 0 && r.totals[j] >= r.majority && r.totals[j] > 0) root.setProperty("--win", colorOf(r.parties[j], th.dark));
-    else root.removeProperty("--win");
-  }, [info.run, th, hidden]);
+  useEffect(() => tintPage(info.run, th.dark, hidden), [info.run, th, hidden]);
   const paged = !!selected && th.open !== "zoom" && !hidden;
   const panel = prefs.panel;
   const ribbon = th.ballot === "ribbon";
@@ -265,13 +318,6 @@ export default function App() {
   );
 
   // Redmond: a management console window (console tree, results pane, actions pane)
-  // 3.6: the main menu is a page of its own
-  if (menu)
-    return (
-      <RunCtx.Provider value={info}>
-        <MainMenu onClose={() => setMenu(false)} />
-      </RunCtx.Provider>
-    );
   if (th.id === "redmond")
     return (
       <RunCtx.Provider value={info}>

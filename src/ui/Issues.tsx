@@ -241,6 +241,7 @@ export function ExitPoll({ place }: { place?: string }) {
   // the tickets' stances and who the candidates are show in the groups' votes
   const eff = useMemo(() => withTickets(settings), [settings]);
   const rows = useMemo(() => {
+    if (!settings.advanced) return null;
     const P = run.parties.length;
     const states = run.entities.filter((e) => (place ? e.id === place : e.id.length === 2) && e.shares.length);
     const sum = {} as Record<DimensionId, ExitRow[]>;
@@ -269,8 +270,8 @@ export function ExitPoll({ place }: { place?: string }) {
       }
     }
     return sum;
-  }, [run, eff, slate, decade, place]);
-  if (!settings.advanced || !rows) return null;
+  }, [run, eff, slate, decade, place, settings.advanced]);
+  if (!rows) return null;
   return place ? (
     <div className="exitpoll in-panel">
       <h4 className="sp-sub">{t("ex.title")}</h4>

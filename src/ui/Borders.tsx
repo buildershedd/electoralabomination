@@ -292,7 +292,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
 
   // ── states on the edited map, with people and seats ──
   const rows = useMemo(() => {
-    const ents = editedEntities(sim.entities, geo, map, draft, unitsOfHome, (id) => provider.xland?.(id));
+    const ents = editedEntities(sim.entities, geo, map, draft, unitsOfHome, (id, whole) => provider.xland?.(id, whole));
     const voting = ents.filter((e) => e.kind === "state" || (settings.expanded && e.kind === "expanded"));
     let seats: Record<string, number> = {};
     try {
@@ -314,15 +314,18 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       if (!s) p += geo.counties[i].pop;
     });
     if (settings.expanded) {
+      // the places with some of their admin counties moved (only those need their admin files)
+      const keys = Object.keys(draft.xmoves ?? {});
+      const partly = new Set(keys.filter((k) => !k.endsWith(":*")).map((k) => k.slice(0, k.indexOf(":"))));
       for (const e of sim.entities) {
         if (e.kind !== "expanded") continue;
-        const land = provider.xland?.(e.id);
+        const land = partly.has(e.id) ? provider.xland?.(e.id) : undefined;
         if (land && land.n) {
           const sum = land.pop.reduce((a, b) => a + b, 0) || 1;
           const scale = e.pop / sum;
-          const keys = Object.keys(draft.xmoves ?? {});
+          const mine = keys.filter((k) => k.startsWith(`${e.id}:`));
           for (let i = 0; i < land.n; i++) {
-            const split = land.prec && keys.some((k) => k.startsWith(`${e.id}:${i}.`));
+            const split = land.prec && mine.some((k) => k.startsWith(`${e.id}:${i}.`));
             if (split && land.prec) {
               const bits = land.prec.map((pr, j) => ({ pr, j })).filter((x) => x.pr.county === i);
               const psum = bits.reduce((a, x) => a + Math.max(0, x.pr.pop), 0);

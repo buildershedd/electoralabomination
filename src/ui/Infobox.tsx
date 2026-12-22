@@ -7,8 +7,8 @@ import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore 
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { ENTITIES } from "../data/base.ts";
-import { geo, useGeo, getPlan, getWorldGeo } from "../state/geostore.ts";
-import { MiniMap, rewound } from "./MainMenu.tsx";
+import { geo, useGeo, getPlan, useWorldGeo } from "../state/geostore.ts";
+import { MiniMap } from "./MiniMap.tsx";
 import { borderLines, holderLand } from "./WorldCanvas.tsx";
 import { geoAlbersUsa, geoPath } from "d3-geo";
 import { withTickets } from "../engine/tickets.ts";
@@ -487,9 +487,7 @@ function InfoboxDialog() {
  *  whoever carried it; land joined into another place (an edited map, a government template) takes
  *  that place's colour. */
 function WorldInfoMap({ run, s }: { run: RunResult; s: Settings }) {
-  useGeo();
-  const src = getWorldGeo();
-  const feats = useMemo(() => (src ? src.map(rewound) : []), [src]);
+  const feats = useWorldGeo();
   const fills = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e]));
     const bm = sim.borderMapFor(withTickets(s));

@@ -11,11 +11,11 @@ import { TEMPLATES } from "../data/templates.ts";
 import { carryPreset } from "../engine/defaults.ts";
 import type { Settings } from "../engine/types.ts";
 import { t, type Key } from "../i18n/core.ts";
-import { getWorldGeo, useGeo } from "../state/geostore.ts";
+import { useWorldGeo } from "../state/geostore.ts";
 import { update } from "../state/store.ts";
 import { chooseElection, chooseRegion } from "./Ballot.tsx";
 import { chooseGov } from "./gov.ts";
-import { MiniMap, rewound } from "./MainMenu.tsx";
+import { MiniMap } from "./MiniMap.tsx";
 import { applyPartyTemplate } from "./Parties.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
@@ -106,9 +106,7 @@ export function electionEntries(): ElectionEntry[] {
 }
 
 export default function ElectionGallery({ s, id = "past-election" }: { s: Settings; id?: string }) {
-  useGeo();
-  const src = getWorldGeo();
-  const feats = useMemo(() => (src ? src.map(rewound) : []), [src]);
+  const feats = useWorldGeo();
   const list = useMemo(electionEntries, []);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
