@@ -5,13 +5,15 @@ import { useContext, useEffect, useMemo, useState } from "react";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { geo, useGeo, getAdmin, getUnits, ensurePlace } from "../state/geostore.ts";
-import { useTheme } from "../state/prefs.ts";
+import { usePrefs, useTheme } from "../state/prefs.ts";
 import { compareNames, t } from "../i18n/core.ts";
 import { featureName } from "../i18n/gazetteer.ts";
 import { MapRefToggles } from "./mapref.tsx";
 import { ENTITIES } from "../data/base.ts";
 import { RunCtx, sim } from "./context.ts";
 import GeoMap, { allCountyResults, kindLabel, rollAbs, rollShares } from "./GeoMap.tsx";
+import WorldCanvas from "./WorldCanvas.tsx";
+import { joinedPlaces } from "./joinedLand.ts";
 import StatePanel from "./StatePanel.tsx";
 import { SeatBar } from "./Summary.tsx";
 import { ResultTable } from "./ResultTable.tsx";
@@ -186,6 +188,9 @@ export default function StatePage() {
   const id = useApp((s) => s.selected)!;
   const zoomed = useUi((u) => u.zoomed);
   const e = run.entities.find((x) => x.id === id);
+  // a place joined from others (a country under a government template) is drawn on the world's map
+  const joined = useMemo(() => !!joinedPlaces(id, settings), [id, settings, run]);
+  const prefs = usePrefs();
   const district = e?.districts && zoomed !== null ? e.districts[zoomed] : null;
   const key = `${id}:${zoomed ?? ""}`;
   const [loading, setLoading] = useState(th.open === "load" && !reduceMotion());
@@ -216,7 +221,7 @@ export default function StatePage() {
     <div className={`state-page open-${th.open}`} key={key} style={{ ["--pc" as string]: pc }}>
       <header className="page-head">
         <button type="button" className="page-back" onClick={back}>
-          ‹ {district ? t("gm.backTo", { name: e.name }) : t("gm.backUS")}
+          ‹ {district ? t("gm.backTo", { name: e.name }) : t(settings.expanded ? "gm.backWhole" : "gm.backUS")}
         </button>
         <h2>{title}</h2>
         <nav className="page-crumbs" aria-label={t("page.crumbs")}>
@@ -251,12 +256,12 @@ export default function StatePage() {
         </div>
         <div className="page-map">
           <MapRefToggles />
-          <GeoMap layer="states" />
+          {joined ? <WorldCanvas mode={prefs.mapView === "globe" ? "globe" : "flat"} /> : <GeoMap layer="states" />}
         </div>
       </div>
       <StatePanel />
-      {!district && fips && <CountyTable fips={fips} />}
-      {!district && ENTITIES.some((x) => x.id === e.id && x.kind === "expanded") && <PrecinctTable id={e.id} />}
+      {!district && !joined && fips && <CountyTable fips={fips} />}
+      {!district && !joined && ENTITIES.some((x) => x.id === e.id && x.kind === "expanded") && <PrecinctTable id={e.id} />}
     </div>
     </>
   );

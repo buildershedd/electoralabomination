@@ -1,11 +1,12 @@
 // ── an edited US map: each state's land in longitude and latitude, as the classic map draws it ──
 // whole counties, and where precincts moved a county is split, the precincts each state holds.
 // No React here: the Mac engine (mac/core) uses it too, with its own data.
-import { geoAlbersUsa, geoArea } from "d3-geo";
+import { geoAlbersUsa } from "d3-geo";
 import type { Feature, Geometry } from "geojson";
 import { unitOwner, type BorderMap } from "../engine/borders.ts";
 import type { GeoData } from "../engine/geo.ts";
 import type { Units } from "../engine/geo.ts";
+import { wrongWay } from "./rings.ts";
 
 /** where a place's precincts come from: its units and its shapes (loading them if need be) */
 export interface PrecinctSource {
@@ -30,14 +31,14 @@ function llPoly(poly: readonly (readonly number[])[][]): number[][][] | null {
     }
     const [f, l] = [pts[0], pts[pts.length - 1]];
     if (f[0] !== l[0] || f[1] !== l[1]) pts.push(f);
-    const big = geoArea({ type: "Polygon", coordinates: [pts] }) > 2 * Math.PI;
-    if (j === 0 ? big : !big) pts.reverse();
+    if (wrongWay(pts) === (j === 0)) pts.reverse();
     out.push(pts);
   }
   return out;
 }
 let countyCache: { geo: GeoData; polys: number[][][][][] } | null = null;
-function countyPolys(geo: GeoData): number[][][][][] {
+/** every US county's polygons in longitude and latitude, wound for d3 */
+export function countyPolys(geo: GeoData): number[][][][][] {
   if (countyCache?.geo === geo) return countyCache.polys;
   const polys = geo.counties.map((c) => c.polys.map((p) => llPoly(p as number[][][])).filter((p): p is number[][][] => !!p));
   countyCache = { geo, polys };
