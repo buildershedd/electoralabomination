@@ -1,5 +1,6 @@
 // The first time the site or an app opens on a version, say which version it is and what changed.
 // Dismissing stores the version; the next version shows its own notes.
+import { Logo } from "./Logo.tsx";
 import { useCallback, useEffect, useState } from "react";
 import { t } from "../i18n/core.ts";
 import { RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/release.ts";
@@ -43,7 +44,7 @@ export function ReleaseNotes() {
     <div className={`wiz-back up-back wk-${kind}`}>
       <div className={`wiz up-wiz wk-${kind}`} role="dialog" aria-modal="true" aria-labelledby="rel-title" aria-describedby="rel-body">
         <div className="wiz-titlebar">
-          <span className="wiz-mark" aria-hidden="true" />
+          <Logo size={16} className="wiz-mark" />
           <span id="wiz-title">{t("app.title")}</span>
           <button type="button" className="wiz-x" aria-label={t("chrome.close")} onClick={dismiss} />
         </div>

@@ -1,5 +1,6 @@
 // Aero's setup wizard: a Windows 7 install-style window. Nothing is written to the
 // election until Finish. Cancel, the close box and Escape leave it as it was.
+import { Logo } from "./Logo.tsx";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Baseline, Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
 import { carryPreset, nearestPreset, sizePresets, DEFAULT_SETTINGS } from "../engine/defaults.ts";
@@ -688,7 +689,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
       <div className={`wiz wk-${kind}`} role="dialog" aria-modal="true" aria-labelledby="wiz-title" data-step={step} style={vars}>
         <div className="wiz-titlebar">
           <button type="button" className="wiz-up" aria-label={t("wiz.back")} disabled={at === 0} onClick={() => go(-1)} />
-          <span className="wiz-mark" aria-hidden="true" />
+          <Logo size={16} className="wiz-mark" />
           <span id="wiz-title">{t("wiz.title")}</span>
           <span className="wiz-lights" aria-hidden="true">
             <i />

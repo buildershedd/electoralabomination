@@ -1,6 +1,7 @@
 // The apps' update prompt (Electron desktop and Android; the website never shows it). On start it
 // asks GitHub for the latest release (state/update.ts). Nothing shows unless there is a newer
 // version with a file for this platform; then the user chooses to update or stay on this version.
+import { Logo } from "./Logo.tsx";
 import { useEffect, useState } from "react";
 import { checkForUpdate, type HostInfo, type UpdateOffer } from "../state/update.ts";
 import { fmt, t } from "../i18n/core.ts";
@@ -117,7 +118,7 @@ export function UpdatePrompt() {
     <div className={`wiz-back up-back wk-${kind}`}>
       <div className={`wiz up-wiz wk-${kind}`} role="alertdialog" aria-modal="true" aria-labelledby="up-title" aria-describedby="up-body">
         <div className="wiz-titlebar">
-          <span className="wiz-mark" aria-hidden="true" />
+          <Logo size={16} className="wiz-mark" />
           <span id="wiz-title">{t("app.title")}</span>
           <button type="button" className="wiz-x" aria-label={t("chrome.close")} disabled={state === "installing"} onClick={() => setOffer(null)} />
         </div>

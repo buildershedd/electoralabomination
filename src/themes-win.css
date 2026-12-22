@@ -283,7 +283,7 @@
 :root[data-family="fluent"] .masthead { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 138px 0 16px; position: relative; }
 :root[data-family="fluent"] .masthead .mast-text { display: flex; align-items: center; gap: 12px; min-width: 0; }
 :root[data-family="fluent"] .masthead h1 { display: flex; align-items: center; gap: 12px; font: 400 12px/16px var(--font); color: var(--fl-caption); white-space: nowrap; }
-:root[data-family="fluent"] .masthead h1::before { content: ""; width: 16px; height: 16px; flex: none; border-radius: 3px; background: linear-gradient(135deg, var(--fl-accent) 0 50%, color-mix(in srgb, var(--fl-accent) 55%, #c42b1c) 50%); }
+:root[data-family="fluent"] .masthead h1::before { content: none; }
 :root[data-family="fluent"] .masthead p { display: none; }
 :root[data-family="fluent"] .masthead::after { content: "\2014\00a0\00a0\00a0\00a0\00a0\00a0\2610\00a0\00a0\00a0\00a0\00a0\00a0\2715"; position: absolute; inset-inline-end: 18px; top: 0; height: 32px; color: var(--fl-caption); font: 400 11px/32px var(--font); opacity: 0.85; pointer-events: none; }
 :root[data-family="fluent"] .masthead .display { margin-inline-start: auto; gap: 4px; padding: 0; border: 0; background: none; box-shadow: none; }

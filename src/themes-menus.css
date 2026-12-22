@@ -279,3 +279,4 @@
 :root[data-theme="newgen"] .tcard .tcard-win { color: #000; }
 :root[data-family="glass"] .map-tools :is(.chip, .px-select):not([aria-pressed="true"], .on) { color: color-mix(in srgb, var(--accent, var(--focus)) 78%, #000); }
 :root[data-theme="glass-dark"] .map-tools :is(.chip, .px-select):not([aria-pressed="true"], .on) { color: color-mix(in srgb, var(--accent, var(--focus)) 70%, #fff); }
+.wiz-mark.ea-logo { border-radius: 0; background: none; box-shadow: none; }
