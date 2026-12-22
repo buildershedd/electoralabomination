@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-22 — Claude: Election Night, a second pass
+
+- The owner asked for more on Election Night only. It has its own sheet now, `src/themes-night.css` (linked last in `__root.tsx` and `mobile/build-web.mjs`).
+- Its party colours are strong ones: `tvColor` in `theme/themes.ts`, used by `colorOf` and `cssColor` while that theme is on. Other themes keep their colours.
+- `ui/Crawl.tsx`: a strip along the foot of the window on computers, with the score and every place's result going by. It stops under the pointer, has a Pause button that is remembered (`ea-crawl`), and stands still with reduced motion.
+- From 1000 to 2400 px wide, the settings stand beside the result and map and follow the page; everything after the map goes right across.
+- Chambers get the same head-to-head as the presidential tickets. 227 tests pass.
+
 ## 2026-12-22 — Claude: themes, logos, winner cards and the live broadcast redone
 
 - The owner asked for a theme check with bolder themes. Aero and Decision Maker are to be left alone (their only change is a logo variant): please don't restyle them. New Generation is to stay in its anime command-room style.
