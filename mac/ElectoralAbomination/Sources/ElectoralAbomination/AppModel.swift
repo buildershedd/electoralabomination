@@ -83,7 +83,9 @@ final class AppModel {
     // a cache filled while views draw: not observed (a change to an observed property during a view update crashes SwiftUI)
     @ObservationIgnored private var strings: [String: String] = [:]
     private var countyVersion = -1
+    /// the runs `districts` is right for: everywhere, and in the opened place
     private var districtVersion = -1
+    private var openVersion = -1
 
     init() {
         var saved = UserDefaults.standard.string(forKey: "lang") ?? AppModel.systemLang()
@@ -251,9 +253,9 @@ final class AppModel {
             let hs: (WorldShapes, Set<String>)?? = hj == oldHolders ? .none : .some(WorldShapes.holders(hj))
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let pc = wantCounties ? (eng.decode([Double].self, "pieceColors") ?? []) : nil
-            // the districts also draw inside an opened state, on the States layer
-            var dp = (wantDistricts || (layer0 == .states && st?.selected != nil)) ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
-            // too many districts to draw them all (a very large chamber): an opened place still shows its own
+            var dp = wantDistricts ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
+            // an opened place shows its own districts on the States layer (the others' aren't worked out for
+            // that), and where there are too many to draw them all (a very large chamber)
             if (wantDistricts || layer0 == .states), let sel = st?.selected, dp?.byPlace[sel] == nil,
                let one = eng.decode([PlaceDistricts]?.self, "placeDistricts", sel) ?? nil, !one.isEmpty {
                 dp = DistrictPaths(one)
@@ -295,7 +297,9 @@ final class AppModel {
                 self.version += 1
                 if let cc { self.countyColors = cc; self.countyVersion = self.version }
                 if let pc { self.pieceColors = pc }
-                if let dp { self.districts = dp; self.districtVersion = self.version }
+                // (on the States layer a place with none now, as in a statewide race, mustn't keep its old ones)
+                if wantDistricts || layer0 == .states { self.districts = dp; self.openVersion = self.version }
+                if wantDistricts { self.districtVersion = self.version }
                 if let ps = pShapes { self.precinctPaths = ps }
                 if let pc = pCols { self.precinctColors = pc }
                 self.busy = false
@@ -322,7 +326,7 @@ final class AppModel {
     /// The map layer changed: load what it needs.
     func setLayer(_ l: MapLayer) {
         layer = l
-        if (l == .counties && countyVersion != version) || (l == .districts && districtVersion != version) || l == .precincts { refresh() }
+        if (l == .counties && countyVersion != version) || (l == .districts && districtVersion != version) || (l == .states && selected != nil && openVersion != version) || l == .precincts { refresh() }
     }
 
     var selected: String? { state?.selected }
