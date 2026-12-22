@@ -8,12 +8,18 @@ import { LIVE_SPEEDS, liveClock, liveMinute, nextUpdateAt, restartLive, setLiveS
 import { MissControl } from "../night/Night.tsx";
 import { liveVoiceOn, onTheWeb, resetLiveVoice, sayLiveUpdate, setLiveVoice, stopLiveVoice } from "./voice.ts";
 
+/** back up to the headline and map, where the count shows, when the button that started it is below them */
+const toTheCount = () => {
+  const top = document.querySelector(".results.top");
+  if (top && top.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+};
+
 /** the button beside Watch election night */
 export function LiveButton() {
   const c = useLive();
   return (
     <div className="live-entry">
-      <button type="button" className="ib-btn live-btn" aria-pressed={c.on} onClick={() => (c.on ? stopLive() : startLive())}>
+      <button type="button" className="ib-btn live-btn" aria-pressed={c.on} onClick={() => (c.on ? stopLive() : (startLive(), toTheCount()))}>
         {t(c.on ? "live.leave" : "live.open")}
       </button>
       <span className="night-note">{t("live.openNote")}</span>
