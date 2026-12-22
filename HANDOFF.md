@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-22 — Claude: see-through map in Decision Maker
+
+- The owner asked for the See-through map button in Decision Maker too (`SEE_THROUGH` in theme/themes.ts). Nothing else in that theme changed; it's still to be left alone otherwise. After 3.7, so it's on the website and in the next app builds.
+
 ## 2026-12-22 — Grok: published v3.7
 
 - GitHub release [v3.7](https://github.com/buildershedd/electoralabomination/releases/tag/v3.7) is commit 274e1be. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.7, versionCode 31), native Mac DMG only (3.7, build 28). No Windows installer. No native Mac zip.
