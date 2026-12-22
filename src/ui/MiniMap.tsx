@@ -183,6 +183,9 @@ interface Props {
   labels?: (id: string) => string | undefined;
 }
 
+const grow = (a: Box, b: Box): Box => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
+/** a gap still counted as next door: a degree of longitude, on the scale-1 map */
+const NEAR = Math.PI / 180;
 /** the scale and shift from the scale-1 map to the picture: framed on the region's main body */
 function framed(region: Region, mine: readonly WorldGeoFeature[], feats: readonly WorldGeoFeature[], w: number, h: number): [number, number, number] {
   // the EU and the US are framed on their main body, not their far-off islands and overseas regions
@@ -194,15 +197,24 @@ function framed(region: Region, mine: readonly WorldGeoFeature[], feats: readonl
     const cs = mine.map((f) => shapeOf(f).mid);
     const mx = cs.map((c) => c[0]).sort((a, b) => a - b)[cs.length >> 1];
     const my = cs.map((c) => c[1]).sort((a, b) => a - b)[cs.length >> 1];
-    const near = mine.filter((_, i) => Math.hypot(cs[i][0] - mx, cs[i][1] - my) < 28);
-    if (near.length >= mine.length * 0.6) mine = near;
-    // a place's own far-off pieces (an overseas region inside a country's shape) aren't framed either
+    const all = mine.flatMap((f) => shapeOf(f).parts);
     const parts: Box[] = [];
-    for (const f of mine) for (const pt of shapeOf(f).parts) if (Math.hypot(pt.mid[0] - mx, pt.mid[1] - my) < 30) parts.push(pt.box);
-    boxes = parts.length ? parts : mine.map((f) => shapeOf(f).box);
+    let far: Box[] = [];
+    for (const pt of all) (Math.hypot(pt.mid[0] - mx, pt.mid[1] - my) < 28 ? parts : far).push(pt.box);
+    // ... unless they carry straight on from it (the West Coast is as far from the middle as an island)
+    let [a0, b0, a1, b1] = parts.reduce(grow, empty());
+    for (let more = parts.length > 0; more; ) {
+      const next = far.filter((b) => b[0] < a1 + NEAR && b[2] > a0 - NEAR && b[1] < b1 + NEAR && b[3] > b0 - NEAR);
+      more = next.length > 0;
+      if (!more) break;
+      far = far.filter((b) => !next.includes(b));
+      parts.push(...next);
+      [a0, b0, a1, b1] = next.reduce(grow, [a0, b0, a1, b1] as Box);
+    }
+    if (parts.length) boxes = parts;
   }
   // the framed shapes' box into the picture, 6 points in from its edges
-  const [x0, y0, x1, y1] = boxes.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], empty());
+  const [x0, y0, x1, y1] = boxes.reduce(grow, empty());
   if (!(Number.isFinite(x0) && x1 > x0 && y1 > y0)) return whole(w, h);
   const W = w - 12, H = h - 12;
   const k = Math.min(W / (x1 - x0), H / (y1 - y0));
