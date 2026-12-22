@@ -50,6 +50,10 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .masthead p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .display { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .display label { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--ink-2); }
+/* a long theme name gives way on a narrow screen, not the word beside it */
+.display, .display label, .mm-prefs label { max-width: 100%; min-width: 0; }
+:is(.display, .mm-prefs) label > span { flex: none; }
+:is(.display, .mm-prefs) label > select { min-width: 0; flex-shrink: 1; }
 .display select, .mm-prefs select { min-height: 36px; padding: 4px 8px; border: 1.5px solid var(--rule); background-color: var(--bg); color: var(--ink); font-size: 14px; }
 
 /* Layout */
@@ -508,6 +512,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .sym-preview .sym { width: 34px; height: 34px; }
 
 /* ---------- settings panel switch, Resimulate ---------- */
+/* its hidden legend is placed against it, not the page: in a strip that scrolls it widened the page itself */
+.rib-contest { position: relative; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .view-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .view-btns button { min-height: 36px; padding: 4px 12px; border: 1.5px solid var(--rule); background: var(--bg); color: var(--ink); font: 600 14px/1.1 var(--font); }

@@ -1145,3 +1145,15 @@
 /* Breeze: what can't be used is drawn at half strength, frame and all */
 :root[data-theme^="breeze"][data-family] :is(button, select, input):disabled { opacity: 0.5; box-shadow: none; cursor: default; }
 :root[data-theme^="breeze"][data-family] :is(button, select, input):disabled:hover { border-color: var(--bz-btn-bd) !important; }
+
+/* the title bars of the desktops' menus on a phone: the title on a line of its own, the choices under it */
+@media (max-width: 640px) {
+  .main-menu.mm-l-adwaita .mm-headerbar { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; padding: 10px 12px; }
+  .main-menu.mm-l-adwaita .mm-headerbar > span:empty { display: none; }
+  .main-menu.mm-l-adwaita .mm-headerbar .mm-prefs { justify-self: stretch; justify-content: center; }
+  .main-menu.mm-l-m365 .mm-365-bar { height: auto; flex-wrap: wrap; padding: 8px 14px; }
+  .main-menu.mm-l-m365 .mm-365-barprefs, .main-menu.mm-l-kde .mm-kde-prefs { flex: 1 1 100%; margin-inline-start: 0; }
+  .main-menu.mm-l-m365 .mm-365-barprefs .mm-prefs, .main-menu.mm-l-kde .mm-kde-prefs .mm-prefs { flex-wrap: wrap; }
+  .main-menu.mm-l-kde .mm-kde-tool { flex-wrap: wrap; }
+  .main-menu.mm-l-kde .mm-kde-search { flex: 1 1 140px; width: auto; }
+}
