@@ -238,7 +238,7 @@ export function seaColor(th: Theme): string {
 }
 
 /** themes with something behind the map worth showing: they offer the see-through sea and globe */
-const SEE_THROUGH = new Set<ThemeId>(["night", "nyt", "broadsheet", "blueprint", "charter", "civics", "glass", "glass-dark", "holo", "marshmallow", "marshmallow-dark", "breeze", "breeze-dark", "newgen", "view", "metro", "aqua"]);
+const SEE_THROUGH = new Set<ThemeId>(["night", "ddhq", "nyt", "broadsheet", "blueprint", "charter", "civics", "glass", "glass-dark", "holo", "marshmallow", "marshmallow-dark", "breeze", "breeze-dark", "newgen", "view", "metro", "aqua"]);
 export const canSeeThrough = (th: Theme) => SEE_THROUGH.has(th.id);
 /** a colour at an opacity */
 export const fadeTo = (c: string, a: number) => `rgba(${rgbOf(c).join(",")},${a})`;
