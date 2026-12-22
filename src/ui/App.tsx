@@ -20,6 +20,7 @@ import { chamberName, colorOf } from "./util.ts";
 import { withTickets } from "../engine/tickets.ts";
 import TicketCards from "./Tickets.tsx";
 import Coalition from "./Coalition.tsx";
+import Crawl from "./Crawl.tsx";
 import StatePage from "./StatePage.tsx";
 import RacePicker from "./RacePicker.tsx";
 import TtyBar from "./TtyBar.tsx";
@@ -427,6 +428,7 @@ function MainPage() {
         <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
       </footer>
       {th.vga && <TtyBar />}
+      {th.id === "night" && !hidden && <Crawl />}
       <WizardHost />
       <RunCtx.Provider value={base}>
         <NightLayer />
