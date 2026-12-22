@@ -46,7 +46,7 @@ enum OverlayDraw {
         let s = t.a
         guard s > 0 else { return }
         var c = ctx
-        c.clip(to: Path(land).applying(t))
+        c.clip(to: land.placed(t))
         let grow = pow(min(6, max(1, s / 0.8)), 0.55)
         let cased = s >= 1.5
         let ink: Color = dark ? .white : .black
@@ -59,7 +59,7 @@ enum OverlayDraw {
             if s < r.from { continue }
             let fade = r.full > r.from ? min(1, (s - r.from) / (r.full - r.from)) : 1
             let w = r.base * grow
-            let p = Path(ov.roads[cls]).applying(t)
+            let p = ov.roads[cls].placed(t)
             var l = c
             l.opacity = fade
             let style = StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round)

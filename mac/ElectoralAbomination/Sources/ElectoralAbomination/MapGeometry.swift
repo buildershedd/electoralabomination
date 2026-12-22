@@ -146,6 +146,15 @@ final class MapGeometry: @unchecked Sendable {
     }
 }
 
+extension CGPath {
+    /// This path moved and scaled into a Canvas. Core Graphics does it: SwiftUI's `Path.applying` goes back
+    /// over a path for every point it adds, which took seconds for one path of many counties.
+    func placed(_ t: CGAffineTransform) -> Path {
+        var t = t
+        return Path(copy(using: &t) ?? self)
+    }
+}
+
 /// The districts layer's shapes: per place, each district's pieces as one path, with its winner and margin,
 /// and the lines between the districts (the pieces are counties: their outlines would be county lines).
 final class DistrictPaths: @unchecked Sendable {

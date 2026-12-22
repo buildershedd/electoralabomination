@@ -762,7 +762,7 @@ struct BDMapLayer: View, Equatable {
         guard let map = bd.map else { return }
         let t = bd.transform(size, geo)
         let s = t.a
-        func path(_ p: CGPath) -> Path { Path(p).applying(t) }
+        func path(_ p: CGPath) -> Path { p.placed(t) }
         let ink: Color = dark ? .white : .black
         let halo: Color = dark ? Color(white: 0.12) : .white
         let seam = Color.gray.opacity(dark ? 0.7 : 0.6)

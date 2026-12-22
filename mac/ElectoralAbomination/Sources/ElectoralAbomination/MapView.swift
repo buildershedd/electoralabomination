@@ -167,7 +167,7 @@ struct MapView: View {
         let ov = snap.borders
         let states = ov.map { expanded ? $0.statePathsExpanded : $0.statePaths } ?? (expanded ? geo.statePathsExpanded : geo.statePaths)
         let s = t.a
-        func path(_ p: CGPath) -> Path { Path(p).applying(t) }
+        func path(_ p: CGPath) -> Path { p.placed(t) }
         func fill(_ p: CGPath, _ cols: [RGB]) {
             if cols.count == 1 { ctx.fill(path(p), with: .color(cols[0].color)); return }
             // a tie: stripes of the tied parties' colours
