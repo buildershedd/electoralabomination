@@ -24,7 +24,7 @@ export const BUILTIN: BuiltinStyle[] = [
     colors: { background: "#0b1433", text: "#f3f6ff", textMuted: "#a9b8dd", rule: "#f3f6ff", line: "#2a3a68", panel: "#121e47", ballot: "#0f1a40", emptyTile: "#25335f", tieTile: "#4c5a88", focus: "#7dd3fc", hover: "#172659", selected: "#1e2f6c", danger: "#ff9b9b" },
     type: { googleFonts: ["Oswald:wght@500;600;700", "Rubik:wght@400;500;600;700"], body: "Rubik, \"Segoe UI\", system-ui, sans-serif", headings: "Oswald, Rubik, \"Arial Narrow\", sans-serif", figures: "Oswald, Rubik, \"Arial Narrow\", sans-serif", size: 16 },
     layout: { settings: "tabs", open: "wipe" },
-    map: { gap: "#0b1433", softLine: "rgba(243,246,255,0.32)", grid: "rgba(243,246,255,0.16)", halo: "#0b1433", fadeTo: "#0b1433", fade: 0.62, fadedTile: "#18244c", look: { shadow: { color: "rgba(70,140,255,0.55)", blur: 22 }, gloss: [[0, "rgba(255,255,255,0.16)"], [0.5, "rgba(255,255,255,0)"], [1, "rgba(0,0,30,0.18)"]], coast: { color: "rgba(180,210,255,0.8)", width: 1 } } },
+    map: { gap: "#0b1433", softLine: "rgba(243,246,255,0.32)", grid: "rgba(243,246,255,0.16)", halo: "#0b1433", fadeTo: "#0b1433", fade: 0.62, fadedTile: "#18244c", look: { shadow: { color: "rgba(70,140,255,0.55)", blur: 22 }, gloss: [[0, "rgba(255,255,255,0.09)"], [0.45, "rgba(255,255,255,0)"], [1, "rgba(0,0,30,0.24)"]], coast: { color: "rgba(180,210,255,0.8)", width: 1 } } },
   },
   // the app as it was first handed over (Grok, November 2026): cards on warm paper, serif questions, segmented choices
   {

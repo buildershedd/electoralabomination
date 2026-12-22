@@ -133,6 +133,7 @@ const loadedFonts = new Set<string>();
 /** Put the theme's colours, fonts and data-theme on the page. */
 export function applyTheme(th: Theme) {
   setVga(!!th.vga);
+  tvOn = th.id === "night";
   const root = document.documentElement;
   root.dataset.theme = th.id;
   // a theme's light and dark versions share one family name for the stylesheet
@@ -222,7 +223,7 @@ export function inkA(th: Theme, a: number): string {
 
 /** seas of their own: where the accent is no colour for water (a pink, a yellow, a green phosphor) */
 const SEAS: Partial<Record<ThemeId, string>> = {
-  civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
+  night: "#0c1a58", civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
   marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3",
 };
 /** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */
@@ -241,6 +242,37 @@ const SEE_THROUGH = new Set<ThemeId>(["night", "nyt", "broadsheet", "blueprint",
 export const canSeeThrough = (th: Theme) => SEE_THROUGH.has(th.id);
 /** a colour at an opacity */
 export const fadeTo = (c: string, a: number) => `rgba(${rgbOf(c).join(",")},${a})`;
+
+// ---------- Election night's party colours: as strong as on television ----------
+let tvOn = false;
+export const isTv = () => tvOn;
+const tvMemo = new Map<string, string>();
+/** A party's colour lifted off the navy by lightness and saturation alone (the dark themes' own versions are pastel). */
+export function tvColor(hex: string, grey = hex): string {
+  const hit = tvMemo.get(hex);
+  if (hit) return hit;
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = Math.max(0.55, Math.min(0.84, 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s));
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  // as much more colour as the screen can show at that lightness; a black or grey party keeps its dark version
+  let out = grey;
+  for (let k = Math.hypot(A, B) < 0.03 ? 0 : 1.12; k > 0.3; k -= 0.02) {
+    const p = (L + 0.3963377774 * A * k + 0.2158037573 * B * k) ** 3;
+    const q = (L - 0.1055613458 * A * k - 0.0638541728 * B * k) ** 3;
+    const t = (L - 0.0894841775 * A * k - 1.291485548 * B * k) ** 3;
+    const rgb = [4.0767416621 * p - 3.3077115913 * q + 0.2309699292 * t, -1.2684380046 * p + 2.6097574011 * q - 0.3413193965 * t, -0.0041960863 * p - 0.7034186147 * q + 1.707614701 * t];
+    if (rgb.some((v) => v < -0.002 || v > 1.002)) continue;
+    out = `#${rgb.map((v) => Math.round(255 * Math.max(0, Math.min(1, v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055))).toString(16).padStart(2, "0")).join("")}`;
+    break;
+  }
+  tvMemo.set(hex, out);
+  return out;
+}
 
 // ---------- the 16-colour text-console palette (Terminal) ----------
 const VGA: Record<string, [string, string]> = {

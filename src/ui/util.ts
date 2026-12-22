@@ -1,16 +1,16 @@
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { fmt, t, ucfirst } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
-import { isVga, vgaPair } from "../theme/themes.ts";
+import { isTv, isVga, tvColor, vgaPair } from "../theme/themes.ts";
 
 export { fmt, num, pct, signed } from "../i18n/core.ts";
 
 /** True when the page is showing a dark theme. */
 export const useDark = (): boolean => useTheme().dark;
 
-export const colorOf = (p: PartyDef, dark: boolean) => (isVga() ? vgaPair(p.color)[0] : dark && p.colorDark ? p.colorDark : p.color);
+export const colorOf = (p: PartyDef, dark: boolean) => (isVga() ? vgaPair(p.color)[0] : isTv() ? tvColor(p.color, p.colorDark) : dark && p.colorDark ? p.colorDark : p.color);
 /** CSS value that follows the theme without re-rendering. */
-export const cssColor = (p: PartyDef) => (isVga() ? vgaPair(p.color)[0] : p.colorDark ? `light-dark(${p.color}, ${p.colorDark})` : p.color);
+export const cssColor = (p: PartyDef) => (isVga() ? vgaPair(p.color)[0] : isTv() ? tvColor(p.color, p.colorDark) : p.colorDark ? `light-dark(${p.color}, ${p.colorDark})` : p.color);
 
 /** Ballots per party for the whole map, only once every place has been counted. A partial sum is not the popular vote. */
 export function nationalBallots(run: RunResult): number[] | null {
