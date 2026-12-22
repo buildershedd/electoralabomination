@@ -1,0 +1,156 @@
+/* The map page's larger staging in the themes that aren't a computer's: New Generation's command room,
+   Election Night's lower thirds, and the paper and drawing themes' furniture. Loaded last. */
+
+/* ── New Generation: the command room ── */
+:root[data-theme="newgen"] .masthead h1 { font-size: clamp(30px, 3.6vw, 58px); line-height: 0.84; transform: scaleX(0.74); letter-spacing: -0.01em; }
+:root[data-theme="newgen"] .seatbar-track { height: 38px; background: #0a0600; }
+:root[data-theme="newgen"] .avatar { border-radius: 0; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+:root[data-theme="newgen"] .tcard-num b { font-size: 46px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+:root[data-theme="newgen"] .about-cols { display: block; columns: 3 280px; column-gap: 30px; column-rule: 1px dashed var(--ng-dim); }
+:root[data-theme="newgen"] .about-cols p { margin: 0 0 16px; }
+:root[data-theme="newgen"] .ballot-foot .primary { flex: 1 1 100%; }
+:root[data-theme="newgen"] .map-ctl button { background: rgba(0, 0, 0, 0.82); }
+@media (max-width: 699px) {
+  /* on a phone the badge stands beside the name, not over it */
+  :root[data-theme="newgen"] .mast-text { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; --logo: 72px; }
+  :root[data-theme="newgen"] .masthead h1 { font-size: clamp(26px, 9.4vw, 40px); line-height: 0.9; }
+}
+@media (min-width: 700px) {
+  :root[data-theme="newgen"] .masthead { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 26px; padding-block: 16px 14px; }
+  :root[data-theme="newgen"] .mast-text { flex-flow: row nowrap; align-items: center; gap: 18px; margin-inline-end: -40px; }
+  :root[data-theme="newgen"] .masthead h1 { width: min-content; }
+  :root[data-theme="newgen"] .display { justify-content: flex-end; }
+}
+@media (min-width: 1120px) {
+  /* the headline across the top; the map in the middle with its readouts down the side; the launch plates under it */
+  :root[data-theme="newgen"] .layout:not(.paged) .results.top {
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 23vw, 400px); grid-template-rows: repeat(3, auto) 1fr auto; gap: 16px 20px;
+    grid-template-areas: "races races" "sum sum" "map tix" "map side" "act side";
+  }
+  :root[data-theme="newgen"] .layout:not(.paged) .results.top > * { grid-column: 1 / -1; }
+  :root[data-theme="newgen"] .layout:not(.paged) .results.top > .summary { grid-area: sum; }
+  :root[data-theme="newgen"] .layout:not(.paged) .results.top > .tcards { grid-area: tix; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  :root[data-theme="newgen"] .layout:not(.paged) .results.top > .extras-row { grid-area: act; }
+  :root[data-theme="newgen"] .layout:not(.paged) .results.top > .mapsec { display: contents; }
+  :root[data-theme="newgen"] .layout:not(.paged) .map-col { grid-area: map; }
+  :root[data-theme="newgen"] .layout:not(.paged) .statepanel { grid-area: side; }
+  :root[data-theme="newgen"] .finding { max-width: none; font-size: clamp(38px, 4.5vw, 84px); line-height: 0.92; transform: scaleX(0.72); width: calc(100% / 0.72); }
+  /* the map: a wide main screen in a frame ruled like a gauge (the rules are drawn in its border) */
+  :root[data-theme="newgen"] .layout:not(.paged) .map-col .worldview:not(.wv-full) {
+    height: clamp(430px, 62vh, 48vw); margin: 0 0 10px; border: 13px solid transparent; box-shadow: 0 0 0 1px var(--ng-amber), 0 0 34px -14px var(--ng-amber);
+    background:
+      repeating-linear-gradient(90deg, var(--ng-amber) 0 1px, transparent 1px 10px) top / 100% 5px no-repeat border-box,
+      repeating-linear-gradient(90deg, var(--ng-amber) 0 1px, transparent 1px 10px) bottom / 100% 5px no-repeat border-box,
+      repeating-linear-gradient(0deg, var(--ng-amber) 0 1px, transparent 1px 10px) left / 5px 100% no-repeat border-box,
+      repeating-linear-gradient(0deg, var(--ng-amber) 0 1px, transparent 1px 10px) right / 5px 100% no-repeat border-box,
+      repeating-linear-gradient(90deg, var(--ng-amber) 0 2px, transparent 2px 100px) top / 100% 11px no-repeat border-box,
+      repeating-linear-gradient(90deg, var(--ng-amber) 0 2px, transparent 2px 100px) bottom / 100% 11px no-repeat border-box,
+      #000;
+  }
+  /* the sights: a crosshair and a ring over the main screen */
+  :root[data-theme="newgen"] .layout:not(.paged) .map-col .worldview:not(.wv-full)::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0.5;
+    background:
+      linear-gradient(90deg, var(--ng-red) 0 6%, transparent 6% 94%, var(--ng-red) 94%) center / 100% 1px no-repeat,
+      linear-gradient(var(--ng-red) 0 9%, transparent 9% 91%, var(--ng-red) 91%) center / 1px 100% no-repeat;
+  }
+  /* the closest races: a column of gauges */
+  :root[data-theme="newgen"] .layout:not(.paged) .statepanel { border-color: var(--ng-amber); }
+  :root[data-theme="newgen"] .layout:not(.paged) .results.bottom .chamber { gap: 20px; }
+  /* the watch button: a launch plate as wide as the screen */
+  :root[data-theme="newgen"] .extras-row .night-btn { min-height: 58px; font: 800 26px/1 var(--font-head); letter-spacing: 0.03em; padding-inline: 34px; }
+}
+:root[data-theme="newgen"] .page-head h2 { letter-spacing: -0.005em; }
+:root[data-theme="newgen"] .map-ctl .zoom-btns button { background: #080400; }
+:root[data-theme="newgen"] .tally { font-size: 13.5px; }
+:root[data-theme="newgen"] .tally thead th { letter-spacing: 0.03em; font-size: 12px; }
+
+/* ── the closest races sit beside the map, not 52px below it, where a theme's own position undid "sticky" ── */
+:root:is([data-theme="blueprint"], [data-theme="civics"]) .mapsec > .statepanel { top: 0; }
+
+/* the logo beside the name in a window's title bar, not on top of it */
+@media (min-width: 700px) {
+  :root[data-family="glass"] header.masthead .mast-text:not(:has(p)) { flex-direction: row; align-items: center; gap: 8px; }
+  :root[data-family="adwaita"] header.masthead .mast-text:not(:has(p)) { flex-direction: row; align-items: center; justify-content: center; gap: 8px; }
+}
+
+/* notes in the settings panel stood against its edge where the panel's sections have no margin of their own */
+:root:not([data-theme="broadsheet"], [data-family="v1"], [data-theme="metro"], [data-theme="aqua"], [data-family="fluent"], [data-theme="ddhq"], [data-theme="redmond"], [data-theme="aero"], [data-theme="view"], [data-theme="terminal"]) .contest > :is(.sub-note, .region-row) { padding-inline: 14px; }
+:root:not([data-theme="broadsheet"], [data-family="v1"], [data-theme="metro"], [data-theme="aqua"], [data-family="fluent"], [data-theme="ddhq"], [data-theme="redmond"], [data-theme="aero"], [data-theme="view"], [data-theme="terminal"]) .contest > .tpl-stack > .sub-note { padding-inline: 14px; }
+
+/* ── Broadsheet: the front page. A banner headline over the full width, the races in a ruled column ── */
+:root[data-theme="broadsheet"] .summary { text-align: center; }
+:root[data-theme="broadsheet"] .summary .seatbar { text-align: left; }
+:root[data-theme="broadsheet"] .finding { max-width: none; margin-inline: auto; font-weight: 700; font-size: clamp(34px, 5.3vw, 104px); line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+:root[data-theme="broadsheet"] .finding-sub { margin: 12px auto 20px; padding-block: 7px; border-block: 1px solid var(--rule); max-width: none; }
+@media (min-width: 1120px) {
+  :root[data-theme="broadsheet"] .mapsec > .statepanel { border-top: 0; border-inline-start: 1px solid var(--rule); padding-inline-start: 22px; }
+  :root[data-theme="broadsheet"] .about-cols { column-rule: 1px solid var(--line); }
+}
+
+/* ── Charter: an old map's border of black and white bars, and a painted first letter ── */
+:root[data-theme="charter"] .finding { max-width: none; text-wrap: balance; }
+:root[data-theme="charter"] .finding::first-letter { color: #9a1f14; font-size: 1.62em; line-height: 0.8; }
+:root[data-theme="charter"] .map-col .worldview:not(.wv-full) {
+  border: 13px solid transparent; border-radius: 0; box-shadow: 0 0 0 1px #3a2511, inset 0 0 0 1px #3a2511, 0 10px 26px -16px rgba(58, 37, 17, 0.9);
+  background:
+    repeating-linear-gradient(90deg, #3a2511 0 30px, #f3e4bf 30px 60px) top / 100% 6px no-repeat border-box,
+    repeating-linear-gradient(90deg, #f3e4bf 0 30px, #3a2511 30px 60px) bottom / 100% 6px no-repeat border-box,
+    repeating-linear-gradient(#3a2511 0 30px, #f3e4bf 30px 60px) left / 6px 100% no-repeat border-box,
+    repeating-linear-gradient(#f3e4bf 0 30px, #3a2511 30px 60px) right / 6px 100% no-repeat border-box,
+    linear-gradient(#ecdcb6, #ecdcb6) border-box;
+}
+
+/* ── Civics class: the result on the blackboard, the map pulled down from its roller ── */
+:root[data-theme="civics"] .summary {
+  padding: 22px 26px 16px; border: 10px solid #b98148; border-radius: 6px; color: #f4f6ee;
+  background: radial-gradient(ellipse at 28% 34%, rgba(255, 255, 255, 0.1), transparent 46%), radial-gradient(ellipse at 78% 66%, rgba(255, 255, 255, 0.08), transparent 42%), #28483c;
+  box-shadow: inset 0 0 0 2px #7d5228, inset 0 4px 18px rgba(0, 0, 0, 0.45), 0 5px 12px -6px rgba(40, 30, 10, 0.6);
+}
+:root[data-theme="civics"] .summary :is(.finding, .finding-sub, .seatbar-labels, .seatbar-labels *, .seatbar-maj, .seatbar-maj *) { color: #f4f6ee; }
+:root[data-theme="civics"] .summary .finding { max-width: none; }
+:root[data-theme="civics"] .summary .seatbar-track { box-shadow: 0 0 0 2px rgba(244, 246, 238, 0.85); border-radius: 3px; }
+:root[data-theme="civics"] .summary .majline { background: #fff; }
+:root[data-theme="civics"] .map-col .worldview:not(.wv-full) {
+  border: 0 solid transparent; border-width: 16px 0 12px; border-radius: 8px 8px 5px 5px; box-shadow: 0 12px 20px -14px rgba(20, 30, 60, 0.7);
+  background:
+    linear-gradient(90deg, #d8a35c 0 10px, transparent 10px calc(100% - 10px), #d8a35c calc(100% - 10px)) top / 100% 16px no-repeat border-box,
+    linear-gradient(#a56f38, #7a4b20 45%, #5c3513) top / 100% 16px no-repeat border-box,
+    linear-gradient(#94602c, #5c3513) bottom / 100% 12px no-repeat border-box,
+    #fff;
+}
+
+/* ── Blueprint: the map as the sheet's main view, in a ruled frame ── */
+:root[data-theme="blueprint"] .map-col .worldview:not(.wv-full) {
+  border: 12px solid transparent; box-shadow: 0 0 0 1px #9cc4ee, inset 0 0 0 1px #9cc4ee;
+  background:
+    repeating-linear-gradient(90deg, #9cc4ee 0 1px, transparent 1px 12px) top / 100% 5px no-repeat border-box,
+    repeating-linear-gradient(90deg, #9cc4ee 0 1px, transparent 1px 12px) bottom / 100% 5px no-repeat border-box,
+    repeating-linear-gradient(#9cc4ee 0 1px, transparent 1px 12px) left / 5px 100% no-repeat border-box,
+    repeating-linear-gradient(#9cc4ee 0 1px, transparent 1px 12px) right / 5px 100% no-repeat border-box,
+    repeating-linear-gradient(90deg, #cfe5ff 0 1px, transparent 1px 60px) top / 100% 11px no-repeat border-box,
+    repeating-linear-gradient(90deg, #cfe5ff 0 1px, transparent 1px 60px) bottom / 100% 11px no-repeat border-box,
+    repeating-linear-gradient(#cfe5ff 0 1px, transparent 1px 60px) left / 11px 100% no-repeat border-box,
+    repeating-linear-gradient(#cfe5ff 0 1px, transparent 1px 60px) right / 11px 100% no-repeat border-box;
+}
+
+/* ── Encyclopedia: the map as an article's figure, its caption inside the box ── */
+:root[data-theme="encyclopedia"] .map-col { padding: 6px; border: 1px solid #c8ccd1; background: #f8f9fa; }
+:root[data-theme="encyclopedia"] .map-col .worldview:not(.wv-full) { box-shadow: none; }
+:root[data-theme="encyclopedia"] .map-col .map-key { margin: 6px 4px 2px; }
+
+/* ── Election Night: the studio's screens ── */
+:root[data-theme="night"] :is(.statepanel, .tallysec, .hemi, .about, .canvass, .tcard) { border-radius: 4px; }
+:root[data-theme="night"] :is(.statepanel, .tallysec, .hemi, .about) { border-top: 3px solid #7dd3fc; }
+:root[data-theme="night"] .night-btn { border: 0; border-radius: 4px; background: linear-gradient(90deg, #2f46ff, #9a2ad4 52%, #e10600); color: #fff; }
+:root[data-theme="night"] .mapview.worldview { border-radius: 6px; }
+:root[data-theme="night"] .seatbar-track { height: 44px; box-shadow: 0 0 34px -10px rgba(125, 211, 252, 0.6); }
+:root[data-theme="night"] .seatbar .seg:is(:first-child, :last-child) { border-radius: 0; }
+:root[data-theme="night"] .seatbar .seg { background-image: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, 0.16)); }
+:root[data-theme="night"] .seatbar-labels { font: 700 17px/1.2 var(--font-head); letter-spacing: 0.02em; }
+
+/* see-through: with no frame round it, the map's edge is a fade instead of a cut */
+.mapview.worldview.see-through:not(.wv-full) > canvas {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent), linear-gradient(transparent, #000 20px calc(100% - 20px), transparent);
+  -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 20px calc(100% - 20px), transparent), linear-gradient(transparent, #000 20px calc(100% - 20px), transparent); mask-composite: intersect;
+}
