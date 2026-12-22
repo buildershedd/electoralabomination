@@ -11,7 +11,7 @@
 | `src/theme/elabstyle.ts`, `src/theme/stylemap.ts` | The `.elabstyle` file format: parse, validate, export; mapping between a style and a `Theme` |
 | `src/theme/fx.ts` | Effects run in script: Liquid Glass refraction and light, Material ripples, Metro press tilt, Material You's seed palette |
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
-| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
+| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night, loaded last), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
 
 The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own

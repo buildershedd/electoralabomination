@@ -62,7 +62,7 @@ function SeatTiles() {
     const d = run.totals[j] - (base.totals[j] ?? 0);
     const who = pres ? shownName(settings.tickets[p.id]?.pres.name.trim() ?? "") : "";
     return (
-      <div className={`st-side ${side}`}>
+      <div className={`st-side ${side}${run.totals[j] >= run.majority ? " won" : ""}`} style={{ ["--party" as string]: cssColor(p) }}>
         <Emblem p={p} settings={settings} className="st-icon" />
         <span className="st-text" dir="auto">
           <span className="st-name">{who || ucfirst(plural(p))}</span>
@@ -123,7 +123,8 @@ export function Headline({ live }: { live?: { title: string; sub: string } } = {
   return (
     <section className="summary" aria-live="polite">
       {winner && <Emblem p={winner} settings={settings} className="win-emblem" />}
-      <h2 className="finding">{f.title}</h2>
+      {/* a new line while the count goes on comes in afresh */}
+      <h2 className="finding" key={live ? f.title : "result"}>{f.title}</h2>
       <p className="finding-sub">{f.sub}</p>
       <SeatTiles />
       <SeatBar />

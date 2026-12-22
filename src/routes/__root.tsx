@@ -16,6 +16,7 @@ import themesChromeCss from "../themes-chrome.css?url";
 import themesAndroidCss from "../themes-android.css?url";
 import themesMenusCss from "../themes-menus.css?url";
 import themesStageCss from "../themes-stage.css?url";
+import themesNightCss from "../themes-night.css?url";
 
 const APP_NAME = "Electoral Abomination";
 
@@ -56,6 +57,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesAndroidCss },
       { rel: "stylesheet", href: themesMenusCss },
       { rel: "stylesheet", href: themesStageCss },
+      { rel: "stylesheet", href: themesNightCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
