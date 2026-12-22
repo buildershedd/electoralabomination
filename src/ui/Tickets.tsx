@@ -326,7 +326,7 @@ export default function TicketCards() {
                 <span>{t("hemi.ofVote", { p: pct(run.votes[j]) })}{ballots ? ` · ${fmt(ballots[j])}` : ""}</span>
               </span>
             </div>
-            {won && <span className="tcard-win">✓ {t("tk.winner")}</span>}
+            {won && <span className="tcard-win"><i aria-hidden="true">✓</i> <span>{t("tk.winner")}</span></span>}
           </article>
         );
       })}
