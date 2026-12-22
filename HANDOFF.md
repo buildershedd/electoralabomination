@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-22 — Claude: unitary mode, the start on phones, Mac district lines, and a bug hunt
+
+- The owner reported three things: Unitary froze the page, phones froze at the start, and the Mac app's district lines could barely be seen.
+- Unitary: it never finished before; now it is up and counted in about 13 s on a desktop browser and 31 s with the processor slowed four times (a slow phone), files included. Long work runs between frames: `Simulator.later` takes district maps as steps (`planSteps`), `Simulator.budget` caps first-time work in a run, `unfinished`/`countMore` carry on (ui/background.ts). With `later` unset (tests, mac/core) everything is still done at once. The world as one state (over 200,000 precincts) is drawn from counties and regions, one cut a region, so its districts vary more in population than others do.
+- Start: no election runs behind the main menu any more; a phone's longest stall there went from 4.3 s to about 0.5 s (same slowed browser). geostore fetches two to four files at a time and decodes a place per turn (`inLane`, `inTurn`, `wantFirst`). `refresh()` replaces the empty `beginRun`/`endRun`. The menu's pictures moved to ui/MiniMap.tsx.
+- A joined-up place (a country or the world under a template) opens on the world map with all its districts (ui/joinedLand.ts). It showed one member before (Brazil's page was São Paulo) and crashed for the world.
+- Also fixed: tied states took the last colour drawn instead of stripes; Canada and Mexico were called Ontario and State of Mexico when joined, and other languages used the member's name; caches smaller than the world emptied themselves every run; the Theme label ran under its menu on phones; three menu title bars overlapped; Aero and Charter were wider than a phone; a map picked from low in the menu opened halfway down.
+- Mac: district lines are ink, 0.8 to 2 points by zoom, over all the fills (MapView.swift). Not compiled and not released: the owner's Mac has to build it, and they'll be asked first.
+- An edit that moves parts of expanded places gets a new district map once (its seed no longer depends on the order files arrived in). US-only edits keep theirs.
+
 ## 2026-12-17 — Grok: published v3.6.2_1
 
 - GitHub release [v3.6.2_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.6.2_1) is commit 244348c. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.6.2_1, versionCode 30), native Mac DMG only (3.6.2_1, build 27). No Windows installer. No native Mac zip.
