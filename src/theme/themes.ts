@@ -222,7 +222,7 @@ export function inkA(th: Theme, a: number): string {
 
 /** seas of their own: where the accent is no colour for water (a pink, a yellow, a green phosphor) */
 const SEAS: Partial<Record<ThemeId, string>> = {
-  civics: "#cfe6f5", ddhq: "#101319", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
+  civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
   marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3",
 };
 /** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */
@@ -237,7 +237,7 @@ export function seaColor(th: Theme): string {
 }
 
 /** themes with something behind the map worth showing: they offer the see-through sea and globe */
-const SEE_THROUGH = new Set<ThemeId>(["night", "nyt", "ddhq", "broadsheet", "blueprint", "charter", "civics", "glass", "glass-dark", "holo", "marshmallow", "marshmallow-dark", "breeze", "breeze-dark", "newgen", "view", "metro", "aqua"]);
+const SEE_THROUGH = new Set<ThemeId>(["night", "nyt", "broadsheet", "blueprint", "charter", "civics", "glass", "glass-dark", "holo", "marshmallow", "marshmallow-dark", "breeze", "breeze-dark", "newgen", "view", "metro", "aqua"]);
 export const canSeeThrough = (th: Theme) => SEE_THROUGH.has(th.id);
 /** a colour at an opacity */
 export const fadeTo = (c: string, a: number) => `rgba(${rgbOf(c).join(",")},${a})`;

@@ -6,7 +6,7 @@
 // cards (Version 1), a front page (the newspapers), a Mac window with a sidebar (Liquid Glass),
 // a welcome carousel (Libadwaita), a phone's card list (Material), tabs (Holo), the office suites'
 // start pages (Aero: 2010's File view; Metro: 2016's start screen; Fluent: today's Home), a command
-// room (New Generation), the studio (Election Night), a decision desk (Decision Maker), an engrossed
+// room (New Generation), the studio (Election Night), an engrossed
 // sheet (Charter), a classroom (Civics), an encyclopedia's front page, a setup wizard (Redmond), an
 // icon window (Aqua), Getting Started (View), a text menu (Terminal), drawing sheets (Blueprint) and a
 // plain large list (Contrast).
@@ -24,7 +24,7 @@ import { chooseGov } from "./gov.ts";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
-import { CharterMenu, ClassMenu, CommandMenu, DeskMenu, ShowMenu, WikiMenu } from "./menus.tsx";
+import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu } from "./menus.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
@@ -41,13 +41,13 @@ const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" :
 const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
 const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
-type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "desk" | "charter" | "class" | "wiki";
+type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "charter" | "class" | "wiki";
 function layoutOf(id: string): Layout {
   const base = id.replace(/-(dark|light)$/, "");
   const m: Record<string, Layout> = {
     glass: "glass", fluent: "m365", adwaita: "adwaita", breeze: "kde", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
     terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "charter",
-    civics: "class", ddhq: "desk", encyclopedia: "wiki", night: "show", blueprint: "blueprint", contrast: "contrast",
+    civics: "class", ddhq: "paper", encyclopedia: "wiki", night: "show", blueprint: "blueprint", contrast: "contrast",
   };
   return m[base] ?? "ballot";
 }
@@ -117,14 +117,14 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const office = layout === "backstage" || layout === "start16" || layout === "m365" || layout === "kde";
   const page = office ? { sea: "#f4f7fb", land: "#e3e8ee", ink: th.c.focus } : th.id === "broadsheet" ? { sea: "#e3dfd4", land: "#d2cdbf", ink: "#27231d" } : {};
   // the template elections, offered as the suites offer their online templates
-  const past = office || layout === "desk" || layout === "wiki";
+  const past = office || layout === "wiki";
   const elections = useMemo(() => (past ? electionEntries() : []), [past]);
   const match = (e: ElectionEntry, q: string) => !q || `${e.title} ${e.sub}`.toLowerCase().includes(q.toLowerCase());
   const startElection = (e: ElectionEntry) => {
     e.apply();
     onClose();
   };
-  const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...(layout === "desk" ? { sea: "#0c0c0f", land: "#24262d" } : page)} w={w} h={h} />;
+  const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...page} w={w} h={h} />;
   const pic = (c: Choice, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => <MiniMap region={regionFor(c)} feats={feats} {...page} {...o} />;
 
   // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
@@ -209,8 +209,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(<ShowMenu {...parts} />);
     case "nerv":
       return shell(<CommandMenu {...parts} />);
-    case "desk":
-      return shell(<DeskMenu {...parts} />);
     case "charter":
       return shell(<CharterMenu {...parts} />);
     case "class":

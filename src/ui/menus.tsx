@@ -1,5 +1,5 @@
 // The main menu's most dressed-up pages, one per theme: election night's studio, the command room, the
-// decision desk, the charter, the civics classroom and the encyclopedia's front page. MainMenu.tsx has
+// charter, the civics classroom and the encyclopedia's front page. MainMenu.tsx has
 // the choices and what they do, and the plainer pages.
 import type { KeyboardEvent, ReactNode } from "react";
 import { ENTITIES } from "../data/base.ts";
@@ -157,60 +157,6 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
           <div className="mm-cr-links">{links}{note}</div>
         </aside>
       </div>
-    </div>
-  );
-}
-
-/** Decision Maker: the desk's call for the chosen map, the board of the others, and past nights' maps. */
-export function DeskMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
-  const most = Math.max(...choices.map((c) => sizeOf(regionOf(c))));
-  return (
-    <div className="mm-desk">
-      <header className="mm-desk-bar">
-        <Logo size={44} />
-        <h1>{t("menu.title")}</h1>
-        {prefs}
-      </header>
-      <div className="mm-desk-body">
-        <section className="mm-desk-call" aria-live="polite">
-          <div className="mm-desk-banner"><span aria-hidden="true">✓</span><h2>{nameOf(sel)}</h2><b aria-hidden="true">{sizeOf(regionOf(sel)) || "+"}</b></div>
-          <div className="mm-desk-map" key={sel}>{pic(sel, { w: 760, h: 400, ink: "#f5c400", sea: "#0c0c0f", land: "#1d1e24" })}</div>
-          <div className="mm-desk-act">
-            <p>{descOf(sel)}</p>
-            <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
-          </div>
-        </section>
-        <section className="mm-desk-board">
-          <h3>{t("menu.choose")}</h3>
-          <ul role="listbox" aria-label={t("menu.choose")}>
-            {choices.map((c) => {
-              const k = sizeOf(regionOf(c));
-              return (
-                <li key={c}>
-                  <button type="button" role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
-                    <span className="tick" aria-hidden="true">✓</span>
-                    <b>{nameOf(c)}</b>
-                    <span className="n" aria-hidden="true">{k || "+"}</span>
-                    <span className="bar" aria-hidden="true"><i style={{ width: `${Math.max(2, (k / most) * 100)}%` }} /></span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
-      <section className="mm-desk-past">
-        <h3>{t("eg.button")}</h3>
-        <div className="mm-desk-cards">
-          {elections.map((e) => (
-            <button key={e.key} type="button" title={e.sub} onClick={() => startElection(e)}>
-              {epic(e, 150, 88)}
-              <span>{e.title}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <footer className="mm-foot">{links}{note}</footer>
     </div>
   );
 }
