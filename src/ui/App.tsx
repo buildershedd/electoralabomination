@@ -1,5 +1,5 @@
 import { ExitPoll } from "./Issues.tsx";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
 import { countOn, workBehind } from "./background.ts";
 import MainMenu from "./MainMenu.tsx";
@@ -108,6 +108,13 @@ export default function App() {
     return () => window.removeEventListener("ea:mainmenu", open);
   }, []);
   useEffect(installScenarioDrop, []);
+  // each page starts at its top (a map picked from down the menu opened halfway down its page)
+  const was = useRef(menu);
+  useLayoutEffect(() => {
+    if (was.current === menu) return;
+    was.current = menu;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [menu]);
   return menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />;
 }
 
