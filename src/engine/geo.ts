@@ -431,6 +431,9 @@ export interface Units {
   /** Expanded-US places: region names (unit county = -2 - region index) and unit names */
   regions?: string[];
   names?: string[];
+  /** Expanded places whose map counties and precincts aren't these regions and units one for one: which
+   *  map county and map precinct (in the xd/ file's order) each unit is in */
+  onMap?: { county: Int32Array; precinct: Int32Array };
 }
 
 export function countyUnits(geo: GeoData, fips: string): Units {

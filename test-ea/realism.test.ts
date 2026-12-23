@@ -249,6 +249,14 @@ test("Britain's, Germany's, Japan's and South Korea's constituencies elect who t
       }).length;
       assert.ok(wrong <= 1, `${id}: ${wrong} constituencies went to the wrong party`);
     }
+    // Alberta's units are numbered by census division, its counties on the map otherwise: moving one by the
+    // map moves the people the map shows in it
+    gs.ensurePlace("AB");
+    for (let k = 0; k < 200 && !(gs.getUnits("AB") && gs.getAdmin("AB")); k++) await wait();
+    const u = gs.getUnits("AB")!;
+    const ad = gs.getAdmin("AB")!;
+    assert.ok(u.onMap, "Alberta's map is numbered its own way");
+    ad.precincts.forEach((pr, pi) => pr.units.forEach((i) => assert.ok(u.onMap!.precinct[i] === pi ? u.onMap!.county[i] === pr.county : u.onMap!.precinct[i] < pi)));
   } finally {
     Object.assign(g, kept);
   }

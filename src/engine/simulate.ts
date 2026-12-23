@@ -396,9 +396,12 @@ export class Simulator {
     const ckey = this.countKey(e);
     // 3.6: the leans set on states, counties, districts and precincts apply in both models
     const adj = `${JSON.stringify(s.precinctDiv?.[e.id] ?? null)}|${JSON.stringify(s.precinctPref?.[e.id] ?? null)}|${JSON.stringify(s.countyDiv?.[e.id] ?? null)}|${JSON.stringify(s.countyPref?.[e.id] ?? null)}|${JSON.stringify(s.districtDiv?.[e.id] ?? null)}|${JSON.stringify(s.districtPref?.[e.id] ?? null)}`;
+    // (county leans go by the counties on the map: their file is wanted too)
+    const countyMoved = e.kind === "expanded" && !!(s.countyDiv?.[e.id] || s.countyPref?.[e.id]);
+    if (countyMoved) this.plans.xland?.(e.id);
     // the same statewide vote, the same precincts and the same round: the same count
     const dkey = s.districtDiv?.[e.id] || s.districtPref?.[e.id] ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : "";
-    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.pull ?? 0, p.reach ?? 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}`;
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.pull ?? 0, p.reach ?? 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}${countyMoved && got.units.onMap ? "|map" : ""}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     // first counts are spread over several runs where the page asks for it
@@ -488,7 +491,7 @@ export class Simulator {
         let pref = prefs?.[String(k)];
         if (!pts && !pref) {
           const raw = u.county[k];
-          const alt = raw <= -2 ? String(-2 - raw) : "";
+          const alt = raw <= -2 ? String(got.units.onMap?.county[k] ?? -2 - raw) : "";
           pts = cDiv?.[String(raw)] ?? (alt ? cDiv?.[alt] : undefined);
           pref = cPref?.[String(raw)] ?? (alt ? cPref?.[alt] : undefined);
         }
@@ -1416,11 +1419,14 @@ export class Simulator {
     if (hit) return hit;
     const order = this.donorsOf(e.id);
     const got = new Map<string, Units>();
+    const cut = new Set<string>();
+    for (const k of Object.keys(this.bcur.land.xmoves ?? {})) if (!k.endsWith(":*")) cut.add(k.slice(0, k.indexOf(":")));
     let missing = false;
     for (const d of order) {
       const g = this.plans.get(d, 1, false, null);
-      // ask for all that's missing at once, not one per run
-      if (!g) missing = true;
+      // ask for all that's missing at once, not one per run (a place cut up by the map's own counties needs
+      // its map file too, to say which unit is in which)
+      if (!g || (cut.has(d) && this.plans.xland && !this.plans.xland(d))) missing = true;
       else got.set(d, g.units);
     }
     if (missing || this.over()) return null;
@@ -1449,7 +1455,7 @@ export class Simulator {
       const keep: number[] = [];
       for (let k = 0; k < units.n; k++) {
         const c = units.county[k];
-        const own = x ? expandedOwner(land, d, coarse || c > -2 ? "*" : -2 - c, k) : unitOwner(map, d, k, c);
+        const own = x ? expandedOwner(land, d, coarse || c > -2 ? "*" : (units.onMap?.county[k] ?? -2 - c), units.onMap?.precinct[k] ?? k) : unitOwner(map, d, k, c);
         if (own === e.id) keep.push(k);
       }
       if (keep.length) parts.push({ state: d, units, keep, ...(units !== fine ? { fine } : {}) });

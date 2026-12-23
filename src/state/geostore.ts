@@ -238,6 +238,31 @@ function keepUnits(id: string, fips: string, raw: RawUnits) {
   const u = decodeUnits(geo, fips, raw);
   if (!u.n) throw new Error("no voting units");
   units.set(id, u);
+  tieToMap(id);
+}
+
+/** Once a place's units and its map file are both in: which county and precinct on the map each unit is in,
+ *  where the two are numbered differently (Canada's provinces, the Philippines and others). */
+function tieToMap(id: string) {
+  const u = units.get(id);
+  const ad = admins.get(id);
+  if (!u || u.onMap || !ad || typeof ad === "string") return;
+  const county = new Int32Array(u.n).fill(-1);
+  const precinct = new Int32Array(u.n).fill(-1);
+  ad.precincts.forEach((pr, pi) => {
+    for (const i of pr.units) if (i >= 0 && i < u.n && precinct[i] < 0) {
+      county[i] = pr.county;
+      precinct[i] = pi;
+    }
+  });
+  let same = true;
+  for (let i = 0; i < u.n; i++) {
+    if (precinct[i] < 0) {
+      county[i] = -2 - u.county[i];
+      precinct[i] = i;
+    } else if (precinct[i] !== i || county[i] !== -2 - u.county[i]) same = false;
+  }
+  if (!same) u.onMap = { county, precinct };
 }
 
 function ensureUnits(id: string) {
@@ -603,6 +628,7 @@ export function getAdmin(id: string): AdminDiv | null {
           precincts,
           countyUnits,
         });
+        tieToMap(id);
         // One notice for the whole batch. A separate update per place (every
         // Mexican state arrives together) re-renders the map enough times to loop.
         bump();
