@@ -222,6 +222,9 @@ test("Britain's 650 constituencies and Germany's 299 elect who they really did",
     const uk = await settle(abroad("uk"));
     const real: Record<string, number> = { "uk-lab": 412, "uk-con": 121, "uk-ld": 72, "uk-snp": 9, "uk-sf": 7, "uk-ref": 5, "uk-dup": 5, "uk-grn": 4, "uk-pc": 4, "uk-sdlp": 2, "uk-all": 1, "uk-uup": 1 };
     for (const [p, n] of Object.entries(real)) assert.ok(Math.abs(seats(uk, p) - n) <= 1, `${p}: ${seats(uk, p)} against ${n}`);
+    // and the count is the country's: Labour's 9.7 million votes, England's among them
+    const lab = uk.counted![uk.parties.findIndex((p) => p.id === "uk-lab")];
+    assert.ok(Math.abs(lab / 9_708_716 - 1) < 0.01, `Labour's votes: ${Math.round(lab)}`);
     // Germany's constituencies alone, by the first votes
     const de = await settle(abroad("de", { system: "fptp", houseSize: 299 }));
     for (const [p, n] of Object.entries({ "de-cdu": 190, "de-afd": 46, "de-spd": 45, "de-gru": 12, "de-lin": 6 })) assert.ok(Math.abs(seats(de, p) - n) <= 2, `${p}: ${seats(de, p)} against ${n}`);

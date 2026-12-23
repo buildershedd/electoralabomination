@@ -2121,12 +2121,14 @@ export class Simulator {
         xtra += xw.own;
         for (const n of xw.take.values()) xtra += n;
       }
-      if (count && !(xtra > 0)) {
+      const cast = this.ballots(e) * tf;
+      // (unless the joined land's own precincts were counted with it, as Cornwall's are in England)
+      const whole = !!count && (!(xtra > 0) || Math.abs(count.counted.reduce((a, v) => a + v, 0) / Math.max(1, cast) - 1) < 0.02);
+      if (count && whole) {
         shares = count.shares;
         anyCounted = true;
         count.counted.forEach((v, j) => (counted[j] += v));
       }
-      const cast = this.ballots(e) * tf;
       popSum += cast;
       shares.forEach((v, j) => (votes[j] += v * cast));
       const { drawer, basis } = this.drawerFor(e, s);
@@ -2240,7 +2242,7 @@ export class Simulator {
         drawerBasis: basis,
         drawn,
         planKey: pKey,
-        ...(count ? { counted: count.counted } : {}),
+        ...(count && whole ? { counted: count.counted } : {}),
         ...(tf !== 1 ? { turnout: tf } : {}),
       });
     }
