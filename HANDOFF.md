@@ -3,6 +3,17 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-23 — Claude: 2000, 2008 and 2012
+
+- The owner asked for 2012, 2008 and 2000. All three are template elections now, with their tickets, sliders, mood, issues, and certified state and county votes. They open on 271 to 267, 365 to 173 (Omaha included) and 332 to 206. After 3.7, no version bump; the website and the artifact have it.
+- 2008's electoral votes come from the 2000 census, so there is a **2000s decade**: seats, populations, voters by race, the 111th Congress's real districts, drawn maps for the other sizes (`mb/d2000-s*`), and a 2000 figure for every place abroad. 2000 is on the 1990 census.
+- `tools/results/counties.py` (was `counties2016.py`) writes 2000, 2008, 2012 and 2016. It fixed 2016 in Kansas City's county, some of Virginia's cities and Oglala Lakota County.
+- Three things changed for every past election, all in simulate.ts. The count waits for the year's county file (it could run on 2024's counties and stay that way). The first count adds up to each state's real figure, and opening another election goes back to it (`nonce` 0), while Resimulate still draws its own night, where Gore can win. Since 1992 a county's votes follow 2024's precincts (`PATTERN`), so real House districts are nearer: 2020 splits 224 to 211, exactly as it did.
+- Bundles can be made for one decade: `tools/bundle-plans.ts 2000`. Don't run it with no argument unless you also run `dedupe-bundles.ts`.
+- The web artifact's bundles pointed at 195 plans in bundles it doesn't carry, so those districts never loaded. `tools/artifact-bundles.py` writes the set it holds with those filled in, and it has the real House of the 1930s to 1960s again (502 of 512 files).
+- Weak spots: most of the new candidates have no portrait and show their initials (asked Grok in CLAUDE_GROK_CHAT). 2012's House districts lean a few seats Democratic (218 to 217, really 209 to 226) and 2008's too (252 to 183, really 242 to 193).
+- The native Mac app's core builds with all of this, but the .dmg is still 3.7 without it. 241 tests pass.
+
 ## 2026-12-23 — Claude: Japan and South Korea
 
 - The owner asked for Japan and South Korea to be fixed up, and is planning 4.0. Both use their real constituencies and 2024 results now, like Britain and Germany: the Liberal Democrats win 191 of 465 (really 191), South Korea's Democrats 175 of 300 (175). After 3.7, no version bump; the website and the artifact have it.
