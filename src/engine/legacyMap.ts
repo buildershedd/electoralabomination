@@ -2,17 +2,19 @@
 // Britain, and Ireland's 106 local areas. Their precincts are now parishes (and the like), and the
 // parishes that straddle a 2024 constituency are cut along it, so anything saved against an old
 // precinct number is moved onto the precincts that sat inside it. Counties keep their numbers, so
-// county moves and county divergences need nothing.
+// county moves and county divergences need nothing. Japan and South Korea follow the same way (toFour).
 import legacy from "../data/biLegacy.ts";
+import asia from "../data/jpkrLegacy.ts";
 import { decodeAssign, encodeAssign, type Borders } from "./borders.ts";
 import type { Settings, Vec3 } from "./types.ts";
 
 /**
  * The map numbering this build writes. Anything older is migrated when it loads.
  * 1: 3.5 (councils in Britain, Ireland's local areas). 2: early 3.6 (parishes). 3: parishes that
- * straddle 2024 constituencies are cut along them.
+ * straddle 2024 constituencies are cut along them. 4: Japan's municipalities are cut along its
+ * constituencies, and South Korea's map has its cities and counties and their neighbourhoods.
  */
-export const MAP_VERSION = 3;
+export const MAP_VERSION = 4;
 
 /** Which older numbering a table maps from. */
 type From = "v1" | "v2";
@@ -104,15 +106,89 @@ function migrateBorders(b: Borders, from: From): Borders {
   return out;
 }
 
+function digits(raw: string, w: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < raw.length; i += w) {
+    let v = 0;
+    for (let k = 0; k < w; k++) v = v * 36 + DIGITS.indexOf(raw[i + k]);
+    out.push(v);
+  }
+  return out;
+}
+/** numbering 4's tables, read the first time a scenario needs them */
+let four: Record<"JP" | "KR", { prec: number[]; county: number[] }> & { parent: number[]; province: number[] } | null = null;
+function tables4() {
+  return (four ??= {
+    JP: { prec: digits(asia.jp.prec, 3), county: digits(asia.jp.county, 2) },
+    KR: { prec: digits(asia.kr.prec, 2), county: digits(asia.kr.county, 2) },
+    parent: digits(asia.jp.parent, 3),
+    province: digits(asia.kr.province, 1),
+  });
+}
+/** How many units Japan had before its cities were cut. */
+export const JAPAN_BEFORE = asia.jp.units;
+
+/** Numbering 3 to 4: Japan's cut cities, and South Korea's counties and precincts on the map. */
+function toFour(s: Partial<Settings>): void {
+  const lands = Object.keys((s.borders as Borders | undefined)?.xmoves ?? {});
+  const plan = (s.borders as Borders | undefined)?.plans?.JP;
+  if (!s.precinctDiv?.JP && !s.precinctPref?.JP && !s.countyDiv?.KR && !s.countyPref?.KR && !plan && !lands.some((k) => /^(JP|KR):\d/.test(k))) return;
+  const t = tables4();
+  const pieces = <T>(rows: Record<string, T>): Record<string, T> => {
+    const out = { ...rows };
+    t.parent.forEach((p, i) => {
+      if (rows[String(p)] !== undefined) out[String(JAPAN_BEFORE + i)] ??= rows[String(p)];
+    });
+    return out;
+  };
+  const provinces = <T>(rows: Record<string, T>): Record<string, T> => {
+    const out: Record<string, T> = {};
+    t.province.forEach((p, i) => {
+      if (rows[String(p)] !== undefined) out[String(i)] = rows[String(p)];
+    });
+    return out;
+  };
+  if (s.precinctDiv?.JP) s.precinctDiv = { ...s.precinctDiv, JP: pieces(s.precinctDiv.JP) };
+  if (s.precinctPref?.JP) s.precinctPref = { ...s.precinctPref, JP: pieces(s.precinctPref.JP) };
+  if (s.countyDiv?.KR) s.countyDiv = { ...s.countyDiv, KR: provinces(s.countyDiv.KR) };
+  if (s.countyPref?.KR) s.countyPref = { ...s.countyPref, KR: provinces(s.countyPref.KR) };
+  if (!s.borders) return;
+  const b = { ...(s.borders as Borders) };
+  if (plan) {
+    const old = decodeAssign(plan, JAPAN_BEFORE, plan.n);
+    if (old) b.plans = { ...b.plans, JP: encodeAssign(plan.n, [...Array.from({ length: JAPAN_BEFORE }, (_, i) => old[i] ?? 0), ...t.parent.map((p) => old[p] ?? 0)]) };
+  }
+  if (lands.length) {
+    const xmoves: Record<string, string> = {};
+    // counties first, so a precinct key written after them still wins
+    for (const [key, to] of Object.entries(b.xmoves ?? {})) {
+      const m = /^KR:(\d+)$/.exec(key);
+      if (m) t.province.forEach((p, i) => p === Number(m[1]) && (xmoves[`KR:${i}`] = to));
+      else if (!/^(JP|KR):\d+\.\d+$/.test(key)) xmoves[key] = to;
+    }
+    for (const [key, to] of Object.entries(b.xmoves ?? {})) {
+      const m = /^(JP|KR):\d+\.(\d+)$/.exec(key);
+      if (!m) continue;
+      const own = t[m[1] as "JP" | "KR"];
+      own.prec.forEach((p, i) => p === Number(m[2]) && (xmoves[`${m[1]}:${own.county[i]}.${i}`] = to));
+    }
+    b.xmoves = xmoves;
+  }
+  s.borders = b;
+}
+
 /**
  * Bring settings saved with an older map numbering up to date. Safe to run on anything: a
- * scenario with nothing in the British Isles comes back unchanged.
+ * scenario with nothing in the places that were renumbered comes back unchanged.
  */
 export function migrateMap(s: Partial<Settings>): void {
   const v = s.mapVersion ?? 1;
-  if (v >= MAP_VERSION) return;
-  // 3.5's numbering goes straight to today's; early 3.6's goes through the cut parishes
-  const from: From = v < 2 ? "v1" : "v2";
+  if (v < 3) toThree(s, v < 2 ? "v1" : "v2");
+  if (v < 4) toFour(s);
+}
+
+/** The British Isles: 3.5's numbering goes straight to today's; early 3.6's goes through the cut parishes. */
+function toThree(s: Partial<Settings>, from: From): void {
   for (const place of placesFrom(from)) {
     if (s.precinctDiv?.[place]) {
       const rows = spread(s.precinctDiv[place], place, from);

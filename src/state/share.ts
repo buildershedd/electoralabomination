@@ -265,7 +265,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.districtPref && Object.keys(s.districtPref).length) put("districtPref", s.districtPref);
 
   // what's numbered by precinct says which numbering it uses, so an old link can be told apart
-  if (s.mapVersion && (s.precinctDiv || s.precinctPref || s.borders?.xmoves || s.borders?.plans)) put("mapVersion", s.mapVersion);
+  if (s.mapVersion && (s.precinctDiv || s.precinctPref || s.countyDiv?.KR || s.countyPref?.KR || s.borders?.xmoves || s.borders?.plans)) put("mapVersion", s.mapVersion);
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
   if (s.tickets && Object.keys(s.tickets).length) put("tickets", packTickets(s.tickets, presetTickets(s.year)));
   if (s.leaders && Object.keys(s.leaders).length) put("leaders", packTickets(s.leaders, templateLeaders(template ?? "") ?? {}));

@@ -732,26 +732,37 @@ export function getWorldRoads(): WorldRoad[] | null {
 // ── 3.6 Britain's 2024 constituencies (public/w/ukwk.json): each precinct's constituency ──
 // `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland);
 // `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
-let ukwk: { count: Map<string, number>; assign: Map<string, number[]>; nation: Map<string, number[]> } | null = null;
+interface RealSeats {
+  count: Map<string, number>;
+  assign: Map<string, number[]>;
+  nation: Map<string, number[]>;
+  /** each place's constituencies by name, in its own order */
+  names: Map<string, string[]>;
+}
+let ukwk: RealSeats | null = null;
 let ukwkState: "" | "loading" | "failed" = "";
 export function getRealUK(): typeof ukwk {
   if (ukwk || ukwkState) return ukwk;
   ukwkState = "loading";
   dataFetch("w/ukwk.json")
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((t: { assign: Record<string, number[]> }) => {
+    .then((t: { names: Record<string, string[]>; assign: Record<string, number[]> }) => {
       const count = new Map<string, number>();
       const assign = new Map<string, number[]>();
       const nation = new Map<string, number[]>();
+      const names = new Map<string, string[]>();
       for (const [id, a] of Object.entries(t.assign)) {
         const local = new Map<number, number>();
         assign.set(id, a.map((c) => local.get(c) ?? local.set(c, local.size).get(c)!));
         nation.set(id, a);
         count.set(id, local.size);
+        // (England's go on into Cornwall's, as the two are counted together)
+        const all = id === "EN" ? new Set([...a, ...(t.assign.CW ?? [])]) : local.keys();
+        names.set(id, [...all].map((c) => (t.names[id] ?? t.names.EN)[c]));
       }
       // England's constituencies run into Cornwall: England counts them together
       count.set("EN", new Set([...(t.assign.EN ?? []), ...(t.assign.CW ?? [])]).size);
-      ukwk = { count, assign, nation };
+      ukwk = { count, assign, nation, names };
       ukwkState = "";
       emit({ version: snap.version + 1 });
     })
@@ -762,7 +773,7 @@ export function getRealUK(): typeof ukwk {
 }
 
 // ── 3.6 Germany's real constituencies (public/w/dewk.json): each precinct's constituency ──
-let dewk: { count: Map<string, number>; assign: Map<string, number[]>; nation: Map<string, number[]> } | null = null;
+let dewk: RealSeats | null = null;
 let dewkState: "" | "loading" | "failed" = "";
 /** Germany's constituencies by state, loading them the first time they're asked for. */
 export function getRealDE(): typeof dewk {
@@ -770,17 +781,19 @@ export function getRealDE(): typeof dewk {
   dewkState = "loading";
   dataFetch("w/dewk.json")
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((t: { assign: Record<string, number[]> }) => {
+    .then((t: { names: string[]; assign: Record<string, number[]> }) => {
       const count = new Map<string, number>();
       const assign = new Map<string, number[]>();
+      const names = new Map<string, string[]>();
       for (const [id, a] of Object.entries(t.assign)) {
         // the constituencies are numbered across Germany: renumber them 0… within each state
         const local = new Map<number, number>();
         const mine = a.map((c) => local.get(c) ?? local.set(c, local.size).get(c)!);
         assign.set(id, mine);
         count.set(id, local.size);
+        names.set(id, [...local.keys()].map((c) => t.names[c]));
       }
-      dewk = { count, assign, nation: new Map(Object.entries(t.assign)) };
+      dewk = { count, assign, nation: new Map(Object.entries(t.assign)), names };
       dewkState = "";
       emit({ version: snap.version + 1 });
     })
@@ -789,10 +802,46 @@ export function getRealDE(): typeof dewk {
     });
   return null;
 }
-const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
-/** both countries' real constituencies, as the simulator asks for them */
-export const constituencies = {
-  count: (id: string) => (id.startsWith("DE") ? (getRealDE()?.count.get(id) ?? 0) : UK_PLACES.has(id) ? (getRealUK()?.count.get(id) ?? 0) : 0),
-  assign: (id: string) => (id.startsWith("DE") ? (getRealDE()?.assign.get(id) ?? null) : UK_PLACES.has(id) ? (getRealUK()?.assign.get(id) ?? null) : null),
-  nation: (id: string) => (id.startsWith("DE") ? (getRealDE()?.nation.get(id) ?? null) : UK_PLACES.has(id) ? (getRealUK()?.nation.get(id) ?? null) : null),
+// ── 3.7.1 Japan's and South Korea's real constituencies (public/w/jpwk.json, krwk.json); each is one place ──
+interface Seats1 {
+  count: number;
+  assign: number[];
+  names: string[];
+  /** as they're written there */
+  own: string[];
+}
+const single: Record<string, { file: string; lang: string; got: Seats1 | null; state: "" | "loading" | "failed" }> = {
+  JP: { file: "jpwk", lang: "ja", got: null, state: "" },
+  KR: { file: "krwk", lang: "ko", got: null, state: "" },
 };
+/** Japan's 289 or South Korea's 254 constituencies, loading them the first time they're asked for. */
+export function getRealSingle(id: string): Seats1 | null {
+  const c = single[id];
+  if (!c || c.got || c.state) return c?.got ?? null;
+  c.state = "loading";
+  dataFetch(`w/${c.file}.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((t: { names: string[]; own: string[]; assign: Record<string, number[]> }) => {
+      c.got = { count: t.names.length, assign: t.assign[id], names: t.names, own: t.own };
+      c.state = "";
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => {
+      c.state = "failed";
+    });
+  return null;
+}
+const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
+const realOf = (id: string) => (id.startsWith("DE") ? getRealDE() : UK_PLACES.has(id) ? getRealUK() : null);
+/** the real constituencies of the countries that have them, as the simulator asks for them */
+export const constituencies = {
+  count: (id: string) => (single[id] ? (getRealSingle(id)?.count ?? 0) : (realOf(id)?.count.get(id) ?? 0)),
+  assign: (id: string) => (single[id] ? (getRealSingle(id)?.assign ?? null) : (realOf(id)?.assign.get(id) ?? null)),
+  nation: (id: string) => (single[id] ? (getRealSingle(id)?.assign ?? null) : (realOf(id)?.nation.get(id) ?? null)),
+};
+/** A place's real constituencies by name (Japan's and South Korea's as they're written there, for readers of the language). */
+export function realSeatNames(id: string, lang: string): string[] | null {
+  const c = single[id];
+  if (c) return (lang === c.lang ? getRealSingle(id)?.own : getRealSingle(id)?.names) ?? null;
+  return realOf(id)?.names.get(id) ?? null;
+}

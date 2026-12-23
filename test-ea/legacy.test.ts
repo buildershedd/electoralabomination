@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { packSettings, unpackSettings } from "../src/state/share.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
-import { MAP_VERSION, migrateMap, oldUnitCount, precinctCounty, RENUMBERED, successors } from "../src/engine/legacyMap.ts";
+import { JAPAN_BEFORE, MAP_VERSION, migrateMap, oldUnitCount, precinctCounty, RENUMBERED, successors } from "../src/engine/legacyMap.ts";
 import { decodeAssign, encodeAssign } from "../src/engine/borders.ts";
 import type { Settings } from "../src/engine/types.ts";
 
@@ -118,4 +118,63 @@ test("UK constituencies: every one of the 650 holds precincts, and each precinct
   }
   const total = Object.entries(held).reduce((n, [k, set]) => (assert.equal(set.size, uk.names[k].length, k), n + set.size), 0);
   assert.equal(total, 650);
+});
+
+test("legacy: Japan's cut cities keep what was set on them, by precinct, on the map and in a drawn plan", () => {
+  const now = units("JP") as unknown as { c: string[]; n: string[]; u: number[][] };
+  assert.ok(now.u.length > JAPAN_BEFORE);
+  const whole = now.n.findIndex((n) => n.startsWith("Yokohama ("));
+  const pieces = now.n.map((n, i) => (n.startsWith("Yokohama (") ? i : -1)).filter((i) => i >= 0);
+  assert.ok(whole >= 0 && whole < JAPAN_BEFORE && pieces.length > 5, "Yokohama is several constituencies");
+  const old = Array.from({ length: JAPAN_BEFORE }, (_, i) => (i === whole ? 1 : 0));
+  const s: Partial<Settings> = { mapVersion: 3, precinctDiv: { JP: { [whole]: { D: 4 } } }, borders: { moves: {}, added: [], removed: [], plans: { JP: encodeAssign(2, old) } } };
+  migrateMap(s);
+  assert.deepEqual(Object.keys(s.precinctDiv!.JP).map(Number).sort((a, b) => a - b), pieces);
+  const plan = decodeAssign(s.borders!.plans!.JP, now.u.length, 2)!;
+  assert.deepEqual(Array.from(plan).flatMap((d, i) => (d === 1 ? [i] : [])), pieces);
+});
+
+test("legacy: South Korea's old provinces and districts become the counties and neighbourhoods inside", () => {
+  const now = units("KR");
+  const s: Partial<Settings> = { mapVersion: 3, countyDiv: { KR: { 11: { D: 2 } } }, borders: { moves: {}, added: [], removed: [], xmoves: { "KR:10": "JP", "KR:0.0": "KP", "KR:*": "KR", "ON:2": "QC" } } };
+  migrateMap(s);
+  // Seoul (the 12th province in the old file) is 25 districts
+  const seoul = Object.keys(s.countyDiv!.KR).map(Number);
+  assert.equal(seoul.length, 25);
+  assert.ok(seoul.some((c) => now.c[c] === "Jongno-gu"));
+  const x = s.borders!.xmoves!;
+  assert.equal(x["ON:2"], "QC");
+  assert.equal(x["KR:*"], "KR");
+  // Jeju: two cities
+  assert.deepEqual(Object.keys(x).filter((k) => x[k] === "JP").map((k) => now.c[Number(k.slice(3))]).sort(), ["Jeju-si", "Seogwipo-si"]);
+  // Sokcho: its neighbourhoods, each under its county
+  const sokcho = Object.keys(x).filter((k) => x[k] === "KP");
+  assert.ok(sokcho.length > 3);
+  for (const k of sokcho) {
+    const [c, i] = k.slice(3).split(".").map(Number);
+    assert.equal(now.u[i][7], c);
+  }
+  // a county lean on today's map says so in a link, so it isn't taken for a province
+  const packed = packSettings({ ...DEFAULT_SETTINGS, mapVersion: MAP_VERSION, countyDiv: { KR: { 11: { D: 2 } } } } as Settings);
+  const back = unpackSettings(packed);
+  migrateMap(back);
+  assert.deepEqual(back.countyDiv, { KR: { 11: { D: 2 } } });
+});
+
+test("Japan's and South Korea's map files agree with their units", () => {
+  for (const id of ["JP", "KR"]) {
+    const p = units(id);
+    const x = JSON.parse(readFileSync(new URL(`../public/xd/${id}.json`, import.meta.url), "utf8")) as { c: [string, number[][]][]; p: [string, number, string, number[][], number[]][] };
+    const wk = JSON.parse(readFileSync(new URL(`../public/w/${id.toLowerCase()}wk.json`, import.meta.url), "utf8")) as { names: string[]; assign: Record<string, number[]> };
+    assert.deepEqual(x.c.map((c) => c[0]), p.c);
+    assert.ok(x.c.every((c) => c[1].length > 0));
+    assert.equal(x.p.length, p.u.length);
+    x.p.forEach((r, i) => assert.ok(r[4].length === 1 && r[4][0] === i && r[1] === p.u[i][7] && r[3].length > 0, `${id} ${r[0]}`));
+    assert.equal(wk.assign[id].length, p.u.length);
+    // every constituency has land, and near enough the people it should
+    const people = wk.names.map(() => 0);
+    wk.assign[id].forEach((c, i) => (people[c] += p.u[i][3]));
+    const mean = people.reduce((a, b) => a + b, 0) / people.length;
+    assert.ok(people.every((v) => v > mean * 0.55 && v < mean * 1.5), `${id}: ${Math.min(...people)}–${Math.max(...people)} round ${Math.round(mean)}`);
+  }
 });

@@ -1593,8 +1593,8 @@ export class Simulator {
   }
 
   /** The hand-drawn map for a place, as a plan on these units (null: none, or it no longer fits). */
-  /** 3.6: real constituencies (Germany's and Britain's, under their templates): each precinct's
-   *  constituency, per place (`nation`: Britain's numbered across the nation, for joined places). */
+  /** 3.6: real constituencies (Britain's, Germany's, Japan's and South Korea's, under their templates): each
+   *  precinct's constituency, per place (`nation`: numbered across the nation, for joined places). */
   realDistricts: { count(id: string): number; assign(id: string): ArrayLike<number> | null; nation?(id: string): ArrayLike<number> | null } | null = null;
   /** The UK template on the UK map at 650 seats, as drawn by the template (not by hand): the real constituencies. */
   private ukReal(s: Settings): boolean {
@@ -1605,9 +1605,87 @@ export class Simulator {
     const size = Math.round(s.houseSize);
     return s.gov === "de" && s.chamber === "house" && mapRegion(s) === "de" && !!this.realDistricts && (s.system === "fptp" ? size === 299 : size === 598 || size === 630);
   }
+  /** Japan or South Korea under its own template: its single-member districts are the real ones. */
+  private homeReal(e: EntityDef): boolean {
+    return (this.tpl === "jp" && e.id === "JP") || (this.tpl === "kr" && e.id === "KR");
+  }
+  private blockShares = new Map<string, Float64Array[]>();
+  /**
+   * The list seats of a country that shares them out block by block (Japan's eleven), each block's by its own
+   * vote. Null where the template has no blocks or this isn't its home as it really is.
+   */
+  private byBlock(e: EntityDef, s: Settings, shares: number[], n: number, lists: (sh: number[]) => number[], bar: number): number[] | null {
+    const blocks = this.tpl ? ABROAD[this.tpl].blocks : undefined;
+    const table = this.tpl ? SEATS[this.tpl] : undefined;
+    if (!blocks || !table || !this.homeReal(e) || this.edited(e) || s.chamber !== "house") return null;
+    const P = s.parties.length;
+    const at = new Map<number, number>();
+    blocks.forEach((b, i) => b.of.forEach((c) => at.set(c, i)));
+    const got = blocks.map(() => new Array<number>(P).fill(0));
+    const count = this.counts.get(this.countKey(e));
+    const seat = this.realDistricts?.nation?.(e.id);
+    if (count && seat && count.P === P && seat.length === count.units.n && count.shares === shares) {
+      for (let k = 0; k < seat.length; k++) {
+        const row = got[at.get(seat[k]) ?? 0];
+        for (let j = 0; j < P; j++) row[j] += count.votes[k * P + j];
+      }
+    } else {
+      // not counted by precinct: each block as far from the country as it really was
+      let real = this.blockShares.get(this.tpl!);
+      if (!real) {
+        const m = table.ids.length;
+        const rows = table.votes[e.id];
+        real = [...blocks.map((b) => b.of), rows.map((_, i) => i)].map((of) => {
+          const v = new Float64Array(m);
+          let w = 0;
+          for (const c of of) {
+            for (let j = 0; j < m; j++) v[j] += rows[c][j] * rows[c][m];
+            w += rows[c][m];
+          }
+          return v.map((x) => x / w);
+        });
+        this.blockShares.set(this.tpl!, real);
+      }
+      const all = real[blocks.length];
+      got.forEach((row, i) => {
+        for (let j = 0; j < P; j++) {
+          const q = table.ids.indexOf(s.parties[j].id);
+          row[j] = shares[j] * (q >= 0 && all[q] > 0 ? real![i][q] / all[q] : 1);
+        }
+      });
+    }
+    const size = blocks.reduce((a, b) => a + b.seats, 0);
+    const each = size === n ? blocks.map((b) => b.seats) : proportional(blocks.map((b) => b.seats), n, "sainte-lague", 0);
+    const out = new Array<number>(P).fill(0);
+    got.forEach((row, i) => {
+      const tot = row.reduce((a, v) => a + v, 0);
+      if (tot > 0) proportional(lists(row.map((v) => (v / tot) * 100)), each[i], s.prFormula, bar).forEach((v, j) => (out[j] += v));
+    });
+    return out;
+  }
+  /**
+   * South Korea's 46 list seats, half linked to the constituencies since 2020: a party over the threshold is
+   * due half of what its list vote would earn it of the whole Assembly beyond the constituencies it won, scaled
+   * to the seats there are. The big parties run their lists as separate satellite parties, so what they won in
+   * the constituencies isn't counted against them. Null anywhere else, or by another formula.
+   */
+  private halfLinked(e: EntityDef, s: Settings, shares: number[], direct: number[], n: number, lists: (sh: number[]) => number[]): number[] | null {
+    if (this.tpl !== "kr" || !this.homeReal(e) || this.edited(e) || s.chamber !== "house" || s.prFormula !== "hare" || n <= 0) return null;
+    const v = lists(shares);
+    const all = v.reduce((a, x) => a + x, 0);
+    if (!(all > 0)) return null;
+    const big = 5; // constituencies that make a party one of those the seats are shared among, whatever its vote
+    const outside = direct.reduce((a, d, j) => a + (v[j] > 0 || d >= big ? 0 : d), 0);
+    const pot = n + direct.reduce((a, d) => a + d, 0) - outside;
+    const due = v.map((x, j) => (x > 0 ? Math.max(0, Math.round(((x / all) * pot - (direct[j] >= big ? 0 : direct[j])) / 2)) : 0));
+    const sum = due.reduce((a, x) => a + x, 0);
+    if (sum >= n) return proportional(due, n, "hare", 0);
+    const rest = proportional(v, n - sum, "hare", 0);
+    return due.map((x, j) => x + rest[j]);
+  }
   private realPlans = new Map<string, { plan: Plan; units: Units }>();
   private realPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | null {
-    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s);
+    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s) || this.homeReal(e);
     if (!on || !this.realDistricts || this.realDistricts.count(e.id) !== n || n < 2) return null;
     const raw = this.plans?.loaded?.(e.id);
     const a = this.realDistricts.assign(e.id);
@@ -1622,7 +1700,7 @@ export class Simulator {
     plan.pDist.set(assign);
     plan.dPop = new Float64Array(n);
     for (let i = 0; i < raw.n; i++) plan.dPop[assign[i]] += raw.pop[i];
-    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "uk" ? "uk" : "de" };
+    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "de" ? "de" : "uk" };
     const out = { plan, units: raw };
     this.realPlans.set(key, out);
     return out;
@@ -2206,7 +2284,7 @@ export class Simulator {
           fromDistricts(nd);
           if (s.system === "parallel") {
             if (together) pool.push({ i: results.length, direct: seats, seats: n, cast });
-            const l = proportional(lists(shares), n - nd, s.prFormula, bar);
+            const l = this.byBlock(e, s, shares, n - nd, lists, bar) ?? this.halfLinked(e, s, shares, seats, n - nd, lists) ?? proportional(lists(shares), n - nd, s.prFormula, bar);
             listSeats = l;
             seats = seats.map((d, j) => d + l[j]);
           } else {

@@ -8,7 +8,7 @@ import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
 import { PRES_TEMPLATES, templateSettings } from "../src/data/eras.ts";
 import { US_RESULTS } from "../src/data/usResults.ts";
-import { ABROAD } from "../src/data/abroad.ts";
+import { ABROAD, SEATS } from "../src/data/abroad.ts";
 import { TEMPLATES } from "../src/data/templates.ts";
 import { withTickets, emptyTicket } from "../src/engine/tickets.ts";
 import { slateSettings, startsFrom } from "../src/state/slate.ts";
@@ -184,7 +184,7 @@ test("a preset's candidates come with their sliders, survive a link, and old lin
   assert.ok(Math.abs(two(run(old)) - two(run(past(1932)))) < 1e-6);
 });
 
-test("Britain's 650 constituencies and Germany's 299 elect who they really did", { skip: !existsSync(pub("w/ukwk.json")) }, async () => {
+test("Britain's, Germany's, Japan's and South Korea's constituencies elect who they really did", { skip: !existsSync(pub("w/ukwk.json")) }, async () => {
   // the page's own loader, reading the data files from disk
   const g = globalThis as Record<string, unknown>;
   const kept = { fetch: g.fetch, document: g.document, location: g.location };
@@ -209,6 +209,7 @@ test("Britain's 650 constituencies and Germany's 299 elect who they really did",
         left.forEach((id) => gs.ensurePlace(id));
         gs.constituencies.count("EN");
         gs.constituencies.count("DE-BY");
+        for (const id of ["JP", "KR"]) if (places.includes(id)) gs.constituencies.count(id);
         if (!left.length && k > 5) break;
         await wait();
       }
@@ -228,6 +229,26 @@ test("Britain's 650 constituencies and Germany's 299 elect who they really did",
     // Germany's constituencies alone, by the first votes
     const de = await settle(abroad("de", { system: "fptp", houseSize: 299 }));
     for (const [p, n] of Object.entries({ "de-cdu": 190, "de-afd": 46, "de-spd": 45, "de-gru": 12, "de-lin": 6 })) assert.ok(Math.abs(seats(de, p) - n) <= 2, `${p}: ${seats(de, p)} against ${n}`);
+    // Japan: 289 constituencies, and the lists of eleven blocks (one party's lists ran out of names in 2024, so others got three of its seats)
+    const jp = await settle(abroad("jp"));
+    assert.equal(jp.totalSeats, 465);
+    for (const [p, n] of Object.entries({ "jp-ldp": 191, "jp-cdp": 148, "jp-ishin": 38, "jp-dpfp": 28, "jp-kom": 24, "jp-reiwa": 9, "jp-jcp": 8, "jp-sansei": 3 })) assert.ok(Math.abs(seats(jp, p) - n) <= 3, `${p}: ${seats(jp, p)} against ${n}`);
+    // South Korea: 254 constituencies, and 46 list seats half linked to them
+    const kr = await settle(abroad("kr"));
+    assert.equal(kr.totalSeats, 300);
+    for (const [p, n] of Object.entries({ "kr-dpk": 175, "kr-ppp": 108, "kr-rkp": 12, "kr-ref": 3, "kr-prog": 1 })) assert.ok(Math.abs(seats(kr, p) - n) <= 1, `${p}: ${seats(kr, p)} against ${n}`);
+    // each constituency by its own vote, not only the totals
+    for (const [r, id, tpl] of [[jp, "JP", "jp"], [kr, "KR", "kr"]] as const) {
+      const { ids, local } = SEATS[tpl];
+      const rows = local![id];
+      const list = r.entities.find((e) => e.id === id)!.districts!;
+      assert.equal(list.length, rows.length);
+      const wrong = rows.filter((row, c) => {
+        const shares = row.slice(0, ids.length);
+        return r.parties[list[c].winner]?.id !== ids[shares.indexOf(Math.max(...shares))];
+      }).length;
+      assert.ok(wrong <= 1, `${id}: ${wrong} constituencies went to the wrong party`);
+    }
   } finally {
     Object.assign(g, kept);
   }
