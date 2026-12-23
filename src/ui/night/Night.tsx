@@ -33,6 +33,7 @@ import { laugh, laughFor, warmLaughs } from "./laugh.ts";
 import { loadMystery, revealMystery } from "../../state/mystery.ts";
 import { loadLive } from "../live/live.ts";
 import { registerResettable } from "../../state/store.ts";
+import { seatName } from "../seatNames.ts";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -242,8 +243,12 @@ function NightView() {
   const night = useMemo(() => buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
   const names = useNames(settings, run.parties);
   const placeName = useMemo(() => {
-    const byId = new Map(run.entities.map((e) => [e.id, e.name]));
-    return (c: Contest) => (c.district === null ? (byId.get(c.place) ?? c.place) : t("nb.district", { state: byId.get(c.place) ?? c.place, n: c.district + 1 }));
+    const byId = new Map(run.entities.map((e) => [e.id, e]));
+    return (c: Contest) => {
+      const e = byId.get(c.place);
+      const name = e?.name ?? c.place;
+      return c.district === null ? name : (seatName(e, c.district) ?? t("nb.district", { state: name, n: c.district + 1 }));
+    };
   }, [run]);
   const prior = useMemo(() => {
     const iD = run.parties.findIndex((p) => p.id === "D");

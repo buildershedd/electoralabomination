@@ -33,6 +33,7 @@ import { fadeColor, inkA, vgaPair, type Theme } from "../theme/themes.ts";
 import { mesh } from "../engine/topojson.ts";
 import { unitOwner, expandedOwner, type BorderMap } from "../engine/borders.ts";
 import { splitStateLines } from "../engine/splitlines.ts";
+import { seatName } from "./seatNames.ts";
 
 export type Layer = "states" | "counties" | "districts";
 /** Canada's provinces and territories: their units carry real poll results (2021) */
@@ -1162,7 +1163,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
         const comps = settings.advanced && plan && units ? sim.planComps(plan, units) : null;
         return dr ? (
           <>
-            <DistrictTip name={`${sel.name} ${fmt(k + 1)}`} dr={dr} parties={run.parties} pop={plan?.dPop[k]} />
+            <DistrictTip name={`${sel.name} ${fmt(k + 1)}`} seat={seatName(sel, k)} dr={dr} parties={run.parties} pop={plan?.dPop[k]} />
             {comps && <Makeup comp={comps.subarray(k * NCAT, k * NCAT + NCAT)} />}
           </>
         ) : null;
@@ -1290,7 +1291,7 @@ export default function GeoMap({ layer }: { layer: Layer }) {
     if (!selected && layer === "districts" && districtsAvailable(run)) {
       const it = baseLayer.index[id];
       if (!it) return null;
-      return <DistrictTip name={`${it.e.name} ${fmt(it.d + 1)}`} dr={it.e.districts![it.d]} parties={run.parties} />;
+      return <DistrictTip name={`${it.e.name} ${fmt(it.d + 1)}`} seat={seatName(it.e, it.d)} dr={it.e.districts![it.d]} parties={run.parties} />;
     }
     const c = geo.counties[id];
     const e = c && byId.get(ownerOf(id));
@@ -1524,11 +1525,11 @@ export default function GeoMap({ layer }: { layer: Layer }) {
 
 const ax = (v: number) => `${v > 0.05 ? "+" : v < -0.05 ? "−" : ""}${num(Math.abs(v))}`;
 
-export function DistrictTip({ name, dr, parties, pop }: { name: string; dr: { winner: number; margin: number; shares: number[]; votes?: number[]; pos?: number[] }; parties: PartyDef[]; pop?: number }) {
+export function DistrictTip({ name, seat, dr, parties, pop }: { name: string; /** a real constituency's own name */ seat?: string | null; dr: { winner: number; margin: number; shares: number[]; votes?: number[]; pos?: number[] }; parties: PartyDef[]; pop?: number }) {
   const th = useTheme();
   return (
     <>
-      <b>{t("gm.district", { name })}</b>
+      <b>{seat ?? t("gm.district", { name })}</b>
       <span>{dr.winner >= 0 ? t("gm.by", { party: parties[dr.winner].short, m: num(dr.margin * 100) }) : t("gm.noWinner")}</span>
       {pop !== undefined && <span>{t("gm.people", { n: pop })}</span>}
       {dr.votes && <span>{t("gm.ballots", { n: dr.votes.reduce((a, b) => a + b, 0) })}</span>}

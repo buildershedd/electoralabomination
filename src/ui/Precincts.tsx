@@ -10,6 +10,7 @@ import { sim, RunCtx } from "./context.ts";
 import { ENTITIES } from "../data/base.ts";
 import { num, pct, signed } from "./util.ts";
 import { t } from "../i18n/core.ts";
+import { seatName } from "./seatNames.ts";
 
 const AXES = [
   { k: 0, name: "axis.economy" },
@@ -359,7 +360,7 @@ export default function Precincts({ place, shares }: { place: string; shares: nu
             {entity.districts.map((_, i) => (
               <li key={i}>
                 <button type="button" className={districtOn === i ? "on" : ""} aria-pressed={districtOn === i} onClick={() => setUi({ focus: { kind: "district", n: i }, view: "districts", hover: i })}>
-                  {t("bd.district", { n: i + 1 })}
+                  {seatName(entity, i) ?? t("bd.district", { n: i + 1 })}
                   {s.districtDiv?.[place]?.[String(i)] || s.districtPref?.[place]?.[String(i)] ? " ·" : ""}
                 </button>
               </li>
@@ -367,7 +368,7 @@ export default function Precincts({ place, shares }: { place: string; shares: nu
           </ul>
           {districtOn !== null && (
             <>
-              <p className="px-picked">{t("bd.district", { n: districtOn + 1 })}</p>
+              <p className="px-picked">{seatName(entity, districtOn) ?? t("bd.district", { n: districtOn + 1 })}</p>
               <LevelEditor
                 place={place}
                 idx={String(districtOn)}

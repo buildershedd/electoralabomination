@@ -13,10 +13,11 @@ import IdeologyChart from "./IdeologyChart.tsx";
 import { getPlan, getUnits, useGeo } from "../state/geostore.ts";
 import { ENTITIES } from "../data/base.ts";
 import Precincts from "./Precincts.tsx";
+import { seatName } from "./seatNames.ts";
 
 const EXPANDED = new Set(ENTITIES.filter((x) => x.kind === "expanded").map((x) => x.id));
 
-function Ladder({ districts, parties, drawn }: { districts: DistrictResult[]; parties: PartyDef[]; drawn: boolean }) {
+function Ladder({ districts, parties, drawn, seat }: { districts: DistrictResult[]; parties: PartyDef[]; drawn: boolean; /** a real constituency's name */ seat: (i: number) => string | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const dark = useDark();
   const [tip, setTip] = useState<{ x: number; y: number; i: number } | null>(null);
@@ -118,7 +119,7 @@ function Ladder({ districts, parties, drawn }: { districts: DistrictResult[]; pa
       />
       {tip && d && (
         <div className="tip" style={{ left: Math.min(tip.x + 12, layout.current.W - 200), top: tip.y + 14 }}>
-          <b>{t("sp.districtOf", { n: idx[tip.i], m: n })}</b>
+          <b>{seat(order[tip.i].i) ?? t("sp.districtOf", { n: idx[tip.i], m: n })}</b>
           <span>{d.winner >= 0 ? t("gm.by", { party: parties[d.winner].short, m: num(d.margin * 100) }) : t("sp.noWinner")}</span>
           {d.shares.length > 0 &&
             d.shares
@@ -157,7 +158,7 @@ function Closest() {
     if (e.live && !e.liveIn) continue;
     if (e.districts) {
       const n = e.districts.length;
-      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: lead(d.votes, d.shares, d.winner) }));
+      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: lead(d.votes, d.shares, d.winner) }));
     } else if (e.total > 0) {
       const s = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
       races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: (s[0][0] - (s[1]?.[0] ?? 0)) / 100, w: s[0][1], v: lead(e.counted, e.shares, s[0][1]) });
@@ -198,7 +199,7 @@ const UNIT_NOUN: Record<string, Key> = {
 /** Every district's vote, in a list that follows the map. */
 function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDef[]; drawn: boolean }) {
   const ds = e.districts!;
-  const plan = getPlan(e.planKey);
+  const plan = getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined);
   const focus = useUi((u) => u.focus);
   const selecting = useUi((u) => u.selecting);
   const hover = useUi((u) => u.hover);
@@ -255,6 +256,7 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
                 .filter(([v]) => v > 0.004)
                 .sort((a, b) => b[0] - a[0])
             : [];
+          const seat = seatName(e, i);
           return (
             <li key={i} data-d={i} className={(hover === i || (focus?.kind === "district" && focus.n === i) ? "hot " : "") + (zoomed === i ? "on" : "")}>
               <button
@@ -267,7 +269,7 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
                   if (selecting === "district") setUi({ focus: { kind: "district", n: i }, view: "districts", hover: i });
                   else setUi({ zoomed: zoomed === i ? null : i });
                 }}
-                aria-label={d.winner >= 0 ? t("sp.distAria", { n: i + 1, party: parties[d.winner].name, m: num(d.margin * 100) }) : t("sp.distAriaNone", { n: i + 1 })}
+                aria-label={(seat ? `${seat}. ` : "") + (d.winner >= 0 ? t("sp.distAria", { n: i + 1, party: parties[d.winner].name, m: num(d.margin * 100) }) : t("sp.distAriaNone", { n: i + 1 }))}
               >
                 <span className="dl-num">{drawn ? fmt(i + 1) : "·"}</span>
                 <span className="dl-bar" aria-hidden="true">
@@ -286,6 +288,8 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
                   )}
                 </span>
                 <span className="dl-shares">
+                  {seat && <b>{seat}</b>}
+                  {seat && top.length ? " · " : ""}
                   {top.slice(0, 3).map(([v, j]) => `${parties[j].short}${d.votes ? ` ${fmt(d.votes[j])}` : ""} ${pct(v * 100)}`).join(" · ")}
                   {plan && plan.n === ds.length ? ` · ${t("sp.people", { n: plan.dPop[i] })}` : ""}
                 </span>
@@ -404,7 +408,7 @@ export default function StatePanel() {
           </p>
           <DistrictList e={e} parties={run.parties} drawn={e.drawn} />
           <h4>{t("sp.leftToRight")}</h4>
-          <Ladder districts={e.districts} parties={run.parties} drawn={e.drawn} />
+          <Ladder districts={e.districts} parties={run.parties} drawn={e.drawn} seat={(i) => seatName(e, i)} />
           {e.districts.some((d) => d.pos) && (
             <>
               <h4>{t("sp.whereSit")}</h4>

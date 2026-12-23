@@ -66,6 +66,7 @@ import { boundsOf, wrongWay } from "./rings.ts";
 import { joinedPlaces, useJoinedLand } from "./joinedLand.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { drawWorldRoads, gridChains, openRings, Thin, webZoom, worldMarks, type Cull } from "./worldRef.ts";
+import { seatName } from "./seatNames.ts";
 
 export type WorldMode = "flat" | "globe";
 
@@ -1312,7 +1313,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       return (
         <>
           <b>{placeName(of.id, of.name)}</b>
-          <span className="tip-sub">{t("sp.districtOf", { n: n + 1, m: of.districts!.length })}</span>
+          <span className="tip-sub">{seatName(of, n) ?? t("sp.districtOf", { n: n + 1, m: of.districts!.length })}</span>
           {d.shares
             .map((v, j) => [v, j])
             .sort((x, y) => y[0] - x[0])

@@ -7,6 +7,7 @@ import { RunCtx } from "../context.ts";
 import { LIVE_SPEEDS, liveClock, liveMinute, nextUpdateAt, restartLive, setLiveSpeed, skipLive, speedText, startLive, stopLive, toggleLivePause, updatesOf, updateText, useLive } from "./live.ts";
 import { MissControl } from "../night/Night.tsx";
 import { liveVoiceOn, onTheWeb, resetLiveVoice, sayLiveUpdate, setLiveVoice, stopLiveVoice } from "./voice.ts";
+import { seatName } from "../seatNames.ts";
 
 /** back up to the headline and map, where the count shows, when the button that started it is below them */
 const toTheCount = () => {
@@ -43,10 +44,10 @@ export function LiveBar() {
     const id = setInterval(() => setTick((n) => n + 1), 1000);
     return () => clearInterval(id);
   }, [c.paused]);
-  const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e.name])), [run]);
+  const byId = useMemo(() => new Map(run.entities.map((e) => [e.id, e])), [run]);
   const night = live?.night;
   const minute = live ? liveMinute(c) : 0;
-  const placeName = (x: Contest) => (x.district === null ? (byId.get(x.place) ?? x.place) : t("nb.district", { state: byId.get(x.place) ?? x.place, n: x.district + 1 }));
+  const placeName = (x: Contest) => (x.district === null ? (byId.get(x.place)?.name ?? x.place) : (seatName(byId.get(x.place), x.district) ?? t("nb.district", { state: byId.get(x.place)?.name ?? x.place, n: x.district + 1 })));
   const ups = night ? updatesOf(night) : [];
   let last = -1;
   for (let i = 0; i < ups.length && ups[i].at <= minute; i++) last = i;

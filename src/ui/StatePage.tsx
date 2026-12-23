@@ -19,6 +19,7 @@ import { SeatBar } from "./Summary.tsx";
 import { ResultTable } from "./ResultTable.tsx";
 import { chamberName, colorOf, fmt, num, pct } from "./util.ts";
 import { withTickets } from "../engine/tickets.ts";
+import { seatName } from "./seatNames.ts";
 
 const FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -235,7 +236,7 @@ export default function StatePage() {
                 {e.name}
               </button>
               <span aria-hidden="true">›</span>
-              <span>{t("sp.districtOf", { n: zoomed! + 1, m: e.districts!.length })}</span>
+              <span>{seatName(e, zoomed!) ?? t("sp.districtOf", { n: zoomed! + 1, m: e.districts!.length })}</span>
             </>
           ) : (
             <span>{e.name}</span>
