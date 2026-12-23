@@ -186,6 +186,7 @@ private struct TicketForm: View {
         Form {
             CandidateSection(title: model.t("tk.pres"), placeholder: model.t("tk.presPh"), pictureKey: "\(party.id):pres", c: Binding(get: { ticket.pres }, set: { ticket.pres = $0 }), commit: commit)
             CandidateSection(title: model.t("tk.vp"), placeholder: model.t("tk.vpPh"), pictureKey: "\(party.id):vp", c: Binding(get: { ticket.vp }, set: { ticket.vp = $0 }), commit: commit)
+            if let p = model.tickets.preset { Section { Text(p).font(.callout).foregroundStyle(.secondary) } }
             Section { Text(model.tickets.advanced ? model.t("tk.noteAdv") : model.t("tk.note")).font(.callout).foregroundStyle(.secondary) }
         }
         .formStyle(.grouped)
@@ -194,6 +195,8 @@ private struct TicketForm: View {
     private func commit(_ field: String) {
         guard let data = try? JSONEncoder().encode(ticket), let obj = try? JSONSerialization.jsonObject(with: data) else { return }
         model.act("ticket", obj, ["party": party.id, "field": field])
+        // a name from a past election brings that candidate's sliders with it
+        if field.hasSuffix(":name"), let now = model.tickets.parties.first(where: { $0.id == party.id }) { ticket = now.ticket }
     }
 }
 
@@ -213,6 +216,32 @@ private struct CandidateSection: View {
                 ForEach(model.tickets.places) { p in Text(p.name).tag(p.id) }
             }
             PictureWell(key: pictureKey, label: model.t("mac.picture"))
+            DisclosureGroup(model.t("tk.traits")) {
+                ForEach(model.tickets.traits ?? []) { tr in
+                    let v = c.traits?[tr.id] ?? 50
+                    VStack(alignment: .leading, spacing: 0) {
+                        LabeledContent(tr.name) { Text(String(Int(v))).monospacedDigit() }
+                        Slider(value: Binding(get: { v }, set: { nv in
+                            var m = c.traits ?? [:]
+                            m[tr.id] = nv.rounded()
+                            c.traits = m
+                            commit("\(title):t:\(tr.id)")
+                        }), in: 0...100)
+                        Text(tr.desc).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                if let a = model.tickets.age {
+                    let v = c.years ?? 55
+                    VStack(alignment: .leading, spacing: 0) {
+                        LabeledContent(a.name) { Text(String(Int(v))).monospacedDigit() }
+                        Slider(value: Binding(get: { v }, set: { nv in
+                            c.years = nv.rounded()
+                            commit("\(title):years")
+                        }), in: a.min...a.max)
+                        Text(a.desc).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
             if model.tickets.advanced {
                 DisclosureGroup(model.t("tk.idiv")) {
                     ForEach(model.tickets.issues) { iss in
@@ -231,7 +260,6 @@ private struct CandidateSection: View {
                 }
                 DisclosureGroup(model.t("tk.who")) {
                     identity("race", model.t("ex.dim.race"), Binding(get: { c.race ?? "" }, set: { c.race = $0.isEmpty ? nil : $0; commit("\(title):race") }))
-                    identity("age", model.t("ex.dim.age"), Binding(get: { c.age ?? "" }, set: { c.age = $0.isEmpty ? nil : $0; commit("\(title):age") }))
                     identity("sex", model.t("tk.sex"), Binding(get: { c.sex ?? "" }, set: { c.sex = $0.isEmpty ? nil : $0; commit("\(title):sex") }))
                 }
             } else {

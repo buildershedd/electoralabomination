@@ -170,6 +170,10 @@ struct Candidate: Codable, Hashable {
     var race: String?
     var age: String?
     var sex: String?
+    /// 0–100 each: cha, aura, wealth, name, rep
+    var traits: [String: Double]?
+    /// age in years
+    var years: Double?
 }
 struct Ticket: Codable, Hashable {
     var pres: Candidate
@@ -178,6 +182,8 @@ struct Ticket: Codable, Hashable {
 struct Place: Codable, Hashable, Identifiable { var id: String; var name: String }
 struct IssueInfo: Codable, Hashable, Identifiable { var id: String; var name: String; var lo: String; var hi: String; var weight: Double?; var era: Double? }
 struct TicketParty: Codable, Hashable, Identifiable { var id: String; var name: String; var color: String; var ticket: Ticket }
+struct TraitInfo: Codable, Hashable, Identifiable { var id: String; var name: String; var desc: String }
+struct AgeInfo: Codable, Hashable { var name: String; var desc: String; var min: Double; var max: Double }
 struct TicketsModel: Codable {
     var advanced: Bool
     var maxDiv: Double
@@ -185,6 +191,9 @@ struct TicketsModel: Codable {
     var places: [Place]
     var identity: [String: [Option]]
     var issues: [IssueInfo]
+    var traits: [TraitInfo]? = nil
+    var age: AgeInfo? = nil
+    var preset: String? = nil
     var parties: [TicketParty]
     static let empty = TicketsModel(advanced: false, maxDiv: 0.5, maxIdiv: 1, places: [], identity: [:], issues: [], parties: [])
 }

@@ -6,12 +6,15 @@ import { Delaunay } from "d3-delaunay";
 import type { Chamber, PartyDef, RunResult, Settings, Ticket, Vec3 } from "../../src/engine/types.ts";
 import { Simulator } from "../../src/engine/simulate.ts";
 import { ENTITIES, BUILTIN_PARTIES } from "../../src/data/base.ts";
-import { DEFAULT_SETTINGS, carryPreset, sizePresets } from "../../src/engine/defaults.ts";
-import { DECADE_IDS, DECADES, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
+import { carryPreset, sizePresets } from "../../src/engine/defaults.ts";
+import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
 import { eraParties, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
-import { NATIVE, TEMPLATES } from "../../src/data/templates.ts";
-import { ISSUES, CATEGORIES, DIMENSIONS, eraIssues, type IssueId } from "../../src/data/issues.ts";
-import { defaultStance, issueWeight, exitPoll, turnoutMul } from "../../src/engine/issues.ts";
+import { TEMPLATES } from "../../src/data/templates.ts";
+import { renamed } from "../../src/data/candidates.ts";
+import { ageOf, MAX_AGE, MIN_AGE, TRAITS, traitsOf } from "../../src/engine/candidates.ts";
+import { openingOf, slateSettings } from "../../src/state/slate.ts";
+import { ISSUES, CATEGORIES, eraIssues, type IssueId } from "../../src/data/issues.ts";
+import { defaultStance, dimensionsOn, issueWeight, exitPoll, turnoutMul } from "../../src/engine/issues.ts";
 import { withTickets, emptyTicket, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
 import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
@@ -70,7 +73,7 @@ function chooseChamber(c: Chamber) {
 function chooseDecade(d: DecadeId) {
   update((s) => {
     const houseSize = carryPreset(s.houseSize, s.expanded, s.expanded, s.decade, d);
-    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: d !== "2020" && s.baseline === "2026" ? ("2024" as const) : s.baseline };
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize };
     if (s.template) return base;
     const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
     const ids = new Set(parties.map((p) => p.id));
@@ -176,30 +179,20 @@ function deleteParty(id: string) {
   });
 }
 function applyTemplate(id: string) {
-  const tpl = TEMPLATES.find((x) => x.id === id);
-  if (!tpl) return;
-  const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
-  const localName = (p: PartyDef): PartyDef => {
-    const nat = NATIVE[id];
-    const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
-    if (!n) return p;
-    const { plural: _plural, ...rest } = p;
-    return { ...rest, name: n[0], short: n[1] };
-  };
-  if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" }));
-  else
-    update(() => ({
-      parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }))],
-      removed: us.map((p) => p.id),
-      majors: ["D", "R"],
-      heirs: { ...tpl.heirs },
-      template: id,
-      tweaks: {},
-      baseline: "ideology",
-    }));
+  update((s) => slateSettings(id, s) ?? {});
 }
 function setTicket(pid: string, tk: Ticket, field: string) {
-  update((s) => ({ tickets: { ...s.tickets, [pid]: { ...tk, baked: undefined } } }), `tk:${pid}:${field}`);
+  update((s) => {
+    const cur = s.tickets[pid] ?? emptyTicket();
+    const role = (r: "pres" | "vp") => {
+      const c = { ...tk[r], traits: tk[r].traits ?? cur[r].traits, years: tk[r].years ?? cur[r].years };
+      return c.name === cur[r].name ? c : renamed({ ...c, name: cur[r].name }, c.name, s.year);
+    };
+    const next = { pres: role("pres"), vp: role("vp") };
+    // (the home-state lift of a past ticket is already in its votes, until a home state changes)
+    const baked = cur.baked && next.pres.home === cur.pres.home && next.vp.home === cur.vp.home;
+    return { tickets: { ...s.tickets, [pid]: { ...next, ...(baked ? { baked: true } : {}) } } };
+  }, `tk:${pid}:${field}`);
 }
 
 type Act = { type: string; [k: string]: unknown };
@@ -214,8 +207,10 @@ function act(a: Act): void {
     case "mene": return update({ splitMeNe: !!v });
     case "formula": return update({ prFormula: v as Settings["prFormula"] });
     case "threshold": return update({ threshold: Number(v) });
-    case "baseline": return update({ baseline: v as Settings["baseline"] });
     case "squeeze": return update({ majorEffect: Number(v) });
+    case "power": return update({ incumbent: String(v ?? ""), ...(v ? {} : { running: undefined }) });
+    case "running": return update({ running: v ? true : undefined });
+    case "mood": return update({ mood: Math.round(Number(v)) || undefined }, "mood");
     case "expanded": return setExpanded(!!v);
     case "map": return chooseMap(String(v));
     case "advanced": return update(() => ({ advanced: v ? true : undefined }));
@@ -275,9 +270,9 @@ function ballot(): Section[] {
     ] },
   ]);
   if (s.chamber !== "senate") {
-    const dc = decadeOf(s.decade).dcVotes;
+    const dc = dcVotesIn(s);
     sec("size", "tab.size", tr("size.q"), [
-      { kind: "choice", action: "size", value: String(s.houseSize), options: sizePresets(s.expanded, s.decade).map((p) => ({ value: String(p.n), label: fmt(p.n), desc: tr(p.desc) })) },
+      { kind: "choice", action: "size", value: String(s.houseSize), options: sizePresets(regionOf(s), s.decade, null, s.template).map((p) => ({ value: String(p.n), label: fmt(p.n), desc: tr(p.desc) })) },
     ], s.chamber === "president" ? tr(dc ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (dc ? 3 : 0) }) : tr("size.note"));
   }
   const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
@@ -290,14 +285,22 @@ function ballot(): Section[] {
   }
   if (usesDistricts) sys.push({ kind: "note", text: s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? tr("sys.noteReal") : tr("sys.noteMaps") });
   sec("system", "tab.system", tr("sys.q"), sys);
-  const bases: Opt[] = [{ value: "2024", label: tr("base.2024"), desc: tr("base.2024.d") }];
-  if (!s.decade) bases.push({ value: "2026", label: tr("base.2026"), desc: tr("base.2026.d") });
-  bases.push({ value: "ideology", label: tr("base.ideology"), desc: tr("base.ideology.d") });
   sec("baseline", "tab.baseline", tr("base.q"), [
-    { kind: "choice", action: "baseline", value: s.baseline, options: bases },
+    { kind: "note", text: tr(s.baseline === "ideology" ? "base.ideology.d" : "base.real") },
     { kind: "slider", action: "squeeze", label: tr("base.squeeze"), value: s.majorEffect, min: 0, max: 2, step: 0.05, display: pct(s.majorEffect * 100, 0) },
     { kind: "note", text: tr("base.squeezeNote") },
   ]);
+  const off = new Set(s.removed);
+  const power = s.incumbent && !off.has(s.incumbent) ? s.incumbent : "";
+  sec("mood", "tab.mood", tr("mood.q"), [
+    { kind: "menu", action: "power", label: tr("mood.power"), value: power, options: [{ value: "", label: tr("mood.none") }, ...s.parties.filter((p) => !off.has(p.id) && !p.lump).map((p) => ({ value: p.id, label: localParty(p).name }))] },
+    ...(power
+      ? ([
+          { kind: "toggle", action: "running", value: !!s.running, label: tr("mood.run") },
+          { kind: "slider", action: "mood", label: tr("tab.mood"), value: s.mood ?? 0, min: -100, max: 100, step: 5, display: signed(s.mood ?? 0, 0) },
+        ] as Control[])
+      : []),
+  ], tr("mood.note"));
   const maps: Opt[] = REGIONS.map((r) => ({ value: r, label: tr(`region.${r}`), desc: tr(`region.${r}.d`) }));
   maps.push({ value: "wgu", label: tr("gov.wu"), desc: tr("gov.wu.d") }, { value: "wgc", label: tr("gov.wc"), desc: tr("gov.wc.d") });
   if (regionOf(s) === "legacy" || regionOf(s) === "custom") maps.push({ value: regionOf(s), label: tr(regionOf(s) === "custom" ? "menu.custom" : "region.legacy") });
@@ -351,7 +354,7 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
     entities: run.entities.map((e) => ({
       id: e.id, name: e.name, seats: e.seats, total: e.total, shares: e.shares, plurality: e.plurality, tied: e.tiedParties,
       districts: e.districts?.length ?? 0, drawn: e.drawn, live: e.live ?? null, liveIn: e.liveIn ?? null,
-      listSeats: e.listSeats, overhang: e.overhang, counted: e.counted?.map((v) => Math.round(v)) ?? null,
+      listSeats: e.listSeats, overhang: e.overhang, uncovered: e.uncovered ?? 0, counted: e.counted?.map((v) => Math.round(v)) ?? null,
     })),
     closest: close.slice(0, 12),
   };
@@ -812,7 +815,14 @@ function ticketsModel() {
     advanced: !!s.advanced, maxDiv: MAX_DIV, maxIdiv: MAX_IDIV, places,
     identity: Object.fromEntries(Object.entries(IDENTITY_OPTIONS).map(([k, list]) => [k, (list as readonly string[]).map((v) => ({ value: v, label: tr(`ex.cat.${v}`) }))])),
     issues: ISSUES.map((i) => ({ id: i, name: tr(`iss.${i}`), lo: tr(`iss.${i}.lo`), hi: tr(`iss.${i}.hi`) })),
-    parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => ({ id: p.id, name: localParty(p).name, color: p.color, ticket: s.tickets[p.id] ?? emptyTicket() })),
+    traits: TRAITS.map((k) => ({ id: k, name: tr(`tr.${k}`), desc: tr(`tr.${k}.d`) })),
+    age: { name: tr("tr.age"), desc: tr("tr.age.d"), min: MIN_AGE, max: MAX_AGE },
+    preset: s.year ? tr("tk.preset") : null,
+    parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => {
+      const tk = s.tickets[p.id] ?? emptyTicket();
+      const full = (c: Ticket["pres"]) => ({ ...c, traits: traitsOf(c), years: ageOf(c) });
+      return { id: p.id, name: localParty(p).name, color: p.color, ticket: { ...tk, pres: full(tk.pres), vp: full(tk.vp) } };
+    }),
   };
 }
 function setTurnout(key: "baseTurnout" | "groupTurnout", id: string, v: unknown) {
@@ -838,9 +848,9 @@ function issuesModel() {
       defaults: ISSUES.map((iss) => defaultStance({ ...p, stances: undefined }, iss as IssueId)),
       custom: !!p.stances && Object.keys(p.stances).length > 0,
     })),
-    categories: CATEGORIES.map(([c]) => ({ id: c, label: tr(`ex.cat.${c}`) })),
+    categories: CATEGORIES.filter(([, d]) => dimensionsOn(s).includes(d)).map(([c]) => ({ id: c, label: tr(`ex.cat.${c}`) })),
     base: on.map((p) => ({ id: p.id, name: localParty(p).name, value: s.baseTurnout?.[p.id] ?? 1 })),
-    groups: DIMENSIONS.map((dim) => ({
+    groups: dimensionsOn(s).map((dim) => ({
       id: dim,
       name: tr(`ex.dim.${dim}`),
       rows: CATEGORIES.filter(([, d]) => d === dim).map(([c]) => ({ id: c, name: tr(`ex.cat.${c}`), value: s.groupTurnout?.[c] ?? 1 })),
@@ -874,8 +884,6 @@ function nightNow(tm: number) {
 // ── infobox (an encyclopedia election infobox, and its wikitext) ───────────────
 const INCUMBENT: Record<string, [string, string] | null> = { "1930": ["Herbert Hoover", "R"], "1940": ["Franklin D. Roosevelt", "D"], "1950": ["Harry S. Truman", "D"], "1960": ["Dwight D. Eisenhower", "R"], "1990": ["George H. W. Bush", "R"], "2010": ["Barack Obama", "D"], "2020": ["Donald Trump", "R"], "2030": null };
 const startYear = (s: Settings) => s.year ?? (decadeOf(s.decade).id === "2020" ? 2028 : decadeOf(s.decade).id === "2030" ? 2032 : decadeOf(s.decade).year);
-// votes per resident, for places whose precincts aren't counted (counted places use their count)
-const TURNOUT = 0.465;
 function electionDay(year: number) {
   const d = new Date(Date.UTC(year, 10, 1));
   return new Date(Date.UTC(year, 10, 1 + ((8 - d.getUTCDay()) % 7) + 1));
@@ -904,9 +912,8 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
 function infobox(titleIn: string | null) {
   const { run, settings: s } = current();
   const pres = s.chamber === "president";
-  const before = localizeRun(sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }, { count: false }));
-  const popBy = new Map(ENTITIES.map((e) => [e.id, e.pop]));
-  const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (popBy.get(e.id) ?? 0) * TURNOUT), 0));
+  const before = localizeRun(sim.run(openingOf(s), { count: false }));
+  const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (e.cast ?? 0)), 0));
   const total = votes.reduce((a, b) => a + b, 0) || 1;
   const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id)).sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);
   const shown = order.filter((j, i) => i < 2 || (i < 3 && (run.totals[j] > 0 || votes[j] / total >= 0.05)));
@@ -971,7 +978,7 @@ function infobox(titleIn: string | null) {
   });
   L.push(`| map_caption = ${tr("ib.mapCap")}`, `| title = ${pres ? "President" : "Majority"}`, `| before_election = ${beforeName}`, `| before_party = ${beforeParty}`);
   L.push(`| after_election = ${winner ? (pres ? winner.nominee : winner.party) : ""}`, `| after_party = ${winner?.party ?? ""}`, "}}");
-  const pop = run.entities.reduce((a, e) => a + (popBy.get(e.id) ?? 0), 0);
+  const pop = run.entities.reduce((a, e) => a + (sim.defFor(e.id)?.pop ?? 0), 0);
   return {
     title, pres, prev: String(year - step), next: String(year + step),
     date: new Intl.DateTimeFormat(lang().locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(electionDay(year)),
