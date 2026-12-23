@@ -48,7 +48,7 @@ let last: { run: RunResult; base: RunResult; settings: Settings; nonce: number }
 function current() {
   const st = getState();
   if (last && last.settings === st.settings && last.nonce === st.nonce) return last;
-  if (!last || last.nonce !== st.nonce) sim.reset();
+  if (!last || last.nonce !== st.nonce) sim.reset(st.nonce);
   if (geo && !sim.geo) {
     sim.geo = geo;
     sim.plans = provider;
@@ -882,7 +882,7 @@ function nightNow(tm: number) {
 }
 
 // ── infobox (an encyclopedia election infobox, and its wikitext) ───────────────
-const INCUMBENT: Record<string, [string, string] | null> = { "1930": ["Herbert Hoover", "R"], "1940": ["Franklin D. Roosevelt", "D"], "1950": ["Harry S. Truman", "D"], "1960": ["Dwight D. Eisenhower", "R"], "1990": ["George H. W. Bush", "R"], "2010": ["Barack Obama", "D"], "2020": ["Donald Trump", "R"], "2030": null };
+const INCUMBENT: Record<string, [string, string] | null> = { "1930": ["Herbert Hoover", "R"], "1940": ["Franklin D. Roosevelt", "D"], "1950": ["Harry S. Truman", "D"], "1960": ["Dwight D. Eisenhower", "R"], "1990": ["George H. W. Bush", "R"], "2000": ["George W. Bush", "R"], "2010": ["Barack Obama", "D"], "2020": ["Donald Trump", "R"], "2030": null };
 const startYear = (s: Settings) => s.year ?? (decadeOf(s.decade).id === "2020" ? 2028 : decadeOf(s.decade).id === "2030" ? 2032 : decadeOf(s.decade).year);
 function electionDay(year: number) {
   const d = new Date(Date.UTC(year, 10, 1));

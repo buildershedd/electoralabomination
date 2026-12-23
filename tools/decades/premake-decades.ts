@@ -2,7 +2,8 @@
 // (tools/decades/jobs.ts), the same way tools/premake.ts draws today's: public/m/<ID>/<n>.bin.
 // The maps are drawn on today's precincts and population (the past decades' populations exist
 // only by state); the 435-seat House of 1930s-2010s uses the real maps (hist-cd.ts) instead.
-//   node --max-old-space-size=3000 --experimental-strip-types tools/decades/premake-decades.ts <shard> <shards> [maxN]
+//   node --max-old-space-size=3000 --experimental-strip-types tools/decades/premake-decades.ts <shard> <shards> [maxN] [decade]
+// With a decade, only that one's maps of the 50 states (Expanded maps draw theirs in the app now).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { ENTITIES } from "../../src/data/base.ts";
@@ -13,7 +14,7 @@ import { buildPlan } from "../../src/engine/redistrict.ts";
 import { encodePlan, partsFromPlan } from "../../src/engine/premade.ts";
 import { decadeJobs } from "./jobs.ts";
 
-const [shardS, shardsS, maxS] = process.argv.slice(2);
+const [shardS, shardsS, maxS, only] = process.argv.slice(2);
 const shard = Number(shardS ?? 0);
 const shards = Number(shardsS ?? 1);
 const maxN = Number(maxS ?? 1e9);
@@ -29,7 +30,7 @@ function unitsFor(id: string): Units | null {
   return u;
 }
 const want = new Map<string, { id: string; n: number }>();
-for (const j of decadeJobs()) if (j.n >= 2 && j.n <= maxN && !existsSync(join(pub, "m", j.id, `${j.n}.bin`))) want.set(`${j.id}|${j.n}`, { id: j.id, n: j.n });
+for (const j of decadeJobs()) if ((!only || (j.decade === only && !j.expanded)) && j.n >= 2 && j.n <= maxN && !existsSync(join(pub, "m", j.id, `${j.n}.bin`))) want.set(`${j.id}|${j.n}`, { id: j.id, n: j.n });
 let jobs = [...want.values()];
 const cost = (j: { id: string; n: number }) => {
   const u = unitsFor(j.id);

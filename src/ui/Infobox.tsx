@@ -33,6 +33,7 @@ const INCUMBENT: Record<string, [string, string] | null> = {
   "1950": ["Harry S. Truman", "D"],
   "1960": ["Dwight D. Eisenhower", "R"],
   "1990": ["George H. W. Bush", "R"],
+  "2000": ["George W. Bush", "R"],
   "2010": ["Barack Obama", "D"],
   "2020": ["Donald Trump", "R"],
   "2030": null,

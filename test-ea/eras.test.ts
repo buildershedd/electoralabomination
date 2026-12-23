@@ -43,6 +43,11 @@ test("templates reproduce each year's Electoral College", () => {
   const f = evs(1992);
   near(f.D, 370, 10, "1992 Clinton");
   assert.equal(f.IND ?? 0, 0, "Perot carried no state");
+  const w = evs(2000);
+  // (without the maps Maine splits; with them it's 271 to 267)
+  near(w.R, 271, 1, "2000 Bush, by Florida's 537 votes");
+  near(evs(2008).D, 365, 1, "2008 Obama");
+  near(evs(2012).D, 332, 1, "2012 Obama");
   const g = evs(2016);
   near(g.R, 306, 8, "2016 Trump");
   const h = evs(2020);

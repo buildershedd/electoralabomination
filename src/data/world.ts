@@ -36,13 +36,13 @@ export const WORLD_ENTITIES: EntityDef[] = WORLD_PLACES.map((p) => ({
   id: p.id, name: p.name, kind: "expanded", fips: null, pop: p.pop, col: -1, row: -1, pos: posOf(p.lean), imp: [2, 1.5, 2], r2024: null, lean: p.lean, world: true,
 }));
 
-const DECADE_INDEX: Record<string, number> = { "1930": 0, "1940": 1, "1950": 2, "1960": 3, "1990": 4, "2010": 5, "2020": 6, "2030": 7 };
+const DECADE_INDEX: Record<string, number> = { "1930": 0, "1940": 1, "1950": 2, "1960": 3, "1990": 4, "2000": 5, "2010": 6, "2020": 7, "2030": 8 };
 /** a world place's people at a decade's census (scaled from today by its continent's growth) */
 export function worldPopAt(id: string, decade: string): number | undefined {
   const p = WORLD_BY_ID.get(id);
   if (!p) return undefined;
   const g = WORLD_GROW[p.grow] ?? WORLD_GROW.Asia;
-  const k = g?.[DECADE_INDEX[decade] ?? 6] ?? 1;
+  const k = g?.[DECADE_INDEX[decade] ?? 7] ?? 1;
   return Math.max(1000, Math.round(p.pop * k));
 }
 

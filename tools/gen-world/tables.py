@@ -277,12 +277,12 @@ DEMO = {
     'North America': [70, 18, 70, 9], 'Oceania': [75, 28, 30, 15], 'Australia and New Zealand': [86, 33, 25, 16],
 }
 
-# people relative to the 2020s, at each decade's census: 1930 1940 1950 1960 1990 2010 2020 2030
+# people relative to the 2020s, at each decade's census: 1930 1940 1950 1960 1990 2000 2010 2020 2030 (2000: the middle of 1990 and 2010)
 GROW = {
-    'Europe': [.72, .76, .78, .82, .95, .99, 1, 1.0], 'Africa': [.12, .14, .17, .21, .47, .77, 1, 1.25],
-    'Asia': [.26, .29, .33, .39, .70, .91, 1, 1.06], 'South America': [.17, .20, .25, .33, .67, .91, 1, 1.06],
-    'North America': [.2, .24, .29, .37, .7, .9, 1, 1.06], 'Oceania': [.25, .28, .30, .38, .65, .89, 1, 1.1],
-    'Western Asia': [.13, .15, .18, .23, .53, .83, 1, 1.15], 'Northern Africa': [.13, .15, .18, .23, .53, .83, 1, 1.15],
+    'Europe': [.72, .76, .78, .82, .95, .97, .99, 1, 1.0], 'Africa': [.12, .14, .17, .21, .47, .60, .77, 1, 1.25],
+    'Asia': [.26, .29, .33, .39, .70, .80, .91, 1, 1.06], 'South America': [.17, .20, .25, .33, .67, .78, .91, 1, 1.06],
+    'North America': [.2, .24, .29, .37, .7, .79, .9, 1, 1.06], 'Oceania': [.25, .28, .30, .38, .65, .76, .89, 1, 1.1],
+    'Western Asia': [.13, .15, .18, .23, .53, .66, .83, 1, 1.15], 'Northern Africa': [.13, .15, .18, .23, .53, .66, .83, 1, 1.15],
 }
 
 # Natural Earth admin-0 pieces folded into another country (None: left off the map)

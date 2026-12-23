@@ -93,6 +93,29 @@ export const SLATES: Record<string, PartyDef[]> = {
     P("IND", "Independent", "Ind", "Independents", "#6a3d9a", "#a77fd6", [0.3, 0.8, 0], [3, 2.5, 1.5], { seed: 18.91 }),
     builtin("L", { seed: 0.28 }),
   ],
+  "2000": [
+    D([-0.6, -0.6, -1.1], [3, 1.5, 2.5]),
+    R([1.1, 0, 1.6], [3, 1.5, 2.5]),
+    builtin("G", { seed: 2.74 }),
+    { ...builtin("F", { seed: 0.43, pos: [0, 2.8, 2.6] }), imp: [2, 3, 2.5], issueBase: { immigration: 2.8 } },
+    builtin("L", { seed: 0.36 }),
+    builtin("C", { seed: 0.09 }),
+  ],
+  "2008": [
+    D([-0.9, -1, -1.4], [3, 2.5, 2.5]),
+    R([0.9, -0.1, 1.5], [3, 2.5, 2.5]),
+    P("IND", "Independent", "Ind", "Independents", "#6a3d9a", "#a77fd6", [-2.2, -0.5, -1], [3, 2, 1.5], { seed: 0.56 }),
+    builtin("L", { seed: 0.4 }),
+    builtin("C", { seed: 0.15 }),
+    builtin("G", { seed: 0.12 }),
+  ],
+  "2012": [
+    D([-1, -1.2, -1.6], [3, 2, 2.5]),
+    R([1.3, 0.1, 1.7], [3, 2, 2.5]),
+    builtin("L", { seed: 0.99 }),
+    builtin("G", { seed: 0.36 }),
+    builtin("C", { seed: 0.09 }),
+  ],
   "2016": [
     D([-1, -1.5, -2], [2.5, 2.5, 3]),
     R([0.8, 1.8, 2], [2.5, 2.5, 3]),
@@ -111,7 +134,7 @@ export const SLATES: Record<string, PartyDef[]> = {
 };
 
 /** the slate a decade starts with when nothing else is chosen */
-const DECADE_SLATE: Record<DecadeId, string> = { "1930": "1932", "1940": "1948", "1950": "1952", "1960": "1960", "1990": "1992", "2010": "2016", "2020": "2024", "2030": "2024" };
+const DECADE_SLATE: Record<DecadeId, string> = { "1930": "1932", "1940": "1948", "1950": "1952", "1960": "1960", "1990": "1992", "2000": "2008", "2010": "2016", "2020": "2024", "2030": "2024" };
 
 /** The slate for a decade and (optionally) a starting year. */
 export function slateKey(decade: DecadeId, year?: number): string {
@@ -150,6 +173,9 @@ export const PRES_TEMPLATES: PresTemplate[] = [
   { year: 2024, decade: "2020", tickets: { D: tk("Kamala Harris", "CA", "Tim Walz", "MN"), R: tk("Donald Trump", "FL", "JD Vance", "OH"), L: tk("Chase Oliver", "GA", "Mike ter Maat", "VA"), G: tk("Jill Stein", "MA", "Butch Ware", "CA"), P: tk("Claudia De la Cruz", "NY", "Karina Garcia", "CA"), C: tk("Randall Terry", "FL", "Stephen Broden", "TX") } },
   { year: 2020, decade: "2010", tickets: { D: tk("Joe Biden", "DE", "Kamala Harris", "CA"), R: tk("Donald Trump", "FL", "Mike Pence", "IN"), L: tk("Jo Jorgensen", "SC", "Spike Cohen", "SC"), G: tk("Howie Hawkins", "NY", "Angela Walker", null) } },
   { year: 2016, decade: "2010", tickets: { D: tk("Hillary Clinton", "NY", "Tim Kaine", "VA"), R: tk("Donald Trump", "NY", "Mike Pence", "IN"), L: tk("Gary Johnson", "NM", "Bill Weld", "MA"), G: tk("Jill Stein", "MA", "Ajamu Baraka", "IL"), IND: tk("Evan McMullin", "UT", "Mindy Finn", "TX"), C: tk("Darrell Castle", "TN", "Scott Bradley", "UT") } },
+  { year: 2012, decade: "2010", tickets: { D: tk("Barack Obama", "IL", "Joe Biden", "DE"), R: tk("Mitt Romney", "MA", "Paul Ryan", "WI"), L: tk("Gary Johnson", "NM", "Jim Gray", "CA"), G: tk("Jill Stein", "MA", "Cheri Honkala", "PA"), C: tk("Virgil Goode", "VA", "Jim Clymer", "PA") } },
+  { year: 2008, decade: "2000", tickets: { D: tk("Barack Obama", "IL", "Joe Biden", "DE"), R: tk("John McCain", "AZ", "Sarah Palin", "AK"), IND: tk("Ralph Nader", "CT", "Matt Gonzalez", "CA"), L: tk("Bob Barr", "GA", "Wayne Allyn Root", "NV"), C: tk("Chuck Baldwin", "FL", "Darrell Castle", "TN"), G: tk("Cynthia McKinney", "GA", "Rosa Clemente", "NC") } },
+  { year: 2000, decade: "1990", tickets: { D: tk("Al Gore", "TN", "Joe Lieberman", "CT"), R: tk("George W. Bush", "TX", "Dick Cheney", "WY"), G: tk("Ralph Nader", "CT", "Winona LaDuke", "MN"), F: tk("Pat Buchanan", "VA", "Ezola Foster", "CA"), L: tk("Harry Browne", "TN", "Art Olivier", "CA"), C: tk("Howard Phillips", "VA", "Curtis Frazier", "MO") } },
   { year: 1992, decade: "1990", tickets: { D: tk("Bill Clinton", "AR", "Al Gore", "TN"), R: tk("George H. W. Bush", "TX", "Dan Quayle", "IN"), IND: tk("Ross Perot", "TX", "James Stockdale", "CA"), L: tk("Andre Marrou", "NV", "Nancy Lord", "NV") } },
   { year: 1968, decade: "1960", tickets: { D: tk("Hubert Humphrey", "MN", "Edmund Muskie", "ME"), R: tk("Richard Nixon", "NY", "Spiro Agnew", "MD"), AI: tk("George Wallace", "AL", "Curtis LeMay", "CA"), SLP: tk("Henning Blomen", "MA", "George Taylor", null) } },
   { year: 1960, decade: "1960", tickets: { D: tk("John F. Kennedy", "MA", "Lyndon B. Johnson", "TX"), R: tk("Richard Nixon", "CA", "Henry Cabot Lodge Jr.", "MA"), UD: tk("Harry F. Byrd", "VA", "Strom Thurmond", "SC"), SLP: tk("Eric Hass", "NY", "Georgia Cozzini", "WI"), PRO: tk("Rutherford Decker", "MO", "E. Harold Munn", "MI") } },
@@ -169,6 +195,9 @@ export const INCUMBENT_BY_YEAR: Record<number, [string, string]> = {
   1960: ["Dwight D. Eisenhower", "R"],
   1968: ["Lyndon B. Johnson", "D"],
   1992: ["George H. W. Bush", "R"],
+  2000: ["Bill Clinton", "D"],
+  2008: ["George W. Bush", "R"],
+  2012: ["Barack Obama", "D"],
   2016: ["Barack Obama", "D"],
   2020: ["Donald Trump", "R"],
   2024: ["Joe Biden", "D"],

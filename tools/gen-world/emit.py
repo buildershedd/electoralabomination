@@ -22,7 +22,7 @@ export const WORLD_ROWS: WorldRow[] = [
 {chr(10).join(lines)}
 ];
 
-/** people relative to the 2020s at each decade's census (1930 1940 1950 1960 1990 2010 2020 2030) */
+/** people relative to the 2020s at each decade's census (1930 1940 1950 1960 1990 2000 2010 2020 2030) */
 export const WORLD_GROW: Record<string, number[]> = {json.dumps(grow, separators=(',', ':'))};
 '''
 open(os.path.join(ROOT, 'src/data/worldPlaces.ts'), 'w').write(src)

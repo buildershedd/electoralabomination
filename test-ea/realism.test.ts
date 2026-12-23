@@ -48,7 +48,7 @@ test("every past election opens on its certified result, in both modes", () => {
 
 test("past elections have the electoral votes they had (each state winner-take-all)", () => {
   // 1960 as its states voted: Alabama's and Mississippi's electors split or went unpledged by their own rules
-  const want: Record<number, [number, number]> = { 1932: [472, 59], 1940: [449, 82], 1952: [89, 442], 1960: [309, 220], 1968: [191, 302], 2016: [232, 306], 2020: [306, 232], 2024: [226, 312] };
+  const want: Record<number, [number, number]> = { 1932: [472, 59], 1940: [449, 82], 1952: [89, 442], 1960: [309, 220], 1968: [191, 302], 2000: [267, 271], 2008: [364, 174], 2012: [332, 206], 2016: [232, 306], 2020: [306, 232], 2024: [226, 312] };
   for (const [y, [d, r]] of Object.entries(want)) {
     const x = run(past(Number(y), { splitMeNe: false }));
     // (Maine and Nebraska whole: 2016 and 2020 gave Maine's second to the other side, 2020 and 2024 Omaha's)
