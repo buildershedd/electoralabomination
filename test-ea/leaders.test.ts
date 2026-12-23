@@ -11,6 +11,7 @@ test("every foreign slate names a leader for each of its parties", () => {
     const names = TEMPLATE_LEADERS[tpl.id];
     assert.ok(names, tpl.id);
     for (const p of tpl.parties) {
+      if (p.lump) continue;
       const name = names[p.id];
       assert.equal(typeof name, "string", p.id);
       assert.ok(name.trim().length > 0 && name.length <= 40, `${p.id} ${name}`);

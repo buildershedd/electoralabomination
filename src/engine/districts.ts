@@ -15,6 +15,7 @@
  */
 import type { DistrictResult, PartyDef } from "./types.ts";
 import { clamp, invNorm } from "./math.ts";
+import { pluralityIndex } from "./allocate.ts";
 
 export const SKEW = 0.06;
 const MINOR_KAPPA = 0.35;
@@ -93,6 +94,7 @@ export function districtResults(
   a: number,
   b: number,
   keepShares: boolean,
+  seed = "",
 ): DistrictResult[] {
   const S = sharesPct.map((v) => v / 100);
   const n = parties.length;
@@ -165,6 +167,7 @@ export function districtResults(
         w = j;
       } else if (sh[j] > second) second = sh[j];
     }
+    if (top - second < 1e-5) w = pluralityIndex(sh.map((v) => v * 100), `${seed}${i}`);
     out[i] = { shares: keepShares ? sh.slice() : [], winner: top > 0 ? w : -1, margin: top - Math.max(second, 0) };
   }
   return out;

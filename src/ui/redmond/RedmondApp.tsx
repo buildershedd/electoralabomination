@@ -41,6 +41,7 @@ const SETTINGS: { id: string; label: Key }[] = [
   { id: "places", label: "tab.places" },
   { id: "parties", label: "tab.parties" },
   { id: "tickets", label: "tab.tickets" },
+  { id: "leaders", label: "ld.leader" },
   { id: "issues", label: "tab.issues" },
 ];
 
@@ -175,7 +176,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     label: t("rd.root"),
     icon: "root",
     kids: [
-      { id: "scenario", label: t("rd.scenario"), icon: "folder", kids: SETTINGS.filter((x) => (x.id !== "tickets" || pres) && (x.id !== "size" || settings.chamber !== "senate")).map((x) => ({ id: `set:${x.id}`, label: t(x.label), icon: "setting" })) },
+      { id: "scenario", label: t("rd.scenario"), icon: "folder", kids: SETTINGS.filter((x) => (x.id !== "tickets" || pres) && (x.id !== "leaders" || !pres) && (x.id !== "size" || settings.chamber !== "senate")).map((x) => ({ id: `set:${x.id}`, label: t(x.label), icon: "setting" })) },
       {
         id: "results",
         label: t("rd.results"),

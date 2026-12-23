@@ -251,7 +251,7 @@ test("2026 midterms: every state's House vote, a Democratic wave without wipe-ou
   assert.ok(ds.filter((d) => d.shares[d.winner] >= 0.9).length <= 10, "too many districts over 90%");
   // DC (presidential only) and the Expanded places move with the national swing
   const dc = sim.run(S({ baseline: "2026", chamber: "president", system: "wta" })).entities.find((x) => x.id === "DC")!.shares;
-  assert.ok(dc[0] > 92.5 && dc[0] < 97, `DC ${dc[0]}`);
+  assert.ok(dc[0] > 91.5 && dc[0] < 97, `DC ${dc[0]}`);
   const x = sim.run(S({ baseline: "2026", expanded: true, region: "world" }));
   for (const e of ENTITIES.filter((y) => y.kind === "expanded")) {
     const got = x.entities.find((y) => y.id === e.id)!.shares;

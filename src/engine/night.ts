@@ -21,6 +21,7 @@
  * is known in advance, so a projection is never wrong): safe states at poll
  * closing, the rest when the lead is bigger than the uncounted vote could undo.
  */
+import { TURNOUT } from "./turnout.ts";
 import type { EntityDef, PartyDef, RunResult, Settings } from "./types.ts";
 import { proportional } from "./allocate.ts";
 import { clamp, hash, invNorm } from "./math.ts";
@@ -34,7 +35,6 @@ const SAFE_MARGIN = 0.12;
 /** the trailing side would have to win the uncounted vote by this much to catch up */
 const CATCH_UP = 0.3;
 /** votes cast per resident (about 155 million votes for 331 million people) */
-const TURNOUT = 0.465;
 
 /** [most polls closed, all polls closed] in minutes after 6 PM Eastern */
 const CLOSE: Record<string, [number, number?]> = {
@@ -290,7 +290,7 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
     const [close, all] = own !== undefined ? [own] : (CLOSE[home] ?? CLOSE[e.id] ?? [120]);
     const callAfter = Math.max(close, all ?? close);
     const tf = e.turnout ?? 1;
-    const turnout = tf <= 0 ? 0 : Math.max(1000, def.pop * TURNOUT * tf);
+    const turnout = tf <= 0 ? 0 : Math.max(1000, e.cast ?? def.pop * TURNOUT * tf);
     const st = normalise(e.shares.map((v) => v / 100));
     // how one-sided this state is compared with the country, in units of 20 points of margin
     const z = clamp(((st[A] ?? 0) - (st[B] ?? 0) - natLean) / 0.2, -2, 2);

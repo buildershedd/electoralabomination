@@ -57,14 +57,14 @@ export function proportional(shares: number[], seats: number, formula: PrFormula
   return out;
 }
 
-/** Index of the vote leader; exact ties broken deterministically by `seed`. */
+/** Index of the vote leader; dead heats (within a thousandth of a point) broken deterministically by `seed`. */
 export function pluralityIndex(shares: number[], seed: string): number {
   let max = 0;
   for (const v of shares) if (v > max) max = v;
   if (max <= 0) return -1;
   const leaders: number[] = [];
   shares.forEach((v, j) => {
-    if (Math.abs(v - max) < 1e-12) leaders.push(j);
+    if (Math.abs(v - max) < 1e-3) leaders.push(j);
   });
   return leaders.length === 1 ? leaders[0] : leaders[hash(seed) % leaders.length];
 }

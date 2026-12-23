@@ -581,6 +581,32 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
 };
 
+/** one name in every language, as proper names are; a few scripts write it their own way */
+const same = (name: string, short: string, own: Partial<Record<LangId, PartyTrio>> = {}): Record<LangId, PartyTrio> =>
+  Object.fromEntries((["es", "de", "fr", "it", "ru", "he", "la", "oe", "ko", "ja", "tl", "haw", "zh", "py", "pt", "nl", "sco", "chr", "jam", "gul", "aave"] as LangId[]).map((l) => [l, own[l] ?? [name, short]])) as Record<LangId, PartyTrio>;
+const OTHERS = T({
+  es: ["Otros", "Otros", "otros"], de: ["Sonstige", "Sonst.", "die Sonstigen"], fr: ["Autres", "Autres", "les autres"], it: ["Altri", "Altri", "gli altri"], ru: ["Други́е", "Др.", "други́е"], he: ["אחרים", "אחרים", "אחרים"],
+  la: ["Ceteri", "Cet.", "ceteri"], oe: ["Ōþre", "Ōþre", "ōþre"], ko: ["기타", "기타", "기타"], ja: ["その他", "他", "その他"], tl: ["Iba pa", "Iba pa", "ang iba pa"], haw: ["Nā mea ʻē aʻe", "ʻĒ aʻe", "nā mea ʻē aʻe"], zh: ["其他", "其他", "其他"],
+  py: ["Qí tā", "Qí tā", "qí tā"], pt: ["Outros", "Outros", "os outros"], nl: ["Overige", "Overig", "de overige"], sco: ["Ithers", "Ith", "ithers"], chr: ["Others", "Oth", "others"], jam: ["Di res", "Res", "di res"], gul: ["De res", "Res", "de res"], aave: ["Others", "Oth", "others"],
+});
+for (const k of ["uk", "de", "kr", "jp", "ru", "il", "wm", "es", "it"]) TR[`${k}-oth`] = OTHERS;
+TR["uk-sf"] = same("Sinn Féin", "SF", { ru: ["Шинн Фейн", "SF"], he: ["שין פיין", "SF"], ko: ["신 페인", "SF"], ja: ["シン・フェイン党", "SF"], zh: ["新芬党", "SF"], py: ["Xīn fēn dǎng", "SF"] });
+TR["uk-all"] = T({
+  es: ["Partido de la Alianza", "Alliance"], de: ["Allianzpartei", "Alliance"], fr: ["Parti de l’Alliance", "Alliance"], it: ["Partito dell’Alleanza", "Alliance"], ru: ["Алья́нс", "Alliance"], he: ["מפלגת הברית", "Alliance"], la: ["Factio Foederis", "Alliance"], oe: ["Ġeþoftscipe", "Alliance"],
+  ko: ["동맹당", "Alliance"], ja: ["同盟党", "Alliance"], tl: ["Partido Alyansa", "Alliance"], haw: ["ʻAoʻao Kuʻikahi", "Alliance"], zh: ["联盟党", "Alliance"], py: ["Lián méng dǎng", "Alliance"], pt: ["Partido da Aliança", "Alliance"], nl: ["Alliantiepartij", "Alliance"], sco: ["Alliance Pairty", "Alliance"],
+  chr: ["Alliance", "Alliance"], jam: ["Alaiyans Paati", "Alliance"], gul: ["De Alliance Paaty", "Alliance"], aave: ["Alliance Party", "Alliance"],
+});
+TR["uk-uup"] = T({
+  es: ["Partido Unionista del Úlster", "UUP"], de: ["Ulster Unionist Party", "UUP"], fr: ["Parti unioniste d’Ulster", "UUP"], it: ["Partito Unionista dell’Ulster", "UUP"], ru: ["О́льстерская юниони́стская па́ртия", "UUP"], he: ["המפלגה היוניוניסטית של אלסטר", "UUP"], la: ["Factio unionista Ultoniae", "UUP"], oe: ["Ulster Ānnesse Flocc", "UUP"],
+  ko: ["얼스터 통일당", "UUP"], ja: ["アルスター統一党", "UUP"], tl: ["Partido Unyonista ng Ulster", "UUP"], haw: ["ʻAoʻao Hui o Ulster", "UUP"], zh: ["阿尔斯特统一党", "UUP"], py: ["Ā ěr sī tè tǒng yī dǎng", "UUP"], pt: ["Partido Unionista do Ulster", "UUP"], nl: ["Ulster Unionistische Partij", "UUP"], sco: ["Ulster Unionist Pairty", "UUP"],
+  chr: ["Ulster Unionist Party", "UUP"], jam: ["Olsta Yuunyanis Paati", "UUP"], gul: ["De Ulster Unionist Paaty", "UUP"], aave: ["Ulster Unionist Party", "UUP"],
+});
+TR["uk-sdlp"] = T({
+  es: ["Partido Socialdemócrata y Laborista", "SDLP"], de: ["Sozialdemokratische und Arbeiterpartei", "SDLP"], fr: ["Parti social-démocrate et travailliste", "SDLP"], it: ["Partito Socialdemocratico e Laburista", "SDLP"], ru: ["Социал-демократи́ческая и лейбори́стская па́ртия", "SDLP"], he: ["מפלגת הסוציאל-דמוקרטים והלייבור", "SDLP"], la: ["Factio socialis democratica et laboris", "SDLP"], oe: ["Folcwealdra and Ġeweorces Flocc", "SDLP"],
+  ko: ["사회민주노동당", "SDLP"], ja: ["社会民主労働党", "SDLP"], tl: ["Partido Sosyal-Demokrata at Manggagawa", "SDLP"], haw: ["ʻAoʻao Demokalaka Kaiāulu a me nā Limahana", "SDLP"], zh: ["社会民主工党", "SDLP"], py: ["Shè huì mín zhǔ gōng dǎng", "SDLP"], pt: ["Partido Social-Democrata e Trabalhista", "SDLP"], nl: ["Sociaaldemocratische en Arbeiderspartij", "SDLP"], sco: ["Social Democratic an Labour Pairty", "SDLP"],
+  chr: ["Social Democratic and Labour Party", "SDLP"], jam: ["Suoshal Demakratik an Lieba Paati", "SDLP"], gul: ["De Social Democrat an Labour Paaty", "SDLP"], aave: ["Social Democratic and Labour Party", "SDLP"],
+});
+
 const BY_ID = new Map<string, PartyDef>();
 for (const tpl of TEMPLATES) for (const p of tpl.parties) BY_ID.set(p.id, p);
 

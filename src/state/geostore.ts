@@ -762,7 +762,7 @@ export function getRealUK(): typeof ukwk {
 }
 
 // ── 3.6 Germany's real constituencies (public/w/dewk.json): each precinct's constituency ──
-let dewk: { count: Map<string, number>; assign: Map<string, number[]> } | null = null;
+let dewk: { count: Map<string, number>; assign: Map<string, number[]>; nation: Map<string, number[]> } | null = null;
 let dewkState: "" | "loading" | "failed" = "";
 /** Germany's constituencies by state, loading them the first time they're asked for. */
 export function getRealDE(): typeof dewk {
@@ -780,7 +780,7 @@ export function getRealDE(): typeof dewk {
         assign.set(id, mine);
         count.set(id, local.size);
       }
-      dewk = { count, assign };
+      dewk = { count, assign, nation: new Map(Object.entries(t.assign)) };
       dewkState = "";
       emit({ version: snap.version + 1 });
     })
@@ -789,3 +789,10 @@ export function getRealDE(): typeof dewk {
     });
   return null;
 }
+const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
+/** both countries' real constituencies, as the simulator asks for them */
+export const constituencies = {
+  count: (id: string) => (id.startsWith("DE") ? (getRealDE()?.count.get(id) ?? 0) : UK_PLACES.has(id) ? (getRealUK()?.count.get(id) ?? 0) : 0),
+  assign: (id: string) => (id.startsWith("DE") ? (getRealDE()?.assign.get(id) ?? null) : UK_PLACES.has(id) ? (getRealUK()?.assign.get(id) ?? null) : null),
+  nation: (id: string) => (id.startsWith("DE") ? (getRealDE()?.nation.get(id) ?? null) : UK_PLACES.has(id) ? (getRealUK()?.nation.get(id) ?? null) : null),
+};

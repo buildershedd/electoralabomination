@@ -3,7 +3,7 @@
 import { useContext, useMemo, useState } from "react";
 import type { PartyDef, Settings } from "../engine/types.ts";
 import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type DimensionId, type IssueId } from "../data/issues.ts";
-import { defaultStance, exitPoll, issueWeight, stancesOf, type ExitRow } from "../engine/issues.ts";
+import { defaultStance, dimensionsOn, exitPoll, issueWeight, stancesOf, type ExitRow } from "../engine/issues.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { WinSection } from "./PopWindow.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
@@ -107,7 +107,7 @@ export function IssuesContest() {
               })}
             </ul>
             <h4 className="iss-sub">{t("iss.turnGroups")}</h4>
-            {DIMENSIONS.map((dim) => (
+            {dimensionsOn(s).map((dim) => (
               <div key={dim}>
                 <h4 className="iss-sub">{t(`ex.dim.${dim}` as Key)}</h4>
                 <ul className="iss-list">
@@ -250,7 +250,7 @@ export function ExitPoll({ place }: { place?: string }) {
       const comp = stateComposition(e.id, decade);
       if (!comp) continue;
       const ep = exitPoll(comp, e.shares, eff, slate);
-      const w = (e as { pop?: number }).pop ?? e.total ?? 1;
+      const w = e.cast ?? e.total ?? 1;
       for (const d of DIMENSIONS) {
         sum[d] ??= ep[d].map((r) => ({ cat: r.cat, weight: 0, shares: new Array(P).fill(0) }));
         ep[d].forEach((r, k) => {

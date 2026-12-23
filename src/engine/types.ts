@@ -15,6 +15,10 @@ export interface EntityDef {
   imp: Vec3;
   /** certified 2024 presidential result, % [D, R, other]; null for expanded entities */
   r2024: [number, number, number] | null;
+  /** the starting election's real result here: % by party id (minor parties too) */
+  real?: Record<string, number>;
+  /** the votes really cast in it */
+  votes?: number;
   /**
    * Expanded entities: two-party share of the Democrats (or Canada's left bloc),
    * 0–1 — Canada's 2021 federal election, otherwise modelled (tools/xlean.ts)
@@ -47,9 +51,27 @@ export interface PartyDef {
   issueBase?: Partial<Record<string, number>>;
   /** Advanced mode, from the ticket: extra pull (logit) with each voter group, from who the candidates are */
   affinity?: Partial<Record<string, number>>;
+  /** from the ticket, the national mood and who holds office: extra pull everywhere (logit) */
+  pull?: number;
+  /** from the ticket's money: extra pull (logit) where the race is close, nothing where it's safe */
+  reach?: number;
+  /** from the ticket: how many of the party's own voters turn out (1 = as usual) */
+  zeal?: number;
+  /** what its candidate's age costs, logit: most with the youngest and oldest voters */
+  ageCost?: number;
+  /** a slate's "Others": many small lists in one line, so voters don't gather behind it or leave it */
+  lump?: boolean;
 }
 
 /** A presidential or vice-presidential candidate. */
+/** what a candidate brings, 0–100 each (50: an average candidate): charisma, aura, wealth, name recognition, reputation */
+export interface Traits {
+  cha: number;
+  aura: number;
+  wealth: number;
+  name: number;
+  rep: number;
+}
 export interface Candidate {
   name: string;
   /** home state or place id */
@@ -60,7 +82,12 @@ export interface Candidate {
   idiv?: Record<string, number>;
   /** Advanced mode: who the candidate is (a voter-group id per dimension); unset = the usual candidate */
   race?: "white" | "black" | "hispanic" | "asian" | "otherRace";
+  /** before 3.8, an age group; now worked out from `years` */
   age?: "young" | "middle" | "senior";
+  /** unset: average */
+  traits?: Traits;
+  /** age in years; unset: average */
+  years?: number;
   sex?: "men" | "women";
 }
 export interface Ticket {
@@ -90,6 +117,11 @@ export interface Settings {
   baseTurnout?: Partial<Record<string, number>>;
   /** Advanced mode: how many of a voter group turn out (1 = as usual) */
   groupTurnout?: Partial<Record<string, number>>;
+  /** how the country feels about the way things are going: −100 angry … 100 content. Falls on the party in power */
+  mood?: number;
+  /** the party in power, and whether its leader (the president) is running again */
+  incumbent?: string;
+  running?: boolean;
   houseSize: number;
   system: System;
   prFormula: PrFormula;
@@ -178,10 +210,14 @@ export interface EntityResult {
   total: number;
   /** statewide vote shares, % aligned with party list */
   shares: number[];
+  /** votes cast */
+  cast?: number;
   districts: DistrictResult[] | null;
   /** MMP/parallel: list/PR seats per party (subset of `seats`) */
   listSeats: number[] | null;
   overhang: number;
+  /** Germany's rule since 2025: constituencies won by parties whose list votes don't cover the seat (the winner gets none) */
+  uncovered?: number;
   /** index of the party with the most seats, -1 if tied/none */
   plurality: number;
   tiedParties: number[];

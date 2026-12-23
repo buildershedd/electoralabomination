@@ -7,7 +7,8 @@ import { worldPopAt } from "./world.ts";
 import { EXP_POP, TERRITORY_STATES } from "./expandedDecades.ts";
 import type { EntityDef, Vec3 } from "../engine/types.ts";
 import { ENTITIES } from "./base.ts";
-import { DECADE_POP, DECADE_SEATS, PRES_RESULTS } from "./decadeTables.ts";
+import { DECADE_POP, DECADE_SEATS } from "./decadeTables.ts";
+import { US_RESULTS, realOf } from "./usResults.ts";
 
 export type DecadeId = "1930" | "1940" | "1950" | "1960" | "1990" | "2010" | "2020" | "2030";
 export const DECADE_IDS: DecadeId[] = ["1930", "1940", "1950", "1960", "1990", "2010", "2020", "2030"];
@@ -67,6 +68,13 @@ export function decadeSeats(decade: DecadeId): Record<string, number> | null {
   return DECADE_SEATS[String(DECADES[decade].census)] ?? null;
 }
 
+/** the 1960 election ran on the 1950 census, with a seat each for the new states and no votes for DC */
+const SEATS_1960: Record<string, number> = { ...DECADE_SEATS["1950"], AK: 1, HI: 1 };
+/** House seats behind a year's electoral votes, where the election came before its decade's census took effect */
+export const electorSeats = (s: { chamber?: string; year?: number }): Record<string, number> | null => (s.chamber === "president" && s.year === 1960 ? SEATS_1960 : null);
+/** DC votes for president in these settings */
+export const dcVotesIn = (s: { decade?: string; year?: number }) => decadeOf(s.decade).dcVotes && s.year !== 1960;
+
 // ── each decade's leanings on the three axes ────────────────────────────────────────
 const SOUTH = new Set(["AL", "AR", "FL", "GA", "LA", "MS", "NC", "SC", "TN", "TX", "VA"]);
 const BORDER = new Set(["KY", "OK", "WV", "MD", "MO", "DE"]);
@@ -105,14 +113,13 @@ export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
   if (hit) return hit;
   const pops = decade === "2020" ? {} : (DECADE_POP[String(d.census)] ?? {});
   const seats = decadeSeats(decade) ?? Object.fromEntries(ENTITIES.filter((e) => e.kind === "state").map((e) => [e.id, 1]));
-  const res = PRES_RESULTS[String(y)] ?? {};
-  const res24 = PRES_RESULTS["2024"] ?? {};
+  const res = US_RESULTS[String(y)] ?? {};
   let nd = 0;
   let nt = 0;
   for (const [id, r] of Object.entries(res))
     if (seats[id]) {
-      nd += r[0] * r[3];
-      nt += (r[0] + r[1]) * r[3];
+      nd += (r.D ?? 0) * r.v;
+      nt += ((r.D ?? 0) + (r.R ?? 0)) * r.v;
     }
   const nat = nt ? nd / nt : 0.5;
   const out: EntityDef[] = [];
@@ -131,12 +138,15 @@ export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
       continue;
     }
     // DC's first vote was 1964: in the 1960s it starts from that result
-    const r = res[e.id] ?? (e.id === "DC" ? ([85.5, 14.5, 0, 198597] as const) : res24[e.id]);
-    const two = r ? r[0] / Math.max(1e-9, r[0] + r[1]) : 0.5;
+    const r = realOf(String(y), e.id) ?? (e.id === "DC" ? { r2024: [85.5, 14.5, 0] as [number, number, number], real: { D: 85.5, R: 14.5 }, votes: 198597 } : realOf("2024", e.id));
+    const two = r ? r.r2024[0] / Math.max(1e-9, r.r2024[0] + r.r2024[1]) : 0.5;
+    const pop = pops[e.id] ?? e.pop;
     out.push({
       ...e,
-      pop: pops[e.id] ?? e.pop,
-      r2024: r ? [r[0], r[1], r[2]] : e.r2024,
+      ...(r ?? {}),
+      pop,
+      // a decade ahead votes as often as its people did in the starting election
+      ...(r && d.projected ? { votes: Math.round((r.votes * pop) / Math.max(1, e.pop)) } : {}),
       pos: positionIn(e, decade, two, nat),
     });
   }

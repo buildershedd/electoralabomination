@@ -1,6 +1,6 @@
 import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
+import { constituencies, history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
 import { countOn, workBehind } from "./background.ts";
 import MainMenu from "./MainMenu.tsx";
 import { Logo, TabIcon } from "./Logo.tsx";
@@ -8,7 +8,7 @@ import WorldCanvas from "./WorldCanvas.tsx";
 import { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
-import { getRealDE, getRealUK, loadGeo } from "../state/geostore.ts";
+import { loadGeo } from "../state/geostore.ts";
 import { RunCtx, sim, type RunInfo } from "./context.ts";
 import type { RunResult } from "../engine/types.ts";
 import Ballot from "./Ballot.tsx";
@@ -81,12 +81,7 @@ function attachMap() {
   sim.geo = geo;
   sim.plans = provider;
   // 3.6: Germany's and Britain's real constituencies, for their templates on their maps
-  const UK = new Set(["EN", "CW", "SL", "WL", "NI"]);
-  sim.realDistricts = {
-    count: (id) => (id.startsWith("DE") ? (getRealDE()?.count.get(id) ?? 0) : UK.has(id) ? (getRealUK()?.count.get(id) ?? 0) : 0),
-    assign: (id) => (id.startsWith("DE") ? (getRealDE()?.assign.get(id) ?? null) : UK.has(id) ? (getRealUK()?.assign.get(id) ?? null) : null),
-    nation: (id) => (UK.has(id) ? (getRealUK()?.nation.get(id) ?? null) : null),
-  };
+  sim.realDistricts = constituencies;
   sim.history = history;
   workBehind(sim, refresh);
 }
@@ -321,7 +316,7 @@ function MainPage() {
           <section className="about">
             <h2>{t("about.title")}</h2>
             <div className="about-cols">
-              {(["votes", "districts", "expanded", "seats"] as const).map((k) => (
+              {(["votes", "real", "districts", "expanded", "seats"] as const).map((k) => (
                 <p key={k}>
                   <b>{t(`about.${k}Head`)}</b> {rich(t(`about.${k}`))}
                 </p>

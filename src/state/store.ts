@@ -1,8 +1,9 @@
+import { climateOf, startsFrom } from "./slate.ts";
 import { useSyncExternalStore } from "react";
 import { LEGACY_PLACES, regionOf, setCustomPlaces } from "../data/regions.ts";
 import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
-import { sanitizeTickets } from "../engine/tickets.ts";
+import { sanitizeTickets, startingField } from "../engine/tickets.ts";
 import { sanitizeBorders } from "../engine/borders.ts";
 import { setPlaceLabels } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
@@ -62,7 +63,12 @@ export function update(patch: Partial<Settings> | ((s: Settings) => Partial<Sett
   const past = merge ? state.past : [...state.past, state.settings].slice(-50);
   lastPush = now;
   lastKeys = keys;
-  state = { ...state, settings: { ...state.settings, ...p }, past };
+  const settings = { ...state.settings, ...p };
+  // where the votes start follows from the scenario: it isn't a choice of its own
+  settings.baseline = startsFrom(settings);
+  // a preset comes with its mood, and leaves with it
+  if (!("incumbent" in p) && (settings.year !== state.settings.year || settings.template !== state.settings.template)) Object.assign(settings, climateOf(settings));
+  state = { ...state, settings, past };
   persist();
   emit();
 }
@@ -288,8 +294,6 @@ export function sanitize(raw: unknown): Settings | null {
   }
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
-  // 3.6: the votes always start from the ideology model (the 2024 and 2026 starts are gone)
-  merged.baseline = "ideology";
   if (typeof merged.decade !== "string" || !DECADE_IDS.includes(merged.decade as DecadeId) || merged.decade === "2020") merged.decade = undefined;
   merged.advanced = merged.advanced === true ? true : undefined;
   {
@@ -323,6 +327,18 @@ export function sanitize(raw: unknown): Settings | null {
     merged.leaders = Object.keys(ld).length ? ld : undefined;
   }
   if (!merged.leaders) delete merged.leaders;
+  // saved before 3.8: a preset's candidates come with what they brought, and its election with its mood
+  const field = startingField({ ...merged, chamber: merged.year ? "president" : "house" });
+  const known = (merged.year ? merged.tickets : merged.leaders) ?? {};
+  for (const [id, was] of Object.entries(field.tickets)) {
+    const now = known[id];
+    for (const r of ["pres", "vp"] as const)
+      if (now && !now[r].traits && was[r].traits && now[r].name === was[r].name) now[r] = { ...was[r], ...now[r], div: now[r].div.some(Boolean) ? now[r].div : was[r].div };
+  }
+  if (typeof merged.incumbent !== "string") Object.assign(merged, { mood: undefined, incumbent: undefined, running: undefined }, field.times);
+  if (merged.incumbent && !merged.parties.some((p) => p.id === merged.incumbent)) merged.incumbent = "";
+  merged.mood = typeof merged.mood === "number" && Number.isFinite(merged.mood) ? Math.max(-100, Math.min(100, Math.round(merged.mood))) || undefined : undefined;
+  merged.running = merged.running === true || undefined;
   merged.borders = sanitizeBorders(merged.borders, STATE_IDS, EXPANDED_IDS);
   if (!merged.borders) delete merged.borders;
   delete merged.homeSwing;
@@ -341,7 +357,8 @@ export function sanitize(raw: unknown): Settings | null {
   merged.expanded = merged.region !== "usa";
   if (merged.gov !== "uk" && merged.gov !== "de" && merged.gov !== "wu" && merged.gov !== "wc") merged.gov = undefined;
   // custom sizes and the map controls are gone: old links snap to the nearest offered size
-  merged.houseSize = nearestPreset(Math.round(merged.houseSize), merged.region, merged.decade);
+  merged.houseSize = nearestPreset(Math.round(merged.houseSize), merged.region, merged.decade, merged.template);
+  merged.baseline = startsFrom(merged);
   const loose = merged as Record<string, unknown>;
   delete loose.gerrymander;
   delete loose.commissionsNeutral;

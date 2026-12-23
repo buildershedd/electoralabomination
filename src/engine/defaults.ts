@@ -1,3 +1,4 @@
+import { TEMPLATES } from "../data/templates.ts";
 import type { Settings } from "./types.ts";
 import { BUILTIN_PARTIES, ENTITIES } from "../data/base.ts";
 import { sizeRules } from "./apportion.ts";
@@ -28,7 +29,7 @@ export const US_RESIDENT_POP_2020 = 331449281;
 export const MAP_LEAN = 0.3;
 
 /** The House sizes on offer. `slot` is the premade-map bundle index and does not move when a size is added. */
-export function sizePresets(where: Region | boolean, decade?: string, livePops?: Record<string, number> | null): { n: number; label: string; desc: string; slot: number }[] {
+export function sizePresets(where: Region | boolean, decade?: string, livePops?: Record<string, number> | null, template?: string): { n: number; label: string; desc: string; slot: number }[] {
   const d = decadeOf(decade).id;
   const region = regionOf(where);
   const expanded = region !== "usa";
@@ -42,6 +43,7 @@ export function sizePresets(where: Region | boolean, decade?: string, livePops?:
   const resident = !expanded ? usResident : hasUS(region) ? fullExpanded - states + usResident : fullExpanded;
   const r = sizeRules(pops, resident);
   const min = Math.max(1, Object.values(pops).filter((v) => v > 0).length);
+  const chamber = region === "usa" ? undefined : TEMPLATES.find((x) => x.id === template)?.sys?.seats;
   const f = (n: number) => n.toLocaleString("en-US");
   // Fixed kind order, so "Wyoming rule" stays the Wyoming rule when the list is switched.
   // 870 and 4,350 have no premade bundles (slot 8 and 9); the older sizes keep slots 0–7.
@@ -58,7 +60,9 @@ export function sizePresets(where: Region | boolean, decade?: string, livePops?:
     { n: 100000, label: "100,000", desc: "size.abomination", slot: 7 },
     // 3.6: the real chambers' sizes
     ...(region === "uk" ? [{ n: 650, label: "650", desc: "size.realUK", slot: 10 }] : []),
-    ...(region === "de" ? [{ n: 598, label: "598", desc: "size.realDE", slot: 11 }] : []),
+    ...(region === "de" ? [{ n: 598, label: "598", desc: "size.realDE", slot: 11 }, { n: 630, label: "630", desc: "size.nowDE", slot: 12 }] : []),
+    // the chamber of the country whose parties are on the ballot
+    ...(chamber && region !== "uk" ? [{ n: chamber, label: f(chamber), desc: "size.realOf", slot: 13 }] : []),
   ];
   raw.sort((a, b) => a.n - b.n || a.slot - b.slot);
   const out: { n: number; label: string; desc: string; slot: number }[] = [];
@@ -79,10 +83,10 @@ export function carryPreset(n: number, fromExpanded: Region | boolean, toExpande
 }
 
 /** The nearest offered size (old links with a custom size land here). */
-export function nearestPreset(n: number, expanded: Region | boolean, decade?: string): number {
+export function nearestPreset(n: number, expanded: Region | boolean, decade?: string, template?: string): number {
   let best = 435;
   let bd = Infinity;
-  for (const p of sizePresets(expanded, decade)) {
+  for (const p of sizePresets(expanded, decade, null, template)) {
     const d = Math.abs(Math.log(Math.max(1, n) / p.n));
     if (d < bd) [best, bd] = [p.n, d];
   }

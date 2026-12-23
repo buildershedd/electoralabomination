@@ -8,13 +8,11 @@ import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
 import { Contest } from "./Ballot.tsx";
 import { fmt, nationalBallots, num, pct } from "./util.ts";
-import { lang, localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
+import { localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
-import { NATIVE, TEMPLATES, templateLeaders } from "../data/templates.ts";
-import { eraParties } from "../data/eras.ts";
-import { decadeOf } from "../data/decades.ts";
+import { TEMPLATES } from "../data/templates.ts";
+import { slateSettings } from "../state/slate.ts";
 import { commonsUrl, defaultLogo, LOGO_SOURCES } from "../data/logos.ts";
-import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { Symbol, useSymbol } from "./Symbol.tsx";
 import { picKey, setPicture, symbolMask } from "../state/pictures.ts";
 
@@ -194,35 +192,9 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
   );
 }
 
-/** in the slate's own language, its parties go by their own names */
-const localName = (p: PartyDef, id: string): PartyDef => {
-  const nat = NATIVE[id];
-  const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
-  if (!n) return p;
-  const { plural: _plural, ...rest } = p;
-  return { ...rest, name: n[0], short: n[1] };
-};
 /** Swap in a party template (another country's slate), or back to the era's American parties. */
 export function applyPartyTemplate(id: string) {
-  const tpl = TEMPLATES.find((x) => x.id === id);
-  if (!tpl) return;
-  const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }));
-  // back to American parties: the ones of the scenario's own era
-  if (id === "us") update((st) => ({ parties: eraParties(decadeOf(st.decade).id, st.year), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "ideology", leaders: undefined }));
-  else
-    update(() => ({
-      parties: [...us, ...tpl.parties.map((p) => localName({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 }, id))],
-      removed: us.map((p) => p.id),
-      majors: ["D", "R"],
-      heirs: { ...tpl.heirs },
-      template: id,
-      tweaks: {},
-      // each state's own American party strengths only fit American parties: a foreign slate runs on
-      // ideology, with each state placed between its two big parties by its 2024 vote
-      baseline: "ideology",
-      // blank has no leaders; a country's slate does. A US year clears them again.
-      leaders: templateLeaders(id),
-    }));
+  update((s) => slateSettings(id, s) ?? {});
 }
 
 export default function Parties() {

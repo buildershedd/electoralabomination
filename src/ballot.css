@@ -304,6 +304,14 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .axis-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: -4px; }
 .axis-ends > span { min-width: 0; overflow-wrap: break-word; }
 .axis-ends > span:last-child { text-align: end; }
+/* what a candidate's slider does, under it */
+.trait-d { display: block; margin-top: -4px; font-size: 13px; color: var(--ink-2); }
+/* the national mood: the party in power, then how the country feels about it */
+.mood select { flex: 1; min-width: 0; }
+.mood .axis { flex: 1; min-width: 0; }
+.mood .axis input { width: 100%; }
+.ballot:not(.mode-ribbon) .mood-row { flex-wrap: wrap; row-gap: 2px; }
+.ballot:not(.mode-ribbon) .mood-row .sub-label { flex: 1 0 100%; }
 .swatches { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .swatch { width: 26px; height: 26px; border: 2px solid transparent; border-radius: 4px; padding: 0; }
 .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--bg); }

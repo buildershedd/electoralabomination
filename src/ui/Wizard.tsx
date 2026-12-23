@@ -2,18 +2,21 @@
 // election until Finish. Cancel, the close box and Escape leave it as it was.
 import { Logo } from "./Logo.tsx";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import type { Baseline, Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
-import { carryPreset, nearestPreset, sizePresets, DEFAULT_SETTINGS } from "../engine/defaults.ts";
+import type { Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
+import { carryPreset, nearestPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import { eraParties, PRES_TEMPLATES, slateKey } from "../data/eras.ts";
-import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type IssueId } from "../data/issues.ts";
-import { defaultStance, issueWeight, stancesOf } from "../engine/issues.ts";
+import { CATEGORIES, ISSUES, eraIssues, type IssueId } from "../data/issues.ts";
+import { defaultStance, dimensionsOn, issueWeight, stancesOf } from "../engine/issues.ts";
 import { emptyTicket, HOME_PRES, HOME_VP } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
-import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { TEMPLATES, templateLeaders } from "../data/templates.ts";
+import { regionOf } from "../data/regions.ts";
+import { renamed } from "../data/candidates.ts";
+import { atHome, homeRules, ownTickets, slateSettings, startsFrom } from "../state/slate.ts";
 import { getState, update } from "../state/store.ts";
 import { useTheme } from "../state/prefs.ts";
-import { compareNames, lang, localParty, placeName, signed, t, type Key } from "../i18n/core.ts";
+import { compareNames, localParty, placeName, signed, t, type Key } from "../i18n/core.ts";
 import { fmt, pct } from "./util.ts";
 
 const SYSTEMS: Record<Chamber, System[]> = {
@@ -42,7 +45,6 @@ interface Draft {
   houseSize: number;
   prFormula: PrFormula;
   threshold: number;
-  baseline: Baseline;
   majorEffect: number;
   expanded: boolean;
   splitMeNe: boolean;
@@ -122,7 +124,6 @@ function fromSettings(s: Settings): Draft {
     houseSize: s.houseSize,
     prFormula: s.prFormula,
     threshold: s.threshold,
-    baseline: s.baseline,
     majorEffect: s.majorEffect,
     expanded: s.expanded,
     splitMeNe: s.splitMeNe,
@@ -144,6 +145,8 @@ function stepsOf(d: Draft): Step[] {
   return ["welcome", "chamber", "decade", "system", ...(d.chamber === "senate" ? [] : ["size" as const]), "places", "base", "parties", "issues", ...(d.chamber === "president" ? ["tickets" as const] : []), "review"];
 }
 
+/** the map the draft is on: the scenario's own, unless the window switched between the 50 states and Expanded */
+const mapOf = (d: Draft, s: Settings) => (d.expanded === s.expanded ? regionOf(s) : d.expanded);
 const usesList = (s: System) => s === "pr" || s === "mmp" || s === "parallel";
 
 function finish(d: Draft, _s: Settings) {
@@ -161,10 +164,9 @@ function finish(d: Draft, _s: Settings) {
   update({
     chamber: d.chamber,
     system: systems.includes(d.system) ? d.system : systems[0],
-    houseSize: nearestPreset(d.houseSize, d.expanded, d.decade),
+    houseSize: nearestPreset(d.houseSize, mapOf(d, _s), d.decade, d.template),
     prFormula: d.prFormula,
     threshold: d.threshold,
-    baseline: "ideology",
     majorEffect: d.majorEffect,
     expanded: d.expanded,
     splitMeNe: d.splitMeNe,
@@ -175,6 +177,9 @@ function finish(d: Draft, _s: Settings) {
     majors: d.majors.filter((id) => ids.has(id)),
     heirs: d.heirs,
     template: d.year ? undefined : d.template,
+    // another slate brings its leaders, and at home its government template
+    ...(d.template !== _s.template || d.year ? { leaders: d.template && !d.year ? templateLeaders(d.template) : undefined } : {}),
+    ...(d.template && d.template !== _s.template && atHome(_s, TEMPLATES.find((x) => x.id === d.template)!) ? { gov: homeRules(TEMPLATES.find((x) => x.id === d.template)!).gov } : {}),
     tweaks,
     tickets,
     advanced: d.advanced || undefined,
@@ -240,8 +245,8 @@ function Wizard({ onClose }: { onClose: () => void }) {
         ...cur,
         decade: id,
         year: null,
+        tickets: ownTickets(cur.tickets),
         houseSize,
-        baseline: "ideology",
       };
       if (!s0.template) {
         next.parties = withCustoms(eraParties(id), s0);
@@ -260,19 +265,17 @@ function Wizard({ onClose }: { onClose: () => void }) {
           next.parties = withCustoms(eraParties(cur.decade), s0);
           next.removed = [];
           next.tweaks = {};
-          next.tickets = Object.fromEntries(Object.entries(s0.tickets).map(([id, tk]) => [id, { ...tk, pres: { ...tk.pres }, vp: { ...tk.vp } }]));
+          next.tickets = Object.fromEntries(Object.entries(ownTickets(s0.tickets)).map(([id, tk]) => [id, { ...tk, pres: { ...tk.pres }, vp: { ...tk.vp } }]));
         }
         return next;
       }
       const tpl = PRES_TEMPLATES.find((x) => x.year === year);
       if (!tpl) return cur;
-      const houseSize = carryPreset(cur.houseSize, cur.expanded, cur.expanded, cur.decade, tpl.decade);
       return {
         ...cur,
         year,
         decade: tpl.decade,
-        houseSize,
-        baseline: "ideology",
+        houseSize: 435,
         parties: withCustoms(eraParties(tpl.decade, year), s0),
         removed: [],
         tweaks: {},
@@ -394,7 +397,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
   else if (step === "size")
     body = (
       <div className="wiz-choices" role="radiogroup" aria-label={t("wiz.sizeHead")}>
-        {sizePresets(d.expanded, d.decade).map((p) => (
+        {sizePresets(mapOf(d, s0), d.decade, null, d.template).map((p) => (
           <label key={p.desc} className="wiz-choice">
             <input type="radio" name="wiz-size" checked={d.houseSize === p.n} onChange={() => setD((cur) => ({ ...cur, houseSize: p.n }))} />
             <span>
@@ -428,7 +431,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
   else if (step === "base")
     body = (
       <>
-        <p className="wiz-note">{t("base.ideology.d")}</p>
+        <p className="wiz-note">{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "2024" ? "base.real" : "base.ideology.d")}</p>
         <label className="wiz-field">
           <span>{t("base.squeeze")}</span>
           <input type="range" min={0} max={2} step={0.05} value={d.majorEffect} onChange={(e) => setD((cur) => ({ ...cur, majorEffect: Number(e.target.value) }))} />
@@ -444,19 +447,10 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <select value={d.template ?? "us"} onChange={(e) => {
             const id = e.target.value;
             setD((cur) => {
-              if (id === "us") return { ...cur, parties: eraParties(cur.decade, cur.year ?? undefined), removed: [], majors: ["D", "R"], heirs: undefined, template: undefined, tweaks: {}, baseline: "2024" };
-              const tpl = TEMPLATES.find((x) => x.id === id);
-              if (!tpl) return cur;
-              const nat = NATIVE[id];
-              const us = DEFAULT_SETTINGS.parties.map((p) => ({ ...p, pos: [...p.pos] as PartyDef["pos"], imp: [...p.imp] as PartyDef["imp"] }));
-              const foreign = tpl.parties.map((p) => {
-                const n = nat && nat.lang === lang().id ? nat.names[p.id] : undefined;
-                const base = { ...p, pos: [...p.pos] as PartyDef["pos"], imp: [...p.imp] as PartyDef["imp"] };
-                if (!n) return base;
-                const { plural: _plural, ...rest } = base;
-                return { ...rest, name: n[0], short: n[1] };
-              });
-              return { ...cur, parties: [...us, ...foreign], removed: us.map((p) => p.id), majors: ["D", "R"], heirs: { ...tpl.heirs }, template: id, tweaks: {}, baseline: "ideology" };
+              const next = slateSettings(id, { ...s0, ...cur, decade: cur.decade === "2020" ? undefined : cur.decade, year: cur.year ?? undefined } as Settings);
+              if (!next) return cur;
+              const { leaders: _l, gov: _g, year: _y, ...rest } = next;
+              return { ...cur, ...rest, year: id === "us" ? cur.year : null } as Draft;
             });
           }}>
             {TEMPLATES.map((x) => (
@@ -555,7 +549,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
                 );
               })}
             </ul>
-            {DIMENSIONS.map((dim) => (
+            {dimensionsOn(s0).map((dim) => (
               <div key={dim}>
                 <h3 className="wiz-subhead">{t(`ex.dim.${dim}` as Key)}</h3>
                 <ul className="wiz-parties">
@@ -619,7 +613,9 @@ function Wizard({ onClose }: { onClose: () => void }) {
     const homes = ENTITIES.filter((e) => e.kind !== "expanded" || d.expanded).map((e) => ({ id: e.id, name: placeName(e.id, e.name) })).sort((a, b) => compareNames(a.name, b.name));
     const setCand = (pid: string, role: "pres" | "vp", c: Candidate) => setD((cur) => {
       const tk = cur.tickets[pid] ?? emptyTicket();
-      return { ...cur, tickets: { ...cur.tickets, [pid]: { ...tk, [role]: c, baked: undefined } } };
+      // (the home-state lift of a past ticket is already in its votes, until a home state changes)
+      const baked = tk.baked && c.home === tk[role].home;
+      return { ...cur, tickets: { ...cur.tickets, [pid]: { ...tk, [role]: c, baked: baked || undefined } } };
     });
     body = (
       <ul className="wiz-parties">
@@ -632,7 +628,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
               {(["pres", "vp"] as const).map((role) => (
                 <label key={role} className="wiz-field">
                   <span>{t(role === "pres" ? "tk.pres" : "tk.vp")}</span>
-                  <input value={tk[role].name} maxLength={48} onChange={(e) => setCand(p.id, role, { ...tk[role], name: e.target.value })} />
+                  <input value={tk[role].name} maxLength={48} onChange={(e) => setCand(p.id, role, renamed(tk[role], e.target.value, d.year ?? undefined))} />
                   <select value={tk[role].home ?? ""} aria-label={t("tk.home")} onChange={(e) => setCand(p.id, role, { ...tk[role], home: e.target.value || null })}>
                     <option value="">{t("tk.noHome")}</option>
                     {homes.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}
@@ -666,7 +662,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <dt>{t("tab.places")}</dt>
           <dd>{d.expanded ? t("wiz.placesExp") : t("wiz.places50")}</dd>
           <dt>{t("tab.baseline")}</dt>
-          <dd>{t(`base.${d.baseline}` as Key)}</dd>
+          <dd>{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "2024" ? "base.realName" : "base.ideology")}</dd>
           <dt>{t("tab.parties")}</dt>
           <dd>
             {shown.map((raw) => {

@@ -3,7 +3,7 @@
 // moved by how the county's own census profile differs from the state's (more Black residents,
 // more Black Protestants; more Hispanic residents, more Catholics; and so on).
 import { STATE_BASE, STATE_COMP, COUNTY_BASE } from "./demogTables.ts";
-import { NCAT } from "./issues.ts";
+import { CATEGORIES, DIMENSIONS, NCAT } from "./issues.ts";
 
 const FIPS_ST: Record<string, string> = { "01": "AL", "02": "AK", "04": "AZ", "05": "AR", "06": "CA", "08": "CO", "09": "CT", "10": "DE", "11": "DC", "12": "FL", "13": "GA", "15": "HI", "16": "ID", "17": "IL", "18": "IN", "19": "IA", "20": "KS", "21": "KY", "22": "LA", "23": "ME", "24": "MD", "25": "MA", "26": "MI", "27": "MN", "28": "MS", "29": "MO", "30": "MT", "31": "NE", "32": "NV", "33": "NH", "34": "NJ", "35": "NM", "36": "NY", "37": "NC", "38": "ND", "39": "OH", "40": "OK", "41": "OR", "42": "PA", "44": "RI", "45": "SC", "46": "SD", "47": "TN", "48": "TX", "49": "UT", "50": "VT", "51": "VA", "53": "WA", "54": "WV", "55": "WI", "56": "WY" };
 
@@ -11,6 +11,16 @@ const FIPS_ST: Record<string, string> = { "01": "AL", "02": "AK", "04": "AZ", "0
 export function stateComposition(id: string, decade: string): Float64Array | null {
   const row = STATE_COMP[decade]?.[id] ?? STATE_COMP["2020"]?.[id];
   return row ? Float64Array.from(row) : null;
+}
+
+/**
+ * A place outside the United States: its voters by age, sex and schooling, in the shares the American
+ * electorate has them (no table covers the world). Race and religion divide American votes in a way
+ * they don't elsewhere, so those two dimensions are left out and the other three carry the vote.
+ */
+export function plainComposition(nat: ArrayLike<number>): Float64Array {
+  const kept = new Set(["age", "gender", "education"]);
+  return Float64Array.from(CATEGORIES, ([, dim], c) => (kept.has(dim) ? (nat[c] * DIMENSIONS.length) / kept.size : 0));
 }
 
 const countyCache = new Map<string, Float64Array | null>();

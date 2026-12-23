@@ -10,6 +10,7 @@
 // the party really used (data/emblems.ts); parties whose emblem couldn't be confirmed have none.
 //
 // Sources: each year's Wikipedia election article (results, tickets, home states).
+import { CLIMATE, profiled } from "./candidates.ts";
 import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
 import { BUILTIN_PARTIES } from "./base.ts";
 import type { DecadeId } from "./decades.ts";
@@ -129,6 +130,8 @@ export const ERA_PARTIES: Map<string, PartyDef> = (() => {
 
 const c = (name: string, home: string | null): Ticket["pres"] => ({ name, home, div: [0, 0, 0] });
 const tk = (pn: string, ph: string | null, vn: string, vh: string | null): Ticket => ({ pres: c(pn, ph), vp: c(vn, vh), baked: true });
+/** a ticket of its own to edit */
+const own = (x: Ticket["pres"]): Ticket["pres"] => ({ ...x, div: [...x.div] as Vec3, ...(x.idiv ? { idiv: { ...x.idiv } } : {}), ...(x.traits ? { traits: { ...x.traits } } : {}) });
 
 export interface PresTemplate {
   /** the election year, also the id */
@@ -140,8 +143,8 @@ export interface PresTemplate {
 
 /**
  * Past presidential elections to start from: that year's parties, tickets and state results, on
- * the census its electoral votes came from. 1960 uses the 1960 census rather than the 1950 one it
- * really used, because the app's 1950s have no Alaska or Hawaii.
+ * the census its electoral votes came from. 1960 is set in the 1960s, for Alaska and Hawaii, with
+ * the electoral votes it really had (electorSeats in decades.ts).
  */
 export const PRES_TEMPLATES: PresTemplate[] = [
   { year: 2024, decade: "2020", tickets: { D: tk("Kamala Harris", "CA", "Tim Walz", "MN"), R: tk("Donald Trump", "FL", "JD Vance", "OH"), L: tk("Chase Oliver", "GA", "Mike ter Maat", "VA"), G: tk("Jill Stein", "MA", "Butch Ware", "CA"), P: tk("Claudia De la Cruz", "NY", "Karina Garcia", "CA"), C: tk("Randall Terry", "FL", "Stephen Broden", "TX") } },
@@ -154,6 +157,9 @@ export const PRES_TEMPLATES: PresTemplate[] = [
   { year: 1940, decade: "1930", tickets: { D: tk("Franklin D. Roosevelt", "NY", "Henry A. Wallace", "IA"), R: tk("Wendell Willkie", "NY", "Charles L. McNary", "OR"), SP: tk("Norman Thomas", "NY", "Maynard Krueger", "IL"), PRO: tk("Roger Babson", "MA", "Edgar Moorman", "IL"), CP: tk("Earl Browder", "NY", "James W. Ford", "NY") } },
   { year: 1932, decade: "1930", tickets: { D: tk("Franklin D. Roosevelt", "NY", "John Nance Garner", "TX"), R: tk("Herbert Hoover", "CA", "Charles Curtis", "KS"), SP: tk("Norman Thomas", "NY", "James H. Maurer", "PA"), CP: tk("William Z. Foster", "NY", "James W. Ford", "NY"), PRO: tk("William D. Upshaw", "GA", "Frank S. Regan", "IL") } },
 ];
+
+// what each candidate brought that year (data/candidates.ts)
+for (const t of PRES_TEMPLATES) for (const [id, x] of Object.entries(t.tickets)) t.tickets[id] = profiled(x, t.year);
 
 /** who held the presidency going into each template's election */
 export const INCUMBENT_BY_YEAR: Record<number, [string, string]> = {
@@ -179,6 +185,10 @@ export function templateSettings(year: number): Partial<Settings> | null {
   return {
     chamber: "president",
     system: "wta",
+    // the House it had, and the real pull of its voting system
+    houseSize: 435,
+    majorEffect: 1,
+    gov: undefined,
     // Maine split its electors by district from 1972, Nebraska from 1992
     splitMeNe: year >= 1992,
     decade: t.decade === "2020" ? undefined : t.decade,
@@ -191,6 +201,9 @@ export function templateSettings(year: number): Partial<Settings> | null {
     template: undefined,
     tweaks: {},
     leaders: undefined,
-    tickets: Object.fromEntries(Object.entries(t.tickets).filter(([id]) => parties.some((p) => p.id === id)).map(([id, x]) => [id, { pres: { ...x.pres, div: [0, 0, 0] as Vec3 }, vp: { ...x.vp, div: [0, 0, 0] as Vec3 }, baked: true }])),
+    mood: CLIMATE[year]?.mood,
+    incumbent: CLIMATE[year]?.incumbent,
+    running: CLIMATE[year]?.running,
+    tickets: Object.fromEntries(Object.entries(t.tickets).filter(([id]) => parties.some((p) => p.id === id)).map(([id, x]) => [id, { pres: own(x.pres), vp: own(x.vp), baked: true }])),
   };
 }

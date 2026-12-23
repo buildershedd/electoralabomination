@@ -3,7 +3,7 @@ import { regionOf, type Region } from "../data/regions.ts";
 import { chooseGov, govNote } from "./gov.ts";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
-import { DECADE_IDS, DECADES, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
+import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
 import Cli from "./Cli.tsx";
 import ElectionGallery from "./ElectionGallery.tsx";
 import { getState, update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
@@ -13,7 +13,7 @@ import { fmt, pct } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
 import Parties from "./Parties.tsx";
 import { sim } from "./context.ts";
-import { TicketEditor } from "./Tickets.tsx";
+import { MoodContest, TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
@@ -144,7 +144,7 @@ export function chooseRegion(r: Region) {
 export function chooseDecade(d: DecadeId) {
   update((s) => {
     const houseSize = carryPreset(s.houseSize, regionOf(s), regionOf(s), s.decade, d, mapPops(s), mapPops({ ...s, decade: d }));
-    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize, baseline: "ideology" as const };
+    const base = { decade: d === "2020" ? undefined : d, year: undefined, houseSize };
     // another country's slate stays; otherwise the decade brings its own parties (custom ones stay too)
     if (s.template) return base;
     const parties = [...eraParties(d), ...s.parties.filter((p) => p.custom)];
@@ -190,9 +190,9 @@ function DecadePick({ s }: { s: Settings }) {
 }
 
 function SeatSize({ s }: { s: Settings }) {
-  const presets = sizePresets(regionOf(s), s.decade, mapPops(s));
+  const presets = sizePresets(regionOf(s), s.decade, mapPops(s), s.template);
   return (
-    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(decadeOf(s.decade).dcVotes ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : t("size.note")}>
+    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : t("size.note")}>
       <div className="opts two">
         {presets.map((p) => (
           <Oval key={p.desc} name="size" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
@@ -219,18 +219,21 @@ export default function Ballot() {
     { id: "places", label: "tab.places" },
     { id: "parties", label: "tab.parties" },
     { id: "issues", label: "tab.issues" },
-    ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key }] : []),
+    s.chamber === "president" ? { id: "tickets", label: "tab.tickets" as Key } : { id: "leaders", label: "ld.leader" as Key },
     ...(mode === "ribbon" ? [{ id: "view", label: "rib.view" as Key }] : []),
   ];
   // each section's own name (a ribbon group's caption, Version 1's eyebrow)
-  const captions = Object.fromEntries(tabs.map((x) => [x.id, t(x.label)]));
+  const captions = { ...Object.fromEntries(tabs.map((x) => [x.id, t(x.label)])), mood: t("tab.mood") };
+  // sections that share another's tab
+  const people = s.chamber === "president" ? "tickets" : "leaders";
+  const together: Record<string, string[]> = { system: ["system", "gov"], [people]: [people, "mood"] };
   // the ribbon puts several sections on one tab, as groups side by side
   const ribbonTabs: { id: string; label: Key; shows: string[] }[] = [
     { id: "home", label: "rib.home", shows: ["decade", "chamber", "places"] },
-    { id: "rules", label: "rib.rules", shows: ["size", "system"] },
+    { id: "rules", label: "rib.rules", shows: ["size", "system", "gov"] },
     { id: "voters", label: "rib.voters", shows: ["baseline", "issues"] },
     { id: "parties", label: "tab.parties", shows: ["parties"] },
-    ...(s.chamber === "president" ? [{ id: "tickets", label: "tab.tickets" as Key, shows: ["tickets"] }] : []),
+    { id: people, label: s.chamber === "president" ? "tab.tickets" : "ld.leader", shows: [people, "mood"] },
     { id: "view", label: "rib.view", shows: [] },
   ];
   if (mode === "ribbon") tabs.splice(0, tabs.length, ...ribbonTabs);
@@ -274,7 +277,7 @@ export default function Ballot() {
 
   return (
     <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
-      <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : undefined }}>
+      <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : together[active] ? new Set(together[active]) : undefined }}>
       <div className="ballot-top">
         <span>{t("ballot.top")}</span>
         <span className="ballot-hint">{t("ballot.hint")}</span>
@@ -375,7 +378,7 @@ export default function Ballot() {
       </Contest>
 
       <Contest id="baseline" title={t("base.q")}>
-        <p className="sub-note">{t("base.ideology.d")}</p>
+        <p className="sub-note">{t(s.baseline === "ideology" ? "base.ideology.d" : "base.real")}</p>
         <div className="sub">
           <div className="sub-row">
             <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
@@ -409,6 +412,7 @@ export default function Ballot() {
 
       <IssuesContest />
       {s.chamber === "president" ? <TicketEditor /> : <TicketEditor leaders />}
+      <MoodContest />
 
       </div>
       <div className="ribbon-tools">

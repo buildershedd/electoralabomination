@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ENTITIES } from "../data/base.ts";
 import { decadeOf } from "../data/decades.ts";
-import { PRES_RESULTS } from "../data/decadeTables.ts";
+import { US_RESULTS } from "../data/usResults.ts";
 import { eraParties, PRES_TEMPLATES } from "../data/eras.ts";
 import { isoOf, regionOf, setCustomPlaces, type Region } from "../data/regions.ts";
 import { TEMPLATES } from "../data/templates.ts";
@@ -14,7 +14,6 @@ import { t, type Key } from "../i18n/core.ts";
 import { useWorldGeo } from "../state/geostore.ts";
 import { update } from "../state/store.ts";
 import { chooseElection, chooseRegion } from "./Ballot.tsx";
-import { chooseGov } from "./gov.ts";
 import { MiniMap } from "./MiniMap.tsx";
 import { applyPartyTemplate } from "./Parties.tsx";
 
@@ -51,7 +50,7 @@ const surname = (n: string) => n.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.te
 export function electionEntries(): ElectionEntry[] {
   const out: ElectionEntry[] = [];
   for (const x of PRES_TEMPLATES) {
-    const res = PRES_RESULTS[String(x.year)] ?? {};
+    const res = US_RESULTS[String(x.year)] ?? {};
     const parties = eraParties(decadeOf(x.decade).id, x.year);
     const color = (id: string) => parties.find((p) => p.id === id)?.color;
     const third = Object.keys(x.tickets).find((id) => id !== "D" && id !== "R");
@@ -64,8 +63,8 @@ export function electionEntries(): ElectionEntry[] {
       fills: (id) => {
         const r = res[id];
         if (!r) return undefined;
-        const [d, rr, o] = r;
-        return o > d && o > rr && third ? color(third) : d >= rr ? color("D") : color("R");
+        const top = Object.keys(r).filter((id) => id !== "v").reduce((a, b) => (r[b] > r[a] ? b : a));
+        return color(top) ?? (third ? color(third) : undefined);
       },
       apply: () => {
         chooseRegion("usa");
@@ -95,9 +94,8 @@ export function electionEntries(): ElectionEntry[] {
           setCustomPlaces(ids);
           update((st) => ({ region: "custom", expanded: true, customPlaces: ids, houseSize: carryPreset(st.houseSize, regionOf(st), "custom", st.decade, st.decade) }));
         }
-        update(() => ({ chamber: "house", year: undefined, decade: undefined }));
+        update(() => ({ chamber: "house", year: undefined, decade: undefined, gov: undefined }));
         applyPartyTemplate(tpl.id);
-        chooseGov(f.iso === "DEU" ? "de" : "uk");
       },
       on: (s) => s.template === tpl.id,
     });

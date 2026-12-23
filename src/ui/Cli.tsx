@@ -3,10 +3,13 @@
 // own commands. Tab completes, the up and down arrows walk back through what was typed. Command words
 // are the same in every language, as on a real command line; what the terminal answers is translated.
 import { useContext, useEffect, useRef, useState } from "react";
-import type { Baseline, Chamber, PrFormula, Settings, System } from "../engine/types.ts";
+import type { Chamber, PrFormula, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, type DecadeId } from "../data/decades.ts";
 import { emptyTicket } from "../engine/tickets.ts";
+import { ageOf, MAX_AGE, MIN_AGE, TRAITS, traitsOf } from "../engine/candidates.ts";
+import { renamed } from "../data/candidates.ts";
+import { regionOf } from "../data/regions.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
 import { getState, resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
 import { pickScenarioFile, saveScenarioFile } from "./scenarioFile.ts";
@@ -37,7 +40,7 @@ interface Row {
 }
 
 const onOff = (v: boolean) => (v ? "on" : "off");
-const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "threshold", "baseline", "squeeze", "expanded"] as const;
+const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "threshold", "squeeze", "power", "running", "mood", "expanded"] as const;
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
@@ -46,14 +49,15 @@ const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
 };
+/** a candidate's sliders as the terminal names them, in the order of TRAITS */
+const TRAIT_WORDS = ["charisma", "aura", "wealth", "fame", "reputation"];
 const FORMULAS: PrFormula[] = ["dhondt", "sainte-lague", "hare"];
-const BASELINES: Baseline[] = ["ideology"];
 const CHAMBERS: Chamber[] = ["house", "senate", "president"];
 
 /** what each setting is called on the ballot (reusing the ballot's own questions) */
 const LABEL: Record<SettingKey, Key> = {
   decade: "dec.q", chamber: "chamber.q", size: "size.q", system: "sys.q", mene: "sys.mene", formula: "sys.formula", threshold: "sys.threshold",
-  baseline: "base.q", squeeze: "base.squeeze", expanded: "places.expanded",
+  squeeze: "base.squeeze", power: "mood.power", running: "mood.run", mood: "tab.mood", expanded: "places.expanded",
 };
 
 /** the choices a setting takes right now (empty: a number) */
@@ -61,11 +65,12 @@ function choices(k: SettingKey, s: Settings): string[] {
   switch (k) {
     case "decade": return [...DECADE_IDS];
     case "chamber": return CHAMBERS;
-    case "size": return sizePresets(s.expanded, s.decade).map((p) => String(p.n));
+    case "size": return sizePresets(regionOf(s), s.decade, null, s.template).map((p) => String(p.n));
     case "system": return SYSTEMS[s.chamber];
     case "formula": return FORMULAS;
-    case "baseline": return BASELINES;
+    case "power": return ["none", ...s.parties.filter((p) => !s.removed.includes(p.id) && !p.lump).map((p) => p.id.toLowerCase())];
     case "mene":
+    case "running":
     case "expanded": return ["on", "off"];
     default: return [];
   }
@@ -84,8 +89,13 @@ function value(k: SettingKey, s: Settings): [string, string] {
     case "mene": return [onOff(s.splitMeNe), ""];
     case "formula": return [s.prFormula, t(s.prFormula === "dhondt" ? "sys.dhondt" : s.prFormula === "sainte-lague" ? "sys.sl" : "sys.hare")];
     case "threshold": return [String(s.threshold), s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : t("sys.none")];
-    case "baseline": return [s.baseline, t(`base.${s.baseline}` as Key)];
     case "squeeze": return [String(Math.round(s.majorEffect * 100)), pct(s.majorEffect * 100, 0)];
+    case "power": {
+      const p = s.parties.find((x) => x.id === s.incumbent);
+      return [p?.id.toLowerCase() ?? "none", p ? localParty(p).name : t("mood.none")];
+    }
+    case "running": return [onOff(!!s.running), ""];
+    case "mood": return [String(s.mood ?? 0), ""];
     case "expanded": return [onOff(s.expanded), ""];
   }
 }
@@ -177,6 +187,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           ["party <id> pos <econ> <diplo> <cult>", t("cli.hPos")],
           ["tickets", t("cli.hTickets")],
           ["ticket <id> pres|vp \"...\"", t("cli.hTicket")],
+          ["ticket <id> pres|vp charisma|aura|wealth|fame|reputation|age <n>", t("tk.traits")],
           ["undo / reset / link", `${t("foot.undo")} / ${t("foot.reset")} / ${t("foot.copy")}`],
           ["save / open", `${t("file.save")} / ${t("file.open")} (.elabs)`],
           ["clear / history", t("cli.hClear")],
@@ -230,11 +241,16 @@ export default function Cli({ app = false }: { app?: boolean }) {
           case "system": update({ system: v as System }); break;
           case "mene": update({ splitMeNe: v === "on" }); break;
           case "formula": update({ prFormula: v as PrFormula }); break;
-          case "baseline": update({ baseline: v as Baseline }); break;
           case "expanded": {
             update({ expanded: v === "on", houseSize: carryPreset(s.houseSize, s.expanded, v === "on", s.decade, s.decade) });
             break;
           }
+          case "power": update({ incumbent: s.parties.find((p) => p.id.toLowerCase() === v)?.id ?? "", ...(v === "none" ? { running: undefined } : {}) }); break;
+          case "running": update({ running: v === "on" || undefined }); break;
+          case "mood":
+            if (!Number.isFinite(num) || num < -100 || num > 100) return [err(t("cli.range", { name: k, lo: -100, hi: 100 }))];
+            update({ mood: Math.round(num) || undefined });
+            break;
           case "threshold":
             if (!Number.isFinite(num) || num < 0 || num > 10) return [err(t("cli.range", { name: k, lo: 0, hi: 10 }))];
             update({ threshold: Math.round(num * 2) / 2 });
@@ -317,7 +333,8 @@ export default function Cli({ app = false }: { app?: boolean }) {
           out(t("tab.tickets"), "head"),
           ...s.parties.filter((p) => !s.removed.includes(p.id)).map((p) => {
             const tk = s.tickets[p.id] ?? emptyTicket();
-            return out(`  ${pad(p.id, 6)}${tk.pres.name || "-"}\n        vp ${tk.vp.name || "-"}`);
+            const v = traitsOf(tk.pres);
+            return out(`  ${pad(p.id, 6)}${tk.pres.name || "-"}\n        ${TRAIT_WORDS.map((w, i) => `${w} ${v[TRAITS[i]]}`).join("  ")}  age ${ageOf(tk.pres)}\n        vp ${tk.vp.name || "-"}`);
           }),
         ];
       }
@@ -327,10 +344,23 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!p) return [err(t("cli.noParty", { id: args[0] ?? "" }))];
         const role = (args[1] ?? "").toLowerCase();
         if (role !== "pres" && role !== "vp") return [err(t("cli.badValue", { name: "ticket", list: "pres | vp" }))];
+        const word = (args[2] ?? "").toLowerCase();
+        const trait = TRAITS[TRAIT_WORDS.indexOf(word)];
+        if (args.length === 4 && (trait || word === "age") && args[3].trim() !== "") {
+          const n = Number(args[3]);
+          const [lo, hi] = trait ? [0, 100] : [MIN_AGE, MAX_AGE];
+          if (!Number.isFinite(n) || n < lo || n > hi) return [err(t("cli.range", { name: word, lo, hi }))];
+          update((st) => {
+            const cur = st.tickets[p.id] ?? emptyTicket();
+            const c = cur[role];
+            return { tickets: { ...st.tickets, [p.id]: { ...cur, [role]: trait ? { ...c, traits: { ...traitsOf(c), [trait]: Math.round(n) } } : { ...c, years: Math.round(n) } } } };
+          }, `ticket:${p.id}:${role}:${word}`);
+          return [out(t("cli.set", { name: `${p.id}.${role}.${word}`, value: String(Math.round(n)) }), "ok")];
+        }
         const name = args.slice(2).join(" ").trim().slice(0, 60);
         update((st) => {
           const cur = st.tickets[p.id] ?? emptyTicket();
-          return { tickets: { ...st.tickets, [p.id]: { ...cur, [role]: { ...cur[role as "pres" | "vp"], name } } } };
+          return { tickets: { ...st.tickets, [p.id]: { ...cur, [role]: renamed(cur[role as "pres" | "vp"], name, st.year) } } };
         }, `ticket:${p.id}:${role}:name`);
         return [out(t("cli.set", { name: `${p.id}.${role}`, value: name || "-" }), "ok")];
       }
@@ -559,7 +589,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
       }
       case "about":
         if (!app) break;
-        return [out(t("about.title"), "head"), ...(["votes", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}`))];
+        return [out(t("about.title"), "head"), ...(["votes", "real", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}`))];
       default:
         break;
     }
@@ -589,7 +619,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
     else if (w[0] === "sound" || w[0] === "mystery" || w[0] === "scanlines") opts = idx === 1 ? ["on", "off"] : [];
     else if (w[0] === "live") opts = idx === 1 ? ["on", "off", "pause", "skip", "restart", "end", "speed"] : idx === 2 && w[1] === "speed" ? LIVE_SPEEDS.map(String) : [];
     else if (["set", "get"].includes(w[0])) opts = idx === 1 ? SETTINGS.filter((k) => applies(k, s)) : idx === 2 ? choices(w[1] as SettingKey, s) : [];
-    else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];
+    else if (["party", "ticket"].includes(w[0])) opts = idx === 1 ? s.parties.map((p) => p.id) : idx === 2 ? (w[0] === "party" ? ["swing", "ballot", "major", "name", "short", "color", "pos"] : ["pres", "vp"]) : idx === 3 && w[0] === "ticket" ? [...TRAIT_WORDS, "age"] : idx === 3 && ["ballot", "major"].includes(w[2]) ? ["on", "off"] : [];
     else if (w[0] === "show") opts = idx === 1 ? ["parties", "tickets"] : [];
     const hits = opts.filter((o) => o.toLowerCase().startsWith(stem.toLowerCase()));
     if (hits.length === 1) setLine([...w.slice(0, idx), hits[0]].join(" ") + " ");
@@ -650,5 +680,6 @@ function applies(k: SettingKey, s: Settings): boolean {
   if (k === "size") return s.chamber !== "senate";
   if (k === "mene") return s.chamber === "president" && s.system === "wta";
   if (k === "formula" || k === "threshold") return list;
+  if (k === "running" || k === "mood") return !!s.incumbent;
   return true;
 }

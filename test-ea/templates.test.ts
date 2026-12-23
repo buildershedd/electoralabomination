@@ -25,18 +25,19 @@ test("every template is well formed", () => {
   }
 });
 
-test("each template's heirs win where the Democrats and Republicans are strongest", () => {
+test("on the American map, a slate's left wins Massachusetts and its right wins Wyoming", () => {
   for (const tpl of TEMPLATES) {
     if (tpl.id === "us" || tpl.id === "blank") continue;
     const s = apply(tpl.id);
     const run = sim.run(s);
     const ids = s.parties.map((p) => p.id);
-    const win = (place: string) => {
+    // where the vote's middle is, on economics and culture (not one party: Reform may beat the Conservatives in Wyoming)
+    const middle = (place: string) => {
       const e = run.entities.find((x) => x.id === place)!;
-      return ids[e.shares.indexOf(Math.max(...e.shares))];
+      return s.parties.reduce((a, p, j) => a + (e.shares[j] / 100) * (p.pos[0] + p.pos[2]), 0);
     };
-    assert.equal(win("MA"), tpl.heirs.D, `${tpl.id} MA`);
-    assert.equal(win("WY"), tpl.heirs.R, `${tpl.id} WY`);
+    assert.ok(middle("MA") < middle("OH") - 0.2, `${tpl.id} MA ${middle("MA").toFixed(2)} OH ${middle("OH").toFixed(2)}`);
+    assert.ok(middle("WY") > middle("OH") + 0.2, `${tpl.id} WY ${middle("WY").toFixed(2)} OH ${middle("OH").toFixed(2)}`);
     const total = run.votes.reduce((a, b) => a + b, 0);
     assert.ok(Math.abs(total - 100) < 0.5 || Math.abs(total - 1) < 0.01, `${tpl.id} votes add up (${total})`);
     for (const id of DEFAULT_SETTINGS.parties.map((p) => p.id)) assert.equal(run.votes[ids.indexOf(id)] ?? 0, 0, `${tpl.id}: ${id} is off the ballot`);

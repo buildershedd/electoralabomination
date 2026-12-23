@@ -5,6 +5,7 @@
 // votes as a mix of its voter groups, each group choosing by issue appeal plus the place's party
 // constants (fitted so the era's default parties, at their default stances, reproduce the place's
 // result). The axes then only matter as the starting point for a stance nobody has set.
+import { hasUS, regionOf } from "../data/regions.ts";
 import type { PartyDef, Settings } from "./types.ts";
 import { CATEGORIES, DIMENSIONS, EXIT_CAL, ISSUES, NCAT, bandOf, eraIssues, stanceFromAxes, type CategoryId, type DimensionId, type IssueId } from "../data/issues.ts";
 
@@ -14,8 +15,6 @@ const NDIM = DIMENSIONS.length;
 /** how far apart groups vote in the exit polls: the spread of the lead between the top two parties, in logit points */
 const EXIT_GAP = 0.85;
 const I = ISSUES.length;
-/** the most an era's scale may be, so one stance can't swing a whole election in a low-polarisation year */
-const MAX_SCALE = 1;
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 /** a party's default stance on an issue: its era's real stance where given, else from its axes */
@@ -35,6 +34,9 @@ export const issueWeight = (s: Pick<Settings, "issueWeight">, iss: IssueId) => {
   const v = s.issueWeight?.[iss];
   return typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 1;
 };
+
+/** the splits of the vote that count on a scenario's map: race and religion are American tables, for maps with the United States on them */
+export const dimensionsOn = (s: Pick<Settings, "region" | "expanded">): readonly DimensionId[] => (hasUS(regionOf(s)) ? DIMENSIONS : DIMENSIONS.filter((d) => d !== "race" && d !== "religion"));
 
 /** a turnout multiplier on 0…2, in tenths (1 = the usual turnout) */
 export const turnoutMul = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(2, Math.round(v * 10) / 10)) : 1);
@@ -94,9 +96,10 @@ export function reweightComp(comp: ArrayLike<number>, s: Pick<Settings, "groupTu
  * to the same total; the factor is how many ballots that is against the usual turnout. Every
  * party at the same multiplier leaves the shares untouched.
  */
-export function applyBaseTurnout(shares: number[], parties: { id: string }[], s: Pick<Settings, "baseTurnout" | "advanced">): { shares: number[]; factor: number } {
-  if (!baseTurnoutTouched(s)) return { shares, factor: 1 };
-  const ts = parties.map((p) => baseTurnoutOf(s, p.id));
+export function applyBaseTurnout(shares: number[], parties: { id: string; zeal?: number }[], s: Pick<Settings, "baseTurnout" | "advanced">): { shares: number[]; factor: number } {
+  const zeal = parties.some((p) => (p.zeal ?? 1) !== 1);
+  if (!baseTurnoutTouched(s) && !zeal) return { shares, factor: 1 };
+  const ts = parties.map((p) => baseTurnoutOf(s, p.id) * (p.zeal ?? 1));
   const w = shares.map((sh, j) => sh * (ts[j] ?? 1));
   const num = w.reduce((a, b) => a + b, 0);
   const den = shares.reduce((a, b) => a + b, 0);
@@ -148,24 +151,6 @@ export function placeShift(comp: ArrayLike<number>, deltas: Float64Array, P: num
     for (let j = 0; j < P; j++) out[j] += w * deltas[c * P + j];
   }
   return out;
-}
-
-/**
- * How strongly issue appeal drives the vote in an era (logit points per unit of appeal): set so the
- * gap between the two big parties' appeal across the nation's voter groups has a realistic spread
- * (the same size the exit polls use), and never weaker than ISSUE_PULL.
- */
-export function issueScale(builtins: PartyDef[], slate: string, natComp: ArrayLike<number>): number {
-  const P = builtins.length;
-  const iD = builtins.findIndex((p) => p.id === "D");
-  const iR = builtins.findIndex((p) => p.id === "R");
-  if (iD < 0 || iR < 0) return ISSUE_PULL * 4;
-  const u = appeal(builtins, slate, ISSUES.map(() => 1), false);
-  let m = 0;
-  let ms = 0;
-  for (let c = 0; c < NCAT; c++) m += (natComp[c] / NDIM) * (u[c * P + iD] - u[c * P + iR]);
-  for (let c = 0; c < NCAT; c++) ms += (natComp[c] / NDIM) * (u[c * P + iD] - u[c * P + iR] - m) ** 2;
-  return Math.max(ISSUE_PULL, Math.min(MAX_SCALE, EXIT_GAP / Math.max(Math.sqrt(ms), 1e-6)));
 }
 
 /**
@@ -245,16 +230,17 @@ export function candidateAffinity(c: Partial<Record<IdentityKey, string>>, w = 1
   }
   return into;
 }
-/** each party's identity pull per category, logit: [category * P + party] */
-export function affinityMatrix(parties: PartyDef[]): Float64Array | null {
-  if (!parties.some((p) => p.affinity && Object.keys(p.affinity).length)) return null;
+/** each party's identity pull per category, logit: [category * P + party] (`nudge`: what a point of logit is worth here against Simple mode) */
+export function affinityMatrix(parties: PartyDef[], nudge = 1): Float64Array | null {
+  if (!parties.some((p) => p.ageCost || (p.affinity && Object.keys(p.affinity).length))) return null;
   const P = parties.length;
   const out = new Float64Array(NCAT * P);
   parties.forEach((p, j) => {
-    if (!p.affinity) return;
-    CATEGORIES.forEach(([cat], c) => {
-      const v = p.affinity![cat];
+    CATEGORIES.forEach(([cat, dim], c) => {
+      const v = p.affinity?.[cat];
       if (num(v)) out[c * P + j] = v;
+      // the half of an old (or very young) candidate's cost that isn't everyone's (votes.ts) falls on the youngest and oldest
+      if (p.ageCost && dim === "age") out[c * P + j] += nudge * p.ageCost * (cat === "middle" ? 1 : 4.5);
     });
   });
   return out;

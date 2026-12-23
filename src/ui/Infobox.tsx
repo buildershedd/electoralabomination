@@ -2,10 +2,10 @@
 // side by side with their pictures, electoral and popular votes, swing against the 2024 baseline, a
 // results map, and who held the office before and after. It can be copied as {{Infobox election}}
 // wikitext to paste into a wiki.
+import { openingOf } from "../state/slate.ts";
 import { INCUMBENT_BY_YEAR } from "../data/eras.ts";
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
-import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan, useWorldGeo } from "../state/geostore.ts";
 import { MiniMap } from "./MiniMap.tsx";
@@ -55,8 +55,6 @@ let themed = (() => {
 })();
 
 /** share of the population that votes (as on election night) */
-// votes per resident, for places whose precincts aren't counted (counted places use their count)
-const TURNOUT = 0.465;
 
 // ── open / closed ──────────────────────────────────────────────────────────────
 let open = false;
@@ -163,10 +161,9 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
 function useInfobox(run: RunResult, s: Settings) {
   return useMemo(() => {
     const pres = s.chamber === "president";
-    // the "before" picture: the same race on the unchanged 2024 baseline
-    const before = sim.run({ ...DEFAULT_SETTINGS, chamber: s.chamber, system: s.system, houseSize: s.houseSize, expanded: s.expanded, splitMeNe: s.splitMeNe }, { count: false });
-    const popByPlace = new Map(run.entities.map((e) => [e.id, (sim.defFor(e.id) ?? ENTITIES.find((d) => d.id === e.id))?.pop ?? 0]));
-    const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (popByPlace.get(e.id) ?? 0) * TURNOUT * (e.turnout ?? 1)), 0));
+    // the "before" picture: the same race before anything was changed
+    const before = sim.run(openingOf(s), { count: false });
+    const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (e.cast ?? 0)), 0));
     const total = votes.reduce((a, b) => a + b, 0) || 1;
     const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id));
     order.sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);

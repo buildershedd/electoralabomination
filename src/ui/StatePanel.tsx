@@ -337,6 +337,7 @@ export default function StatePanel() {
       <p className="sp-total">
         {t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total })}
         {e.overhang > 0 && `, ${t("sp.overhang", { n: e.overhang })}`}
+        {!!e.uncovered && `, ${t("sp.uncovered", { n: e.uncovered })}`}
       </p>
       {(() => {
         const st = statusOf(e.id, decadeOf(settings.decade).id);

@@ -3,9 +3,12 @@ import { hasBorders } from "../engine/borders.ts";
 // is a few dozen characters instead of every party's name. Old `s-` links still open.
 import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
-import { NATIVE, TEMPLATES } from "../data/templates.ts";
+import { NATIVE, TEMPLATES, templateLeaders } from "../data/templates.ts";
+import { CLIMATE } from "../data/candidates.ts";
+import { TRAITS } from "../engine/candidates.ts";
+import { sanitizeTickets } from "../engine/tickets.ts";
 import { templateNameIsStock } from "../data/partyNames.ts";
-import { eraParties } from "../data/eras.ts";
+import { eraParties, PRES_TEMPLATES } from "../data/eras.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
 
 const B32 = "abcdefghijklmnopqrstuvwxyz234567";
@@ -70,6 +73,7 @@ const KEY: Record<string, string> = {
   tweaks: "w",
   tickets: "k",
   leaders: "ld",
+  mood: "md",
   borders: "d",
   ballotOff: "q",
   precinctDiv: "i",
@@ -212,8 +216,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);
   if (s.prFormula !== DEFAULT_SETTINGS.prFormula) put("prFormula", FORMULA[s.prFormula] ?? s.prFormula);
   if (s.threshold !== DEFAULT_SETTINGS.threshold) put("threshold", s.threshold);
-  const impliedBaseline = template && template !== "us" ? "ideology" : DEFAULT_SETTINGS.baseline;
-  if (s.baseline !== impliedBaseline) put("baseline", BASELINE[s.baseline] ?? s.baseline);
+  // (where the votes start follows from the year or the slate: state/slate.ts)
   if (s.expanded !== DEFAULT_SETTINGS.expanded) put("expanded", bit(s.expanded));
   // the region is written whenever it isn't what the Expanded flag alone means to an older build
   if (s.region && s.region !== (s.expanded ? "legacy" : "usa")) put("region", s.region);
@@ -264,20 +267,32 @@ export function packSettings(s: Settings): Record<string, unknown> {
   // what's numbered by precinct says which numbering it uses, so an old link can be told apart
   if (s.mapVersion && (s.precinctDiv || s.precinctPref || s.borders?.xmoves || s.borders?.plans)) put("mapVersion", s.mapVersion);
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
-  if (s.tickets && Object.keys(s.tickets).length) put("tickets", packTickets(s.tickets));
-  if (s.leaders && Object.keys(s.leaders).length) put("leaders", packTickets(s.leaders));
+  if (s.tickets && Object.keys(s.tickets).length) put("tickets", packTickets(s.tickets, presetTickets(s.year)));
+  if (s.leaders && Object.keys(s.leaders).length) put("leaders", packTickets(s.leaders, templateLeaders(template ?? "") ?? {}));
+  // the mood and the party in power, where they aren't the preset's
+  const was = CLIMATE[String(s.year ?? template)] ?? {};
+  if ((s.mood ?? 0) !== (was.mood ?? 0) || (s.incumbent ?? "") !== (was.incumbent ?? "") || !!s.running !== !!was.running) put("mood", [s.mood ?? 0, s.incumbent ?? "", bit(!!s.running)]);
   return out;
 }
 
-function packTickets(src: Record<string, Ticket>): Record<string, unknown[]> {
-  const tickets: Record<string, unknown[]> = {};
+const presetTickets = (year?: number): Record<string, Ticket> => (year && PRES_TEMPLATES.find((x) => x.year === year)?.tickets) || {};
+
+/** (a ticket just as its preset has it is only marked: 1) */
+function packTickets(src: Record<string, Ticket>, preset: Record<string, Ticket>): Record<string, unknown[] | 1> {
+  const tickets: Record<string, unknown[] | 1> = {};
   for (const [id, tk] of Object.entries(src)) {
+    if (preset[id] && sameTicket(tk, preset[id])) {
+      tickets[id] = 1;
+      continue;
+    }
     const extra = (c: Ticket["pres"]) => {
       const o: Record<string, unknown> = {};
       if (c.idiv && Object.keys(c.idiv).length) o.i = c.idiv;
       if (c.race) o.r = c.race;
       if (c.age) o.a = c.age;
       if (c.sex) o.x = c.sex;
+      if (c.traits) o.t = TRAITS.map((k) => c.traits![k]);
+      if (c.years !== undefined) o.g = c.years;
       return Object.keys(o).length ? o : null;
     };
     const ex = { p: extra(tk.pres), v: extra(tk.vp) };
@@ -287,11 +302,19 @@ function packTickets(src: Record<string, Ticket>): Record<string, unknown[]> {
   return tickets;
 }
 
-function expandTickets(raw: unknown): Record<string, Ticket> {
+/** the same ticket, whatever order its fields are in */
+const sameTicket = (a: Ticket, b: Ticket) => {
+  const flat = (t: Ticket) => JSON.stringify(sanitizeTickets({ t }).t);
+  return flat(a) === flat(b);
+};
+
+function expandTickets(raw: unknown, preset: Record<string, Ticket>): Record<string, Ticket> {
   if (!raw || typeof raw !== "object") return {};
   const out: Record<string, Ticket> = {};
   for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
-    if (Array.isArray(v)) {
+    if (v === 1) {
+      if (preset[id]) out[id] = sanitizeTickets({ t: preset[id] }).t;
+    } else if (Array.isArray(v)) {
       const [pn, ph, pd, vn, vh, vd, baked, more] = v;
       const ex = (more && typeof more === "object" ? more : {}) as Record<string, Record<string, unknown> | undefined>;
       const cand = (name: unknown, home: unknown, div: unknown, e?: Record<string, unknown>) => ({
@@ -302,6 +325,8 @@ function expandTickets(raw: unknown): Record<string, Ticket> {
         ...(typeof e?.r === "string" ? { race: e.r } : {}),
         ...(typeof e?.a === "string" ? { age: e.a } : {}),
         ...(typeof e?.x === "string" ? { sex: e.x } : {}),
+        ...(Array.isArray(e?.t) ? { traits: Object.fromEntries(TRAITS.map((k, i) => [k, (e.t as unknown[])[i]])) } : {}),
+        ...(typeof e?.g === "number" ? { years: e.g } : {}),
       }) as Ticket["pres"];
       out[id] = { pres: cand(pn, ph, pd, ex.p), vp: cand(vn, vh, vd, ex.v), ...(baked === 1 ? { baked: true } : {}) };
     } else if (v && typeof v === "object") out[id] = v as Ticket;
@@ -348,10 +373,13 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
     const tpl = TEMPLATES.find((t) => t.id === template);
     if (!("removed" in o)) o.removed = DEFAULT_SETTINGS.parties.map((p) => p.id);
     if (!("heirs" in o) && tpl) o.heirs = { ...tpl.heirs };
-    if (!("baseline" in o)) o.baseline = "ideology";
   }
-  if ("tickets" in o) o.tickets = expandTickets(o.tickets);
-  if ("leaders" in o) o.leaders = expandTickets(o.leaders);
+  if ("tickets" in o) o.tickets = expandTickets(o.tickets, presetTickets(typeof o.year === "number" ? o.year : undefined));
+  if ("leaders" in o) o.leaders = expandTickets(o.leaders, templateLeaders(template ?? "") ?? {});
+  if (Array.isArray(o.mood)) {
+    const [m, inc, run] = o.mood as unknown[];
+    Object.assign(o, { mood: m, incumbent: typeof inc === "string" ? inc : "", running: run === 1 });
+  }
   if (o.borders && typeof o.borders === "object") {
     const b = o.borders as { plans?: Record<string, { n: number; d: string }> };
     if (b.plans && typeof b.plans === "object")

@@ -1,10 +1,12 @@
-import { affinityMatrix, appeal, applyBaseTurnout, groupShares, groupTurnoutTouched, issueScale, reweightComp, stanceDistance } from "./issues.ts";
-import { ISSUES, NCAT } from "../data/issues.ts";
-import { stateComposition } from "../data/demography.ts";
+import { affinityMatrix, appeal, applyBaseTurnout, groupShares, groupTurnoutTouched, reweightComp, stanceDistance, stancesOf } from "./issues.ts";
+import { CATEGORIES, ISSUES, NCAT, stanceFromAxes } from "../data/issues.ts";
+import { plainComposition, stateComposition } from "../data/demography.ts";
 import { barredIn } from "./ballot.ts";
 import { decadeOf } from "../data/decades.ts";
 import { slateKey } from "../data/eras.ts";
 import { issueWeight as issueWeightOf } from "./issues.ts";
+import { HABIT_ABROAD, HABIT_US, NEWS_ABROAD, NEWS_US, SQUEEZE, contestOf, standing, type Contest } from "./squeeze.ts";
+import { ballotsCast } from "./turnout.ts";
 /**
  * Vote-share model: a spatial (ideology) mixed-logit model anchored to real
  * results.
@@ -35,11 +37,11 @@ import type { EntityDef, PartyDef, Settings, Vec3 } from "./types.ts";
 import { halton, invNorm } from "./math.ts";
 import { house2026 } from "../data/midterm2026.ts";
 
+const YOUNG = CATEGORIES.findIndex(([c]) => c === "young");
+const SENIOR = CATEGORIES.findIndex(([c]) => c === "senior");
 const K = 64;
 const SPREAD = 2.5;
 const BETA = 0.07;
-/** logit-scale advantage of "major" status, multiplied by settings.majorEffect */
-export const MAJOR_DELTA = 1.2;
 const DEFAULT_MAJORS = new Set(["D", "R"]);
 /** how far (logit scale) a state's openness to new parties may differ from the typical state */
 export const NEW_PARTY_BAND = 1;
@@ -143,13 +145,27 @@ function sharesFrom(dt: Float64Array, n: number, alpha: number[]): number[] {
 }
 
 /** what the later stages of a vote model need from the first */
+export interface ModelOptions {
+  /** the parties at the two ends of the slate's left-right line (the Democrats and the Republicans) */
+  left?: string;
+  right?: string;
+  /** a country's slate: it starts from that country's real election */
+  abroad?: {
+    /** its own places */
+    home: ReadonlySet<string>;
+    /** its national result, % by party */
+    national: Record<string, number>;
+    /** the voting system it was held under */
+    held: Pick<Settings, "system" | "threshold">;
+  };
+}
 interface Late {
   ids: string[];
   minorIdx: number[];
   natTarget: number[];
   wsum: number;
   two24: number;
-  fit: (e: EntityDef, result: [number, number, number]) => { a: Alpha; target: number[] };
+  fit: (e: EntityDef, result: [number, number, number], real?: Record<string, number>) => { a: Alpha; target: number[] };
 }
 
 export class VoteModel {
@@ -188,19 +204,30 @@ export class VoteModel {
   /** Advanced mode: per-place constants for the issue model, by place, starting point and slate */
   private advFit = new Map<string, Alpha>();
   /** Advanced mode, per slate: the default parties' appeal to each group, and the era's issue scale */
-  private advEra = new Map<string, { u0: Float64Array; scale: number; nat: Float64Array }>();
+  private advEra = new Map<string, { u0: Float64Array; scale: number; nudge: number; nat: Float64Array }>();
 
-  constructor(entities: EntityDef[], builtins: PartyDef[]) {
+  readonly left: string;
+  readonly right: string;
+  readonly abroad: ModelOptions["abroad"];
+  /** how many seats each place elects in the scenario (set by the simulator before a run) */
+  seats: Record<string, number> | null = null;
+  /** every place holds the starting election's separate vote for local candidates */
+  splitVote = false;
+
+  constructor(entities: EntityDef[], builtins: PartyDef[], opt: ModelOptions = {}) {
     this.builtins = builtins;
     this.entities = entities;
+    this.left = opt.left ?? "D";
+    this.right = opt.right ?? "R";
+    this.abroad = opt.abroad;
     const ids = builtins.map((p) => p.id);
-    const minorIdx = ids.map((id, j) => (DEFAULT_MAJORS.has(id) ? -1 : j)).filter((j) => j >= 0);
+    const minorIdx = ids.map((id, j) => (this.isPole(id) ? -1 : j)).filter((j) => j >= 0);
     let wsum = 0;
-    /** population-weighted national share each party gets from the 2024 fit */
+    /** national share each party gets from the 2024 fit, by votes cast */
     const natTarget = ids.map(() => 0);
 
     /** per-place constants that make the default parties reproduce `result` (% D, R, other) */
-    const fit = (e: EntityDef, result: [number, number, number]) => {
+    const fit = (e: EntityDef, result: [number, number, number], real?: Record<string, number>) => {
       // Targets: D and R from the result; "other" split among minor parties by
       // their relative ideological appeal in this state.
       const dt = distTerms(e, builtins);
@@ -210,7 +237,10 @@ export class VoteModel {
       // result, so the year's third-party vote goes to the party that really won it
       const w = builtins.map((p) => (p.seed !== undefined ? Math.max(p.seed, 0.01) ** 2 : 1));
       const minorW = minorIdx.reduce((a, j) => a + raw[j] * w[j], 0);
+      const own = real ? ids.reduce((a, id) => a + (real[id] ?? 0), 0) : 0;
       const target = ids.map((id, j) => {
+        // the place's own certified result, party by party
+        if (own > 0) return (real![id] ?? 0) / own;
         if (id === "D") return result[0] / 100;
         if (id === "R") return result[1] / 100;
         return minorIdx.length ? (result[2] / 100) * ((raw[j] * w[j]) / (minorW || minorRaw || 1)) : 0;
@@ -233,13 +263,14 @@ export class VoteModel {
 
     let two24 = 0;
     for (const e of entities) {
-      if (!e.r2024) continue;
-      const { a, target } = fit(e, e.r2024);
+      if (this.abroad ? !this.abroad.home.has(e.id) || !e.real : !e.r2024) continue;
+      const { a, target } = fit(e, e.r2024 ?? [0, 0, 0], e.real);
       this.fitted.set(e.id, a);
-      if (e.kind === "state") {
-        target.forEach((t, j) => (natTarget[j] += t * e.pop));
-        two24 += (e.r2024[0] / (e.r2024[0] + e.r2024[1])) * e.pop;
-        wsum += e.pop;
+      if (e.kind === "state" && e.r2024 && !this.abroad) {
+        const w = ballotsCast(e);
+        target.forEach((t, j) => (natTarget[j] += t * w));
+        two24 += (e.r2024[0] / (e.r2024[0] + e.r2024[1])) * w;
+        wsum += w;
       }
     }
 
@@ -257,8 +288,8 @@ export class VoteModel {
       const h = house2026(e.id);
       if (!h) continue;
       fitted.set(e.id, fit(e, h).a);
-      vd += h[0] * e.pop;
-      vr += h[1] * e.pop;
+      vd += h[0] * ballotsCast(e);
+      vr += h[1] * ballotsCast(e);
     }
     const swing = vd + vr > 0 ? logit(vd / (vd + vr)) - logit(two24 / wsum) : 0;
     for (const e of this.entities) {
@@ -276,14 +307,15 @@ export class VoteModel {
     if (this.madeIdeo) return this.madeIdeo;
     const { ids, minorIdx, natTarget, wsum } = this.late;
     const builtins = this.builtins;
-    const ideo = ids.map((id) => (DEFAULT_MAJORS.has(id) ? 0 : -3));
+    if (this.abroad) return (this.madeIdeo = this.nationalFit());
+    const ideo = ids.map((id) => (this.isPole(id) ? 0 : -3));
     // only the states count toward the national totals here; every place is placed after the fit
     const placedStates = this.entities.filter((e) => e.kind === "state" && leanOf(e) !== null);
     for (let it = 0; it < 40; it++) {
       const tot = ids.map(() => 0);
       for (const e of placedStates) {
         const pos = this.placeOnLine(e, leanOf(e)!, ideo);
-        rawShares({ pos, imp: e.imp }, builtins, ideo).forEach((v, j) => (tot[j] += v * e.pop));
+        rawShares({ pos, imp: e.imp }, builtins, ideo).forEach((v, j) => (tot[j] += v * ballotsCast(e)));
       }
       let err = 0;
       for (const j of minorIdx) {
@@ -319,6 +351,38 @@ export class VoteModel {
     return this.ideoPos2026.get(e.id);
   }
 
+  private isPole(id: string) {
+    return id === this.left || id === this.right;
+  }
+
+  /** A country's slate: one constant per party, so that its own places, each by its own politics, add
+   *  up to its real national result. The same constants run the slate on any other map. */
+  private nationalFit() {
+    const { home, national } = this.abroad!;
+    const ps = this.builtins;
+    const ids = this.late.ids;
+    const own = this.entities.filter((e) => home.has(e.id));
+    const at = own.length ? own : [{ pos: [0, 0, 0], imp: [2, 1.5, 2], pop: 1 } as unknown as EntityDef];
+    const all = ids.reduce((a, id) => a + (national[id] ?? 0), 0) || 1;
+    const want = ids.map((id) => Math.max((national[id] ?? 0) / all, 1e-6));
+    const v = want.map((x) => Math.log(x));
+    const terms = at.map((e) => distTerms(e, ps));
+    const W = at.reduce((a, e) => a + ballotsCast(e), 0);
+    for (let it = 0; it < 80; it++) {
+      const tot = ids.map(() => 0);
+      at.forEach((e, i) => sharesFrom(terms[i], ids.length, v).forEach((x, j) => (tot[j] += (x * ballotsCast(e)) / W)));
+      let err = 0;
+      for (let j = 0; j < v.length; j++) {
+        v[j] += Math.log(want[j] / Math.max(tot[j], 1e-12));
+        err = Math.max(err, Math.abs(tot[j] - want[j]));
+      }
+      if (err < 1e-5) break;
+    }
+    const alpha: Alpha = {};
+    ids.forEach((id, j) => (alpha[id] = v[j]));
+    return { alpha, v };
+  }
+
   /** the typical minor party's constant across the states, for one starting point */
   private minorRefFor(mode: Settings["baseline"]): number | undefined {
     if (mode !== "2024" && mode !== "2026") return undefined;
@@ -341,6 +405,7 @@ export class VoteModel {
     if (hit !== undefined) return hit;
     const e = this.ownById().get(id);
     if (!e) return undefined;
+    if (this.abroad) return leanOf(e) ?? 0.5;
     const pl = this.placeFor(e, "2024");
     const s = rawShares({ pos: pl.pos, imp: e.imp }, this.builtins, this.late.ids.map((k) => pl.alpha[k]));
     const v = s[0] / (s[0] + s[1]);
@@ -417,7 +482,8 @@ export class VoteModel {
 
   /** the position and party constants a place votes from */
   private placeFor(e: EntityDef, baseline: Settings["baseline"]): { pos: Vec3; alpha: Alpha } {
-    if (baseline === "2024" && this.fitted.has(e.id)) return { pos: e.pos, alpha: this.fitted.get(e.id)! };
+    if (baseline !== "ideology" && (this.abroad || baseline === "2024") && this.fitted.has(e.id)) return { pos: e.pos, alpha: this.fitted.get(e.id)! };
+    if (this.abroad) return { pos: this.abroad.home.has(e.id) ? e.pos : this.asSeenFromHome(e), alpha: this.ideologyAlpha };
     if (baseline === "2026") {
       if (this.fitted2026.has(e.id)) return { pos: e.pos, alpha: this.fitted2026.get(e.id)! };
       return { pos: this.ideoAt2026(e) ?? this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
@@ -425,9 +491,30 @@ export class VoteModel {
     return { pos: this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
   }
 
-  /** a place's voter makeup for the issue model (the nation's average where it has none of its own) */
+  /**
+   * Another country's place under this country's parties. The axes are drawn to American parties, so a
+   * place far out on them isn't as far out among these: it's brought halfway to the home country's
+   * centre (Massachusetts votes left in Japan's terms, not Communist).
+   */
+  private homeCentre: Vec3 | null = null;
+  private asSeenFromHome(e: EntityDef): Vec3 {
+    if (!this.homeCentre) {
+      const own = this.entities.filter((x) => this.abroad!.home.has(x.id));
+      const W = own.reduce((a, x) => a + x.pop, 0) || 1;
+      this.homeCentre = [0, 1, 2].map((k) => own.reduce((a, x) => a + x.pos[k] * x.pop, 0) / W) as Vec3;
+    }
+    return e.pos.map((v, k) => (v + this.homeCentre![k]) / 2) as Vec3;
+  }
+
+  /** a place's voter makeup for the issue model (without American race and religion outside the United States) */
   private compOf(e: EntityDef, decade: string): Float64Array {
-    return stateComposition(e.id, decade) ?? this.natComp(decade);
+    return stateComposition(e.id, decade) ?? this.plainComp(decade);
+  }
+  private plainCache = new Map<string, Float64Array>();
+  private plainComp(decade: string): Float64Array {
+    let c = this.plainCache.get(decade);
+    if (!c) this.plainCache.set(decade, (c = plainComposition(this.natComp(decade))));
+    return c;
   }
 
   private natCache = new Map<string, Float64Array>();
@@ -454,11 +541,71 @@ export class VoteModel {
     const key = `${decade}|${slate}`;
     let v = this.advEra.get(key);
     if (!v) {
-      const nat = this.natComp(decade);
-      v = { u0: appeal(this.builtins, slate, ISSUES.map(() => 1), false), scale: issueScale(this.builtins, slate, nat), nat };
+      const nat = this.abroad ? this.plainComp(decade) : this.natComp(decade);
+      v = { u0: appeal(this.builtins, slate, ISSUES.map(() => 1), false), ...this.issueScale(slate, nat), nat };
       this.advEra.set(key, v);
     }
     return v;
+  }
+
+  /**
+   * How strongly issue appeal drives the vote in an era (logit points per unit of appeal): set so that
+   * moving either of the two big parties a step along each axis moves the country as far as it does in
+   * Simple mode. The two modes then differ in who moves, not in how much a move is worth.
+   */
+  private issueScale(slate: string, comp: Float64Array): { scale: number; nudge: number } {
+    const ps = this.builtins;
+    const n = ps.length;
+    const poles = [this.left, this.right].map((id) => ps.findIndex((p) => p.id === id));
+    if (poles.some((j) => j < 0)) return { scale: 0.4, nudge: 0.5 };
+    // the country as one place
+    const at = this.entities.filter((e) => (this.abroad ? this.abroad.home.has(e.id) : e.kind === "state"));
+    const W = at.reduce((a, e) => a + ballotsCast(e), 0) || 1;
+    const mean = (f: (e: EntityDef) => Vec3) => [0, 1, 2].map((k) => at.reduce((a, e) => a + f(e)[k] * ballotsCast(e), 0) / W);
+    const place = at.length ? { pos: mean((e) => e.pos), imp: mean((e) => e.imp) } : { pos: [0, 0, 0], imp: [2, 1.5, 2] };
+    const v = this.ideology().v;
+    const want = rawShares(place, ps, v);
+    const two = (sh: number[]) => sh[poles[0]] / (sh[poles[0]] + sh[poles[1]]);
+    const moves = poles.flatMap((j) => [0, 1, 2].flatMap((k) => [-1, 1].map((d) => ({ j, k, d }))));
+    const far = (x: number) => Math.max(-3, Math.min(3, x));
+    const simple = moves.reduce((a, m) => {
+      const moved = ps.map((p, j) => (j === m.j ? { pos: p.pos.map((x, k) => (k === m.k ? far(x + m.d) : x)) } : p));
+      return a + Math.abs(two(rawShares(place, moved, v)) - two(want));
+    }, 0);
+    const u0 = appeal(ps, slate, ISSUES.map(() => 1), true);
+    const us = moves.map((m) => {
+      const p = ps[m.j];
+      const step = [0, 1, 2].map((k) => (k === m.k ? far(p.pos[k] + m.d) - p.pos[k] : 0)) as Vec3;
+      const base = stancesOf(p);
+      const stances = Object.fromEntries(ISSUES.map((iss, i) => [iss, far(base[i] + stanceFromAxes(step, iss))]));
+      return appeal(ps.map((q, j) => (j === m.j ? { ...q, stances } : q)), slate, ISSUES.map(() => 1), true);
+    });
+    let lo = 0.05;
+    let hi = 2;
+    const alpha = want.map((t) => Math.log(Math.max(t, 1e-9)));
+    for (let it = 0; it < 12; it++) {
+      const scale = Math.sqrt(lo * hi);
+      for (let k = 0; k < 60; k++) {
+        const sh = groupShares(comp, alpha, u0, scale);
+        let err = 0;
+        for (let j = 0; j < n; j++) {
+          alpha[j] += Math.log(Math.max(want[j], 1e-9) / Math.max(sh[j], 1e-12));
+          err = Math.max(err, Math.abs(sh[j] - want[j]));
+        }
+        if (err < 1e-5) break;
+      }
+      const got = us.reduce((a, u) => a + Math.abs(two(groupShares(comp, alpha, u, scale)) - two(want)), 0);
+      if (got < simple) lo = scale;
+      else hi = scale;
+    }
+    const scale = Math.sqrt(lo * hi);
+    // and the same for a nudge that isn't about issues (a candidate's charm, the national mood)
+    const nudge = (sh: (a: number[]) => number[], a: number[]) => {
+      const by = (d: number) => two(sh(a.map((x, j) => (j === poles[0] ? x + d : x))));
+      return by(0.1) - by(-0.1);
+    };
+    const nudged = nudge((a) => rawShares(place, ps, a), v) / Math.max(1e-6, nudge((a) => groupShares(comp, a, u0, scale), alpha));
+    return { scale, nudge: Math.max(0.2, Math.min(3, nudged)) };
   }
 
   /** Advanced mode's per-place constants: the default parties, by issue appeal alone, reproduce the place's result. */
@@ -487,6 +634,39 @@ export class VoteModel {
     return a;
   }
 
+  /** how much of a place's vote is young or old, against the country's (Simple mode; Advanced has the groups themselves) */
+  private agedness(e: EntityDef, decade: string): number {
+    const share = (c: Float64Array) => c[YOUNG] + c[SENIOR];
+    return 0.5 + (0.5 * share(this.compOf(e, decade))) / Math.max(1e-6, share(this.natComp(decade)));
+  }
+
+  private starts = new Map<string, { v: Record<string, number>; contest: Contest; close: number }>();
+  /** Each party's standing in the result a place starts from, and how close its race was there. */
+  private startOf(e: EntityDef, baseline: Settings["baseline"]) {
+    // a list system's strength goes by the seats at stake
+    const seats = this.seats?.[e.id] ?? 10;
+    const key = `${e.id}|${baseline}|${this.abroad?.held.system === "pr" ? seats : ""}`;
+    let hit = this.starts.get(key);
+    if (hit) return hit;
+    const contest: Contest = this.abroad ? contestOf(this.abroad.held, seats, this.splitVote) : { strength: 1, need: null };
+    const pl = this.placeFor(e, baseline);
+    const ids = this.late.ids;
+    const sh = rawShares({ pos: pl.pos, imp: e.imp }, this.builtins, ids.map((id) => pl.alpha[id]));
+    const st = standing(sh, contest.need);
+    const top = sh.slice().sort((a, b) => b - a);
+    const v: Record<string, number> = {};
+    ids.forEach((id, j) => (v[id] = st[j]));
+    hit = { v, contest, close: 1 / (1 + (((top[0] ?? 0) - (top[1] ?? 0)) / 0.1) ** 2) };
+    this.starts.set(key, hit);
+    return hit;
+  }
+
+  /** The starting parties' shares at a spot in place e, as fractions (what an area's real result is measured against). */
+  startAt(e: EntityDef, baseline: Settings["baseline"], pos: number[], small = true): number[] {
+    const pl = this.placeFor(e, baseline);
+    return rawShares({ pos, imp: e.imp }, this.builtins, this.late.ids.map((id) => pl.alpha[id]), small ? VOTERS16 : VOTERS);
+  }
+
   /** Per-scenario setup for one place: active parties and their constants. With `spatial`, always the
    *  ideology-axes model (Advanced mode uses it, with the axes held at the defaults, for where in a state each party is strong). */
   prepare(e: EntityDef, s: Settings, spatial = false) {
@@ -495,30 +675,67 @@ export class VoteModel {
     const slate = slateKey(decade, s.year);
     const adv = s.advanced && !spatial;
     const base = adv ? this.advancedAlpha(e, s.baseline, decade, slate) : place.alpha;
-    const minors = this.builtins.filter((p) => !DEFAULT_MAJORS.has(p.id)).map((p) => base[p.id]).sort((a, b) => a - b);
-    const med = minors[Math.floor(minors.length / 2)];
+    const minors = this.builtins.filter((p) => !this.isPole(p.id)).map((p) => base[p.id]).sort((a, b) => a - b);
+    const med = minors[Math.floor(minors.length / 2)] ?? -3;
     const ref = base === this.ideologyAlpha || adv ? undefined : this.minorRefFor(s.baseline);
     const customAlpha = ref === undefined ? med : ref + Math.max(-NEW_PARTY_BAND, Math.min(NEW_PARTY_BAND, med - ref));
     const removed = new Set(s.removed);
     for (const p of s.parties) if (!removed.has(p.id) && barredIn(p, e.id, s)) removed.add(p.id);
     const active = s.parties.filter((p) => !removed.has(p.id));
-    const { majors, inherits } = effectiveMajors(s.parties, s.majors, removed, s.heirs, adv ? stanceDistance : undefined);
-    const alpha = active.map((p) => {
+    // American parties: when one of the big two is off the ballot, the closest party takes over its place
+    const touched = adv && s.parties.some((p) => p.stances && Object.keys(p.stances).length > 0);
+    const inherits = this.abroad ? new Map<string, string>() : effectiveMajors(s.parties, s.majors, removed, s.heirs, touched ? stanceDistance : undefined).inherits;
+    const start = this.startOf(e, s.baseline);
+    const habit = this.abroad ? HABIT_ABROAD : HABIT_US;
+    const contest = contestOf(s, this.seats?.[e.id] ?? 10, this.splitVote);
+    const q0 = habit * start.contest.strength;
+    const q = s.majorEffect * habit * contest.strength;
+    const nudge = adv ? this.era(decade, slate).nudge : 1;
+    // money works twice as hard where the race is close, and a candidate's age where the voters are young or old
+    const near = 0.5 + 0.5 * start.close;
+    const grey = !adv && active.some((p) => p.ageCost) ? this.agedness(e, decade) : 0.5;
+    /** standing in the starting result, and the constant without its squeeze */
+    const v0 = active.map((p) => start.v[inherits.get(p.id) ?? p.id] ?? -1);
+    const bare = active.map((p, j) => {
       const heir = inherits.get(p.id);
       const a0 = heir ? Math.max(base[heir] ?? customAlpha, base[p.id] ?? customAlpha) : base[p.id] ?? customAlpha;
-      const v = majors.has(p.id) ? 1 : -1;
-      const v0 = DEFAULT_MAJORS.has(p.id) || heir ? 1 : -1;
-      return a0 + MAJOR_DELTA * (s.majorEffect * v - v0);
+      return a0 - SQUEEZE * q0 * v0[j] + nudge * ((p.pull ?? 0) + (p.reach ?? 0) * near + (p.ageCost ?? 0) * grey);
     });
     // Advanced mode: each voter group's appeal for the active parties, from their issue stances and the weights.
     // Group turnout reweights the makeup here; the historical fit above stays on the raw composition.
     const rw = adv ? reweightComp(this.compOf(e, decade), s) : null;
-    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: rw!.comp, demo: rw!.factor, aff: affinityMatrix(active) } : null;
+    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: rw!.comp, demo: rw!.factor, aff: affinityMatrix(active, nudge) } : null;
+    // who the contenders are follows from the vote itself: start from the last result's and settle
+    const said = new Set(s.majors);
+    const fixed = active.map((p, j) => {
+      if (p.lump) return v0[j];
+      const was = !this.abroad && DEFAULT_MAJORS.has(p.id);
+      return said.has(p.id) && !was ? 1 : was && !said.has(p.id) ? -1 : null;
+    });
+    let v = v0.map((x, j) => fixed[j] ?? x);
+    const withV = () => bare.map((a, j) => a + SQUEEZE * q * v[j]);
+    let alpha = withV();
+    if (q > 0 && active.length > 1) {
+      const dt = issue ? null : distTerms({ pos: place.pos, imp: e.imp }, active);
+      for (let it = 0; it < 12; it++) {
+        const sh = issue ? groupShares(issue.comp, alpha, issue.u, issue.scale, issue.aff) : sharesFrom(dt!, active.length, alpha);
+        const to = standing(sh, contest.need).map((x, j) => v0[j] + (x - v0[j]) * (this.abroad ? NEWS_ABROAD : NEWS_US));
+        let move = 0;
+        v = v.map((x, j) => {
+          if (fixed[j] !== null) return x;
+          const y = (x + to[j]) / 2;
+          move = Math.max(move, Math.abs(y - x));
+          return y;
+        });
+        if (move < 1e-3) break;
+        alpha = withV();
+      }
+    }
     const index = s.parties.map((p) => active.findIndex((a) => a.id === p.id));
     // which active party carries the Democratic / Republican district constant
     const heirOf = (id: string) => (removed.has(id) ? [...inherits.entries()].find(([, gone]) => gone === id)?.[0] : id);
-    const offD = active.findIndex((p) => p.id === heirOf("D"));
-    const offR = active.findIndex((p) => p.id === heirOf("R"));
+    const offD = active.findIndex((p) => p.id === heirOf(this.left));
+    const offR = active.findIndex((p) => p.id === heirOf(this.right));
     const known = new Set(this.builtins.map((p) => p.id));
     const fresh = active.map((p) => !known.has(p.id) && !inherits.has(p.id));
     return { e, s, removed, active, alpha, index, offD, offR, fresh, pos: place.pos, issue };
@@ -551,7 +768,7 @@ export class VoteModel {
    * multiplier is ×1. Demographic turnout and each party's own turnout multiply.
    */
   ballotScale(e: EntityDef, s: Settings): number {
-    if (!s.advanced || (!groupTurnoutTouched(s) && !s.baseTurnout)) return 1;
+    if ((!s.advanced || (!groupTurnoutTouched(s) && !s.baseTurnout)) && !s.parties.some((p) => (p.zeal ?? 1) !== 1)) return 1;
     const prep = this.prepare(e, s);
     const demo = prep.issue?.demo ?? 1;
     const pf = applyBaseTurnout(this.evaluate(prep), s.parties, s).factor;
@@ -567,13 +784,14 @@ export class VoteModel {
    */
   districtPosition(e: EntityDef, demShare2p: number, cult: number): Vec3 {
     const ps = this.builtins;
-    const D = ps.find((p) => p.id === "D")!.pos;
-    const R = ps.find((p) => p.id === "R")!.pos;
+    const at = this.abroad && !this.abroad.home.has(e.id) ? this.asSeenFromHome(e) : e.pos;
+    const D = ps.find((p) => p.id === this.left)!.pos;
+    const R = ps.find((p) => p.id === this.right)!.pos;
     const dir = [0, 1, 2].map((k) => R[k] - D[k]);
     const len = Math.hypot(dir[0], dir[1], dir[2]) || 1;
     const u = dir.map((v) => v / len);
-    const along = [0, 1, 2].reduce((a, k) => a + (e.pos[k] - D[k]) * u[k], 0);
-    const perp = [0, 1, 2].map((k) => e.pos[k] - (D[k] + along * u[k]));
+    const along = [0, 1, 2].reduce((a, k) => a + (at[k] - D[k]) * u[k], 0);
+    const perp = [0, 1, 2].map((k) => at[k] - (D[k] + along * u[k]));
     const t = Math.min(1, Math.max(0, demShare2p));
     return [0, 1, 2].map((k) => Math.max(-3.5, Math.min(3.5, D[k] + (1 - t) * len * u[k] + perp[k] + (k === 2 ? cult : 0)))) as Vec3;
   }
@@ -588,8 +806,8 @@ export class VoteModel {
   districtOffsets(e: EntityDef, baseline: Settings["baseline"], pos: Vec3, d: number, r: number): [number, number, number] {
     const base = this.placeFor(e, baseline).alpha;
     const ps = this.builtins;
-    const iD = ps.findIndex((p) => p.id === "D");
-    const iR = ps.findIndex((p) => p.id === "R");
+    const iD = ps.findIndex((p) => p.id === this.left);
+    const iR = ps.findIndex((p) => p.id === this.right);
     const tD = Math.max(1e-4, d);
     const tR = Math.max(1e-4, r);
     const tM = Math.max(1e-4, 1 - d - r);
