@@ -3,6 +3,17 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-23 — Claude: realism
+
+- The owner asked for the realism problems fixed, and for a local squeeze, six candidate sliders, a national mood, presets with their sliders set, and tests against history. All of it is in; after 3.7, so it's on the website and in the next app builds. No version bump, and What's new is still 3.7's.
+- Where votes start is no choice of its own: `startsFrom` (state/slate.ts) gives the real result to past elections, past decades and foreign slates, and the ideology model to the 2020s and 2030s. `update()` keeps `baseline`, the mood and the party in power in step with the preset, so don't set `baseline` by hand.
+- Results: `data/usResults.ts` (certified, by state, with votes cast) and `data/abroad.ts` (nine countries; Britain and Germany by constituency), both built by `tools/results`. The 2016 counties are certified returns now, here and in the data repository.
+- A foreign slate is its own world in the simulator (`abroadWorld`). `engine/squeeze.ts` works out who can win in each place; `majors` only marks a party a contender everywhere. "Others" (`lump`) have no leader and no list seats where there's a threshold.
+- Candidates: `engine/candidates.ts` (what each slider is worth) and `data/candidates.ts` (what each past candidate and leader had). A preset's own values are already in its votes; `withTickets` applies the difference. The sizes are fitted so one election's candidates and mood on the one before land nearer the next: 2020 with 2024's gives 226 to 312.
+- Weak spots: Japan, South Korea and Israel are single places on the map, so their constituencies are estimates (Japan's LDP gets 232 seats, really 191; South Korea's Democrats 149, really 175). Some regional shares for Spain, Weimar Germany and Italy are estimates that add up to the real national result.
+- Native Mac app: the core and the ticket editor have the sliders and the mood, but **the Swift changes haven't been compiled**, and the .dmg in mac/release is still 3.7 without any of this. It needs a build on the owner's Mac.
+- 238 tests pass (`test-ea/realism.test.ts` is the new file).
+
 ## 2026-12-22 — Claude: see-through map in Decision Maker
 
 - The owner asked for the See-through map button in Decision Maker too (`SEE_THROUGH` in theme/themes.ts). Nothing else in that theme changed; it's still to be left alone otherwise. After 3.7, so it's on the website and in the next app builds.
