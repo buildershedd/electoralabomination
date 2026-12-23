@@ -47,6 +47,8 @@ export interface PlanProvider {
 export interface HistoryProvider {
   /** county FIPS → [Dem, Rep, total] votes in that year's presidential election; undefined while loading */
   county(year: number): Map<string, [number, number, number]> | undefined;
+  /** still on its way (false once it's here, or can't be had) */
+  loading?(year: number): boolean;
 }
 
 export const planKey = (place: string, n: number, real: boolean | string) => `${place}|${n}${real === true ? "|real" : real ? `|real-${real}` : ""}`;
@@ -404,6 +406,9 @@ export class Simulator {
     const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.pull ?? 0, p.reach ?? 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}${countyMoved && got.units.onMap ? "|map" : ""}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
+    // a count follows its own year's counties: not before they're here (a count already made stays
+    // as it is, so one made on 2024's counties would never have been drawn again)
+    if (this.pastWaiting()) return null;
     // first counts are spread over several runs where the page asks for it
     if (!prev && this.over()) return null;
     return this.timed(() => this.countNow(e, s, modelShares, tf, got.units, ckey, modelKey));
@@ -699,7 +704,7 @@ export class Simulator {
   private areaIdeology(key: object, e: EntityDef, baseline: Settings["baseline"], d: ArrayLike<number>, r: ArrayLike<number>, t: ArrayLike<number>, pop: ArrayLike<number>, area: ArrayLike<number>): Ideo {
     let byMode = this.ideoCache.get(key);
     if (!byMode) this.ideoCache.set(key, (byMode = new Map()));
-    const mode = `${baseline}@${this.worldKey}`;
+    const mode = this.ideoMode(baseline);
     const hit = byMode.get(mode);
     if (hit) return hit;
     const n = d.length;
@@ -736,9 +741,11 @@ export class Simulator {
     return out;
   }
 
+  private ideoMode = (baseline: Settings["baseline"]) => `${baseline}@${this.worldKey}${this.pastWaiting() ? "@early" : ""}`;
+
   /** A plan's districts, as areas (see areaIdeology). */
   districtIdeology(plan: Plan, u0: Units, e: EntityDef, baseline: Settings["baseline"]): Ideo {
-    const cached = this.ideoCache.get(plan)?.get(`${baseline}@${this.worldKey}`);
+    const cached = this.ideoCache.get(plan)?.get(this.ideoMode(baseline));
     if (cached) return cached;
     const u = this.unitsIn(u0);
     const n = plan.n;
@@ -1236,6 +1243,11 @@ export class Simulator {
   private pastVotes(): Map<string, [number, number, number]> | undefined {
     const y = this.pastYear();
     return y === null ? undefined : this.history?.county(y);
+  }
+  /** this election's own county votes are still on their way (areas go by 2024's until then) */
+  private pastWaiting(): boolean {
+    const y = this.pastYear();
+    return y !== null && !this.pastVotes() && !!this.history?.loading?.(y);
   }
   private keys = new WeakMap<object, WeakMap<object, object>>();
   /** a cache key for an area set under one year's votes */

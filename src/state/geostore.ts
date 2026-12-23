@@ -449,6 +449,7 @@ export const history: HistoryProvider = {
     }
     return undefined;
   },
+  loading: (year) => pastState.get(year) === "loading",
 };
 
 export function getPlan(key: string | null): Plan | undefined {
