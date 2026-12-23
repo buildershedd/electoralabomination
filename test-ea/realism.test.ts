@@ -249,6 +249,14 @@ test("Britain's, Germany's, Japan's and South Korea's constituencies elect who t
       }).length;
       assert.ok(wrong <= 1, `${id}: ${wrong} constituencies went to the wrong party`);
     }
+    // with two votes, what's set on the country or on precincts moves the constituencies too, not only the lists
+    const down = await settle(abroad("jp", { stateDiv: { JP: { "jp-ldp": -6 } } }));
+    assert.ok(seats(down, "jp-ldp") < 150 && seats(down, "jp-cdp") > 165, `LDP ${seats(down, "jp-ldp")}, CDP ${seats(down, "jp-cdp")}`);
+    const first = Array.from(gs.constituencies.assign("JP")!).flatMap((c, i) => (c === 0 ? [i] : []));
+    const won = (r: RunResult) => r.parties[r.entities.find((e) => e.id === "JP")!.districts![0].winner].id;
+    assert.equal(won(jp), "jp-cdp");
+    const moved = await settle(abroad("jp", { precinctDiv: { JP: Object.fromEntries(first.map((i) => [i, { "jp-ldp": 25 }])) } }));
+    assert.equal(won(moved), "jp-ldp");
     // Alberta's units are numbered by census division, its counties on the map otherwise: moving one by the
     // map moves the people the map shows in it
     gs.ensurePlace("AB");

@@ -2112,36 +2112,52 @@ export class Simulator {
     const national = nation.map((v) => (pop > 0 ? v / pop : 0));
     const sharesOf = (e: EntityDef) => {
       if (!s.stateDiv?.[e.id] && !s.statePref?.[e.id]) return raws.get(e.id)!;
-      const pref = s.statePref?.[e.id];
-      let delta: number[] | undefined;
-      if (pref?.some((v) => v)) {
-        const prep = this.model.prepare(e, s);
-        const at = this.model.evaluate(prep, [...e.pos]);
-        const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
-        delta = moved.map((v, j) => v - at[j]);
-      }
-      return divergeFromState(national, s.parties, s.stateDiv?.[e.id], delta);
+      return divergeFromState(national, s.parties, s.stateDiv?.[e.id], this.leanDelta(e, s));
     };
     return { national, sharesOf };
   }
 
+  /** What a place's own preferences (economy, foreign policy, culture) move each party's vote by there. */
+  private leanDelta(e: EntityDef, s: Settings): number[] | undefined {
+    const pref = s.statePref?.[e.id];
+    if (!pref?.some((v) => v)) return undefined;
+    const prep = this.model.prepare(e, s);
+    const at = this.model.evaluate(prep, [...e.pos]);
+    const moved = this.model.evaluate(prep, e.pos.map((v, k) => Math.max(-3.5, Math.min(3.5, v + pref[k]))));
+    return moved.map((v, j) => v - at[j]);
+  }
+
+  /** the last count of each place's vote for local candidates, where its precincts or counties were moved */
+  private localCounts: Simulator["counts"] = new Map();
   /** a place's districts by the country's separate vote for local candidates */
   private byLocalVote(e: EntityDef, n: number, s: Settings, drawer: "R" | "D" | null, keep: boolean) {
     const seats = this.model.seats;
     const local: Settings = { ...s, system: "fptp" };
-    const was = this.localOnly;
-    this.localOnly = true;
+    const own = this.entities.find((x) => x.id === e.id) ?? e;
+    const ck = this.countKey(own);
+    const listCount = this.counts.get(ck);
     try {
       this.use(local, "local");
       this.model.seats = seats;
-      const own = this.entities.find((x) => x.id === e.id) ?? e;
-      return this.districts(own, n, this.model.shares(own, local), local, drawer, keep);
+      let shares = this.model.shares(own, local);
+      // the place's own divergence moves the vote for its candidates too
+      if (s.stateDiv?.[e.id] || s.statePref?.[e.id]) shares = divergeFromState(shares, s.parties, s.stateDiv?.[e.id], this.leanDelta(own, local));
+      // and so do its counties' and precincts': this vote is counted then as well, beside the list vote's count
+      if ([s.precinctDiv, s.precinctPref, s.countyDiv, s.countyPref].some((x) => x?.[e.id])) {
+        const last = this.localCounts.get(ck);
+        if (last) this.counts.set(ck, last);
+        else this.counts.delete(ck);
+        shares = this.countPlace(own, local, shares, this.model.ballotScale(own, local))?.shares ?? shares;
+        const now = this.counts.get(ck);
+        if (now) this.localCounts.set(ck, now);
+      }
+      return this.districts(own, n, shares, local, drawer, keep);
     } finally {
-      this.localOnly = was;
+      if (listCount) this.counts.set(ck, listCount);
+      else this.counts.delete(ck);
       this.use(s);
     }
   }
-  private localOnly = false;
 
   private runNow(s: Settings, doCount: boolean): RunResult {
     this.use(s);
