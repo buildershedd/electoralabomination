@@ -3,6 +3,17 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-23 — Claude: Japan and South Korea
+
+- The owner asked for Japan and South Korea to be fixed up, and is planning 4.0. Both use their real constituencies and 2024 results now, like Britain and Germany: the Liberal Democrats win 191 of 465 (really 191), South Korea's Democrats 175 of 300 (175). After 3.7, no version bump; the website and the artifact have it.
+- Data: `public/w/jpwk.json` and `krwk.json` (which constituency each unit is in, and the names), `SEATS.jp`/`.kr` in data/abroad.ts. `tools/gen-jpkr` makes them, five scripts in order, with the sources in their headers. The list vote by constituency is an estimate fitted to the prefectures', provinces' and blocks' real totals; the vote for candidates is as cast.
+- Map numbering is 4 (`engine/legacyMap.ts`, `data/jpkrLegacy.ts`): Japan's cities are cut along the constituencies, with the new pieces numbered after the old units, and South Korea's map has 229 cities, counties and districts and 3,504 neighbourhoods where it had 17 provinces and 228 districts. Older saves and links are moved over.
+- List seats: `byBlock` (Japan's eleven blocks) and `halfLinked` (South Korea's formula) in simulate.ts, only at home under their own templates. Japan's DPFP gets 31, really 28: its lists ran out of names.
+- Bugs found on the way: counties moved or leaned in Canada, the Philippines and other places numbered their own way changed other land (`Units.onMap`); in countries with two votes, divergences only moved the list vote; the flat and globe views couldn't draw counties in the classic map's insets (`ui/placeSpace.ts`).
+- Constituencies go by name (`ui/seatNames.ts`) in all four countries.
+- Weak spots: Israel is still one place with no constituencies (it has none). The native Mac app's core has no real constituencies for any country (`sim.realDistricts` isn't set there, and it doesn't ship `w/`), so there these four are still estimates.
+- 241 tests pass.
+
 ## 2026-12-23 — Claude: realism
 
 - The owner asked for the realism problems fixed, and for a local squeeze, six candidate sliders, a national mood, presets with their sliders set, and tests against history. All of it is in; after 3.7, so it's on the website and in the next app builds. No version bump, and What's new is still 3.7's.
@@ -10,7 +21,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Results: `data/usResults.ts` (certified, by state, with votes cast) and `data/abroad.ts` (nine countries; Britain and Germany by constituency), both built by `tools/results`. The 2016 counties are certified returns now, here and in the data repository.
 - A foreign slate is its own world in the simulator (`abroadWorld`). `engine/squeeze.ts` works out who can win in each place; `majors` only marks a party a contender everywhere. "Others" (`lump`) have no leader and no list seats where there's a threshold.
 - Candidates: `engine/candidates.ts` (what each slider is worth) and `data/candidates.ts` (what each past candidate and leader had). A preset's own values are already in its votes; `withTickets` applies the difference. The sizes are fitted so one election's candidates and mood on the one before land nearer the next: 2020 with 2024's gives 226 to 312.
-- Weak spots: Japan, South Korea and Israel are single places on the map, so their constituencies are estimates (Japan's LDP gets 232 seats, really 191; South Korea's Democrats 149, really 175). Some regional shares for Spain, Weimar Germany and Italy are estimates that add up to the real national result.
+- Weak spots: some regional shares for Spain, Weimar Germany and Italy are estimates that add up to the real national result.
 - Native Mac app: the core and the ticket editor have the sliders and the mood, but **the Swift changes haven't been compiled**, and the .dmg in mac/release is still 3.7 without any of this. It needs a build on the owner's Mac.
 - 238 tests pass (`test-ea/realism.test.ts` is the new file).
 
