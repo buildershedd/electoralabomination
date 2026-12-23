@@ -215,6 +215,7 @@
 
 /* Libadwaita: a badge on the face */
 :root[data-theme^="adwaita"] .tcards .tcard.won { box-shadow: var(--adw-card-ring); }
+:root[data-theme^="adwaita"] .tcards .tcard.won .tcard-in { padding-bottom: 26px; }
 :root[data-theme^="adwaita"] .tcard .tcard-win { inset: auto auto 4px 8px; padding: 3px 9px; border: 2px solid var(--adw-card, #fff); border-radius: 999px; background: #26a269; color: #fff; font: 700 11.5px/1 var(--font); }
 
 /* Breeze: a positive message, framed and tabbed in green */
