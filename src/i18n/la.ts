@@ -1658,5 +1658,6 @@ export const la: Catalog = {
   "tr.age.d": "Minor XL aut maior LXVIII annis suffragia amittit, maxime apud iuvenissimos et senissimos",
   "tk.preset": "Suffragia huius comitii candidatos suos iam continent: nihil movetur donec aliquid mutes.",
   "about.realHead": "Comitia praeterita et aliae terrae.",
-  "about.real": "Comitia praeterita, aut factiones alius terrae domi, ab eventu comprobato incipiunt: civitas post civitatem in Civitatibus Foederatis ab anno MCMXXXII, regio post regionem in Britanniarum Regno (MMXXIV) et Germania (MMXXV). Quae factiones vincere possint, locus post locum computatur: factio igitur regionalis domi valida est, alibi hospes. Candidati, animus civitatis et factio regnans in illis suffragiis iam insunt; itaque sola quae mutas ea movent.",
+  "about.real": "Comitia praeterita, aut factiones alius terrae domi, ab eventu comprobato incipiunt: civitas post civitatem in Civitatibus Foederatis ab anno MCMXXXII, regio post regionem in Britanniarum Regno, Iaponia et Corea Meridionali (MMXXIV) et Germania (MMXXV). Quae factiones vincere possint, locus post locum computatur: factio igitur regionalis domi valida est, alibi hospes. Candidati, animus civitatis et factio regnans in illis suffragiis iam insunt; itaque sola quae mutas ea movent.",
+  "about.jpkr": "In Iaponia et Corea Meridionali, suffragia regionis pro indicibus factionum ex suffragiis praefecturae vel provinciae aestimantur. Eventus: Vicipaedia. Fines: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

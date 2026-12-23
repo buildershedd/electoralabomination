@@ -1659,5 +1659,6 @@ export const pt: Catalog = {
   "tr.age.d": "Menos de 40 ou mais de 68 custa votos, sobretudo entre os mais jovens e os mais velhos",
   "tk.preset": "Os votos desta eleição já incluem seus candidatos: nada se move até você mudar um controle.",
   "about.realHead": "Eleições passadas e outros países.",
-  "about.real": "Uma eleição passada, ou os partidos de outro país em casa, parte do resultado oficial: estado por estado nos Estados Unidos desde 1932, distrito por distrito no Reino Unido (2024) e na Alemanha (2025). Quais partidos podem vencer é calculado lugar por lugar: um partido regional é um rival sério em casa e um estranho fora dela. Os candidatos de cada eleição, o humor do país e o partido no poder já estão nesses votos: só o que você muda os desloca.",
+  "about.real": "Uma eleição passada, ou os partidos de outro país em casa, parte do resultado oficial: estado por estado nos Estados Unidos desde 1932, distrito por distrito no Reino Unido, no Japão e na Coreia do Sul (2024) e na Alemanha (2025). Quais partidos podem vencer é calculado lugar por lugar: um partido regional é um rival sério em casa e um estranho fora dela. Os candidatos de cada eleição, o humor do país e o partido no poder já estão nesses votos: só o que você muda os desloca.",
+  "about.jpkr": "No Japão e na Coreia do Sul, o voto de lista de um distrito é uma estimativa a partir do voto da sua prefeitura ou província. Resultados: Wikipédia. Limites: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

@@ -1644,5 +1644,6 @@ export const gul: Catalog = {
   "tr.age.d": "Unda 40 or pas 68 cos vote, mos wid de youngis an oldis voter dem",
   "tk.preset": "Dis election vote dem done hab de candidate een um: nuttin moob til ya change a slida.",
   "about.realHead": "Ole election an oda country.",
-  "about.real": "A ole election, or noda country paaty dem ta home, staat fom de certify result: state by state een de United States sence 1932, constituency by constituency een de United Kingdom (2024) an Germany (2025). Wa paaty kin win da wok out place by place, so a paaty fom one place da scrong ta home an a stranja somewey else. De candidate dem, de country mood an de paaty een powa done een dem vote, so jes wa ya change moob um.",
+  "about.real": "A ole election, or noda country paaty dem ta home, staat fom de certify result: state by state een de United States sence 1932, constituency by constituency een de United Kingdom, Japan an Sout Korea (2024) an een Germany (2025). Wa paaty kin win da wok out place by place, so a paaty fom one place da scrong ta home an a stranja somewey else. De candidate dem, de country mood an de paaty een powa done een dem vote, so jes wa ya change moob um.",
+  "about.jpkr": "Een Japan an Sout Korea, how a constituency wote fa de paaty list da a guess fom e prefecture or province wote. Result: Wikipedia. Line dem: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

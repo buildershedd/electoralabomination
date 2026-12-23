@@ -1644,5 +1644,6 @@ export const aave: Catalog = {
   "tr.age.d": "Under 40 or past 68 cost votes, most with the youngest and oldest voters",
   "tk.preset": "This election votes already got its candidates in them: nothing move till you change a slider.",
   "about.realHead": "Past elections and other countries.",
-  "about.real": "A past election, or another country parties at home, start from the certified result: state by state in the United States since 1932, constituency by constituency in the United Kingdom (2024) and Germany (2025). Which parties can win get worked out place by place, so a regional party a contender at home and an outsider everywhere else. A preset candidates, its national mood and its party in power already in them votes, so only what you change move them.",
+  "about.real": "A past election, or another country parties at home, start from the certified result: state by state in the United States since 1932, constituency by constituency in the United Kingdom, Japan and South Korea (2024) and in Germany (2025). Which parties can win get worked out place by place, so a regional party a contender at home and an outsider everywhere else. A preset candidates, its national mood and its party in power already in them votes, so only what you change move them.",
+  "about.jpkr": "In Japan and South Korea, how a constituency voted for the party lists a estimate from its prefecture or province vote. Results: Wikipedia. Boundaries: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

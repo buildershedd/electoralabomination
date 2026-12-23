@@ -589,7 +589,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
       }
       case "about":
         if (!app) break;
-        return [out(t("about.title"), "head"), ...(["votes", "real", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}`))];
+        return [out(t("about.title"), "head"), ...(["votes", "real", "districts", "expanded", "seats"] as const).map((k) => out(`${t(`about.${k}Head` as Key)} ${t(`about.${k}` as Key).replace(/\*/g, "")}${k === "real" ? ` ${t("about.jpkr")}` : ""}`))];
       default:
         break;
     }

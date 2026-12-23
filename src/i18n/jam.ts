@@ -1661,5 +1661,6 @@ export const jam: Catalog = {
   "tr.age.d": "Anda 40 ar paas 68 kaas vuot, muos wid di yongis ahn di uolis vuota dem",
   "tk.preset": "Dis ilekshan vuot dem aredi av di kyandidiet iina dem: notn nuh muuv til yu chienj a slaida.",
   "about.realHead": "Paas ilekshan ahn ada konchri.",
-  "about.real": "A paas ilekshan, ar anada konchri paati dem a yaad, staat fram di sertifai rizolt: stiet bai stiet iina di Yunaitid Stiet fram 1932, kanstituensi bai kanstituensi iina di Yunaitid Kingdom (2024) ahn Joermani (2025). Weh paati kyan win get wok out plies bai plies, so a riijanal paati a wan kantenda a yaad ahn a schrienja elsweh. Di kyandidiet dem, di nashanal muud ahn di paati iina powa aredi iina dem vuot deh, so onggl weh yu chienj muuv dem.",
+  "about.real": "A paas ilekshan, ar anada konchri paati dem a yaad, staat fram di sertifai rizolt: stiet bai stiet iina di Yunaitid Stiet fram 1932, kanstituensi bai kanstituensi iina di Yunaitid Kingdom, Japan ahn Sout Kuoria (2024) ahn Joermani (2025). Weh paati kyan win get wok out plies bai plies, so a riijanal paati a wan kantenda a yaad ahn a schrienja elsweh. Di kyandidiet dem, di nashanal muud ahn di paati iina powa aredi iina dem vuot deh, so onggl weh yu chienj muuv dem.",
+  "about.jpkr": "Iina Japan ahn Sout Kuoria, ou wan kanstituensi vuot fi di paati lis a wan estimiet fram fi im priifekcha ar pravins vuot. Rizolt: Wikipedia. Bongri: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

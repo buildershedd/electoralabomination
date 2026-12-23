@@ -318,7 +318,7 @@ function MainPage() {
             <div className="about-cols">
               {(["votes", "real", "districts", "expanded", "seats"] as const).map((k) => (
                 <p key={k}>
-                  <b>{t(`about.${k}Head`)}</b> {rich(t(`about.${k}`))}
+                  <b>{t(`about.${k}Head`)}</b> {rich(t(`about.${k}`))}{k === "real" && <> {t("about.jpkr")}</>}
                 </p>
               ))}
             </div>

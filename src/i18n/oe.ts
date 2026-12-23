@@ -1657,5 +1657,6 @@ export const oe: Catalog = {
   "tr.age.d": "Under 40 oþþe ofer 68 cyras losiaþ, swīþost mid þǣm gingstum and þǣm ieldstum",
   "tk.preset": "Þisses cyres stefna habbaþ his gecorenan ǣr on him: nān þing ne styreþ ǣr þū hwæt wendest.",
   "about.realHead": "Gewitene cyras and ōþru land.",
-  "about.real": "Gewiten cyre, oþþe ōþres landes geferrǣdena æt hām, onginneþ æt þǣm sōþan ende: rīce be rīce on þǣm Geānedum Rīcum siþþan 1932, scīr be scīre on þǣm Geānedan Cynerīce (2024) and Germānia (2025). Hwelce geferrǣdena sigan magon, þæt is stōw be stōwe gerīmed; swā biþ landgeferrǣden strang æt hām and fremde elleshwǣr. Þā gecorenan, þæs folces mōd and sēo rīcsiende geferrǣden sind ǣr on þǣm stefnum; for þǣm styreþ hīe þæt ān þe þū wendest.",
+  "about.real": "Gewiten cyre, oþþe ōþres landes geferrǣdena æt hām, onginneþ æt þǣm sōþan ende: rīce be rīce on þǣm Geānedum Rīcum siþþan 1932, scīr be scīre on þǣm Geānedan Cynerīce, Iapan and Sūþ Corēa (2024) and Germānia (2025). Hwelce geferrǣdena sigan magon, þæt is stōw be stōwe gerīmed; swā biþ landgeferrǣden strang æt hām and fremde elleshwǣr. Þā gecorenan, þæs folces mōd and sēo rīcsiende geferrǣden sind ǣr on þǣm stefnum; for þǣm styreþ hīe þæt ān þe þū wendest.",
+  "about.jpkr": "On Iapan and Sūþ Corēan is þǣre scīre cyre for þāra geferrǣdena getalum gewēned of hire landes cyre. Endas: Wikipedia. Gemǣru: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

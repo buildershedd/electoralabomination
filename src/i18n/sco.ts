@@ -1660,5 +1660,6 @@ export const sco: Catalog = {
   "tr.age.d": "Unner 40 or past 68 costs votes, maist wi the youngest an auldest voters",
   "tk.preset": "This election's votes haes its candidates in thaim areddy: naething shifts til ye chynge a slider.",
   "about.realHead": "Past elections an ither kintras.",
-  "about.real": "A past election, or anither kintra's pairties at hame, stairts frae the certified result: state by state in the Unitit States syne 1932, constituency by constituency in the Unitit Kinrick (2024) an Germany (2025). Whit pairties can win is wrocht oot place by place, sae a regional pairty is a contender at hame an a fremmit body ither places. A preset's candidates, its naitional muid an its pairty in pouer are areddy in thae votes, sae ainly whit ye chynge shifts thaim.",
+  "about.real": "A past election, or anither kintra's pairties at hame, stairts frae the certified result: state by state in the Unitit States syne 1932, constituency by constituency in the Unitit Kinrick, Japan an Sooth Korea (2024) an Germany (2025). Whit pairties can win is wrocht oot place by place, sae a regional pairty is a contender at hame an a fremmit body ither places. A preset's candidates, its naitional muid an its pairty in pouer are areddy in thae votes, sae ainly whit ye chynge shifts thaim.",
+  "about.jpkr": "In Japan an Sooth Korea, hoo a constituency votit for the pairty leets is an estimate frae its prefecture's or province's vote. Results: Wikipedia. Boonds: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };

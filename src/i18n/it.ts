@@ -1656,5 +1656,6 @@ export const it: Catalog = {
   "tr.age.d": "Sotto i 40 o oltre i 68 costa voti, soprattutto tra i più giovani e i più anziani",
   "tk.preset": "I voti di questa elezione contengono già i suoi candidati: nulla si muove finché non cambi un cursore.",
   "about.realHead": "Elezioni passate e altri paesi.",
-  "about.real": "Un'elezione passata, o i partiti di un altro paese a casa loro, parte dal risultato ufficiale: stato per stato negli Stati Uniti dal 1932, collegio per collegio nel Regno Unito (2024) e in Germania (2025). Quali partiti possono vincere si calcola luogo per luogo: un partito regionale è quindi un avversario serio in casa e un estraneo altrove. I candidati di un'elezione, l'umore del paese e il partito al potere sono già in quei voti: li sposta solo ciò che cambi.",
+  "about.real": "Un'elezione passata, o i partiti di un altro paese a casa loro, parte dal risultato ufficiale: stato per stato negli Stati Uniti dal 1932, collegio per collegio nel Regno Unito, in Giappone e in Corea del Sud (2024) e in Germania (2025). Quali partiti possono vincere si calcola luogo per luogo: un partito regionale è quindi un avversario serio in casa e un estraneo altrove. I candidati di un'elezione, l'umore del paese e il partito al potere sono già in quei voti: li sposta solo ciò che cambi.",
+  "about.jpkr": "In Giappone e in Corea del Sud il voto di lista di un collegio è una stima ricavata da quello della sua prefettura o provincia. Risultati: Wikipedia. Confini: Akira Nishizawa, OhmyNews, Statistics Korea, vuski/admdongkor.",
 };
