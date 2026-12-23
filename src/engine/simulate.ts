@@ -297,6 +297,10 @@ function atLarge(sharesPct: number[], keep: boolean, counted: number[] | undefin
   };
 }
 
+/** How much of 2024's precinct pattern inside a county a past election still has (none before 1992). With these the
+ *  real House districts of 2020 split 224 to 211, as they did, and 2000's 210 to 225 (207 to 228). */
+const PATTERN: Record<number, number> = { 2020: 1, 2016: 0.95, 2012: 0.9, 2008: 0.85, 2000: 0.7, 1992: 0.5 };
+
 /** Areas inside a place (districts, counties, precincts) placed by ideology; see Simulator.areaIdeology. */
 type Ideo = { pos: Float32Array; off: Float32Array; w: Float64Array; ok: Uint8Array; real?: AreaReal | null };
 /** areas' real results in the starting election ([area * party], parties in the model's order), and what the model has there */
@@ -1286,8 +1290,10 @@ export class Simulator {
   }
   private derived = new WeakMap<Units, WeakMap<object, Units>>();
   /**
-   * A place's units with the current decade's votes: each county's votes that year shared
-   * among its units by population (the precinct pattern of 2024 says nothing about 1932).
+   * A place's units with the current election's votes: each county's votes that year, shared among its
+   * units. How they are shared follows 2024's precincts as far as those still say something about the
+   * year (PATTERN: all of it in 2020, some of it in 2000), and population for the rest: today's
+   * neighbourhoods say nothing about 1932.
    */
   unitsIn(u: Units): Units {
     const past = this.pastVotes();
@@ -1296,24 +1302,57 @@ export class Simulator {
     if (!m) this.derived.set(u, (m = new WeakMap()));
     const hit = m.get(past);
     if (hit) return hit;
-    const popBy = new Map<number, number>();
-    for (let i = 0; i < u.n; i++) popBy.set(u.county[i], (popBy.get(u.county[i]) ?? 0) + Math.max(u.pop[i], 1));
+    const keep = PATTERN[this.year] ?? 0;
+    // each county's units, with its people and its 2024 votes
+    const by = new Map<number, { at: number[]; pop: number; d: number; r: number; t: number }>();
+    for (let i = 0; i < u.n; i++) {
+      let c = by.get(u.county[i]);
+      if (!c) by.set(u.county[i], (c = { at: [], pop: 0, d: 0, r: 0, t: 0 }));
+      c.at.push(i);
+      c.pop += Math.max(u.pop[i], 1);
+      c.d += u.d[i];
+      c.r += u.r[i];
+      c.t += u.t[i];
+    }
     const d = new Float64Array(u.n);
     const r = new Float64Array(u.n);
     const t = new Float64Array(u.n);
-    for (let i = 0; i < u.n; i++) {
-      const c = this.geo.counties[u.county[i]];
-      const v = c ? past.get(c.fips) : undefined;
+    const logit = (x: number) => Math.log(x / (1 - x));
+    const share = (x: number, y: number) => Math.min(0.98, Math.max(0.02, x / (x + y)));
+    for (const [ci, c] of by) {
+      const cty = this.geo.counties[ci];
+      const v = cty ? past.get(cty.fips) : undefined;
       if (!v) {
-        d[i] = u.d[i];
-        r[i] = u.r[i];
-        t[i] = u.t[i];
+        for (const i of c.at) {
+          d[i] = u.d[i];
+          r[i] = u.r[i];
+          t[i] = u.t[i];
+        }
         continue;
       }
-      const f = Math.max(u.pop[i], 1) / (popBy.get(u.county[i]) ?? 1);
-      d[i] = v[0] * f;
-      r[i] = v[1] * f;
-      t[i] = v[2] * f;
+      const local = keep > 0 && c.d > 0 && c.r > 0 && v[0] > 0 && v[1] > 0;
+      const k = local ? keep : 0;
+      const mean = local ? logit(share(c.d, c.r)) : 0;
+      const now = local ? logit(share(v[0], v[1])) : 0;
+      const two = v[0] + v[1] > 0 ? v[0] / (v[0] + v[1]) : 0;
+      const p = new Float64Array(c.at.length).fill(two);
+      const f = new Float64Array(c.at.length);
+      let got = 0;
+      c.at.forEach((i, q) => {
+        f[q] = k * (u.t[i] / Math.max(c.t, 1)) + (1 - k) * (Math.max(u.pop[i], 1) / c.pop);
+        if (k > 0 && u.d[i] + u.r[i] > 0) p[q] = 1 / (1 + Math.exp(-now - k * (logit(share(u.d[i], u.r[i])) - mean)));
+        got += f[q] * p[q];
+      });
+      // the units add up to the county again: its Democrats and Republicans each scaled to their number
+      const fd = got > 0 ? two / got : 1;
+      const fr = got < 1 ? (1 - two) / (1 - got) : 1;
+      c.at.forEach((i, q) => {
+        const x = p[q] * fd;
+        const y = (1 - p[q]) * fr;
+        d[i] = (v[0] + v[1]) * f[q] * x;
+        r[i] = (v[0] + v[1]) * f[q] * y;
+        t[i] = d[i] + r[i] + (v[2] - v[0] - v[1]) * f[q];
+      });
     }
     const out: Units = { ...u, d, r, t };
     m.set(past, out);
