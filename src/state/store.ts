@@ -21,7 +21,7 @@ export interface AppState {
   settings: Settings;
   selected: string | null;
   past: Settings[];
-  /** bumped by "Resimulate": the run is recomputed from scratch */
+  /** bumped by "Resimulate": the run is recomputed from scratch (0: the election as it opened) */
   nonce: number;
 }
 
@@ -68,7 +68,9 @@ export function update(patch: Partial<Settings> | ((s: Settings) => Partial<Sett
   settings.baseline = startsFrom(settings);
   // a preset comes with its mood, and leaves with it
   if (!("incumbent" in p) && (settings.year !== state.settings.year || settings.template !== state.settings.template)) Object.assign(settings, climateOf(settings));
-  state = { ...state, settings, past };
+  // another election opens on its own result, not on a night drawn for the last one
+  const opened = "year" in p || "decade" in p || "template" in p;
+  state = { ...state, settings, past, nonce: opened ? 0 : state.nonce };
   persist();
   emit();
 }

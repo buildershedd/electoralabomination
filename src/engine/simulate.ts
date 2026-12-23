@@ -366,11 +366,11 @@ export class Simulator {
   plans: PlanProvider | null = null;
 
   /** Forget everything derived (district shapes' fits, map offsets): the next run starts fresh. */
-  reset() {
+  reset(round = this.countRound + 1) {
     this.offsetCache.clear();
     this.ideoCache = new WeakMap();
     // a resimulated night: every precinct's turnout and swing are drawn again
-    this.countRound++;
+    this.countRound = round;
   }
 
   // ── the count: every precinct votes, and everything above it is a sum ─────────────
@@ -524,6 +524,32 @@ export class Simulator {
     const noise = this.precinctNoise(e.id, u.n, P);
     const w = new Float64Array(P);
     const rest = new Float64Array(P);
+    // The first count is the election the settings describe: its precincts wander, but they add up to
+    // the place's own figure (Florida in 2000 was 537 votes apart, less than the wandering). Resimulate
+    // draws a night of its own, and may land on the other side.
+    const even = new Float64Array(P).fill(1);
+    if (this.countRound === 0) {
+      const S0 = new Float64Array(P);
+      const N0 = new Float64Array(P);
+      for (let it = 0; it < 2; it++) {
+        S0.fill(0);
+        N0.fill(0);
+        for (let k = 0; k < u.n; k++) {
+          const at = k * (P + 1);
+          let tot = 0;
+          for (let j = 0; j < P; j++) tot += w[j] = fit[k * P + j] * noise[at + 1 + j] * even[j];
+          if (tot <= 0) continue;
+          const c = fitted.w[k];
+          for (let j = 0; j < P; j++) {
+            S0[j] += fit[k * P + j] * c;
+            N0[j] += (w[j] / tot) * c * noise[at];
+          }
+        }
+        const a = S0.reduce((x, y) => x + y, 0);
+        const b = N0.reduce((x, y) => x + y, 0);
+        for (let j = 0; j < P; j++) if (N0[j] > 0 && a > 0) even[j] *= S0[j] / a / (N0[j] / b);
+      }
+    }
     for (let k = 0; k < u.n; k++) {
       // its own turnout this time: its usual one, give or take a few per cent
       const cast = Math.max(0, Math.round(fitted.w[k] * scale * noise[k * (P + 1)]));
@@ -531,7 +557,7 @@ export class Simulator {
       // its own small swing on top of its lean
       let tot = 0;
       for (let j = 0; j < P; j++) {
-        w[j] = fit[k * P + j] * noise[k * (P + 1) + 1 + j];
+        w[j] = fit[k * P + j] * noise[k * (P + 1) + 1 + j] * even[j];
         tot += w[j];
       }
       if (tot <= 0) continue;

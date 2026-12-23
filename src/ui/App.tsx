@@ -169,7 +169,7 @@ function MainPage() {
   const base = useMemo(() => {
     if (nonce !== lastNonce) {
       lastNonce = nonce;
-      sim.reset();
+      sim.reset(nonce);
     }
     if (g.status === "ready") attachMap();
     const eff = withTickets(settings);
