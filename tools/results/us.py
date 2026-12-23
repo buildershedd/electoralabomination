@@ -2,7 +2,7 @@
 
 python3 us.py <folder> <out.ts>. The folder holds:
   us<year>.txt   the wikitext of Wikipedia's article on that election (its "Results by state" table)
-  med.json       1992 and 2016 by candidate, from the MIT Election Lab's state returns (1976-2016-president.csv)
+  med.json       1992 and 2016 (and 2012's Virgil Goode) by candidate, from the MIT Election Lab's state returns (1976-2016-president.csv)
 Shares are in per cent; `v` is the votes cast for president."""
 import json, re, sys
 from wt import rows, tables, num
@@ -11,7 +11,8 @@ AB = {"Alabama":"AL","Alaska":"AK","Arizona":"AZ","Arkansas":"AR","California":"
 # each table's columns of votes: party id -> column ("*" is everyone else); the total is the last number
 COLS = {1932: {"D": 2, "R": 5, "SP": 8, "*": 11}, 1940: {"D": 2, "R": 5, "SP": 8, "*": 11},
         1952: {"R": 2, "D": 5, "PROG": 8, "PRO": 11, "SLP": 14}, 1960: {"D": 2, "R": 5, "UD": 8, "SLP": 11},
-        1968: {"R": 2, "D": 5, "AI": 8}, 2020: {"D": 1, "R": 4, "L": 7, "G": 10, "*": 13},
+        1968: {"R": 2, "D": 5, "AI": 8}, 2000: {"R": 2, "D": 5, "G": 8, "F": 11, "L": 14, "C": 17, "*": 23},
+        2008: {"D": 2, "R": 5, "IND": 8, "L": 11, "C": 14, "G": 17, "*": 20}, 2012: {"D": 1, "R": 4, "L": 7, "G": 10, "*": 13}, 2020: {"D": 1, "R": 4, "L": 7, "G": 10, "*": 13},
         2024: {"R": 1, "D": 4, "G": 7, "F": 10, "L": 13, "*": 16}}
 # who the "others" were, by their shares of the national vote
 REST = {1932: {"CP": 0.26, "PRO": 0.21}, 1940: {"PRO": 0.12, "CP": 0.10}, 2020: {}, 2024: {"P": 0.11, "C": 0.03}}
@@ -23,6 +24,8 @@ for y, cols in COLS.items():
     st = {}
     for r in rows(tb):
         ab = AB.get(re.sub(r"\s*[†‡*].*$", "", r[0]).strip())
+        # (2012's table names each state twice, flag and link: its postal code is in the last column)
+        if y == 2012: ab = (re.match(r"^([A-Z]{2})(–AL)?$", r[-1]) or [None, None])[1]
         if not ab or ab in st: continue
         v = {p: (num(r[c]) or 0) for p, c in cols.items()}
         tot = max(x for x in (num(c) for c in r[1:]) if x is not None)
@@ -32,6 +35,10 @@ med = json.load(open(f"{H}/med.json"))
 WHO = {"1992": [("D", "Clinton"), ("R", "Bush"), ("IND", "Perot"), ("L", "Marrou")], "2016": [("D", "Clinton"), ("R", "Trump"), ("L", "Johnson"), ("G", "Stein"), ("IND", "McMullin|Mcmullin"), ("C", "Castle")]}
 for k, d in med.items():
     y, ab = k.split("|")
+    if y == "2012":  # Virgil Goode is among that table's others
+        v, tot = out[2012][ab]
+        v["C"] = sum(n for c, p, n in d["c"] if re.search("Goode", c or ""))
+    if y not in WHO: continue
     v = {}
     # the returns count blank ballots in New York as votes; South Carolina's 1992 rows are off (its official figures)
     if k == "1992|SC":
@@ -67,7 +74,8 @@ for y, st in sorted(out.items()):
             elif rest: named["PROG" if y == 1952 else "SLP"] = rest
         T += tot
         for p, n in named.items(): N[p] = N.get(p, 0) + n
-        final[y][ab] = {**{p: round(100 * n / tot, 2) for p, n in named.items() if n > 0}, "v": int(tot)}
+        near = 4 if abs(named["D"] - named["R"]) < tot * 0.002 else 2  # Florida in 2000 was 537 votes: a hundredth of a point
+        final[y][ab] = {**{p: round(100 * n / tot, near) for p, n in named.items() if n > 0}, "v": int(tot)}
     print(y, len(st), {p: round(100 * n / T, 2) for p, n in sorted(N.items(), key=lambda x: -x[1])}, int(T))
 TAIL = """
 /** a state's real result in a year, as a place carries it (undefined: no vote there) */
