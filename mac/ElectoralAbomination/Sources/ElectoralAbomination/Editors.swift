@@ -163,7 +163,7 @@ struct TicketEditor: View {
             if let p = model.tickets.parties.first(where: { $0.id == partyId }) {
                 TicketForm(party: p).id(p.id)
             } else {
-                Text(model.t("tk.note")).foregroundStyle(.secondary).padding()
+                Text(model.tickets.note ?? "").foregroundStyle(.secondary).padding()
             }
         }
         .frame(width: 760, height: 620)
@@ -184,10 +184,10 @@ private struct TicketForm: View {
 
     var body: some View {
         Form {
-            CandidateSection(title: model.t("tk.pres"), placeholder: model.t("tk.presPh"), pictureKey: "\(party.id):pres", c: Binding(get: { ticket.pres }, set: { ticket.pres = $0 }), commit: commit)
+            CandidateSection(title: model.t("tk.pres"), placeholder: model.t("tk.presPh"), pictureKey: "\(party.id):pres", c: Binding(get: { ticket.pres }, set: { ticket.pres = $0 }), traitsOpen: true, commit: commit)
             CandidateSection(title: model.t("tk.vp"), placeholder: model.t("tk.vpPh"), pictureKey: "\(party.id):vp", c: Binding(get: { ticket.vp }, set: { ticket.vp = $0 }), commit: commit)
             if let p = model.tickets.preset { Section { Text(p).font(.callout).foregroundStyle(.secondary) } }
-            Section { Text(model.tickets.advanced ? model.t("tk.noteAdv") : model.t("tk.note")).font(.callout).foregroundStyle(.secondary) }
+            Section { Text(model.tickets.note ?? "").font(.callout).foregroundStyle(.secondary) }
         }
         .formStyle(.grouped)
     }
@@ -206,6 +206,8 @@ private struct CandidateSection: View {
     let placeholder: String
     let pictureKey: String
     @Binding var c: Candidate
+    /// what the candidate brings, open from the start (the one at the top of the ticket)
+    @State var traitsOpen = false
     let commit: (String) -> Void
 
     var body: some View {
@@ -216,7 +218,7 @@ private struct CandidateSection: View {
                 ForEach(model.tickets.places) { p in Text(p.name).tag(p.id) }
             }
             PictureWell(key: pictureKey, label: model.t("mac.picture"))
-            DisclosureGroup(model.t("tk.traits")) {
+            DisclosureGroup(model.t("tk.traits"), isExpanded: $traitsOpen) {
                 ForEach(model.tickets.traits ?? []) { tr in
                     let v = c.traits?[tr.id] ?? 50
                     VStack(alignment: .leading, spacing: 0) {
