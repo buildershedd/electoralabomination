@@ -6,6 +6,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionPlaces, type Region } from "../data/regions.ts";
+import type { Feature, Geometry } from "geojson";
 import type { WorldGeoFeature } from "../state/geostore.ts";
 import { useTheme } from "../state/prefs.ts";
 import { seaColor, type Theme } from "../theme/themes.ts";
@@ -49,7 +50,8 @@ class Middle {
 }
 
 const shapes = new WeakMap<object, Shape>();
-function shapeOf(f: WorldGeoFeature): Shape {
+type Land = Pick<WorldGeoFeature, "geometry">;
+function shapeOf(f: Land): Shape {
   const hit = shapes.get(f);
   if (hit) return hit;
   const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
@@ -181,13 +183,21 @@ interface Props {
   lines?: string;
   /** each place's figure, where it fits (with `fills`) */
   labels?: (id: string) => string | undefined;
+  /** a place painted by its constituencies (with `fills`): each one's land and colour, and the lines between them */
+  split?: (id: string) => Split | undefined;
+}
+export interface Split {
+  feats: readonly Feature<Geometry>[];
+  colours: readonly string[];
+  /** a MultiLineString */
+  lines: Feature<Geometry>;
 }
 
 const grow = (a: Box, b: Box): Box => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])];
 /** a gap still counted as next door: a degree of longitude, on the scale-1 map */
 const NEAR = Math.PI / 180;
-/** the scale and shift from the scale-1 map to the picture: framed on the region's main body */
-function framed(region: Region, mine: readonly WorldGeoFeature[], feats: readonly WorldGeoFeature[], w: number, h: number): [number, number, number] {
+/** the box round a region's main body, on the scale-1 map */
+function mainBody(region: Region, mine: readonly WorldGeoFeature[], feats: readonly WorldGeoFeature[]): Box {
   // the EU and the US are framed on their main body, not their far-off islands and overseas regions
   if (region === "eu") mine = mine.filter((f) => !f.properties.abbr.match(/^FR(GP|MQ|GF|RE|YT)$|^ESCN$/));
   if (region === "usa") mine = mine.filter((f) => !["AK", "HI"].includes(f.properties.abbr));
@@ -213,17 +223,26 @@ function framed(region: Region, mine: readonly WorldGeoFeature[], feats: readonl
     }
     if (parts.length) boxes = parts;
   }
-  // the framed shapes' box into the picture, 6 points in from its edges
-  const [x0, y0, x1, y1] = boxes.reduce(grow, empty());
+  return boxes.reduce(grow, empty());
+}
+/** the scale and shift from the scale-1 map to the picture: the main body's box, 6 points in from its edges */
+function framed(region: Region, mine: readonly WorldGeoFeature[], feats: readonly WorldGeoFeature[], w: number, h: number): [number, number, number] {
+  const [x0, y0, x1, y1] = mainBody(region, mine, feats);
   if (!(Number.isFinite(x0) && x1 > x0 && y1 > y0)) return whole(w, h);
   const W = w - 12, H = h - 12;
   const k = Math.min(W / (x1 - x0), H / (y1 - y0));
   return [k, 6 + (W - k * (x1 + x0)) / 2, 6 + (H - k * (y1 + y0)) / 2];
 }
+/** How tall a region's main body is for its width: what shape of picture suits it. */
+export function tallness(region: Region, feats: readonly WorldGeoFeature[], places?: ReadonlySet<string>): number {
+  const ids = places ?? regionPlaces(region);
+  const [x0, y0, x1, y1] = mainBody(region, feats.filter((f) => ids.has(f.properties.abbr)), feats);
+  return (y1 - y0) / (x1 - x0) || 1;
+}
 /** the whole world in the picture */
 const whole = (w: number, h: number): [number, number, number] => [w / (2 * Math.PI), w / 2, h * 0.62];
 
-function draw(ctx: CanvasRenderingContext2D, dpr: number, th: Theme, { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels }: Props & { feats: readonly WorldGeoFeature[] }) {
+function draw(ctx: CanvasRenderingContext2D, dpr: number, th: Theme, { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels, split }: Props & { feats: readonly WorldGeoFeature[] }) {
   const ids = places ?? (region === "custom" ? new Set<string>() : regionPlaces(region));
   const us = !places && region !== "custom" && hasUS(region);
   const on = (f: WorldGeoFeature) => ids.has(f.properties.abbr) || (us && STATE_IDS.has(f.properties.abbr));
@@ -270,6 +289,34 @@ function draw(ctx: CanvasRenderingContext2D, dpr: number, th: Theme, { region, f
     ctx.lineWidth = 0.5 / k;
     ctx.fill(p);
     ctx.stroke(p);
+    // its constituencies, inside its own outline (theirs run a little out over the sea)
+    const s = split?.(f.properties.abbr);
+    if (!s) continue;
+    ctx.save();
+    ctx.clip(p);
+    const byColour = new Map<string, Path2D>();
+    s.feats.forEach((x, i) => {
+      const b = shapeOf(x as Land).box;
+      if (b[0] > seen[2] || b[2] < seen[0] || b[1] > seen[3] || b[3] < seen[1]) return;
+      (byColour.get(s.colours[i]) ?? byColour.set(s.colours[i], new Path2D()).get(s.colours[i])!).addPath(pathOf(shapeOf(x as Land), level));
+    });
+    for (const [c, path] of byColour) {
+      ctx.fillStyle = c;
+      ctx.fill(path);
+    }
+    if (lines) {
+      const path = new Path2D();
+      for (const l of (s.lines.geometry as { coordinates: number[][][] }).coordinates)
+        l.forEach((ll, i) => {
+          const y = -Math.atanh(Math.sin(ll[1] * RAD));
+          if (i) path.lineTo(ll[0] * RAD, y);
+          else path.moveTo(ll[0] * RAD, y);
+        });
+      ctx.strokeStyle = lines;
+      ctx.lineWidth = 0.3 / k;
+      ctx.stroke(path);
+    }
+    ctx.restore();
   }
   // the lines between places, then each place's figure where it fits (an infobox's map)
   if (lines) {
@@ -317,7 +364,7 @@ function drawOrCopy(c: HTMLCanvasElement, key: string | null, go: (ctx: CanvasRe
 
 /** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint. */
 export function MiniMap(props: Props) {
-  const { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels } = props;
+  const { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels, split } = props;
   const cv = useRef<HTMLCanvasElement>(null);
   const th = useTheme();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -329,6 +376,6 @@ export function MiniMap(props: Props) {
       drawOrCopy(cv.current, key, (ctx) => draw(ctx, dpr, th, { ...props, feats }));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feats, region, th, w, h, dpr, ink, sea, land, outline, places, fills, lines, labels]);
+  }, [feats, region, th, w, h, dpr, ink, sea, land, outline, places, fills, lines, labels, split]);
   return <canvas ref={cv} width={w * dpr} height={h * dpr} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }

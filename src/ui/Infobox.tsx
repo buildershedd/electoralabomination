@@ -8,9 +8,11 @@ import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore 
 import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan, useWorldGeo } from "../state/geostore.ts";
-import { MiniMap } from "./MiniMap.tsx";
+import { MiniMap, tallness, type Split } from "./MiniMap.tsx";
+import { seatLand } from "./seatLand.ts";
 import { borderLines, holderLand } from "./WorldCanvas.tsx";
 import { geoAlbersUsa, geoPath } from "d3-geo";
+import { expandedOwner } from "../engine/borders.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { useTheme } from "../state/prefs.ts";
 import { FLAG_PIC, fitImage, setPicture, usePictures } from "../state/pictures.ts";
@@ -488,26 +490,46 @@ function InfoboxDialog() {
  *  that place's colour. */
 function WorldInfoMap({ run, s }: { run: RunResult; s: Settings }) {
   const feats = useWorldGeo();
-  const fills = useMemo(() => {
+  const g = useGeo();
+  /** the place of the results a place of the map is in */
+  const holder = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e]));
     const bm = sim.borderMapFor(withTickets(s));
     const owner = new Map<string, string>();
     if (bm) for (const [holder, donors] of bm.donors) for (const d of donors) if (!byId.has(d)) owner.set(d, holder);
-    return (id: string) => {
-      const e = byId.get(id) ?? byId.get(owner.get(id) ?? "");
-      return e && e.plurality >= 0 ? colorOf(run.parties[e.plurality], false) : undefined;
-    };
+    // (another country's place joined into one: Cornwall into England)
+    const eff = sim.effectiveBorders(withTickets(s));
+    return (id: string) => byId.get(id) ?? byId.get(owner.get(id) ?? "") ?? (eff ? byId.get(expandedOwner(eff, id, "*") ?? "") : undefined);
   }, [run, s]);
+  const fills = useMemo(
+    () => (id: string) => {
+      const e = holder(id);
+      return e && e.plurality >= 0 ? colorOf(run.parties[e.plurality], false) : undefined;
+    },
+    [holder, run],
+  );
+  // Britain, Germany, Japan and South Korea by constituency, as the states are by district
+  const split = useMemo(() => {
+    const made = new Map<string, Split>();
+    for (const e of run.entities) {
+      const l = seatLand(e);
+      if (l) made.set(e.id, { feats: l.feats, lines: l.lines, colours: e.districts!.map((d) => winColour(run, d.winner)) });
+    }
+    return made.size ? (id: string) => made.get(holder(id)?.id ?? "") : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run, holder, g.version]);
   const r = regionOf(s);
   const places = useMemo(() => (r === "custom" ? new Set(s.customPlaces ?? []) : undefined), [r, s.customPlaces]);
   const labels = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e]));
     return (id: string) => {
       const e = byId.get(id);
-      return e && e.total > 0 ? String(e.total) : undefined;
+      return e && e.total > 0 && !split?.(id) ? String(e.total) : undefined;
     };
-  }, [run]);
-  return <MiniMap region={r} places={places} feats={feats} fills={fills} lines="#ffffff" labels={labels} w={340} h={220} sea="#ffffff" land="#e4e4e4" />;
+  }, [run, split]);
+  // a country taller than it's wide gets a taller picture
+  const h = useMemo(() => (feats && r !== "world" ? Math.round(Math.max(220, Math.min(380, 340 * tallness(r, feats, places)))) : 220), [feats, r, places]);
+  return <MiniMap region={r} places={places} feats={feats} fills={fills} split={split} lines="#ffffff" labels={labels} w={340} h={h} sea="#ffffff" land="#e4e4e4" />;
 }
 
 /** an American map whose states were redrawn (by hand or by a template) */
