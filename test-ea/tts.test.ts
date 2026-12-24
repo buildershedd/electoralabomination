@@ -30,6 +30,8 @@ test("Latin in inscription style becomes plain Latin with the numbers in words",
   assert.equal(normalise("CCLXX·​AD·​VICTORIAM", "la"), "ducenti septuaginta ad victoriam");
   assert.equal(normalise("XLIX·S%", "la"), "quadraginta novem et semis per centum");
   assert.equal(normalise("N", "la"), "nihil");
+  // a clock without AM or PM keeps its distance from the next word
+  assert.equal(normalise("Um 21:30 hat er", "de"), "Um einundzwanzig dreißig hat er");
 });
 
 test("Latin uses the classical pronunciation", () => {

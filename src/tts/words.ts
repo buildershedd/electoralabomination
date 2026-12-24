@@ -295,7 +295,7 @@ export function normalise(text: string, lang: TtsLang): string {
   let s = text.replace(/[​‎‏]/g, "").replace(/[·]/g, " ");
   // clock times: 9:30 PM, 21:30
   if (lang === "ko") s = s.replace(/%p/g, "% 포인트");
-  s = s.replace(/(\d{1,2}):(\d{2})\s*(AM|PM|A\.M\.|P\.M\.)?/gi, (_a, h: string, m: string, ap?: string) => {
+  s = s.replace(/(\d{1,2}):(\d{2})(?:\s*(AM|PM|A\.M\.|P\.M\.))?/gi, (_a, h: string, m: string, ap?: string) => {
     const hh = Number(h);
     const mm = Number(m);
     const own = CLOCK[lang];
