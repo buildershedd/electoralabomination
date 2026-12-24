@@ -258,7 +258,7 @@ async function open() {
   };
   win.on("focus", () => tellFocus(true));
   win.on("blur", () => tellFocus(false));
-  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/3.7`);
+  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/3.8`);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url)) return { action: "allow" };
     shell.openExternal(url);
