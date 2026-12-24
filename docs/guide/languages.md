@@ -22,7 +22,7 @@ Both start off.
 
 Latin can show its text in inscription capitals with interpuncts (V for U, I for J): NOVVM·EBORACVM.
 That switch starts on; turning it off shows the catalog's own spelling. Latin numbers are Roman
-either way (with a bar over numbers above 3,999, and S for halves).
+either way (with a bar over numbers above 3,999, and S for halves), years included.
 
 ## Place names
 
@@ -40,9 +40,11 @@ States, counties, cities, towns and precincts are shown the way each language na
 - **Descriptive city names translated** where speakers would: Little Rock is Petite-Roche in French,
   Petricula in Latin, Lȳtel Stān in Old English; Anchorage is Ancoraje in Spanish and Ancoraticum in Latin;
   Salt Lake City is Ciudad del Lago Salado.
-- **Latin** gives other names natural Latin endings (Tocium for Tokyo, Sevolum for Seoul, Denverium,
-  Nashvilla, Pittsburgum); **Old English** turns English endings back into Old English words
-  (-tūn, -burg, -feld) and coins names (Pennesweald for Pennsylvania).
+- **Latin and Old English** name every place on the map, by three rules in this order: the names that
+  history or the project's owner gave (Londinium, Eoforwīc, Petricula, Ancoraticum); then the name's
+  parts, endings included (Green Bay is Sinus Viridis and Grēnbyht, Jacksonville Iacsonvilla and
+  Iacsunatūn, Fort Smith Arx Fabri and Smiþes Fæsten); then its sound, with an ending the language
+  would give it (Tokyo is Tocium and Tocia, Seoul Sevolum and Seowol, Fargo Fargum and Farga).
 - **Other scripts** write names as they sound in English: Литл-Рок, Лейк-Чарлз, リトルロック, デンバー.
 
 Built-in party names follow the language until you rename them.
