@@ -135,6 +135,7 @@
 :root[data-family="adwaita"] .masthead .panel-btn { --i: var(--i-sidebar); }
 :root[data-family="adwaita"] .masthead .resim-btn { --i: var(--i-refresh); }
 :root[data-family="adwaita"] .masthead .setup-btn { --i: var(--i-setup); }
+:root[data-family="adwaita"] .pb-mark { display: none; }
 :root[data-family="adwaita"] .page-back { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px; }
 :root[data-family="adwaita"] :is(.page-back, .map-mode .back)::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i-back) center/contain no-repeat; mask: var(--i-back) center/contain no-repeat; }
 :root[data-family="adwaita"] .map-mode .back { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px; }

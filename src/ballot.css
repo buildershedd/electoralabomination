@@ -516,6 +516,10 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .rp-bar em { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #f5c400; }
 .rtable { overflow-x: auto; }
 .rtable tbody th { white-space: normal; min-width: 9em; }
+@media (max-width: 480px) {
+  .page-card .rtable :is(thead th, tbody td) { padding-inline: 4px; }
+  .page-card .rtable tbody th { min-width: 7em; padding-inline: 6px 2px; }
+}
 .rtable tbody th > .rt-name { flex: 1; min-width: 0; }
 .rtable tbody th > :is(.avatar, .rt-dot, .rt-check) { flex: none !important; }
 .emblem-sym { display: block; width: 62%; height: 62%; }

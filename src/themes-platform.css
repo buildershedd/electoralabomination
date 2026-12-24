@@ -583,6 +583,10 @@
   :root[data-family="glass"] main.layout.no-ballot > .results.bottom { grid-column: 2 !important; }
   :root[data-family="glass"] main.layout.no-ballot > .ballot-reopen { display: none; }
   :root[data-family="glass"] main.layout.no-ballot ~ footer.site-dl, :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 56px; }
+  /* an open place's page: the middle and the inspector together */
+  :root[data-family="glass"] main.layout.paged > .results.top { display: block; grid-column: 2 / -1; grid-row: 1; padding: 18px 22px 24px; min-width: 0; }
+  :root[data-family="glass"] main.layout.paged.no-ballot > .results.top { grid-column: 1 / -1 !important; }
+  :root[data-family="glass"] main.layout.paged > .results.top > * { padding: 0; background: none; border: 0; }
 }
 
 
