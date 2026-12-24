@@ -23,6 +23,14 @@ web app's own code, run in JavaScriptCore, so results match the website exactly.
   panel's actions, and draws `bdModel`, `bdMap` and `bdUnits`. When you add an editor feature on the
   web, add it there too.
 
+- The world map (`WorldMap.swift`) draws the real constituencies of Britain, Germany, Japan and South
+  Korea: `seatResults` gives each one's winner, margin, vote and name for the run, `seatLand` a place's
+  outlines, once. The election night and infobox windows use the same view on every map but the
+  United States'.
+- The icon is `Resources/AppIcon.icon` (Icon Composer; macOS 26 draws its glass). `build.sh` compiles it
+  with `actool`, or falls back to the pictures in `AppIcon.iconset`, which `tools/mac-icon/make.py`
+  makes, with the Electron Mac app's `desktop/build/icon.icns`.
+
 Build: `mac/prepare.sh` (bundles the engine and copies the data into `Resources/`), then on a Mac with
 Xcode `mac/ElectoralAbomination/build.sh` (builds both architectures, joins them with `lipo`, signs ad
 hoc). Run `prepare.sh` again after any change under `src/engine`, `src/state`, `src/i18n` or `mac/core`.

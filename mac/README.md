@@ -26,7 +26,7 @@ maps under their own parties (`seatResults` and `seatLand` in `core.ts`, `SeatSh
 `WorldMap.swift`; View > Districts turns them off). The infobox and Election Night draw every map but
 the United States' with the same `WorldMapView`.
 
-The icon is `Resources/AppIcon.icon`, an Icon Composer file: macOS 26 and later draw its glass, and
+**The icon** is `Resources/AppIcon.icon`, an Icon Composer file: macOS 26 and later draw its glass, and
 follow the dark, clear and tinted looks. `build.sh` compiles it with Xcode's `actool`. Where that
 can't run (an Xcode older than 26, or one that was updated and not opened since: `xcodebuild
 -runFirstLaunch`), the app gets `Resources/AppIcon.iconset`, pictures of the same icon
