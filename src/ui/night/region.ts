@@ -308,6 +308,16 @@ export function regionBox(rm: RegionMap, place: string): Rect | null {
   return b[0] < Infinity ? b : null;
 }
 
+/** a place's land on the map, joined or not (null: not on it) */
+export function regionPath(rm: RegionMap, place: string): Path2D | null {
+  const x = rm.holds.get(place);
+  if (!x) return null;
+  const p = new Path2D();
+  for (const id of x.ids) if (rm.shapes.has(id)) p.addPath(rm.shapes.get(id)!.path);
+  for (const ci of x.cs) p.addPath(rm.county(ci).path);
+  return p;
+}
+
 // ── a place's districts (Germany's Kreise, Canada's divisions) with their own results ──
 interface Area {
   /** its outlines in longitude and latitude, or the place of the world map it is */

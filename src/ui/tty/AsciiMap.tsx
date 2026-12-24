@@ -3,10 +3,13 @@
 // with its two-letter code written over it. The map is drawn into a hidden canvas one colour per place
 // and read back one character cell at a time, so it fits whatever size the pane is.
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { EntityResult, RunResult } from "../../engine/types.ts";
+import { regionOf, regionPlaces } from "../../data/regions.ts";
+import type { EntityResult, RunResult, Settings } from "../../engine/types.ts";
 import { useGeo } from "../../state/geostore.ts";
 import { EXP_BY_ID } from "../GeoMap.tsx";
+import { useLoadPlaces } from "../loadPlaces.ts";
 import { fitFrame, placeBox, statePath } from "../night/maps.ts";
+import { regionBox, regionFit, regionMap, regionPath, usesRegion } from "../night/region.ts";
 import { vgaPair } from "../../theme/themes.ts";
 import { t } from "../../i18n/core.ts";
 
@@ -48,7 +51,7 @@ export function lead(e: EntityResult): { j: number; margin: number } {
   return { j, margin: ((sorted[0] ?? 0) - (sorted[1] ?? 0)) / 100 };
 }
 
-function raster(run: RunResult, cols: number, rows: number, expanded: boolean, zoom: string | null, aspect: number, hidden = false): Cell[][] {
+function raster(run: RunResult, cols: number, rows: number, s: Settings, zoom: string | null, aspect: number, hidden = false): Cell[][] {
   // a cell is as tall, for its width, as the font's characters are
   const CW = 4;
   const CH = Math.max(4, Math.round(4 * aspect));
@@ -60,15 +63,19 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
   const g = cv.getContext("2d", { willReadFrequently: true });
   if (!g) return [];
   const ents = run.entities;
+  const expanded = !!s.expanded;
+  // any map but the US's own (and the 3.5 Expanded one) is Election night's: it has the world's outlines
+  const rm = usesRegion(s) ? regionMap(s) : null;
+  if (!rm && usesRegion(s)) return [];
   // where the map sits: the whole country, or one place with a little room around it
-  let tf = fitFrame(W, H, expanded);
+  let tf = rm ? regionFit(rm, W, H) : fitFrame(W, H, expanded);
   if (zoom) {
-    const b = placeBox(zoom, expanded);
+    const b = rm ? regionBox(rm, zoom) : placeBox(zoom, expanded);
     if (b) {
       const pad = Math.max(b[2] - b[0], b[3] - b[1]) * 0.12;
       const [x0, y0, x1, y1] = [b[0] - pad, b[1] - pad, b[2] + pad, b[3] + pad];
-      const s = Math.min(W / (x1 - x0), H / (y1 - y0));
-      tf = { s, ox: (W - (x1 - x0) * s) / 2 - x0 * s, oy: (H - (y1 - y0) * s) / 2 - y0 * s };
+      const k = Math.min(W / (x1 - x0), H / (y1 - y0));
+      tf = { s: k, ox: (W - (x1 - x0) * k) / 2 - x0 * k, oy: (H - (y1 - y0) * k) / 2 - y0 * k };
     }
   }
   g.setTransform(tf.s, 0, 0, tf.s, tf.ox, tf.oy);
@@ -81,9 +88,9 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
   });
   const code = (i: number) => `rgb(${rgb(i).join(",")})`;
   ents.forEach((e, i) => {
-    const ex = expanded ? EXP_BY_ID.get(e.id) : undefined;
+    const ex = expanded && !rm ? EXP_BY_ID.get(e.id) : undefined;
     // statePath takes the place's id (it follows edited borders), not its FIPS code
-    const p = ex ? ex.path : statePath(e.id);
+    const p = rm ? regionPath(rm, e.id) : ex ? ex.path : statePath(e.id);
     if (!p) return;
     g.fillStyle = code(i);
     g.fill(p);
@@ -123,7 +130,8 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
   // the place codes, in the middle of each place that has room for them
   for (const [i, cells] of cellsOf) {
     const id = ents[i].id;
-    const label = id.length <= 3 ? id : id.slice(0, 3);
+    // (a region's code starts with its country's: DEBY is BY)
+    const label = id.length <= 3 ? id : id.slice(2, 5);
     if (cells.length < label.length + 1) continue;
     const r = Math.round(cells.reduce((a, x) => a + x[0], 0) / cells.length);
     const c0 = Math.round(cells.reduce((a, x) => a + x[1], 0) / cells.length - label.length / 2);
@@ -134,8 +142,11 @@ function raster(run: RunResult, cols: number, rows: number, expanded: boolean, z
   return grid;
 }
 
-export default function AsciiMap({ run, expanded, zoom, onPick, hidden = false }: { run: RunResult; expanded: boolean; zoom: string | null; onPick: (id: string) => void; hidden?: boolean }) {
+export default function AsciiMap({ run, settings, zoom, onPick, hidden = false }: { run: RunResult; settings: Settings; zoom: string | null; onPick: (id: string) => void; hidden?: boolean }) {
   const g = useGeo();
+  const region = regionOf(settings);
+  const places = useMemo(() => (region === "usa" ? null : [...regionPlaces(region)]), [region, settings.customPlaces]);
+  useLoadPlaces(places);
   const box = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState({ cols: 80, rows: 30, cw: 10, ch: 20 });
@@ -154,7 +165,7 @@ export default function AsciiMap({ run, expanded, zoom, onPick, hidden = false }
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const grid = useMemo(() => (g.status === "ready" ? raster(run, size.cols, size.rows, expanded, zoom, size.ch / size.cw, hidden) : []), [hidden, run, size.cols, size.rows, size.ch, size.cw, expanded, zoom, g.status, g.version]);
+  const grid = useMemo(() => (g.status === "ready" ? raster(run, size.cols, size.rows, settings, zoom, size.ch / size.cw, hidden) : []), [hidden, run, size.cols, size.rows, size.ch, size.cw, settings, zoom, g.status, g.version]);
   const cellAt = (ev: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
     const r = ev.currentTarget.getBoundingClientRect();
     const c = Math.floor((ev.clientX - r.left) / size.cw);

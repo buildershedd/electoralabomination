@@ -71,7 +71,7 @@ export default function TerminalApp() {
           <Cli app />
         </Frame>
         <Frame title={ascii(zoom ? (r.entities.find((e) => e.id === zoom)?.name ?? zoom) : t("map.region"))} className="tty-map" label={t("map.region")}>
-          <AsciiMap run={r} expanded={s.expanded} zoom={zoom} hidden={hidden} onPick={(id) => ttyRun(`state ${id}`)} />
+          <AsciiMap run={r} settings={s} zoom={zoom} hidden={hidden} onPick={(id) => ttyRun(`state ${id}`)} />
           <div className="tty-legend">{`# >=20  % >=10  + >=5  : <5 ${ascii(t("tty.marginPts"))}`}</div>
         </Frame>
       </main>
