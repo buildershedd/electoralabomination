@@ -1,23 +1,11 @@
 import { WORLD_PLACES } from "../data/world.ts";
+import { PLACES } from "./classicNames.ts";
 import { WORLD_NAMES } from "./worldNames.ts";
 // Place names by language (English comes from the data). 3.6: the world places' names are in
-// worldNames.ts (generated); where a language has none, the place's English name. Latin is stored with U, J and Æ;
+// worldNames.ts (generated); where a language has none, the place's English name. Latin and Old English names are
+// all in classicNames.ts. Latin is stored with U;
 // the Latin display style (capitals, V for U, I for J) is applied at render time.
 const BASE_NAMES: Record<string, Record<string, string>> = {
-  la: {
-    AB: "Alberta", AK: "Alascia", AL: "Alabama", AR: "Arcansia", AS: "Samoa Americana", AZ: "Arizona", BC: "Columbia Britannica", CA: "California",
-    CO: "Colorada", CT: "Connecticuta", CU: "Cuba", DC: "Districtus Columbiae", DE: "Delavaria", FL: "Florida", GA: "Georgia", GL: "Groenlandia",
-    GU: "Guama et Insulae Marianae Septentrionales", HI: "Havaium", IA: "Ioua", ID: "Idahoa", IL: "Illinoesia", IN: "Indiana", JP: "Iaponia",
-    KP: "Corea Septentrionalis", KR: "Corea Australis", KS: "Kansia", KY: "Kentukia", LA: "Ludoviciana", MA: "Massachusetta", MB: "Manitoba",
-    MD: "Terra Mariae", ME: "Maina", MI: "Michigania", MN: "Minnesota", MO: "Missuria", MS: "Mississippia", MT: "Montania", NB: "Novum Brunsvicum",
-    NC: "Carolina Septentrionalis", ND: "Dacota Septentrionalis", NE: "Nebrasca", NH: "Nova Hantonia", NJ: "Nova Caesarea",
-    NL: "Terra Nova et Labrador", NM: "Novum Mexicum", NS: "Nova Scotia", NT: "Territoria Septentrionalia", NV: "Nevada", NY: "Novum Eboracum",
-    OH: "Ohium", OK: "Oclahoma", ON: "Ontaria", OR: "Oregonia", PA: "Pennsylvania", PE: "Insula Principis Eduardi", PH: "Philippinae",
-    PR: "Portus Dives et Insulae Virginum", QC: "Quebecum", RI: "Insula Rhodensis", SC: "Carolina Australis", SD: "Dacota Australis",
-    SK: "Saskatcheuania", TN: "Tennessea", TX: "Texia", UT: "Utahia", VA: "Virginia", VE: "Venetiola", VT: "Viridimontium", WA: "Vasingtonia",
-    WI: "Visconsinia", WV: "Virginia Occidentalis", WY: "Vyomingia",
-    AG: "Aguascalientes", BJ: "California Inferior", BS: "California Inferior Australis", CP: "Campechia", CS: "Chiapa", CH: "Chihuahua", CX: "Urbs Mexici", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Xalisco", MX: "Civitas Mexici", MC: "Michoacana", ML: "Morelos", NA: "Nayarit", NX: "Nova Legionis", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "Sanctus Ludovicus Potosiensis", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Vera Crux", YU: "Iucatana", ZA: "Zacatecas", DR: "Respublica Dominicana", HT: "Haiti", JM: "Iamaica", BH: "Bahamae", BZ: "Beliza", GM: "Guatimala", SV: "Salvatoria", HN: "Honduria", NG: "Nicaragua", CR: "Costa Rica", PN: "Panama", AN: "Antiqua et Barbuda", BB: "Barbata", DM: "Dominica", GD: "Granata", KN: "Sanctus Christophorus et Nevis", LC: "Sancta Lucia", VC: "Sanctus Vincentius et Granatinae", TT: "Trinitas et Tabacum", EN: "Anglia", SL: "Scotia", WL: "Cambria", NI: "Hibernia Septentrionalis", CW: "Cornubia", IE: "Hibernia", IS: "Islandia"
-  },
   es: {
     AB: "Alberta", AK: "Alaska", AL: "Alabama", AR: "Arkansas", AS: "Samoa Americana", AZ: "Arizona", BC: "Columbia Británica", CA: "California",
     CO: "Colorado", CT: "Connecticut", CU: "Cuba", DC: "Distrito de Columbia", DE: "Delaware", FL: "Florida", GA: "Georgia", GL: "Groenlandia",
@@ -94,19 +82,6 @@ const BASE_NAMES: Record<string, Record<string, string>> = {
     PR: "פוארטו ריקו ואיי הבתולה", QC: "קוויבק", RI: "רוד איילנד", SC: "דרום קרוליינה", SD: "דרום דקוטה", SK: "סקצ׳ואן", TN: "טנסי", TX: "טקסס",
     UT: "יוטה", VA: "וירג׳יניה", VE: "ונצואלה", VT: "ורמונט", WA: "וושינגטון", WI: "ויסקונסין", WV: "מערב וירג׳יניה", WY: "ויומינג",
     AG: "אגואסקליינטס", BJ: "באחה קליפורניה", BS: "באחה קליפורניה הדרומית", CP: "קמפצ׳ה", CS: "צ׳יאפס", CH: "צ׳יוואווה", CX: "מקסיקו סיטי", CF: "קואאווילה", CL: "קולימה", DG: "דורנגו", GT: "גואנחואטו", GR: "גררו", HG: "אידלגו", JA: "חליסקו", MX: "מדינת מקסיקו", MC: "מיצ׳ואקאן", ML: "מורלוס", NA: "נאיאריט", NX: "נואבו לאון", OA: "אואחאקה", PU: "פואבלה", QT: "קרטרו", QR: "קינטנה רו", SP: "סן לואיס פוטוסי", SI: "סינלואה", SO: "סונורה", TB: "טבסקו", TM: "טמאוליפס", TL: "טלסקלה", VZ: "וראקרוס", YU: "יוקטן", ZA: "סקטקס", DR: "הרפובליקה הדומיניקנית", HT: "האיטי", JM: "ג׳מייקה", BH: "איי בהאמה", BZ: "בליז", GM: "גואטמלה", SV: "אל סלוודור", HN: "הונדורס", NG: "ניקרגואה", CR: "קוסטה ריקה", PN: "פנמה", AN: "אנטיגואה וברבודה", BB: "ברבדוס", DM: "דומיניקה", GD: "גרנדה", KN: "סנט קיטס ונוויס", LC: "סנט לוסיה", VC: "סנט וינסנט והגרנדינים", TT: "טרינידד וטובגו", EN: "אנגליה", SL: "סקוטלנד", WL: "ויילס", NI: "צפון אירלנד", CW: "קורנוול", IE: "אירלנד", IS: "איסלנד"
-  },
-  oe: {
-    AB: "Albeorta", AK: "Alasca", AL: "Alabama", AR: "Arcansæs", AS: "Americanisc Samoa", AZ: "Arizona", BC: "Brytisc Columbia", CA: "Californea",
-    CO: "Rēadland", CT: "Connecticuta", CU: "Cuba", DC: "Columbia Scīr", DE: "Delewarwia", FL: "Blōstmland", GA: "Georgia", GL: "Grēnland",
-    GU: "Guam and Norþ Marianan", HI: "Havaige", IA: "Iowa", ID: "Idahoa", IL: "Illinoesia", IN: "Indiana", JP: "Iapan", KP: "Norþ Corea",
-    KR: "Sūþ Corea", KS: "Cansia", KY: "Kentuccia", LA: "Luisian", MA: "Massecusett", MB: "Manitoba", MD: "Mǣrelond", ME: "Mægen", MI: "Michigania",
-    MN: "Minnesōta", MO: "Missuri", MS: "Mississippia", MT: "Muntland", NB: "Nīwe Brunswīc", NC: "Norþ Carolin", ND: "Norþ Dacota", NE: "Nebraska",
-    NH: "Nīwe Hamtunscīr", NJ: "Nīwe Iorcscīr", NL: "Nīwfundland and Labrador", NM: "Nīwe Mexic", NS: "Nīwe Scotland", NT: "Norþerne Land",
-    NV: "Snāwland", NY: "Nīwe Eoforwīc", OH: "Ohium", OK: "Oclahom", ON: "Ontario", OR: "Oregon", PA: "Pennesweald", PE: "Æþelinges Īeg",
-    PH: "Filippinas", PR: "Rīce Port and Mædenīegland", QC: "Cwebec", RI: "Rōd Ieg", SC: "Sūð Carolin", SD: "Sūð Dacota", SK: "Saskatcewan",
-    TN: "Tennessea", TX: "Texas", UT: "Utahia", VA: "Fǣmnland", VE: "Venesuela", VT: "Grēnedūn", WA: "Wæscingtūn", WI: "Visconsinia",
-    WV: "Westfǣmnland", WY: "Wyominga",
-    AG: "Aguascalientes", BJ: "California Niþera", BS: "California Niþera Sūþ", CP: "Campeche", CS: "Chiapas", CH: "Chihuahua", CX: "Mexicoburg", CF: "Coahuila", CL: "Colima", DG: "Durango", GT: "Guanajuato", GR: "Guerrero", HG: "Hidalgo", JA: "Jalisco", MX: "Mexicorīce", MC: "Michoacan", ML: "Morelos", NA: "Nayarit", NX: "Nīwe Leon", OA: "Oaxaca", PU: "Puebla", QT: "Queretaro", QR: "Quintana Roo", SP: "Sanctus Ludovicus Potosi", SI: "Sinaloa", SO: "Sonora", TB: "Tabasco", TM: "Tamaulipas", TL: "Tlaxcala", VZ: "Veracruz", YU: "Yucatan", ZA: "Zacatecas", DR: "Dominicanisc Cynewīse", HT: "Haiti", JM: "Iamaica", BH: "Bahamaīeg", BZ: "Belize", GM: "Guatemala", SV: "El Salvador", HN: "Honduras", NG: "Nicaragua", CR: "Costa Rica", PN: "Panama", AN: "Antigua and Barbuda", BB: "Barbados", DM: "Dominica", GD: "Grenada", KN: "Sanctus Christophorus and Nevis", LC: "Sancta Lucia", VC: "Sanctus Vincentius", TT: "Trinidad and Tobago", EN: "Englaland", SL: "Scotland", WL: "Wealas", NI: "Norþīrland", CW: "Cornweal", IE: "Īrland", IS: "Īsland"
   },
   ko: {
     AB: "앨버타", AK: "알래스카", AL: "앨라배마", AR: "아칸소", AS: "아메리칸사모아", AZ: "애리조나", BC: "브리티시컬럼비아", CA: "캘리포니아",
@@ -313,6 +288,13 @@ export const PLACE_NAMES: Record<string, Record<string, string>> = (() => {
     const all: Record<string, string> = { ...names };
     for (const p of WORLD_PLACES) all[p.id] = w[p.id] ?? p.name;
     out[lang] = all;
+  }
+  out.la = {};
+  out.oe = {};
+  for (const row of PLACES.trim().split("\n")) {
+    const [id, la, oe] = row.split("|");
+    out.la[id] = la;
+    out.oe[id] = oe;
   }
   return out;
 })();

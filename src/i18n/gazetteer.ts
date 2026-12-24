@@ -2,19 +2,20 @@
 // else is transliterated into the scripts that don't use the Latin alphabet. Latin goes
 // through the inscription style. English is the name on the map.
 import { latinInscription, romanise, t, textLang, type Key, type Lang, type ReadAs } from "./core.ts";
-import { describeName, latinise, oeName } from "./descnames.ts";
+import { classicName } from "./classic.ts";
+import { describeName } from "./descnames.ts";
 import { ADAPTED, accented, saintName } from "./adapted.ts";
 
 type Row = Partial<Record<Lang, string>>;
 
 /** Full names, keyed by the English (or source) string exactly as stored. */
 const EX: Record<string, Row> = {
-  "New York": { es: "Nueva York", ru: "Нью-Йо́рк", he: "ניו יורק", la: "Novum Eboracum", oe: "Nīwe Eoforwīc", ko: "뉴욕", ja: "ニューヨーク", haw: "Nūioka", tl: "New York" },
-  "Los Angeles": { es: "Los Ángeles", ru: "Лос-А́нджелес", he: "לוס אנג'לס", la: "Angelopolis", ko: "로스앤젤레스", ja: "ロサンゼルス", haw: "Loa ʻAnakela" },
-  Chicago: { ru: "Чика́го", he: "שיקגו", ko: "시카고", ja: "シカゴ", la: "Chicagia", haw: "Kikako" },
+  "New York": { es: "Nueva York", ru: "Нью-Йо́рк", he: "ניו יורק", ko: "뉴욕", ja: "ニューヨーク", haw: "Nūioka", tl: "New York" },
+  "Los Angeles": { es: "Los Ángeles", ru: "Лос-А́нджелес", he: "לוס אנג'לס", ko: "로스앤젤레스", ja: "ロサンゼルス", haw: "Loa ʻAnakela" },
+  Chicago: { ru: "Чика́го", he: "שיקגו", ko: "시카고", ja: "シカゴ", haw: "Kikako" },
   Houston: { ru: "Хью́стон", he: "יוסטון", ko: "휴스턴", ja: "ヒューストン" },
   Phoenix: { ru: "Фи́никс", he: "פיניקס", ko: "피닉스", ja: "フェニックス" },
-  Philadelphia: { es: "Filadelfia", fr: "Philadelphie", it: "Filadelfia", ru: "Филаде́льфия", he: "פילדלפיה", ko: "필라델피아", ja: "フィラデルフィア", la: "Philadelphia" },
+  Philadelphia: { es: "Filadelfia", fr: "Philadelphie", it: "Filadelfia", ru: "Филаде́льфия", he: "פילדלפיה", ko: "필라델피아", ja: "フィラデルフィア" },
   "San Antonio": { ru: "Сан-Анто́нио", he: "סן אנטוניו", ko: "샌안토니오", ja: "サンアントニオ" },
   "San Diego": { ru: "Сан-Дие́го", he: "סן דייגו", ko: "샌디에이고", ja: "サンディエゴ" },
   Dallas: { ru: "Да́ллас", he: "דאלאס", ko: "댈러스", ja: "ダラス" },
@@ -25,11 +26,11 @@ const EX: Record<string, Row> = {
   Columbus: { ru: "Колу́мбус", he: "קולומבוס", ko: "콜럼버스", ja: "コロンバス" },
   Charlotte: { ru: "Ша́рлотт", ko: "샬럿", ja: "シャーロット" },
   Indianapolis: { ru: "Индиана́полис", ko: "인디애나폴리스", ja: "インディアナポリス" },
-  "San Francisco": { ru: "Сан-Франци́ско", he: "סן פרנסיסקו", ko: "샌프란시스코", ja: "サンフランシスコ", la: "Sanctus Franciscus", haw: "Kapalakiko" },
+  "San Francisco": { ru: "Сан-Франци́ско", he: "סן פרנסיסקו", ko: "샌프란시스코", ja: "サンフランシスコ", haw: "Kapalakiko" },
   Seattle: { ru: "Сиэ́тл", he: "סיאטל", ko: "시애틀", ja: "シアトル" },
   Denver: { ru: "Де́нвер", he: "דנוור", ko: "덴버", ja: "デンバー" },
-  Washington: { ru: "Вашингто́н", he: "וושינגטון", ko: "워싱턴", ja: "ワシントン", la: "Vasingtonia", haw: "Wakinekona" },
-  Boston: { ru: "Бо́стон", he: "בוסטון", ko: "보스턴", ja: "ボストン", la: "Bostonia" },
+  Washington: { ru: "Вашингто́н", he: "וושינגטון", ko: "워싱턴", ja: "ワシントン", haw: "Wakinekona" },
+  Boston: { ru: "Бо́стон", he: "בוסטון", ko: "보스턴", ja: "ボストン" },
   Nashville: { ru: "Нэ́швилл", ko: "내슈빌", ja: "ナッシュビル" },
   Detroit: { fr: "Détroit", ru: "Детро́йт", he: "דטרויט", ko: "디트로이트", ja: "デトロイト" },
   "Oklahoma City": { ru: "Оклахо́ма-Си́ти", ko: "오클라호마시티", ja: "オクラホマシティ" },
@@ -53,20 +54,20 @@ const EX: Record<string, Row> = {
   Tulsa: { ru: "Та́лса", ko: "털사", ja: "タルサ" },
   Cleveland: { ru: "Кли́вленд", ko: "클리블랜드", ja: "クリーブランド" },
   Wichita: { ru: "Уичи́то", ko: "위치토", ja: "ウィチタ" },
-  "New Orleans": { es: "Nueva Orleans", fr: "La Nouvelle-Orléans", ru: "Но́вый Орлеа́н", he: "ניו אורלינס", ko: "뉴올리언스", ja: "ニューオーリンズ", la: "Nova Aurelia" },
+  "New Orleans": { es: "Nueva Orleans", fr: "La Nouvelle-Orléans", ru: "Но́вый Орлеа́н", he: "ניו אורלינס", ko: "뉴올리언스", ja: "ニューオーリンズ" },
   Tampa: { ru: "Та́мпа", ko: "탬파", ja: "タンパ" },
   Honolulu: { ru: "Гонолу́лу", he: "הונולולו", ko: "호놀룰루", ja: "ホノルル" },
   Anchorage: { ru: "Анко́ридж", ko: "앵커리지", ja: "アンカレッジ" },
-  "St. Louis": { fr: "Saint-Louis", es: "San Luis", de: "St. Louis", nl: "St. Louis", it: "Saint Louis", pt: "Saint Louis", la: "Fanum Sancti Ludovici", oe: "Sanct Hlūdwīg", ru: "Сент-Лу́ис", ko: "세인트루이스", ja: "セントルイス" },
+  "St. Louis": { fr: "Saint-Louis", es: "San Luis", de: "St. Louis", nl: "St. Louis", it: "Saint Louis", pt: "Saint Louis", ru: "Сент-Лу́ис", ko: "세인트루이스", ja: "セントルイス" },
   Pittsburgh: { ru: "Питтсбу́рг", ko: "피츠버그", ja: "ピッツバーグ" },
   Cincinnati: { ru: "Цинцинна́ти", ko: "신시내티", ja: "シンシナティ" },
   Newark: { ru: "Ньюа́рк", ko: "뉴어크", ja: "ニューアーク" },
   Buffalo: { ru: "Бу́ффало", ko: "버펄로", ja: "バッファロー" },
   Orlando: { ru: "Орла́ндо", ko: "올랜도", ja: "オーランド" },
   "Salt Lake City": { ru: "Солт-Ле́йк-Си́ти", ko: "솔트레이크시티", ja: "ソルトレイクシティ" },
-  Toronto: { ru: "Торо́нто", he: "טורונטו", ko: "토론토", ja: "トロント", la: "Torontum" },
-  Montreal: { ru: "Монреа́ль", he: "מונטריאול", ko: "몬트리올", ja: "モントリオール", la: "Mons Regius" },
-  Montréal: { ru: "Монреа́ль", he: "מונטריאול", ko: "몬트리올", ja: "モントリオール", fr: "Montréal", la: "Mons Regius" },
+  Toronto: { ru: "Торо́нто", he: "טורונטו", ko: "토론토", ja: "トロント" },
+  Montreal: { ru: "Монреа́ль", he: "מונטריאול", ko: "몬트리올", ja: "モントリオール" },
+  Montréal: { ru: "Монреа́ль", he: "מונטריאול", ko: "몬트리올", ja: "モントリオール", fr: "Montréal" },
   Vancouver: { ru: "Ванку́вер", he: "ונקובר", ko: "밴쿠버", ja: "バンクーバー" },
   Calgary: { ru: "Ка́лгари", he: "קלגרי", ko: "캘거리", ja: "カルガリー" },
   Ottawa: { ru: "Отта́ва", he: "אוטווה", ko: "오타와", ja: "オタワ" },
@@ -77,7 +78,7 @@ const EX: Record<string, Row> = {
   Hamilton: { ru: "Гами́льтон", ko: "해밀턴", ja: "ハミルトン" },
   Halifax: { ru: "Га́лифакс", ko: "핼리팩스", ja: "ハリファックス" },
   Victoria: { ru: "Викто́рия", ko: "빅토리아", ja: "ビクトリア" },
-  Tokyo: { es: "Tokio", de: "Tokio", ru: "То́кио", he: "טוקיו", la: "Tokium", ko: "도쿄", ja: "東京都", haw: "Tokio", tl: "Tokyo" },
+  Tokyo: { es: "Tokio", de: "Tokio", ru: "То́кио", he: "טוקיו", ko: "도쿄", ja: "東京都", haw: "Tokio", tl: "Tokyo" },
   Osaka: { ru: "О́сака", he: "אוסקה", ko: "오사카", ja: "大阪府" },
   "Osaka Prefecture": { ru: "О́сака", he: "אוסקה", ko: "오사카", ja: "大阪府", es: "Osaka" },
   Kyoto: { ru: "Кио́то", he: "קיוטו", ko: "교토", ja: "京都府" },
@@ -91,7 +92,7 @@ const EX: Record<string, Row> = {
   Sendai: { ru: "Сенда́й", ko: "센다이", ja: "仙台" },
   Naha: { ru: "На́ха", ko: "나하", ja: "那覇" },
   Hokkaido: { ru: "Хокка́йдо", he: "הוקאידו", ko: "홋카이도", ja: "北海道" },
-  Seoul: { es: "Seúl", fr: "Séoul", it: "Seul", de: "Seoul", ru: "Сеу́л", he: "סיאול", ko: "서울", ja: "ソウル", la: "Seulum" },
+  Seoul: { es: "Seúl", fr: "Séoul", it: "Seul", de: "Seoul", ru: "Сеу́л", he: "סיאול", ko: "서울", ja: "ソウル" },
   Busan: { ru: "Пуса́н", he: "פוסאן", ko: "부산", ja: "釜山" },
   Incheon: { ru: "Инчхо́н", ko: "인천", ja: "仁川" },
   Daegu: { ru: "Тэ́гу", ko: "대구", ja: "大邱" },
@@ -108,8 +109,8 @@ const EX: Record<string, Row> = {
   "South Jeolla": { ru: "Чо́лла-Намдо́", ko: "전라남도", ja: "全羅南道" },
   "North Gyeongsang": { ru: "Кёнса́н-Пукто́", ko: "경상북도", ja: "慶尚北道" },
   "South Gyeongsang": { ru: "Кёнса́н-Намдо́", ko: "경상남도", ja: "慶尚南道" },
-  Manila: { fr: "Manille", es: "Manila", ru: "Мани́ла", he: "מנילה", ko: "마닐라", ja: "マニラ", tl: "Maynila", la: "Manilia" },
-  Havana: { es: "La Habana", fr: "La Havane", de: "Havanna", it: "L'Avana", ru: "Гава́на", he: "הוואנה", ko: "아바나", ja: "ハバナ", la: "Havanna" },
+  Manila: { fr: "Manille", es: "Manila", ru: "Мани́ла", he: "מנילה", ko: "마닐라", ja: "マニラ", tl: "Maynila" },
+  Havana: { es: "La Habana", fr: "La Havane", de: "Havanna", it: "L'Avana", ru: "Гава́на", he: "הוואנה", ko: "아바나", ja: "ハバナ" },
   "Pinar del Rio": { es: "Pinar del Río", ru: "Пина́р-дель-Ри́о", ja: "ピナール・デル・リオ" },
   "Santiago de Cuba": { ru: "Сантья́го-де-Ку́ба", ja: "サンティアーゴ・デ・クーバ" },
   Guantánamo: { ru: "Гуанта́намо", ja: "グアンタナモ" },
@@ -129,7 +130,7 @@ const EX: Record<string, Row> = {
   "Davao Region": { tl: "Rehiyon ng Davao", ja: "ダバオ地方" },
   Hagåtña: { es: "Agaña", ru: "Хага́тна", ja: "ハガニア" },
   Saipan: { ru: "Сайпа́н", ja: "サイパン", ko: "사이판" },
-  Guam: { es: "Guam", ru: "Гуа́м", he: "גואם", ko: "괌", ja: "グアム", la: "Guama" },
+  Guam: { es: "Guam", ru: "Гуа́м", he: "גואם", ko: "괌", ja: "グアム" },
 };
 
 /** Japanese prefectures and the big cities, as they are actually written. */
@@ -403,18 +404,6 @@ function toHaw(s: string): string {
   return out.replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase());
 }
 
-// (kept for reference: the plain orthographic pass; oeName in descnames.ts adds the endings)
-export function toOe(s: string): string {
-  return s
-    .replace(/th/gi, (m) => (m[0] === "T" ? "Þ" : "þ"))
-    .replace(/sh/gi, "sc")
-    .replace(/ph/gi, "f")
-    .replace(/qu/gi, "cw")
-    .replace(/v/g, "f").replace(/V/g, "F")
-    .replace(/k/g, "c").replace(/K/g, "C")
-    .replace(/j/g, "g").replace(/J/g, "G");
-}
-
 const SUFFIX: [string, Key][] = [
   [" Prefecture", "gm.prefecture"],
   [" Province", "gm.province"],
@@ -432,6 +421,10 @@ export function featureName(raw: string): string {
   const id = textLang();
   if (id === "en") return name;
   const show = (s: string) => (latinInscription() ? romanise(s) : s);
+  if (id === "la" || id === "oe") {
+    for (const [suf, key] of SUFFIX) if (name.endsWith(suf) && !/Planning Region$/.test(name)) return t(key, { name: classicName(name.slice(0, -suf.length), id) });
+    return show(classicName(name, id));
+  }
   const adapted = ADAPTED[name]?.[id as Lang] || saintName(name, id);
   if (adapted) return show(adapted);
   const direct = baseOf(name, id);
@@ -483,8 +476,6 @@ function spell(name: string, id: ReadAs): string {
   if (id === "ko") return toKo(name);
   if (id === "ja") return toJa(name);
   if (id === "haw") return toHaw(name);
-  if (id === "oe") return oeName(name);
-  if (id === "la") return latinise(name);
   if (id === "chr") return toChr(name);
   return name;
 }

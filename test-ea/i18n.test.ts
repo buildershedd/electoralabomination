@@ -223,3 +223,26 @@ test("a renamed state shows its new name in an English run too", async () => {
   assert.deepEqual(localizeRun(run).entities.map((e) => e.name), ["Natural State", "Texas"]);
   setPlaceLabels(undefined);
 });
+
+test("Latin and Old English names: the owner's forms, translated parts, natural endings", async () => {
+  const { classicName } = await import("../src/i18n/classic.ts");
+  const want: [string, string, string][] = [
+    // the owner's own, and what follows from them
+    ["Little Rock", "Petricula", "Lȳtel Stān"], ["Anchorage", "Ancoraticum", "Ancorstōw"], ["Tokyo", "Tocium", "Tocia"], ["Seoul", "Sevolum", "Seowol"],
+    // attested
+    ["London", "Londinium", "Lunden"], ["York", "Eboracum", "Eoforwīc"],
+    // parts that mean something
+    ["Green Bay", "Sinus Viridis", "Grēnbyht"], ["Fort Nelson", "Arx Nelsoniae", "Nelsuna Fæsten"], ["Puerto la Cruz", "Portus Crucis", "Rōdport"], ["Lake of the Woods", "Lacus Silvarum", "Mere on Wuda"], ["Adams", "Adami", "Ādames"],
+    // sound
+    ["Rason", "Rasonia", "Rason"], ["Shawnee", "Saunia", "Scawnē"],
+  ];
+  for (const [en, la, oe] of want) assert.deepEqual([classicName(en, "la"), classicName(en, "oe")], [la, oe], en);
+  assert.equal(classicName("Lake County", "la"), "Comitatus Lacus");
+  assert.equal(classicName("Lake County", "oe"), "Mere Hundred");
+});
+
+test("every place on the map has a Latin and an Old English name", () => {
+  const ids = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
+  assert.ok(ids.length > 700);
+  for (const id of ids) for (const l of ["la", "oe"] as const) assert.ok(PLACE_NAMES[l]?.[id], `${l} ${id}`);
+});

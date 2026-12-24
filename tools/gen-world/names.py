@@ -5,7 +5,8 @@ Countries: Natural Earth admin-0 NAME_xx. States and provinces: the Natural Eart
 the same name, when there is one; otherwise the place's own-language name in its own country's
 language (Lombardia in Italian), and its English name elsewhere. Pinyin is written from the Chinese
 name with pinyin-data's readings (RAW/pinyin2.txt, mozillazg/pinyin-data pinyin.txt). Languages Natural Earth doesn't have
-(Latin, Old English, Tagalog, Hawaiian, Cherokee, the English dialects) use the English name.
+(Tagalog, Hawaiian, Cherokee, the English dialects) use the English name. Latin and Old English have
+their own table, src/i18n/classicNames.ts.
 """
 import json, os, re, sys, unicodedata
 sys.path.insert(0, os.path.dirname(__file__))
