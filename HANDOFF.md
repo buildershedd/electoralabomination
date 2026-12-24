@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-23 — Claude: Roman numerals switch
+
+- The owner asked for a number switch in Latin like the Chinese one: `prefs.roman`, `setScript({ roman })`, `romanNumerals()` in core.ts. On by default. After 3.7, no version bump; the website and the artifact have it.
+- Write numbers in la.ts in Roman numerals as before: with the switch off, `arabicText` (src/i18n/roman.ts) turns them into digits.
+- The voice ran clock times without AM or PM into the next word in German, French, Spanish and Italian; fixed.
+- The Swift side (AppModel.swift, App.swift) has the switch but hasn't been compiled: there was no Mac to build on. The core builds.
+- 245 tests pass.
+
 ## 2026-12-23 — Claude: Latin and Old English
 
 - The owner asked for both languages' names to follow his logic: his own forms (Petricula, Ancoraticum, Tocium, Sevolum) and attested ones first, then the parts of a name translated with their endings, then its sound with a natural ending. After 3.7, no version bump; the website and the artifact have it.
