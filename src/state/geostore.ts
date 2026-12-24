@@ -6,6 +6,7 @@
  * setting (mb/<group>.json, plan key → the plan's bytes as base64; see planGroup).
  * Nothing is drawn in the browser: every map was drawn ahead of time.
  */
+import { deSeats, ukSeats, type RealSeats, type SeatFile } from "../engine/realSeats.ts";
 import { readLean, type DistrictLean, type RawLean } from "../engine/pastUnits.ts";
 import { worldBundleOf } from "../data/world.ts";
 import { useSyncExternalStore } from "react";
@@ -753,15 +754,6 @@ export function getWorldRoads(): WorldRoad[] | null {
 }
 
 // ── 3.6 Britain's 2024 constituencies (public/w/ukwk.json): each precinct's constituency ──
-// `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland);
-// `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
-interface RealSeats {
-  count: Map<string, number>;
-  assign: Map<string, number[]>;
-  nation: Map<string, number[]>;
-  /** each place's constituencies by name, in its own order */
-  names: Map<string, string[]>;
-}
 let ukwk: RealSeats | null = null;
 let ukwkState: "" | "loading" | "failed" = "";
 export function getRealUK(): typeof ukwk {
@@ -769,23 +761,8 @@ export function getRealUK(): typeof ukwk {
   ukwkState = "loading";
   dataFetch("w/ukwk.json")
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((t: { names: Record<string, string[]>; assign: Record<string, number[]> }) => {
-      const count = new Map<string, number>();
-      const assign = new Map<string, number[]>();
-      const nation = new Map<string, number[]>();
-      const names = new Map<string, string[]>();
-      for (const [id, a] of Object.entries(t.assign)) {
-        const local = new Map<number, number>();
-        assign.set(id, a.map((c) => local.get(c) ?? local.set(c, local.size).get(c)!));
-        nation.set(id, a);
-        count.set(id, local.size);
-        // (England's go on into Cornwall's, as the two are counted together)
-        const all = id === "EN" ? new Set([...a, ...(t.assign.CW ?? [])]) : local.keys();
-        names.set(id, [...all].map((c) => (t.names[id] ?? t.names.EN)[c]));
-      }
-      // England's constituencies run into Cornwall: England counts them together
-      count.set("EN", new Set([...(t.assign.EN ?? []), ...(t.assign.CW ?? [])]).size);
-      ukwk = { count, assign, nation, names };
+    .then((t: Parameters<typeof ukSeats>[0]) => {
+      ukwk = ukSeats(t);
       ukwkState = "";
       emit({ version: snap.version + 1 });
     })
@@ -804,19 +781,8 @@ export function getRealDE(): typeof dewk {
   dewkState = "loading";
   dataFetch("w/dewk.json")
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((t: { names: string[]; assign: Record<string, number[]> }) => {
-      const count = new Map<string, number>();
-      const assign = new Map<string, number[]>();
-      const names = new Map<string, string[]>();
-      for (const [id, a] of Object.entries(t.assign)) {
-        // the constituencies are numbered across Germany: renumber them 0… within each state
-        const local = new Map<number, number>();
-        const mine = a.map((c) => local.get(c) ?? local.set(c, local.size).get(c)!);
-        assign.set(id, mine);
-        count.set(id, local.size);
-        names.set(id, [...local.keys()].map((c) => t.names[c]));
-      }
-      dewk = { count, assign, nation: new Map(Object.entries(t.assign)), names };
+    .then((t: Parameters<typeof deSeats>[0]) => {
+      dewk = deSeats(t);
       dewkState = "";
       emit({ version: snap.version + 1 });
     })
@@ -856,18 +822,8 @@ export function getRealSingle(id: string): Seats1 | null {
 }
 const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
 
-// ── 3.8 the real constituencies' outlines (public/w/seats-uk.json, -de, -jp, -kr; tools/gen-seats), for the
-// maps of a whole country: per place, its lines and each constituency's rings (ui/seatLand.ts reads them) ──
-export interface SeatFile {
-  [place: string]: {
-    /** how many of the lines run between two constituencies (they come first) */
-    n: number;
-    /** each line in thousandths of a degree: x, y, then a step to each next point */
-    a: number[][];
-    /** each constituency's polygons → rings → lines (~i: line i backwards) */
-    s: number[][][][];
-  }
-}
+// ── 3.8 the real constituencies' outlines (public/w/seats-uk.json, -de, -jp, -kr), for the maps of a whole
+// country (ui/seatLand.ts) ──
 const seatFiles = new Map<string, SeatFile | "loading" | "failed">();
 /** One country's constituency outlines ("uk", "de", "jp", "kr"), loading them the first time they're asked for. */
 export function getSeatFile(country: string): SeatFile | null {
