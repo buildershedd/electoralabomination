@@ -669,25 +669,6 @@ export interface MapRefPlace {
   cp?: number[];
   tp?: number[];
 }
-let mapRef: Record<string, MapRefPlace> | null = null;
-let mapRefState = "";
-/** Cities, towns and roads in map tenths. Null while loading. */
-export function getMapRef(): Record<string, MapRefPlace> | null {
-  if (mapRef) return mapRef;
-  if (!mapRefState) {
-    mapRefState = "loading";
-    fetch(`${base}reference.json`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((o: Record<string, MapRefPlace>) => {
-        mapRef = o;
-        emit({ version: snap.version + 1 });
-      })
-      .catch(() => {
-        mapRefState = "failed";
-      });
-  }
-  return null;
-}
 
 // ── 3.6 world outlines (public/w/geo.json): each world place's border in longitude and latitude ──
 export interface WorldGeoFeature {
@@ -859,6 +840,34 @@ export function getRealSingle(id: string): Seats1 | null {
   return null;
 }
 const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
+
+// ── 3.8 the real constituencies' outlines (public/w/seats-uk.json, -de, -jp, -kr; tools/gen-seats), for the
+// maps of a whole country: per place, its lines and each constituency's rings (ui/seatLand.ts reads them) ──
+export interface SeatFile {
+  [place: string]: {
+    /** how many of the lines run between two constituencies (they come first) */
+    n: number;
+    /** each line in thousandths of a degree: x, y, then a step to each next point */
+    a: number[][];
+    /** each constituency's polygons → rings → lines (~i: line i backwards) */
+    s: number[][][][];
+  }
+}
+const seatFiles = new Map<string, SeatFile | "loading" | "failed">();
+/** One country's constituency outlines ("uk", "de", "jp", "kr"), loading them the first time they're asked for. */
+export function getSeatFile(country: string): SeatFile | null {
+  const hit = seatFiles.get(country);
+  if (hit) return typeof hit === "string" ? null : hit;
+  seatFiles.set(country, "loading");
+  dataFetch(`w/seats-${country}.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((f: SeatFile) => {
+      seatFiles.set(country, f);
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => seatFiles.set(country, "failed"));
+  return null;
+}
 const realOf = (id: string) => (id.startsWith("DE") ? getRealDE() : UK_PLACES.has(id) ? getRealUK() : null);
 /** the real constituencies of the countries that have them, as the simulator asks for them */
 export const constituencies = {

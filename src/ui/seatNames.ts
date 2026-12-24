@@ -3,9 +3,12 @@
 import { realSeatNames } from "../state/geostore.ts";
 import { lang } from "../i18n/core.ts";
 
+/** a place's districts are its country's real constituencies */
+export function realSeats(e: { id: string; planKey?: string | null } | null | undefined): boolean {
+  const k = e?.planKey;
+  return !!e && !!k && (k.startsWith("R|") || (e.id === "EN" && k.startsWith("U")));
+}
 /** The name of a place's district `i`, or null when its map isn't the real one (or the names are still loading). */
 export function seatName(e: { id: string; planKey?: string | null } | null | undefined, i: number): string | null {
-  const k = e?.planKey;
-  if (!e || !k || !(k.startsWith("R|") || (e.id === "EN" && k.startsWith("U")))) return null;
-  return realSeatNames(e.id, lang().id)?.[i] ?? null;
+  return e && realSeats(e) ? (realSeatNames(e.id, lang().id)?.[i] ?? null) : null;
 }
