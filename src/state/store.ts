@@ -108,7 +108,8 @@ export function undo() {
 export function resetAll() {
   const snaps = resettables.map((r) => r.snapshot());
   lastPush = 0;
-  update(() => DEFAULT_SETTINGS, "reset-all");
+  // (what a fresh scenario doesn't have at all goes too: the map, edited borders, the decade, the parties' template…)
+  update((s) => ({ ...(Object.fromEntries(Object.keys(s).map((k) => [k, undefined])) as Partial<Settings>), ...DEFAULT_SETTINGS }), "reset-all");
   lastPush = 0;
   resettables.forEach((r) => r.clear());
   lastReset = { depth: state.past.length, snaps };

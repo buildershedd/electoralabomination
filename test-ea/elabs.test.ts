@@ -103,6 +103,20 @@ test("reset all clears the pictures too, and undo brings them back", async () =>
   assert.equal(getState().settings.threshold, 9);
 });
 
+test("reset all leaves nothing of the scenario behind: map, borders, template, year, mood", async () => {
+  const { resetAll, undo, update, getState } = await import("../src/state/store.ts");
+  const { packSettings } = await import("../src/state/share.ts");
+  update({ region: "uk", expanded: true, template: "uk", gov: "uk", decade: "1990", advanced: true, borders: { moves: { "56001": "MT" } } as never });
+  update({ mood: 20 });
+  resetAll();
+  assert.deepEqual(packSettings(getState().settings), packSettings(DEFAULT_SETTINGS));
+  undo();
+  assert.equal(getState().settings.region, "uk");
+  assert.equal(getState().settings.mood, 20);
+  undo();
+  undo();
+});
+
 test("elabs: edited borders (moved counties and precincts, new states, hand-drawn districts) survive", async () => {
   const { encodeAssign, sanitizeBorders } = await import("../src/engine/borders.ts");
   const { ENTITIES } = await import("../src/data/base.ts");
