@@ -1,0 +1,63 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.23922,0.10196,0.49020,1.00000",
+      "srgb:0.09020,0.00000,0.20000,1.00000"
+    ],
+    "orientation": {
+      "start": {
+        "x": 0.5,
+        "y": 0
+      },
+      "stop": {
+        "x": 0.5,
+        "y": 0.8
+      }
+    }
+  },
+  "groups": [
+    {
+      "name": "Word",
+      "layers": [
+        {
+          "name": "elab",
+          "image-name": "elab.svg",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Arch",
+      "layers": [
+        {
+          "name": "arch",
+          "image-name": "arch.svg",
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "layer-color",
+        "opacity": 0.5
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.2
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

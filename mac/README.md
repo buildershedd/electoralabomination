@@ -21,6 +21,17 @@ roads (View menu or the map pin in the toolbar), Edit borders (Simulation menu, 
 Districts modes with every tool), the coalition builder (House), Set up (⇧⌘U), and a see-through
 window (Settings). Themes are the web app's; the Mac app uses the system's own look.
 
+The world map draws Britain, Germany, Japan and South Korea by their real constituencies, on their own
+maps under their own parties (`seatResults` and `seatLand` in `core.ts`, `SeatShapes` in
+`WorldMap.swift`; View > Districts turns them off). The infobox and Election Night draw every map but
+the United States' with the same `WorldMapView`.
+
+The icon is `Resources/AppIcon.icon`, an Icon Composer file: macOS 26 and later draw its glass, and
+follow the dark, clear and tinted looks. `build.sh` compiles it with Xcode's `actool`. Where that
+can't run (an Xcode older than 26, or one that was updated and not opened since: `xcodebuild
+-runFirstLaunch`), the app gets `Resources/AppIcon.iconset`, pictures of the same icon
+(`tools/mac-icon/make.py`).
+
 Build: `npm run build`, then `mac/prepare.sh`, then on a Mac with Xcode
 `mac/ElectoralAbomination/build.sh`. The app lands in `mac/ElectoralAbomination/build/`. It is signed
 ad hoc, so another Mac asks to confirm the first launch (right-click → Open).
@@ -33,8 +44,8 @@ This needs a Mac with Xcode (the owner's Mac mini works; a Linux box can't link 
    The owner has already done this on the Mac mini.
 2. **Prepare the resources** (any machine with Node, from the repository root):
    `npm install` if you have not, then `mac/prepare.sh`. That bundles the engine into
-   `mac/ElectoralAbomination/Resources/core.js`, copies `geo.json`, `p/`, `h/` and `mb/` from `public/`
-   into `Resources/data/`, and copies `public/logos` for the party symbols. If you change anything under
+   `mac/ElectoralAbomination/Resources/core.js`, copies `geo.json`, `p/`, `h/`, `mb/`, `g/` and what the
+   world map needs of `w/` from `public/` into `Resources/data/`, and copies `public/logos` for the party symbols. If you change anything under
    `src/engine`, `src/state`, `src/i18n` or `mac/core`, run `prepare.sh` again: the app runs that code.
 3. **Build on the Mac:** copy `mac/ElectoralAbomination/` (with its `Resources/`) to the Mac, then in
    Terminal `cd` into it and run `./build.sh`. It builds Apple silicon and Intel separately, joins

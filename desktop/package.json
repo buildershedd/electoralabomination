@@ -50,7 +50,7 @@
         }
       ],
       "category": "public.app-category.education",
-      "icon": "build/icon.png",
+      "icon": "build/icon.icns",
       "minimumSystemVersion": "15.0",
       "identity": null,
       "gatekeeperAssess": false

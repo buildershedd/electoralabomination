@@ -1,5 +1,5 @@
-"""Scale elab-icon.png into the Android launcher, the splash screens, the desktop window icon,
-the Mac iconset and the site favicon.
+"""Scale elab-icon.png into the Android launcher, the splash screens, the desktop window icon
+and the site favicon. (The Mac icons are tools/mac-icon's.)
 
 usage: python3 make-icons.py <android/app/src/main/res>
 """
@@ -61,15 +61,6 @@ open(bg, "w").write(
 desk = os.path.join(ROOT, "desktop", "build")
 os.makedirs(desk, exist_ok=True)
 fit(1024).save(os.path.join(desk, "icon.png"))
-
-mac = os.path.join(ROOT, "mac", "ElectoralAbomination", "Resources", "AppIcon.iconset")
-os.makedirs(mac, exist_ok=True)
-for name, size in {
-    "icon_16x16.png": 16, "icon_16x16@2x.png": 32, "icon_32x32.png": 32, "icon_32x32@2x.png": 64,
-    "icon_128x128.png": 128, "icon_128x128@2x.png": 256, "icon_256x256.png": 256, "icon_256x256@2x.png": 512,
-    "icon_512x512.png": 512, "icon_512x512@2x.png": 1024,
-}.items():
-    fit(size).save(os.path.join(mac, name))
 
 pub = os.path.join(ROOT, "public")
 fit(64).save(os.path.join(pub, "favicon.png"))
