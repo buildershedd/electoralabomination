@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-23 — Claude: the infobox's maps
+
+- The owner asked for district borders on the infobox's maps, which drew every county and precinct piece of a split state instead. `src/ui/infoMaps.ts` paints a place by district and draws only `districtLines` (the Mac app's); both American maps use it, so an edited map and a government template on the US show their districts too, where they showed whole states.
+- Figures stand where a state is widest (`widest`) instead of in the middle of its box, which put Florida's in the Gulf. Hawaii's is beside it, and the ones at the side follow a dark theme's text colour. White lines only run between states, so the Aleutians and Hawaii's small islands are back.
+- Not done: maps of other countries (`WorldInfoMap`) still show whole nations or states, not Britain's, Germany's, Japan's or South Korea's constituencies.
+- After 3.7, no version bump; the website and the artifact have it. 245 tests pass.
+
 ## 2026-12-23 — Claude: Roman numerals switch
 
 - The owner asked for a number switch in Latin like the Chinese one: `prefs.roman`, `setScript({ roman })`, `romanNumerals()` in core.ts. On by default. After 3.7, no version bump; the website and the artifact have it.
