@@ -6,6 +6,8 @@ import { barredIn } from "../engine/ballot.ts";
 import { update, useApp, select } from "../state/store.ts";
 import { geo, getAdmin, getUnits, useGeo } from "../state/geostore.ts";
 import { setUi, useUi, type MapFocus } from "../state/hover.ts";
+import { cutBy } from "./openPlace.ts";
+import { withTickets } from "../engine/tickets.ts";
 import { sim, RunCtx } from "./context.ts";
 import { ENTITIES } from "../data/base.ts";
 import { num, pct, signed } from "./util.ts";
@@ -255,18 +257,21 @@ export default function Precincts({ place, shares }: { place: string; shares: nu
   const { run } = useContext(RunCtx);
   const g = useGeo();
   const focus = useUi((u) => u.focus);
-  const units = getUnits(place);
+  // an edited state (or a new one): the counties and precincts it holds now, in their own order
+  const eff = useMemo(() => withTickets(s), [s]);
+  const cut = useMemo(() => cutBy(place, eff), [eff, place]);
+  const units = (cut ? sim.unitsFor(place, eff)?.units : undefined) ?? getUnits(place);
   const [q, setQ] = useState("");
   const [cq, setCq] = useState("");
   const country = run.national ?? shares;
   const entity = run.entities.find((e) => e.id === place);
   const fips = ENTITIES.find((e) => e.id === place)?.fips;
   const counties = useMemo(() => {
-    const ids = fips && geo ? (geo.byState.get(fips) ?? []) : [];
+    const ids = cut ? [...(cut.counties.get(place) ?? []), ...(cut.partial.get(place) ?? [])] : fips && geo ? (geo.byState.get(fips) ?? []) : [];
     if (ids.length) return ids.map((ci) => ({ ci, name: geo?.counties[ci]?.name ?? `#${ci}` }));
     const ad = getAdmin(place);
     return ad ? ad.counties.map((c, ci) => ({ ci, name: c.name })) : [];
-  }, [fips, g.version, place]);
+  }, [fips, g.version, place, cut]);
   const labels = useMemo(() => {
     if (!units) return [];
     return Array.from({ length: units.n }, (_, i) => {

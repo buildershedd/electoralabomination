@@ -11,9 +11,8 @@ import { WORLD_BY_ID, WORLD_PLACES } from "../data/world.ts";
 import { carryPreset } from "../engine/defaults.ts";
 import { expandedOwner, type BorderMap } from "../engine/borders.ts";
 import { placeName, t } from "../i18n/core.ts";
-import { ensurePlace, getAdmin, getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWorldRoads, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
+import { getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWorldRoads, useGeo, type WorldGeoFeature } from "../state/geostore.ts";
 import { update, useApp } from "../state/store.ts";
-import { toLonLat } from "./placeSpace.ts";
 import type { GeoData } from "../engine/geo.ts";
 import { holderLandFrom, type HolderLand } from "./holderLand.ts";
 
@@ -50,13 +49,15 @@ import { usePrefs, useTheme } from "../state/prefs.ts";
 import { decadeOf } from "../data/decades.ts";
 import { statusOf } from "../data/expandedDecades.ts";
 import { ResultTable } from "./ResultTable.tsx";
+import { Makeup } from "./Issues.tsx";
+import { NCAT } from "../data/issues.ts";
 import type { Key } from "../i18n/core.ts";
 import { select } from "../state/store.ts";
 import { canSeeThrough, fadeColor, fadeTo, inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
-import { allCountyResults, entityFill, marginShade, rollShares, shadeShares } from "./GeoMap.tsx";
-import { withTickets } from "../engine/tickets.ts";
+import { entityFill, marginShade } from "./GeoMap.tsx";
+import type { EntityResult } from "../engine/types.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, fmt, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
@@ -64,8 +65,11 @@ import { drawOverlay, textureTile } from "./MapView.tsx";
 import { useMapRef } from "./mapref.tsx";
 import { boundsOf, wrongWay } from "./rings.ts";
 import { joinedPlaces, useJoinedLand } from "./joinedLand.ts";
-import { setUi, useUi } from "../state/hover.ts";
+import { openDistrict, setUi, useUi } from "../state/hover.ts";
 import { drawWorldRoads, gridChains, openRings, Thin, webZoom, worldMarks, type Cull } from "./worldRef.ts";
+import { PHONE, useLoadPlaces } from "./loadPlaces.ts";
+import { planOf, shownParts, useDistrictLand, useOpenPlace } from "./openPlace.ts";
+import { seatLand, type SeatLand } from "./seatLand.ts";
 import { seatName } from "./seatNames.ts";
 
 export type WorldMode = "flat" | "globe";
@@ -224,6 +228,14 @@ function inCull(f: Feature<Geometry>, cull: Cull): boolean {
 
 /** what a joined-up place's districts are picked by */
 const DISTRICT = "district:";
+/** an open place's counties or precincts, by where they come in its list (openPlace.ts) */
+const PART = "part:";
+/** what the real constituencies on a country's map are picked by: "seat:<place>:<number>" */
+const SEAT = "seat:";
+const seatAt = (id: string): [string, number] | null => {
+  const m = /^seat:(.+):(\d+)$/.exec(id);
+  return m ? [m[1], Number(m[2])] : null;
+};
 const GRAT = geoGraticule10();
 const SPHERE = { type: "Sphere" } as const;
 
@@ -247,8 +259,13 @@ function addLand(id: string, whole: boolean) {
   });
 }
 
-/** a phone or tablet: touch is how it's mostly used */
-const PHONE = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+/** something the pointer can find; `within`: only where it's inside these */
+interface PickItem {
+  id: string;
+  f: Feature<Geometry>;
+  within?: Feature<Geometry>[];
+}
+
 
 /** `adding`: a click on land that isn't on the map adds it (shift: its whole country). */
 export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding, hidden }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean; hidden?: boolean }) {
@@ -312,20 +329,62 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const sel = !pickMode && !onPlace ? selected : null;
   const joined = useMemo(() => (sel ? joinedPlaces(sel, settings) : null), [sel, settings, run]);
   const zoomed = useUi((u) => u.zoomed);
-  const districts = useJoinedLand(sel, joined, sel ? byId.get(sel) : undefined, settings, g.version);
+  const hoverN = useUi((u) => u.hover);
+  const picked = useUi((u) => u.focus);
+  const selecting = useUi((u) => (pickMode || onPlace || editMap ? null : u.selecting));
+  // what an open place shows of itself: its districts, or its counties or precincts in their own results
+  const opened = sel ? byId.get(sel) : undefined;
+  const wanted = useUi((u) => u.view);
+  const parts = joined ? "districts" : shownParts(opened, wanted, settings);
+  const joinedDistricts = useJoinedLand(sel, joined, opened, settings, g.version);
+  const ownDistricts = useDistrictLand(!joined && parts === "districts" ? opened : undefined, settings, g.version);
+  const districts = joinedDistricts ?? ownDistricts;
+  const open = useOpenPlace(joined ? undefined : opened, parts, settings, run, th, g.version);
+  const holderOf = useMemo(() => {
+    const bm = sim.borderMapFor(settings);
+    const g = geoData;
+    const fips = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
+    return (id: string): string => {
+      if (eff && !fips.has(id)) return expandedOwner(eff, id, "*") || id;
+      const f = fips.get(id);
+      if (!bm || !g || !f) return id;
+      const tally = new Map<string, number>();
+      for (const ci of g.byState.get(f) ?? []) {
+        const own = bm.stateOf[ci];
+        if (own) tally.set(own, (tally.get(own) ?? 0) + g.counties[ci].pop);
+      }
+      let best = id, bp = -1;
+      for (const [k, v] of tally) if (v > bp) [best, bp] = [k, v];
+      return best;
+    };
+  }, [settings, run, eff]);
+  // the real constituencies of the places that have them (an open place's when it shows its districts)
+  const showSeats = usePrefs().seats !== false;
+  const seats = useMemo(() => {
+    const out: { e: EntityResult; land: SeatLand; within: Feature<Geometry>[] }[] = [];
+    if (pickMode || onPlace || fill) return out;
+    for (const e of run.entities) {
+      const l = (e.id === sel ? parts === "districts" : showSeats) ? seatLand(e) : null;
+      if (l) out.push({ e, land: l, within: mine.filter((f) => holderOf(String(f.properties?.abbr)) === e.id) });
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showSeats, run, sel, parts, mine, holderOf, g.version]);
   // what the pointer can find: the places on the map (the edited US as its states)
-  const pickItems = useMemo(() => {
+  const pickItems = useMemo((): PickItem[] => {
     // the border editor picks the places themselves (a click gives the place under it, whoever holds
     // it now, or nobody); elsewhere an edited map's states are picked as they're drawn
     if (editMap) return mine.map((f) => ({ id: String(f.properties?.abbr), f }));
-    const out = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
+    const out: PickItem[] = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
+    for (const x of seats) x.land.feats.forEach((f, i) => out.push({ id: `${SEAT}${x.e.id}:${i}`, f, within: x.within }));
     if (land) land.ids.forEach((id, i) => out.push({ id, f: land.feats[i] }));
-    // an open joined-up place's districts, over it
+    // an open place's districts, counties or precincts, over it
+    if (open) open.feats.forEach((f, i) => out.push({ id: `${PART}${i}`, f }));
     if (districts) districts.ids.forEach((id, i) => out.push({ id: `${DISTRICT}${id}`, f: districts.feats[i] }));
     // adding land: the land that isn't on the map can be picked too
     if (adding) for (const f of feats) if (!onMap(String(f.properties?.abbr))) out.push({ id: String(f.properties?.abbr), f });
     return out;
-  }, [mine, land, editMap, adding, feats, onMap, districts]);
+  }, [mine, land, editMap, adding, feats, onMap, districts, seats, open?.feats]);
 
   // a new region or mode starts framed on the region's places
   const allOf = useMemo<Feature<Geometry> | undefined>(() => {
@@ -342,8 +401,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joined?.join(), feats, sel]);
   // (one that takes in nearly the whole map is framed as the map is)
-  const selFeat = sel && !(joined && joined.length > mine.length * 0.8) ? (allOf ?? land?.byId.get(sel) ?? feats.find((f) => f.properties?.abbr === sel)) : undefined;
-  const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}|${selFeat ? selected : ""}`;
+  const placeFeat = sel && !(joined && joined.length > mine.length * 0.8) ? (allOf ?? land?.byId.get(sel) ?? feats.find((f) => f.properties?.abbr === sel)) : undefined;
+  // the district the page is zoomed to, once its land is in
+  const zoomFeat = sel && zoomed !== null ? (districts?.byId.get(String(zoomed)) ?? seats.find((x) => x.e.id === sel)?.land.feats[zoomed]) : undefined;
+  const selFeat = zoomFeat ?? placeFeat;
+  const fitKey = pickMode ? `pick|${mode}|${feats.length}` : `${region}|${mode}|${mine.length}|${placeFeat ? selected : ""}|${zoomFeat ? zoomed : ""}`;
   const lastFit = useRef("");
   const autoFit = useRef<{ W: number; H: number } | null>(null);
   if (lastFit.current !== fitKey && mine.length) {
@@ -390,8 +452,10 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         }
       }
       const [[bx0, by0], [bx1, by1]] = boundsOf(core.flatMap((f) => (f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : f.geometry.type === "Polygon" ? [f.geometry.coordinates] : [])));
-      const minSpan = selFeat ? 1.5 : 12;
-      const pad = (a: number, b: number) => (b - a < minSpan ? [(a + b) / 2 - minSpan / 2, (a + b) / 2 + minSpan / 2] : [a, b]);
+      const minSpan = zoomFeat ? 0.05 : selFeat ? 1.5 : 12;
+      // (a district with some of what's round it)
+      const room = zoomFeat ? 0.25 : 0;
+      const pad = (a: number, b: number) => (b - a < minSpan ? [(a + b) / 2 - minSpan / 2, (a + b) / 2 + minSpan / 2] : [a - (b - a) * room, b + (b - a) * room]);
       const [px0, px1] = bx1 >= bx0 ? pad(bx0, bx1) : [bx0, bx1];
       const [py0, py1] = pad(by0, by1);
       const frame: Feature<Geometry> = { type: "Feature", properties: {}, geometry: { type: "MultiPoint", coordinates: [[px0, py0], [px1, py1]] } };
@@ -403,8 +467,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         const { fc, box } = framing();
         const c = selFeat ? geoCentroid(selFeat) : mine.length ? geoCentroid(fc) : [0, 20];
         const [[x0, y0], [x1, y1]] = box;
-        const span = Math.max(x1 >= x0 ? x1 - x0 : x1 + 360 - x0, (y1 - y0) * 1.6, selFeat ? 6 : 0);
-        view.current = { k: Math.max(1, Math.min(8, 140 / Math.max(span, 1))), rot: [-c[0], -c[1]], dx: 0, dy: 0 };
+        const span = Math.max(x1 >= x0 ? x1 - x0 : x1 + 360 - x0, (y1 - y0) * 1.6, zoomFeat ? 0 : selFeat ? 6 : 1);
+        view.current = { k: Math.max(1, Math.min(zoomFeat ? 60 : 8, 140 / span)), rot: [-c[0], -c[1]], dx: 0, dy: 0 };
       }
       const v = view.current;
       return geoOrthographic().rotate([v.rot[0], v.rot[1]]).translate([W / 2, H / 2]).scale((Math.min(W, H) / 2 - 8) * v.k).clipAngle(90);
@@ -420,25 +484,6 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const v = view.current;
     return p.scale(v.k).translate([v.dx, v.dy]);
   };
-
-  const holderOf = useMemo(() => {
-    const bm = sim.borderMapFor(settings);
-    const g = geoData;
-    const fips = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
-    return (id: string): string => {
-      if (eff && !fips.has(id)) return expandedOwner(eff, id, "*") || id;
-      const f = fips.get(id);
-      if (!bm || !g || !f) return id;
-      const tally = new Map<string, number>();
-      for (const ci of g.byState.get(f) ?? []) {
-        const own = bm.stateOf[ci];
-        if (own) tally.set(own, (tally.get(own) ?? 0) + g.counties[ci].pop);
-      }
-      let best = id, bp = -1;
-      for (const [k, v] of tally) if (v > bp) [best, bp] = [k, v];
-      return best;
-    };
-  }, [settings, run, eff]);
 
   /** a place's fill: a colour, or (a tie) stripes made for the canvas they're drawn on */
   type Fill = string | ((g: CanvasRenderingContext2D) => string | CanvasPattern);
@@ -456,83 +501,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     [run],
   );
 
-  // ── the open place's counties and precincts, in longitude and latitude ──
-  const ringFeat = (ring: number[][], xf: (x: number, y: number) => [number, number] | null): Feature<Geometry> | null => {
-    const pts: number[][] = [];
-    for (const [x, y] of ring) {
-      const ll = xf(x, y);
-      if (ll) pts.push(ll);
-    }
-    if (pts.length < 3) return null;
-    pts.push(pts[0]);
-    const poly = [wrongWay(pts) ? pts.slice().reverse() : pts];
-    return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: poly } };
-  };
-  const flatRings = (rings: number[][]) => rings.map((r) => { const o: number[][] = []; for (let i = 0; i + 1 < r.length; i += 2) o.push([r[i] / 10, r[i + 1] / 10]); return o; });
-  const detail = useMemo(() => {
-    if (!selected || pickMode || onPlace || joined) return null;
-    const xf = toLonLat(selected);
-    if (!xf) return null;
-    const e = byId.get(selected);
-    const own = fillOf(selected);
-    const base = typeof own === "string" ? own : th.map.fadedTile;
-    const cells: { f: Feature<Geometry>; fill: string }[] = [];
-    const lines: Feature<Geometry>[] = [];
-    const ent = ENT.get(selected);
-    const P = run.parties.length;
-    if (ent?.kind === "state" && ent.fips && geoData && e) {
-      // the 50 states: each county in its own result (the sum of its precincts), shaded by margin
-      const cres = allCountyResults(geoData, { ...run, entities: [e] }, settings);
-      for (const ci of geoData.byState.get(ent.fips) ?? []) {
-        const c = geoData.counties[ci];
-        const r = cres.get(ci);
-        const fill = r ? (marginShade(run.parties[r.win], r.margin, th) as string) : base;
-        for (const poly of c.polys) for (const ring of poly.slice(0, 1)) {
-          const f = ringFeat(ring as number[][], xf);
-          if (f) {
-            cells.push({ f, fill });
-            lines.push(f);
-          }
-        }
-      }
-      return { cells, lines };
-    }
-    const adm = getAdmin(selected);
-    if (!adm) return null;
-    // a place of the world: each precinct in its own counted result, shaded by margin, so the place's
-    // own result is what its precincts add up to
-    const def = sim.entities.find((x) => x.id === selected);
-    const units = sim.unitsFor(selected, settings)?.units;
-    const us = def && units && e ? sim.unitShares(def, units, withTickets(settings), e.shares) : null;
-    for (const pr of adm.precincts) {
-      const fill = us && units ? (shadeShares(rollShares(units.t, units.pop, us.s, pr.units, P), run.parties, th) as string) : base;
-      for (const ring of flatRings(pr.rings)) {
-        const f = ringFeat(ring, xf);
-        if (f) cells.push({ f, fill });
-      }
-    }
-    for (const c of adm.counties) for (const ring of flatRings(c.rings)) {
-      const f = ringFeat(ring, xf);
-      if (f) lines.push(f);
-    }
-    return { cells, lines };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, joined, run, g.version, th, eff, settings]);
-  // every place of the world on this map is counted precinct by precinct, so its result is what its
-  // precincts add up to: their precincts load in the background, a few at a time
-  useEffect(() => {
-    if (pickMode) return;
-    const ids = mine.map((f) => String(f.properties?.abbr)).filter((id) => ENT.get(id)?.kind === "expanded" && !getUnits(id));
-    let i = 0;
-    // a phone loads one at a time, slower, and only while the map sits still
-    const timer = setInterval(() => {
-      if (PHONE && (drag.current || performance.now() - movedAt.current < 1000)) return;
-      for (let n = 0; n < (PHONE ? 1 : 3) && i < ids.length; n++, i++) ensurePlace(ids[i]);
-      if (i >= ids.length) clearInterval(timer);
-    }, PHONE ? 900 : 400);
-    return () => clearInterval(timer);
-  }, [mine, pickMode]);
-  const detailSets = useMemo(() => (detail ? { cells: detail.cells.map((d) => d.f), lines: detail.lines } : null), [detail]);
+  const ids = useMemo(() => (pickMode ? null : mine.map((f) => String(f.properties?.abbr))), [mine, pickMode]);
+  useLoadPlaces(ids, () => !!drag.current || performance.now() - movedAt.current < 1000);
 
   // ── the lines between an edited map's states: its states are drawn, each in its own colour, on a
   // canvas of their own, and a line is traced wherever two neighbouring pixels belong to different
@@ -559,7 +529,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
     return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: coords } };
   };
-  const traceHolders = (lnd: HolderLand, proj: GeoProjection, pathOf: (f: Feature<Geometry>) => Path2D, ox: number, oy: number, key: string, dpr: number): Traced | null => {
+  const traceHolders = (lnd: HolderLand, proj: GeoProjection, pathOf: (f: Feature<Geometry>) => Path2D, ox: number, oy: number, key: string, dpr: number, bridge = 0): Traced | null => {
     // a pixel and a half per screen pixel at most: the lines are smoothed after
     const rr = Math.min(dpr, 1.5);
     const w = Math.round(size.W * rr);
@@ -599,6 +569,18 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       const near = [x > 0 ? ids[p - 1] : -1, p >= w ? ids[p - w] : -1, x + 1 < w ? ids[p + 1] : -1, p + w < ids.length ? ids[p + w] : -1];
       ids[p] = near.find((n) => n >= 0) ?? -1;
     }
+    // close in, two regions' outlines can leave a sliver between them: it goes half to each, so the line
+    // between their districts doesn't break up
+    if (bridge)
+      for (const [n, m, along, across] of [[h, w, 1, w], [w, h, w, 1]])
+        for (let i = 0; i < n; i++)
+          for (let j = 0, last = -1; j < m; j++) {
+            const p = i * across + j * along;
+            if (ids[p] < 0) continue;
+            const gap = j - last - 1;
+            if (last >= 0 && gap > 0 && gap <= bridge) for (let k = 1; k <= gap; k++) ids[p - k * along] = ids[k <= gap / 2 ? p : p - (gap + 1) * along];
+            last = j;
+          }
     const inv = (x: number, y: number) => (proj.invert?.([x / rr, y / rr]) as [number, number] | null) ?? null;
     const chains = gridChains(w, h, (p, q) => {
       const a = ids[p], b = ids[q];
@@ -628,7 +610,15 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const places = !pickMode && (refs.cities || refs.towns) ? getWorldPlaces() : null;
   const roads = !pickMode && refs.roads ? getWorldRoads() : null;
   // the open joined-up place's districts' colours
-  const districtFills = useMemo(() => (districts && sel ? JSON.stringify(byId.get(sel)?.districts?.map((d) => [d.winner, Math.round(d.margin * 500)])) : ""), [districts, sel, byId]);
+  const districtFills = useMemo(() => (districts && opened ? JSON.stringify(opened.districts?.map((d) => [d.winner, Math.round(d.margin * 500)])) : ""), [districts, opened]);
+  const partFills = open?.fills.join();
+  // with the issues model on, a district's tip says who lives in it
+  const comps = useMemo(() => {
+    const got = settings.advanced && ownDistricts && opened?.planKey ? sim.planByKey(opened.planKey) : null;
+    const plan = planOf(opened), units = got?.units ?? (sel ? getUnits(sel) : undefined);
+    return settings.advanced && ownDistricts && plan && units && plan.unit.every((u) => u < units.n) ? sim.planComps(plan, units) : null;
+  }, [settings.advanced, ownDistricts, opened, sel]);
+  const seatFills = useMemo(() => JSON.stringify(seats.map((x) => x.e.districts!.map((d) => [d.winner, Math.round(d.margin * 500)]))), [seats]);
   const otherList = useMemo(() => ({ list: feats.filter((f) => !onMap(String(f.properties?.abbr))) }), [feats, onMap]);
   const shown = useMemo(() => ({ list: mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))) }), [mine, land]);
   // the land, for the coasts: what is drawn (an edited map's states as their counties and precincts
@@ -638,7 +628,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // see-through: the page shows through the sea and the globe (not in the editor or a picker)
   const clear = usePrefs().clearMap === true && canSeeThrough(th) && !pickMode && !editMap;
-  const content = useMemo(() => ({}), [clear, colours, th, settings, eff, otherLand, otherList, shown, land, detail, districts, districtFills, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
+  const content = useMemo(() => ({}), [clear, colours, th, settings, eff, otherLand, otherList, shown, land, open?.feats, partFills, districts, districtFills, seats, seatFills, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
   const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
   const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
   const growCanvas = useRef<HTMLCanvasElement | null>(null);
@@ -732,7 +722,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     };
     const vkey = `${mode}|${v.k}|${v.rot[0]}|${v.rot[1]}|${v.dx}|${v.dy}|${W}x${H}`;
     if (land && !moving && (hl.current?.key !== vkey || hl.current.land !== land)) hl.current = traceHolders(land, proj, P, ox, oy, vkey, full);
-    if (districts && !moving && (dl.current?.key !== vkey || dl.current.land !== districts)) dl.current = traceHolders(districts, proj, P, ox, oy, vkey, full);
+    if (districts && !moving && (dl.current?.key !== vkey || dl.current.land !== districts)) dl.current = traceHolders(districts, proj, P, ox, oy, vkey, full, 6);
     const dlines = districts && dl.current?.land === districts ? dl.current.lines : null;
     const lines = hl.current && hl.current.land === land ? hl.current.lines : null;
 
@@ -751,11 +741,21 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         pctx.setTransform(1, 0, 0, 1, 0, 0);
         pctx.clearRect(0, 0, W, H);
         pctx.setTransform(1, 0, 0, 1, ox, oy);
+        let held: PickItem["within"];
         pickItems.forEach((it, i) => {
           if (!seen(it.f)) return;
           pctx.fillStyle = encodeId(i);
+          if (it.within !== held) {
+            if (held) pctx.restore();
+            if (it.within) {
+              pctx.save();
+              pctx.clip(all(it.within));
+            }
+            held = it.within;
+          }
           pctx.fill(P(it.f));
         });
+        if (held) pctx.restore();
         PS.key = pkey;
         PS.items = pickItems;
         PS.img = null;
@@ -976,23 +976,52 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         b.fillStyle = paint(c, b);
         b.fill(p);
       }
-      // the open place's precincts (coloured by their district's winner), a path a colour
-      if (detail) {
+      // the real constituencies, each by its winner and margin
+      for (const x of seats) {
+        if (!x.within.some(seen)) continue;
         const byFill = new Map<string, Path2D>();
-        for (const d of detail.cells) {
-          const p = byFill.get(d.fill) ?? byFill.set(d.fill, new Path2D()).get(d.fill)!;
-          p.addPath(P(d.f));
+        x.land.feats.forEach((f, i) => {
+          const d = x.e.districts![i];
+          if (!seen(f)) return;
+          let c = d.winner >= 0 ? (marginShade(run.parties[d.winner], d.margin, th) as string) : th.map.fadedTile;
+          if (joined && x.e.id !== sel) c = fadeColor(c, th);
+          (byFill.get(c) ?? byFill.set(c, new Path2D()).get(c)!).addPath(P(f));
+        });
+        b.save();
+        b.clip(all(x.within));
+        for (const [c, p] of byFill) {
+          b.fillStyle = c;
+          b.fill(p);
         }
+        // the lines between them come in as the map gets closer: from far off they'd be all there was to see
+        const seen1 = Math.min(1, (ppd - 5) / 25);
+        if (seen1 > 0) {
+          b.strokeStyle = th.map.gap;
+          b.globalAlpha = 0.85 * seen1;
+          b.lineWidth = Math.max(0.35, Math.min(0.9, 0.1 * Math.sqrt(ppd)));
+          b.stroke(P(x.land.lines));
+          b.globalAlpha = 1;
+        }
+        b.restore();
+      }
+      // the open place's counties or precincts, a path a colour
+      if (open) {
+        const byFill = new Map<string, Path2D>();
+        open.feats.forEach((f, i) => {
+          if (!seen(f)) return;
+          const c = open.fills[i];
+          (byFill.get(c) ?? byFill.set(c, new Path2D()).get(c)!).addPath(P(f));
+        });
         for (const [fillC, p] of byFill) {
           b.fillStyle = fillC;
           b.fill(p);
         }
       }
-      // the open joined-up place's districts, each by its winner and margin
-      const opened = districts && sel ? byId.get(sel)?.districts : null;
-      if (districts && opened)
+      // the open place's districts, each by its winner and margin
+      const drawn = districts ? opened?.districts : null;
+      if (districts && drawn)
         districts.ids.forEach((id, i) => {
-          const d = opened[Number(id)];
+          const d = drawn[Number(id)];
           if (!d || !seen(districts.feats[i])) return;
           b.fillStyle = d.winner >= 0 ? (marginShade(run.parties[d.winner], d.margin, th) as string) : th.map.fadedTile;
           b.fill(P(districts.feats[i]));
@@ -1072,7 +1101,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       if (districts) {
         // its districts' lines, under them a hairline round each county or region (none from far off:
         // the whole world's 20,000 would turn it black)
-        const faint = Math.min(0.35, (ppd - 4) / 20);
+        const faint = ownDistricts ? 0 : Math.min(0.35, (ppd - 4) / 20);
         if (faint > 0 && !moving) {
           b.strokeStyle = th.map.gap;
           b.globalAlpha = faint;
@@ -1089,14 +1118,16 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         }
       }
       // the open place's precinct and county lines
-      if (detail && detailSets) {
-        b.globalAlpha = 0.5;
-        b.lineWidth = 0.25;
-        b.stroke(all(detailSets.cells));
-        b.globalAlpha = 1;
+      if (open) {
+        if (open.kind === "precinct") {
+          b.globalAlpha = 0.5;
+          b.lineWidth = 0.25;
+          b.stroke(all(open.feats));
+          b.globalAlpha = 1;
+        }
         b.strokeStyle = inkA(th, 0.35);
         b.lineWidth = 0.7;
-        b.stroke(all(detailSets.lines));
+        b.stroke(all(open.lines));
       }
       // roads and places, from Natural Earth (the roads wait while a globe turns)
       const col = { ink: th.c.ink, halo: th.map.halo, dark: th.dark };
@@ -1139,15 +1170,37 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     if (!octx) return;
     octx.setTransform(1, 0, 0, 1, 0, 0);
     octx.clearRect(0, 0, ow, oh);
-    const hoverHolder = tip && land?.byId.has(tip.id) ? tip.id : null;
-    const hotDistrict = tip?.id.startsWith(DISTRICT) ? tip.id.slice(DISTRICT.length) : zoomed !== null ? String(zoomed) : null;
-    const outline = districts && hotDistrict !== null ? holderOutline(hotDistrict, dl.current, districts) : hoverHolder ? holderOutline(hoverHolder) : tip ? (pickItems.find((x) => x.id === tip.id)?.f ?? null) : null;
-    if (outline) {
+    // the place or part under the pointer (or in the panel's list), or the district zoomed to; and the
+    // part picked to be edited
+    const itemAt = (id: string) => {
+      const it = pickItems.find((x) => x.id === id);
+      return it && { f: it.f, within: it.within };
+    };
+    const districtLine = (n: number) => {
+      const f = districts && holderOutline(String(n), dl.current, districts);
+      return f ? { f, within: undefined } : itemAt(`${SEAT}${sel}:${n}`);
+    };
+    const line = (id: string) => {
+      if (id.startsWith(DISTRICT)) return districtLine(Number(id.slice(DISTRICT.length)));
+      const f = land?.byId.has(id) ? holderOutline(id) : null;
+      return f ? { f, within: undefined } : itemAt(id);
+    };
+    const partAt = (kind: string, n: number) => (open?.kind === kind ? open.ns.indexOf(n) : -1);
+    const pickedPart = picked && picked.kind !== "state" ? partAt(picked.kind, picked.n) : -1;
+    for (const l of [
+      tip ? line(tip.id) : hoverN !== null ? districtLine(hoverN) : zoomed !== null ? districtLine(zoomed) : undefined,
+      pickedPart >= 0 ? itemAt(`${PART}${pickedPart}`) : picked?.kind === "district" && parts === "districts" ? districtLine(picked.n) : undefined,
+    ]) {
+      if (!l) continue;
+      octx.save();
       octx.setTransform(full, 0, 0, full, full * ox, full * oy);
       octx.lineJoin = "miter";
       octx.strokeStyle = th.c.ink;
       octx.lineWidth = 2;
-      octx.stroke(P(outline));
+      // (a constituency's outline runs out over the sea: only its part on land is drawn)
+      if (l.within) octx.clip(all(l.within));
+      octx.stroke(P(l.f));
+      octx.restore();
     }
   };
   // the frame draws with this render's values, even when it was asked for by an earlier render (a
@@ -1181,14 +1234,56 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const b = cv.current!.getBoundingClientRect();
     return [e.clientX - b.left, e.clientY - b.top] as const;
   };
+  /** the open place's district picked by an id, or null */
+  const districtOf = (id: string | undefined): number | null => {
+    if (!id) return null;
+    if (id.startsWith(DISTRICT)) return Number(id.slice(DISTRICT.length));
+    const seat = seatAt(id);
+    return seat && seat[0] === sel ? seat[1] : null;
+  };
+  // the district under the pointer is marked in the panel's list too
+  const under = districtOf(tip?.id);
+  const marked = useRef(false);
+  useEffect(() => {
+    if (under === null && !marked.current) return;
+    marked.current = under !== null;
+    setUi({ hover: under });
+  }, [under]);
+  // two fingers: the map zooms by how far apart they are, and moves with the point between them
+  const fingers = useRef(new Map<number, [number, number]>());
+  const pinch = useRef<{ d: number; x: number; y: number } | null>(null);
+  const spread = () => {
+    const [a, b] = [...fingers.current.values()];
+    return { d: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
+  };
   const onDown = (e: RPointerEvent) => {
     if (!view.current) return;
     (e.target as Element).setPointerCapture?.(e.pointerId);
+    fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (fingers.current.size === 2) {
+      pinch.current = spread();
+      drag.current = null;
+      setTip(null);
+      return;
+    }
+    if (fingers.current.size > 2) return;
     drag.current = { x: e.clientX, y: e.clientY, moved: false, rot: [...view.current.rot] as [number, number], dx: view.current.dx, dy: view.current.dy };
   };
   const onMove = (e: RPointerEvent) => {
     const d = drag.current;
     const v = view.current;
+    if (fingers.current.has(e.pointerId)) fingers.current.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch.current && v) {
+      const was = pinch.current, now = spread();
+      pinch.current = now;
+      if (mode !== "globe") {
+        v.dx += now.x - was.x;
+        v.dy += now.y - was.y;
+      }
+      const b = cv.current!.getBoundingClientRect();
+      zoomAt(now.d / was.d, now.x - b.left, now.y - b.top, true);
+      return;
+    }
     if (d && v) {
       const mx = e.clientX - d.x;
       const my = e.clientY - d.y;
@@ -1218,6 +1313,13 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     setTip((cur) => (id ? (cur?.id === id && Math.abs(cur.x - x) < 2 && Math.abs(cur.y - y) < 2 ? cur : { id, x, y }) : null));
   };
   const onUp = (e: RPointerEvent) => {
+    fingers.current.delete(e.pointerId);
+    if (pinch.current) {
+      // (the finger still down doesn't drag the map on: the next touch does)
+      if (fingers.current.size < 2) pinch.current = null;
+      schedule();
+      return;
+    }
     const d = drag.current;
     drag.current = null;
     // the edited states' lines are left out while the map moves
@@ -1227,9 +1329,24 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       const id = idAt(x, y);
       if (id) {
         uiSound("click");
-        if (id.startsWith(DISTRICT)) {
-          const d = Number(id.slice(DISTRICT.length));
-          setUi({ zoomed: zoomed === d ? null : d });
+        // (what's under the pointer changes as the map moves to the place)
+        if (!pickMode && !onPlace && !adding && !selecting) setTip(null);
+        const n = districtOf(id);
+        const part = id.startsWith(PART) && open ? open.ns[Number(id.slice(PART.length))] : null;
+        if (n !== null || part !== null) {
+          // the open place's own parts: picked to be edited, or a district zoomed to (and back)
+          const kind = n !== null ? "district" : open!.kind;
+          if (selecting === kind) setUi({ focus: { kind, n: n ?? part! } });
+          else if (n !== null) setUi({ zoomed: zoomed === n ? null : n });
+        } else if (selecting === "state" && !adding) {
+          const place = seatAt(id)?.[0] ?? (byId.has(id) ? id : holderOf(id));
+          setUi({ zoomed: null, hover: null, focus: { kind: "state", n: 0 }, selecting: null });
+          if (place) select(place);
+        } else if (seatAt(id)) {
+          // its place's page, zoomed to it
+          const [place, seat] = seatAt(id)!;
+          openDistrict(place, seat);
+          select(place);
         } else if (pickMode) pickMode.toggle(id, e.shiftKey || e.altKey);
         else if (adding && !onMap(id)) addLand(id, e.shiftKey || e.altKey);
         else if (onPlace) onPlace(id, e.shiftKey || e.altKey);
@@ -1304,29 +1421,49 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [full]);
 
+  /** a county's, precinct's or district's first three parties (with their votes, once counted) */
+  const topThree = (shares: ArrayLike<number>, votes?: ArrayLike<number> | null) =>
+    Array.from(shares, (v, j) => [v, j])
+      .sort((x, y) => y[0] - x[0])
+      .slice(0, 3)
+      .filter(([v]) => v > 0)
+      .map(([v, j]) => (
+        <span key={j} className="tip-row">
+          <i style={{ background: colorOf(run.parties[j], th.dark) }} />
+          {run.parties[j].short}
+          {votes ? ` ${fmt(votes[j])}` : ""} <em>{pct(v * 100)}</em>
+        </span>
+      ));
   const tipBody = (id: string): ReactNode => {
-    if (id.startsWith(DISTRICT)) {
-      const n = Number(id.slice(DISTRICT.length));
-      const of = sel ? byId.get(sel) : undefined;
-      const d = of?.districts?.[n];
+    const own = districtOf(id);
+    const seat: [string, number] | null = own !== null && sel ? [sel, own] : seatAt(id);
+    if (seat) {
+      const of = byId.get(seat[0]);
+      const d = of?.districts?.[seat[1]];
       if (!of || !d) return null;
       return (
         <>
-          <b>{placeName(of.id, of.name)}</b>
-          <span className="tip-sub">{seatName(of, n) ?? t("sp.districtOf", { n: n + 1, m: of.districts!.length })}</span>
-          {d.shares
-            .map((v, j) => [v, j])
-            .sort((x, y) => y[0] - x[0])
-            .slice(0, 3)
-            .filter(([v]) => v > 0)
-            .map(([v, j]) => (
-              <span key={j} className="tip-row">
-                <i style={{ background: colorOf(run.parties[j], th.dark) }} />
-                {run.parties[j].short} {pct(v * 100)}
-              </span>
-            ))}
+          <b>{seatName(of, seat[1]) ?? t("sp.districtOf", { n: seat[1] + 1, m: of.districts!.length })}</b>
+          <span className="tip-sub">{placeName(of.id, of.name)}</span>
+          {topThree(d.shares, d.votes)}
+          {own !== null && comps && <Makeup comp={comps.subarray(own * NCAT, own * NCAT + NCAT)} />}
+          {!selected && <span className="tip-hint">{t("gm.clickOpen")}</span>}
         </>
       );
+    }
+    if (id.startsWith(PART)) {
+      const x = open?.info(Number(id.slice(PART.length)));
+      return x ? (
+        <>
+          <b>{x.name}</b>
+          {x.sub && <span className="tip-sub">{x.sub}</span>}
+          {x.place && <span>{x.place}</span>}
+          {x.pop > 0 && <span>{t("gm.people", { n: x.pop })}</span>}
+          {x.cast !== null && <span>{t("gm.ballots", { n: Math.round(x.cast) })}</span>}
+          {topThree(x.shares, x.cast !== null ? Array.from(x.shares, (v) => Math.round(v * x.cast!)) : null)}
+          {x.people && <Makeup comp={x.people} />}
+        </>
+      ) : null;
     }
     const e = byId.get(holderOf(id));
     const name = placeName(id, NAMES.get(id) ?? id);
@@ -1381,7 +1518,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={() => (drag.current = null)}
+        onPointerCancel={(e) => {
+          fingers.current.delete(e.pointerId);
+          pinch.current = null;
+          drag.current = null;
+        }}
         onPointerLeave={() => setTip(null)}
         onDoubleClick={(e) => {
           const [x, y] = local(e as unknown as RPointerEvent);

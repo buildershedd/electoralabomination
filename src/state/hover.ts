@@ -42,3 +42,15 @@ export function useUi<T>(pick: (u: MapUi) => T): T {
 }
 /** Read the map state outside React (keyboard shortcuts). */
 export const getUi = () => ui;
+
+// a place opened at one of its districts (a constituency clicked on the whole country's map): opening a place
+// clears the zoom, then takes this up
+let openAt: { place: string; district: number } | null = null;
+export const openDistrict = (place: string, district: number) => void (openAt = { place, district });
+/** for the place just opened (or null, back to the whole map): the district to zoom to */
+export function placeOpened(place: string | null): void {
+  const at = openAt?.place === place ? openAt.district : null;
+  openAt = null;
+  // (a county or precinct picked in the place before is not one of this place's)
+  setUi({ zoomed: at, hover: null, ...(ui.focus && ui.focus.kind !== "state" ? { focus: null } : {}), ...(at === null ? {} : { view: "districts" as const }) });
+}

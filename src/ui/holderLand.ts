@@ -17,7 +17,7 @@ export interface PrecinctSource {
 const USA_PROJ = geoAlbersUsa().scale(1300).translate([487.5, 305]);
 const usInv = (x: number, y: number) => USA_PROJ.invert!([x, y]) as [number, number] | null;
 /** A polygon in map units to longitude and latitude, wound for d3 (outside clockwise, holes the other way). */
-function llPoly(poly: readonly (readonly number[])[][]): number[][][] | null {
+export function llPoly(poly: readonly (readonly number[])[][]): number[][][] | null {
   const out: number[][][] = [];
   for (let j = 0; j < poly.length; j++) {
     const pts: number[][] = [];
@@ -45,7 +45,8 @@ export function countyPolys(geo: GeoData): number[][][][][] {
   return polys;
 }
 const precinctLL = new Map<string, Map<number, number[][][][]>>();
-function precinctPolys(home: string, gi: number, all: readonly (readonly (readonly (readonly number[])[])[])[][]): number[][][][] {
+/** a US precinct shape's polygons in longitude and latitude (`gi` in its state's shapes, `all`) */
+export function precinctPolys(home: string, gi: number, all: readonly (readonly (readonly (readonly number[])[])[])[][]): number[][][][] {
   const m = precinctLL.get(home) ?? precinctLL.set(home, new Map()).get(home)!;
   const hit = m.get(gi);
   if (hit) return hit;

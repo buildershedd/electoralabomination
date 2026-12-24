@@ -106,6 +106,18 @@ export interface Piece {
   county: number;
 }
 
+/** Land split between districts: a cell round each of its precincts' centres (`idx`, the plan's own numbers),
+ *  cut to its outline, and the district each is in. */
+export function eachCell(outline: readonly Polygon[], [x0, y0, x1, y1]: readonly number[], plan: Plan, idx: readonly number[], out: (district: number, polys: Polygon[]) => void): void {
+  const vor = Delaunay.from(idx.map((i) => [plan.x[i], plan.y[i]] as [number, number])).voronoi([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
+  idx.forEach((pi, j) => {
+    const cell = vor.cellPolygon(j) as [number, number][] | null;
+    if (!cell) return;
+    const polys: Polygon[] = outline.map((poly) => poly.map((r) => clipRing(r, cell)).filter((r) => r.length >= 3)).filter((p) => p.length);
+    out(plan.district[pi], polys);
+  });
+}
+
 const pieceCache = new WeakMap<Plan, Piece[]>();
 /** Shapes for a plan: whole counties where a county sits in one district, Voronoi slices of the county otherwise. */
 const unitPieceCache = new WeakMap<Plan, Piece[]>();
@@ -153,18 +165,8 @@ export function planPieces(geo: GeoData, plan: Plan, unitShapes?: readonly Path2
       pieces.push({ path: paths[c], district: d0, county: c });
       continue;
     }
-    const k = geo.counties[c];
-    const [x0, y0, x1, y1] = k.bbox;
-    const vor = Delaunay.from(idx.map((i) => [plan.x[i], plan.y[i]] as [number, number])).voronoi([x0 - 1, y0 - 1, x1 + 1, y1 + 1]);
-    // merge cells of the same district within the county into one path
     const merged = new Map<number, Path2D>();
-    idx.forEach((pi, j) => {
-      const cell = vor.cellPolygon(j) as [number, number][] | null;
-      if (!cell) return;
-      const polys: Polygon[] = k.polys.map((poly) => poly.map((r) => clipRing(r, cell)).filter((r) => r.length >= 3)).filter((p) => p.length);
-      const d = plan.district[pi];
-      merged.set(d, polysPath(polys, merged.get(d)));
-    });
+    eachCell(geo.counties[c].polys, geo.counties[c].bbox, plan, idx, (d, polys) => merged.set(d, polysPath(polys, merged.get(d))));
     for (const [d, path] of merged) pieces.push({ path, district: d, county: c });
   }
   pieceCache.set(plan, pieces);
@@ -234,32 +236,6 @@ export function editedStateLines(geo: GeoData, stateOf: readonly (string | null)
   }
   borderLineCache = { geo, key: k, noAk, path };
   return path;
-}
-
-let seaCache: { geo: GeoData; key: string; noAk: boolean; out: { borders: Path2D; coast: Path2D } } | null = null;
-/** With land in no state drawn as water: the lines between states, and the coast, which runs round
- *  the land that is in a state (its edge with no-state land included). */
-export function seaLines(geo: GeoData, stateOf: readonly (string | null)[], key: string, noAk = false, split?: SplitLineData | null): { borders: Path2D; coast: Path2D } {
-  const k = `${key}|${split ? split.segs.length : -1}`;
-  if (seaCache && seaCache.geo === geo && seaCache.key === k && seaCache.noAk === noAk) return seaCache.out;
-  const topo = geo.topo as { objects: { counties: unknown } };
-  const idx = new Map(geo.counties.map((c, i) => [c.fips, i]));
-  const owner = (a: { id: string }) => stateOf[idx.get(a.id) ?? -1] ?? "";
-  const cut = (a: { id: string }) => !!split?.split.has(idx.get(a.id) ?? -1);
-  const ak = (a: { id: string }) => noAk && (a.id.startsWith("02") || a.id.startsWith("15"));
-  type A = { id: string };
-  const borders = linesPath(mesh(topo, topo.objects.counties, (a: A, b: A) => a !== b && !!owner(a) && !!owner(b) && owner(a) !== owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b)) as { coordinates: number[][][] });
-  const coast = linesPath(mesh(topo, topo.objects.counties, (a: A, b: A) => (a === b ? !!owner(a) && !ak(a) && !cut(a) : !owner(a) !== !owner(b) && !ak(a) && !ak(b) && !cut(a) && !cut(b))) as { coordinates: number[][][] });
-  split?.segs.forEach(([x1, y1, x2, y2], i) => {
-    const [s1, s2] = split.sides[i];
-    if (!s1 && !s2) return;
-    const p = s1 && s2 ? borders : coast;
-    p.moveTo(x1, y1);
-    p.lineTo(x2, y2);
-  });
-  const out = { borders, coast };
-  seaCache = { geo, key: k, noAk, out };
-  return out;
 }
 
 const ownedCache = new Map<string, { outline: Path2D; inner: Path2D }>();

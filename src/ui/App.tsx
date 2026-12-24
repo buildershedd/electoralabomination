@@ -5,9 +5,11 @@ import { countOn, workBehind } from "./background.ts";
 import MainMenu from "./MainMenu.tsx";
 import { Logo, TabIcon } from "./Logo.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
-import { districtsAvailable, type Layer } from "./GeoMap.tsx";
 import { useApp } from "../state/store.ts";
-import { setUi, useUi } from "../state/hover.ts";
+import { placeOpened, setUi, useUi } from "../state/hover.ts";
+import { shownParts } from "./openPlace.ts";
+import { PlaceTools } from "./PlaceTools.tsx";
+import { realSeats } from "./seatNames.ts";
 import { loadGeo } from "../state/geostore.ts";
 import { RunCtx, sim, type RunInfo } from "./context.ts";
 import type { RunResult } from "../engine/types.ts";
@@ -194,17 +196,13 @@ function MainPage() {
   useEffect(() => {
     if (liveNow && liveNow.t >= NIGHT_END) revealMystery(base.key);
   }, [liveNow, base.key]);
-  // the map shows states (the classic map had county and district layers too)
-  const layer = "states" as Layer;
   const selecting = useUi((u) => u.selecting);
   const selected = useApp((s) => s.selected);
   useEffect(() => wantFirst(selected), [selected]);
-  const stateView = useUi((u) => u.view);
-  const selHasDistricts = !!info.run.entities.find((e) => e.id === selected)?.districts;
+  // what the open place shows of itself (PlaceTools.tsx has the choice)
+  const stateView = shownParts(info.run.entities.find((e) => e.id === selected), useUi((u) => u.view), settings);
   const geoOk = g.status === "ready";
-  const canDistricts = districtsAvailable(info.run);
   const hasDistricts = info.run.entities.some((e) => e.districts);
-  const effLayer: Layer = layer === "districts" && !canDistricts ? "states" : layer;
   const mystery = useMystery();
   const hidden = settings.chamber === "president" && !info.live && hiddenFor(mystery, info.key);
   const th = useTheme();
@@ -216,17 +214,20 @@ function MainPage() {
   const top = ribbon || !!th.ballotTop;
   const racePills = !!th.moved?.includes("chamber");
   // a new state starts unzoomed, coloured by district
-  useEffect(() => setUi({ zoomed: null, hover: null }), [selected]);
+  useEffect(() => placeOpened(selected), [selected]);
 
 
   // flat or globe (3.6 had a classic map too; it's gone)
   const mapView = prefs.mapView === "globe" ? "globe" : "flat";
   // adding land: a click on land off the map puts it on (WorldCanvas)
   const [adding, setAdding] = useState(false);
+  // a country with its real constituencies: they can be shown on its map
+  const hasSeats = info.run.entities.some((e) => e.districts && realSeats(e));
   const mapJsx = (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
               <div className="map-tools">
+                {selected && geoOk && <PlaceTools />}
                 {!selected && geoOk && (
                   <div className="seg map-views" role="radiogroup" aria-label={t("view.label")}>
                     {(["flat", "globe"] as const).map((v) => (
@@ -243,6 +244,11 @@ function MainPage() {
                     <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
                       {t("view.otherLand")}
                     </button>
+                    {hasSeats && !selected && (
+                      <button type="button" className="chip" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
+                        {t("map.districts")}
+                      </button>
+                    )}
                     {canSeeThrough(th) && (
                       <button type="button" className="chip" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
                         {t("view.clear")}
@@ -252,15 +258,7 @@ function MainPage() {
                   </>
                 )}
                 {!selected && geoOk && (
-                  <button
-                    type="button"
-                    className={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state") ? "chip px-select on" : "chip px-select"}
-                    aria-pressed={selecting === (effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state")}
-                    onClick={() => {
-                      const kind = effLayer === "counties" ? "county" : effLayer === "districts" ? "district" : "state";
-                      setUi({ selecting: selecting === kind ? null : kind });
-                    }}
-                  >
+                  <button type="button" className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
                     {t("px.select")}
                   </button>
                 )}
@@ -287,15 +285,8 @@ function MainPage() {
               )}
               <p className="map-key">
                 {!selected
-                  ? t("key.world")
-                  : selected
-                  ? `${t(stateView === "counties" ? "key.selCounties" : selHasDistricts && stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(selHasDistricts && stateView === "districts" ? "key.navDistricts" : "key.nav")}`
-                  : effLayer === "states"
-                    ? t(settings.expanded ? "key.places" : "key.states")
-                    : effLayer === "counties"
-                      ? t("key.counties")
-                      : t("key.districts")}
-                {!selected && layer === "districts" && !canDistricts && " " + (hasDistricts ? t("key.noNational", { n: 5000 }) : t("key.noDistricts"))}
+                  ? `${t("key.world")}${hasSeats && prefs.seats !== false ? `. ${t("key.districts")}` : ""}`
+                  : `${t(stateView === "counties" ? "key.selCounties" : stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(stateView === "districts" ? "key.navDistricts" : "key.nav")}`}
               </p>
             </div>
             <StatePanel />

@@ -11,8 +11,9 @@ import { featureName } from "../i18n/gazetteer.ts";
 import { MapRefToggles } from "./mapref.tsx";
 import { ENTITIES } from "../data/base.ts";
 import { RunCtx, sim } from "./context.ts";
-import GeoMap, { allCountyResults, kindLabel, rollAbs, rollShares } from "./GeoMap.tsx";
+import { allCountyResults, kindLabel, rollAbs, rollShares } from "./GeoMap.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
+import { PlaceTools } from "./PlaceTools.tsx";
 import { joinedPlaces } from "./joinedLand.ts";
 import StatePanel from "./StatePanel.tsx";
 import { SeatBar } from "./Summary.tsx";
@@ -222,7 +223,8 @@ export default function StatePage() {
     <div className={`state-page open-${th.open}`} key={key} style={{ ["--pc" as string]: pc }}>
       <header className="page-head">
         <button type="button" className="page-back" onClick={back}>
-          ‹ {district ? t("gm.backTo", { name: e.name }) : t(settings.expanded ? "gm.backWhole" : "gm.backUS")}
+          <span className="pb-mark" aria-hidden="true">‹ </span>
+          {district ? t("gm.backTo", { name: e.name }) : t(settings.expanded ? "gm.backWhole" : "gm.backUS")}
         </button>
         <h2>{title}</h2>
         <nav className="page-crumbs" aria-label={t("page.crumbs")}>
@@ -256,8 +258,11 @@ export default function StatePage() {
           </section>
         </div>
         <div className="page-map">
-          <MapRefToggles />
-          {joined ? <WorldCanvas mode={prefs.mapView === "globe" ? "globe" : "flat"} /> : <GeoMap layer="states" />}
+          <div className="map-tools">
+            <PlaceTools back={false} />
+            <MapRefToggles />
+          </div>
+          <WorldCanvas mode={prefs.mapView === "globe" ? "globe" : "flat"} />
         </div>
       </div>
       <StatePanel />

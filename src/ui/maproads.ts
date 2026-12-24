@@ -119,43 +119,6 @@ export function roadStrokes(runs: number[][], types?: number[]): Stroke[] {
   return out;
 }
 
-/**
- * Add a line to a path as a smooth curve: through the midpoints of its segments, with each
- * vertex as the control point, so simplified roads have no corners when zoomed in.
- * `at` maps a point in map tenths to map units (the Alaska inset moves its points);
- * a jump longer than `gap` map units starts a new line.
- */
-export function addSmooth(path: Path2D, pts: number[], at: (x: number, y: number) => [number, number, boolean], gap = 80) {
-  let run: [number, number][] = [];
-  let prevAk = false;
-  const flush = () => {
-    if (run.length < 2) {
-      run = [];
-      return;
-    }
-    path.moveTo(run[0][0], run[0][1]);
-    if (run.length === 2) path.lineTo(run[1][0], run[1][1]);
-    else {
-      for (let i = 1; i < run.length - 1; i++) {
-        const [x, y] = run[i];
-        const [nx, ny] = run[i + 1];
-        path.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
-      }
-      const last = run[run.length - 1];
-      path.lineTo(last[0], last[1]);
-    }
-    run = [];
-  };
-  for (let i = 0; i + 1 < pts.length; i += 2) {
-    const [x, y, ak] = at(pts[i] / 10, pts[i + 1] / 10);
-    const p = run[run.length - 1];
-    if (p && (ak !== prevAk || Math.hypot(x - p[0], y - p[1]) > gap)) flush();
-    run.push([x, y]);
-    prevAk = ak;
-  }
-  flush();
-}
-
 /** A place's tier for its symbol and label size: 0 the largest cities … 2 the smaller ones; towns are 3. */
 export function cityTier(rank: number, count: number, pop?: number): 0 | 1 | 2 {
   if (pop !== undefined && pop > 0) return pop >= 1500 ? 0 : pop >= 500 ? 1 : 2;
