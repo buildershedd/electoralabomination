@@ -3,6 +3,17 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-24 — Claude: 3.8
+
+- The owner asked for the real constituencies of Britain, Germany, Japan and South Korea on the main map and in the infobox, some bug fixes, and that as **3.8**; then the native Mac build, and a Liquid Glass icon for macOS. Versions are bumped everywhere (npm and Electron 3.8.0, Android 3.8 / versionCode 32, `RELEASE_VERSION` 3.8, native Mac build 29). The website and the artifact have it. Packaging is left to Grok (see the chat).
+- **Constituencies**: outlines are `public/w/seats-{uk,de,jp,kr}.json` (`tools/gen-seats/`), read by `src/engine/realSeats.ts` for the web and the Mac app. `WorldCanvas` draws them (`src/ui/seatLand.ts`), View's Districts chip turns them off, the infobox's `WorldInfoMap` splits by them.
+- **An open place on the main map**: `src/ui/openPlace.ts` works out what it shows (districts, counties, precincts). In the eight themes that open a place on the main map, its districts were missing and Select did nothing since the Classic map was removed; both are back. Two fingers zoom on a touch screen. The Classic map's components are gone.
+- Also: Terminal's ASCII map covers every country; 2008's and 2012's House follow their own districts' votes (`h/2008-cd.json`, `h/2012-cd.json`, `src/engine/pastUnits.ts`), 244 to 191 and 211 to 224; the divergence panel and the ballot-places picker are translated; opening England on a slow phone takes a third of the time.
+- **Reset all** kept the map, edited borders, decade, template and mood: fixed (`resetAll` in store.ts; the Mac's New Scenario is the same function).
+- **Native Mac app**: constituencies on the map, in the infobox and on election night (`seatResults`, `seatLand`), Japan and South Korea on the maps list, and those two windows draw the map in play where they always drew the US. The candidates' sliders, the mood and the Roman numerals switch are compiled now and checked on the Mac.
+- **Icon**: `mac/ElectoralAbomination/Resources/AppIcon.icon` (Icon Composer). The 3.8 .dmg has the drawn picture of it, not the live one that follows dark and tinted: `actool` failed because that Mac's Xcode 27.1 hasn't been opened since it was updated. Once it has, `build.sh` picks the live icon up by itself.
+- Still open: 33 of 103 portraits are missing. 250 tests pass.
+
 ## 2026-12-23 — Claude: the infobox's maps
 
 - The owner asked for district borders on the infobox's maps, which drew every county and precinct piece of a split state instead. `src/ui/infoMaps.ts` paints a place by district and draws only `districtLines` (the Mac app's); both American maps use it, so an edited map and a government template on the US show their districts too, where they showed whole states.
