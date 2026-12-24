@@ -128,6 +128,7 @@ export const isLatin = () => L.id === "la";
 /** Compare two names in the current language's alphabetical order. */
 export const compareNames = (a: string, b: string) => a.localeCompare(b, L.locale);
 
+const YEAR_VARS = new Set(["y", "year", "census"]);
 /** Translate a key. Numbers in vars are formatted for the language; {n} also picks the plural form. */
 export function t(key: Key, vars?: Vars): string {
   const m = (cat[key] ?? en[key]) as Msg;
@@ -138,7 +139,12 @@ export function t(key: Key, vars?: Vars): string {
     const form = plurals.select(n) as keyof Plural;
     s = (n === 0 && m.zero) || m[form] || m.other;
   }
-  if (vars) s = s.replace(/\{(\w+)\}/g, (all, k: string) => (vars[k] === undefined ? all : typeof vars[k] === "number" ? fmt(vars[k] as number) : String(vars[k])));
+  if (vars) s = s.replace(/\{(\w+)\}/g, (all, k: string) => {
+    const v = vars[k];
+    // a year comes as text, so no language groups its digits; Latin still writes it in its own numerals
+    const year = L.id === "la" && typeof v === "string" && YEAR_VARS.has(k) && /^[12]\d{3}$/.test(v);
+    return v === undefined ? all : typeof v === "number" || year ? fmt(Number(v)) : String(v);
+  });
   return latinInscription() ? latinStyle(s) : s;
 }
 /** A translation without the Latin inscription style, for text people edit (a party's name in its field). */

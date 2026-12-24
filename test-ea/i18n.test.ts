@@ -246,3 +246,12 @@ test("every place on the map has a Latin and an Old English name", () => {
   assert.ok(ids.length > 700);
   for (const id of ids) for (const l of ["la", "oe"] as const) assert.ok(PLACE_NAMES[l]?.[id], `${l} ${id}`);
 });
+
+test("Latin writes years in its own numerals", () => {
+  setLang("la");
+  setScript({ inscription: false });
+  assert.equal(t("dec.label", { y: "1930" }), "Anni MCMXXX");
+  assert.match(t("eg.us", { year: "2012" }), /MMXII$/);
+  setScript({ inscription: true });
+  setLang("en");
+});
