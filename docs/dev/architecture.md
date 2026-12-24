@@ -56,8 +56,10 @@ server/, scripts/, public/__grok/  Grok platform pieces: never change these
    divisions (`xd/`), map references (`reference.json`). Components subscribe and redraw when data
    arrives.
 4. **The UI** (`ui/App.tsx`) lays out the ballot and results for the current theme. The map is a
-   canvas (`ui/MapView.tsx` for the camera, `ui/GeoMap.tsx` for the layers, `ui/mapdraw.ts` and
-   `ui/maproads.ts` for drawing) with id-raster picking for hover and click.
+   canvas (`ui/WorldCanvas.tsx`, flat or a globe, everything in longitude and latitude) with id-raster
+   picking for hover and click. What an open place shows comes from `ui/openPlace.ts` (its districts,
+   counties or precincts), `ui/joinedLand.ts` (a place joined from others) and `ui/seatLand.ts` (real
+   constituencies); `ui/GeoMap.tsx` and `ui/mapdraw.ts` hold the colouring and shapes the maps share.
 5. **Themes** (`theme/themes.ts`) set CSS variables and attributes on `<html>` (`data-theme`,
    `data-family`, `data-mode`, `data-kit`, `data-kin`), and the stylesheets do the rest.
 

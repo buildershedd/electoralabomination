@@ -4,15 +4,21 @@
 
 ## The national map
 
-The map colours every state (and, with Expanded America, every extra place on its inset) by its
-result. Scroll or pinch to zoom, drag to pan, and use the zoom buttons. Hovering shows a tooltip
-with the place's vote and seats.
+The map, laid flat or on a globe, colours every place by its result. Scroll or pinch to zoom, drag to
+pan, and use the zoom buttons. Hovering shows a tooltip with the place's vote and seats.
 
-The segmented buttons above an open state switch what is coloured:
+Britain, Germany, Japan and South Korea, under their own templates, are coloured by constituency, each
+with its own name and result; **Districts** above the map turns that off. Clicking a constituency opens
+its place, zoomed to it.
 
-- **Districts**: the state's districts, each in its winner's colour, shaded by margin.
-- **County results**: every county's vote.
+The segmented buttons above an open place switch what is coloured:
+
+- **Districts**: its districts, each in its winner's colour, shaded by margin. Click one to zoom to it,
+  and again to go back; the panel's list marks the one under the pointer, and the map the one in the list.
+- **County results**: every county's (or region's) vote.
 - **Precinct results**: every precinct's vote (about 164,000 precincts nationally).
+
+**Select** picks one of them on the map for the panel's sliders.
 
 **Cities**, **Towns** and **Roads** add map references (Natural Earth, public domain): roads by
 class with casing and widths that grow with zoom, cities as labelled dots sized by population with
@@ -54,5 +60,6 @@ infobox from the current results: the candidates or parties side by side with pi
 and popular votes, swing against 2024, a results map, and who held the office before and after. It
 can be copied as `{{Infobox election}}` wikitext. On a map of the United States, where
 districts elect somebody (the House, Maine and Nebraska's electors, every state under the district
-method) the map shows each district in its winner's colour with the lines between them; other countries
-are shown by nation, state or province.
+method) the map shows each district in its winner's colour with the lines between them, and so it does for the
+constituencies of Britain, Germany, Japan and South Korea; other countries are shown by nation, state or
+province.

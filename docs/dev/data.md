@@ -12,6 +12,8 @@
 | `xd/XX.json` | Expanded places' level-1 ("counties") and level-2 ("precincts") divisions, with names and shapes |
 | `m/`, `mb/` | Premade district plans; `mb/<group>.json` bundles them per House setting (served as `m/…`) |
 | `h/<year>.json` | Historic results for the decades and past elections |
+| `h/2008-cd.json`, `h/2012-cd.json` | How the real House districts of the year voted, which shapes their precincts (`engine/pastUnits.ts`, made by `tools/decades/cd-lean.ts`) |
+| `w/seats-uk.json`, `-de`, `-jp`, `-kr` | The real constituencies' outlines, as lines two of them share (made from the precincts by `tools/gen-seats/`) |
 | `reference.json` | Cities, towns and roads for the map (Natural Earth) |
 | `settle.json` | Rural, suburban or urban class of every voting unit (one letter each) |
 | `logos/` | Default party logos (`<id>.webp`, from Wikimedia Commons) |
@@ -22,8 +24,8 @@
 | `tty/` | Data for the TTY program |
 
 The big folders (`mb/`, `g/`, `p/`, `xd/`, `h/`) are also published to GitHub Pages
-(`buildershedd/electoralabomination-data`, under `v1/`), which the deployed site reads first. After
-changing them, run `node tools/publish-data.mjs`; bump `v1` (and `.env.production`) when a format
+(`buildershedd/electoralabomination-data`, under `v2/`), which the deployed site reads first. After
+changing them, run `node tools/publish-data.mjs`; bump `v2` (and `.env.production`) when a format
 changes.
 
 ## Sources
@@ -31,6 +33,8 @@ changes.
 - US Census Bureau: county shapes (us-atlas), 2020 population estimates base, the real
   congressional districts (cd119 and historic maps).
 - 2024 county presidential results: tonmcg's county-level results.
+- The presidential vote by congressional district in 2008 and 2012: the Almanac of American Politics, by
+  way of elliottmorris/politicaldata (MIT).
 - 2024 precinct results: The New York Times precinct map data (cite them if you publish).
 - 2026 House vote by state: The Green Papers (unofficial).
 - Expanded places: Elections Canada (2021 polling divisions and the 44th general election poll-by-poll
