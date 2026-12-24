@@ -13,7 +13,7 @@ const T = (x: Record<LangId, PartyTrio>) => x;
 const TR: Record<string, Record<LangId, PartyTrio>> = {
   "de-cdu": T({
     es: ["CDU/CSU", "Unión", "la Unión"], de: ["CDU/CSU", "Union", "die Union"], fr: ["CDU/CSU", "Union", "l’Union"], it: ["CDU/CSU", "Unione", "l’Unione"],
-    ru: ["ХДС/ХСС", "Сою́з", "Сою́з"], he: ["CDU/CSU", "האיחוד", "האיחוד"], la: ["CDU/CSU", "Unio", "Unio"], oe: ["CDU/CSU", "Ġeþoft", "sēo Ġeþoft"],
+    ru: ["ХДС/ХСС", "Сою́з", "Сою́з"], he: ["CDU/CSU", "האיחוד", "האיחוד"], la: ["CDU/CSU", "Unio", "Unio"], oe: ["CDU/CSU", "Geþoft", "sēo Geþoft"],
     ko: ["기민련/기사련", "기민", "기민련"], ja: ["CDU/CSU", "連合", "連合"], tl: ["CDU/CSU", "Unyon", "ang Unyon"], haw: ["CDU/CSU", "Hui", "ka Hui"], zh: ["基民盟/基社盟", "联盟", "联盟"],
     py: ["Jī mín méng / jī shè méng", "Liánméng", "Lián méng"], pt: ["CDU/CSU", "União", "a União"], nl: ["CDU/CSU", "Unie", "de Unie"], sco: ["CDU/CSU", "Union", "the Union"],
     chr: ["ᏥᏌᏱ ᎢᏧᎳ", "ᎢᏧᎳ", "Ꮎ ᎢᏧᎳ"],
@@ -21,7 +21,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "de-spd": T({
     es: ["Partido Socialdemócrata", "SPD", "los socialdemócratas"], de: ["Sozialdemokratische Partei Deutschlands", "SPD", "die Sozialdemokraten"], fr: ["Parti social-démocrate", "SPD", "les sociaux-démocrates"], it: ["Partito Socialdemocratico", "SPD", "i socialdemocratici"],
-    ru: ["Социал-демократи́ческая па́ртия", "SPD", "социал-демокра́ты"], he: ["המפלגה הסוציאל-דמוקרטית", "SPD", "הסוציאל-דמוקרטים"], la: ["Factio socialis democratica", "SPD", "Socialdemocratae"], oe: ["Folclic wealdendġeferrǣden", "SPD", "þā wealdendan"],
+    ru: ["Социал-демократи́ческая па́ртия", "SPD", "социал-демокра́ты"], he: ["המפלגה הסוציאל-דמוקרטית", "SPD", "הסוציאל-דמוקרטים"], la: ["Factio socialis democratica", "SPD", "Socialdemocratae"], oe: ["Folclic wealdendgeferrǣden", "SPD", "þā wealdendan"],
     ko: ["사회민주당", "SPD", "사민당"], ja: ["社会民主党", "SPD", "社民党"], tl: ["Partido Sosyal-Demokrata", "SPD", "ang mga sosyal-demokrata"], haw: ["ʻAoʻao Demokalaka Kaiāulu", "SPD", "nā demokalaka kaiāulu"], zh: ["社会民主党", "SPD", "社民党"],
     py: ["Shè huì mín zhǔ dǎng", "SPD", "Shè mín dǎng"], pt: ["Partido Social-Democrata", "SPD", "os social-democratas"], nl: ["Sociaaldemocratische Partij", "SPD", "de sociaaldemocraten"], sco: ["Social Democratic Pairty", "SPD", "the Social Democrats"],
     chr: ["ᎢᏧᎳ ᏴᏫ ᎤᎾᏙᏢᎯ", "SPD", "ᎢᏧᎳ ᎠᏂᏴᏫ"],
@@ -29,7 +29,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "de-afd": T({
     es: ["Alternativa para Alemania", "AfD"], de: ["Alternative für Deutschland", "AfD"], fr: ["Alternative pour l’Allemagne", "AfD"], it: ["Alternativa per la Germania", "AfD"],
-    ru: ["Альтернати́ва для Герма́нии", "AfD"], he: ["אלטרנטיבה לגרמניה", "AfD"], la: ["Optio pro Germania", "AfD"], oe: ["Ōþerweġ for Þēodlande", "AfD"],
+    ru: ["Альтернати́ва для Герма́нии", "AfD"], he: ["אלטרנטיבה לגרמניה", "AfD"], la: ["Optio pro Germania", "AfD"], oe: ["Ōþerweg for Germanian", "AfD"],
     ko: ["독일을 위한 대안", "AfD"], ja: ["ドイツのための選択肢", "AfD"], tl: ["Alternatibo para sa Alemanya", "AfD"], haw: ["Koho ʻē no Kelemānia", "AfD"], zh: ["德国选择党", "AfD"],
     py: ["Dé guó xuǎn zé dǎng", "AfD"], pt: ["Alternativa para a Alemanha", "AfD"], nl: ["Alternatief voor Duitsland", "AfD"], sco: ["Alternative for Duitsland", "AfD"],
     chr: ["ᏣᎹᏂ ᏐᎢ ᎢᎬᏱ", "AfD"],
@@ -37,7 +37,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "de-gru": T({
     es: ["Alianza 90/Los Verdes", "Verdes", "los verdes"], de: ["Bündnis 90/Die Grünen", "Grüne", "die Grünen"], fr: ["Alliance 90/Les Verts", "Verts", "les Verts"], it: ["Alleanza 90/I Verdi", "Verdi", "i Verdi"],
-    ru: ["Сою́з 90/«Зелёные»", "Зелёные", "«Зелёные»"], he: ["ברית 90/הירוקים", "ירוקים", "הירוקים"], la: ["Foedus XC et Virides", "Virides", "Virides"], oe: ["Ġeþoft 90 and þā Grēnan", "Grēne", "þā Grēnan"],
+    ru: ["Сою́з 90/«Зелёные»", "Зелёные", "«Зелёные»"], he: ["ברית 90/הירוקים", "ירוקים", "הירוקים"], la: ["Foedus XC et Virides", "Virides", "Virides"], oe: ["Geþoft 90 and þā Grēnan", "Grēne", "þā Grēnan"],
     ko: ["동맹 90/녹색당", "녹색", "녹색당"], ja: ["同盟90/緑の党", "緑", "緑の党"], tl: ["Alyansa 90/Ang mga Berde", "Berde", "ang mga berde"], haw: ["Hui 90 a me nā ʻŌmaʻomaʻo", "ʻŌmaʻo", "nā ʻōmaʻomaʻo"], zh: ["联盟90/绿党", "绿党", "绿党"],
     py: ["Lián méng 90/ lǜ dǎng", "Lǜdǎng", "Lǜ dǎng"], pt: ["Aliança 90/Os Verdes", "Verdes", "os verdes"], nl: ["Alliantie 90/De Groenen", "Groen", "de Groenen"], sco: ["Allyance 90/The Greens", "Green", "the Greens"],
     chr: ["ᏐᏁᎳᏍᎪᎯ ᎢᏧᎳ ᎠᎴ ᎢᏤ ᎠᏂᏴᏫ", "ᎢᏤ", "ᎢᏤ ᎠᏂᏴᏫ"],
@@ -45,7 +45,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "de-lin": T({
     es: ["La Izquierda", "Izqda"], de: ["Die Linke", "Linke"], fr: ["La Gauche", "Gauche"], it: ["La Sinistra", "Sinistra"],
-    ru: ["Ле́вая", "Левая"], he: ["השמאל", "שמאל"], la: ["Sinistra", "Sinistra"], oe: ["sēo Winestre", "Winestre"],
+    ru: ["Ле́вая", "Левая"], he: ["השמאל", "שמאל"], la: ["Sinistra", "Sinistra"], oe: ["sēo Winstre", "Winstre"],
     ko: ["좌파당", "좌파"], ja: ["左翼党", "左翼"], tl: ["Ang Kaliwa", "Kaliwa"], haw: ["Ka Hema", "Hema"], zh: ["左翼党", "左翼"],
     py: ["Zuǒ yì dǎng", "Zuǒyì"], pt: ["A Esquerda", "Esquerda"], nl: ["De Linkse", "Links"], sco: ["The Left", "Left"],
     chr: ["ᎠᎦᏍᎦᏂ", "ᎠᎦᏍᎦᏂ"],
@@ -53,7 +53,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "de-bsw": T({
     es: ["Alianza Sahra Wagenknecht", "BSW"], de: ["Bündnis Sahra Wagenknecht", "BSW"], fr: ["Alliance Sahra Wagenknecht", "BSW"], it: ["Alleanza Sahra Wagenknecht", "BSW"],
-    ru: ["Алья́нс Са́ры Вагенкне́хт", "BSW"], he: ["ברית סארה וגנקנכט", "BSW"], la: ["Foedus Sahrae Wagenknecht", "BSW"], oe: ["Ġeþoft Sahran Wagenknecht", "BSW"],
+    ru: ["Алья́нс Са́ры Вагенкне́хт", "BSW"], he: ["ברית סארה וגנקנכט", "BSW"], la: ["Foedus Sahrae Wagenknecht", "BSW"], oe: ["Geþoft Sahran Wagenknecht", "BSW"],
     ko: ["자라 바겐크네히트 동맹", "BSW"], ja: ["ザーラ・ヴァーゲンクネヒト同盟", "BSW"], tl: ["Alyansa ni Sahra Wagenknecht", "BSW"], haw: ["Hui ʻo Sahra Wagenknecht", "BSW"], zh: ["莎拉·瓦根克内希特联盟", "BSW"],
     py: ["Shā lā · wǎ gēn kè nèi xī tè lián méng", "BSW"], pt: ["Aliança Sahra Wagenknecht", "BSW"], nl: ["Alliantie Sahra Wagenknecht", "BSW"], sco: ["Sahra Wagenknecht Allyance", "BSW"],
     chr: ["ᏌᎭᎳ ᏩᎨᏂᎨᏁᏥ ᎢᏧᎳ", "BSW"],
@@ -61,7 +61,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "de-fdp": T({
     es: ["Partido Democrático Libre", "FDP", "los demócratas libres"], de: ["Freie Demokratische Partei", "FDP", "die Freien Demokraten"], fr: ["Parti libéral-démocrate", "FDP", "les libéraux-démocrates"], it: ["Partito Liberale Democratico", "FDP", "i liberaldemocratici"],
-    ru: ["Свобо́дная демократи́ческая па́ртия", "FDP", "свобо́дные демокра́ты"], he: ["המפלגה הדמוקרטית החופשית", "FDP", "הדמוקרטים החופשיים"], la: ["Factio democratica libera", "FDP", "Democratici liberi"], oe: ["Frēo folcwealdendġeferrǣden", "FDP", "þā frēowan"],
+    ru: ["Свобо́дная демократи́ческая па́ртия", "FDP", "свобо́дные демокра́ты"], he: ["המפלגה הדמוקרטית החופשית", "FDP", "הדמוקרטים החופשיים"], la: ["Factio democratica libera", "FDP", "Democratici liberi"], oe: ["Frēo folcwealdendgeferrǣden", "FDP", "þā frēowan"],
     ko: ["자유민주당", "FDP", "자민당"], ja: ["自由民主党（ドイツ）", "FDP", "自由民主党"], tl: ["Malayang Partido Demokrata", "FDP", "ang malayang demokrata"], haw: ["ʻAoʻao Demokalaka Kūʻokoʻa", "FDP", "nā demokalaka kūʻokoʻa"], zh: ["德国自由民主党", "FDP", "自民党"],
     py: ["Dé guó zì yóu mín zhǔ dǎng", "FDP", "Zì mín dǎng"], pt: ["Partido Democrático Liberal", "FDP", "os democratas livres"], nl: ["Vrije Democratische Partij", "FDP", "de vrije democraten"], sco: ["Free Democratic Pairty", "FDP", "the Free Democrats"],
     chr: ["ᎤᏓᏅᏛ ᏴᏫ ᎤᎾᏙᏢᎯ", "FDP", "ᎤᏓᏅᏛ ᎠᏂᏴᏫ"],
@@ -85,7 +85,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "uk-con": T({
     es: ["Conservador", "Con", "los conservadores"], de: ["Konservative", "Con", "die Konservativen"], fr: ["Parti conservateur", "Con", "les conservateurs"], it: ["Conservatore", "Con", "i conservatori"],
-    ru: ["Консервати́вная па́ртия", "Con", "консерва́торы"], he: ["המפלגה השמרנית", "Con", "השמרנים"], la: ["Factio conservativa", "Con", "Conservativi"], oe: ["Healdendġeferrǣden", "Con", "þā healdendan"],
+    ru: ["Консервати́вная па́ртия", "Con", "консерва́торы"], he: ["המפלגה השמרנית", "Con", "השמרנים"], la: ["Factio conservativa", "Con", "Conservativi"], oe: ["Healdendgeferrǣden", "Con", "þā healdendan"],
     ko: ["보수당", "Con", "보수당"], ja: ["保守党", "Con", "保守党"], tl: ["Konserbatibo", "Con", "ang mga konserbatibo"], haw: ["ʻAoʻao Mālama", "Con", "nā mālama"], zh: ["保守党", "Con", "保守党"],
     py: ["Bǎo shǒu dǎng", "Con", "Bǎo shǒu dǎng"], pt: ["Conservador", "Con", "os conservadores"], nl: ["Conservatief", "Con", "de conservatieven"], sco: ["Conservative", "Con", "the Conservatives"],
     chr: ["ᎠᎦᏴᎵ ᎤᎬᏩᎵ", "Con", "ᎠᎦᏴᎵ ᎠᏂᏴᏫ"],
@@ -93,7 +93,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "uk-ref": T({
     es: ["Reform UK", "Reform"], de: ["Reform UK", "Reform"], fr: ["Reform UK", "Reform"], it: ["Reform UK", "Reform"],
-    ru: ["«Рефо́рм UK»", "Reform"], he: ["רפורם בריטניה", "Reform"], la: ["Reformatio Britanniae", "Reform"], oe: ["Ednīwung Breten", "Reform"],
+    ru: ["«Рефо́рм UK»", "Reform"], he: ["רפורם בריטניה", "Reform"], la: ["Reformatio Britanniae", "Reform"], oe: ["Ednīwung Brytene", "Reform"],
     ko: ["리폼 UK", "Reform"], ja: ["リフォームUK", "Reform"], tl: ["Reform UK", "Reform"], haw: ["Hoʻoponopono UK", "Reform"], zh: ["英国改革党", "Reform"],
     py: ["Yīng guó gǎi gé dǎng", "Reform"], pt: ["Reforma Reino Unido", "Reforma"], nl: ["Reform UK", "Reform"], sco: ["Reform UK", "Reform"],
     chr: ["ᎢᏤᎠᏁᎸ ᏳᎨ", "ᎢᏤᎢᏳ"],
@@ -109,7 +109,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "uk-grn": T({
     es: ["Partido Verde", "Verde", "los verdes"], de: ["Grüne", "Grün", "die Grünen"], fr: ["Parti vert", "Vert", "les Verts"], it: ["Partito Verde", "Verdi", "i Verdi"],
-    ru: ["Па́ртия зелёных", "Зелёные", "зелёные"], he: ["המפלגה הירוקה", "ירוק", "הירוקים"], la: ["Factio viridis", "Viridis", "Virides"], oe: ["Grēne ġeferrǣden", "Grēne", "þā Grēnan"],
+    ru: ["Па́ртия зелёных", "Зелёные", "зелёные"], he: ["המפלגה הירוקה", "ירוק", "הירוקים"], la: ["Factio viridis", "Viridis", "Virides"], oe: ["Grēne geferrǣden", "Grēne", "þā Grēnan"],
     ko: ["녹색당", "녹색", "녹색당"], ja: ["緑の党", "緑", "緑の党"], tl: ["Partido Berde", "Berde", "ang mga berde"], haw: ["ʻAoʻao ʻŌmaʻomaʻo", "ʻŌmaʻo", "nā ʻōmaʻomaʻo"], zh: ["绿党", "绿党", "绿党"],
     py: ["Lǜ dǎng", "Lǜdǎng", "Lǜ dǎng"], pt: ["Partido Verde", "Verde", "os verdes"], nl: ["Groene Partij", "Groen", "de Groenen"], sco: ["Green Pairty", "Green", "the Greens"],
     chr: ["ᎢᏤ ᎤᎾᏙᏢᎯ", "ᎢᏤ", "ᎢᏤ ᎠᏂᏴᏫ"],
@@ -117,7 +117,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "uk-snp": T({
     es: ["Partido Nacional Escocés", "SNP"], de: ["Schottische Nationalpartei", "SNP"], fr: ["Parti national écossais", "SNP"], it: ["Partito Nazionale Scozzese", "SNP"],
-    ru: ["Шотла́ндская национа́льная па́ртия", "SNP"], he: ["המפלגה הלאומית הסקוטית", "SNP"], la: ["Factio nationalis Scotica", "SNP"], oe: ["Scyttisc þēodġeferrǣden", "SNP"],
+    ru: ["Шотла́ндская национа́льная па́ртия", "SNP"], he: ["המפלגה הלאומית הסקוטית", "SNP"], la: ["Factio nationalis Scotica", "SNP"], oe: ["Scyttisc þēodgeferrǣden", "SNP"],
     ko: ["스코틀랜드 국민당", "SNP"], ja: ["スコットランド国民党", "SNP"], tl: ["Partido Nasyonal ng Eskosya", "SNP"], haw: ["ʻAoʻao Lāhui o Kekokia", "SNP"], zh: ["苏格兰民族党", "SNP"],
     py: ["Sū gé lán mín zú dǎng", "SNP"], pt: ["Partido Nacional Escocês", "SNP"], nl: ["Schotse Nationale Partij", "SNP"], sco: ["Scots Naitional Pairty", "SNP"],
     chr: ["ᏍᎪᏘᎳᏂᏗ ᎠᏰᎵ ᎤᎾᏙᏢᎯ", "SNP"],
@@ -125,7 +125,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "uk-pc": T({
     es: ["Plaid Cymru", "PC"], de: ["Plaid Cymru", "PC"], fr: ["Plaid Cymru", "PC"], it: ["Plaid Cymru", "PC"],
-    ru: ["Плайд Ка́мри", "PC"], he: ["פלייד קמרי", "PC"], la: ["Factio Cambriae", "PC"], oe: ["Wēalisc ġeferrǣden", "PC"],
+    ru: ["Плайд Ка́мри", "PC"], he: ["פלייד קמרי", "PC"], la: ["Factio Cambriae", "PC"], oe: ["Wēalisc geferrǣden", "PC"],
     ko: ["플라이드 컴리", "PC"], ja: ["プライド・カムリ", "PC"], tl: ["Plaid Cymru", "PC"], haw: ["Plaid Cymru", "PC"], zh: ["威尔士党", "PC"],
     py: ["Wēi ěr shì dǎng", "PC"], pt: ["Plaid Cymru", "PC"], nl: ["Plaid Cymru", "PC"], sco: ["Plaid Cymru", "PC"],
     chr: ["ᏪᎵᏍ ᎤᎾᏙᏢᎯ", "PC"],
@@ -133,7 +133,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "uk-dup": T({
     es: ["Partido Unionista Democrático", "DUP"], de: ["Demokratische Unionisten", "DUP"], fr: ["Parti unioniste démocrate", "DUP"], it: ["Partito Unionista Democratico", "DUP"],
-    ru: ["Демократи́ческая юниони́стская па́ртия", "DUP"], he: ["המפלגה היוניוניסטית הדמוקרטית", "DUP"], la: ["Factio unionis democratica", "DUP"], oe: ["Folcwealdendlic ġeānlǣhtend", "DUP"],
+    ru: ["Демократи́ческая юниони́стская па́ртия", "DUP"], he: ["המפלגה היוניוניסטית הדמוקרטית", "DUP"], la: ["Factio unionis democratica", "DUP"], oe: ["Folcwealdendlic geānlǣhtend", "DUP"],
     ko: ["민주연합당", "DUP"], ja: ["民主統一党", "DUP"], tl: ["Partido Demokratikong Unyonista", "DUP"], haw: ["ʻAoʻao Hui Demokalaka", "DUP"], zh: ["民主统一党", "DUP"],
     py: ["Mín zhǔ tǒng yī dǎng", "DUP"], pt: ["Partido Unionista Democrático", "DUP"], nl: ["Democratische Unionistische Partij", "DUP"], sco: ["Democratic Unionist Pairty", "DUP"],
     chr: ["ᏴᏫ ᎠᏯᏖᎾ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "DUP"],
@@ -141,7 +141,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "kr-dpk": T({
     es: ["Partido Democrático de Corea", "DPK", "los demócratas"], de: ["Demokratische Partei Koreas", "DPK", "die Demokraten"], fr: ["Parti démocrate de Corée", "DPK", "les démocrates"], it: ["Partito Democratico di Corea", "DPK", "i democratici"],
-    ru: ["Демократи́ческая па́ртия Коре́и", "DPK", "демокра́ты"], he: ["המפלגה הדמוקרטית של קוריאה", "DPK", "הדמוקרטים"], la: ["Factio democratica Coreae", "DPK", "Democratici"], oe: ["Folcwealdendġeferrǣden Corēan", "DPK", "þā wealdendan"],
+    ru: ["Демократи́ческая па́ртия Коре́и", "DPK", "демокра́ты"], he: ["המפלגה הדמוקרטית של קוריאה", "DPK", "הדמוקרטים"], la: ["Factio democratica Coreae", "DPK", "Democratici"], oe: ["Folcwealdendgeferrǣden Corean", "DPK", "þā wealdendan"],
     ko: ["더불어민주당", "민주", "민주당"], ja: ["共に民主党", "DPK", "民主党"], tl: ["Partido Demokratiko ng Korea", "DPK", "ang mga demokrata"], haw: ["ʻAoʻao Demokalaka o Kōlea", "DPK", "nā demokalaka"], zh: ["共同民主党", "DPK", "民主党"],
     py: ["Gòng tóng mín zhǔ dǎng", "DPK", "Mín zhǔ dǎng"], pt: ["Partido Democrático da Coreia", "DPK", "os democratas"], nl: ["Democratische Partij van Korea", "DPK", "de democraten"], sco: ["Democratic Pairty o Korea", "DPK", "the Democrats"],
     chr: ["ᎪᎵᎠ ᏴᏫ ᎤᎾᏙᏢᎯ", "DPK", "ᏴᏫ ᎠᏂᏯᏖᎾ"],
@@ -157,7 +157,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "kr-rkp": T({
     es: ["Partido de la Reconstrucción de Corea", "RKP"], de: ["Partei des Wiederaufbaus Koreas", "RKP"], fr: ["Parti de la reconstruction de la Corée", "RKP"], it: ["Partito della Ricostruzione della Corea", "RKP"],
-    ru: ["Па́ртия восстановле́ния Коре́и", "RKP"], he: ["מפלגת בניין קוריאה מחדש", "RKP"], la: ["Factio restitutionis Coreae", "RKP"], oe: ["Edstaðolung Corēan", "RKP"],
+    ru: ["Па́ртия восстановле́ния Коре́и", "RKP"], he: ["מפלגת בניין קוריאה מחדש", "RKP"], la: ["Factio restitutionis Coreae", "RKP"], oe: ["Edstaþolung Corean", "RKP"],
     ko: ["조국혁신당", "혁신"], ja: ["祖国革新党", "RKP"], tl: ["Partido ng Muling Pagbuo ng Korea", "RKP"], haw: ["ʻAoʻao Kūkulu Hou o Kōlea", "RKP"], zh: ["祖国革新党", "RKP"],
     py: ["Zǔ guó gé xīn dǎng", "RKP"], pt: ["Partido da Reconstrução da Coreia", "RKP"], nl: ["Partij voor de Heropbouw van Korea", "RKP"], sco: ["Rebiggin Korea Pairty", "RKP"],
     chr: ["ᎪᎵᎠ ᎢᏤ ᎠᏓᏁᎸ ᎤᎾᏙᏢᎯ", "RKP"],
@@ -165,7 +165,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "kr-ref": T({
     es: ["Partido Reformista", "Reform"], de: ["Reformpartei", "Reform"], fr: ["Parti réformiste", "Reform"], it: ["Partito Riformista", "Reform"],
-    ru: ["Па́ртия рефо́рм", "Reform"], he: ["מפלגת הרפורמה", "רפורמה"], la: ["Factio reformationis", "Reform"], oe: ["Ednīwungġeferrǣden", "Reform"],
+    ru: ["Па́ртия рефо́рм", "Reform"], he: ["מפלגת הרפורמה", "רפורמה"], la: ["Factio reformationis", "Reform"], oe: ["Ednīwunggeferrǣden", "Reform"],
     ko: ["개혁신당", "개혁"], ja: ["改革新党", "改革"], tl: ["Partido Reporma", "Reform"], haw: ["ʻAoʻao Hoʻoponopono", "Reform"], zh: ["改革新党", "Reform"],
     py: ["Gǎi gé xīn dǎng", "Reform"], pt: ["Partido da Reforma", "Reforma"], nl: ["Hervormingspartij", "Reform"], sco: ["Reform Pairty", "Reform"],
     chr: ["ᎢᏤᎠᏁᎸ ᎤᎾᏙᏢᎯ", "ᎢᏤᎢᏳ"],
@@ -181,7 +181,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "kr-jus": T({
     es: ["Partido de la Justicia", "Just"], de: ["Gerechtigkeitspartei", "Justiz"], fr: ["Parti de la justice", "Just"], it: ["Partito della Giustizia", "Giust"],
-    ru: ["Па́ртия справедли́вости", "Спр"], he: ["מפלגת הצדק", "צדק"], la: ["Factio iustitiae", "Iust"], oe: ["Rihtġeferrǣden", "Riht"],
+    ru: ["Па́ртия справедли́вости", "Спр"], he: ["מפלגת הצדק", "צדק"], la: ["Factio iustitiae", "Iust"], oe: ["Rihtgeferrǣden", "Riht"],
     ko: ["정의당", "정의"], ja: ["正義党", "正義"], tl: ["Partido ng Katarungan", "Katar"], haw: ["ʻAoʻao Pono", "Pono"], zh: ["正义党", "正义"],
     py: ["Zhèng yì dǎng", "Zhèngyì"], pt: ["Partido da Justiça", "Justiça"], nl: ["Rechtvaardigheidspartij", "Recht"], sco: ["Justice Pairty", "Justice"],
     chr: ["ᏚᏳᎪᏛ ᎤᎾᏙᏢᎯ", "ᏚᏳᎪᏛ"],
@@ -189,7 +189,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "jp-ldp": T({
     es: ["Partido Liberal Democrático", "LDP", "los liberaldemócratas"], de: ["Liberaldemokratische Partei", "LDP", "die Liberaldemokraten"], fr: ["Parti libéral-démocrate", "LDP", "les libéraux-démocrates"], it: ["Partito Liberal Democratico", "LDP", "i liberaldemocratici"],
-    ru: ["Либера́льно-демократи́ческая па́ртия", "LDP", "либерал-демокра́ты"], he: ["המפלגה הליברל-דמוקרטית", "LDP", "הליברל-דמוקרטים"], la: ["Factio liberalis democratica", "LDP", "Liberales democratici"], oe: ["Frēolic folcwealdendġeferrǣden", "LDP", "þā frēolīcan"],
+    ru: ["Либера́льно-демократи́ческая па́ртия", "LDP", "либерал-демокра́ты"], he: ["המפלגה הליברל-דמוקרטית", "LDP", "הליברל-דמוקרטים"], la: ["Factio liberalis democratica", "LDP", "Liberales democratici"], oe: ["Frēolic folcwealdendgeferrǣden", "LDP", "þā frēolīcan"],
     ko: ["자유민주당", "LDP", "자민당"], ja: ["自由民主党", "自民", "自民党"], tl: ["Partido Liberal Demokrata", "LDP", "ang mga liberal demokrata"], haw: ["ʻAoʻao Demokalaka Līberala", "LDP", "nā demokalaka līberala"], zh: ["自由民主党", "LDP", "自民党"],
     py: ["Zì yóu mín zhǔ dǎng", "LDP", "Zì mín dǎng"], pt: ["Partido Liberal Democrático", "LDP", "os liberal-democratas"], nl: ["Liberaal-Democratische Partij", "LDP", "de liberaal-democraten"], sco: ["Liberal Democratic Pairty", "LDP", "the Liberal Democrats"],
     chr: ["ᎤᏓᏅᏛ ᏴᏫ ᎤᎾᏙᏢᎯ", "LDP", "ᎤᏓᏅᏛ ᎠᏂᏯᏖᎾ"],
@@ -197,7 +197,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "jp-cdp": T({
     es: ["Partido Democrático Constitucional", "CDP"], de: ["Konstitutionell-Demokratische Partei", "CDP"], fr: ["Parti démocrate constitutionnel", "CDP"], it: ["Partito Democratico Costituzionale", "CDP"],
-    ru: ["Конституцио́нно-демократи́ческая па́ртия", "CDP"], he: ["המפלגה הדמוקרטית החוקתית", "CDP"], la: ["Factio democratica constitutionalis", "CDP"], oe: ["Ġesetedlic folcwealdend", "CDP"],
+    ru: ["Конституцио́нно-демократи́ческая па́ртия", "CDP"], he: ["המפלגה הדמוקרטית החוקתית", "CDP"], la: ["Factio democratica constitutionalis", "CDP"], oe: ["Gesetedlic folcwealdend", "CDP"],
     ko: ["입헌민주당", "CDP"], ja: ["立憲民主党", "立憲"], tl: ["Partido Demokratiko Konstitusyonal", "CDP"], haw: ["ʻAoʻao Demokalaka Kumukānāwai", "CDP"], zh: ["立宪民主党", "CDP"],
     py: ["Lì xiàn mín zhǔ dǎng", "CDP"], pt: ["Partido Democrático Constitucional", "CDP"], nl: ["Constitutioneel-Democratische Partij", "CDP"], sco: ["Constitutional Democratic Pairty", "CDP"],
     chr: ["ᏗᎧᏃᎩᏍᏗ ᏴᏫ ᎤᎾᏙᏢᎯ", "CDP"],
@@ -229,7 +229,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "jp-jcp": T({
     es: ["Partido Comunista de Japón", "JCP"], de: ["Kommunistische Partei Japans", "JCP"], fr: ["Parti communiste japonais", "JCP"], it: ["Partito Comunista Giapponese", "JCP"],
-    ru: ["Коммунисти́ческая па́ртия Япо́нии", "JCP"], he: ["המפלגה הקומוניסטית של יפן", "JCP"], la: ["Factio communistica Iaponiae", "JCP"], oe: ["Ġemǣnscipes ġeferrǣden Iapan", "JCP"],
+    ru: ["Коммунисти́ческая па́ртия Япо́нии", "JCP"], he: ["המפלגה הקומוניסטית של יפן", "JCP"], la: ["Factio communistica Iaponiae", "JCP"], oe: ["Gemǣnscipes geferrǣden Iapan", "JCP"],
     ko: ["일본공산당", "JCP"], ja: ["日本共産党", "共産"], tl: ["Partido Komunista ng Hapon", "JCP"], haw: ["ʻAoʻao Komunista o Iāpana", "JCP"], zh: ["日本共产党", "JCP"],
     py: ["Rì běn gòng chǎn dǎng", "JCP"], pt: ["Partido Comunista do Japão", "JCP"], nl: ["Japanse Communistische Partij", "JCP"], sco: ["Japanese Communist Pairty", "JCP"],
     chr: ["ᏣᏆᏂ ᏂᎦᏓ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "JCP"],
@@ -261,7 +261,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "ru-kprf": T({
     es: ["Partido Comunista", "CPRF", "los comunistas"], de: ["Kommunistische Partei", "KPRF", "die Kommunisten"], fr: ["Parti communiste", "CPRF", "les communistes"], it: ["Partito Comunista", "CPRF", "i comunisti"],
-    ru: ["Коммунисти́ческая па́ртия", "КПРФ", "коммуни́сты"], he: ["המפלגה הקומוניסטית", "CPRF", "הקומוניסטים"], la: ["Factio communistica", "CPRF", "Communistae"], oe: ["Ġemǣnscipes ġeferrǣden", "CPRF", "þā gemǣnscipe"],
+    ru: ["Коммунисти́ческая па́ртия", "КПРФ", "коммуни́сты"], he: ["המפלגה הקומוניסטית", "CPRF", "הקומוניסטים"], la: ["Factio communistica", "CPRF", "Communistae"], oe: ["Gemǣnscipes geferrǣden", "CPRF", "þā gemǣnscipan"],
     ko: ["공산당", "CPRF", "공산당"], ja: ["共産党", "CPRF", "共産党"], tl: ["Partido Komunista", "CPRF", "ang mga komunista"], haw: ["ʻAoʻao Komunista", "CPRF", "nā komunista"], zh: ["共产党", "CPRF", "共产党"],
     py: ["Gòng chǎn dǎng", "CPRF", "Gòng chǎn dǎng"], pt: ["Partido Comunista", "CPRF", "os comunistas"], nl: ["Communistische Partij", "CPRF", "de communisten"], sco: ["Communist Pairty", "CPRF", "the Communists"],
     chr: ["ᏂᎦᏓ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "CPRF", "ᏂᎦᏓ ᎠᏂᎢᏧᎳ"],
@@ -333,7 +333,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "il-utj": T({
     es: ["Judaísmo Unido de la Torá", "UTJ"], de: ["Vereinigtes Thora-Judentum", "UTJ"], fr: ["Judaïsme unifié de la Torah", "UTJ"], it: ["Ebraismo Unito della Torah", "UTJ"],
-    ru: ["Объединённый иудаи́зм То́ры", "ЕАТ"], he: ["יהדות התורה", "יהדות התורה"], la: ["Iudaismus Torah unitus", "UTJ"], oe: ["Ġeānlǣht Toran Iūdēadōm", "UTJ"],
+    ru: ["Объединённый иудаи́зм То́ры", "ЕАТ"], he: ["יהדות התורה", "יהדות התורה"], la: ["Iudaismus Torah unitus", "UTJ"], oe: ["Geānlǣht Toran Iūdēadōm", "UTJ"],
     ko: ["토라 유대교 연합", "UTJ"], ja: ["トーラー・ユダヤ教連合", "UTJ"], tl: ["Nagkakaisang Hudaismo ng Torah", "UTJ"], haw: ["Iudaio Tora Hui", "UTJ"], zh: ["联合托拉犹太教", "UTJ"],
     py: ["Lián hé tuō lā yóu tài jiào", "UTJ"], pt: ["Judaísmo Unido da Torá", "UTJ"], nl: ["Verenigd Thora-jodendom", "UTJ"], sco: ["Unitit Torah Judaism", "UTJ"],
     chr: ["ᎢᏧᎳ ᏙᎳ ᎦᎸᏉᏗ", "UTJ"],
@@ -341,7 +341,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "il-rz": T({
     es: ["Sionismo Religioso / Otzma Yehudit", "RZ"], de: ["Religiöser Zionismus / Otzma Jehudit", "RZ"], fr: ["Sionisme religieux / Otzma Yehudit", "RZ"], it: ["Sionismo Religioso / Otzma Yehudit", "RZ"],
-    ru: ["Религио́зный сиони́зм / Оцма́ Йехуди́т", "РС"], he: ["הציונות הדתית / עוצמה יהודית", "הציונות הדתית"], la: ["Sionismus religiosus", "RZ"], oe: ["Hāliġ Siondōm", "RZ"],
+    ru: ["Религио́зный сиони́зм / Оцма́ Йехуди́т", "РС"], he: ["הציונות הדתית / עוצמה יהודית", "הציונות הדתית"], la: ["Sionismus religiosus", "RZ"], oe: ["Hālig Siondōm", "RZ"],
     ko: ["종교 시온주의 / 오츠마 예후딧", "RZ"], ja: ["宗教シオニズム／オツマ・イェフディット", "RZ"], tl: ["Relihiyosong Sionismo", "RZ"], haw: ["Kiona Hoʻomana", "RZ"], zh: ["宗教锡安主义/犹太力量", "RZ"],
     py: ["Zōng jiào xī ān zhǔ yì / yóu tài lì liàng", "RZ"], pt: ["Sionismo Religioso / Otzma Yehudit", "RZ"], nl: ["Religieus Zionisme / Otzma Yehudit", "RZ"], sco: ["Religious Zionism / Otzma Yehudit", "RZ"],
     chr: ["ᎦᎸᏉᏗ ᏌᏱᎣᏂ ᎠᎴ ᎤᎵᏏᎩ", "RZ"],
@@ -365,7 +365,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "il-raam": T({
     es: ["Lista Árabe Unida (Ra'am)", "Ra'am"], de: ["Vereinte Arabische Liste (Ra'am)", "Ra'am"], fr: ["Liste arabe unie (Ra'am)", "Ra'am"], it: ["Lista Araba Unita (Ra'am)", "Ra'am"],
-    ru: ["Объединённый а́рабский спи́сок", "Раам"], he: ["רע״ם", "רע״ם"], la: ["Catalogus Arabicus unitus", "Raam"], oe: ["Ġeānlǣht Arabisc ġetalu", "Raam"],
+    ru: ["Объединённый а́рабский спи́сок", "Раам"], he: ["רע״ם", "רע״ם"], la: ["Catalogus Arabicus unitus", "Raam"], oe: ["Geānlǣht Arabisc getalu", "Raam"],
     ko: ["통합 아랍 명부", "라암"], ja: ["統一アラブ名簿", "ラアム"], tl: ["Pinag-isang Listahang Arabo", "Raam"], haw: ["Papa ʻAlapia Hui", "Raam"], zh: ["联合阿拉伯名单", "拉阿姆"],
     py: ["Lián hé ā lā bó míng dān", "Lāāmǔ"], pt: ["Lista Árabe Unida (Ra'am)", "Ra'am"], nl: ["Verenigde Arabische Lijst (Ra'am)", "Ra'am"], sco: ["Unitit Arab List (Ra'am)", "Ra'am"],
     chr: ["ᎢᏧᎳ ᎠᎳᏆ ᎪᏪᎵ", "Ra'am"],
@@ -381,7 +381,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-spd": T({
     es: ["Partido Socialdemócrata", "SPD", "los socialdemócratas"], de: ["Sozialdemokratische Partei Deutschlands", "SPD", "die Sozialdemokraten"], fr: ["Parti social-démocrate", "SPD", "les sociaux-démocrates"], it: ["Partito Socialdemocratico", "SPD", "i socialdemocratici"],
-    ru: ["Социал-демократи́ческая па́ртия", "SPD", "социал-демокра́ты"], he: ["המפלגה הסוציאל-דמוקרטית", "SPD", "הסוציאל-דמוקרטים"], la: ["Factio socialis democratica", "SPD", "Socialdemocratae"], oe: ["Folclic wealdendġeferrǣden", "SPD", "þā wealdendan"],
+    ru: ["Социал-демократи́ческая па́ртия", "SPD", "социал-демокра́ты"], he: ["המפלגה הסוציאל-דמוקרטית", "SPD", "הסוציאל-דמוקרטים"], la: ["Factio socialis democratica", "SPD", "Socialdemocratae"], oe: ["Folclic wealdendgeferrǣden", "SPD", "þā wealdendan"],
     ko: ["사회민주당", "SPD", "사민당"], ja: ["社会民主党", "SPD", "社民党"], tl: ["Partido Sosyal-Demokrata", "SPD", "ang mga sosyal-demokrata"], haw: ["ʻAoʻao Demokalaka Kaiāulu", "SPD", "nā demokalaka kaiāulu"], zh: ["社会民主党", "SPD", "社民党"],
     py: ["Shè huì mín zhǔ dǎng", "SPD", "Shè mín dǎng"], pt: ["Partido Social-Democrata", "SPD", "os social-democratas"], nl: ["Sociaaldemocratische Partij", "SPD", "de sociaaldemocraten"], sco: ["Social Democratic Pairty", "SPD", "the Social Democrats"],
     chr: ["ᎢᏧᎳ ᏴᏫ ᎤᎾᏙᏢᎯ", "SPD", "ᎢᏧᎳ ᎠᏂᏴᏫ"],
@@ -389,7 +389,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-nsdap": T({
     es: ["Partido Nacionalsocialista Obrero Alemán", "NSDAP"], de: ["Nationalsozialistische Deutsche Arbeiterpartei", "NSDAP"], fr: ["Parti national-socialiste des travailleurs allemands", "NSDAP"], it: ["Partito Nazionalsocialista Tedesco dei Lavoratori", "NSDAP"],
-    ru: ["Национал-социалисти́ческая неме́цкая рабо́чая па́ртия", "NSDAP"], he: ["מפלגת הפועלים הגרמנית הנאציונל-סוציאליסטית", "NSDAP"], la: ["Factio nationalis socialistica operariorum Germanorum", "NSDAP"], oe: ["Þēodisc weorcena þēodġeferrǣden", "NSDAP"],
+    ru: ["Национал-социалисти́ческая неме́цкая рабо́чая па́ртия", "NSDAP"], he: ["מפלגת הפועלים הגרמנית הנאציונל-סוציאליסטית", "NSDAP"], la: ["Factio nationalis socialistica operariorum Germanorum", "NSDAP"], oe: ["Þēodisc weorcena þēodgeferrǣden", "NSDAP"],
     ko: ["국가사회주의 독일 노동자당", "NSDAP"], ja: ["国家社会主義ドイツ労働者党", "NSDAP"], tl: ["Partido Manggagawa Nasyonal-Sosyalista ng Alemanya", "NSDAP"], haw: ["ʻAoʻao Hana Lahui o Kelemānia", "NSDAP"], zh: ["民族社会主义德意志工人党", "NSDAP"],
     py: ["Mín zú shè huì zhǔ yì dé yì zhì gōng rén dǎng", "NSDAP"], pt: ["Partido Nacional-Socialista dos Trabalhadores Alemães", "NSDAP"], nl: ["Nationaalsocialistische Duitse Arbeiderspartij", "NSDAP"], sco: ["Naitional Socialist German Wirkers' Pairty", "NSDAP"],
     chr: ["ᎠᏰᎵ ᎢᏧᎳ ᏣᎹᏂ ᎠᏂᎵᏍᏕᎵᏍᎩ ᎤᎾᏙᏢᎯ", "NSDAP"],
@@ -397,7 +397,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-kpd": T({
     es: ["Partido Comunista", "KPD", "los comunistas"], de: ["Kommunistische Partei Deutschlands", "KPD", "die Kommunisten"], fr: ["Parti communiste", "KPD", "les communistes"], it: ["Partito Comunista", "KPD", "i comunisti"],
-    ru: ["Коммунисти́ческая па́ртия", "KPD", "коммуни́сты"], he: ["המפלגה הקומוניסטית", "KPD", "הקומוניסטים"], la: ["Factio communistica", "KPD", "Communistae"], oe: ["Ġemǣnscipes ġeferrǣden", "KPD", "þā gemǣnscipe"],
+    ru: ["Коммунисти́ческая па́ртия", "KPD", "коммуни́сты"], he: ["המפלגה הקומוניסטית", "KPD", "הקומוניסטים"], la: ["Factio communistica", "KPD", "Communistae"], oe: ["Gemǣnscipes geferrǣden", "KPD", "þā gemǣnscipan"],
     ko: ["공산당", "KPD", "공산당"], ja: ["共産党", "KPD", "共産党"], tl: ["Partido Komunista", "KPD", "ang mga komunista"], haw: ["ʻAoʻao Komunista", "KPD", "nā komunista"], zh: ["共产党", "KPD", "共产党"],
     py: ["Gòng chǎn dǎng", "KPD", "Gòng chǎn dǎng"], pt: ["Partido Comunista", "KPD", "os comunistas"], nl: ["Communistische Partij", "KPD", "de communisten"], sco: ["Communist Pairty", "KPD", "the Communists"],
     chr: ["ᏂᎦᏓ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "KPD", "ᏂᎦᏓ ᎠᏂᎢᏧᎳ"],
@@ -405,7 +405,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-z": T({
     es: ["Partido del Centro", "Centro"], de: ["Deutsche Zentrumspartei", "Zentrum"], fr: ["Parti du centre", "Centre"], it: ["Partito del Centro", "Centro"],
-    ru: ["Па́ртия це́нтра", "Центр"], he: ["מפלגת המרכז", "מרכז"], la: ["Factio media", "Medium"], oe: ["Middelġeferrǣden", "Middel"],
+    ru: ["Па́ртия це́нтра", "Центр"], he: ["מפלגת המרכז", "מרכז"], la: ["Factio media", "Medium"], oe: ["Middelgeferrǣden", "Middel"],
     ko: ["중앙당", "중앙"], ja: ["中央党", "中央"], tl: ["Partido ng Sentro", "Sentro"], haw: ["ʻAoʻao Waena", "Waena"], zh: ["中央党", "中央"],
     py: ["Zhōng yāng dǎng", "Zentrum"], pt: ["Partido do Centro", "Centro"], nl: ["Centrumpartij", "Centrum"], sco: ["Centre Pairty", "Zentrum"],
     chr: ["ᎠᏰᏟ ᎤᎾᏙᏢᎯ", "ᎠᏰᏟ"],
@@ -413,7 +413,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-dnvp": T({
     es: ["Partido Nacional Popular Alemán", "DNVP", "los nacionalistas alemanes"], de: ["Deutschnationale Volkspartei", "DNVP", "die Deutschnationalen"], fr: ["Parti national populaire allemand", "DNVP", "les nationaux allemands"], it: ["Partito Popolare Nazionale Tedesco", "DNVP", "i nazionali tedeschi"],
-    ru: ["Неме́цкая национа́льная наро́дная па́ртия", "DNVP", "неме́цкие национа́лы"], he: ["מפלגת העם הלאומית הגרמנית", "DNVP", "הלאומנים הגרמנים"], la: ["Factio popularis nationalis Germanica", "DNVP", "Nationales Germanici"], oe: ["Þēodisc þēodlic folcġeferrǣden", "DNVP", "þā þēodlican"],
+    ru: ["Неме́цкая национа́льная наро́дная па́ртия", "DNVP", "неме́цкие национа́лы"], he: ["מפלגת העם הלאומית הגרמנית", "DNVP", "הלאומנים הגרמנים"], la: ["Factio popularis nationalis Germanica", "DNVP", "Nationales Germanici"], oe: ["Þēodisc þēodlic folcgeferrǣden", "DNVP", "þā þēodlican"],
     ko: ["독일 국가인민당", "DNVP", "국가인민당"], ja: ["ドイツ国家人民党", "DNVP", "国家人民党"], tl: ["Partido Pambayan Pambansa ng Alemanya", "DNVP", "ang mga nasyonal na Aleman"], haw: ["ʻAoʻao Lāhui o Kelemānia", "DNVP", "nā lāhui Kelemānia"], zh: ["德意志国家人民党", "DNVP", "国家人民党"],
     py: ["Dé yì zhì guó jiā rén mín dǎng", "DNVP", "Guó jiā rén mín dǎng"], pt: ["Partido Nacional do Povo Alemão", "DNVP", "os nacionais alemães"], nl: ["Duits-Nationale Volkspartij", "DNVP", "de Duits-nationalen"], sco: ["German Naitional Fowk's Pairty", "DNVP", "the German Nationals"],
     chr: ["ᏣᎹᏂ ᎠᏰᎵ ᏴᏫ ᎤᎾᏙᏢᎯ", "DNVP", "ᏣᎹᏂ ᎠᏰᎵ ᎠᏂᏴᏫ"],
@@ -421,7 +421,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-dvp": T({
     es: ["Partido Popular Alemán", "DVP"], de: ["Deutsche Volkspartei", "DVP"], fr: ["Parti populaire allemand", "DVP"], it: ["Partito Popolare Tedesco", "DVP"],
-    ru: ["Неме́цкая наро́дная па́ртия", "DVP"], he: ["מפלגת העם הגרמנית", "DVP"], la: ["Factio popularis Germanica", "DVP"], oe: ["Þēodisc folcġeferrǣden", "DVP"],
+    ru: ["Неме́цкая наро́дная па́ртия", "DVP"], he: ["מפלגת העם הגרמנית", "DVP"], la: ["Factio popularis Germanica", "DVP"], oe: ["Þēodisc folcgeferrǣden", "DVP"],
     ko: ["독일 인민당", "DVP"], ja: ["ドイツ人民党", "DVP"], tl: ["Partido Pambayan ng Alemanya", "DVP"], haw: ["ʻAoʻao Lāhui Kelemānia", "DVP"], zh: ["德意志人民党", "DVP"],
     py: ["Dé yì zhì rén mín dǎng", "DVP"], pt: ["Partido Popular Alemão", "DVP"], nl: ["Duitse Volkspartij", "DVP"], sco: ["German Fowk's Pairty", "DVP"],
     chr: ["ᏣᎹᏂ ᏴᏫ ᎤᎾᏙᏢᎯ", "DVP"],
@@ -437,7 +437,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "wm-bvp": T({
     es: ["Partido Popular Bávaro", "BVP"], de: ["Bayerische Volkspartei", "BVP"], fr: ["Parti populaire bavarois", "BVP"], it: ["Partito Popolare Bavarese", "BVP"],
-    ru: ["Бава́рская наро́дная па́ртия", "BVP"], he: ["מפלגת העם הבווארית", "BVP"], la: ["Factio popularis Bavarica", "BVP"], oe: ["Beierisc folcġeferrǣden", "BVP"],
+    ru: ["Бава́рская наро́дная па́ртия", "BVP"], he: ["מפלגת העם הבווארית", "BVP"], la: ["Factio popularis Bavarica", "BVP"], oe: ["Beierisc folcgeferrǣden", "BVP"],
     ko: ["바이에른 인민당", "BVP"], ja: ["バイエルン人民党", "BVP"], tl: ["Partido Pambayan ng Bavaria", "BVP"], haw: ["ʻAoʻao Lāhui o Bavaria", "BVP"], zh: ["巴伐利亚人民党", "BVP"],
     py: ["Bā fá lì yà rén mín dǎng", "BVP"], pt: ["Partido Popular da Baviera", "BVP"], nl: ["Beierse Volkspartij", "BVP"], sco: ["Bavarian Fowk's Pairty", "BVP"],
     chr: ["ᏆᏩᎵᎠ ᏴᏫ ᎤᎾᏙᏢᎯ", "BVP"],
@@ -445,7 +445,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "es-pp": T({
     es: ["Partido Popular", "PP", "el Partido Popular"], de: ["Volkspartei", "PP", "die Volkspartei"], fr: ["Parti populaire", "PP", "le Parti populaire"], it: ["Partito Popolare", "PP", "il Partito Popolare"],
-    ru: ["Наро́дная па́ртия", "PP", "Наро́дная па́ртия"], he: ["המפלגה העממית", "PP", "המפלגה העממית"], la: ["Factio popularis", "PP", "Factio popularis"], oe: ["Folcġeferrǣden", "PP", "sēo folcġeferrǣden"],
+    ru: ["Наро́дная па́ртия", "PP", "Наро́дная па́ртия"], he: ["המפלגה העממית", "PP", "המפלגה העממית"], la: ["Factio popularis", "PP", "Factio popularis"], oe: ["Folcgeferrǣden", "PP", "sēo folcgeferrǣden"],
     ko: ["국민당", "PP", "국민당"], ja: ["国民党", "PP", "国民党"], tl: ["Partido Popular", "PP", "ang Partido Popular"], haw: ["ʻAoʻao Lāhui", "PP", "ka ʻaoʻao lāhui"], zh: ["人民党", "PP", "人民党"],
     py: ["Rén mín dǎng", "PP", "Rén mín dǎng"], pt: ["Partido Popular", "PP", "o Partido Popular"], nl: ["Volkspartij", "PP", "de Volkspartij"], sco: ["Fowk's Pairty", "PP", "the Fowk's Pairty"],
     chr: ["ᏴᏫ ᎤᎾᏙᏢᎯ", "PP", "Ꮎ ᏴᏫ ᎤᎾᏙᏢᎯ"],
@@ -453,7 +453,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "es-psoe": T({
     es: ["Partido Socialista Obrero Español", "PSOE", "los socialistas"], de: ["Spanische Sozialistische Arbeiterpartei", "PSOE", "die Sozialisten"], fr: ["Parti socialiste ouvrier espagnol", "PSOE", "les socialistes"], it: ["Partito Socialista Operaio Spagnolo", "PSOE", "i socialisti"],
-    ru: ["Испа́нская социалисти́ческая рабо́чая па́ртия", "PSOE", "социали́сты"], he: ["מפלגת הפועלים הסוציאליסטית הספרדית", "PSOE", "הסוציאליסטים"], la: ["Factio socialistica operaria Hispanica", "PSOE", "Socialistae"], oe: ["Ispanisc weorcena folclic ġeferrǣden", "PSOE", "þā folclican"],
+    ru: ["Испа́нская социалисти́ческая рабо́чая па́ртия", "PSOE", "социали́сты"], he: ["מפלגת הפועלים הסוציאליסטית הספרדית", "PSOE", "הסוציאליסטים"], la: ["Factio socialistica operaria Hispanica", "PSOE", "Socialistae"], oe: ["Ispanisc weorcena folclic geferrǣden", "PSOE", "þā folclican"],
     ko: ["스페인 사회노동당", "PSOE", "사회당"], ja: ["スペイン社会労働党", "PSOE", "社会党"], tl: ["Partido Sosyalista Manggagawa ng Espanya", "PSOE", "ang mga sosyalista"], haw: ["ʻAoʻao Hana Kaiāulu o Kepania", "PSOE", "nā kaiāulu"], zh: ["西班牙工人社会党", "PSOE", "社会党"],
     py: ["Xī bān yá gōng rén shè huì dǎng", "PSOE", "Shè huì dǎng"], pt: ["Partido Socialista Operário Espanhol", "PSOE", "os socialistas"], nl: ["Spaanse Socialistische Arbeiderspartij", "PSOE", "de socialisten"], sco: ["Spanish Socialist Wirkers' Pairty", "PSOE", "the Socialists"],
     chr: ["ᏍᏆᏂ ᎢᏧᎳ ᎠᏂᎵᏍᏕᎵᏍᎩ ᎤᎾᏙᏢᎯ", "PSOE", "ᎠᏂᎢᏧᎳ"],
@@ -469,7 +469,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "es-salf": T({
     es: ["Se Acabó La Fiesta", "SALF"], de: ["Die Party ist vorbei", "SALF"], fr: ["S'Acheva La Fête", "SALF"], it: ["Si Accapò La Festa", "SALF"],
-    ru: ["Вечери́нка око́нчена", "SALF"], he: ["המסיבה נגמרה", "SALF"], la: ["Festum finitum est", "SALF"], oe: ["Sēo feorm is ġeendod", "SALF"],
+    ru: ["Вечери́нка око́нчена", "SALF"], he: ["המסיבה נגמרה", "SALF"], la: ["Festum finitum est", "SALF"], oe: ["Sēo feorm is geendod", "SALF"],
     ko: ["파티는 끝났다", "SALF"], ja: ["パーティーは終わった", "SALF"], tl: ["Tapos na ang Pista", "SALF"], haw: ["Pau ka pāʻina", "SALF"], zh: ["派对结束了", "SALF"],
     py: ["Pài duì jié shù le", "SALF"], pt: ["A Festa Acabou", "SALF"], nl: ["Het feest is voorbij", "SALF"], sco: ["The pairty's owre", "SALF"],
     chr: ["Ꮎ ᎠᎵᏍᏓᏴᏗ ᎤᎷᎯᏍᏔᏅ", "SALF"],
@@ -485,7 +485,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "es-erc": T({
     es: ["Esquerra Republicana de Catalunya", "ERC"], de: ["Republikanische Linke Kataloniens", "ERC"], fr: ["Gauche républicaine de Catalogne", "ERC"], it: ["Sinistra Repubblicana di Catalogna", "ERC"],
-    ru: ["Ле́вая республика́нская па́ртия Катало́нии", "ERC"], he: ["השמאל הרפובליקני של קטלוניה", "ERC"], la: ["Sinistra reipublicana Catalauniae", "ERC"], oe: ["Winestre cynewīse Catalunies", "ERC"],
+    ru: ["Ле́вая республика́нская па́ртия Катало́нии", "ERC"], he: ["השמאל הרפובליקני של קטלוניה", "ERC"], la: ["Sinistra reipublicana Catalauniae", "ERC"], oe: ["Winstre cynewīse Catalunies", "ERC"],
     ko: ["카탈루냐 공화좌파", "ERC"], ja: ["カタルーニャ共和主義左翼", "ERC"], tl: ["Kaliwang Republikano ng Catalonia", "ERC"], haw: ["Hema Lepubalika o Katalonia", "ERC"], zh: ["加泰罗尼亚共和左翼", "ERC"],
     py: ["Jiā tài luó ní yà gòng hé zuǒ yì", "ERC"], pt: ["Esquerda Republicana da Catalunha", "ERC"], nl: ["Republikeins Links van Catalonië", "ERC"], sco: ["Republican Left o Catalonia", "ERC"],
     chr: ["ᎧᏔᎶᏂᏯ ᎠᎦᏍᎦᏂ ᏴᏫ ᎠᏰᎵ", "ERC"],
@@ -509,7 +509,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "es-pnv": T({
     es: ["Partido Nacionalista Vasco", "PNV"], de: ["Baskische Nationalistische Partei", "PNV"], fr: ["Parti nationaliste basque", "PNV"], it: ["Partito Nazionalista Basco", "PNV"],
-    ru: ["Ба́скская националисти́ческая па́ртия", "PNV"], he: ["המפלגה הלאומנית הבסקית", "PNV"], la: ["Factio nationalis Vasconica", "PNV"], oe: ["Wascisc þēodlic ġeferrǣden", "PNV"],
+    ru: ["Ба́скская националисти́ческая па́ртия", "PNV"], he: ["המפלגה הלאומנית הבסקית", "PNV"], la: ["Factio nationalis Vasconica", "PNV"], oe: ["Wascisc þēodlic geferrǣden", "PNV"],
     ko: ["바스크 민족당", "PNV"], ja: ["バスク民族党", "PNV"], tl: ["Partido Nasyonalista ng Basque", "PNV"], haw: ["ʻAoʻao Lāhui Vasko", "PNV"], zh: ["巴斯克民族主义党", "PNV"],
     py: ["Bā sī kè mín zú zhǔ yì dǎng", "PNV"], pt: ["Partido Nacionalista Basco", "PNV"], nl: ["Baskische Nationalistische Partij", "PNV"], sco: ["Basque Naitionalist Pairty", "PNV"],
     chr: ["ᏆᏍᎨ ᎠᏰᎵ ᎤᎾᏙᏢᎯ", "PNV"],
@@ -517,7 +517,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-ln": T({
     es: ["Partido Nacional Fascista", "PNF", "los fascistas"], de: ["Nationalfaschistische Partei", "PNF", "die Faschisten"], fr: ["Parti national fasciste", "PNF", "les fascistes"], it: ["Partito Nazionale Fascista", "PNF", "i fascisti"],
-    ru: ["Национа́льная фаши́стская па́ртия", "PNF", "фаши́сты"], he: ["המפלגה הפשיסטית הלאומית", "PNF", "הפשיסטים"], la: ["Factio nationalis fascistica", "PNF", "Fascistae"], oe: ["Þēodlic fascesġeferrǣden", "PNF", "þā fasces"],
+    ru: ["Национа́льная фаши́стская па́ртия", "PNF", "фаши́сты"], he: ["המפלגה הפשיסטית הלאומית", "PNF", "הפשיסטים"], la: ["Factio nationalis fascistica", "PNF", "Fascistae"], oe: ["Þēodlic fascesgeferrǣden", "PNF", "þā fasces"],
     ko: ["국가파시스트당", "PNF", "파시스트"], ja: ["国家ファシスト党", "PNF", "ファシスト"], tl: ["Partido Pambansang Pasista", "PNF", "ang mga pasista"], haw: ["ʻAoʻao Fasista Lāhui", "PNF", "nā fasista"], zh: ["国家法西斯党", "PNF", "法西斯党"],
     py: ["Guó jiā fǎ xī sī dǎng", "PNF", "Fǎ xī sī dǎng"], pt: ["Partido Nacional Fascista", "PNF", "os fascistas"], nl: ["Nationale Fascistische Partij", "PNF", "de fascisten"], sco: ["Naitional Fascist Pairty", "PNF", "the Fascists"],
     chr: ["ᎠᏰᎵ ᏩᏏᏍᏘ ᎤᎾᏙᏢᎯ", "PNF", "ᎠᏂᏩᏏᏍᏘ"],
@@ -525,7 +525,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-ppi": T({
     es: ["Partido Popular Italiano", "PPI"], de: ["Italienische Volkspartei", "PPI"], fr: ["Parti populaire italien", "PPI"], it: ["Partito Popolare Italiano", "PPI"],
-    ru: ["Италья́нская наро́дная па́ртия", "PPI"], he: ["מפלגת העם האיטלקית", "PPI"], la: ["Factio popularis Italica", "PPI"], oe: ["Italisc folcġeferrǣden", "PPI"],
+    ru: ["Италья́нская наро́дная па́ртия", "PPI"], he: ["מפלגת העם האיטלקית", "PPI"], la: ["Factio popularis Italica", "PPI"], oe: ["Italisc folcgeferrǣden", "PPI"],
     ko: ["이탈리아 인민당", "PPI"], ja: ["イタリア人民党", "PPI"], tl: ["Partido Pambayan ng Italya", "PPI"], haw: ["ʻAoʻao Lāhui o ʻĪkālia", "PPI"], zh: ["意大利人民党", "PPI"],
     py: ["Yì dà lì rén mín dǎng", "PPI"], pt: ["Partido Popular Italiano", "PPI"], nl: ["Italiaanse Volkspartij", "PPI"], sco: ["Italian Fowk's Pairty", "PPI"],
     chr: ["ᎢᏔᎵ ᏴᏫ ᎤᎾᏙᏢᎯ", "PPI"],
@@ -533,7 +533,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-psu": T({
     es: ["Partido Socialista Unitario", "PSU", "los socialistas unitarios"], de: ["Einheitssozialistische Partei", "PSU", "die Einheitssozialisten"], fr: ["Parti socialiste unitaire", "PSU", "les socialistes unitaires"], it: ["Partito Socialista Unitario", "PSU", "i socialisti unitari"],
-    ru: ["Объединённая социалисти́ческая па́ртия", "PSU", "объединённые социали́сты"], he: ["המפלגה הסוציאליסטית המאוחדת", "PSU", "הסוציאליסטים המאוחדים"], la: ["Factio socialistica unita", "PSU", "Socialistae uniti"], oe: ["Ānfolclic ġeferrǣden", "PSU", "þā ānfolclican"],
+    ru: ["Объединённая социалисти́ческая па́ртия", "PSU", "объединённые социали́сты"], he: ["המפלגה הסוציאליסטית המאוחדת", "PSU", "הסוציאליסטים המאוחדים"], la: ["Factio socialistica unita", "PSU", "Socialistae uniti"], oe: ["Ānfolclic geferrǣden", "PSU", "þā ānfolclican"],
     ko: ["통일사회당", "PSU", "통일사회당"], ja: ["統一社会党", "PSU", "統一社会党"], tl: ["Partidong Sosyalistang Nagkakaisa", "PSU", "ang mga nagkakaisang sosyalista"], haw: ["ʻAoʻao Kaiāulu Hui", "PSU", "nā kaiāulu hui"], zh: ["统一社会党", "PSU", "统一社会党"],
     py: ["Tǒng yī shè huì dǎng", "PSU", "Tǒng yī shè huì dǎng"], pt: ["Partido Socialista Unitário", "PSU", "os socialistas unitários"], nl: ["Unitaire Socialistische Partij", "PSU", "de unitaire socialisten"], sco: ["Unitary Socialist Pairty", "PSU", "the Unitary Socialists"],
     chr: ["ᏐᏉ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "PSU", "ᏐᏉ ᎠᏂᎢᏧᎳ"],
@@ -541,7 +541,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-psi": T({
     es: ["Partido Socialista Italiano", "PSI", "los socialistas"], de: ["Italienische Sozialistische Partei", "PSI", "die Sozialisten"], fr: ["Parti socialiste italien", "PSI", "les socialistes"], it: ["Partito Socialista Italiano", "PSI", "i socialisti"],
-    ru: ["Италья́нская социалисти́ческая па́ртия", "PSI", "социали́сты"], he: ["המפלגה הסוציאליסטית האיטלקית", "PSI", "הסוציאליסטים"], la: ["Factio socialistica Italica", "PSI", "Socialistae"], oe: ["Italisc folclic ġeferrǣden", "PSI", "þā folclican"],
+    ru: ["Италья́нская социалисти́ческая па́ртия", "PSI", "социали́сты"], he: ["המפלגה הסוציאליסטית האיטלקית", "PSI", "הסוציאליסטים"], la: ["Factio socialistica Italica", "PSI", "Socialistae"], oe: ["Italisc folclic geferrǣden", "PSI", "þā folclican"],
     ko: ["이탈리아 사회당", "PSI", "사회당"], ja: ["イタリア社会党", "PSI", "社会党"], tl: ["Partido Sosyalista ng Italya", "PSI", "ang mga sosyalista"], haw: ["ʻAoʻao Kaiāulu o ʻĪkālia", "PSI", "nā kaiāulu"], zh: ["意大利社会党", "PSI", "社会党"],
     py: ["Yì dà lì shè huì dǎng", "PSI", "Shè huì dǎng"], pt: ["Partido Socialista Italiano", "PSI", "os socialistas"], nl: ["Italiaanse Socialistische Partij", "PSI", "de socialisten"], sco: ["Italian Socialist Pairty", "PSI", "the Socialists"],
     chr: ["ᎢᏔᎵ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "PSI", "ᎠᏂᎢᏧᎳ"],
@@ -549,7 +549,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-pcdi": T({
     es: ["Partido Comunista de Italia", "PCdI", "los comunistas"], de: ["Kommunistische Partei Italiens", "PCdI", "die Kommunisten"], fr: ["Parti communiste d’Italie", "PCdI", "les communistes"], it: ["Partito Comunista d'Italia", "PCdI", "i comunisti"],
-    ru: ["Коммунисти́ческая па́ртия Ита́лии", "PCdI", "коммуни́сты"], he: ["המפלגה הקומוניסטית של איטליה", "PCdI", "הקומוניסטים"], la: ["Factio communistica Italiae", "PCdI", "Communistae"], oe: ["Italisc gemǣnscipes ġeferrǣden", "PCdI", "þā gemǣnscipe"],
+    ru: ["Коммунисти́ческая па́ртия Ита́лии", "PCdI", "коммуни́сты"], he: ["המפלגה הקומוניסטית של איטליה", "PCdI", "הקומוניסטים"], la: ["Factio communistica Italiae", "PCdI", "Communistae"], oe: ["Italisc gemǣnscipes geferrǣden", "PCdI", "þā gemǣnscipan"],
     ko: ["이탈리아 공산당", "PCdI", "공산당"], ja: ["イタリア共産党", "PCdI", "共産党"], tl: ["Partido Komunista ng Italya", "PCdI", "ang mga komunista"], haw: ["ʻAoʻao Komunista o ʻĪkālia", "PCdI", "nā komunista"], zh: ["意大利共产党", "PCdI", "共产党"],
     py: ["Yì dà lì gòng chǎn dǎng", "PCdI", "Gòng chǎn dǎng"], pt: ["Partido Comunista da Itália", "PCdI", "os comunistas"], nl: ["Communistische Partij van Italië", "PCdI", "de communisten"], sco: ["Communist Pairty o Italy", "PCdI", "the Communists"],
     chr: ["ᎢᏔᎵ ᏂᎦᏓ ᎢᏧᎳ ᎤᎾᏙᏢᎯ", "PCdI", "ᏂᎦᏓ ᎠᏂᎢᏧᎳ"],
@@ -565,7 +565,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-pri": T({
     es: ["Partido Republicano Italiano", "PRI"], de: ["Italienische Republikanische Partei", "PRI"], fr: ["Parti républicain italien", "PRI"], it: ["Partito Repubblicano Italiano", "PRI"],
-    ru: ["Италья́нская республика́нская па́ртия", "PRI"], he: ["המפלגה הרפובליקנית האיטלקית", "PRI"], la: ["Factio reipublicana Italica", "PRI"], oe: ["Italisc cynewīs ġeferrǣden", "PRI"],
+    ru: ["Италья́нская республика́нская па́ртия", "PRI"], he: ["המפלגה הרפובליקנית האיטלקית", "PRI"], la: ["Factio reipublicana Italica", "PRI"], oe: ["Italisc cynewīs geferrǣden", "PRI"],
     ko: ["이탈리아 공화당", "PRI"], ja: ["イタリア共和党", "PRI"], tl: ["Partido Republikano ng Italya", "PRI"], haw: ["ʻAoʻao Lepubalika o ʻĪkālia", "PRI"], zh: ["意大利共和党", "PRI"],
     py: ["Yì dà lì gòng hé dǎng", "PRI"], pt: ["Partido Republicano Italiano", "PRI"], nl: ["Italiaanse Republikeinse Partij", "PRI"], sco: ["Italian Republican Pairty", "PRI"],
     chr: ["ᎢᏔᎵ ᏴᏫ ᎠᏰᎵ ᎤᎾᏙᏢᎯ", "PRI"],
@@ -573,7 +573,7 @@ const TR: Record<string, Record<LangId, PartyTrio>> = {
   }),
   "it-pdsi": T({
     es: ["Partido Socialdemócrata Italiano", "PDSI"], de: ["Italienische Sozialdemokratische Partei", "PDSI"], fr: ["Parti social-démocrate italien", "PDSI"], it: ["Partito Democratico Sociale Italiano", "PDSI"],
-    ru: ["Италья́нская социал-демократи́ческая па́ртия", "PDSI"], he: ["המפלגה הסוציאל-דמוקרטית האיטלקית", "PDSI"], la: ["Factio socialis democratica Italica", "PDSI"], oe: ["Italisc wealdendġeferrǣden", "PDSI"],
+    ru: ["Италья́нская социал-демократи́ческая па́ртия", "PDSI"], he: ["המפלגה הסוציאל-דמוקרטית האיטלקית", "PDSI"], la: ["Factio socialis democratica Italica", "PDSI"], oe: ["Italisc wealdendgeferrǣden", "PDSI"],
     ko: ["이탈리아 사회민주당", "PDSI"], ja: ["イタリア社会民主党", "PDSI"], tl: ["Partido Sosyal-Demokrata ng Italya", "PDSI"], haw: ["ʻAoʻao Demokalaka Kaiāulu o ʻĪkālia", "PDSI"], zh: ["意大利社会民主党", "PDSI"],
     py: ["Yì dà lì shè huì mín zhǔ dǎng", "PDSI"], pt: ["Partido Social-Democrata Italiano", "PDSI"], nl: ["Italiaanse Sociaaldemocratische Partij", "PDSI"], sco: ["Italian Social Democratic Pairty", "PDSI"],
     chr: ["ᎢᏔᎵ ᎢᏧᎳ ᏴᏫ ᎤᎾᏙᏢᎯ", "PDSI"],
@@ -592,7 +592,7 @@ const OTHERS = T({
 for (const k of ["uk", "de", "kr", "jp", "ru", "il", "wm", "es", "it"]) TR[`${k}-oth`] = OTHERS;
 TR["uk-sf"] = same("Sinn Féin", "SF", { ru: ["Шинн Фейн", "SF"], he: ["שין פיין", "SF"], ko: ["신 페인", "SF"], ja: ["シン・フェイン党", "SF"], zh: ["新芬党", "SF"], py: ["Xīn fēn dǎng", "SF"] });
 TR["uk-all"] = T({
-  es: ["Partido de la Alianza", "Alliance"], de: ["Allianzpartei", "Alliance"], fr: ["Parti de l’Alliance", "Alliance"], it: ["Partito dell’Alleanza", "Alliance"], ru: ["Алья́нс", "Alliance"], he: ["מפלגת הברית", "Alliance"], la: ["Factio Foederis", "Alliance"], oe: ["Ġeþoftscipe", "Alliance"],
+  es: ["Partido de la Alianza", "Alliance"], de: ["Allianzpartei", "Alliance"], fr: ["Parti de l’Alliance", "Alliance"], it: ["Partito dell’Alleanza", "Alliance"], ru: ["Алья́нс", "Alliance"], he: ["מפלגת הברית", "Alliance"], la: ["Factio Foederis", "Alliance"], oe: ["Geþoftscipe", "Alliance"],
   ko: ["동맹당", "Alliance"], ja: ["同盟党", "Alliance"], tl: ["Partido Alyansa", "Alliance"], haw: ["ʻAoʻao Kuʻikahi", "Alliance"], zh: ["联盟党", "Alliance"], py: ["Lián méng dǎng", "Alliance"], pt: ["Partido da Aliança", "Alliance"], nl: ["Alliantiepartij", "Alliance"], sco: ["Alliance Pairty", "Alliance"],
   chr: ["Alliance", "Alliance"], jam: ["Alaiyans Paati", "Alliance"], gul: ["De Alliance Paaty", "Alliance"], aave: ["Alliance Party", "Alliance"],
 });
@@ -602,7 +602,7 @@ TR["uk-uup"] = T({
   chr: ["Ulster Unionist Party", "UUP"], jam: ["Olsta Yuunyanis Paati", "UUP"], gul: ["De Ulster Unionist Paaty", "UUP"], aave: ["Ulster Unionist Party", "UUP"],
 });
 TR["uk-sdlp"] = T({
-  es: ["Partido Socialdemócrata y Laborista", "SDLP"], de: ["Sozialdemokratische und Arbeiterpartei", "SDLP"], fr: ["Parti social-démocrate et travailliste", "SDLP"], it: ["Partito Socialdemocratico e Laburista", "SDLP"], ru: ["Социал-демократи́ческая и лейбори́стская па́ртия", "SDLP"], he: ["מפלגת הסוציאל-דמוקרטים והלייבור", "SDLP"], la: ["Factio socialis democratica et laboris", "SDLP"], oe: ["Folcwealdra and Ġeweorces Flocc", "SDLP"],
+  es: ["Partido Socialdemócrata y Laborista", "SDLP"], de: ["Sozialdemokratische und Arbeiterpartei", "SDLP"], fr: ["Parti social-démocrate et travailliste", "SDLP"], it: ["Partito Socialdemocratico e Laburista", "SDLP"], ru: ["Социал-демократи́ческая и лейбори́стская па́ртия", "SDLP"], he: ["מפלגת הסוציאל-דמוקרטים והלייבור", "SDLP"], la: ["Factio socialis democratica et laboris", "SDLP"], oe: ["Folcwealdra and Geweorces Flocc", "SDLP"],
   ko: ["사회민주노동당", "SDLP"], ja: ["社会民主労働党", "SDLP"], tl: ["Partido Sosyal-Demokrata at Manggagawa", "SDLP"], haw: ["ʻAoʻao Demokalaka Kaiāulu a me nā Limahana", "SDLP"], zh: ["社会民主工党", "SDLP"], py: ["Shè huì mín zhǔ gōng dǎng", "SDLP"], pt: ["Partido Social-Democrata e Trabalhista", "SDLP"], nl: ["Sociaaldemocratische en Arbeiderspartij", "SDLP"], sco: ["Social Democratic an Labour Pairty", "SDLP"],
   chr: ["Social Democratic and Labour Party", "SDLP"], jam: ["Suoshal Demakratik an Lieba Paati", "SDLP"], gul: ["De Social Democrat an Labour Paaty", "SDLP"], aave: ["Social Democratic and Labour Party", "SDLP"],
 });
