@@ -18,8 +18,11 @@ struct NightWindow: View {
         HSplitView {
             VStack(spacing: 0) {
                 ZStack(alignment: .topLeading) {
-                    MapView(override: frame?.results, interactive: false)
-                        .padding()
+                    Group {
+                        if model.usMap { MapView(override: frame?.results, interactive: false) }
+                        else { WorldMapView(override: frame?.results, seats: frame?.seats, interactive: false) }
+                    }
+                    .padding()
                     if let f = frame {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(f.clock).font(.system(size: 34, weight: .semibold, design: .rounded)).monospacedDigit()
@@ -204,7 +207,8 @@ struct InfoboxWindow: View {
                     }
                 }
                 Divider()
-                MapView(interactive: false).frame(height: 220)
+                if model.usMap { MapView(interactive: false).frame(height: 220) }
+                else { WorldMapView(interactive: false).frame(height: 300) }
                 Text(model.t("ib.mapCap")).font(.caption).multilineTextAlignment(.center)
                 Divider()
                 HStack(alignment: .top) {

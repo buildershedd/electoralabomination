@@ -10,6 +10,9 @@ rm -rf "$R" && mkdir -p "$R"
 cp -R public/geo.json public/reference.json public/p public/h public/mb public/g "$R/"
 # the world's land for the flat and globe maps (WorldMap.swift)
 mkdir -p "$R/w" && cp public/w/geo.json "$R/w/"
+# the real constituencies of Britain, Germany, Japan and South Korea: which precinct is in which, and
+# their outlines (Germany's precincts come in its world bundle; the others' are in p/)
+cp public/w/{ukwk,dewk,jpwk,krwk,deu,seats-uk,seats-de,seats-jp,seats-kr}.json "$R/w/"
 rm -rf mac/ElectoralAbomination/Resources/logos
 cp -R public/logos mac/ElectoralAbomination/Resources/logos
 echo "mac/ElectoralAbomination/Resources is ready"

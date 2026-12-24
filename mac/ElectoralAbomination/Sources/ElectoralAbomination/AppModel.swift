@@ -29,6 +29,11 @@ final class AppModel {
     var mapView = UserDefaults.standard.string(forKey: "mapView") == "flat" ? "flat" : "globe" { didSet { UserDefaults.standard.set(mapView, forKey: "mapView") } }
     /// the land off the map, drawn faint (on at first)
     var showOtherLand = UserDefaults.standard.object(forKey: "otherLand") as? Bool ?? true { didSet { UserDefaults.standard.set(showOtherLand, forKey: "otherLand") } }
+    /// 3.8: the real constituencies on the world map (on at first)
+    var showSeats = UserDefaults.standard.object(forKey: "seats") as? Bool ?? true { didSet { UserDefaults.standard.set(showSeats, forKey: "seats") } }
+    /// the places that have them in this run, with their results; and each place's outlines, loaded once
+    var seatRuns: [SeatRun] = []
+    var seatShapes: [String: SeatShapes] = [:]
     /// the places on the map → the place whose result colours each (itself, or its state or country)
     var mapPlaces: [String: String] = [:]
     /// an edited US map: each holder's land (whole counties and split counties' precincts), drawn on
@@ -242,6 +247,7 @@ final class AppModel {
         let oldBorderKey = borders?.key
         let geo = geometry
         let oldHolders = holderJSON
+        let haveSeats = Set(seatShapes.keys)
         busy = true
         eng.queue.async {
             let st = eng.decode(EngineState.self, "state")
@@ -254,6 +260,9 @@ final class AppModel {
             let mp = eng.decode([[String]].self, "mapPlaces") ?? []
             let hj = eng.call("holderShapes")
             let hs: (WorldShapes, Set<String>)?? = hj == oldHolders ? .none : .some(WorldShapes.holders(hj))
+            let seats = eng.decode([SeatRun].self, "seatResults") ?? []
+            var newSeats: [String: SeatShapes] = [:]
+            for s in seats where !haveSeats.contains(s.place) { newSeats[s.place] = SeatShapes(eng.call("seatLand", s.place)) }
             let cc = wantCounties ? (eng.decode([Double].self, "countyColors") ?? []) : nil
             let pc = wantCounties ? (eng.decode([Double].self, "pieceColors") ?? []) : nil
             var dp = wantDistricts ? eng.decode([PlaceDistricts]?.self, "districts").map { DistrictPaths($0 ?? []) } : nil
@@ -297,6 +306,8 @@ final class AppModel {
                     self.holders = h?.0
                     self.holderStates = h?.1 ?? []
                 }
+                self.seatShapes.merge(newSeats) { _, b in b }
+                self.seatRuns = seats
                 self.version += 1
                 if let cc { self.countyColors = cc; self.countyVersion = self.version }
                 if let pc { self.pieceColors = pc }
@@ -334,6 +345,8 @@ final class AppModel {
 
     var selected: String? { state?.selected }
     var settings: SettingsSnapshot? { state?.settings }
+    /// the United States alone is on the map (the election night and infobox windows draw it on the detailed map)
+    var usMap: Bool { (settings?.region ?? "usa") == "usa" }
     var isPresident: Bool { settings?.chamber == "president" }
 
     // ── share codes ───────────────────────────────────────────────────────────

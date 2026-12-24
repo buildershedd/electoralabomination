@@ -94,6 +94,32 @@ final class WorldShapes: @unchecked Sendable {
     }
 }
 
+/// A place's real constituencies (Britain, Germany, Japan and South Korea), from the engine's seatLand():
+/// each one's rings and the lines between them. They run a little out over the sea and the next place, so
+/// they're drawn clipped to the place's own land.
+final class SeatShapes: @unchecked Sendable {
+    struct Seat {
+        let rings: [[SIMD2<Double>]]
+        /// west, south, east and north, in radians
+        let box: SIMD4<Double>
+    }
+    let seats: [Seat]
+    let lines: [[SIMD2<Double>]]
+
+    init(_ json: String) {
+        let obj = json.data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? nil
+        let d = Double.pi / 180
+        func run(_ v: [Double]) -> [SIMD2<Double>] { stride(from: 0, to: v.count - 1, by: 2).map { SIMD2(v[$0] * d, v[$0 + 1] * d) } }
+        seats = (obj?["seats"] as? [[[Double]]] ?? []).map { rings in
+            let rs = rings.map(run)
+            var b = SIMD4(Double.infinity, Double.infinity, -Double.infinity, -Double.infinity)
+            for r in rs { for p in r { b = SIMD4(min(b.x, p.x), min(b.y, p.y), max(b.z, p.x), max(b.w, p.y)) } }
+            return Seat(rings: rs, box: b)
+        }
+        lines = (obj?["lines"] as? [[Double]] ?? []).map(run)
+    }
+}
+
 /// The view: where the map is looking (its middle, in radians) and how close.
 struct WorldView: Equatable {
     var lon: Double = -1.7
@@ -108,30 +134,50 @@ struct WorldView: Equatable {
 struct WorldMapView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.colorScheme) private var scheme
+    /// for election night: results to draw instead of the model's, and the constituencies called so far
+    var override: Results? = nil
+    var seatOverride: [SeatRun]? = nil
+    var interactive = true
     @Binding var zoom: CGFloat
     @State private var view = WorldView()
     @State private var dragFrom: WorldView? = nil
     @State private var pinchStart: CGFloat? = nil
-    @State private var hover: (id: String, at: CGPoint)? = nil
+    @State private var hover: (id: String, seat: Int?, at: CGPoint)? = nil
     @State private var framedFor = ""
     @State private var picker = PickBox()
 
     /// the last frame's shapes, for finding the place under the pointer
     final class PickBox {
         var shapes: [(id: String, path: Path)] = []
+        /// the constituencies drawn, by place
+        var seats: [String: [(i: Int, path: Path)]] = [:]
         func hit(_ p: CGPoint) -> String? {
             for s in shapes.reversed() where s.path.contains(p, eoFill: false) { return s.id }
             return nil
         }
+        /// the place under a point, and which of its constituencies
+        func find(_ p: CGPoint) -> (id: String, seat: Int?)? {
+            hit(p).map { id in (id, seats[id]?.first { $0.path.contains(p, eoFill: true) }?.i) }
+        }
+    }
+
+    init(override: Results? = nil, seats: [SeatRun]? = nil, interactive: Bool = true, zoom: Binding<CGFloat> = .constant(1)) {
+        self.override = override
+        self.seatOverride = seats
+        self.interactive = interactive
+        self._zoom = zoom
     }
 
     private var globe: Bool { model.mapView != "flat" }
+    private var results: Results { override ?? model.results }
+    private var seatRuns: [SeatRun] { !model.showSeats ? [] : override == nil ? model.seatRuns : (seatOverride ?? []) }
 
     var body: some View {
         GeometryReader { proxy in
             if let world = model.world {
-                let snap = Snap(results: model.results, places: model.mapPlaces, holders: model.holders, holderStates: model.holderStates, view: view, zoom: zoom, globe: globe,
-                                other: model.showOtherLand, dark: scheme == .dark, selected: model.selected, hover: hover?.id, version: model.version)
+                let snap = Snap(results: results, places: model.mapPlaces, holders: model.holders, holderStates: model.holderStates, view: view, zoom: zoom, globe: globe,
+                                other: model.showOtherLand, dark: scheme == .dark, selected: interactive ? model.selected : nil, hover: hover?.id, hoverSeat: hover?.seat,
+                                seats: seatRuns, seatShapes: model.seatShapes, version: model.version)
                 Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in
                     draw(ctx, size, world, snap)
                 }
@@ -144,16 +190,21 @@ struct WorldMapView: View {
                 }
                 .onContinuousHover { phase in
                     switch phase {
-                    case .active(let pt): hover = picker.hit(pt).map { ($0, pt) }
+                    case .active(let pt): hover = picker.find(pt).map { ($0.id, $0.seat, pt) }
                     case .ended: hover = nil
                     }
                 }
                 .overlay(alignment: .topLeading) { tooltip(proxy.size) }
+                .allowsHitTesting(interactive)
                 .onAppear { frame(world) }
-                .onChange(of: model.mapPlaces) { _, _ in frame(world) }
+                .onChange(of: model.mapPlaces) { a, b in
+                    // another map starts at its own full view
+                    if a.keys != b.keys { zoom = 1 }
+                    frame(world)
+                }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.t("map.region"))
-                .accessibilityValue(model.results.headline)
+                .accessibilityValue(results.headline)
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -173,6 +224,9 @@ struct WorldMapView: View {
         let dark: Bool
         let selected: String?
         let hover: String?
+        let hoverSeat: Int?
+        let seats: [SeatRun]
+        let seatShapes: [String: SeatShapes]
         let version: Int
     }
 
@@ -188,6 +242,11 @@ struct WorldMapView: View {
         let lats = on.map { asin(max(-1, min(1, $0.mid.z))) }.sorted()
         let lon = lons[lons.count / 2], lat = lats[lats.count / 2]
         let c = WorldShapes.unit(SIMD2(lon, lat))
+        // one place alone: all of it
+        if on.count == 1 {
+            view = WorldView(lon: lon, lat: lat, fit: max(1, min(14, 0.94 / max(0.02, on[0].radius))))
+            return
+        }
         // how far the places reach from there (the near 90% of them)
         let reach = on.map { acos(max(-1, min(1, ($0.mid * c).sum()))) + $0.radius * 0.5 }.sorted()
         let r = reach[min(reach.count - 1, Int(Double(reach.count) * 0.9))]
@@ -362,6 +421,45 @@ struct WorldMapView: View {
             // an edited holder's counties and precincts: a hairline of its own colour as well
             if let sp = seams[o] { ctx.stroke(sp, with: .color(cols[0].color), lineWidth: 0.9) }
         }
+        // the real constituencies, each by its winner and margin, clipped to their place's land
+        var seatPaths: [String: [(i: Int, path: Path)]] = [:]
+        let window = CGRect(origin: .zero, size: size)
+        let ppd = k * .pi / 180
+        for run in snap.seats {
+            guard let g = groups[run.place], let sh = snap.seatShapes[run.place], sh.seats.count * 2 == run.results.count else { continue }
+            var drawn: [(i: Int, path: Path)] = []
+            var byColour: [RGB: Path] = [:]
+            var lines = Path()
+            for shift in snap.globe ? [0] : [-2 * Double.pi, 0, 2 * Double.pi] {
+                func pt(_ p: SIMD2<Double>) -> CGPoint { snap.globe ? globePt(p) : flatPt(p, shift) }
+                for (i, s) in sh.seats.enumerated() {
+                    // left out: what's outside the window
+                    let c = [SIMD2(s.box.x, s.box.y), SIMD2(s.box.z, s.box.y), SIMD2(s.box.z, s.box.w), SIMD2(s.box.x, s.box.w)].map(pt)
+                    let xs = c.map(\.x), ys = c.map(\.y)
+                    let r = CGRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!)
+                    if !r.insetBy(dx: -2 - r.width * 0.2, dy: -2 - r.height * 0.2).intersects(window) { continue }
+                    var path = Path()
+                    for ring in s.rings { path.addLines(ring.map(pt)); path.closeSubpath() }
+                    drawn.append((i, path))
+                    let w = Int(run.results[2 * i])
+                    byColour[w < 0 ? pal.tile : pal.margin(w, run.results[2 * i + 1], parties), default: Path()].addPath(path)
+                }
+                if !drawn.isEmpty { for l in sh.lines { lines.addLines(l.map(pt)) } }
+            }
+            guard !drawn.isEmpty else { continue }
+            ctx.drawLayer { c in
+                c.clip(to: g)
+                for (col, p) in byColour { c.fill(p, with: .color(col.color), style: FillStyle(eoFill: true)) }
+                // the lines between them come in as the map gets closer: from far off they'd be all there was to see
+                let seen = min(1, (ppd - 5) / 25)
+                if seen > 0 { c.stroke(lines, with: .color(pal.line.opacity(0.85 * seen)), lineWidth: max(0.35, min(0.9, 0.1 * ppd.squareRoot()))) }
+                if snap.hover == run.place, let i = snap.hoverSeat, let s = drawn.first(where: { $0.i == i }) {
+                    c.stroke(s.path, with: .color(.primary.opacity(0.85)), lineWidth: 1.6)
+                }
+            }
+            seatPaths[run.place] = drawn
+        }
+
         // the lines between the places on the map, only where the holder changes: each holder's
         // outline stroked outside itself (so lines inside one holder, between the states or
         // countries a world government or an edited map joins, don't show)
@@ -396,7 +494,7 @@ struct WorldMapView: View {
             if let o = boxes[owner], o.width * o.height >= b.width * b.height { continue }
             boxes[owner] = b
         }
-        for (owner, box) in boxes {
+        for (owner, box) in boxes where seatPaths[owner] == nil {
             guard let e = byId[owner], e.total > 0, box.width > 22, box.height > 16 else { continue }
             let fillCol = pal.entity(e, parties)[0]
             let tint: Color = fillCol.luminance > 0.55 ? .black.opacity(0.75) : .white
@@ -404,21 +502,26 @@ struct WorldMapView: View {
         }
 
         // keep the shapes for the pointer (the land off the map can't be picked)
+        picker.seats = seatPaths
         picker.shapes = shapes.filter { $0.on }.map { ($0.owner, $0.path) }
     }
 
     @ViewBuilder private func tooltip(_ size: CGSize) -> some View {
-        if let h = hover, let e = model.results.entities.first(where: { $0.id == h.id }) {
-            let parties = model.results.parties
+        if let h = hover, let e = results.entities.first(where: { $0.id == h.id }) {
+            let parties = results.parties
+            // a constituency: its name and its own vote (shares of 1; a place's are of 100)
+            let run = h.seat.flatMap { i in seatRuns.first { $0.place == h.id && $0.shares.indices.contains(i) && $0.names.indices.contains(i) } }
+            let shares = run.map { $0.shares[h.seat!].map { $0 * 100 } } ?? e.shares
             VStack(alignment: .leading, spacing: 3) {
-                Text(e.name).font(.headline)
-                ForEach(Array(e.shares.enumerated().sorted { $0.element > $1.element }.prefix(3)), id: \.offset) { j, v in
+                Text(run.map { $0.names[h.seat!] } ?? e.name).font(.headline)
+                if run != nil { Text(e.name).font(.caption).foregroundStyle(.secondary) }
+                ForEach(Array(shares.enumerated().sorted { $0.element > $1.element }.prefix(3)), id: \.offset) { j, v in
                     if j < parties.count && v > 0 {
                         HStack(spacing: 6) {
                             Circle().fill(Palette(dark: scheme == .dark).party(parties[j]).color).frame(width: 8, height: 8)
                             Text(parties[j].short).frame(minWidth: 40, alignment: .leading)
                             Text(model.pct(v, 1)).monospacedDigit()
-                            if e.seats.indices.contains(j), e.seats[j] > 0 { Text("· \(e.seats[j])").foregroundStyle(.secondary).monospacedDigit() }
+                            if run == nil, e.seats.indices.contains(j), e.seats[j] > 0 { Text("· \(e.seats[j])").foregroundStyle(.secondary).monospacedDigit() }
                         }
                         .font(.callout)
                     }

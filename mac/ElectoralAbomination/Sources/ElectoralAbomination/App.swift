@@ -96,6 +96,7 @@ struct AppCommands: Commands {
                 Text(model.t("map.districts")).tag(MapLayer.districts).keyboardShortcut("3")
                 Text(model.t("gm.precincts")).tag(MapLayer.precincts).keyboardShortcut("4")
             }
+            Toggle(model.t("map.districts"), isOn: Binding(get: { model.showSeats }, set: { model.showSeats = $0 })).disabled(model.seatRuns.isEmpty)
             Toggle(model.t("map.cities"), isOn: Binding(get: { model.showCities }, set: { model.showCities = $0 }))
             Toggle(model.t("map.towns"), isOn: Binding(get: { model.showTowns }, set: { model.showTowns = $0 }))
             Toggle(model.t("map.roads"), isOn: Binding(get: { model.showRoads }, set: { model.showRoads = $0 }))

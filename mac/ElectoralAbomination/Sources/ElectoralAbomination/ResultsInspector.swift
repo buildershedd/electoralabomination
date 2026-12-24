@@ -210,17 +210,18 @@ struct PlaceView: View {
             if let basis = detail.drawerBasis, detail.drawer != nil { Text(basis).font(.caption).foregroundStyle(.secondary) }
             if detail.districts.count > 1 {
                 DisclosureGroup(model.t("mac.districtsN", ["n": model.fmt(detail.districts.count)])) {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 6)], spacing: 6) {
+                    // constituencies go by their names, so they need wider tiles
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: detail.districts[0].name == nil ? 64 : 132), spacing: 6)], spacing: 6) {
                         ForEach(detail.districts) { d in
                             let col = Palette(dark: scheme == .dark).margin(d.winner, d.margin, parties)
                             VStack(spacing: 1) {
-                                Text("\(d.n)").font(.caption.weight(.bold))
+                                Text(d.name ?? "\(d.n)").font(.caption.weight(.bold)).lineLimit(1)
                                 if d.winner >= 0, d.winner < parties.count { Text("\(parties[d.winner].short) +\(model.pct(d.margin * 100, 0))").font(.caption2) }
                             }
                             .foregroundStyle(col.luminance > 0.55 ? Color.black : Color.white)
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .background(col.color, in: RoundedRectangle(cornerRadius: 5))
-                            .help(model.t("sp.districtOf", ["n": d.n, "m": detail.districts.count]) + (d.votes.map { v in "\n" + v.indices.filter { v[$0] > 0 && $0 < parties.count }.sorted { v[$0] > v[$1] }.prefix(3).map { "\(parties[$0].short) \(model.fmt(Int(v[$0].rounded())))" }.joined(separator: " · ") } ?? ""))
+                            .help((d.name.map { $0 + "\n" } ?? "") + model.t("sp.districtOf", ["n": d.n, "m": detail.districts.count]) + (d.votes.map { v in "\n" + v.indices.filter { v[$0] > 0 && $0 < parties.count }.sorted { v[$0] > v[$1] }.prefix(3).map { "\(parties[$0].short) \(model.fmt(Int(v[$0].rounded())))" }.joined(separator: " · ") } ?? ""))
                         }
                     }
                     .padding(.top, 4)

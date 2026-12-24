@@ -103,6 +103,7 @@ struct ContentView: View {
         ToolbarItem(placement: .principal) {
             Menu {
                 Toggle(model.t("view.otherLand"), isOn: Binding(get: { model.showOtherLand }, set: { model.showOtherLand = $0 }))
+                if !model.seatRuns.isEmpty { Toggle(model.t("map.districts"), isOn: Binding(get: { model.showSeats }, set: { model.showSeats = $0 })) }
                 Divider()
                 Toggle(model.t("map.cities"), isOn: Binding(get: { model.showCities }, set: { model.showCities = $0 }))
                 Toggle(model.t("map.towns"), isOn: Binding(get: { model.showTowns }, set: { model.showTowns = $0 }))

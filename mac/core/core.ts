@@ -15,7 +15,7 @@ import { ageOf, MAX_AGE, MIN_AGE, TRAITS, traitsOf } from "../../src/engine/cand
 import { openingOf, slateSettings } from "../../src/state/slate.ts";
 import { ISSUES, CATEGORIES, eraIssues, type IssueId } from "../../src/data/issues.ts";
 import { defaultStance, dimensionsOn, issueWeight, exitPoll, turnoutMul } from "../../src/engine/issues.ts";
-import { withTickets, emptyTicket, IDENTITY_OPTIONS, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
+import { withTickets, emptyTicket, IDENTITY_OPTIONS, HOME_PRES, HOME_VP, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
 import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
 import { LANGS, setLang, setScript as applyScript, lang, textLang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
@@ -29,14 +29,15 @@ import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
-import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys } from "./data.ts";
+import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces } from "./data.ts";
+import { realSeats, seatCountry } from "../../src/engine/realSeats.ts";
 import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
 import { holderLandFrom } from "../../src/ui/holderLand.ts";
 import { districtLines } from "../../src/ui/districtLines.ts";
-import { REGIONS, hasUS, isRegion, regionOf, regionPlaces, type Region } from "../../src/data/regions.ts";
+import { REGIONS, countryFlag, customPlaces, hasUS, isRegion, regionOf, regionPlaces, type Region } from "../../src/data/regions.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 const J = (v: unknown) => JSON.stringify(v);
@@ -53,13 +54,25 @@ function current() {
     sim.geo = geo;
     sim.plans = provider;
     sim.history = history;
+    sim.realDistricts = constituencies;
   }
+  countPlaces(homeOfSeats(st.settings));
   const eff = withTickets(st.settings);
   const run = localizeRun(sim.run(eff));
   const base = Object.values(st.settings.tweaks).some((v) => v) ? localizeRun(sim.run({ ...eff, tweaks: {} }, { count: false })) : run;
   last = { run, base, settings: st.settings, nonce: st.nonce };
   return last;
 }
+
+/** the places whose country's real constituencies are used: Britain and Germany on their own maps, and Japan
+ *  and South Korea under their own templates. They're counted precinct by precinct, as in the web app. */
+function homeOfSeats(s: Settings): string[] {
+  const r = regionOf(s);
+  if (r === "uk" || r === "de") return [...regionPlaces(r)].filter((id) => constituencies.count(id) > 0);
+  return s.template === "jp" ? ["JP"] : s.template === "kr" ? ["KR"] : [];
+}
+/** a constituency's name, where a place's districts are the real ones */
+const seatName = (e: { id: string; planKey?: string | null } | undefined, i: number): string | null => (e && realSeats(e) ? (constituencyNames(e.id, lang().id)?.[i] ?? null) : null);
 
 // ── settings actions (the web ballot's, without React) ─────────────────────────
 export const SYSTEMS: Record<Chamber, Settings["system"][]> = {
@@ -90,9 +103,16 @@ function chooseElection(year: number | null) {
 function mapPops(s: Settings, region: Region = regionOf(s)): Record<string, number> {
   return Object.fromEntries(sim.inPlay({ ...s, region, expanded: region !== "usa" }).filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => [e.id, e.pop]));
 }
+const HOME_MAPS: Record<string, string> = { jp: "JP", kr: "KR" };
 /** 3.6 maps: a region, or a world government (the world map's House drawn as one state, "wgu", or
  *  with every country a state, "wgc"). Any other map drops a world government. */
 function chooseMap(v: string) {
+  // Japan's and South Korea's own maps (a custom map of one place, as the web app's main menu makes them)
+  const one = HOME_MAPS[v];
+  if (one) {
+    update((s) => ({ region: "custom", expanded: true, customPlaces: [one], houseSize: carryPreset(s.houseSize, regionOf(s), "custom", s.decade, s.decade), gov: s.gov === "wu" || s.gov === "wc" ? undefined : s.gov }));
+    return;
+  }
   const r: Region = v === "wgu" || v === "wgc" ? "world" : isRegion(v) ? v : "usa";
   update((s) => {
     const from = regionOf(s);
@@ -106,6 +126,7 @@ function mapChoice(s: Settings): string {
   const r = regionOf(s);
   if (r === "world" && s.gov === "wu") return "wgu";
   if (r === "world" && s.gov === "wc") return "wgc";
+  if (r === "custom" && s.customPlaces?.length === 1) return Object.keys(HOME_MAPS).find((k) => HOME_MAPS[k] === s.customPlaces![0]) ?? r;
   return r;
 }
 /** the places on the map, each with the place whose result colours it (itself, or the state or
@@ -116,7 +137,8 @@ function mapPlaces(): [string, string][] {
   const r = regionOf(st);
   const eff = sim.effectiveBorders(st);
   const ids = [...regionPlaces(r)];
-  if (hasUS(r)) ids.push(...ENTITIES.filter((e) => e.kind === "state").map((e) => e.id));
+  // (a map of chosen places holds the states chosen)
+  if (hasUS(r)) ids.push(...ENTITIES.filter((e) => e.kind === "state" && (r !== "custom" || customPlaces().has(e.id))).map((e) => e.id));
   const bm = sim.borderMapFor(st);
   // a state is coloured by whoever holds most of its people (web: WorldCanvas holderOf)
   const held = (id: string): string => {
@@ -302,8 +324,9 @@ function ballot(): Section[] {
       : []),
   ], tr("mood.note"));
   const maps: Opt[] = REGIONS.map((r) => ({ value: r, label: tr(`region.${r}`), desc: tr(`region.${r}.d`) }));
+  maps.splice(maps.findIndex((m) => m.value === "de") + 1, 0, ...Object.entries(HOME_MAPS).map(([value, id]) => ({ value, label: placeName(id, ENTITIES.find((e) => e.id === id)!.name) })));
   maps.push({ value: "wgu", label: tr("gov.wu"), desc: tr("gov.wu.d") }, { value: "wgc", label: tr("gov.wc"), desc: tr("gov.wc.d") });
-  if (regionOf(s) === "legacy" || regionOf(s) === "custom") maps.push({ value: regionOf(s), label: tr(regionOf(s) === "custom" ? "menu.custom" : "region.legacy") });
+  if (!maps.some((m) => m.value === mapChoice(s))) maps.push({ value: regionOf(s), label: tr(regionOf(s) === "custom" ? "menu.custom" : "region.legacy") });
   sec("places", "tab.places", tr("places.q"), [{ kind: "choice", action: "map", value: mapChoice(s), options: maps }]);
   sec("issues", "tab.issues", tr("iss.q"), [
     { kind: "choice", action: "advanced", value: s.advanced ? "1" : "", options: [{ value: "", label: tr("iss.simple"), desc: tr("iss.simpleD") }, { value: "1", label: tr("iss.advanced"), desc: tr("iss.advancedD") }] },
@@ -339,7 +362,7 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
       ds.forEach((d, i) => {
         if (d.winner < 0 || !d.shares.length) return;
         const second = d.shares.map((v, k) => [v, k]).filter(([, k]) => k !== d.winner).sort((a, b) => b[0] - a[0])[0]?.[1] ?? -1;
-        close.push({ place: e.id, name: e.name, label: ds.length > 1 ? tr("sp.districtOf", { n: i + 1, m: ds.length }) : "", district: ds.length > 1 ? i : null, winner: d.winner, second, margin: d.margin, votes: lead(d.votes, d.winner, second) });
+        close.push({ place: e.id, name: e.name, label: ds.length > 1 ? (seatName(e, i) ?? tr("sp.districtOf", { n: i + 1, m: ds.length })) : "", district: ds.length > 1 ? i : null, winner: d.winner, second, margin: d.margin, votes: lead(d.votes, d.winner, second) });
       });
     } else if (e.plurality >= 0) {
       const order = e.shares.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
@@ -378,7 +401,7 @@ function place(id: string) {
     seats: e.seats, total: e.total, shares: e.shares, change: b ? e.shares.map((v, j) => v - (b.shares[j] ?? 0)) : null,
     plurality: e.plurality, drawer: e.drawer, drawerBasis: e.drawerBasis, listSeats: e.listSeats, overhang: e.overhang,
     counted: e.counted?.map((v) => Math.round(v)) ?? null,
-    districts: (e.districts ?? []).map((d, i) => ({ n: i + 1, winner: d.winner, margin: d.margin, shares: d.shares, votes: d.votes?.map((v) => Math.round(v)) ?? null })),
+    districts: (e.districts ?? []).map((d, i) => ({ n: i + 1, name: seatName(e, i), winner: d.winner, margin: d.margin, shares: d.shares, votes: d.votes?.map((v) => Math.round(v)) ?? null })),
     exitPoll: poll,
   };
 }
@@ -604,6 +627,25 @@ function districtGeometry() {
   return run.entities.map(districtsOf).filter(Boolean);
 }
 
+// ── the real constituencies on the world map ─────
+/** The places drawn by constituency now, each with its constituencies' names and results. Swift asks for a
+ *  place's outlines (seatLand) once and keeps them. */
+function seatResults(run: RunResult = current().run) {
+  return run.entities.filter((e) => e.districts && e.districts.length > 1 && realSeats(e)).map((e) => ({
+    place: e.id, names: constituencyNames(e.id, lang().id) ?? [],
+    // winner (-1: not called), margin
+    results: e.districts!.flatMap((d) => [d.winner, Math.round(d.margin * 1e4) / 1e4]),
+    shares: e.districts!.map((d) => d.shares.map((v) => Math.round(v * 1e4) / 1e4)),
+  }));
+}
+/** one place's constituencies: each one's rings and the lines between them, as runs of longitude and latitude */
+function seatLand(id: string) {
+  const land = constituencyLand(id);
+  if (!land) return null;
+  const run = (r: [number, number][]) => r.flatMap(([x, y]) => [x, y]);
+  return { country: seatCountry(id), seats: land.seats.map((polys) => polys.flatMap((p) => p.map(run))), lines: land.lines.map(run) };
+}
+
 // ── one state's precincts (the web map's precinct results when a state is open) ─────
 /** the open state's precinct shapes (map units), once per state; null where it has none */
 function precinctShapes(id: string) {
@@ -812,6 +854,7 @@ function ticketsModel() {
   const places = entitiesFor(decade).filter((e) => e.kind !== "expanded" || s.expanded).map((e) => ({ id: e.id, name: placeName(e.id, e.name) })).sort((a, b) => a.name.localeCompare(b.name, lang().locale));
   const removed = new Set(s.removed);
   return {
+    note: tr(s.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP }),
     advanced: !!s.advanced, maxDiv: MAX_DIV, maxIdiv: MAX_IDIV, places,
     identity: Object.fromEntries(Object.entries(IDENTITY_OPTIONS).map(([k, list]) => [k, (list as readonly string[]).map((v) => ({ value: v, label: tr(`ex.cat.${v}`) }))])),
     issues: ISSUES.map((i) => ({ id: i, name: tr(`iss.${i}`), lo: tr(`iss.${i}.lo`), hi: tr(`iss.${i}.hi`) })),
@@ -871,12 +914,13 @@ function nightNow(tm: number) {
   const now = nightAt(night!.n, tm);
   const live = liveRun(night!.key as RunResult, now);
   const names = (c: { place: string; district: number | null }) => {
-    const nm = live.entities.find((e) => e.id === c.place)?.name ?? c.place;
-    return c.district === null ? nm : tr("nb.district", { state: nm, n: c.district + 1 });
+    const e = live.entities.find((x) => x.id === c.place);
+    const nm = e?.name ?? c.place;
+    return c.district === null ? nm : seatName(e, c.district) ?? tr("nb.district", { state: nm, n: c.district + 1 });
   };
   return {
     clock: liveClock(tm, false), t: tm, share: now.share, won: now.won,
-    results: resultsOf(live, base, settings),
+    results: resultsOf(live, base, settings), seats: seatResults(live),
     contests: now.contests.filter((x) => x.c.major).map((x) => ({ place: x.c.place, name: names(x.c), status: x.status, r: x.r, lead: x.lead, margin: x.margin, votes: Math.round(x.votes), close: x.c.close, callAt: x.c.callAt })),
   };
 }
@@ -931,7 +975,12 @@ function infobox(titleIn: string | null) {
       votes: votes[j], share: votes[j] / total, swing: bj >= 0 ? (run.votes[j] - before.votes[bj]) / 100 : null,
     };
   });
-  const title = titleIn || tr(pres ? "ib.titlePres" : s.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(s)) });
+  const flag = countryFlag(s);
+  // the "before" figures come from the American starting map: another country's has none
+  const foreign = flag !== "us";
+  const title = titleIn || (pres || !foreign
+    ? tr(pres ? "ib.titlePres" : s.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(s)) })
+    : tr("ib.titleGeneral", { year: String(startYear(s)), country: tr(`ib.country.${flag}`) }));
   const year = Number(/\b(\d{4})\b/.exec(title)?.[1] ?? startYear(s));
   const step = pres ? 4 : 2;
   const winnerJ = run.totals.findIndex((v) => v >= run.majority);
@@ -939,8 +988,8 @@ function infobox(titleIn: string | null) {
   const winner = winnerJ >= 0 ? cols.find((c) => c.j === winnerJ) : undefined;
   const inc = s.year ? (INCUMBENT_BY_YEAR[s.year] ?? null) : INCUMBENT[decadeOf(s.decade).id];
   const incParty = inc ? run.parties.find((p) => p.id === inc[1]) : undefined;
-  const beforeName = pres ? (inc ? inc[0] : "—") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : tr("ib.none");
-  const beforeParty = pres ? (incParty ? localParty(incParty).name : "") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : "";
+  const beforeName = foreign ? "—" : pres ? (inc ? inc[0] : "—") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : tr("ib.none");
+  const beforeParty = foreign ? "" : pres ? (incParty ? localParty(incParty).name : "") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : "";
   type Col = (typeof cols)[number];
   const rows: { label: string; cells: string[]; bold?: boolean; link?: boolean }[] = (pres
     ? [
@@ -964,7 +1013,7 @@ function infobox(titleIn: string | null) {
         { label: tr("ib.swing"), cell: (c: Col) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
       ]
   ).map((r) => ({ label: r.label, cells: cols.map(r.cell), bold: "bold" in r ? r.bold : undefined, link: "link" in r ? r.link : undefined }));
-  const L = ["{{Infobox election", `| election_name = ${title}`, "| country = United States", `| type = ${pres ? "presidential" : "legislative"}`, "| ongoing = no"];
+  const L = ["{{Infobox election", `| election_name = ${title}`, `| country = ${foreign ? tr(`ib.country.${flag}`) : "United States"}`, `| type = ${pres ? "presidential" : "legislative"}`, "| ongoing = no"];
   L.push(`| previous_election = ${year - step}`, `| next_election = ${year + step}`, `| election_date = ${new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(electionDay(year))}`);
   if (pres) L.push(`| votes_for_election = ${run.totalSeats} members of the Electoral College`, `| needed_votes = ${run.majority} electoral`);
   else L.push(`| seats_for_election = All ${run.totalSeats} seats`, `| majority_seats = ${run.majority}`);
@@ -1033,6 +1082,8 @@ const EA = {
   },
   mapPlaces: () => J(mapPlaces()),
   holderShapes,
+  seatResults: () => J(seatResults()),
+  seatLand: (id: string) => J(seatLand(id)),
   act(json: string) {
     const a = JSON.parse(json) as Act;
     if (a.type === "addParty") return J({ id: addParty() });

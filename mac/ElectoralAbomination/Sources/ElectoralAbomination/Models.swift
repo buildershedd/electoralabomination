@@ -185,6 +185,8 @@ struct TicketParty: Codable, Hashable, Identifiable { var id: String; var name: 
 struct TraitInfo: Codable, Hashable, Identifiable { var id: String; var name: String; var desc: String }
 struct AgeInfo: Codable, Hashable { var name: String; var desc: String; var min: Double; var max: Double }
 struct TicketsModel: Codable {
+    /// what the sheet says about home states and divergence
+    var note: String? = nil
     var advanced: Bool
     var maxDiv: Double
     var maxIdiv: Double
@@ -210,7 +212,10 @@ struct IssuesModel: Codable {
     static let empty = IssuesModel(advanced: false, issues: [], parties: [])
 }
 
-struct DistrictRow: Codable, Hashable, Identifiable { var n: Int; var winner: Int; var margin: Double; var shares: [Double]; var votes: [Double]?; var id: Int { n } }
+/// `name`: a real constituency's (Britain, Germany, Japan and South Korea on their own maps)
+struct DistrictRow: Codable, Hashable, Identifiable { var n: Int; var name: String?; var winner: Int; var margin: Double; var shares: [Double]; var votes: [Double]?; var id: Int { n } }
+/// A place drawn by its real constituencies: their names, winner and margin pairs, and each party's share in each.
+struct SeatRun: Codable { var place: String; var names: [String]; var results: [Double]; var shares: [[Double]] }
 struct PollRow: Codable, Hashable, Identifiable { var cat: String; var label: String; var weight: Double; var shares: [Double]; var id: String { cat } }
 struct PollDim: Codable, Hashable, Identifiable { var id: String; var label: String; var rows: [PollRow] }
 struct PlaceDetail: Codable {
@@ -252,6 +257,8 @@ struct NightFrame: Codable {
     var share: Double
     var won: Bool
     var results: Results
+    /// the constituencies called so far, where the map has them
+    var seats: [SeatRun]?
     var contests: [NightContest]
 }
 

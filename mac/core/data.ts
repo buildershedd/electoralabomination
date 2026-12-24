@@ -6,6 +6,7 @@ import { feature } from "../../src/engine/topojson.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../../src/engine/premade.ts";
 import { planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
+import { deSeats, seatCountry, seatOutlines, ukSeats, type RealSeats, type SeatFile } from "../../src/engine/realSeats.ts";
 import { ENTITIES } from "../../src/data/base.ts";
 
 declare const __native: { read(path: string): string | null };
@@ -35,11 +36,21 @@ export function loadGeo(): boolean {
   return true;
 }
 
+type RawUnits = Parameters<typeof decodeUnits>[2];
+/** Germany's states come in one file (w/deu.json, a world bundle): read once, each state's part let go once decoded. */
+let deu: Record<string, { p: RawUnits | null }> | null = null;
+function german(id: string): RawUnits | null {
+  deu ??= readJSON("w/deu.json") ?? {};
+  const p = deu![id]?.p ?? null;
+  if (p) deu![id].p = null;
+  return p;
+}
+
 export function getUnits(id: string): Units | undefined {
   const hit = units.get(id);
   if (hit || failedUnits.has(id) || !geo) return hit;
   const e = ENTITIES.find((x) => x.id === id);
-  const raw = e ? readJSON<Parameters<typeof decodeUnits>[2]>(`p/${id}.json`) : null;
+  const raw = e ? (id.startsWith("DE") && e.kind === "expanded" ? german(id) : readJSON<RawUnits>(`p/${id}.json`)) : null;
   if (!e || !raw) {
     failedUnits.add(id);
     return undefined;
@@ -107,7 +118,64 @@ export const provider: PlanProvider = {
     if (n > 1 && !rawPlan(planKey(place, n, real), group) && (!real || !rawPlan(planKey(place, n, false), group))) return false;
     return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
   },
+  loaded: (place) => (counted.has(place) ? getUnits(place) : undefined),
+  xland(place, whole) {
+    const u = counted.has(place) && whole ? getUnits(place) : undefined;
+    if (!u) return undefined;
+    const kept = wholes.get(place);
+    if (kept) return kept;
+    const sum = (a: ArrayLike<number>) => {
+      let v = 0;
+      for (let i = 0; i < u.n; i++) v += a[i];
+      return [v];
+    };
+    const land = { n: 1, pop: sum(u.pop), d: sum(u.d), r: sum(u.r), t: sum(u.t) };
+    wholes.set(place, land);
+    return land;
+  },
 };
+/** the places outside the US counted precinct by precinct: those with their country's real constituencies (core.ts) */
+export let counted: ReadonlySet<string> = new Set();
+export function countPlaces(ids: readonly string[]) {
+  if (ids.length !== counted.size || ids.some((id) => !counted.has(id))) counted = new Set(ids);
+}
+const wholes = new Map<string, { n: number; pop: number[]; d: number[]; r: number[]; t: number[] }>();
+
+// ── the real constituencies of Britain, Germany, Japan and South Korea (engine/realSeats.ts) ──
+type Single = { names: string[]; own: string[]; assign: Record<string, number[]> };
+const seatTables = new Map<string, RealSeats & { own?: string[] } | null>();
+function seatTable(id: string) {
+  const c = seatCountry(id);
+  if (!seatTables.has(c)) {
+    const raw = readJSON<unknown>(`w/${c}wk.json`);
+    if (!raw) seatTables.set(c, null);
+    else if (c === "uk") seatTables.set(c, ukSeats(raw as Parameters<typeof ukSeats>[0]));
+    else if (c === "de") seatTables.set(c, deSeats(raw as Parameters<typeof deSeats>[0]));
+    else {
+      const t = raw as Single;
+      const a = new Map([[id, t.assign[id]]]);
+      seatTables.set(c, { count: new Map([[id, t.names.length]]), assign: a, nation: a, names: new Map([[id, t.names]]), own: t.own });
+    }
+  }
+  return seatTables.get(c) ?? null;
+}
+const HAVE_SEATS = (id: string) => id === "JP" || id === "KR" || (id.length === 4 && id.startsWith("DE")) || ["EN", "CW", "SL", "WL", "NI"].includes(id);
+export const constituencies = {
+  count: (id: string) => (HAVE_SEATS(id) ? (seatTable(id)?.count.get(id) ?? 0) : 0),
+  assign: (id: string) => (HAVE_SEATS(id) ? (seatTable(id)?.assign.get(id) ?? null) : null),
+  nation: (id: string) => (HAVE_SEATS(id) ? (seatTable(id)?.nation.get(id) ?? null) : null),
+};
+/** A place's constituencies by name (Japan's and South Korea's as they're written there, for readers of the language). */
+export function constituencyNames(id: string, lang: string): string[] | null {
+  if (!HAVE_SEATS(id)) return null;
+  const t = seatTable(id);
+  return (t?.own && ((id === "JP" && lang === "ja") || (id === "KR" && lang === "ko")) ? t.own : t?.names.get(id)) ?? null;
+}
+/** A place's constituencies as land: longitude and latitude (engine/realSeats.ts seatOutlines). */
+export function constituencyLand(id: string) {
+  const p = readJSON<SeatFile>(`w/seats-${seatCountry(id)}.json`)?.[id];
+  return p ? seatOutlines(p) : null;
+}
 
 const pastVotes = new Map<number, Map<string, [number, number, number]> | null>();
 const leans = new Map<number, Record<string, RawLean> | null>();
