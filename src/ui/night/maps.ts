@@ -147,13 +147,9 @@ const moved = (place: string, p: Path2D, expanded: boolean) => {
   const m = insetMove(place, expanded);
   return m ? movePath(p, m) : p;
 };
-/** a place's land and outline as drawn on a map of the whole country */
+/** a place's land as drawn on a map of the whole country */
 export const placeShape = (place: string, expanded: boolean) => {
   const p = statePath(place);
-  return p ? moved(place, p, expanded) : null;
-};
-export const placeEdge = (place: string, expanded: boolean) => {
-  const p = placeOutline(place);
   return p ? moved(place, p, expanded) : null;
 };
 /** a place's box in map units: its real state's, or its counties' under an edit */

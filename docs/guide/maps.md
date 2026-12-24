@@ -52,4 +52,7 @@ adds up to the statewide vote. A party is strongest where its kind of voter live
 **Create infobox** (in Aero, on the ribbon's Tools group) builds an encyclopedia-style election
 infobox from the current results: the candidates or parties side by side with pictures, electoral
 and popular votes, swing against 2024, a results map, and who held the office before and after. It
-can be copied as `{{Infobox election}}` wikitext.
+can be copied as `{{Infobox election}}` wikitext. On a map of the United States, where
+districts elect somebody (the House, Maine and Nebraska's electors, every state under the district
+method) the map shows each district in its winner's colour with the lines between them; other countries
+are shown by nation, state or province.

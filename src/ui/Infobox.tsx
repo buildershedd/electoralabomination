@@ -5,13 +5,14 @@
 import { openingOf } from "../state/slate.ts";
 import { INCUMBENT_BY_YEAR } from "../data/eras.ts";
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
+import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan, useWorldGeo } from "../state/geostore.ts";
 import { MiniMap } from "./MiniMap.tsx";
 import { borderLines, holderLand } from "./WorldCanvas.tsx";
 import { geoAlbersUsa, geoPath } from "d3-geo";
 import { withTickets } from "../engine/tickets.ts";
+import { useTheme } from "../state/prefs.ts";
 import { FLAG_PIC, fitImage, setPicture, usePictures } from "../state/pictures.ts";
 import { isoOf, regionOf } from "../data/regions.ts";
 import { PasteImage } from "./PasteImage.tsx";
@@ -20,9 +21,10 @@ import { RunCtx, sim } from "./context.ts";
 import { Avatar } from "./Tickets.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { colorOf } from "./util.ts";
-import { planPieces } from "./mapdraw.ts";
+import { besideFigures, drawFigures, splitPlace, widest, type Figure } from "./infoMaps.ts";
 import { akMove, hiMove, EXP_BY_ID, movePath } from "./GeoMap.tsx";
-import { fitFrame, onMap, placeBox, placeEdge, placeShape, plainPlace } from "./night/maps.ts";
+import { meshes, meshesWithoutAlaska } from "./mapdraw.ts";
+import { fitFrame, onMap, placeBox, placeShape, plainPlace } from "./night/maps.ts";
 import { decadeOf } from "../data/decades.ts";
 import { openRings } from "./worldRef.ts";
 
@@ -437,7 +439,7 @@ function InfoboxDialog() {
               <td colSpan={ib.cols.length + 1}>
                 <div className="wb-mapbox">
                   {regionOf(settings) === "usa" || regionOf(settings) === "legacy" ? (
-                    editedUS(settings) ? <EditedInfoMap run={run} s={settings} /> : <InfoboxMap run={run} expanded={!!settings.expanded} />
+                    editedUS(settings) ? <EditedInfoMap run={run} s={settings} themed={isThemed} /> : <InfoboxMap run={run} expanded={!!settings.expanded} themed={isThemed} />
                   ) : (
                     <WorldInfoMap run={run} s={settings} />
                   )}
@@ -514,20 +516,33 @@ function editedUS(s: Settings): boolean {
   return !!bm && bm.changed.size > 0;
 }
 
+/** the plan a place's districts are drawn from, when they are the map's and each elects somebody */
+function planOf(e: EntityResult) {
+  if (!e.districts || !e.drawn || !e.planKey) return undefined;
+  return getPlan(e.planKey) ?? sim.planByKey(e.planKey)?.plan;
+}
+/** a winner's colour on the infobox's maps, or grey */
+const winColour = (run: RunResult, j: number | undefined) => (j !== undefined && j >= 0 ? colorOf(run.parties[j], false) : "#d5d5d5");
+/** how wide the white lines are, in the picture's pixels: between districts, and between states */
+const lineWidths = (run: RunResult): [number, number] => [run.entities.reduce((a, e) => a + (planOf(e) ? e.districts!.length : 0), 0) > 60 ? 0.5 : 0.8, 1.2];
+
 /**
  * An edited American map in the infobox: each state as its counties and precincts now lie (the
- * flat map's land), in its winner's colour, white lines where two states meet (traced on the
- * drawn picture, so they follow precincts too), the electoral votes or seats on each and called
- * out at the side where a state is too small, Alaska and Hawaii inset.
+ * flat map's land), in its winner's colour or its districts', white lines where two states meet
+ * (traced on the drawn picture, so they follow precincts too), the electoral votes or seats on each
+ * and called out at the side where a state is too small, Alaska and Hawaii inset.
  */
-function EditedInfoMap({ run, s }: { run: RunResult; s: Settings }) {
+function EditedInfoMap({ run, s, themed: inTheme }: { run: RunResult; s: Settings; themed: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const th = useTheme();
   const g = useGeo();
   useEffect(() => {
     const c = ref.current;
-    const bm = sim.borderMapFor(withTickets(s));
-    if (!c || !geo || !bm) return;
-    const land = holderLand(geo, bm);
+    const eff = withTickets(s);
+    const bm = sim.borderMapFor(eff);
+    const data = geo;
+    if (!c || !data || !bm) return;
+    const land = holderLand(data, bm);
     if (!land.feats.length) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const W = 340, H = 220, padR = 26;
@@ -538,73 +553,70 @@ function EditedInfoMap({ run, s }: { run: RunResult; s: Settings }) {
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, W, H);
     const proj = geoAlbersUsa().fitExtent([[4, 4], [W - padR - 4, H - 4]], { type: "FeatureCollection", features: land.feats });
-    const path = geoPath(proj, openRings(x));
+    // the map's own units are the same projection at 1300, centred on 487.5, 305
+    const k = proj.scale() / 1300;
+    const tx = proj.translate()[0] - 487.5 * k, ty = proj.translate()[1] - 305 * k;
+    const [thin, thick] = lineWidths(run);
     const byId = new Map(run.entities.map((e) => [e.id, e]));
-    const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
+    const figures: Figure[] = [];
+    const lines: { path: Path2D; within?: Path2D }[] = [];
     land.ids.forEach((id, i) => {
       const e = byId.get(id);
-      const fill = e && e.plurality >= 0 ? colorOf(run.parties[e.plurality], false) : "#d5d5d5";
-      x.beginPath();
-      path(land.feats[i]);
+      const shape = new Path2D();
+      geoPath(proj, openRings(shape))(land.feats[i]);
+      let fill = winColour(run, e?.plurality);
       x.fillStyle = fill;
-      x.fill();
-      if (e && e.total > 0) {
-        const [[x0, y0], [x1, y1]] = path.bounds(land.feats[i]);
-        const [cx, cy] = path.centroid(land.feats[i]);
-        if (Number.isFinite(cx)) labels.push({ n: e.total, cx, cy, room: Math.min(x1 - x0, y1 - y0), fill });
+      x.fill(shape);
+      const plan = e && planOf(e);
+      const split = plan ? splitPlace(data, plan, (d) => winColour(run, e!.districts![d]?.winner)) : null;
+      // a county shared with another state is in the plan whole: only this state's part of it is painted
+      const within = split && bm.partial.get(id)?.length ? shape : undefined;
+      const spot = e && e.total > 0 ? widest(flatBox(geoPath(proj).bounds(land.feats[i])), (m) => m.fill(shape)) : null;
+      if (split) {
+        x.save();
+        if (within) x.clip(within);
+        x.transform(k, 0, 0, k, tx, ty);
+        for (const [colour, path] of split.fills) {
+          x.fillStyle = colour;
+          x.fill(path);
+          if (spot && x.isPointInPath(path, spot.x * dpr, spot.y * dpr)) fill = colour;
+        }
+        x.restore();
+        lines.push({ path: split.lines, within });
       }
+      if (spot) figures.push({ n: e!.total, ...spot, fill });
     });
-    // the lines between states, traced where their colours meet
     x.strokeStyle = "#ffffff";
-    x.lineWidth = 1;
-    x.lineJoin = "miter";
+    x.lineJoin = "round";
+    x.save();
+    x.clip(besideFigures(W, H, figures), "evenodd");
+    x.lineWidth = thin / k;
+    for (const l of lines) {
+      x.save();
+      if (l.within) x.clip(l.within);
+      x.transform(k, 0, 0, k, tx, ty);
+      x.stroke(l.path);
+      x.restore();
+    }
+    x.restore();
+    // the lines between states, traced where their colours meet
+    x.lineWidth = thick;
     x.beginPath();
     for (const line of borderLines(land.feats, proj, W, H, 2)) {
-      for (let k = 0; k < line.length; k += 2) (k ? x.lineTo(line[k], line[k + 1]) : x.moveTo(line[k], line[k + 1]));
+      for (let j = 0; j < line.length; j += 2) (j ? x.lineTo(line[j], line[j + 1]) : x.moveTo(line[j], line[j + 1]));
     }
     x.stroke();
-    // the figures: on the state where they fit, called out at the side where they don't
-    x.textAlign = "center";
-    x.textBaseline = "middle";
-    const ink = (hex: string) => {
-      const h = hex.replace("#", "");
-      const n = Number.parseInt(h.length === 3 ? [...h].map((ch) => ch + ch).join("") : h.slice(0, 6), 16);
-      return Number.isFinite(n) && 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255) > 160 ? "#202122" : "#ffffff";
-    };
-    const callouts: typeof labels = [];
-    for (const L of labels) {
-      const size = Math.min(12, Math.floor(L.room * 0.38));
-      if (size < 8) {
-        callouts.push(L);
-        continue;
-      }
-      x.font = `700 ${size}px Helvetica, Arial, sans-serif`;
-      x.fillStyle = ink(L.fill);
-      x.fillText(String(L.n), L.cx, L.cy);
-    }
-    callouts.sort((a, b) => a.cy - b.cy);
-    let stack = 8;
-    x.lineWidth = 1;
-    x.font = "700 9px Helvetica, Arial, sans-serif";
-    x.textAlign = "left";
-    for (const L of callouts) {
-      const ly = Math.max(stack, Math.min(H - 6, L.cy));
-      stack = ly + 11;
-      x.strokeStyle = "#202122";
-      x.beginPath();
-      x.moveTo(L.cx, L.cy);
-      x.lineTo(W - 22, ly);
-      x.stroke();
-      x.fillStyle = "#202122";
-      x.fillText(String(L.n), W - 20, ly);
-    }
-  }, [run, s, g]);
+    drawFigures(x, W, H, figures);
+  }, [run, s, g, inTheme, th]);
   return <canvas ref={ref} className="wb-canvas" aria-hidden="true" />;
 }
+const flatBox = ([[x0, y0], [x1, y1]]: [[number, number], [number, number]]): [number, number, number, number] => [x0, y0, x1, y1];
 
-/** The results as a real map: each place filled with the colour of whoever carried it. */
-function InfoboxMap({ run, expanded }: { run: RunResult; expanded: boolean }) {
+/** The results as a real map: each place filled with the colour of whoever carried it, or of its
+ *  districts' winners where each district elects somebody. */
+function InfoboxMap({ run, expanded, themed: inTheme }: { run: RunResult; expanded: boolean; themed: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const th = useTheme();
   const g = useGeo();
   useEffect(() => {
     const c = ref.current;
@@ -622,102 +634,54 @@ function InfoboxMap({ run, expanded }: { run: RunResult; expanded: boolean }) {
     x.clearRect(0, 0, W, H);
     const { s, ox, oy } = fitFrame(W - padR, H, expanded);
     x.setTransform(s * dpr, 0, 0, s * dpr, ox * dpr, oy * dpr);
-    const labels: { n: number; cx: number; cy: number; room: number; fill: string }[] = [];
+    const [thin, thick] = lineWidths(run);
+    const figures: Figure[] = [];
     const ak = expanded ? akMove(data) : null;
     const hi = expanded ? hiMove(data) : null;
     // Alaska and Hawaii move into their boxes on the expanded map (unless an edit changed them)
     const placed = (id: string, p: Path2D) => (id === "AK" && ak && plainPlace("AK") ? movePath(p, ak) : id === "HI" && hi && plainPlace("HI") ? movePath(p, hi) : p);
-    const shape = (id: string) => {
-      const ex = expanded ? EXP_BY_ID.get(id) : undefined;
-      if (ex) return ex.path;
-      return placeShape(id, expanded);
-    };
-    const edgeOf = (id: string) => {
-      const ex = expanded ? EXP_BY_ID.get(id) : undefined;
-      if (ex) return ex.path;
-      return placeEdge(id, expanded);
-    };
+    const extra = (id: string) => (expanded ? EXP_BY_ID.get(id) : undefined);
+    const lines: Path2D[] = [];
     for (const e of run.entities) {
-      const fips = onMap(e.id) ? e.id : undefined;
-      const plan = e.districts && e.drawn ? (getPlan(e.planKey) ?? (e.planKey ? sim.planByKey(e.planKey)?.plan : undefined)) : undefined;
-      const j = e.plurality;
-      const fill = j < 0 ? "#d5d5d5" : colorOf(run.parties[j], false);
-      if (plan && e.districts && fips) {
-        for (const pc of planPieces(data, plan)) {
-          const dr = e.districts[pc.district];
-          const wj = dr && dr.winner >= 0 ? dr.winner : -1;
-          x.fillStyle = wj < 0 ? "#d5d5d5" : colorOf(run.parties[wj], false);
-          x.fill(placed(fips, pc.path));
-        }
-        x.strokeStyle = "rgba(255,255,255,0.9)";
-        x.lineWidth = 0.55 / s;
-        for (const pc of planPieces(data, plan)) x.stroke(placed(fips, pc.path));
-      } else {
-        const path = shape(e.id);
-        if (!path) continue;
-        x.fillStyle = fill;
-        x.fill(path);
-      }
-      const edge = edgeOf(e.id);
-      if (edge) {
-        x.strokeStyle = "#ffffff";
-        x.lineWidth = 1.2 / s;
-        x.stroke(edge);
-      }
+      const shape = extra(e.id)?.path ?? placeShape(e.id, expanded);
+      if (!shape) continue;
+      let fill = winColour(run, e.plurality);
+      x.fillStyle = fill;
+      x.fill(shape);
       const box = placeBox(e.id, expanded);
-      if (box && e.total > 0) {
-        const bw = (box[2] - box[0]) * s;
-        const bh = (box[3] - box[1]) * s;
-        labels.push({
-          n: e.total,
-          cx: ox + ((box[0] + box[2]) / 2) * s,
-          cy: oy + ((box[1] + box[3]) / 2) * s,
-          room: Math.min(bw, bh),
-          fill,
-        });
+      const at = box && e.total > 0 ? ([ox + box[0] * s, oy + box[1] * s, ox + box[2] * s, oy + box[3] * s] as const) : null;
+      const spot = at && (widest(at, (m) => {
+        m.transform(s, 0, 0, s, ox, oy);
+        m.fill(shape);
+      }) ?? { x: (at[0] + at[2]) / 2, y: (at[1] + at[3]) / 2, d: 0 });
+      const plan = onMap(e.id) ? planOf(e) : undefined;
+      const split = plan ? splitPlace(data, plan, (d) => winColour(run, e.districts![d]?.winner)) : null;
+      if (split) {
+        for (const [colour, path] of split.fills) {
+          const p = placed(e.id, path);
+          x.fillStyle = colour;
+          x.fill(p);
+          if (spot && x.isPointInPath(p, spot.x * dpr, spot.y * dpr)) fill = colour;
+        }
+        lines.push(placed(e.id, split.lines));
       }
+      if (spot) figures.push({ n: e.total, ...spot, fill });
     }
+    x.strokeStyle = "#ffffff";
+    x.lineJoin = "round";
+    x.save();
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    x.textAlign = "center";
-    x.textBaseline = "middle";
-    const ink = (hex: string) => {
-      const h = hex.replace("#", "");
-      const full = h.length === 3 ? [...h].map((ch) => ch + ch).join("") : h.slice(0, 6);
-      const n = Number.parseInt(full, 16);
-      if (!Number.isFinite(n)) return "#202122";
-      const r = (n >> 16) & 255;
-      const gg = (n >> 8) & 255;
-      const b = n & 255;
-      return 0.2126 * r + 0.7152 * gg + 0.0722 * b > 160 ? "#202122" : "#ffffff";
-    };
-    const callouts: typeof labels = [];
-    for (const L of labels) {
-      const size = Math.min(12, Math.floor(L.room * 0.38));
-      if (size < 8) {
-        callouts.push(L);
-        continue;
-      }
-      x.font = `700 ${size}px Helvetica, Arial, sans-serif`;
-      x.fillStyle = ink(L.fill);
-      x.textAlign = "center";
-      x.fillText(String(L.n), L.cx, L.cy);
-    }
-    callouts.sort((a, b) => a.cy - b.cy);
-    let stack = 8;
-    x.lineWidth = 1;
-    x.font = "700 9px Helvetica, Arial, sans-serif";
-    x.textAlign = "left";
-    for (const L of callouts) {
-      const ly = Math.max(stack, Math.min(H - 6, L.cy));
-      stack = ly + 11;
-      x.strokeStyle = "#202122";
-      x.beginPath();
-      x.moveTo(L.cx, L.cy);
-      x.lineTo(W - 22, ly);
-      x.stroke();
-      x.fillStyle = "#202122";
-      x.fillText(String(L.n), W - 20, ly);
-    }
-  }, [run, expanded, g]);
+    x.clip(besideFigures(W, H, figures), "evenodd");
+    x.transform(s, 0, 0, s, ox, oy);
+    x.lineWidth = thin / s;
+    for (const l of lines) x.stroke(l);
+    x.restore();
+    // where two states meet, not round the coast: a white line there wore the small islands away
+    x.lineWidth = thick / s;
+    x.stroke((expanded ? meshesWithoutAlaska(data) : meshes(data)).states);
+    if (expanded) for (const e of run.entities) if (extra(e.id)) x.stroke(extra(e.id)!.path);
+    x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawFigures(x, W, H, figures);
+  }, [run, expanded, g, inTheme, th]);
   return <canvas ref={ref} className="wb-canvas" aria-hidden="true" />;
 }
