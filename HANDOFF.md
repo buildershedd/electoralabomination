@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-23 — Claude: Latin and Old English
+
+- The owner asked for both languages' names to follow his logic: his own forms (Petricula, Ancoraticum, Tocium, Sevolum) and attested ones first, then the parts of a name translated with their endings, then its sound with a natural ending. After 3.7, no version bump; the website and the artifact have it.
+- Every Latin and Old English name is in `src/i18n/classicNames.ts` now and the rules are in `classic.ts`. Correct a name by adding a row to `NAMES`; don't add la or oe rows to adapted.ts or descnames.ts. The 633 world-map places have names in both, where they showed English.
+- Old English text uses one word per thing (listed at the top of oe.ts), and years in Latin are Roman everywhere.
+- Still English in every other language: the twenty strings of the divergence panel and the ballot-places picker (`px.*`, `ed.onlyIn`, `ed.every`, `ed.only`, `ed.ballot`).
+- 244 tests pass.
+
 ## 2026-12-23 — Claude: 2000, 2008 and 2012
 
 - The owner asked for 2012, 2008 and 2000. All three are template elections now, with their tickets, sliders, mood, issues, and certified state and county votes. They open on 271 to 267, 365 to 173 (Omaha included) and 332 to 206. After 3.7, no version bump; the website and the artifact have it.
