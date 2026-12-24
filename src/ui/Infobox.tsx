@@ -16,7 +16,7 @@ import { expandedOwner } from "../engine/borders.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { useTheme } from "../state/prefs.ts";
 import { FLAG_PIC, fitImage, setPicture, usePictures } from "../state/pictures.ts";
-import { isoOf, regionOf } from "../data/regions.ts";
+import { countryFlag, regionOf } from "../data/regions.ts";
 import { PasteImage } from "./PasteImage.tsx";
 import { type Key, fmt, lang, localParty, num, pct, placeName, placeShort, shownName, t } from "../i18n/core.ts";
 import { RunCtx, sim } from "./context.ts";
@@ -206,19 +206,8 @@ function useInfobox(run: RunResult, s: Settings) {
   }, [run, s]);
 }
 
-const FLAG_BY_TEMPLATE: Record<string, string> = { uk: "gb", de: "de", weimar: "de", jp: "jp", kr: "kr", il: "il", ru: "ru", es26: "es", it24: "it" };
-const FLAG_BY_ISO: Record<string, string> = { USA: "us", GBR: "gb", DEU: "de", JPN: "jp", KOR: "kr", ISR: "il", RUS: "ru", ESP: "es", ITA: "it", CHN: "cn", CAN: "ca", MEX: "mx" };
-const FLAG_BY_REGION: Record<string, string> = { usa: "us", uk: "gb", de: "de", eu: "eu", cn: "cn" };
 /** The flag the infobox opens with: the template's country, else the map's (a map of several countries gets a world flag). */
-function defaultFlag(s: Settings): string {
-  const r = regionOf(s);
-  let f = (s.template && FLAG_BY_TEMPLATE[s.template]) || FLAG_BY_REGION[r];
-  if (!f && r === "custom") {
-    const isos = new Set((s.customPlaces ?? []).map((id) => isoOf(id)));
-    if (isos.size === 1) f = FLAG_BY_ISO[[...isos][0]];
-  }
-  return `/flags/${f ?? "world"}.svg`;
-}
+const defaultFlag = (s: Settings): string => `/flags/${countryFlag(s)}.svg`;
 
 /** The flag's own controls: a picture of the user's (file or paste), or back to the map's flag. */
 function FlagControls() {
@@ -265,7 +254,7 @@ function InfoboxDialog() {
   const leaders = !ib.pres && ib.cols.some((c) => c.leader);
   const leaderSeats = leaders && ib.cols.some((c) => c.leaderHome);
   const locale = lang().locale;
-  const flagId = /\/flags\/(\w+)\.svg$/.exec(defaultFlag(settings))?.[1] ?? "us";
+  const flagId = countryFlag(settings);
   const defaultTitle =
     ib.pres || flagId === "us"
       ? t(ib.pres ? "ib.titlePres" : settings.chamber === "senate" ? "ib.titleSenate" : "ib.titleHouse", { year: String(startYear(settings)) })
@@ -301,7 +290,7 @@ function InfoboxDialog() {
   const beforeParty = foreign ? null : ib.pres ? (incParty ? localParty(incParty) : null) : ib.beforeJ >= 0 ? localParty(ib.before.parties[ib.beforeJ]) : null;
 
   const wikitext = () => {
-    const L = ["{{Infobox election", `| election_name = ${title}`, "| country = United States", `| type = ${ib.pres ? "presidential" : "legislative"}`, "| ongoing = no"];
+    const L = ["{{Infobox election", `| election_name = ${title}`, `| country = ${foreign ? t(`ib.country.${flagId}` as Key) : "United States"}`, `| type = ${ib.pres ? "presidential" : "legislative"}`, "| ongoing = no"];
     L.push(`| previous_election = ${year - step}`, `| next_election = ${year + step}`, `| election_date = ${dateText(electionDay(year), "en-US")}`);
     if (ib.pres) L.push(`| votes_for_election = ${run.totalSeats} members of the Electoral College`, `| needed_votes = ${run.majority} electoral`);
     else L.push(`| seats_for_election = All ${run.totalSeats} seats`, `| majority_seats = ${run.majority}`);
