@@ -1209,3 +1209,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* see-through: the page's own background shows through the sea and the globe */
 :root .mapview.worldview.see-through:not(.wv-full) { border-color: transparent !important; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; outline: 0; }
+/* long lists (England's 543 constituencies): a row is laid out only once it's scrolled near */
+.px-list li, .dlist li { content-visibility: auto; }
+.px-list li { contain-intrinsic-size: auto 27px; }
+.dlist li { contain-intrinsic-size: auto 62px; }
