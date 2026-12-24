@@ -6,6 +6,7 @@
  * setting (mb/<group>.json, plan key → the plan's bytes as base64; see planGroup).
  * Nothing is drawn in the browser: every map was drawn ahead of time.
  */
+import { readLean, type DistrictLean, type RawLean } from "../engine/pastUnits.ts";
 import { worldBundleOf } from "../data/world.ts";
 import { useSyncExternalStore } from "react";
 import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../engine/geo.ts";
@@ -428,6 +429,10 @@ export const provider: PlanProvider = {
 // ── past elections' county votes (h/<year>.json), for the older decades ─────────
 const pastVotes = new Map<number, Map<string, [number, number, number]>>();
 const pastState = new Map<number, "loading" | "failed">();
+/** the elections whose real House districts' votes are known too (h/<year>-cd.json, engine/pastUnits.ts) */
+const LEANS = new Set([2008, 2012]);
+const leans = new Map<number, Record<string, RawLean>>();
+const leanOf = new Map<string, DistrictLean>();
 export const history: HistoryProvider = {
   county(year) {
     const hit = pastVotes.get(year);
@@ -437,7 +442,9 @@ export const history: HistoryProvider = {
       inFlight.add(`h${year}`);
       dataFetch(`h/${year}.json`)
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-        .then((obj: Record<string, [number, number, number]>) => {
+        .then(async (obj: Record<string, [number, number, number]>) => {
+          // (both at once: the precincts are worked out from the two)
+          if (LEANS.has(year)) await dataFetch(`h/${year}-cd.json`).then(async (r) => void (r.ok && leans.set(year, await r.json()))).catch(() => {});
           pastVotes.set(year, new Map(Object.entries(obj)));
           pastState.delete(year);
         })
@@ -450,6 +457,14 @@ export const history: HistoryProvider = {
     return undefined;
   },
   loading: (year) => pastState.get(year) === "loading",
+  lean(year, fips) {
+    const raw = leans.get(year)?.[fips];
+    if (!raw) return undefined;
+    const key = `${year}|${fips}`;
+    let l = leanOf.get(key);
+    if (!l) leanOf.set(key, (l = readLean(raw)));
+    return l;
+  },
 };
 
 export function getPlan(key: string | null): Plan | undefined {

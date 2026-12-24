@@ -1,5 +1,6 @@
 // Geography and premade maps for the Mac app: the same files the web app fetches (geo.json, p/, mb/, h/),
 // read synchronously from the app bundle through the host.
+import { readLean, type DistrictLean, type RawLean } from "../../src/engine/pastUnits.ts";
 import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../../src/engine/geo.ts";
 import { feature } from "../../src/engine/topojson.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
@@ -109,6 +110,8 @@ export const provider: PlanProvider = {
 };
 
 const pastVotes = new Map<number, Map<string, [number, number, number]> | null>();
+const leans = new Map<number, Record<string, RawLean> | null>();
+const leanOf = new Map<string, DistrictLean>();
 export const history: HistoryProvider = {
   county(year) {
     if (!pastVotes.has(year)) {
@@ -116,6 +119,15 @@ export const history: HistoryProvider = {
       pastVotes.set(year, obj ? new Map(Object.entries(obj)) : null);
     }
     return pastVotes.get(year) ?? undefined;
+  },
+  lean(year, fips) {
+    if (year !== 2008 && year !== 2012) return undefined;
+    if (!leans.has(year)) leans.set(year, readJSON<Record<string, RawLean>>(`h/${year}-cd.json`));
+    const raw = leans.get(year)?.[fips];
+    if (!raw) return undefined;
+    const key = `${year}|${fips}`;
+    if (!leanOf.has(key)) leanOf.set(key, readLean(raw));
+    return leanOf.get(key);
   },
 };
 

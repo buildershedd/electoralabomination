@@ -13,6 +13,7 @@ import { countyUnits, type GeoData, type Units } from "./geo.ts";
 import { buildPlan, finishSteps, planSteps, unitDistricts, type Plan } from "./redistrict.ts";
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, expandedOwner, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
+import { pastUnits, type DistrictLean } from "./pastUnits.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, electorSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -49,6 +50,8 @@ export interface HistoryProvider {
   county(year: number): Map<string, [number, number, number]> | undefined;
   /** still on its way (false once it's here, or can't be had) */
   loading?(year: number): boolean;
+  /** how a state's real House districts of the year voted, against what 2024's precincts say (pastUnits.ts) */
+  lean?(year: number, fips: string): DistrictLean | undefined;
 }
 
 export const planKey = (place: string, n: number, real: boolean | string) => `${place}|${n}${real === true ? "|real" : real ? `|real-${real}` : ""}`;
@@ -297,9 +300,6 @@ function atLarge(sharesPct: number[], keep: boolean, counted: number[] | undefin
   };
 }
 
-/** How much of 2024's precinct pattern inside a county a past election still has (none before 1992). With these the
- *  real House districts of 2020 split 224 to 211, as they did, and 2000's 210 to 225 (207 to 228). */
-const PATTERN: Record<number, number> = { 2020: 1, 2016: 0.95, 2012: 0.9, 2008: 0.85, 2000: 0.7, 1992: 0.5 };
 
 /** Areas inside a place (districts, counties, precincts) placed by ideology; see Simulator.areaIdeology. */
 type Ideo = { pos: Float32Array; off: Float32Array; w: Float64Array; ok: Uint8Array; real?: AreaReal | null };
@@ -1302,59 +1302,7 @@ export class Simulator {
     if (!m) this.derived.set(u, (m = new WeakMap()));
     const hit = m.get(past);
     if (hit) return hit;
-    const keep = PATTERN[this.year] ?? 0;
-    // each county's units, with its people and its 2024 votes
-    const by = new Map<number, { at: number[]; pop: number; d: number; r: number; t: number }>();
-    for (let i = 0; i < u.n; i++) {
-      let c = by.get(u.county[i]);
-      if (!c) by.set(u.county[i], (c = { at: [], pop: 0, d: 0, r: 0, t: 0 }));
-      c.at.push(i);
-      c.pop += Math.max(u.pop[i], 1);
-      c.d += u.d[i];
-      c.r += u.r[i];
-      c.t += u.t[i];
-    }
-    const d = new Float64Array(u.n);
-    const r = new Float64Array(u.n);
-    const t = new Float64Array(u.n);
-    const logit = (x: number) => Math.log(x / (1 - x));
-    const share = (x: number, y: number) => Math.min(0.98, Math.max(0.02, x / (x + y)));
-    for (const [ci, c] of by) {
-      const cty = this.geo.counties[ci];
-      const v = cty ? past.get(cty.fips) : undefined;
-      if (!v) {
-        for (const i of c.at) {
-          d[i] = u.d[i];
-          r[i] = u.r[i];
-          t[i] = u.t[i];
-        }
-        continue;
-      }
-      const local = keep > 0 && c.d > 0 && c.r > 0 && v[0] > 0 && v[1] > 0;
-      const k = local ? keep : 0;
-      const mean = local ? logit(share(c.d, c.r)) : 0;
-      const now = local ? logit(share(v[0], v[1])) : 0;
-      const two = v[0] + v[1] > 0 ? v[0] / (v[0] + v[1]) : 0;
-      const p = new Float64Array(c.at.length).fill(two);
-      const f = new Float64Array(c.at.length);
-      let got = 0;
-      c.at.forEach((i, q) => {
-        f[q] = k * (u.t[i] / Math.max(c.t, 1)) + (1 - k) * (Math.max(u.pop[i], 1) / c.pop);
-        if (k > 0 && u.d[i] + u.r[i] > 0) p[q] = 1 / (1 + Math.exp(-now - k * (logit(share(u.d[i], u.r[i])) - mean)));
-        got += f[q] * p[q];
-      });
-      // the units add up to the county again: its Democrats and Republicans each scaled to their number
-      const fd = got > 0 ? two / got : 1;
-      const fr = got < 1 ? (1 - two) / (1 - got) : 1;
-      c.at.forEach((i, q) => {
-        const x = p[q] * fd;
-        const y = (1 - p[q]) * fr;
-        d[i] = (v[0] + v[1]) * f[q] * x;
-        r[i] = (v[0] + v[1]) * f[q] * y;
-        t[i] = d[i] + r[i] + (v[2] - v[0] - v[1]) * f[q];
-      });
-    }
-    const out: Units = { ...u, d, r, t };
+    const out = pastUnits(this.geo, u, past, this.year, this.history?.lean?.(this.year, u.state));
     m.set(past, out);
     return out;
   }
