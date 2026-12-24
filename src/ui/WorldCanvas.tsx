@@ -1559,6 +1559,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         </div>
       )}
       {!src && <div className="map-note">{t("view.loading")}</div>}
+      {src && opened && !joined && parts === "precincts" && open?.kind !== "precinct" && <div className="map-note">{t("gm.loadingShapes")}</div>}
       {tip && (
         <div className="tip" style={{ left: Math.max(4, Math.min(tip.x + 14, size.W - 236)), top: tip.y + 16 > size.H - 120 ? Math.max(4, tip.y - 110) : tip.y + 16 }}>
           {tipBody(tip.id)}
