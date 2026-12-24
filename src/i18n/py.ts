@@ -1103,6 +1103,7 @@ export const py: Catalog = {
   "disp.pinyin": "Pīn yīn",
   "disp.zhNum": "Zhōng wén shù zì",
   "disp.latinSpell": "Bēi míng pīn fǎ",
+  "disp.romanNum": "Luó mǎ shù zì",
   "tty.hDark": "Shēn sè mó shì kāi, guān, huò gēn suí shè bèi",
   "theme.view": "Shì tú",
   "rd.m.console": "Kòng zhì tái",

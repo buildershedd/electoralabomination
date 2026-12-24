@@ -23,8 +23,8 @@ Pinyin reading in `src/i18n/py.ts`, must have the same keys, plural shapes and `
 `Intl.PluralRules`; numbers and percentages use each language's locale. Latin can show its text
 in inscription capitals with interpuncts (V for U, I for J). That switch starts on. Turning it
 off leaves the catalog's own spelling, and county names and the names people type follow it
-(their edit fields keep what was typed). Latin numbers stay Roman either way (vinculum above
-3,999, S for halves).
+(their edit fields keep what was typed). A second switch, also on at first, writes Latin's numbers in
+Roman numerals (vinculum above 3,999, S for halves); off, they are Arabic digits.
 Place names live in `src/i18n/places.ts`; built-in party names follow the language until
 the user renames them. The language is picked from the browser, `?lang=xx`, or the masthead
 picker, and kept in localStorage with the theme.

@@ -1115,6 +1115,7 @@ export const ru: Catalog = {
   "disp.pinyin": "Пиньи́нь",
   "disp.zhNum": "Кита́йские ци́фры",
   "disp.latinSpell": "Надписна́я орфогра́фия",
+  "disp.romanNum": "Ри́мские ци́фры",
   "tty.hDark": "тёмная те́ма: вкл., выкл. или как на устро́йстве",
   "theme.view": "View",
   "rd.m.console": "Консо́ль",

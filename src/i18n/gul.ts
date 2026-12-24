@@ -1103,6 +1103,7 @@ export const gul: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Chinee figga",
   "disp.latinSpell": "Inskripshon spellin",
+  "disp.romanNum": "Roman figga",
   "tty.hDark": "dark look on, off, or follow de machine",
   "theme.view": "Look",
   "rd.m.console": "Console",

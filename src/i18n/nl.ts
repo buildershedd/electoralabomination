@@ -1118,6 +1118,7 @@ export const nl: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Chinese cijfers",
   "disp.latinSpell": "Inscriptiespelling",
+  "disp.romanNum": "Romeinse cijfers",
   "tty.hDark": "donkere modus aan, uit, of meelopend met het apparaat",
   "theme.view": "Beeld",
   "rd.m.console": "Console",

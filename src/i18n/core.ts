@@ -1,6 +1,7 @@
 // Translation: the current language, t() with {placeholders} and plural forms, locale-aware
 // numbers (Roman numerals in Latin; Chinese numerals when that switch is on), place and party
 // names, and right-to-left for Hebrew.
+import { arabicText, romanInt, romanNum } from "./roman.ts";
 import { en } from "./en.ts";
 import { es } from "./es.ts";
 import { de } from "./de.ts";
@@ -80,6 +81,8 @@ const numFmts = new Map<string, Intl.NumberFormat>();
 let pinyin = false;
 /** Chinese numbers as 〇一二三… with ＋ － ％, instead of Arabic digits. */
 let zhNumerals = false;
+/** Latin numbers in Roman numerals. Off writes Arabic digits, in the running text too. */
+let romanOn = true;
 /** Latin inscription spelling: capitals, interpuncts, V for U, I for J. Off leaves the catalog's own spelling. */
 let inscription = true;
 
@@ -87,14 +90,16 @@ export function textLang(): ReadAs {
   return L.id === "zh" && pinyin ? "py" : L.id;
 }
 export const latinInscription = () => L.id === "la" && inscription;
+export const romanNumerals = () => L.id === "la" && romanOn;
 export const chineseNumerals = () => L.id === "zh" && zhNumerals;
 export function scriptState() {
-  return { pinyin, zhNumerals, inscription };
+  return { pinyin, zhNumerals, inscription, roman: romanOn };
 }
-export function setScript(o: { pinyin?: boolean; zhNumerals?: boolean; inscription?: boolean }) {
+export function setScript(o: { pinyin?: boolean; zhNumerals?: boolean; inscription?: boolean; roman?: boolean }) {
   if (o.pinyin !== undefined) pinyin = o.pinyin;
   if (o.zhNumerals !== undefined) zhNumerals = o.zhNumerals;
   if (o.inscription !== undefined) inscription = o.inscription;
+  if (o.roman !== undefined) romanOn = o.roman;
   applyPresentation();
 }
 
@@ -128,6 +133,14 @@ export const isLatin = () => L.id === "la";
 /** Compare two names in the current language's alphabetical order. */
 export const compareNames = (a: string, b: string) => a.localeCompare(b, L.locale);
 
+/** The Latin catalog writes its own numbers in Roman numerals; with the switch off they are Arabic digits. */
+const digitText = new Map<string, string>();
+function ownNumerals(s: string): string {
+  if (L.id !== "la" || romanOn) return s;
+  let d = digitText.get(s);
+  if (d === undefined) digitText.set(s, (d = arabicText(s)));
+  return d;
+}
 const YEAR_VARS = new Set(["y", "year", "census"]);
 /** Translate a key. Numbers in vars are formatted for the language; {n} also picks the plural form. */
 export function t(key: Key, vars?: Vars): string {
@@ -139,10 +152,11 @@ export function t(key: Key, vars?: Vars): string {
     const form = plurals.select(n) as keyof Plural;
     s = (n === 0 && m.zero) || m[form] || m.other;
   }
+  s = ownNumerals(s);
   if (vars) s = s.replace(/\{(\w+)\}/g, (all, k: string) => {
     const v = vars[k];
     // a year comes as text, so no language groups its digits; Latin still writes it in its own numerals
-    const year = L.id === "la" && typeof v === "string" && YEAR_VARS.has(k) && /^[12]\d{3}$/.test(v);
+    const year = romanNumerals() && typeof v === "string" && YEAR_VARS.has(k) && /^[12]\d{3}$/.test(v);
     return v === undefined ? all : typeof v === "number" || year ? fmt(Number(v)) : String(v);
   });
   return latinInscription() ? latinStyle(s) : s;
@@ -150,13 +164,15 @@ export function t(key: Key, vars?: Vars): string {
 /** A translation without the Latin inscription style, for text people edit (a party's name in its field). */
 export function tPlain(key: Key): string {
   const m = (cat[key] ?? en[key]) as Msg;
-  return typeof m === "string" ? m : m.other;
+  return ownNumerals(typeof m === "string" ? m : m.other);
 }
 
 /** Capitalise the first letter (sentences that start with a lower-case party name). */
 export const ucfirst = (s: string) => (s ? s[0].toLocaleUpperCase(L.locale) + s.slice(1) : s);
 
-// ---------- Latin: inscription style for short text, Roman numerals everywhere ----------
+export { romanInt, romanNum };
+
+// ---------- Latin: inscription style ----------
 
 /** Classical inscription style: capitals, interpuncts between words, V for U, I for J. */
 export function romanise(s: string): string {
@@ -177,34 +193,6 @@ const latinStyle = (s: string) => romanise(s);
 /** A name shown as text (a county, a candidate, a party someone typed): inscription style in Latin. */
 export const shownName = (s: string) => (latinInscription() && s ? romanise(s) : s);
 
-function romanIntBase(n: number): string {
-  const map: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-  let r = "";
-  let x = n;
-  for (const [v, sym] of map) while (x >= v) { r += sym; x -= v; }
-  return r;
-}
-/** Whole numbers: N for nothing; above 3,999 a bar (vinculum) multiplies by a thousand; millions as MILL. */
-export function romanInt(n: number): string {
-  n = Math.round(n);
-  if (n < 0) return "−" + romanInt(-n);
-  if (n === 0) return "N";
-  if (n < 4000) return romanIntBase(n);
-  if (n >= 4_000_000) return `${romanNum(n / 1e6)}·MILL.`;
-  const th = Math.floor(n / 1000);
-  const rest = n % 1000;
-  return romanIntBase(th).split("").map((c) => c + "̅").join("") + (rest ? romanIntBase(rest) : "");
-}
-/** Fractions to the nearest half, written with S (semis): 2.5 → II·S. */
-export function romanNum(n: number): string {
-  const sign = n < 0 ? "−" : "";
-  const half = Math.round(Math.abs(n) * 2) / 2;
-  const whole = Math.floor(half);
-  const s = half - whole >= 0.25;
-  if (whole === 0 && s) return sign + "S";
-  return sign + romanInt(whole) + (s ? "·S" : "");
-}
-
 // ---------- numbers ----------
 
 function nf(d: number, style: "decimal" | "percent" = "decimal"): Intl.NumberFormat {
@@ -217,11 +205,11 @@ function nf(d: number, style: "decimal" | "percent" = "decimal"): Intl.NumberFor
   return f;
 }
 /** A whole number with the language's grouping. Chinese numerals use 〇一二三 and 万/亿. */
-export const fmt = (n: number) => (L.id === "la" ? romanInt(n) : chineseNumerals() ? zhInt(n) : nf(0).format(Math.round(n)));
+export const fmt = (n: number) => (romanNumerals() ? romanInt(n) : chineseNumerals() ? zhInt(n) : nf(0).format(Math.round(n)));
 /** A number with d decimals. */
-export const num = (n: number, d = 1) => (L.id === "la" ? romanNum(n) : chineseNumerals() ? zhNum(n, d) : nf(d).format(n));
+export const num = (n: number, d = 1) => (romanNumerals() ? romanNum(n) : chineseNumerals() ? zhNum(n, d) : nf(d).format(n));
 /** n is already in percent (49.3 → "49.3%", "49,3 %", "四十九点三％"…). */
-export const pct = (n: number, d = 1) => (L.id === "la" ? `${romanNum(n)}%` : chineseNumerals() ? `${zhNum(n, d)}％` : nf(d, "percent").format(n / 100));
+export const pct = (n: number, d = 1) => (romanNumerals() ? `${romanNum(n)}%` : chineseNumerals() ? `${zhNum(n, d)}％` : nf(d, "percent").format(n / 100));
 /** A change with its sign: +3.5, −1.0, and ± (or a dash) when it rounds to nothing. */
 export function signed(n: number, d = 1, zero = "±"): string {
   const r = Math.round(n * 10 ** d) / 10 ** d;
@@ -352,7 +340,8 @@ const PARTY_IDS = new Set(["D", "R", "L", "G", "C", "F", "P", "SP", "CP", "SLP",
 /** Built-in party names follow the language until the user renames them. */
 export function localParty(p: PartyDef): PartyDef {
   const show = latinInscription() ? romanise : undefined;
-  const tpl = localizeTemplateParty(p, textLang(), show);
+  // (a party can have a number in its name: Foedus XC et Virides)
+  const tpl = localizeTemplateParty(p, textLang(), L.id === "la" ? (s) => (show ? show(ownNumerals(s)) : ownNumerals(s)) : undefined);
   if (tpl) return { ...p, ...tpl };
   const b = BUILTIN.get(p.id);
   if (L.id === "la" && (!b || !PARTY_IDS.has(p.id) || p.name !== b.name)) {

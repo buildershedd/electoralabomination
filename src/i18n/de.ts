@@ -1115,6 +1115,7 @@ export const de: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Chinesische Zahlzeichen",
   "disp.latinSpell": "Inschriftenorthographie",
+  "disp.romanNum": "Römische Zahlen",
   "tty.hDark": "Dunkelmodus an, aus oder wie das Gerät",
   "theme.view": "View",
   "rd.m.console": "Konsole",

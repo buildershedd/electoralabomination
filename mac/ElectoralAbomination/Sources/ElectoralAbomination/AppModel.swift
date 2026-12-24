@@ -65,10 +65,11 @@ final class AppModel {
     private var overlayKey = ""
     var langs: [LangInfo] = []
     var lang: String = "en"
-    /// Chinese in Pinyin, Chinese numerals, Latin inscription spelling. Kept with the language.
+    /// Chinese in Pinyin, Chinese numerals, Latin inscription spelling and Roman numerals. Kept with the language.
     var pinyin = false
     var zhNum = false
     var inscription = true
+    var roman = true
     var rtl = false
     /// candidate pictures and party symbols chosen by the user (key "party:pres|vp|sym" → image bytes)
     var pictures: [String: Data] = [:]
@@ -100,9 +101,10 @@ final class AppModel {
         pinyin = pin
         zhNum = UserDefaults.standard.bool(forKey: "zhNum")
         inscription = UserDefaults.standard.object(forKey: "inscription") == nil ? true : UserDefaults.standard.bool(forKey: "inscription")
+        roman = UserDefaults.standard.object(forKey: "roman") == nil ? true : UserDefaults.standard.bool(forKey: "roman")
         loadPictures()
         let eng = engine
-        let script = Engine.json(["pinyin": pinyin, "zhNumerals": zhNum, "inscription": inscription])
+        let script = Engine.json(["pinyin": pinyin, "zhNumerals": zhNum, "inscription": inscription, "roman": roman])
         eng.queue.async {
             _ = eng.call("init", saved, script)
             let langs = eng.decode([LangInfo].self, "langs") ?? []
@@ -165,11 +167,12 @@ final class AppModel {
     func setPinyin(_ on: Bool) { applyScript(\.pinyin, on, "pinyin") }
     func setZhNum(_ on: Bool) { applyScript(\.zhNum, on, "zhNum") }
     func setInscription(_ on: Bool) { applyScript(\.inscription, on, "inscription") }
+    func setRoman(_ on: Bool) { applyScript(\.roman, on, "roman") }
     private func applyScript(_ keyPath: ReferenceWritableKeyPath<AppModel, Bool>, _ on: Bool, _ store: String) {
         self[keyPath: keyPath] = on
         UserDefaults.standard.set(on, forKey: store)
         strings = [:]
-        let script = Engine.json(["pinyin": pinyin, "zhNumerals": zhNum, "inscription": inscription])
+        let script = Engine.json(["pinyin": pinyin, "zhNumerals": zhNum, "inscription": inscription, "roman": roman])
         let eng = engine
         eng.queue.async {
             _ = eng.call("setScript", script)
@@ -180,16 +183,16 @@ final class AppModel {
     private static let locales = ["en": "en-US", "es": "es-US", "de": "de-DE", "fr": "fr-FR", "it": "it-IT", "ru": "ru-RU", "he": "he-IL", "ko": "ko-KR", "ja": "ja-JP", "tl": "fil-PH", "haw": "haw-US", "oe": "en-US"]
     var locale: Locale { Locale(identifier: AppModel.locales[lang] ?? "en-US") }
     func fmt(_ n: Double) -> String {
-        if lang == "la" || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("fmt", n) } }
+        if (lang == "la" && roman) || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("fmt", n) } }
         return n.rounded().formatted(.number.precision(.fractionLength(0)).locale(locale))
     }
     func fmt(_ n: Int) -> String { fmt(Double(n)) }
     func pct(_ n: Double, _ d: Int = 1) -> String {
-        if lang == "la" || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("pct", n, d) } }
+        if (lang == "la" && roman) || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("pct", n, d) } }
         return (n / 100).formatted(.percent.precision(.fractionLength(d)).locale(locale))
     }
     func signed(_ n: Double, _ d: Int = 1) -> String {
-        if lang == "la" || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("signed", n, d) } }
+        if (lang == "la" && roman) || (lang == "zh" && zhNum) { return engine.queue.sync { engine.call("signed", n, d) } }
         let r = (n * pow(10, Double(d))).rounded() / pow(10, Double(d))
         if r == 0 { return "±0" }
         return (r > 0 ? "+" : "−") + abs(r).formatted(.number.precision(.fractionLength(d)).locale(locale))

@@ -9,7 +9,7 @@ import { buildNight, nightAt, NIGHT_END, reported, sharesAt, type Contest, type 
 import type { EntityResult, RunResult, Settings } from "../../engine/types.ts";
 import { withTickets } from "../../engine/tickets.ts";
 import { sim } from "../context.ts";
-import { fmt, isLatin, lang, num, pct, romanInt, shownName, t } from "../../i18n/core.ts";
+import { fmt, isLatin, lang, num, pct, romanInt, romanNumerals, shownName, t } from "../../i18n/core.ts";
 
 /** how many minutes of night pass per real minute */
 export const LIVE_SPEEDS = [1, 2, 5, 10, 30, 60, 120];
@@ -201,7 +201,10 @@ export function liveClock(m: number, seconds = true): string {
   const h24 = (18 + Math.floor(total / 3600)) % 24;
   const mi = Math.floor(total / 60) % 60;
   const se = total % 60;
-  if (isLatin()) return `${romanInt(((h24 + 11) % 12) + 1)}:${mi ? romanInt(mi) : "N"} ${h24 >= 12 ? "P.M." : "A.M."}`;
+  if (isLatin()) {
+    const two = (n: number) => String(n).padStart(2, "0");
+    return `${fmt(((h24 + 11) % 12) + 1)}:${romanNumerals() ? romanInt(mi) : two(mi) + (seconds ? `:${two(se)}` : "")} ${h24 >= 12 ? "P.M." : "A.M."}`;
+  }
   return new Intl.DateTimeFormat(lang().locale, { hour: "numeric", minute: "2-digit", second: seconds ? "2-digit" : undefined, timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h24, mi, se)));
 }
 

@@ -20,9 +20,14 @@ Both start off.
 
 ## Latin
 
-Latin can show its text in inscription capitals with interpuncts (V for U, I for J): NOVVM·EBORACVM.
-That switch starts on; turning it off shows the catalog's own spelling. Latin numbers are Roman
-either way (with a bar over numbers above 3,999, and S for halves), years included.
+Latin has two switches beside the language picker:
+
+- **Inscription spelling**: capitals with interpuncts, V for U and I for J: NOVVM·EBORACVM. Off shows
+  the catalog's own spelling.
+- **Roman numerals**: every number and year, with a bar over the thousands above 3,999 and S for
+  halves. Off writes Arabic digits, with the decimals Roman numerals have no room for (49.8%).
+
+Both start on.
 
 ## Place names
 

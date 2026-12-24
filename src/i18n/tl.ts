@@ -1103,6 +1103,7 @@ export const tl: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Mga numerong Tsino",
   "disp.latinSpell": "Baybay ng inskripsiyon",
+  "disp.romanNum": "Mga numerong Romano",
   "tty.hDark": "dark mode: on, off, o sunod sa device",
   "theme.view": "View",
   "rd.m.console": "Console",

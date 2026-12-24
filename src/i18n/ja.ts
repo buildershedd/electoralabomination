@@ -1103,6 +1103,7 @@ export const ja: Catalog = {
   "disp.pinyin": "ピンイン",
   "disp.zhNum": "漢数字",
   "disp.latinSpell": "碑文つづり",
+  "disp.romanNum": "ローマ数字",
   "tty.hDark": "ダークモードをオン・オフ・端末に合わせる",
   "theme.view": "View",
   "rd.m.console": "コンソール",

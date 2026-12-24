@@ -8,7 +8,7 @@ import { withTickets } from "../../engine/tickets.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { ENTITIES } from "../../data/base.ts";
 import { useTheme, usePrefs } from "../../state/prefs.ts";
-import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, shownName, t, zhClock, type Key } from "../../i18n/core.ts";
+import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, romanNumerals, shownName, t, zhClock, type Key } from "../../i18n/core.ts";
 import { regionOf } from "../../data/regions.ts";
 import { RunCtx, sim } from "../context.ts";
 import { buildScript, events, type Namer } from "../nightScript.ts";
@@ -197,7 +197,7 @@ export function NightLayer() {
 function clockText(tm: number): string {
   const h24 = (18 + Math.floor(tm / 60)) % 24;
   const m = Math.floor(tm % 60);
-  if (isLatin()) return `${romanInt(((h24 + 11) % 12) + 1)}:${m ? romanInt(m) : "N"} ${h24 >= 12 ? "P.M." : "A.M."}`;
+  if (isLatin()) return `${fmt(((h24 + 11) % 12) + 1)}:${romanNumerals() ? romanInt(m) : String(m).padStart(2, "0")} ${h24 >= 12 ? "P.M." : "A.M."}`;
   if (chineseNumerals()) return zhClock(h24, m);
   return new Intl.DateTimeFormat(lang().locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h24, m)));
 }
@@ -265,7 +265,7 @@ function NightView() {
   }, [prior]);
   const namer: Namer = useMemo(
     () => ({ place: placeName, who: names.spoken, anchor: shownName(member(u.look, 0).name), clock: clockText, pct: (f: number) => pct(f * 100, 0), pts: (f: number) => num(f * 100, 1), list: listText, prior, look: u.look, hosts: hostVars(u.look, shownName) }),
-    [placeName, names, prior, u.look, u.hosts, prefs.pinyin, prefs.zhNum, prefs.inscription],
+    [placeName, names, prior, u.look, u.hosts, prefs.pinyin, prefs.zhNum, prefs.inscription, prefs.roman],
   );
   const script = useMemo(() => buildScript(night, namer), [night, namer]);
   const marks = useMemo(() => events(script), [script]);
@@ -311,7 +311,7 @@ function NightView() {
   const voiceKind = voiceFor(langId, u.voicePref);
 
   // ── pre-rendered video ─────────────────────────────────────────────────────
-  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
+  const renderKey = useMemo(() => JSON.stringify([settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, prefs.roman, th.id, u.look, u.hosts, u.quality, u.voice ? voiceKind : null, !!u.lite, Object.entries(pics).map(([k, v]) => k + v.length + v.slice(-24))]), [settings, u.seed, u.miss, langId, prefs.pinyin, prefs.zhNum, prefs.inscription, prefs.roman, th.id, u.look, u.hosts, u.quality, u.voice, voiceKind, u.lite, pics]);
   const [rendered, setRendered] = useState<Rendered | null>(kept);
   const [mode, setMode] = useState<"live" | "video">(kept && kept.key === renderKey ? "video" : "live");
   const [job, setJob] = useState<{ done: number; total: number; started: number; ctl: AbortController } | null>(null);
@@ -576,7 +576,7 @@ function NightView() {
             <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
               {SPEEDS.map((s) => (
                 <option key={s} value={s}>
-                  {isLatin() ? `×${s === 0.5 ? "S" : romanInt(s)}` : `${num(s, s % 1 ? 1 : 0)}×`}
+                  {romanNumerals() ? `×${s === 0.5 ? "S" : romanInt(s)}` : `${num(s, s % 1 ? 1 : 0)}×`}
                 </option>
               ))}
             </select>

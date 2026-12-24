@@ -12,6 +12,8 @@ export interface Prefs {
   zhNum: boolean;
   /** Latin inscription spelling. Off keeps the catalog's own letters. */
   inscription: boolean;
+  /** Latin numbers in Roman numerals. Off writes Arabic digits. */
+  roman: boolean;
   theme: ThemePick;
   /** the settings (ballot) panel is shown */
   panel: boolean;
@@ -64,6 +66,7 @@ function read(): Prefs {
     pinyin,
     zhNum: saved.zhNum === true,
     inscription: saved.inscription !== false,
+    roman: saved.roman !== false,
     // the apps start in their system's own look (Android Material You, Windows Fluent, Linux
     // Libadwaita, macOS Liquid Glass), light or dark as the device is; the website in Election Night;
     // run locally (a dev server, a file), "Match device"
@@ -76,7 +79,7 @@ function read(): Prefs {
   };
 }
 
-let prefs: Prefs = { lang: "en", pinyin: false, zhNum: false, inscription: true, theme: "auto", panel: true, dark: "auto" };
+let prefs: Prefs = { lang: "en", pinyin: false, zhNum: false, inscription: true, roman: true, theme: "auto", panel: true, dark: "auto" };
 let osDark = false;
 let theme: Theme = resolveTheme("auto", false);
 const subs = new Set<() => void>();
@@ -121,15 +124,15 @@ export function initPrefs() {
     emit();
   });
   setLang(prefs.lang);
-  setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription });
+  setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription, roman: prefs.roman });
   refreshTheme();
 }
 
 export function setPrefs(patch: Partial<Prefs>) {
   prefs = { ...prefs, ...patch };
   if (patch.lang) setLang(prefs.lang);
-  if (patch.lang || patch.pinyin !== undefined || patch.zhNum !== undefined || patch.inscription !== undefined) {
-    setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription });
+  if (patch.lang || patch.pinyin !== undefined || patch.zhNum !== undefined || patch.inscription !== undefined || patch.roman !== undefined) {
+    setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription, roman: prefs.roman });
   }
   if (patch.theme || patch.dark) refreshTheme();
   save();

@@ -1118,6 +1118,7 @@ export const pt: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Algarismos chineses",
   "disp.latinSpell": "Ortografia de inscrição",
+  "disp.romanNum": "Algarismos romanos",
   "tty.hDark": "modo escuro ligado, desligado, ou seguindo o aparelho",
   "theme.view": "Exibir",
   "rd.m.console": "Console",

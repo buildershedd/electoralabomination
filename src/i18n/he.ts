@@ -1115,6 +1115,7 @@ export const he: Catalog = {
   "disp.pinyin": "פיניין",
   "disp.zhNum": "ספרות סיניות",
   "disp.latinSpell": "כתיב של כתובות",
+  "disp.romanNum": "ספרות רומיות",
   "tty.hDark": "מצב כהה: פועל, כבוי או לפי המכשיר",
   "theme.view": "View",
   "rd.m.console": "מסוף",

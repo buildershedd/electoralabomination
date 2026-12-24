@@ -1117,6 +1117,7 @@ export const oe: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Sīnisc rīm",
   "disp.latinSpell": "Stāngewrit",
+  "disp.romanNum": "Rōmānisc rīm",
   "tty.hDark": "þēostre wīse: on, of, oþþe swā se tōl",
   "theme.view": "View",
   "rd.m.console": "Bord",

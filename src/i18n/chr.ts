@@ -1104,6 +1104,7 @@ export const chr: Catalog = {
   "disp.pinyin": "ᏈᏂᏱᏂ",
   "disp.zhNum": "ᏣᏱ ᏗᏎᏍᏗ",
   "disp.latinSpell": "ᎤᏪᏘ ᎪᏪᎵ",
+  "disp.romanNum": "ᎶᎻ ᏗᏎᏍᏗ",
   "tty.hDark": "ᎤᏒᏕᏗ ᎠᏓᏁᎸ, ᎠᏍᏚᎢ, ᎠᎴ ᎠᏓᏁᎯᏍᏗ ᎬᏗ",
   "theme.view": "ᎠᎪᏩᏛᏍᏗ",
   "rd.m.console": "ᎪᏂᏐᎵ",

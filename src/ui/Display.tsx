@@ -105,7 +105,7 @@ export function LangPick({ bare = false }: { bare?: boolean }) {
   );
 }
 
-/** Switches that belong to one language: Pinyin and Chinese numerals, or Latin inscription spelling. */
+/** Switches that belong to one language: Pinyin and Chinese numerals, or Latin inscription spelling and Roman numerals. */
 export function ScriptToggles() {
   const prefs = usePrefs();
   if (prefs.lang === "zh") {
@@ -124,10 +124,16 @@ export function ScriptToggles() {
   }
   if (prefs.lang === "la") {
     return (
-      <label className="dark-toggle">
-        <input type="checkbox" role="switch" checked={prefs.inscription} onChange={(e) => setPrefs({ inscription: e.target.checked })} />
-        <span>{t("disp.latinSpell")}</span>
-      </label>
+      <>
+        <label className="dark-toggle">
+          <input type="checkbox" role="switch" checked={prefs.inscription} onChange={(e) => setPrefs({ inscription: e.target.checked })} />
+          <span>{t("disp.latinSpell")}</span>
+        </label>
+        <label className="dark-toggle">
+          <input type="checkbox" role="switch" checked={prefs.roman} onChange={(e) => setPrefs({ roman: e.target.checked })} />
+          <span>{t("disp.romanNum")}</span>
+        </label>
+      </>
     );
   }
   return null;

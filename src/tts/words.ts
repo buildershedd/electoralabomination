@@ -2,6 +2,8 @@
 // Hebrew numbers come out in a plain Latin spelling the Hebrew rules read phonetically. Latin text
 // arrives in inscription style (capitals, interpuncts, Roman numerals) and is read in the classical way.
 
+import { romanValue } from "../i18n/roman.ts";
+
 export type TtsLang = "en" | "es" | "de" | "fr" | "it" | "ru" | "he" | "la" | "oe" | "ko" | "ja" | "tl" | "haw";
 
 const EN1 = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
@@ -116,29 +118,6 @@ function la(n: number): string {
   return (m === 1 ? "unus millio" : la(m) + " milliones") + (n % 1e6 ? " " + la(n % 1e6) : "");
 }
 
-/** the value of a Roman numeral as this app writes them (a bar over a letter multiplies it by a thousand),
- *  or null when the letters aren't a numeral written the usual way (so a word like DIC stays a word) */
-const ROMAN: [number, string][] = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
-function toRoman(n: number): string {
-  let r = "";
-  for (const [v, sym] of ROMAN) while (n >= v) { r += sym; n -= v; }
-  return r;
-}
-function plainRoman(s: string): number | null {
-  if (!s) return 0;
-  let n = 0;
-  let i = 0;
-  for (const [v, sym] of ROMAN) while (s.startsWith(sym, i)) { n += v; i += sym.length; }
-  return i === s.length && toRoman(n) === s ? n : null;
-}
-export function romanValue(tok: string): number | null {
-  const m = /^((?:[IVXLCDM]\u0305)*)([IVXLCDM]*)$/.exec(tok);
-  if (!m || !tok) return null;
-  const th = plainRoman(m[1].replace(/\u0305/g, ""));
-  const rest = plainRoman(m[2]);
-  if (th === null || rest === null) return null;
-  return th * 1000 + rest;
-}
 /** Latin in inscription style → plain lower-case Latin with the numbers in words */
 function latinWords(text: string): string {
   let s = text.replace(/[\u200b\u200e\u200f]/g, "").replace(/·/g, " ");

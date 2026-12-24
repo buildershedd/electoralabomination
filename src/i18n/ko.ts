@@ -1103,6 +1103,7 @@ export const ko: Catalog = {
   "disp.pinyin": "병음",
   "disp.zhNum": "한자 숫자",
   "disp.latinSpell": "비문 철자",
+  "disp.romanNum": "로마 숫자",
   "tty.hDark": "다크 모드 켜기, 끄기, 기기 설정 따르기",
   "theme.view": "View",
   "rd.m.console": "콘솔",

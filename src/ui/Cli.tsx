@@ -507,7 +507,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
         const v = (args[0] ?? "").toLowerCase();
         if (v === "pinyin" || v === "numerals" || v === "spelling") {
           const cur = getPrefs();
-          const key = v === "pinyin" ? "pinyin" : v === "numerals" ? "zhNum" : "inscription";
+          const key = v === "pinyin" ? "pinyin" : v === "spelling" ? "inscription" : cur.lang === "la" ? "roman" : "zhNum";
           const arg = (args[1] ?? "").toLowerCase();
           if (arg !== "on" && arg !== "off") return [out(`${v}: ${cur[key] ? "on" : "off"}`)];
           setPrefs({ [key]: arg === "on" });

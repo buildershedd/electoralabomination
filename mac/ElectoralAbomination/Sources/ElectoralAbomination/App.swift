@@ -140,6 +140,7 @@ struct PreferencesView: View {
             }
             if model.lang == "la" {
                 Toggle(model.t("disp.latinSpell"), isOn: Binding(get: { model.inscription }, set: { model.setInscription($0) }))
+                Toggle(model.t("disp.romanNum"), isOn: Binding(get: { model.roman }, set: { model.setRoman($0) }))
             }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
         }

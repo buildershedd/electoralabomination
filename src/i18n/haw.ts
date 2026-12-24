@@ -1103,6 +1103,7 @@ export const haw: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Helu Pākē",
   "disp.latinSpell": "Pela kahakaha",
+  "disp.romanNum": "Helu Loma",
   "tty.hDark": "ke ʻano pōuliuli: ā, pio, a i ʻole e like me ka mīkini",
   "theme.view": "View",
   "rd.m.console": "Papa",

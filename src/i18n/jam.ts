@@ -1120,6 +1120,7 @@ export const jam: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Chainiz nomba",
   "disp.latinSpell": "Inskripshan spelin",
+  "disp.romanNum": "Ruoman nomba",
   "tty.hDark": "daak muod aan, aaf, ar a follo di divais",
   "theme.view": "Vuu",
   "rd.m.console": "Kansuol",

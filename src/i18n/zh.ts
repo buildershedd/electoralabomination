@@ -1134,6 +1134,7 @@ export const zh: Catalog = {
   "disp.pinyin": "拼音",
   "disp.zhNum": "中文数字",
   "disp.latinSpell": "碑铭拼法",
+  "disp.romanNum": "罗马数字",
   "tty.hDark": "深色模式开、关，或跟随设备",
   "theme.view": "视图",
   "rd.m.console": "控制台",

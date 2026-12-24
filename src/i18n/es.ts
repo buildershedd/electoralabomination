@@ -1115,6 +1115,7 @@ export const es: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Cifras chinas",
   "disp.latinSpell": "Grafía de inscripción",
+  "disp.romanNum": "Números romanos",
   "tty.hDark": "modo oscuro sí, no o según el dispositivo",
   "theme.view": "View",
   "rd.m.console": "Consola",

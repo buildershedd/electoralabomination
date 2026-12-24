@@ -1119,6 +1119,7 @@ export const sco: Catalog = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Cheenese numerals",
   "disp.latinSpell": "Inscription spellin",
+  "disp.romanNum": "Roman numerals",
   "tty.hDark": "daurk mode on, aff, or follaein the device",
   "theme.view": "Leuk",
   "rd.m.console": "Console",

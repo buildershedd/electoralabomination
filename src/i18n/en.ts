@@ -1158,6 +1158,7 @@ export const en = {
   "disp.pinyin": "Pinyin",
   "disp.zhNum": "Chinese numerals",
   "disp.latinSpell": "Inscription spelling",
+  "disp.romanNum": "Roman numerals",
   "tty.hDark": "dark mode on, off, or following the device",
   "theme.view": "View",
   "rd.m.console": "Console",

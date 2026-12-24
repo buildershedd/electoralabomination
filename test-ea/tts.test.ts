@@ -1,7 +1,8 @@
 // The built-in voice: numbers become words, Latin is read the classical way, and every language makes sound.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalise, romanValue, sayNumber, type TtsLang } from "../src/tts/words.ts";
+import { normalise, sayNumber, type TtsLang } from "../src/tts/words.ts";
+import { romanValue } from "../src/i18n/roman.ts";
 import { textToPhonemes, type Word } from "../src/tts/g2p.ts";
 import { synth, TTS_LANGS, VOICES } from "../src/tts/synth.ts";
 
@@ -32,6 +33,9 @@ test("Latin in inscription style becomes plain Latin with the numbers in words",
   assert.equal(normalise("N", "la"), "nihil");
   // a clock without AM or PM keeps its distance from the next word
   assert.equal(normalise("Um 21:30 hat er", "de"), "Um einundzwanzig dreißig hat er");
+  // and with the Roman numerals switched off
+  assert.equal(normalise("HORA·\u200b6:30·\u200bP.M.", "la"), "hora sex triginta post meridiem");
+  assert.equal(normalise("270·\u200bAD·\u200bVICTORIAM", "la"), "ducenti septuaginta ad victoriam");
 });
 
 test("Latin uses the classical pronunciation", () => {

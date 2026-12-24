@@ -247,6 +247,34 @@ test("every place on the map has a Latin and an Old English name", () => {
   for (const id of ids) for (const l of ["la", "oe"] as const) assert.ok(PLACE_NAMES[l]?.[id], `${l} ${id}`);
 });
 
+test("Latin can use Arabic digits: numbers, years and the catalog's own numerals", () => {
+  setLang("la");
+  setScript({ inscription: false, roman: false });
+  assert.equal(fmt(12345), "12,345");
+  assert.equal(pct(49.8), "49.8%");
+  assert.equal(signed(3.5), "+3.5");
+  assert.equal(t("dec.label", { y: "1930" }), "Anni 1930");
+  assert.equal(t("size.realUK"), "650: Domus Communium");
+  assert.match(t("about.expanded"), /69,997 sectiones/);
+  // letters that aren't numbers stay as they are
+  assert.equal(t("sys.dhondt"), "D'Hondt");
+  assert.match(t("up.pasteNow"), /Ctrl\+V \(⌘V/);
+  // no numeral is left behind (nothing but letters used as words or keys)
+  for (const k of Object.keys(CATALOGS.la) as Key[]) {
+    const left = t(k).replace(/D'Hondt|Ctrl\+V|⌘V/g, "").match(/(?<!\p{L})[IVXLCDM\u0305]{2,}(?![\p{L}\u0305])/gu) ?? [];
+    assert.deepEqual(left.filter((w) => w !== "ID" && w !== "VIVI"), [], k);
+  }
+  // the inscription style is a switch of its own
+  setScript({ inscription: true });
+  assert.equal(t("dec.label", { y: "1930" }).replace(/\u200b/g, ""), "ANNI·1930");
+  setScript({ roman: true });
+  assert.equal(fmt(435), "CDXXXV");
+  setLang("en");
+  setScript({ roman: false });
+  assert.equal(fmt(435), "435");
+  setScript({ roman: true });
+});
+
 test("Latin writes years in its own numerals", () => {
   setLang("la");
   setScript({ inscription: false });
