@@ -8,7 +8,7 @@
 :root[data-family="material"][data-theme][data-kit] body { letter-spacing: 0.012em; }
 :root[data-family="material"][data-theme][data-kit] :is(.tcard, .tally, .rtable, .bignum, .seatbar) { letter-spacing: 0; }
 /* app bar */
-:root[data-family="material"][data-theme][data-kit] .masthead { position: relative; z-index: 8; min-height: 64px; padding: 8px max(8px, 1.2vw); background: var(--md-surface); }
+:root[data-family="material"][data-theme][data-kit] .masthead { position: relative; top: 0; z-index: 8; min-height: 64px; padding: 8px max(8px, 1.2vw); background: var(--md-surface); }
 :root[data-family="material"][data-theme][data-kit] .masthead h1 { margin-inline-start: 12px; font: 500 22px/28px var(--font-head); }
 :root[data-family="material"][data-theme][data-kit] .masthead .ea-logo { width: 32px; height: 32px; margin-inline-start: 4px; }
 :root[data-family="material"][data-theme][data-kit] :is(.view-btns :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn), .omenu-btn) { border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--md-on-variant); transition: border-radius 0.35s var(--m-spring), background-color 0.2s; }
