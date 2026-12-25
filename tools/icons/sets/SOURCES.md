@@ -74,3 +74,5 @@ Holo's few gaps (a map, land, a city, roads, a building) are filled from Materia
 | `gear` | settings | settings | Settings, ic_settings_advanced.png | settings | U+E115 | gear_alt |
 | `page` | note_add | note_add | Material Icons, note_add | document_add | U+E132 | doc |
 | `info` | info | info | Settings, ic_settings_about.png | info | U+E171 | info_circle |
+
+Holo also has the framework's own `radio`, `radio-on`, `checkbox` and `checkbox-on` (frameworks/base, btn_radio_*_holo_dark.png and btn_check_*_holo_dark.png), in their own colours.
