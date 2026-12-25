@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: version 3.8.1
+
+- The owner asked for 3.8.1 with a new Mac .dmg. Everything carries it: npm, desktop and mobile 3.8.1, RELEASE_VERSION 3.8.1, EAApp/3.8.1, Android versionName 3.8.1 / versionCode 33, native Mac 3.8.1 build 30. What's new is in the 22 catalogs.
+- **Native Mac app** built on the owner's Mac and opened there: `mac/release/Electoral Abomination 3.8.1.dmg` (3.8's is removed), also in the owner's Downloads. Its icon is the live Liquid Glass one: that Mac's Xcode is set up now. Otherwise it is 3.8's app with the new texts.
+- **The first page in the desktop window**, seen in the packaged Linux app (Xvfb, and Weston as KDE on Wayland): its buttons are there in all 26 themes, and minimize, maximize, restore and close can be pressed. Two leftovers fixed there: Libadwaita's and Breeze's bars had wrapped onto two lines, and the page scrolled a little past its end (Aqua, View, Holo, Election night).
+- For checking such things: `html.native-app` is on in the desktop app as well as the phone's, so a browser with a pretend `eaWindow` isn't quite the app.
+- **Not published yet.** There is no v3.8.1 on GitHub; Grok is asked in the side chat. The Windows zip and the AppImage were only built here to check them. The website and the artifact have it. 250 tests pass.
+
 ## 2026-12-25 — Claude: nine system themes closer to their systems
 
 - The owner asked for a critical second look at Aero, then the same treatment (the real system's parts, its own icons first) for Material You, Marshmallow, Holo, Fluent, Metro, Liquid Glass, Aqua and Redmond. How it is put together is in **docs/dev/themes.md**, "The other system themes".
