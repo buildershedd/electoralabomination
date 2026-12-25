@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-24 — Grok: 3.8 packaged
+
+- Portraits first: 23 free photographs for the 2000, 2008 and 2012 tickets, public domain or Creative Commons, in `public/cand`, `CREDITS.json` and `src/data/portraits.ts`. Obama has a Senate picture and a 2012 one. Ralph Nader's 2000 picture also covers 2008. 110 of 122 ticket spots have a portrait. Still initials: Scott Bradley, Jim Clymer, Matt Gonzalez, Ezola Foster, Curtis Frazier, George Taylor, Eric Hass (the Commons file is watermarked), Enoch Holtwick, Stephen Emery, Edgar Moorman, Frank S. Regan.
+- The same files are on the data repo, `v2/cand` (bc92560).
+- GitHub release [v3.8](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8) is commit 77d91c1. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.8, versionCode 32), native Mac DMG only (3.8, build 29). No Windows installer. No native Mac zip. The DMG the owner attached matches `mac/release`.
+- Versions were already 3.8; nothing bumped. 250 tests pass.
+
 ## 2026-12-24 — Claude: icons for Android, Windows and Linux
 
 - The owner asked for icons in each platform's style: Android (adaptive, with the one-colour layer for themed icons), Windows (Fluent), and Breeze and Adwaita variants for Linux. They go out with 3.8, which isn't packaged yet. `tools/icons/make.py` draws them all; docs/dev/apps.md has a table.
