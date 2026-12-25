@@ -10,6 +10,13 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - GitHub release [v3.8](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8) is commit 77d91c1. Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.8, versionCode 32), native Mac DMG only (3.8, build 29). No Windows installer. No native Mac zip. The DMG the owner attached matches `mac/release`.
 - Versions were already 3.8; nothing bumped. 250 tests pass.
 
+## 2026-12-25 — Claude: Linux graphics crash, a Windows 7 icon, Android's icon as a square
+
+- **Not released yet.** 3.8 is out without these; the version isn't bumped. The owner decides whether they become a release.
+- **The owner's KDE machine** (Mesa 25, the released AppImage): `MESA-LOADER: failed to open dri: /usr/lib/gbm/dri_gbm.so … Permission denied`, then the graphics process died three times (`exit_code=139`). Chromium's sandbox for that process has a fixed list of files and that folder isn't on it, in Chromium's main branch either, so a newer Electron wouldn't help. `desktop/graphics.cjs` starts it without its sandbox (the page keeps its own), and steps down to plainer graphics by restarting when it still crashes at the start. Tried under Xvfb as an ordinary user, unpacked and as an AppImage, by killing the process: it restarts at step 1, then 2, and keeps its port (so its settings). Not yet tried on a real graphics card.
+- `desktop/build/aero.ico`: the window's icon while the Aero theme is on (`eaWindow.look`), and `Windows 7 icon.ico` in the Windows zip.
+- Android: the launcher art is a plain square, and the ready-cut picture for phones that don't cut is nearly one. The round picture and `android:roundIcon` are gone.
+
 ## 2026-12-24 — Claude: icons for Android, Windows and Linux
 
 - The owner asked for icons in each platform's style: Android (adaptive, with the one-colour layer for themed icons), Windows (Fluent), and Breeze and Adwaita variants for Linux. They go out with 3.8, which isn't packaged yet. `tools/icons/make.py` draws them all; docs/dev/apps.md has a table.
