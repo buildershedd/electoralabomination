@@ -1632,4 +1632,5 @@ export const tl: Catalog = {
   "bd.bucketShort": "I-click ang isang lupain para ibigay ito sa napiling estado.",
   "bd.dBucketShort": "I-click ang isang bahagi para ibigay ito sa napiling distrito.",
   "bd.countryShort": "Mag-click kahit saan sa isang bansa para ibigay ang buo nito sa napiling estado.",
+  "aqua.toolbar": "Toolbar",
 };

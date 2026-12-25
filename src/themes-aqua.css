@@ -1,1 +1,100 @@
-/* Aqua: what is its alone, loaded last. */
+/* Aqua: Mac OS X 10.0 to 10.2. Loaded last; Aqua's alone. Copied from: the menu bar with its clock, the
+   window toolbar of coloured icons over their names and the lozenge that puts it away, the Dock, list
+   views striped in blue, QuickTime's brushed metal, drawers, the pulsing default button. */
+
+:root[data-theme="aqua"][data-family][data-kit] body { padding-bottom: 104px; }
+:root[data-theme="aqua"][data-family][data-kit] .ic { display: none; }
+:root[data-theme="aqua"][data-family][data-kit] :is(.map-tools, .aq-tools, .zoom-btns) .ic { display: block; width: var(--ic, 32px); height: var(--ic, 32px); background: var(--ico) center / contain no-repeat; }
+:root[data-theme="aqua"][data-family][data-kit] .zoom-btns .gl { display: none; }
+/* ---------- the menu bar ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .masthead { flex-wrap: nowrap; }
+:root[data-theme="aqua"][data-family][data-kit] .masthead .mast-text { flex-wrap: nowrap; }
+:root[data-theme="aqua"][data-family][data-kit] .masthead .omenu-btn { height: 22px; min-height: 0; padding: 0 10px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #000; font: 400 14px/22px var(--font); }
+:root[data-theme="aqua"][data-family][data-kit] .masthead .omenu-btn:is(:hover, [aria-expanded="true"]) { background: linear-gradient(#6aa2ef, #3875d7 50%, #2a64c4 51%, #3f80df); color: #fff; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-clock { margin-inline-start: auto; padding-inline: 8px 4px; color: #000; font: 400 13px/22px var(--font); white-space: nowrap; }
+:root[data-theme="aqua"][data-family][data-kit] .omenu-pop { top: 100%; inset-inline: 0 auto; gap: 8px; min-width: 250px; padding: 8px 14px 10px; border: 1px solid rgba(0, 0, 0, 0.3); border-top: 0; border-radius: 0 0 5px 5px; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.985) 0 2px, rgba(242, 242, 242, 0.985) 2px 4px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); }
+:root[data-theme="aqua"][data-family][data-kit] .omenu-pop label { color: #000 !important; font: 400 13px/18px var(--font); }
+:root[data-theme="aqua"][data-family][data-kit] .omenu-pop select { appearance: none; -webkit-appearance: none; height: 24px; min-height: 0; padding: 1px 28px 1px 10px; border: 1px solid #7c7c7c; border-radius: 6px; color: #000; font: 400 13px/20px var(--font); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 5.5 5 2.5 8 5.5M2 8.5 5 11.5 8 8.5' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") right 5px center / 9px 13px no-repeat, linear-gradient(#bfdcff, #7db3ff 45%, #3d86f2 55%, #8cc4ff) right / 19px 100% no-repeat, linear-gradient(#ffffff, #f2f2f2 45%, #dedede 55%, #f4f4f4); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+/* ---------- the window's toolbar ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .layout { padding-top: 100px; }
+:root[data-theme="aqua"][data-family][data-kit] .layout:has(> .aq-tools.shut) { padding-top: 40px; }
+:root[data-theme="aqua"][data-family][data-kit] .layout::after { content: none; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-tools { position: absolute; z-index: 3; inset: 23px 0 auto; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-tools .display { display: block; margin: 0; padding: 0; border: 0; border-bottom: 1px solid #a8a8a8; background: none; box-shadow: 0 1px 0 #fff; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-tools .view-btns { display: flex; flex-wrap: nowrap; gap: 4px; height: 62px; padding: 5px 14px; box-sizing: border-box; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-tools .view-btns button { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 74px; height: 52px; min-height: 0; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #000; font: 400 11px/14px var(--font); white-space: nowrap; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-tools .view-btns button:active .ic { filter: brightness(0.6); }
+:root[data-theme="aqua"][data-family][data-kit] .aq-pill { position: absolute; top: -17px; right: 7px; width: 22px; height: 12px; min-height: 0; padding: 0; border: 1px solid #7d7d7d; border-radius: 6px; background: var(--aq-gel); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.2); cursor: pointer; }
+:root[data-theme="aqua"][data-family][data-kit] .aq-pill:active { background: linear-gradient(#a9a9a9, #d4d4d4); }
+:root.ea-desk[data-theme="aqua"][data-family][data-kit] .aq-tools { inset: 0 0 auto; }
+:root.ea-desk[data-theme="aqua"][data-family][data-kit] .aq-pill { display: none; }
+:root.ea-desk[data-theme="aqua"][data-family][data-kit] .layout { padding-top: 78px; }
+:root[data-theme="aqua"][data-family][data-kit] .layout.no-ballot > .ballot-reopen { display: none; }
+/* the map's tools, icons over their names too; the ones that are on sit in a shaded well, as in a preferences window */
+:root[data-theme="aqua"][data-family][data-kit] .map-tools { gap: 2px; }
+:root[data-theme="aqua"][data-family][data-kit] .map-tools .seg { gap: 2px; }
+:root[data-theme="aqua"][data-family][data-kit] .map-tools :is(.chip, .seg[role="radiogroup"] button), :root[data-theme="aqua"][data-family][data-kit] .map-tools .seg[role="radiogroup"] button:is(:first-child, :last-child) { --ic: 28px; display: grid; justify-items: center; align-content: center; gap: 2px; box-sizing: border-box; min-width: 56px; height: 52px; min-height: 0; margin: 0; padding: 2px 5px; border: 1px solid transparent; border-radius: 5px; background: none; box-shadow: none; color: #000; font: 400 11px/14px var(--font); }
+:root[data-theme="aqua"][data-family][data-kit] .map-tools :is(.chip[aria-pressed="true"], .seg[role="radiogroup"] button[aria-checked="true"]) { border-color: rgba(0, 0, 0, 0.2); background: rgba(0, 0, 0, 0.13); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25); }
+:root[data-theme="aqua"][data-family][data-kit] .map-tools :is(.chip, .seg button):active .ic { filter: brightness(0.6); }
+:root[data-theme="aqua"][data-family][data-kit] .zoom-btns { gap: 0; overflow: hidden; border: 1px solid #7d7d7d; border-radius: 9px; background: linear-gradient(90deg, #fefefe, #e9e9e9 45%, #d6d6d6 55%, #f3f3f3); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+:root[data-theme="aqua"][data-family][data-kit] .zoom-btns button { --ic: 20px; display: grid; place-items: center; width: 32px; min-width: 0; height: 30px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-theme="aqua"][data-family][data-kit] .zoom-btns button + button { border-top: 1px solid rgba(0, 0, 0, 0.25); }
+:root[data-theme="aqua"][data-family][data-kit] .zoom-btns button:active { background: rgba(0, 0, 0, 0.25); }
+/* ---------- the window's contents ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .finding { max-width: none; font-size: 22px; }
+:root[data-theme="aqua"][data-family][data-kit] .page-head h2 { font: 700 22px/1.25 var(--font-head); }
+:root[data-theme="aqua"][data-family][data-kit] .layout > .ballot > .ballot-top { display: none; }
+/* list views: white, sunken, every other row blue */
+:root[data-theme="aqua"][data-family][data-kit] .closest ol { border: 1px solid #a9a9a9; background: #fff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2); }
+:root[data-theme="aqua"][data-family][data-kit] .closest ol:empty { display: none; }
+:root[data-theme="aqua"][data-family][data-kit] .closest li { border: 0; }
+:root[data-theme="aqua"][data-family][data-kit] .closest li:nth-child(even) { background: #edf3fe; }
+:root[data-theme="aqua"][data-family][data-kit] .closest li button { padding: 5px 10px; border: 0; border-radius: 0; background: none; }
+:root[data-theme="aqua"][data-family][data-kit] .closest li button:hover { background: #d9e6fb; }
+:root[data-theme="aqua"][data-family][data-kit] .closest li button:active { background: #3875d7; color: #fff; }
+:root[data-theme="aqua"][data-family][data-kit] :is(.tally, .rtable) tbody tr:nth-child(even):not(.won, .win) { background: rgba(56, 117, 215, 0.09); }
+:root[data-theme="aqua"][data-family][data-kit] .rtable tbody tr:has(.rt-check) > :is(th, td) { color: #fff; }
+:root[data-theme="aqua"][data-family][data-kit] :is(.canvass, .model) > summary { padding: 6px 0; border: 0; }
+:root[data-theme="aqua"][data-family][data-kit] :is(.canvass, .model) > summary::marker { color: #6d6d6d; font-size: 11px; }
+/* ---------- real time: QuickTime's brushed metal ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .top-stack { position: relative; top: auto; z-index: 6; max-width: 1360px; margin: 0 auto 16px; }
+:root[data-theme="aqua"][data-family][data-kit] .live-bar { padding: 10px 18px 12px; border: 1px solid rgba(0, 0, 0, 0.55); border-radius: 8px; color: #111; background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0 1px, rgba(0, 0, 0, 0.03) 1px 2px), linear-gradient(#d6d8db, #b4b7bb 50%, #a5a8ad 51%, #c2c5c9); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 10px 24px rgba(0, 0, 0, 0.45); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+:root[data-theme="aqua"][data-family][data-kit] .live-bar :is(.live-clock, label) { color: #222; }
+:root[data-theme="aqua"][data-family][data-kit] .lv-badge { border-radius: 9px; text-shadow: none; background: linear-gradient(#ff8d80, #e23b2b 50%, #c71f10 51%, #ee6a5a); }
+:root[data-theme="aqua"][data-family][data-kit] .live-bar input[type="range"] { -webkit-appearance: none; appearance: none; height: 20px; background: transparent; }
+:root[data-theme="aqua"][data-family][data-kit] .live-bar input[type="range"]::-webkit-slider-runnable-track { height: 6px; border: 1px solid #5f6266; border-radius: 4px; background: linear-gradient(#75787c, #b9bcc0); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+:root[data-theme="aqua"][data-family][data-kit] .live-bar input[type="range"]::-moz-range-track { height: 4px; border: 1px solid #5f6266; border-radius: 4px; background: linear-gradient(#75787c, #b9bcc0); }
+:root[data-theme="aqua"][data-family][data-kit] .live-bar input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 1px solid #55585c; border-radius: 50%; background: radial-gradient(circle at 50% 25%, #fff, #c9ccd0 60%, #8f9397); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+/* ---------- the Dock ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .sticky-bar, :root[data-theme="aqua"][data-family][data-kit] .top-stack > .sticky-bar { position: fixed; z-index: 40; top: auto; bottom: 0; left: 50%; right: auto; translate: -50% 0; display: flex !important; align-items: center; gap: 12px; box-sizing: border-box; width: max-content; max-width: calc(100vw - 16px); height: 66px; padding: 4px 18px 6px 14px; border: 1px solid rgba(255, 255, 255, 0.6); border-bottom: 0; border-radius: 0; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0 2px, rgba(255, 255, 255, 0.38) 2px 4px); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: 0 0 10px rgba(0, 0, 0, 0.3); color: #000; font: 700 12px/1 var(--font); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+:root[data-theme="aqua"][data-family][data-kit] .dock-app { position: relative; flex: none; width: 50px; height: 50px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+:root[data-theme="aqua"][data-family][data-kit] .sticky-bar::before { content: ""; position: absolute; bottom: 1px; inset-inline-start: 34px; border: 5px solid transparent; border-bottom-color: #000; border-top: 0; }
+:root[data-theme="aqua"][data-family][data-kit] .sticky-bar > .dock-app + span { padding-inline-start: 12px; border-inline-start: 1px dashed rgba(0, 0, 0, 0.45); line-height: 40px; }
+:root[data-theme="aqua"][data-family][data-kit] .sticky-bar .seatbar { flex: 0 1 240px; width: 240px; min-width: 60px; }
+/* ---------- a drawer, on a narrow screen ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .drawer-scrim { background: rgba(0, 0, 0, 0.18); }
+:root[data-theme="aqua"][data-family][data-kit] .drawer-box { inset-block: 40px 86px; width: min(330px, calc(100vw - 44px)); border: 1px solid rgba(0, 0, 0, 0.55); border-inline-start: 0; border-start-end-radius: 8px; border-end-end-radius: 8px; background: var(--aq-stripes); box-shadow: inset 8px 0 10px -6px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.5); }
+:root[data-theme="aqua"][data-family][data-kit] .drawer .ballot { position: static; box-sizing: border-box; width: 100%; max-height: none; border: 0; background: none; box-shadow: none; }
+@media (max-width: 999.98px) {
+  :root[data-theme="aqua"][data-family][data-kit] body { padding-inline: 8px; }
+  :root[data-theme="aqua"][data-family][data-kit] .masthead { height: 26px; margin-inline: -8px; padding: 0 8px; }
+  :root[data-theme="aqua"][data-family][data-kit] .masthead :is(h1, .omenu-btn, .aq-clock) { line-height: 26px; }
+  :root[data-theme="aqua"][data-family][data-kit] .masthead .omenu-btn { height: 26px; }
+  :root[data-theme="aqua"][data-family][data-kit] .layout { padding: 98px 10px 14px; }
+  :root[data-theme="aqua"][data-family][data-kit] .map-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :root[data-theme="aqua"][data-family][data-kit] .map-tools > * { flex: none; flex-wrap: nowrap; }
+}
+@media (max-width: 520px) {
+  :root[data-theme="aqua"][data-family][data-kit] .masthead .omenu { position: static; }
+  :root[data-theme="aqua"][data-family][data-kit] .omenu-pop { inset-inline: auto 6px; top: 26px; }
+  :root[data-theme="aqua"][data-family][data-kit] .omenu-pop label > span { display: inline !important; }
+  :root[data-theme="aqua"][data-family][data-kit] .masthead h1 { padding-inline: 4px; font-size: 13px; }
+  :root[data-theme="aqua"][data-family][data-kit] .aq-clock { font-size: 12px; }
+  :root[data-theme="aqua"][data-family][data-kit] .sticky-bar { gap: 9px; padding-inline: 10px 12px; }
+}
+/* ---------- the first page: its window ---------- */
+:root[data-theme="aqua"][data-family][data-kit] .mm-aqua-tools .mm-prefs { flex-wrap: nowrap; }
+:root[data-theme="aqua"][data-family][data-kit] .mm-aqua-tools select { width: auto; max-width: 210px; }
+:root[data-theme="aqua"][data-family][data-kit] .mm-aqua-status .mm-go { min-width: 96px; border: 1px solid #23519c; background: var(--aq-blue); color: #000; animation: aq-pulse 1.4s ease-in-out infinite alternate; }
+@media (max-width: 620px) { :root[data-theme="aqua"][data-family][data-kit] .mm-aqua-tools .mm-prefs { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="aqua"][data-family][data-kit] .mm-aqua-status .mm-go { animation: none; } }

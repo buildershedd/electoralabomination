@@ -1663,4 +1663,5 @@ export const zh: Catalog = {
   "bd.bucketShort": "点击一片土地，把它交给所选的州。",
   "bd.dBucketShort": "点击一片区域，把它交给所选的选区。",
   "bd.countryShort": "点击一个国家的任意位置，把整个国家交给所选的州。",
+  "aqua.toolbar": "工具栏",
 };

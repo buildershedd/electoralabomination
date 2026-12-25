@@ -39,7 +39,7 @@ import { BordersButton, BordersLayer } from "./Borders.tsx";
 import { localizeRun, t } from "../i18n/core.ts";
 import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
-import { Display } from "./Display.tsx";
+import { AquaTools, Display, MenuClock } from "./Display.tsx";
 import { Drawer } from "./Drawer.tsx";
 import { togglePanel, useDrawer } from "../state/drawer.ts";
 import { CaptionButtons, Qat } from "./Ribbon.tsx";
@@ -218,6 +218,7 @@ function MainPage() {
   const fluent = th.id.startsWith("fluent");
   const metro = th.id === "metro";
   const glass = th.id.startsWith("glass");
+  const aqua = th.id === "aqua";
   // the settings above the results, full width (Aero's ribbon, Version 1's cards)
   const top = ribbon || !!th.ballotTop;
   const racePills = !!th.moved?.includes("chamber");
@@ -384,7 +385,8 @@ function MainPage() {
           <h1>{t("app.title")}</h1>
         </div>
         {ribbon && <CaptionButtons />}
-        {!fluent && !metro && !glass && <Display />}
+        {!fluent && !metro && !glass && <Display part={aqua ? "menu" : undefined} />}
+        {aqua && <MenuClock />}
       </header>
       {/* Windows 8: the commands in the app bar along the bottom, with the seats */}
       {metro && <Display />}
@@ -395,6 +397,8 @@ function MainPage() {
         {info.live && <LiveBar />}
         <div className="sticky-bar" aria-hidden="true">
           {ribbon && <Logo size={34} className="tb-icon" />}
+          {/* Aqua: the Dock, with the app running in it */}
+          {aqua && <Logo size={48} className="dock-app" />}
           {/* Aero: the window's button on the taskbar holds the name and the seats */}
           {ribbon ? (
             <span className="tb-task">
@@ -411,6 +415,7 @@ function MainPage() {
         </div>
       </div>
       <main className={`layout${paged ? " paged" : ""}${panel && !top ? "" : " no-ballot"}`}>
+        {aqua && <AquaTools />}
         {paged ? (
           <div className="results top">
             {fluent && <Display part="commands" />}

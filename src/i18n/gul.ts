@@ -1632,4 +1632,5 @@ export const gul: Catalog = {
   "bd.bucketShort": "Click some lan' fuh gib um tuh de state oona pick.",
   "bd.dBucketShort": "Click uh patch fuh gib um tuh de district oona pick.",
   "bd.countryShort": "Click anywhere een a country fuh gib all ob um tuh de state oona pick.",
+  "aqua.toolbar": "Toolbar",
 };

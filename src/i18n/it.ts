@@ -1644,4 +1644,5 @@ export const it: Catalog = {
   "bd.bucketShort": "Clicca su un territorio per darlo allo stato scelto.",
   "bd.dBucketShort": "Clicca su una zona per darla al collegio scelto.",
   "bd.countryShort": "Clicca in un punto qualsiasi di un paese per darlo tutto allo stato scelto.",
+  "aqua.toolbar": "Barra degli strumenti",
 };

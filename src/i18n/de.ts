@@ -1644,4 +1644,5 @@ export const de: Catalog = {
   "bd.bucketShort": "Klicken Sie auf ein Gebiet, um es dem gewählten Staat zu geben.",
   "bd.dBucketShort": "Klicken Sie auf eine Fläche, um sie dem gewählten Wahlkreis zu geben.",
   "bd.countryShort": "Klicken Sie irgendwo in ein Land, um es ganz dem gewählten Staat zu geben.",
+  "aqua.toolbar": "Symbolleiste",
 };

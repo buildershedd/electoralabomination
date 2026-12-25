@@ -9,3 +9,6 @@
 - `Selawik-{Light,Regular,Semibold,Bold}.woff2`: **Selawik** by Microsoft, the free twin of Segoe UI, used by
   the Aero theme where the computer has no Segoe UI. Licensed SIL Open Font License 1.1
   (`Selawik-LICENSE.txt`). From the npm package `@fontsource/selawik` 5.2.1, Latin only.
+- `Go-{Regular,Bold}.woff2`: **Go** by Bigelow & Holmes, who also drew Lucida Grande, Mac OS X's own face;
+  used by the Aqua theme where Lucida Grande isn't installed. BSD 3-Clause (`Go-LICENSE.txt`). From
+  github.com/golang/image, packed as WOFF2 and with the fonts' plain zero for the slashed one.

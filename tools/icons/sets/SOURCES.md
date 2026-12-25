@@ -76,3 +76,11 @@ Holo's few gaps (a map, land, a city, roads, a building) are filled from Materia
 | `info` | info | info | Settings, ic_settings_about.png | info | U+E171 | info_circle |
 
 Holo also has the framework's own `radio`, `radio-on`, `checkbox` and `checkbox-on` (frameworks/base, btn_radio_*_holo_dark.png and btn_check_*_holo_dark.png), in their own colours.
+
+## aqua
+
+Oxygen, KDE's icon set of the years Aqua was new in (Debian's `oxygen-icon-theme` 5.115, LGPL-3 or later,
+https://invent.kde.org/frameworks/oxygen-icons5; Nuno Pinheiro, David Vignoni, David Miller, Johann Ollivier
+Lapeyre, Kenneth Wimer, Riccardo Iaconelli). Apple's own can't be had freely, and these are the nearest: the
+same photographic objects under the same light. In their own colours; the 64 px drawing, or the 48.
+panel categories/preferences-system; resim actions/roll; setup actions/tools-wizard; flat mimetypes/application-vnd-google-earth-kml; globe categories/applications-internet; add actions/list-add; land apps/preferences-desktop-wallpaper; clear actions/layer-visible-on; select actions/edit-select; cities actions/view-bank; towns actions/go-home; roads actions/milestone; districts actions/office-chart-pie; counties actions/insert-table; precincts actions/view-task; zin actions/zoom-in; zout actions/zoom-out; fit actions/view-restore; full actions/view-fullscreen.

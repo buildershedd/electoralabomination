@@ -1647,4 +1647,5 @@ export const nl: Catalog = {
   "bd.bucketShort": "Klik op een gebied om het aan de gekozen staat te geven.",
   "bd.dBucketShort": "Klik op een stuk om het aan het gekozen district te geven.",
   "bd.countryShort": "Klik ergens in een land om het helemaal aan de gekozen staat te geven.",
+  "aqua.toolbar": "Werkbalk",
 };

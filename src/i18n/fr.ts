@@ -1644,4 +1644,5 @@ export const fr: Catalog = {
   "bd.bucketShort": "Cliquez sur un territoire pour le donner à l'État choisi.",
   "bd.dBucketShort": "Cliquez sur une zone pour la donner à la circonscription choisie.",
   "bd.countryShort": "Cliquez n'importe où dans un pays pour le donner tout entier à l'État choisi.",
+  "aqua.toolbar": "Barre d'outils",
 };

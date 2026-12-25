@@ -1633,4 +1633,5 @@ export const chr: Catalog = {
   "bd.bucketShort": "Click some land to give it to the chosen state.",
   "bd.dBucketShort": "Click a patch to give it to the chosen district.",
   "bd.countryShort": "Click anywhere in a country to give all of it to the chosen state.",
+  "aqua.toolbar": "ᏗᎬᏛᏗ",
 };

@@ -1644,4 +1644,5 @@ export const he: Catalog = {
   "bd.bucketShort": "לחצו על שטח כדי לתת אותו למדינה שנבחרה.",
   "bd.dBucketShort": "לחצו על אזור כדי לתת אותו למחוז שנבחר.",
   "bd.countryShort": "לחצו בכל מקום בארץ כדי לתת את כולה למדינה שנבחרה.",
+  "aqua.toolbar": "סרגל כלים",
 };

@@ -1647,4 +1647,5 @@ export const pt: Catalog = {
   "bd.bucketShort": "Clique numa área para dá-la ao estado escolhido.",
   "bd.dBucketShort": "Clique numa área para dá-la ao distrito escolhido.",
   "bd.countryShort": "Clique em qualquer lugar de um país para dá-lo inteiro ao estado escolhido.",
+  "aqua.toolbar": "Barra de ferramentas",
 };

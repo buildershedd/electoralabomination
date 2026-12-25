@@ -243,7 +243,7 @@ export const BUILTIN: BuiltinStyle[] = [
   {
     id: "aqua", label: "theme.aqua", dark: false,
     colors: { background: "#ececec", text: "#000000", textMuted: "#4c4c4c", rule: "#7a7a7a", line: "#c3c3c3", panel: "#ffffff", ballot: "#f2f2f2", emptyTile: "#e3e3e3", tieTile: "#bdbdbd", focus: "#3875d7", hover: "#e8eef9", selected: "#b5d5ff", danger: "#c4161c" },
-    type: { body: "\"Lucida Grande\", \"Lucida Sans Unicode\", \"Lucida Sans\", \"DejaVu Sans\", Geneva, Verdana, sans-serif", headings: "\"Lucida Grande\", \"Lucida Sans Unicode\", \"DejaVu Sans\", Geneva, sans-serif", figures: "\"Lucida Grande\", \"Lucida Sans Unicode\", \"DejaVu Sans\", Geneva, sans-serif", size: 13 },
+    type: { fontFiles: [{ family: "Go", src: "Go-Regular.woff2", weight: "400" }, { family: "Go", src: "Go-Bold.woff2", weight: "700" }], body: "\"Lucida Grande\", Go, \"Lucida Sans Unicode\", \"Lucida Sans\", \"DejaVu Sans\", Geneva, Verdana, sans-serif", headings: "\"Lucida Grande\", Go, \"Lucida Sans Unicode\", \"DejaVu Sans\", Geneva, sans-serif", figures: "\"Lucida Grande\", Go, \"Lucida Sans Unicode\", \"DejaVu Sans\", Geneva, sans-serif", size: 13 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#ffffff", softLine: "rgba(0,0,0,0.26)", grid: "rgba(0,0,0,0.12)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#efefef", look: { shadow: { color: "rgba(0,0,0,0.35)", blur: 10, dy: 5 }, gloss: [[0, "rgba(255,255,255,0.5)"], [0.35, "rgba(255,255,255,0.16)"], [0.6, "rgba(255,255,255,0)"], [0.9, "rgba(255,255,255,0.1)"], [1, "rgba(255,255,255,0.25)"]], coast: { color: "rgba(0,0,0,0.45)", width: 0.8 } } },
   },

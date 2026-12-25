@@ -1647,4 +1647,5 @@ export const la: Catalog = {
   "bd.bucketShort": "Terram preme ut civitati electae des.",
   "bd.dBucketShort": "Partem preme ut circumscriptioni electae des.",
   "bd.countryShort": "Preme ubicumque in terra ut totam civitati electae des.",
+  "aqua.toolbar": "Instrumenta",
 };

@@ -147,7 +147,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", key);
   });
 
-  const prefs = hasBar(th.id) ? <MoreMenu sounds={false} /> : (
+  const prefs = hasBar(th.id) && th.id !== "aqua" ? <MoreMenu sounds={false} /> : (
     <div className="mm-prefs">
       <LangPick />
       <ThemePickSelect />

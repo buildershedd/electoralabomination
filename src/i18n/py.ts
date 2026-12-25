@@ -1632,4 +1632,5 @@ export const py: Catalog = {
   "bd.bucketShort": "Diǎn jī yī piàn tǔ dì, bǎ tā jiāo gěi suǒ xuǎn de zhōu.",
   "bd.dBucketShort": "Diǎn jī yī piàn qū yù, bǎ tā jiāo gěi suǒ xuǎn de xuǎn qū.",
   "bd.countryShort": "Diǎnjī yí gè guójiā de rènyì wèizhì, bǎ zhěnggè guójiā jiāo gěi suǒ xuǎn de zhōu.",
+  "aqua.toolbar": "Gōng jù lán",
 };

@@ -15,7 +15,7 @@ import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
 
 /** the families whose commands sit in an app bar or a toolbar (themes-bars.css and each one's own file) */
-const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro", "glass"]);
+const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro", "glass", "aqua"]);
 export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light)$/, ""));
 
 /** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */
@@ -65,8 +65,9 @@ export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; s
 }
 
 /** Language and theme pickers in the masthead, with the panel switch and Resimulate. Fluent splits them
- *  as Windows does: the settings pane's button in the title bar ("pane"), the commands over the page. */
-export function Display({ part }: { part?: "pane" | "commands" }) {
+ *  as Windows does: the settings pane's button in the title bar ("pane"), the commands over the page. Aqua as
+ *  Mac OS X did: the options a menu of the menu bar ("menu"), the rest the window's toolbar ("tools"). */
+export function Display({ part }: { part?: "pane" | "commands" | "tools" | "menu" }) {
   const prefs = usePrefs();
   const bar = hasBar(useTheme().id);
   const drawer = useDrawer();
@@ -80,12 +81,12 @@ export function Display({ part }: { part?: "pane" | "commands" }) {
   return (
     <div className={`display${bar ? " bar" : ""}${part ? ` ${part}` : ""}`}>
       <div className="view-btns">
-        {part !== "commands" && (
+        {part !== "commands" && part !== "menu" && (
           <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={shown} title={bar ? t(shown ? "view.hide" : "view.show") : undefined} onClick={drawer === null ? togglePanel : () => setDrawer(!drawer)}>
             <Ico n="panel" /><span className="vb-t">{t(shown ? "view.hide" : "view.show")}</span>
           </button>
         )}
-        {part !== "pane" && (
+        {part !== "pane" && part !== "menu" && (
           <>
             <button
               type="button"
@@ -100,9 +101,9 @@ export function Display({ part }: { part?: "pane" | "commands" }) {
             </button>
             <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
             <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}><Ico n="setup" /><span className="vb-t">{t("wiz.open")}</span></button>
-            {bar && <MoreMenu setup />}
           </>
         )}
+        {bar && part !== "pane" && part !== "tools" && <MoreMenu setup />}
       </div>
       {!bar && (
         <>
@@ -115,6 +116,34 @@ export function Display({ part }: { part?: "pane" | "commands" }) {
       )}
     </div>
   );
+}
+
+/** Mac OS X's window toolbar, icons over their names; the lozenge at the end of the title bar puts it away. */
+export function AquaTools() {
+  const [shut, setShut] = useState(false);
+  return (
+    <div className={shut ? "aq-tools shut" : "aq-tools"}>
+      <button type="button" className="aq-pill" aria-expanded={!shut} aria-label={t("aqua.toolbar")} title={t("aqua.toolbar")} onClick={() => setShut(!shut)} />
+      {!shut && <Display part="tools" />}
+    </div>
+  );
+}
+
+/** The menu bar's clock. */
+export function MenuClock() {
+  const lang = usePrefs().lang;
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 5000);
+    return () => clearInterval(id);
+  }, []);
+  let text: string;
+  try {
+    text = now.toLocaleString(lang, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  } catch {
+    text = now.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" });
+  }
+  return <time className="aq-clock">{text}</time>;
 }
 
 /** Sounds: the theme's clicks, and the Terminal keyboard. Off stays off. */

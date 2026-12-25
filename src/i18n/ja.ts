@@ -1632,4 +1632,5 @@ export const ja: Catalog = {
   "bd.bucketShort": "土地をクリックすると、選んだ州のものになります。",
   "bd.dBucketShort": "区域をクリックすると、選んだ選挙区のものになります。",
   "bd.countryShort": "国のどこかをクリックすると、その国全体が選んだ州のものになります。",
+  "aqua.toolbar": "ツールバー",
 };

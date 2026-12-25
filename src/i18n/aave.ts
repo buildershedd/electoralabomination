@@ -1632,4 +1632,5 @@ export const aave: Catalog = {
   "bd.bucketShort": "Click some land to give it to the state you picked.",
   "bd.dBucketShort": "Click a patch to give it to the district you picked.",
   "bd.countryShort": "Click anywhere in a country to give the whole thing to the state you picked.",
+  "aqua.toolbar": "Toolbar",
 };

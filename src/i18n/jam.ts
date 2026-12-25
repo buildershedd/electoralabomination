@@ -1649,4 +1649,5 @@ export const jam: Catalog = {
   "bd.bucketShort": "Click some lan fi gi it to di state yuh pick.",
   "bd.dBucketShort": "Click a patch fi gi it to di district yuh pick.",
   "bd.countryShort": "Click anywhe inna one country fi gi di whole a it to di state yuh pick.",
+  "aqua.toolbar": "Tuulbaa",
 };
