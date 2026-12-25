@@ -8,6 +8,7 @@ import { defaultLogo } from "../data/logos.ts";
 import { Symbol, useSymbol } from "./Symbol.tsx";
 import { picKey, usePictures } from "../state/pictures.ts";
 import type { PartyDef, Settings } from "../engine/types.ts";
+import { Tip } from "./Tip.tsx";
 
 export function SeatBar({ compact = false }: { compact?: boolean }) {
   const { run, settings } = useContext(RunCtx);
@@ -153,7 +154,7 @@ export default function Tally() {
             <th scope="col">{t("tally.votes")}</th>
             <th scope="col">{t("tally.seats")}</th>
             <th scope="col">{t("tally.share")}</th>
-            <th scope="col">{t("tally.swings")}</th>
+            {changed > 0 && <th scope="col">{t("tally.swings")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -168,7 +169,7 @@ export default function Tally() {
                 <td>{ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j])}` : pct(run.votes[j])}</td>
                 <td className="strong">{fmt(run.totals[j])}</td>
                 <td>{pct((run.totals[j] / (run.totalSeats || 1)) * 100)}</td>
-                <td className={d > 0 ? "up" : d < 0 ? "down" : ""}>{d === 0 ? "–" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}`}</td>
+                {changed > 0 && <td className={d > 0 ? "up" : d < 0 ? "down" : ""}>{d === 0 ? "" : `${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}`}</td>}
               </tr>
             );
           })}
@@ -177,20 +178,19 @@ export default function Tally() {
       </div>
       <dl className="figs">
         <div>
-          <dt>{t("fig.gallagher")}</dt>
+          <dt><Tip text={t("fig.gallagherNote")}>{t("fig.gallagher")}</Tip></dt>
           <dd>{num(gallagher)}</dd>
-          <dd className="fig-note">{t("fig.gallagherNote")}</dd>
         </div>
-        <div>
-          <dt>{t("fig.moved")}</dt>
-          <dd>{fmt(changed)}</dd>
-          <dd className="fig-note">{t("fig.movedNote")}</dd>
-        </div>
+        {changed > 0 && (
+          <div>
+            <dt><Tip text={t("fig.movedNote")}>{t("fig.moved")}</Tip></dt>
+            <dd>{fmt(changed)}</dd>
+          </div>
+        )}
         {overhang > 0 && (
           <div>
-            <dt>{t("fig.overhang")}</dt>
+            <dt><Tip text={t("fig.overhangNote")}>{t("fig.overhang")}</Tip></dt>
             <dd>{fmt(overhang)}</dd>
-            <dd className="fig-note">{t("fig.overhangNote")}</dd>
           </div>
         )}
       </dl>

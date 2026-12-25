@@ -14,6 +14,7 @@ import { getPlan, getUnits, useGeo } from "../state/geostore.ts";
 import { ENTITIES } from "../data/base.ts";
 import Precincts from "./Precincts.tsx";
 import { seatName } from "./seatNames.ts";
+import { Tip } from "./Tip.tsx";
 
 const EXPANDED = new Set(ENTITIES.filter((x) => x.kind === "expanded").map((x) => x.id));
 
@@ -167,8 +168,7 @@ function Closest() {
   races.sort((a, b) => a.m - b.m);
   return (
     <div className="closest">
-      <h3>{t("sp.closest")}</h3>
-      <p className="sub-note">{t("sp.closestNote")}</p>
+      <h3><Tip text={t("sp.closestNote")}>{t("sp.closest")}</Tip></h3>
       <ol>
         {races.slice(0, 8).map((r, k) => (
           <li key={k} style={{ ["--party" as string]: cssColor(run.parties[r.w]) }}>
@@ -322,6 +322,20 @@ export default function StatePanel() {
   const plan = getPlan(e.planKey) ?? own?.plan;
   const stats = plan?.stats;
   const hand = !!e.planKey?.startsWith("H");
+  /** how the place's district map was made; "" while it isn't in */
+  const made =
+    stats?.real === "uk" || stats?.real === "de"
+      ? `${t(stats.real === "uk" ? "gov.ukReal" : "gov.deReal")}.`
+      : stats?.real
+        ? t("sp.real")
+        : hand
+          ? t("sp.hand", { p: pct((stats?.maxDev ?? 0) * 100) })
+          : e.drawn
+            ? t(own ? "sp.editedDrawn" : "sp.drawn", { n: units?.n ?? 0, units: t(UNIT_NOUN[e.id] ?? "unit.precincts") }) +
+              (drawer ? t(drawer === "R" ? "sp.leanR" : "sp.leanD", { basis: e.drawerBasis ?? "" }) : e.drawerBasis ? t("sp.fairBasis", { basis: e.drawerBasis }) : t("sp.fair")) +
+              (stats && stats.maxDev > 0 ? t(EXPANDED.has(e.id) ? "sp.statsRegions" : "sp.statsCounties", { p: pct(stats.maxDev * 100), n: stats.countiesSplit }) + (stats.maps > 1 ? t("sp.best", { n: stats.maps }) : "") : "") +
+              "."
+            : "";
   return (
     <aside className="statepanel" aria-label={t("sp.details", { name: e.name })}>
       <div className="sp-head">
@@ -388,37 +402,19 @@ export default function StatePanel() {
       <ExitPoll place={e.id} />
       {e.districts && (
         <>
-          <h4>{t("sp.howDistricts", { n: dCount })}</h4>
-          <p className="sub-note">
-            {stats?.real === "uk" || stats?.real === "de"
-              ? `${t(stats.real === "uk" ? "gov.ukReal" : "gov.deReal")}.`
-              : stats?.real
-              ? t("sp.real")
-              : hand
-                ? t("sp.hand", { p: pct((stats?.maxDev ?? 0) * 100) })
-              : e.drawn
-                ? t(own ? "sp.editedDrawn" : "sp.drawn", { n: units?.n ?? 0, units: t(UNIT_NOUN[e.id] ?? "unit.precincts") }) +
-                  (drawer ? t(drawer === "R" ? "sp.leanR" : "sp.leanD", { basis: e.drawerBasis ?? "" }) : e.drawerBasis ? t("sp.fairBasis", { basis: e.drawerBasis }) : t("sp.fair")) +
-                  (stats && stats.maxDev > 0 ? t(EXPANDED.has(e.id) ? "sp.statsRegions" : "sp.statsCounties", { p: pct(stats.maxDev * 100), n: stats.countiesSplit }) + (stats.maps > 1 ? t("sp.best", { n: stats.maps }) : "") : "") +
-                  "."
-                : g.status === "ready"
-                  ? t("sp.loadingPlan")
-                  : t("sp.simulated")}{" "}
-            {t("sp.hover")}
-          </p>
+          <h4><Tip text={made && `${made}\n${t("sp.hover")}`}>{t("sp.howDistricts", { n: dCount })}</Tip></h4>
+          {!made && <p className="sub-note">{t(g.status === "ready" ? "sp.loadingPlan" : "sp.simulated")}</p>}
           <DistrictList e={e} parties={run.parties} drawn={e.drawn} />
           <h4>{t("sp.leftToRight")}</h4>
           <Ladder districts={e.districts} parties={run.parties} drawn={e.drawn} seat={(i) => seatName(e, i)} />
           {e.districts.some((d) => d.pos) && (
             <>
-              <h4>{t("sp.whereSit")}</h4>
-              <p className="sub-note">{t("sp.whereSitNote")}</p>
+              <h4><Tip text={t("sp.whereSitNote")}>{t("sp.whereSit")}</Tip></h4>
               <IdeologyChart districts={e.districts} parties={run.parties} removed={settings.removed} />
             </>
           )}
         </>
       )}
-      {!e.districts && g.status === "ready" && !EXPANDED.has(e.id) && <p className="sub-note">{t(units?.precinct ? "sp.precinctNote" : "sp.countyNote")}</p>}
     </aside>
   );
 }

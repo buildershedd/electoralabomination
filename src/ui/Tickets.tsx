@@ -235,7 +235,7 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
       return leaders ? { leaders: next } : { tickets: next };
     }, `ticket:${pid}:${role}:${field}`);
   return (
-    <Contest id={leaders ? "leaders" : "tickets"} title={t(leaders ? "ld.q" : "tk.q")} note={leaders ? t("ld.note", { p: HOME_LEADER }) : t(s.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP })}>
+    <Contest id={leaders ? "leaders" : "tickets"} title={t(leaders ? "ld.q" : "tk.q")} tip={leaders ? t("ld.note", { p: HOME_LEADER }) : t(s.advanced ? "tk.noteAdv" : "tk.note", { p: HOME_PRES, v: HOME_VP })}>
       {!leaders && <ElectionPick s={s} />}
       {(s.year || (leaders && s.template)) && <p className="sub-note">{t("tk.preset")}</p>}
       <ul className="tickets">
@@ -244,6 +244,7 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
           .map((raw) => {
             const p = localParty(raw);
             const tk = book[p.id] ?? emptyTicket();
+            const named = shownName((leaders ? tk.pres.name.trim() : ticketLabel(tk)) ?? "");
             const label = shownName((leaders ? tk.pres.name.trim() : ticketLabel(tk)) ?? "") || t(leaders ? "ld.unnamed" : "tk.unnamed", { party: p.name });
             const title = t(leaders ? "ld.win" : "win.ticket", { name: p.name });
             const editors = (
@@ -283,19 +284,17 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
               );
             return (
               <li key={p.id} className="ticket">
-                <div className="ticket-line">
+                <button type="button" className="ticket-line row-open" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
                   <span className="ticket-faces">
                     <Avatar party={p} role={role1} name={tk.pres.name} size={34} />
                     {!leaders && (tk.vp.name.trim() || tk.pres.name.trim()) && <Avatar party={p} role="vp" name={tk.vp.name || "?"} size={34} />}
                   </span>
                   <span className="ticket-names">
-                    <b>{label}</b>
-                    <span>{p.name}</span>
+                    <b>{named || p.name}</b>
+                    {named && <span>{p.name}</span>}
                   </span>
-                  <button type="button" className="chip" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
-                    {t("parties.edit")}
-                  </button>
-                </div>
+                  <span className="row-go" aria-hidden="true" />
+                </button>
                 {open === p.id && (
                   <PopWindow title={title} onClose={() => setOpen(null)}>
                   <div className="editor ticket-ed">
@@ -335,7 +334,7 @@ export function MoodContest() {
   const mood = s.mood ?? 0;
   const power = s.incumbent && !removed.has(s.incumbent) ? s.incumbent : "";
   return (
-    <Contest id="mood" title={t("mood.q")} note={t("mood.note")}>
+    <Contest id="mood" title={t("mood.q")} tip={t("mood.note")}>
       <div className="sub mood">
         <div className="sub-row">
           <label className="sub-label" htmlFor="mood-power">{t("mood.power")}</label>

@@ -38,9 +38,9 @@ export default function Canvass() {
             {rows.map((e) => {
               const s = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
               return (
-                <tr key={e.id}>
+                <tr key={e.id} className="row-link" onClick={() => select(e.id)}>
                   <th scope="row">
-                    <button type="button" className="linkish" onClick={() => select(e.id)}>
+                    <button type="button" className="linkish">
                       {e.name}
                     </button>
                   </th>

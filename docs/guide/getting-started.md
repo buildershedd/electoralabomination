@@ -17,6 +17,9 @@ The page has three parts:
 
 Everything recomputes as you change a setting; there is no Run button.
 
+Headings and labels carry notes: rest the pointer on the words for two seconds, or press and hold them on a
+phone. **How the model works**, at the foot of the page, has the long explanation and the sources.
+
 ## The Set up wizard
 
 The first time the page opens (and whenever you pick **Set up** / **Wizard** from the menu, ribbon

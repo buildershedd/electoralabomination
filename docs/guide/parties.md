@@ -19,7 +19,8 @@ fixed transfer. Adding a party gives it the voters near it. See [The engine](../
 
 ## Editing a party
 
-Open a party's editor from the party list. You can change its name, short name, colour (a palette
+Click a party's row to open its editor; the mark in front of it takes the party on or off the ballot. You can say whether it
+is a major party, and change its name, short name, colour (a palette
 or a custom colour), its position and importances on the three axes, its national swing, and its
 symbol. **Delete party** removes it from the ballot; the defaults can be put back.
 

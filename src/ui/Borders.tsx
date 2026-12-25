@@ -51,6 +51,7 @@ import { featureName } from "../i18n/gazetteer.ts";
 import { uiSound } from "./uiSound.ts";
 import { useTheme } from "../state/prefs.ts";
 import { rgbOf, type Theme } from "../theme/themes.ts";
+import { Tip } from "./Tip.tsx";
 
 // ── open / close ────────────────────────────────────────────────────────────────
 let open = false;
@@ -1318,7 +1319,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
         <div className="bd-body">
           {mode === "states" ? (
             <aside className="bd-side">
-              <p className="bd-help">{t(tool === "bucket" ? "bd.bucketHelp" : tool === "precinct" ? "bd.pHelp" : tool === "country" ? "bd.countryHelp" : "bd.help")}</p>
+              <p className="bd-help"><Tip text={tool === "bucket" ? t("bd.bucketHelp") : tool === "country" ? t("bd.countryHelp") : undefined}>{t(tool === "bucket" ? "bd.bucketShort" : tool === "precinct" ? "bd.pHelp" : tool === "country" ? "bd.countryShort" : "bd.help")}</Tip></p>
               <p className="bd-brush">
                 <span className="bd-swatch" style={{ background: active ? ink2.paint(colors.get(active) ?? "#999") : undefined }} data-none={!active || undefined} />
                 {t("bd.painting", { name: nameOf(active) })}
@@ -1443,7 +1444,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             </aside>
           ) : (
             <aside className="bd-side">
-              <p className="bd-help">{t(tool === "bucket" ? "bd.dBucketHelp" : "bd.dHelp")}</p>
+              <p className="bd-help"><Tip text={tool === "bucket" ? t("bd.dBucketHelp") : undefined}>{t(tool === "bucket" ? "bd.dBucketShort" : "bd.dHelp")}</Tip></p>
               <label className="bd-find">
                 <span>{t("bd.dState")}</span>
                 <select value={dState} onChange={(e) => setDState(e.target.value)}>

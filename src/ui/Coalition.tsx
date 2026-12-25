@@ -5,6 +5,7 @@ import type { RunResult } from "../engine/types.ts";
 import { t, ucfirst } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
 import { cssColor, fmt, ideologicalOrder, num, plural } from "./util.ts";
+import { Tip } from "./Tip.tsx";
 
 // the picked parties survive a change of language (which re-mounts the page)
 let picked: string[] = [];
@@ -71,8 +72,7 @@ export default function Coalition() {
 
   return (
     <section className="coalition" aria-labelledby="co-title">
-      <h2 id="co-title">{t("co.title")}</h2>
-      <p className="sub-note">{t("co.note", { m: run.majority, n: run.totalSeats })}</p>
+      <h2 id="co-title"><Tip text={t("co.note", { m: run.majority, n: run.totalSeats })}>{t("co.title")}</Tip></h2>
       <div className="co-parties" role="group" aria-label={t("co.title")}>
         {order.map((j) => {
           const p = run.parties[j];
@@ -99,7 +99,8 @@ export default function Coalition() {
             <b>{t("co.seats", { n: seats })}</b>: {spare >= 0 ? t("co.enough", { x: spare }) : t("co.short", { x: -spare })}
           </>
         ) : (
-          t("co.empty")
+          // nothing picked: what to do, or that one party needs nobody
+          suggestions[0]?.set.length === 1 ? t("co.single", { party: ucfirst(plural(run.parties[suggestions[0].set[0]])) }) : t("co.note", { m: run.majority, n: run.totalSeats })
         )}
       </p>
       {sel.length > 1 && (
@@ -132,7 +133,6 @@ export default function Coalition() {
           </ol>
         </>
       )}
-      {suggestions.length > 0 && suggestions[0].set.length === 1 && <p className="sub-note">{t("co.single", { party: ucfirst(plural(run.parties[suggestions[0].set[0]])) })}</p>}
     </section>
   );
 }

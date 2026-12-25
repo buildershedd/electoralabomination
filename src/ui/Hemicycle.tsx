@@ -4,6 +4,7 @@ import { Symbol } from "./Symbol.tsx";
 import { colorOf, fmt, ideologicalOrder, nationalBallots, pct } from "./util.ts";
 import { t } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
+import { useTip } from "./Tip.tsx";
 
 const MAX_DOTS = 2500;
 
@@ -243,6 +244,8 @@ export default function Hemicycle() {
 
   const p = tip ? run.parties[tip.party] : null;
   const ballots = nationalBallots(run);
+  // resting on the picture, off the seats (a seat has its own card)
+  const order = useTip(tip ? undefined : t("hemi.caption"));
   return (
     <figure className={full ? "hemi full" : "hemi"} ref={fig}>
       <div className="hemi-tools">
@@ -250,7 +253,8 @@ export default function Hemicycle() {
           {t(full ? "hemi.exit" : "hemi.full")}
         </button>
       </div>
-      <div className="hemi-box" dir="ltr">
+      <div className="hemi-box noted" dir="ltr" {...order.props}>
+        {order.note}
         <canvas ref={ref} role="img" onMouseMove={hit} onMouseLeave={() => setTip(null)} aria-label={t("hemi.aria", { list: run.parties.map((q, j) => (run.totals[j] ? `${q.name} ${fmt(run.totals[j])}` : "")).filter(Boolean).join(", ") })} />
         {tip && p && (
           <div className="tip" style={{ left: Math.max(4, Math.min(tip.x + 14, (ref.current?.clientWidth ?? 400) - 230)), top: Math.max(4, tip.y - 96) }}>
@@ -266,7 +270,7 @@ export default function Hemicycle() {
           </div>
         )}
       </div>
-      <figcaption>{t("hemi.caption")}{run.totalSeats > MAX_DOTS ? " " + t("hemi.captionShares", { n: MAX_DOTS }) : ""}</figcaption>
+      {run.totalSeats > MAX_DOTS && <figcaption>{t("hemi.captionShares", { n: MAX_DOTS })}</figcaption>}
     </figure>
   );
 }

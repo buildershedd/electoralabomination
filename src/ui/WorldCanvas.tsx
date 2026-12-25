@@ -268,7 +268,7 @@ interface PickItem {
 
 
 /** `adding`: a click on land that isn't on the map adds it (shift: its whole country). */
-export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding, hidden }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean; hidden?: boolean }) {
+export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, holderFill, adding, hidden, note }: { mode: WorldMode; pickMode?: WorldPick; onPlace?: (id: string, whole: boolean) => void; fill?: (id: string) => string | null; editMap?: BorderMap | null; holderFill?: (holder: string) => string | null; adding?: boolean; hidden?: boolean; /** what the page is still loading; the corner says one thing at a time */ note?: string }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
   const g = useGeo();
@@ -1507,6 +1507,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     );
   };
 
+  const busy = !src ? t("view.loading") : opened && !joined && parts === "precincts" && open?.kind !== "precinct" ? t("gm.loadingShapes") : note;
   return (
     <div className={`mapview worldview${full ? " wv-full" : ""}${clear ? " see-through" : ""}`} ref={box} dir="ltr" hidden={hidden}>
       <canvas
@@ -1558,8 +1559,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
           <span className="wv-hint">{t("mv.fullHint")}</span>
         </div>
       )}
-      {!src && <div className="map-note">{t("view.loading")}</div>}
-      {src && opened && !joined && parts === "precincts" && open?.kind !== "precinct" && <div className="map-note">{t("gm.loadingShapes")}</div>}
+      {busy && <div className="map-note" role="status">{busy}</div>}
       {tip && (
         <div className="tip" style={{ left: Math.max(4, Math.min(tip.x + 14, size.W - 236)), top: tip.y + 16 > size.H - 120 ? Math.max(4, tip.y - 110) : tip.y + 16 }}>
           {tipBody(tip.id)}

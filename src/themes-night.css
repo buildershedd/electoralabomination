@@ -153,8 +153,8 @@
 :root[data-theme="night"] .cl-m { align-self: end; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1px 10px; padding: 6px 12px 7px; background: color-mix(in srgb, var(--party) 74%, #0a1034); color: #fff; font: 700 21px/1.1 var(--font-head); }
 :root[data-theme="night"] .cl-v { font: 500 13px/1.2 var(--font); opacity: 1; }
 
-/* the tally: a slab of each party's colour in front of its row */
-:root[data-theme="night"] .tally tbody tr { background: rgba(120, 145, 255, 0.08); box-shadow: inset 6px 0 0 var(--party); }
+/* the tally: each row on a wash of its party's colour */
+:root[data-theme="night"] .tally tbody tr { background: color-mix(in srgb, var(--party) 24%, rgba(120, 145, 255, 0.08)); }
 :root[data-theme="night"] .tally tbody :is(th, td) { padding-block: 10px; border-bottom: 3px solid #0e1748; }
 :root[data-theme="night"] .tally tbody th { padding-inline: 16px 4px; font: 600 17px/1.2 var(--font-head); white-space: nowrap; }
 :root[data-theme="night"] .tally td.strong { font: 700 24px/1 var(--font-head); }

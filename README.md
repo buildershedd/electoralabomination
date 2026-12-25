@@ -53,7 +53,7 @@ class), a loading gauge (Terminal) or a colour wipe (Election night). Decision M
 shows a results table when you hover a state, and moves the chamber choice to race pills at
 the top (`moved` in the theme).
 
-A party can have a symbol (Edit → Party symbol): any uploaded image is turned into a
+A party can have a symbol (open its row → Party symbol): any uploaded image is turned into a
 one-colour shape (`symbolMask` in `src/state/pictures.ts`) and drawn in the party's colour,
 or white on its coloured tile. Default marks are the same kind of mask, filled with the party colour.
 

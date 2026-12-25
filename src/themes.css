@@ -339,7 +339,7 @@
 :root[data-theme="contrast"] :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 :root[data-theme="contrast"] .masthead { border-bottom: 4px solid var(--rule); }
 :root[data-theme="contrast"] .masthead p, :root[data-theme="contrast"] .display label { font-size: 17px; }
-:root[data-theme="contrast"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .sp-table thead th, .canvass thead th, .dl-shares, .cl-where, .ladder-axis, .tip, .tip-axes, .tip-hint, .hemi figcaption, .ballot-hint, .seatbar-maj, .seatbar-labels, .drawing, .map-note, .axis-ends, .ed-row label, .ed-label) { font-size: 16px; }
+:root[data-theme="contrast"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .sp-table thead th, .canvass thead th, .dl-shares, .cl-where, .ladder-axis, .tip, .tip-axes, .tip-hint, .hemi figcaption, .ballot-hint, .seatbar-maj, .seatbar-labels, .map-note, .axis-ends, .ed-row label, .ed-label) { font-size: 16px; }
 :root[data-theme="contrast"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .btn, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .mm-prefs select, .dlist-head select) { border-width: 2px; border-color: var(--ink); font-size: 16px; }
 :root[data-theme="contrast"] .seg button[aria-checked="true"], :root[data-theme="contrast"] .chip[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: #000; }
 :root[data-theme="contrast"] .linkish, :root[data-theme="contrast"] .closest .cl-name { text-decoration: underline; text-decoration-color: var(--ink); }
@@ -640,6 +640,11 @@
 :root[data-theme="ddhq"] .dtip .rtable tbody td:nth-child(2) { color: #c9ccd2; }
 :root[data-theme="ddhq"] .dtip tr.win :is(th, td) { background: color-mix(in srgb, var(--pc) 30%, #1a1b20); font-weight: 700; }
 :root[data-theme="ddhq"] .dtip tr.win th { box-shadow: inset 4px 0 0 var(--pc); }
+/* Decision Maker keeps its party edges on the pages' tables too */
+:root[data-theme="ddhq"] .rtable tbody th { box-shadow: inset 3px 0 0 var(--pc); }
+:root[data-theme="ddhq"] .ct-lead { box-shadow: inset 4px 0 0 var(--pc); }
+:root[data-theme="ddhq"] .ct-lead::before { display: none; }
+:root[data-theme="ddhq"] .dlist li.on button { box-shadow: inset 4px 0 0 var(--ink); }
 :root[data-theme="ddhq"] .dtip .rt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); flex: none; }
 :root[data-theme="ddhq"] .dtip .avatar { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.25); font-size: 9px !important; }
 :root[data-theme="ddhq"] .rtable .rt-check { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #22c55e; color: #0b0b0e; font-size: 10px; font-weight: 900; }

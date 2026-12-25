@@ -13,6 +13,7 @@ import { ENTITIES } from "../data/base.ts";
 import { num, pct, signed } from "./util.ts";
 import { t } from "../i18n/core.ts";
 import { seatName } from "./seatNames.ts";
+import { Tip } from "./Tip.tsx";
 
 const AXES = [
   { k: 0, name: "axis.economy" },
@@ -306,8 +307,7 @@ export default function Precincts({ place, shares }: { place: string; shares: nu
   const member0 = members[0];
   return (
     <section className="px" ref={box}>
-      <h4 className="sp-sub">{t("px.title")}</h4>
-      <p className="sub-note">{t("px.note")}</p>
+      <h4 className="sp-sub"><Tip text={t("px.note")}>{t("px.title")}</Tip></h4>
 
       <div className="px-head">
         <h5>{t("px.stateTitle")}</h5>

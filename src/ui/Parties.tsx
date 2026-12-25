@@ -6,8 +6,9 @@ import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
-import { Contest } from "./Ballot.tsx";
+import { Contest, Oval } from "./Ballot.tsx";
 import { fmt, nationalBallots, num, pct } from "./util.ts";
+import { Tip } from "./Tip.tsx";
 import { localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
 import { ENTITIES } from "../data/base.ts";
 import { TEMPLATES } from "../data/templates.ts";
@@ -126,7 +127,7 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
             <Symbol party={p} className="" />
           </span>
           <label className="chip file-chip">
-            {t("ed.symbolUpload")}
+            <Tip text={t("ed.symbolNote")}>{t("ed.symbolUpload")}</Tip>
             <input
               type="file"
               accept="image/*"
@@ -145,11 +146,11 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
           )}
         </div>
       </div>
-      <p className="sub-note">{symErr ? t("tk.badPic") : t("ed.symbolNote")}</p>
+      {symErr && <p className="sub-note">{t("tk.badPic")}</p>}
       {advanced && <p className="sub-note">{t("ed.advNote")}</p>}
       {!advanced && AXES.map((a) => (
         <div className="ed-row" key={a.k}>
-          <label htmlFor={`a${a.k}-${p.id}`}>{t(a.name)}</label>
+          <label htmlFor={`a${a.k}-${p.id}`} ><Tip text={t("ed.note")}>{t(a.name)}</Tip></label>
           <div className="axis">
             <input id={`a${a.k}-${p.id}`} type="range" min={-3} max={3} step={0.25} value={p.pos[a.k]} aria-valuetext={t("axis.valuetext", { v: num(p.pos[a.k], 2), lo: t(a.lo), hi: t(a.hi) })} onChange={(e) => setAxis(a.k, Number(e.target.value))} />
             <span className="axis-ends" aria-hidden="true">
@@ -159,7 +160,6 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
           </div>
         </div>
       ))}
-      {!advanced && <p className="sub-note">{t("ed.note")}</p>}
       <div className="ed-row">
         <label htmlFor={`only-${p.id}`}>{t("ed.onlyIn")}</label>
         <select id={`only-${p.id}`} value={p.onlyIn ?? ""} onChange={(e) => setOnly(e.target.value)}>
@@ -234,10 +234,10 @@ export default function Parties() {
   };
 
   return (
-    <Contest id="parties" title={t("parties.q")} note={t("parties.note")}>
+    <Contest id="parties" title={t("parties.q")} tip={t("parties.note")}>
       <div className="tpl-stack">
       <div className="tpl-row">
-        <label htmlFor="party-template">{t("tpl.label")}</label>
+        <label htmlFor="party-template"><Tip text={t("tpl.note")}>{t("tpl.label")}</Tip></label>
         <select id="party-template" value={s.template ?? "us"} onChange={(e) => applyTemplate(e.target.value)}>
           {TEMPLATES.map((x) => (
             <option key={x.id} value={x.id}>
@@ -246,7 +246,6 @@ export default function Parties() {
           ))}
         </select>
       </div>
-      <p className="sub-note">{t("tpl.note")}</p>
       <LogoCredits ids={s.parties.filter((x) => !x.emblem && !(s.template && !x.custom && removed.has(x.id))).map((x) => x.id)} />
       </div>
       <ul className="parties">
@@ -304,29 +303,30 @@ export default function Parties() {
             <li key={p.id} className={on ? "party" : "party off"}>
               <div className="party-line">
                 <label className="opt party-on">
-                  <input type="checkbox" checked={on} onChange={() => toggleBallot(p.id)} />
+                  <input type="checkbox" checked={on} aria-label={`${p.name}: ${t("win.onBallot")}`} onChange={() => toggleBallot(p.id)} />
                   <span className="oval" aria-hidden="true" />
-                  <Symbol party={p} />
-                  <span className="party-name">{p.name}</span>
                 </label>
-                <span className="party-fig" title={ballots ? fmt(ballots[j]) : undefined}>{on ? (ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j] ?? 0)}` : pct(run.votes[j] ?? 0)) : t("parties.off")}</span>
-                <span className="party-fig seats">{on ? fmt(run.totals[j] ?? 0) : ""}</span>
+                {/* the whole row opens the party's settings */}
+                <button type="button" className="row-open" aria-expanded={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>
+                  <Symbol party={p} />
+                  <span className="row-text">
+                    <span className="party-name">{p.name}</span>
+                    <span className="party-fig">{on ? (ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j] ?? 0)}` : pct(run.votes[j] ?? 0)) : t("parties.off")}</span>
+                  </span>
+                  <span className="party-fig seats">{on ? fmt(run.totals[j] ?? 0) : ""}</span>
+                  <span className="row-go" aria-hidden="true" />
+                </button>
               </div>
               {on && (
                 <div className="party-ctl">
                   {swingCtl(p, swing)}
-                  <button type="button" className="chip" aria-pressed={majors.has(p.id)} onClick={() => toggleMajor(p.id)} title={t("parties.majorTitle")}>
-                    {t("parties.major")}
-                  </button>
-                  <button type="button" className="chip" aria-expanded={editing === p.id} onClick={() => setEditing(editing === p.id ? null : p.id)}>
-                    {t("parties.edit")}
-                  </button>
                 </div>
               )}
               {editing === p.id && (
-                <PopWindow title={t("win.party", { name: p.name })} onClose={() => setEditing(null)}>
+                <>
+                  <Oval type="checkbox" name={`major-${p.id}`} checked={majors.has(p.id)} onChange={() => toggleMajor(p.id)} label={t("win.major")} desc={t("parties.majorTitle")} />
                   <Editor p={raw} onDone={() => setEditing(null)} />
-                </PopWindow>
+                </>
               )}
             </li>
           );
@@ -337,7 +337,6 @@ export default function Parties() {
           {t("parties.add")}
         </button>
       )}
-      <p className="sub-note">{t("parties.seatsTotal", { n: run.totalSeats })}</p>
     </Contest>
   );
 }

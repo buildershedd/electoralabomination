@@ -202,7 +202,7 @@
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.summary .seatbar-labels, .summary .seatbar-maj, .st-mid, .summary .st-text) { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
 :root:is([data-theme="aero"], [data-theme="view"]) .summary > :is(.seatbar, .seat-tiles) { color: #fff; }
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .statepanel h4) { color: var(--aero-blue); font-weight: 400; font-size: 17px; }
-:root:is([data-theme="aero"], [data-theme="view"]) .map-tools .drawing, :root:is([data-theme="aero"], [data-theme="view"]) .mapsec figcaption, :root:is([data-theme="aero"], [data-theme="view"]) .map-key { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
+:root:is([data-theme="aero"], [data-theme="view"]) .mapsec figcaption, :root:is([data-theme="aero"], [data-theme="view"]) .map-key { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
 /* ListView */
 :root:is([data-theme="aero"], [data-theme="view"]) .tally { border-collapse: collapse; }
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.tally, .canvass) thead th { background: linear-gradient(#ffffff, #f7f8f9 50%, #eef0f2 50%, #e6e9ec); color: #4c607a; font-weight: 400; font-size: 12.5px; border-bottom: 1px solid #d5d5d5; border-inline-end: 1px solid #e3e5e7; padding: 4px 8px; }

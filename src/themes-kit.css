@@ -40,7 +40,7 @@
   --k-btn-bg: var(--ng-faint); --k-btn-fg: var(--ng-amber); --k-btn-bd: 0; --k-btn-r: 0; --k-btn-sh: inset 0 0 0 1px var(--ng-amber); --k-btn-font: 600 14px/1 var(--font); --k-btn-h: 34px; --k-btn-pad: 0 14px; --k-btn-hover: rgba(255, 138, 0, 0.25); --k-btn-tt: uppercase; --k-btn-ls: 0.08em; --k-btn-clip: var(--ng-cut);
   --k-field-bg: #000; --k-field-fg: var(--ng-amber-hi); --k-field-bd: 1px solid var(--ng-amber); --k-field-r: 0;
   --k-sep: var(--ng-dim); --k-head-fg: var(--ng-amber); --k-head-bd: 1px solid var(--ng-amber); --k-head-bg: transparent; --k-head-tt: uppercase; --k-head-ls: 0.1em;
-  --k-row-hover: var(--ng-faint); --k-sel: rgba(255, 138, 0, 0.16); --k-sel-ring: inset 3px 0 0 var(--ng-amber); --k-ok: var(--ng-green); --k-link: var(--ng-amber); --k-accent: var(--ng-amber); --k-danger: var(--ng-red);
+  --k-row-hover: var(--ng-faint); --k-sel: rgba(255, 138, 0, 0.16); --k-sel-ring: inset 0 0 0 1px var(--ng-amber); --k-ok: var(--ng-green); --k-link: var(--ng-amber); --k-accent: var(--ng-amber); --k-danger: var(--ng-red);
   --k-h-font: 700 19px/1.15 var(--font); --k-h-fg: var(--ng-amber); --k-h-tt: uppercase; --k-h-ls: 0.12em; --k-bar-r: 0;
 }
 :root:is([data-theme="aero"], [data-theme="view"]) {
@@ -99,7 +99,6 @@
 :root[data-kit] .rtable tbody th { box-shadow: none; }
 :root[data-kit] .rtable tbody tr:hover :is(th, td) { background: var(--k-row-hover); }
 :root[data-kit] .rtable tr.win :is(th, td) { background: var(--k-sel); font-weight: 700; }
-:root[data-kit] .rtable tr.win th { box-shadow: var(--k-sel-ring); }
 :root[data-kit] .ct-lead { box-shadow: none; }
 :root[data-kit] .ct-lead::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 8px; border-radius: 50%; background: var(--pc); vertical-align: 0; }
 :root:is([data-theme="newgen"], [data-theme="metro"]) .ct-lead::before { border-radius: 0; }

@@ -19,6 +19,7 @@ import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 import { RIB_ICON, RibbonAppMenu, RibbonView } from "./Ribbon.tsx";
 import { WinSection } from "./PopWindow.tsx";
+import { Tip } from "./Tip.tsx";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
 export function openBallotTab(id: string) {
@@ -47,7 +48,8 @@ const useBallotUi = () =>
     () => ui.v,
   );
 
-export function Contest({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {
+/** `note` is a line under the question; `tip` is shown when the pointer rests on the question (Tip.tsx; on the ribbon both are the group's tooltip) */
+export function Contest({ id, title, note, tip, children }: { id: string; title: string; note?: string; tip?: string; children: ReactNode }) {
   const { mode, active, captions, shows } = useContext(BallotCtx);
   useBallotUi();
   const tabbed = mode === "tabs" || mode === "ribbon";
@@ -66,7 +68,7 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
           }
         }}
       >
-        <summary className="contest-head">{title}</summary>
+        <summary className="contest-head"><Tip text={tip}>{title}</Tip></summary>
         <div className="acc-body" role="group" aria-label={title}>
           {note && <p className="contest-note">{note}</p>}
           {children}
@@ -78,7 +80,7 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
     return (
       <fieldset className="contest rib-contest" id={`c-${id}`}>
         <legend className="sr-only">{title}</legend>
-        <div className="rib-group" title={note ? `${title}\n${note}` : title}>
+        <div className="rib-group" title={note || tip ? `${title}\n${note ?? tip}` : title}>
           <div className="rib-group-body">{children}</div>
           <div className="rib-caption">{captions?.[id] ?? title}</div>
         </div>
@@ -92,7 +94,7 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
             {captions[id]}
           </span>
         )}
-        {title}
+        <Tip text={tip}>{title}</Tip>
       </legend>
       {note && <p className="contest-note">{note}</p>}
       {children}
@@ -100,15 +102,15 @@ export function Contest({ id, title, note, children }: { id: string; title: stri
   );
 }
 
-export function Oval({ name, checked, onChange, label, desc, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: ReactNode; type?: "radio" | "checkbox" }) {
+export function Oval({ name, checked, onChange, label, desc, tip, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: ReactNode; tip?: string; type?: "radio" | "checkbox" }) {
   // on a ribbon the description is the button's tooltip
   const { mode } = useContext(BallotCtx);
   return (
-    <label className="opt" title={mode === "ribbon" && typeof desc === "string" ? desc : undefined}>
+    <label className="opt" title={mode === "ribbon" ? (typeof desc === "string" ? desc : tip) : undefined}>
       <input type={type} name={name} checked={checked} onChange={onChange} />
       <span className="oval" aria-hidden="true" />
       <span className="opt-text">
-        <span className="opt-label">{label}</span>
+        <span className="opt-label"><Tip text={mode === "ribbon" ? undefined : tip}>{label}</Tip></span>
         {desc && <span className="opt-desc">{desc}</span>}
       </span>
     </label>
@@ -174,17 +176,16 @@ export function ElectionPick({ s, id = "past-election" }: { s: Settings; id?: st
 function DecadePick({ s }: { s: Settings }) {
   const cur = decadeOf(s.decade).id;
   return (
-    <Contest id="decade" title={t("dec.q")} note={t("dec.note")}>
+    <Contest id="decade" title={t("dec.q")} tip={`${t("dec.note")}\n${t("pe.note")}`}>
       <div className="opts two">
         {DECADE_IDS.map((d) => {
           const x = DECADES[d];
           return (
-            <Oval key={d} name="decade" checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
+            <Oval key={d} name="decade" checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : undefined} tip={x.projected ? undefined : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
           );
         })}
       </div>
       <ElectionPick s={s} id="past-election-dec" />
-      <p className="sub-note">{t("pe.note")}</p>
     </Contest>
   );
 }
@@ -192,7 +193,7 @@ function DecadePick({ s }: { s: Settings }) {
 function SeatSize({ s }: { s: Settings }) {
   const presets = sizePresets(regionOf(s), s.decade, mapPops(s), s.template);
   return (
-    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : t("size.note")}>
+    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : undefined} tip={t("size.note")}>
       <div className="opts two">
         {presets.map((p) => (
           <Oval key={p.desc} name="size" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
@@ -260,6 +261,7 @@ export default function Ballot() {
   useEffect(() => onScenarioFile(showFile), []);
   const systems = SYSTEMS[s.chamber];
   const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
+
   const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
 
   const setChamber = chooseChamber;
@@ -280,7 +282,8 @@ export default function Ballot() {
       <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : together[active] ? new Set(together[active]) : undefined }}>
       <div className="ballot-top">
         <span>{t("ballot.top")}</span>
-        <span className="ballot-hint">{t("ballot.hint")}</span>
+        {/* the paper themes are ballots; anywhere else there is no oval to fill in */}
+        {theme.id.startsWith("ballot") && <span className="ballot-hint">{t("ballot.hint")}</span>}
       </div>
       {mode === "ribbon" && (
         <RibbonAppMenu
@@ -334,7 +337,7 @@ export default function Ballot() {
 
       {s.chamber !== "senate" && <SeatSize s={s} />}
 
-      <Contest id="system" title={t("sys.q")}>
+      <Contest id="system" title={t("sys.q")} tip={usesDistricts ? t(s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? "sys.noteReal" : "sys.noteMaps") : undefined}>
         <div className="opts">
           {systems.map((x) => (
             <Oval key={x} name="system" checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
@@ -366,35 +369,23 @@ export default function Ballot() {
             </WinSection>
           </div>
         )}
-        {usesDistricts && (
-          <div className="sub">
-            <p className="sub-note">
-              {s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president")
-                ? t("sys.noteReal")
-                : t("sys.noteMaps")}
-            </p>
-          </div>
-        )}
       </Contest>
 
-      <Contest id="baseline" title={t("base.q")}>
-        <p className="sub-note">{t(s.baseline === "ideology" ? "base.ideology.d" : "base.real")}</p>
+      <Contest id="baseline" title={t(mode === "ribbon" ? "base.q" : "base.squeeze")} tip={`${t("base.squeezeNote")}\n${t(s.baseline === "ideology" ? "base.ideology.d" : "base.real")}`}>
         <div className="sub">
           <div className="sub-row">
-            <label className="sub-label" htmlFor="squeeze">{t("base.squeeze")}</label>
+            <label className={mode === "ribbon" ? "sub-label" : "sr-only"} htmlFor="squeeze">{t("base.squeeze")}</label>
             <input id="squeeze" type="range" min={0} max={2} step={0.05} value={s.majorEffect} onChange={(e) => update({ majorEffect: Number(e.target.value) })} />
             <output htmlFor="squeeze">{pct(s.majorEffect * 100, 0)}</output>
           </div>
-          <p className="sub-note">{t("base.squeezeNote")}</p>
         </div>
       </Contest>
 
-      <Contest id="places" title={t("places.q")}>
+      <Contest id="places" title={t("places.q")} tip={regionOf(s) === "custom" ? undefined : t(`region.${regionOf(s)}.d` as Key)}>
         <div className="sub-row region-row">
           <b>{regionOf(s) === "custom" ? t("menu.custom") : t(`region.${regionOf(s)}` as Key)}</b>
-          <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>{t("menu.open")}</button>
+          <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>{t("menu.choose")}</button>
         </div>
-        {regionOf(s) !== "custom" && <p className="sub-note">{t(`region.${regionOf(s)}.d` as Key)}</p>}
       </Contest>
 
       {s.chamber === "house" && (

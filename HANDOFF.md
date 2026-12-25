@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: less on the page
+
+- The owner sent a design video (ten rules against interfaces that look AI-made) and asked for them here. The rules, as they apply to this app, are in **docs/dev/ui.md**: please follow them for anything new on the page.
+- **Text**: some 30 standing explanations are off the page. The informative ones are notes now (`src/ui/Tip.tsx`): the pointer rests on the words for two seconds, or a finger is held on them. No icons, the owner's choice. "How the model works" is folded. On a phone the page is a third shorter.
+- **Party rows**: on a phone the votes were printed over the party's name. The figures stand under it now, and the row opens the editor. Major party moved in there from every row, and leaders and tickets open the same way.
+- Party-coloured bars down the left of the results tables are gone (Decision Maker keeps its). Material's and Breeze's map cards, and the canvass rows, are clickable as a whole. The map's tools and box stand there while it loads. The update offer waits for What's new. The "From swings" column shows only when a swing moved seats.
+- Aero and Decision Maker look the same. The native Mac app has its own screens and wasn't changed.
+- Five unused strings are out of the 22 catalogs, three short ones for the borders editor are in. 250 tests pass. After 3.8, no version bump; the website and the artifact have it.
+
 ## 2026-12-25 — Claude: clean-up
 
 - Two Python cache files are out of the repo, and `__pycache__` is ignored. No code changed. The Linux file Grok put on v3.8 has the same `graphics.cjs`, `main.cjs` and `preload.cjs` as main.

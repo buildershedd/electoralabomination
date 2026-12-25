@@ -27,6 +27,7 @@ election-night broadcast. It runs in the browser, and as a Mac, Android and desk
 | [Architecture](dev/architecture.md) | The repository, the two builds, how a change in the settings becomes a result on screen |
 | [The engine](dev/engine.md) | Apportionment, the vote model, seat allocation, drawing districts, counting precincts, edited borders, the election-night count |
 | [Data and maps](dev/data.md) | What is in `public/`, where it came from, and the tools that rebuild it |
+| [What goes on the page](dev/ui.md) | The rules for the interface, and the notes that open on a long hover |
 | [Themes](dev/themes.md) | How a theme is defined, the stylesheets, effects, the `.elabstyle` format, adding a theme |
 | [Translations](dev/i18n.md) | Catalogs, keys, plurals, numbers, place names, adding a string or a language |
 | [File formats](dev/formats.md) | Share links and the `.elabs` binary format |

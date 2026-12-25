@@ -34,6 +34,7 @@ import { loadMystery, revealMystery } from "../../state/mystery.ts";
 import { loadLive } from "../live/live.ts";
 import { registerResettable } from "../../state/store.ts";
 import { seatName } from "../seatNames.ts";
+import { Tip } from "../Tip.tsx";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -163,7 +164,7 @@ export function MissControl({ night, className, disabled }: { night: Night; clas
   const text = at === 0 ? t("nb.missNone") : t("nb.missToward", { p: night.parties[at < 0 ? night.pair[0] : night.pair[1]].short, n: num(Math.abs(at), 1) });
   return (
     <label className={className}>
-      <span>{t("nb.random")}</span>
+      <span><Tip text={t("nb.randomNote")}>{t("nb.random")}</Tip></span>
       <input type="range" min={-20} max={20} step={0.5} value={at} disabled={disabled} onChange={(e) => setAt(Number(e.target.value))} aria-valuetext={text} />
       <output>{text}</output>
     </label>
@@ -179,9 +180,8 @@ export function NightButton() {
     <div className="night-entry">
       <button type="button" className="night-btn" onClick={() => setNight({ open: true })}>
         <span className="night-dot" aria-hidden="true" />
-        {t("nb.watch")}
+        <Tip text={t("nb.watchNote")}>{t("nb.watch")}</Tip>
       </button>
-      <span className="night-note">{t("nb.watchNote")}</span>
     </div>
   );
 }
@@ -635,7 +635,7 @@ function NightView() {
           ) : (
             <>
               <button type="button" className="nb-prerender" onClick={startRender}>
-                {t("nb.prerender")}
+                <Tip text={t("nb.prerenderNote")}>{t("nb.prerender")}</Tip>
               </button>
               <label className="nb-speed nb-look">
                 <span>{t("nb.look")}</span>
@@ -687,9 +687,7 @@ function NightView() {
           )}
         </div>
         {custom && <Customize pics={pics} look={u.look} hosts={u.hosts} />}
-        <p className="nb-note">
-          {t("nb.randomNote")} {reduced ? t("nb.reduced") : ""} {t("nb.prerenderNote")}
-        </p>
+        {reduced && <p className="nb-note">{t("nb.reduced")}</p>}
       </div>
     </div>
   );
@@ -715,7 +713,7 @@ function Customize({ pics, look, hosts }: { pics: Record<string, string>; look: 
     <div className="nb-custom-row" key={key}>
       <span className="nb-custom-pic" aria-hidden="true">{pics[key] ? <img src={pics[key]} alt="" /> : null}</span>
       <span className="nb-custom-name">
-        <b>{label}</b>
+        <b><Tip text={key === NB_LOGO ? t("nb.customNote") : undefined}>{label}</Tip></b>
         {sub && <small>{sub}</small>}
       </span>
       <label className="chip file-chip">
@@ -741,7 +739,6 @@ function Customize({ pics, look, hosts }: { pics: Record<string, string>; look: 
     <div className="nb-custom" id="nb-custom">
       {row(NB_LOGO, t("nb.logo"), "", 400)}
       {[0, 1, 2].map((who) => row(nbPic(who), shownName(member("studio", who).name), roleOf(member("studio", who)), 320, nbMode(who)))}
-      <p className="nb-note">{t("nb.customNote")}</p>
       <Hosts look={look} hosts={hosts} />
     </div>
   );

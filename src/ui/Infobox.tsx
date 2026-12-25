@@ -29,6 +29,7 @@ import { meshes, meshesWithoutAlaska } from "./mapdraw.ts";
 import { fitFrame, onMap, placeBox, placeShape, plainPlace } from "./night/maps.ts";
 import { decadeOf } from "../data/decades.ts";
 import { openRings } from "./worldRef.ts";
+import { Tip } from "./Tip.tsx";
 
 /** who held the presidency going into each decade's election (the 2030s' isn't known) */
 const INCUMBENT: Record<string, [string, string] | null> = {
@@ -368,10 +369,9 @@ function InfoboxDialog() {
             <span>{t("ib.themed")}</span>
           </label>
           <FlagControls />
-          <button type="button" className="chip" onClick={copy}>{copied ? t("ib.copied") : t("ib.copy")}</button>
+          <button type="button" className="chip" onClick={copy}><Tip text={t("ib.note")}>{copied ? t("ib.copied") : t("ib.copy")}</Tip></button>
           <button type="button" className="chip" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
         </div>
-        <p className="ib-note">{t("ib.note")}</p>
         <div className={`wb-wrap${isThemed ? " themed" : ""}`}>
         <div className="wb-title" aria-hidden="true">{title}</div>
         <table className="wikibox">

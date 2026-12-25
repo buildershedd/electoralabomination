@@ -247,7 +247,7 @@
   --k-btn-bg: var(--fl-layer); --k-btn-fg: var(--ink); --k-btn-bd: 1px solid var(--fl-stroke); --k-btn-r: 4px; --k-btn-sh: inset 0 -1px 0 var(--fl-stroke-strong); --k-btn-font: 400 14px/20px var(--font); --k-btn-h: 32px; --k-btn-pad: 4px 12px; --k-btn-hover: color-mix(in srgb, var(--fl-layer) 92%, var(--ink)); --k-btn-tt: none; --k-btn-ls: normal; --k-btn-clip: none;
   --k-field-bg: var(--fl-layer); --k-field-fg: var(--ink); --k-field-bd: 1px solid var(--fl-stroke); --k-field-r: 4px;
   --k-sep: var(--fl-stroke); --k-head-fg: var(--ink-2); --k-head-bd: 1px solid var(--fl-stroke); --k-head-bg: transparent; --k-head-tt: none; --k-head-ls: normal;
-  --k-row-hover: var(--fl-subtle); --k-sel: color-mix(in srgb, var(--fl-accent) 10%, transparent); --k-sel-ring: inset 3px 0 0 var(--fl-accent); --k-ok: #0f7b0f; --k-link: var(--fl-accent); --k-accent: var(--fl-accent); --k-danger: var(--danger);
+  --k-row-hover: var(--fl-subtle); --k-sel: color-mix(in srgb, var(--fl-accent) 10%, transparent); --k-sel-ring: inset 0 0 0 1px var(--fl-accent); --k-ok: #0f7b0f; --k-link: var(--fl-accent); --k-accent: var(--fl-accent); --k-danger: var(--danger);
   --k-h-font: 600 20px/28px var(--font-head); --k-h-fg: var(--ink); --k-h-tt: none; --k-h-ls: 0; --k-bar-r: 4px;
 }
 :root[data-theme="fluent-dark"] {
@@ -335,7 +335,7 @@
 :root[data-theme="aero"] .finding-sub { color: #1e1e1e; text-shadow: none; font-size: 12px; }
 :root[data-theme="aero"] :is(.summary .seatbar-labels, .summary .seatbar-maj, .st-mid, .summary .st-text) { color: #1e1e1e; text-shadow: none; }
 :root[data-theme="aero"] .summary > :is(.seatbar, .seat-tiles) { color: #1e1e1e; }
-:root[data-theme="aero"] .map-tools .drawing, :root[data-theme="aero"] .mapsec figcaption, :root[data-theme="aero"] .map-key { color: #5a6270; text-shadow: none; }
+:root[data-theme="aero"] .mapsec figcaption, :root[data-theme="aero"] .map-key { color: #5a6270; text-shadow: none; }
 :root[data-theme="aero"] .page-head h2 { color: #003399; text-shadow: none; }
 :root[data-theme="aero"] .page-crumbs, :root[data-theme="aero"] .page-crumbs button { color: #0066cc; }
 :root[data-theme="aero"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .statepanel h4, .canvass summary) { color: #003399; font: 400 15px/1.3 var(--font-head); }

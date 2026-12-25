@@ -52,4 +52,5 @@ priority as `AGENTS.md`.
 ## Where things are explained
 
 - `README.md` covers the app: languages, themes, the night broadcast.
+- Before you add anything to the page, read `docs/dev/ui.md`: the owner's rules for the interface.
 - `NOTES-i18n-themes.md`, if present, covers the theme and broadcast internals.

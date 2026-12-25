@@ -225,7 +225,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <Logo size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
-                <p className="mm-lead">{t("menu.lead")}</p>
               </div>
             </div>
             {prefs}
@@ -266,7 +265,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <Logo size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
-                <p className="mm-lead">{t("menu.lead")}</p>
+                <p className="mm-lead">{t("menu.choose")}</p>
               </div>
             </div>
             {prefs}
@@ -293,7 +292,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <header className="mm-masthead">
             <div className="mm-ears"><span>{date}</span>{prefs}</div>
             <h1><Logo size={92} /><span>{t("menu.title")}</span></h1>
-            <p className="mm-lead">{t("menu.lead")}</p>
+            <p className="mm-lead">{t("menu.choose")}</p>
           </header>
           <div className="mm-front">
             <button type="button" className="mm-story mm-lead-story" onClick={() => go(lead)}>
@@ -667,23 +666,21 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <h2>{t("ms.maps")}</h2>
             <div className="mm-kde-cards">
               {shownC.map((c) => (
-                <article key={c} className={`mm-kde-card${sel === c ? " on" : ""}`}>
+                <button key={c} type="button" className={`mm-kde-card${sel === c ? " on" : ""}`} onClick={() => go(c)}>
                   {pic(c, { w: 240, h: 130 })}
                   <b>{nameOf(c)}</b>
                   <span>{descOf(c)}</span>
-                  <button type="button" className="btn" onClick={() => go(c)}>{t("ms.create")}</button>
-                </article>
+                </button>
               ))}
             </div>
             <h2>{t("eg.button")}</h2>
             <div className="mm-kde-cards">
               {shownE.map((e) => (
-                <article key={e.key} className="mm-kde-card">
+                <button key={e.key} type="button" className="mm-kde-card" onClick={() => startElection(e)}>
                   {epic(e, 240, 130)}
                   <b>{e.title}</b>
                   <span>{e.sub}</span>
-                  <button type="button" className="btn" onClick={() => startElection(e)}>{t("ms.create")}</button>
-                </article>
+                </button>
               ))}
             </div>
             {!shownC.length && !shownE.length && <p className="mm-kde-none">{t("ms.noneHint")}</p>}
@@ -733,19 +730,16 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <h1>{t("menu.title")}</h1>
             {prefs}
           </header>
-          <p className="mm-lead">{t("menu.lead")}</p>
+          <p className="mm-lead">{t("menu.choose")}</p>
           <div className="mm-cards">
             {CHOICES.map((c) => (
-              <article key={c} className="mm-mcard">
+              <button key={c} type="button" className="mm-mcard" onClick={() => go(c)}>
                 {pic(c, { w: 520, h: 220 })}
                 <div className="mm-mcard-text">
                   <b>{nameOf(c)}</b>
                   <span>{descOf(c)}</span>
                 </div>
-                <div className="mm-mcard-actions">
-                  <button type="button" className="btn mm-go" onClick={() => go(c)}>{t("menu.start")}</button>
-                </div>
-              </article>
+              </button>
             ))}
           </div>
           <footer className="mm-foot">{links}{note}</footer>
@@ -782,7 +776,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <Logo size={108} className="mm-boot-logo" />
           <pre className="mm-boot" aria-hidden="true">{`${t("menu.title").toUpperCase()}\n${"=".repeat(Math.min(60, t("menu.title").length))}`}</pre>
-          <p className="mm-lead">{t("menu.lead")}</p>
+          <p className="mm-lead">{t("menu.choose")}</p>
           <ol className="mm-textmenu" role="listbox" aria-label={t("menu.choose")}>
             {CHOICES.map((c, i) => (
               <li key={c} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
@@ -805,7 +799,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <div className="mm-wiz-art">{pic(sel, { w: 180, h: 300 })}</div>
             <div className="mm-wiz-main">
               <h1>{t("menu.choose")}</h1>
-              <p>{t("menu.lead")}</p>
               <fieldset className="mm-group">
                 <legend>{t("region.label")}</legend>
                 {CHOICES.map((c) => (
@@ -862,7 +855,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             {prefs}
           </header>
           <div className="mm-gs-body">
-            <p className="mm-lead">{t("menu.lead")}</p>
+            <p className="mm-lead">{t("menu.choose")}</p>
             <div className="mm-gs-grid">
               {CHOICES.map((c) => (
                 <button key={c} type="button" className={`mm-gs-item${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
@@ -893,7 +886,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <Logo size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
-                <p className="mm-lead">{t("menu.lead")}</p>
+                <p className="mm-lead">{t("menu.choose")}</p>
               </div>
             </div>
             {prefs}
@@ -924,7 +917,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <Logo size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
-                <p className="mm-lead">{t("menu.lead")}</p>
+                <p className="mm-lead">{t("menu.choose")}</p>
               </div>
             </div>
             {prefs}

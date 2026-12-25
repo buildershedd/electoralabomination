@@ -6,6 +6,7 @@ import { CATEGORIES, DIMENSIONS, ISSUES, eraIssues, type DimensionId, type Issue
 import { defaultStance, dimensionsOn, exitPoll, issueWeight, stancesOf, type ExitRow } from "../engine/issues.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { WinSection } from "./PopWindow.tsx";
+import { Tip } from "./Tip.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
 import { stateComposition } from "../data/demography.ts";
 import { decadeOf } from "../data/decades.ts";
@@ -58,7 +59,7 @@ export function IssuesContest() {
       return rest;
     }) }));
   return (
-    <Contest id="issues" title={t("iss.q")} note={t("iss.note")}>
+    <Contest id="issues" title={t("iss.q")} tip={t("iss.note")}>
       <div className="opts">
         <Oval name="model" checked={!s.advanced} onChange={() => chooseAdvanced(false)} label={t("iss.simple")} desc={t("iss.simpleD")} />
         <Oval name="model" checked={!!s.advanced} onChange={() => chooseAdvanced(true)} label={t("iss.advanced")} desc={t("iss.advancedD")} />
@@ -66,8 +67,7 @@ export function IssuesContest() {
       {s.advanced && (
         <>
           <WinSection label={t("iss.weightQ")} icon={RIB_ICON.scales(32)}>
-          <h4 className="iss-sub">{t("iss.weightQ")}</h4>
-          <p className="sub-note">{t("iss.weightNote")}</p>
+          <h4 className="iss-sub"><Tip text={t("iss.weightNote")}>{t("iss.weightQ")}</Tip></h4>
           <ul className="iss-list">
             {ISSUES.map((iss) => {
               const w = issueWeight(s, iss);
@@ -88,8 +88,7 @@ export function IssuesContest() {
           </ul>
           </WinSection>
           <WinSection label={t("iss.turnQ")} icon={RIB_ICON.sliders(32)}>
-            <h4 className="iss-sub">{t("iss.turnQ")}</h4>
-            <p className="sub-note">{t("iss.turnNote")}</p>
+            <h4 className="iss-sub"><Tip text={t("iss.turnNote")}>{t("iss.turnQ")}</Tip></h4>
             <h4 className="iss-sub">{t("iss.turnBase")}</h4>
             <ul className="iss-list">
               {parties.map((p) => {

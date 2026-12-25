@@ -53,7 +53,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
         <Logo size={56} />
         <div className="mm-show-titles">
           <h1>{t("menu.title")}</h1>
-          <p className="mm-lead">{t("menu.lead")}</p>
+          <p className="mm-lead">{t("menu.choose")}</p>
         </div>
         {prefs}
       </header>
@@ -113,7 +113,7 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
         <Logo size={92} />
         <h1 aria-label={t("menu.title")}>{words.map((w, i) => <span key={i}>{w}</span>)}</h1>
         <div className="mm-cr-sub">
-          <p className="mm-lead">{t("menu.lead")}</p>
+          <p className="mm-lead">{t("menu.choose")}</p>
           {prefs}
         </div>
       </header>
@@ -173,7 +173,7 @@ export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf
       <header className="mm-ch-head">
         <h1>{t("menu.title")}</h1>
         <svg className="mm-ch-flourish" viewBox="0 0 600 34" aria-hidden="true"><path d="M300 17C250 2 214 3 196 17s-44 14-58 0c-10-11 8-20 16-10 7 10-10 21-34 17C80 18 48 14 4 17M300 17c50-15 86-14 104 0s44 14 58 0c10-11-8-20-16-10-7 10 10 21 34 17 40-6 72-10 116-7" /><path d="M300 9l8 8-8 8-8-8z" className="f" /></svg>
-        <p className="mm-lead">{t("menu.lead")}</p>
+        <p className="mm-lead">{t("menu.choose")}</p>
       </header>
       <div className="mm-ch-body">
         <ol className="mm-ch-articles" role="listbox" aria-label={t("menu.choose")}>
@@ -214,7 +214,7 @@ export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, 
         <Logo size={84} />
         <div>
           <h1>{t("menu.title")}</h1>
-          <p className="mm-lead">{t("menu.lead")}</p>
+          <p className="mm-lead">{t("menu.choose")}</p>
         </div>
         {prefs}
       </header>
@@ -266,7 +266,7 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
         <article>
           <header className="mm-wk-hello">
             <h1>{t("menu.title")}</h1>
-            <p className="mm-lead">{t("menu.lead")}</p>
+            <p className="mm-lead">{t("menu.choose")}</p>
           </header>
           {note}
           <div className="mm-wk-cols">

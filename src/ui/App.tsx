@@ -44,6 +44,7 @@ import { Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
+import { useTip } from "./Tip.tsx";
 export { togglePanel };
 
 /** Text with *italic* spans. */
@@ -223,21 +224,35 @@ function MainPage() {
   const [adding, setAdding] = useState(false);
   // a country with its real constituencies: they can be shown on its map
   const hasSeats = info.run.entities.some((e) => e.districts && realSeats(e));
+  // what is still coming in, said in the map's corner: a line among the tools pushed the map down
+  const loadingNote =
+    info.run.pending > 0
+      ? t("map.loadingPlans", { n: info.run.pending })
+      : g.precinctStates < TOTAL_STATES
+        ? t("map.loadingPrecincts", { a: g.precinctStates, b: TOTAL_STATES })
+        : g.busy > 0 && hasDistricts
+          ? t("map.loadingPlansShort")
+          : "";
+  /** the line under the map says what its colours mean; how to move about is its note */
+  const keyed = !!selected || (hasSeats && prefs.seats !== false);
+  const howTo = useTip(t(!selected ? "key.world" : stateView === "districts" ? "key.navDistricts" : "key.nav"));
   const mapJsx = (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
               <div className="map-tools">
                 {selected && geoOk && <PlaceTools />}
-                {!selected && geoOk && (
-                  <div className="seg map-views" role="radiogroup" aria-label={t("view.label")}>
+                {/* the tools stand there while the map loads, so nothing moves when it comes in */}
+                {!selected && (
+                  <div className="seg map-views" role="radiogroup" aria-label={t("view.label")} {...(keyed ? {} : howTo.props)}>
+                    {!keyed && howTo.note}
                     {(["flat", "globe"] as const).map((v) => (
                       <button key={v} type="button" role="radio" aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}>{t(`view.${v}`)}</button>
                     ))}
                   </div>
                 )}
-                {geoOk && (
+                {(geoOk || !selected) && (
                   <>
-                  <button type="button" className="chip" aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
+                  <button type="button" className="chip" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
                     {t("view.addLand")}
                   </button>
                   <div className="seg" role="group" aria-label={t("view.otherLandD")}>
@@ -257,22 +272,15 @@ function MainPage() {
                   </div>
                   </>
                 )}
-                {!selected && geoOk && (
-                  <button type="button" className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
+                {!selected && (
+                  <button type="button" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
                     {t("px.select")}
                   </button>
                 )}
-                {geoOk && <MapRefToggles />}
-                {info.run.pending > 0 ? (
-                  <span className="drawing">{t("map.loadingPlans", { n: info.run.pending })}</span>
-                ) : geoOk && g.precinctStates < TOTAL_STATES ? (
-                  <span className="drawing">{t("map.loadingPrecincts", { a: g.precinctStates, b: TOTAL_STATES })}</span>
-                ) : g.busy > 0 && hasDistricts ? (
-                  <span className="drawing">{t("map.loadingPlansShort")}</span>
-                ) : null}
+                {(geoOk || !selected) && <MapRefToggles />}
               </div>
               {geoOk ? (
-                <WorldCanvas mode={mapView} adding={adding} />
+                <WorldCanvas mode={mapView} adding={adding} note={loadingNote} />
               ) : g.status === "failed" ? (
                 <div className="map-failed" role="alert">
                   <p>
@@ -281,13 +289,15 @@ function MainPage() {
                   <button type="button" onClick={() => loadGeo()}>{t("map.tryAgain")}</button>
                 </div>
               ) : (
-                <div className="map-loading" aria-live="polite">{t("map.loadingCounties")}</div>
+                <div className={`mapview worldview map-loading ${mapView}`} aria-live="polite">{t("map.loadingCounties")}</div>
               )}
-              <p className="map-key">
-                {!selected
-                  ? `${t("key.world")}${hasSeats && prefs.seats !== false ? `. ${t("key.districts")}` : ""}`
-                  : `${t(stateView === "counties" ? "key.selCounties" : stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")} ${t(stateView === "districts" ? "key.navDistricts" : "key.nav")}`}
-              </p>
+              {/* what the colours mean; moving a map needs no telling */}
+              {keyed && (
+                <p className="map-key noted" {...howTo.props}>
+                  {t(!selected ? "key.districts" : stateView === "counties" ? "key.selCounties" : stateView === "districts" ? "key.selDistricts" : "key.selPrecincts")}
+                  {howTo.note}
+                </p>
+              )}
             </div>
             <StatePanel />
           </section>
@@ -303,9 +313,10 @@ function MainPage() {
           <ExitPoll />
     </>
   );
-  const aboutJsx = (
-          <section className="about">
-            <h2>{t("about.title")}</h2>
+  // folded away: it's long, and nobody needs it to use the page
+  const about = (open: boolean) => (
+          <details className="canvass model" open={open}>
+            <summary>{t("about.title")}</summary>
             <div className="about-cols">
               {(["votes", "real", "districts", "expanded", "seats"] as const).map((k) => (
                 <p key={k}>
@@ -313,7 +324,7 @@ function MainPage() {
                 </p>
               ))}
             </div>
-          </section>
+          </details>
   );
   const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : undefined} />;
   const extrasJsx = settings.chamber === "president" && (
@@ -329,7 +340,7 @@ function MainPage() {
     return (
       <RunCtx.Provider value={info}>
         <RedmondApp
-          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: aboutJsx, live: info.live ? <LiveBar /> : null }}
+          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: about(true), live: info.live ? <LiveBar /> : null }}
         />
         <RunCtx.Provider value={base}>
           <NightLayer />
@@ -408,7 +419,7 @@ function MainPage() {
               <BordersButton />
             </div>
           )}
-          {aboutJsx}
+          {about(false)}
         </div>
         )}
       </main>
