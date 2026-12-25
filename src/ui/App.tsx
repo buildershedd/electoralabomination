@@ -348,7 +348,7 @@ function MainPage() {
     return (
       <RunCtx.Provider value={info}>
         <RedmondApp
-          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: about(true), live: info.live ? <LiveBar /> : null }}
+          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: about(true), live: info.live ? <LiveBar /> : null, seats: hidden ? null : <SeatBar compact /> }}
         />
         <RunCtx.Provider value={base}>
           <NightLayer />

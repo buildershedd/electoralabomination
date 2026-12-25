@@ -84,3 +84,36 @@ https://invent.kde.org/frameworks/oxygen-icons5; Nuno Pinheiro, David Vignoni, D
 Lapeyre, Kenneth Wimer, Riccardo Iaconelli). Apple's own can't be had freely, and these are the nearest: the
 same photographic objects under the same light. In their own colours; the 64 px drawing, or the 48.
 panel categories/preferences-system; resim actions/roll; setup actions/tools-wizard; flat mimetypes/application-vnd-google-earth-kml; globe categories/applications-internet; add actions/list-add; land apps/preferences-desktop-wallpaper; clear actions/layer-visible-on; select actions/edit-select; cities actions/view-bank; towns actions/go-home; roads actions/milestone; districts actions/office-chart-pie; counties actions/insert-table; precincts actions/view-task; zin actions/zoom-in; zout actions/zoom-out; fit actions/view-restore; full actions/view-fullscreen.
+
+## redmond
+
+Microsoft's own toolbar pictures of the late 1990s, from the samples that came with Visual C++
+(https://github.com/microsoft/VCSamples, MIT, Copyright (c) Microsoft Corporation): 16 pixels, 16 colours,
+cut from their strips with the grey, green or magenta ground taken out. Drawn at whole pixels.
+
+- `VC2008Samples/ComTypeLibfor7/inproc/ipdrive/res/toolbar.bmp`: save, open
+- `VC2008Samples/MFC/advanced/dllhusk/res/dllhusk.ico (halved)`: roads
+- `VC2008Samples/MFC/general/CmnCtrl1/res/cpalette.bmp`: borders, select
+- `VC2008Samples/MFC/general/SimpleImage/res/toolbar1.bmp`: fit
+- `VC2008Samples/MFC/general/docktool/res/cdebug.bmp`: clear
+- `VC2008Samples/MFC/general/npp/res/toolbar.bmp`: add
+- `VC2008Samples/MFC/general/rowlist/res/toolbar.bmp`: counties
+- `VC2008Samples/MFC/internet/HTMLEdit/res/id_toolb.bmp`: copylink
+- `VC2008Samples/MFC/ole/TstCon/res/Toolbar.bmp`: setup
+- `VC2008Samples/MFC/ole/oleview/iviewers/res/imagelis.bmp`: places, place
+- `VC2008Samples/MFC/ole/oleview/res/toolbar.bmp`: chamber, system, baseline, precincts
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/IEDemo/res/menu_images_16.bmp`: refresh, home, towns
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/OutlookDemo/res/adnanced.bmp`: back, forward, up, tree
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/OutlookDemo/res/mail.bmp`: infobox, parties, issues
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/OutlookDemo/res/menu_image.bmp`: decade, person
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/OutlookDemo/res/outlooks.bmp`: root
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/OutlookDemo/res/pages1.bmp`: folder
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/OutlookDemo/res/web.bmp`: globe
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/PaletteDemo/res/palette.bmp`: night, size, picture, land
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/PropSheetDemo/res/icons_small.bmp`: cities
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/ToolbarDateTimePicker/res/Toolbar.bmp`: clock
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/TrayMenu/res/menuimag.bmp`: districts
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/VisualStudioDemo/res/Toolbar.bmp`: undo
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/VisualStudioDemo/res/menuimages.bmp`: overview, seats, info, options
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/VisualStudioDemo/res/resource.bmp`: folderopen, flat
+- `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/WordPad/res/toolbar_images.bmp`: help

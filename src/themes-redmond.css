@@ -1,1 +1,100 @@
-/* Redmond: what is its alone, loaded last. */
+/* Redmond: Windows 2000. Loaded last; Redmond's alone (the console itself is in themes-win.css). Copied from:
+   the taskbar with its Start menu, sunken tray and clock, the 16-pixel pictures of the time (drawn at whole
+   pixels), flat toolbar buttons that rise under the pointer, trackbars with a pointed thumb. */
+
+/* ---------- the pictures ---------- */
+.rd-pic { display: inline-block; flex: none; width: 16px; height: 16px; background: var(--p) center / 16px no-repeat; image-rendering: pixelated; }
+:root[data-theme="redmond"] .ic { display: none; }
+:root[data-theme="redmond"] .map-tools .ic { display: block; flex: none; width: 16px; height: 16px; background: var(--ico) center / 16px no-repeat; image-rendering: pixelated; }
+.mmc-tools button:disabled .rd-pic { filter: grayscale(1) contrast(0.4) brightness(1.25); }
+.mmc-ico { background: none; }
+/* ---------- the window stops at the taskbar ---------- */
+:root[data-theme="redmond"] .mmc { height: calc(100dvh - var(--ea-chrome-h, 0px) - 28px); }
+:root[data-theme="redmond"]:not(.ea-desk) .mmc { height: calc(100dvh - 28px); }
+.mmc-status a { color: #000080; }
+:root[data-theme="redmond"] .mmc-status span:last-child { flex: 0 1 auto; min-width: 160px; }
+/* ---------- the taskbar ---------- */
+.rd-taskbar { position: fixed; z-index: 70; inset: auto 0 0; display: flex; align-items: center; gap: 4px; box-sizing: border-box; height: 28px; padding: 4px 2px 2px; background: #d4d0c8; box-shadow: inset 0 1px #d4d0c8, inset 0 2px #fff; color: #000; }
+.rd-taskbar, .rd-taskbar :not(svg, svg *), .rd-dialog, .rd-dialog :not(svg, svg *) { font: 400 11px/13px var(--font) !important; -webkit-font-smoothing: none; }
+.rd-taskbar b { font-weight: 700 !important; }
+.rd-start { display: flex; align-items: center; gap: 4px; flex: none; height: 22px; padding: 0 6px 0 4px; border: 0; background: #d4d0c8; box-shadow: var(--rd-raised); color: #000; }
+.rd-start:is(:active, [aria-expanded="true"]) { box-shadow: var(--rd-pressed); padding: 1px 5px 0 5px; }
+.rd-start:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.rd-task { display: flex; align-items: center; gap: 4px; flex: 0 1 260px; min-width: 0; height: 22px; box-sizing: border-box; padding: 1px 6px 0 5px; box-shadow: var(--rd-pressed); background: repeating-conic-gradient(#fff 0 25%, #d4d0c8 0 50%) 0 0 / 2px 2px; }
+.rd-task > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700 !important; }
+.rd-task svg, .rd-start svg { flex: none; }
+.rd-tray { display: flex; align-items: center; gap: 8px; flex: none; margin-inline-start: auto; height: 22px; box-sizing: border-box; padding: 0 8px 0 6px; box-shadow: inset 1px 1px var(--rd-sh), inset -1px -1px var(--rd-hi); white-space: nowrap; }
+.rd-tray .seatbar { width: 180px; }
+.rd-tray .seatbar-track { height: 12px; border: 0; border-radius: 0; box-shadow: 0 0 0 1px #808080; }
+:root[data-theme="redmond"] .rd-tray .seg { border-radius: 0 !important; }
+/* the Start menu, its band down the side */
+.rd-startmenu { position: absolute; bottom: 26px; inset-inline-start: 2px; display: flex; padding: 3px; background: #d4d0c8; box-shadow: var(--rd-raised); }
+.rd-band { display: flex; align-items: center; width: 21px; box-sizing: border-box; padding: 6px 0; background: linear-gradient(#0a246a, #3b6ea5); color: #fff; font: 700 13px/21px var(--font) !important; writing-mode: vertical-rl; rotate: 180deg; }
+.rd-startmenu > div { display: grid; align-content: start; min-width: 190px; }
+.rd-startmenu button { display: flex; align-items: center; gap: 9px; height: 26px; padding: 0 22px 0 8px; border: 0; background: none; color: #000; text-align: start; white-space: nowrap; }
+.rd-startmenu button:is(:hover, :focus-visible) { outline: 0; background: #0a246a; color: #fff; }
+.rd-startmenu hr { height: 0; margin: 3px 1px; border: 0; border-top: 1px solid #808080; border-bottom: 1px solid #fff; width: auto; }
+/* ---------- Options: a dialog ---------- */
+.rd-dialog { position: fixed; z-index: 75; top: 50%; left: 50%; translate: -50% -50%; box-sizing: border-box; width: min(320px, calc(100vw - 20px)); padding: 3px; background: #d4d0c8; box-shadow: var(--rd-raised); color: #000; }
+.rd-dialog .mmc-title > span { flex: 1; font-weight: 700 !important; }
+.rd-x { flex: none; width: 16px; height: 14px; padding: 0; border: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z'/%3E%3C/svg%3E") 4px 3px / 8px 7px no-repeat #d4d0c8; box-shadow: var(--rd-raised); }
+.rd-x:active { box-shadow: var(--rd-pressed); }
+.rd-dialog-in { display: grid; gap: 10px; padding: 14px 12px 10px; }
+.rd-dialog-in > label:not(.dark-toggle) { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 6px; }
+.rd-dialog-in select { width: 100%; min-width: 0; }
+.rd-dialog-in .theme-pick { display: contents; }
+.rd-dialog-foot { display: flex; justify-content: flex-end; padding-top: 6px; }
+.rd-dialog-foot .btn { min-width: 75px; min-height: 23px; border: 0; border-radius: 0; background: #d4d0c8; box-shadow: 0 0 0 1px #000, var(--rd-raised); color: #000; }
+/* ---------- the map fills its pane ---------- */
+@media (min-width: 761px) {
+  :root[data-theme="redmond"] .mmc-pane.node-map { display: grid; grid-template-rows: minmax(0, 1fr); }
+  :root[data-theme="redmond"] .mmc-pane.node-map .mapsec { grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; gap: 8px 10px; }
+  :root[data-theme="redmond"] .mmc-pane.node-map .map-col { display: flex; flex-direction: column; min-height: 0; }
+  :root[data-theme="redmond"] .mmc-pane.node-map .mapview { flex: 1 1 auto; min-height: 260px; box-sizing: border-box; }
+  :root[data-theme="redmond"] .mmc-pane.node-map .statepanel { position: static; overflow: auto; align-self: start; max-height: 100%; box-sizing: border-box; }
+}
+:root[data-theme="redmond"] .map-mode .back { min-height: 22px; white-space: nowrap; }
+:root[data-theme="redmond"] .mmc-pane .mapview { padding: 0; border: 0; box-shadow: var(--rd-sunken); }
+:root[data-theme="redmond"] .mmc-pane .mapview canvas { z-index: 0; }
+:root[data-theme="redmond"] .mmc-pane .mapview::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: var(--rd-sunken); }
+/* the map's commands: flat buttons in a bar, raised under the pointer, down while they are on */
+:root[data-theme="redmond"] .map-tools { gap: 0; margin: -4px -6px 6px; padding: 2px 4px; background: var(--rd-face); box-shadow: inset 0 -1px var(--rd-sh), 0 1px var(--rd-hi); }
+:root[data-theme="redmond"] .map-tools .seg { gap: 0; }
+:root[data-theme="redmond"] .map-tools > * + * { margin-inline-start: 5px; padding-inline-start: 6px; box-shadow: inset 1px 0 var(--rd-sh), inset 2px 0 var(--rd-hi); }
+:root[data-theme="redmond"] .map-tools > .chip + .chip { margin-inline-start: 0; }
+:root[data-theme="redmond"] .map-tools :is(.chip, .seg[role="radiogroup"] button) { display: inline-flex; align-items: center; gap: 4px; min-height: 22px; margin: 0; padding: 0 6px 0 4px; border: 0; background: none; box-shadow: none; color: #000; }
+:root[data-theme="redmond"] .map-tools :is(.chip, .seg button):hover { background: none; box-shadow: inset -1px -1px var(--rd-sh), inset 1px 1px var(--rd-hi); }
+:root[data-theme="redmond"] .map-tools :is(.chip[aria-pressed="true"], .chip:active, .seg button[aria-checked="true"]) { background: repeating-conic-gradient(#fff 0 25%, var(--rd-face) 0 50%) 0 0 / 2px 2px; box-shadow: inset 1px 1px var(--rd-sh), inset -1px -1px var(--rd-hi); }
+:root[data-theme="redmond"] .zoom-btns { gap: 0; padding: 2px; background: var(--rd-face); box-shadow: var(--rd-raised); }
+:root[data-theme="redmond"] .zoom-btns button { display: grid; place-items: center; width: 24px; min-width: 0; height: 22px; min-height: 0; padding: 0; background: none; box-shadow: none; }
+:root[data-theme="redmond"] .zoom-btns button:hover { box-shadow: inset -1px -1px var(--rd-sh), inset 1px 1px var(--rd-hi); }
+:root[data-theme="redmond"] .zoom-btns button:active { box-shadow: inset 1px 1px var(--rd-sh), inset -1px -1px var(--rd-hi); }
+/* lists: a sunken box, plain rows, the pointer's row in navy */
+:root[data-theme="redmond"] .closest ol { background: #fff; box-shadow: var(--rd-sunken); padding: 2px; }
+:root[data-theme="redmond"] .closest li { border: 0; }
+:root[data-theme="redmond"] .closest li button { padding: 3px 5px; border: 0; }
+:root[data-theme="redmond"] .closest li button:hover, :root[data-theme="redmond"] .closest li button:hover :is(span, small) { background-color: var(--rd-navy); color: #fff; }
+:root[data-theme="redmond"] .closest li button:hover .sw { background-color: var(--party); }
+:root[data-theme="redmond"] .closest .sw, :root[data-theme="redmond"] .mmc-pane .sw { border-radius: 0; }
+:root[data-theme="redmond"] .mmc-pane :is(.seatbar-track, .seatbar .seg) { border-radius: 0 !important; }
+:root[data-theme="redmond"] .mmc-pane .seatbar-track { box-shadow: 0 0 0 1px #808080; }
+/* trackbars */
+:root[data-theme="redmond"] input[type="range"] { -webkit-appearance: none; appearance: none; height: 24px; background: transparent; }
+:root[data-theme="redmond"] input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: #fff; box-shadow: inset 1px 1px var(--rd-sh, #808080), inset -1px -1px var(--rd-hi, #fff), inset 2px 2px #404040, 0 0 0 0 transparent; }
+:root[data-theme="redmond"] input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 21px; margin-top: -9px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 21' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h11v16h-1v1H9v1H8v1H7v1H6v1H5v-1H4v-1H3v-1H2v-1H1v-1H0z' fill='%23404040'/%3E%3Cpath d='M0 0h10v15H9v1H8v1H7v1H6v1H5v1-1H4v-1H3v-1H2v-1H1v-1H0z' fill='%23808080'/%3E%3Cpath d='M0 0h9v15H8v1H7v1H6v1H5v1-1H4v-1H3v-1H2v-1H1v-1H0z' fill='%23fff'/%3E%3Cpath d='M1 1h8v14H8v1H7v1H6v1H5v-1H4v-1H3v-1H2v-1H1z' fill='%23d4d0c8'/%3E%3C/svg%3E") no-repeat; box-shadow: none; }
+:root[data-theme="redmond"] input[type="range"]::-moz-range-track { height: 4px; background: #808080; }
+:root[data-theme="redmond"] input[type="range"]::-moz-range-thumb { width: 11px; height: 19px; border: 0; border-radius: 0; background: #d4d0c8; box-shadow: var(--rd-raised); }
+/* the real-time bar: one more band of the rebar */
+:root[data-theme="redmond"] .live-bar { position: static; padding: 4px 8px; border: 0; background: var(--rd-face); box-shadow: inset 1px 1px var(--rd-sh), inset -1px -1px var(--rd-hi), inset 2px 2px var(--rd-hi), inset -2px -2px var(--rd-sh); }
+:root[data-theme="redmond"] .lv-badge { border-radius: 0; }
+@media (max-width: 760px) {
+  :root[data-theme="redmond"]:not(.ea-desk) .mmc, :root[data-theme="redmond"] .mmc { height: auto; min-height: calc(100dvh - 28px); margin-bottom: 28px; }
+  :root[data-theme="redmond"] .map-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :root[data-theme="redmond"] .map-tools > * { flex: none; flex-wrap: nowrap; }
+  :root[data-theme="redmond"] .rd-task { flex: 1 1 0; }
+  :root[data-theme="redmond"] .rd-tray .seatbar { width: 74px; }
+  :root[data-theme="redmond"] .mmc-status span:last-child { min-width: 0; }
+}
+:root[data-theme="redmond"] .mmc .finding { max-width: none; }
+:root[data-theme="redmond"] .closest ol:empty { display: none; }
+:root[data-theme="redmond"] :is(.canvass, .model) > summary { border: 0; padding: 3px 0; }

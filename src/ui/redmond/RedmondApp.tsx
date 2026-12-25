@@ -15,9 +15,10 @@ import { openBorders } from "../Borders.tsx";
 import { startLive, stopLive, useLive } from "../live/live.ts";
 import { placeName, t, type Key } from "../../i18n/core.ts";
 import { chamberName } from "../util.ts";
-import { currentTheme, setPrefs } from "../../state/prefs.ts";
+import { currentTheme, setPrefs, usePrefs } from "../../state/prefs.ts";
 import { exportStyle, pickStyleFile } from "../../theme/elabstyle.ts";
 import { openWizard } from "../Wizard.tsx";
+import { LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "../Display.tsx";
 import { Logo } from "../Logo.tsx";
 
 export interface RedmondParts {
@@ -28,11 +29,13 @@ export interface RedmondParts {
   chamber: ReactNode;
   about: ReactNode;
   live: ReactNode;
+  /** the seats, for the taskbar */
+  seats: ReactNode;
 }
 
-type Node = { id: string; label: string; kids?: Node[]; icon: "root" | "folder" | "setting" | "result" | "place" | "night" };
+type Node = { id: string; label: string; kids?: Node[]; icon: string };
 
-const SETTINGS: { id: string; label: Key }[] = [
+const SETTINGS: { id: string; label: Key; icon?: string }[] = [
   { id: "decade", label: "tab.decade" },
   { id: "chamber", label: "tab.chamber" },
   { id: "size", label: "tab.size" },
@@ -40,115 +43,29 @@ const SETTINGS: { id: string; label: Key }[] = [
   { id: "baseline", label: "tab.baseline" },
   { id: "places", label: "tab.places" },
   { id: "parties", label: "tab.parties" },
-  { id: "tickets", label: "tab.tickets" },
-  { id: "leaders", label: "ld.leader" },
+  { id: "tickets", label: "tab.tickets", icon: "person" },
+  { id: "leaders", label: "ld.leader", icon: "person" },
   { id: "issues", label: "tab.issues" },
 ];
 
-/** a 16-pixel console icon, drawn in the Windows 2000 palette */
-function Icon({ kind }: { kind: Node["icon"] }) {
-  const d: Record<Node["icon"], ReactNode> = {
-    root: (
-      <>
-        <rect x="1.5" y="2.5" width="13" height="9" fill="#fff" stroke="#000" />
-        <rect x="3" y="4" width="10" height="6" fill="#0a246a" />
-        <path d="M5 13.5h6M8 11.5v2" stroke="#000" />
-      </>
-    ),
-    folder: (
-      <>
-        <path d="M1.5 4.5h5l1 1.5h7v7.5h-13z" fill="#ffe08a" stroke="#806000" />
-        <path d="M1.5 6.5h13" stroke="#c0a040" />
-      </>
-    ),
-    setting: (
-      <>
-        <rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#404040" />
-        <path d="M4.5 5h7M4.5 8h7M4.5 11h5" stroke="#0a246a" />
-      </>
-    ),
-    result: (
-      <>
-        <rect x="1.5" y="1.5" width="13" height="13" fill="#fff" stroke="#404040" />
-        <rect x="3.5" y="8" width="2" height="5" fill="#c00" />
-        <rect x="7" y="5" width="2" height="8" fill="#0a246a" />
-        <rect x="10.5" y="10" width="2" height="3" fill="#008000" />
-      </>
-    ),
-    place: (
-      <>
-        <path d="M2 4.5l4-2 4 2 4-2v9l-4 2-4-2-4 2z" fill="#a6caf0" stroke="#0a246a" />
-        <path d="M6 2.5v9M10 4.5v9" stroke="#0a246a" />
-      </>
-    ),
-    night: (
-      <>
-        <rect x="1.5" y="2.5" width="13" height="10" rx="1" fill="#404040" stroke="#000" />
-        <rect x="3" y="4" width="10" height="7" fill="#0a246a" />
-        <circle cx="8" cy="7.5" r="1.7" fill="#ffe08a" />
-      </>
-    ),
-  };
-  return (
-    <svg className="mmc-ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      {d[kind]}
-    </svg>
-  );
-}
+/** a 16-pixel picture of the time (public/icons/redmond.css, Microsoft's own; tools/icons/sets/SOURCES.md) */
+const Pic = ({ n }: { n: string }) => <i className="rd-pic" style={{ ["--p" as string]: `var(--ico-${n})` }} aria-hidden="true" />;
 
-/** the toolbar's 16-pixel buttons */
-function Tool({ kind }: { kind: "back" | "forward" | "up" | "tree" | "refresh" | "export" | "help" | "setup" }) {
-  const d = {
-    back: <path d="M2 8l6-5v3h6v4H8v3z" fill="currentColor" />,
-    forward: <path d="M14 8L8 3v3H2v4h6v3z" fill="currentColor" />,
-    up: (
-      <>
-        <path d="M1.5 5.5h5l1 1.5h7v6.5h-13z" fill="#ffe08a" stroke="#806000" />
-        <path d="M8 13V7.5M5.5 10L8 7.5l2.5 2.5" fill="none" stroke="#000" strokeWidth="1.4" />
-      </>
-    ),
-    tree: (
-      <>
-        <rect x="1.5" y="2.5" width="13" height="11" fill="#fff" stroke="#000" />
-        <rect x="2" y="3" width="12" height="2" fill="#0a246a" />
-        <rect x="2" y="5" width="4.5" height="8" fill="#d4d0c8" />
-        <path d="M6.5 5v8.5" stroke="#000" />
-      </>
-    ),
-    refresh: (
-      <>
-        <path d="M12.5 8A4.5 4.5 0 1 1 10.7 4.4" fill="none" stroke="#008000" strokeWidth="2" />
-        <path d="M9 1.5l4.5 2-3 3.5z" fill="#008000" />
-      </>
-    ),
-    export: (
-      <>
-        <path d="M2.5 1.5h7l3 3v10h-10z" fill="#fff" stroke="#404040" />
-        <path d="M4.5 6h6M4.5 8.5h6M4.5 11h4" stroke="#808080" />
-        <path d="M9.5 1.5v3h3" fill="none" stroke="#404040" />
-      </>
-    ),
-    help: (
-      <>
-        <rect x="2.5" y="1.5" width="11" height="13" fill="#fff" stroke="#404040" />
-        <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0a246a" fontFamily="Tahoma, sans-serif">?</text>
-      </>
-    ),
-    setup: (
-      <>
-        <rect x="1.5" y="2" width="13" height="12" fill="#fff" stroke="#404040" />
-        <path d="M3 5.5h4.2M10.2 5.5H13M3 8h1.2M7.2 8H13M3 10.5h5.2M11.2 10.5H13" stroke="#0a246a" />
-        <circle cx="9" cy="5.5" r="1.15" fill="#0a246a" />
-        <circle cx="5.6" cy="8" r="1.15" fill="#0a246a" />
-        <circle cx="9.8" cy="10.5" r="1.15" fill="#0a246a" />
-      </>
-    ),
-  }[kind];
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      {d}
-    </svg>
-  );
+/** the taskbar's clock */
+function Clock() {
+  const lang = usePrefs().lang;
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 5000);
+    return () => clearInterval(id);
+  }, []);
+  let text: string;
+  try {
+    text = now.toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+  } catch {
+    text = now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  return <time>{text}</time>;
 }
 
 export default function RedmondApp({ parts }: { parts: RedmondParts }) {
@@ -165,6 +82,8 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   const [treeOn, setTreeOn] = useState(() => !narrow());
   const [status, setStatus] = useState("");
   const [tab, setTab] = useState<"tree" | "fav">("tree");
+  const [start, setStart] = useState(false);
+  const [opts, setOpts] = useState(false);
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const pres = settings.chamber === "president";
 
@@ -176,20 +95,20 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     label: t("rd.root"),
     icon: "root",
     kids: [
-      { id: "scenario", label: t("rd.scenario"), icon: "folder", kids: SETTINGS.filter((x) => (x.id !== "tickets" || pres) && (x.id !== "leaders" || !pres) && (x.id !== "size" || settings.chamber !== "senate")).map((x) => ({ id: `set:${x.id}`, label: t(x.label), icon: "setting" })) },
+      { id: "scenario", label: t("rd.scenario"), icon: "folder", kids: SETTINGS.filter((x) => (x.id !== "tickets" || pres) && (x.id !== "leaders" || !pres) && (x.id !== "size" || settings.chamber !== "senate")).map((x) => ({ id: `set:${x.id}`, label: t(x.label), icon: x.icon ?? x.id })) },
       {
         id: "results",
         label: t("rd.results"),
         icon: "folder",
         kids: [
-          { id: "overview", label: t("rd.overview"), icon: "result" },
-          { id: "map", label: t("rd.map"), icon: "result" },
-          { id: "seats", label: t("rd.seats"), icon: "result" },
+          { id: "overview", label: t("rd.overview"), icon: "overview" },
+          { id: "map", label: t("rd.map"), icon: "picture" },
+          { id: "seats", label: t("rd.seats"), icon: "seats" },
         ],
       },
       { id: "placesFolder", label: t(settings.expanded ? "rd.placesX" : "rd.places"), icon: "folder", kids: places },
-      ...(pres ? [{ id: "night", label: t("rd.night"), icon: "night" as const }] : []),
-      { id: "about", label: t("rd.about"), icon: "result" },
+      ...(pres ? [{ id: "night", label: t("rd.night"), icon: "night" }] : []),
+      { id: "about", label: t("rd.about"), icon: "info" },
     ],
   };
   const find = (n: Node, id: string, path: Node[] = []): Node[] | null => {
@@ -237,7 +156,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected]);
   useEffect(() => {
-    const f = () => (setMenu(null), setCtx(null));
+    const f = () => (setMenu(null), setCtx(null), setStart(false));
     window.addEventListener("click", f);
     return () => window.removeEventListener("click", f);
   }, []);
@@ -333,7 +252,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
                 <tr key={k.id} onDoubleClick={() => go(k.id)}>
                   <td>
                     <button type="button" onClick={() => go(k.id)}>
-                      <Icon kind={k.icon} /> {k.label}
+                      <Pic n={k.icon} /> {k.label}
                     </button>
                   </td>
                 </tr>
@@ -398,7 +317,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
             <span className="mmc-pm none" />
           )}
           <button type="button" className={`mmc-node${node === n.id ? " on" : ""}`} onClick={() => go(n.id)} onDoubleClick={() => kids.length && toggle(n.id)} onContextMenu={(e: ReactMouseEvent) => openCtx(e, n.id)}>
-            <Icon kind={n.icon} />
+            <Pic n={n.icon === "folder" && isOpen ? "folderopen" : n.icon} />
             <span>{n.label}</span>
           </button>
         </div>
@@ -407,13 +326,29 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     );
   };
 
+  // the Start menu: big-picture things, then files, then the settings of the program itself
+  const startItems: ({ n: string; label: string; run: () => void } | null)[] = [
+    { n: "home", label: t("menu.choose"), run: () => void window.dispatchEvent(new Event("ea:mainmenu")) },
+    { n: "setup", label: t("wiz.open"), run: () => openWizard() },
+    null,
+    ...(pres ? [{ n: "night", label: t("nb.watch"), run: () => void openNight() }, { n: "clock", label: t(live.on ? "live.leave" : "live.open"), run: () => void (live.on ? stopLive() : startLive()) }] : []),
+    { n: "infobox", label: t("ib.button"), run: () => void openInfobox() },
+    { n: "borders", label: t("bd.button"), run: () => void openBorders() },
+    null,
+    { n: "open", label: t("file.open"), run: menus.console[0].run },
+    { n: "save", label: t("file.save"), run: menus.console[1].run },
+    { n: "copylink", label: t("foot.copy"), run: link },
+    null,
+    { n: "options", label: t("ms.options"), run: () => setOpts(true) },
+  ];
+  const title = `${t("app.title")} - [${path.map((p) => p.label).join("\\")}]`;
+
   return (
+    <>
     <div className="mmc">
       <div className="mmc-title">
         <Logo size={16} />
-        <span>
-          {t("app.title")} - [{path.map((p) => p.label).join("\\")}]
-        </span>
+        <span>{title}</span>
         <span className="mmc-caps" aria-hidden="true">
           <i>_</i>
           <i>□</i>
@@ -430,32 +365,32 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
         <span className="mmc-grip" />
         <div className="mmc-tools" role="toolbar">
           <button type="button" className="back" title={t("rd.back")} disabled={!past.length} onClick={back}>
-            <Tool kind="back" />
+            <Pic n="back" />
           </button>
           <button type="button" title={t("rd.forward")} disabled={!ahead.length} onClick={forward}>
-            <Tool kind="forward" />
+            <Pic n="forward" />
           </button>
           <span className="mmc-sep" />
           <button type="button" title={t("rd.up")} disabled={path.length < 2} onClick={up}>
-            <Tool kind="up" />
+            <Pic n="up" />
           </button>
           <button type="button" title={t(treeOn ? "rd.hideTree" : "rd.showTree")} aria-pressed={treeOn} onClick={() => setTreeOn(!treeOn)}>
-            <Tool kind="tree" />
+            <Pic n="tree" />
           </button>
           <span className="mmc-sep" />
           <button type="button" title={t("view.resim")} onClick={() => (resimulate(), setStatus(t("view.resimDone")))}>
-            <Tool kind="refresh" />
+            <Pic n="refresh" />
           </button>
           <button type="button" title={t("foot.copy")} onClick={link}>
-            <Tool kind="export" />
+            <Pic n="copylink" />
           </button>
           <span className="mmc-sep" />
           <button type="button" title={t("rd.about")} onClick={() => go("about")}>
-            <Tool kind="help" />
+            <Pic n="help" />
           </button>
           <span className="mmc-sep" />
           <button type="button" title={t("wiz.open")} aria-label={t("wiz.open")} onClick={openWizard}>
-            <Tool kind="setup" />
+            <Pic n="setup" />
           </button>
         </div>
       </div>
@@ -489,11 +424,57 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
       )}
       <div className="mmc-status" role="status">
         <span>{status || `${chamberName(settings)}: ${t("app.needed", { n: run.majority })}`}</span>
-        <span>{run.pending > 0 ? t("map.loadingPlansShort") : ""}</span>
+        <span>{run.pending > 0 ? t("map.loadingPlansShort") : <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}</span>
       </div>
-      <footer className="site-dl">
-        <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
-      </footer>
     </div>
+    {opts && (
+      <div className="rd-dialog" role="dialog" aria-label={t("ms.options")} onKeyDown={(e) => e.key === "Escape" && setOpts(false)}>
+        <div className="mmc-title">
+          <span>{t("ms.options")}</span>
+          <button type="button" className="rd-x" aria-label={t("win.close")} onClick={() => setOpts(false)} />
+        </div>
+        <div className="rd-dialog-in">
+          <LangPick />
+          <ScriptToggles />
+          <ThemePickSelect />
+          <SoundToggle />
+          <div className="rd-dialog-foot">
+            <button type="button" className="btn primary" autoFocus onClick={() => setOpts(false)}>{t("tty.ok")}</button>
+          </div>
+        </div>
+      </div>
+    )}
+    <div className="rd-taskbar">
+      <button type="button" className="rd-start" aria-haspopup="menu" aria-expanded={start} onClick={(e) => (e.stopPropagation(), setMenu(null), setCtx(null), setStart(!start))}>
+        <Logo size={16} />
+        <b>{t("menu.start")}</b>
+      </button>
+      {start && (
+        <div className="rd-startmenu" role="menu" aria-label={t("menu.start")}>
+          <span className="rd-band" aria-hidden="true">{t("app.title")}</span>
+          <div>
+            {startItems.map((x, k) =>
+              x ? (
+                <button key={x.n} type="button" role="menuitem" onClick={() => (setStart(false), x.run())}>
+                  <Pic n={x.n} />
+                  {x.label}
+                </button>
+              ) : (
+                <hr key={k} />
+              ),
+            )}
+          </div>
+        </div>
+      )}
+      <span className="rd-task">
+        <Logo size={16} />
+        <span>{title}</span>
+      </span>
+      <span className="rd-tray">
+        {parts.seats}
+        <Clock />
+      </span>
+    </div>
+    </>
   );
 }
