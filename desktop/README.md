@@ -14,6 +14,8 @@ right-click it and choose Open the first time. Apple Silicon Macs run it through
 The window has no system frame. Minimize, maximize and close are drawn in the page, in the
 colours of whichever theme is on.
 
+The icons (Windows' and Linux's two) are drawn by `tools/icons/make.py`.
+
 Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md). Windows builds: `npm run pack:win` (the installer needs Wine off Windows; the zip doesn't).
 
 ## See-through themes

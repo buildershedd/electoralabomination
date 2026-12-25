@@ -218,6 +218,15 @@ ipcMain.handle("ea:material", (_e, kind) => {
   return "blur";
 });
 
+// The window's icon: Windows' own style there; on Linux Breeze's on KDE and the other Qt desktops, Adwaita's on
+// GNOME and the rest (tools/icons). macOS takes it from the app itself.
+function windowIcon() {
+  if (process.platform === "darwin") return undefined;
+  if (process.platform === "win32") return path.join(__dirname, "build", "icon.ico");
+  const qt = /kde|plasma|lxqt|deepin|dde|ukui|trinity/i.test(`${process.env.XDG_CURRENT_DESKTOP ?? ""}:${process.env.DESKTOP_SESSION ?? ""}`);
+  return path.join(__dirname, "build", "linux", qt ? "breeze" : "adwaita", "256x256.png");
+}
+
 async function open() {
   const started = await startServer();
   server = started.server;
@@ -227,7 +236,7 @@ async function open() {
     minWidth: 800,
     minHeight: 600,
     title: "Electoral Abomination",
-    icon: path.join(__dirname, "build", "icon.png"),
+    icon: windowIcon(),
     frame: false,
     backgroundColor: seeThrough ? "#00000000" : OPAQUE,
     transparent: seeThrough && process.platform === "linux",

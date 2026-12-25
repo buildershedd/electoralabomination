@@ -29,7 +29,8 @@ The steps one by one:
 - `node build-app.mjs dist ../src/theme/themes.ts`: copies `dist/` into `www/` and downloads each
   theme's Google Fonts (Latin, Cyrillic, Greek, Hebrew and Vietnamese subsets) into `www/gf/`.
 - `npx cap sync android`: copies `www/` into the Android project.
-- `python3 tools/make-icons.py android/app/src/main/res`: redraws the launcher icons and splash screens.
+- `python3 ../tools/icons/make.py`: redraws the launcher icon (an adaptive icon of vector layers, with the one-colour
+  layer Android 13 tints to the wallpaper) and the splash screens. `tools/make-icons.py` writes the site's favicon.
 
 ## Scenario files
 

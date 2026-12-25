@@ -32,7 +32,8 @@
       "preload.cjs",
       "updater.cjs",
       "package.json",
-      "build/icon.png"
+      "build/icon.ico",
+      "build/linux/*/256x256.png"
     ],
     "extraResources": [
       {
@@ -65,7 +66,25 @@
         }
       ],
       "category": "Education",
-      "icon": "build/icon.png",
+      "icon": "build/linux/adwaita",
+      "extraFiles": [
+        {
+          "from": "build/linux/breeze.svg",
+          "to": "usr/share/icons/breeze/apps/48/electoral-abomination.svg"
+        },
+        {
+          "from": "build/linux/breeze.svg",
+          "to": "usr/share/icons/breeze-dark/apps/48/electoral-abomination.svg"
+        },
+        {
+          "from": "build/linux/adwaita.svg",
+          "to": "usr/share/icons/hicolor/scalable/apps/electoral-abomination.svg"
+        },
+        {
+          "from": "build/linux/symbolic.svg",
+          "to": "usr/share/icons/hicolor/symbolic/apps/electoral-abomination-symbolic.svg"
+        }
+      ],
       "synopsis": "A US election simulator",
       "syncDesktopName": true
     },
@@ -85,8 +104,8 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
-      "signAndEditExecutable": false
+      "icon": "build/icon.ico",
+      "signExecutable": false
     },
     "nsis": {
       "oneClick": false,

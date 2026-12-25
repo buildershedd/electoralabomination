@@ -47,6 +47,8 @@ A Capacitor app around the static site, with all data and every theme's fonts in
 - In the app the page carries the `native-app` class (bundled fonts, safe-area padding in
   `themes-mobile.css`). `.elabs` files use `@capacitor/filesystem` and `@capacitor/share`.
 
+- The launcher icon and the splash screens are drawn by `tools/icons/make.py` (see [Icons](#icons)).
+
 ## Desktop (`desktop/`)
 
 Electron around the same offline site (`mobile/www`): `main.cjs` opens a frameless window,
@@ -59,6 +61,26 @@ switched afterwards (switching on a live window left stale, patchy paint). The p
 for a tint and drop backdrop filters, which can't see the desktop (`themes-chrome.css`). The web app
 never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
 `npm run pack:win` makes the Windows installer and zip.
+
+## Icons
+
+Each platform gets the same mark, the arch over the word, in its own style. `tools/icons/art.py` draws
+them and `python3 tools/icons/make.py` writes the files; don't edit the files by hand.
+
+| Platform | Style | Files |
+|---|---|---|
+| Mac | Liquid Glass | `AppIcon.icon`, `tools/mac-icon/` (see Mac above) |
+| Android | adaptive icon, with a one-colour layer for themed icons | `mobile/android/app/src/main/res/drawable/ic_launcher_*.xml` |
+| Windows | Fluent: no tile, folded layers; the first letter alone under 40 pixels | `desktop/build/icon.ico` |
+| KDE and other Qt desktops | Breeze: flat, long shadow | `desktop/build/linux/breeze*` |
+| GNOME and the rest of Linux | Adwaita: a block with thickness | `desktop/build/linux/adwaita*`, `symbolic.svg` |
+
+On Linux `main.cjs` (`windowIcon`) gives the window Breeze's or Adwaita's by the desktop. The AppImage
+carries both as icon theme files (`usr/share/icons`), and its own icon is Adwaita's. A Wayland desktop that
+takes a window's icon from its menu entry shows that one.
+
+`signExecutable: false` in `desktop/package.json` keeps the Windows build unsigned and still puts the icon and
+the name into the `.exe` (`signAndEditExecutable: false` left Electron's own there).
 
 ## The builder (`tools/builder/`)
 

@@ -8,7 +8,7 @@
     "web": "node build-web.mjs",
     "app": "node build-web.mjs && node build-app.mjs dist ../src/theme/themes.ts && npx cap sync android",
     "apk": "npm run app && cd android && ./gradlew assembleDebug",
-    "icons": "python3 tools/make-icons.py android/app/src/main/res"
+    "icons": "python3 ../tools/icons/make.py"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
