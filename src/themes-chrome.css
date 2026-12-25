@@ -320,6 +320,6 @@
 }
 /* it fills the window and no more: the page's own space at the end is for the scenario's page, and the
    strip above takes its height off */
-:root:not(.native-app) body:has(.main-menu) { padding-bottom: 0 !important; }
+body:has(.main-menu) { padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
 :root.ea-desk :is(.main-menu, .mm-bs-win, .mm-s16, .mm-365, .mm-kde) { min-height: calc(100dvh - var(--ea-chrome-h)) !important; }
 :root.ea-desk .mm-show-stage { min-height: clamp(300px, calc(100dvh - 380px - var(--ea-chrome-h)), 760px); }
