@@ -284,9 +284,9 @@ export default function Ballot() {
     <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
       <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : together[active] ? new Set(together[active]) : undefined }}>
       <div className="ballot-top">
-        {/* Windows 8's settings: the ringed arrow puts them away */}
-        {theme.id === "metro" && (
-          <button type="button" className="bt-back" aria-label={t("view.hide")} title={t("view.hide")} onClick={closeSettings}><Ico n="back" /></button>
+        {/* Windows 8's settings: the ringed arrow puts them away; an iPhone's sheet has its ✕ */}
+        {(theme.id === "metro" || theme.id.startsWith("glass")) && (
+          <button type="button" className="bt-back" aria-label={t("view.hide")} title={t("view.hide")} onClick={closeSettings}><Ico n={theme.id === "metro" ? "back" : "close"} /></button>
         )}
         <span>{t("ballot.top")}</span>
         {/* the paper themes are ballots; anywhere else there is no oval to fill in */}

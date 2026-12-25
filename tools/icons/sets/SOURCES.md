@@ -18,7 +18,7 @@ Holo's few gaps (a map, land, a city, roads, a building) are filled from Materia
 
 | Name | material | marshmallow | holo | fluent | metro | glass |
 | --- | --- | --- | --- | --- | --- | --- |
-| `panel` | menu | menu | Material Icons, menu | navigation | U+E115 | slider_horizontal_3 |
+| `panel` | menu | menu | Material Icons, menu | navigation | U+E115 | sidebar_left |
 | `resim` | casino | casino | Browser, ic_refresh_holo_dark.png | arrow_sync | U+E117 | arrow_2_circlepath |
 | `setup` | wand_stars | auto_fix_high | Gallery2, ic_enhance.png | wand | U+E15E | wand_stars |
 | `more` | more_vert | more_vert | frameworks/base, ic_menu_moreoverflow_normal_holo_dark.png | more_horizontal | U+E10C | ellipsis |
@@ -29,15 +29,15 @@ Holo's few gaps (a map, land, a city, roads, a building) are filled from Materia
 | `flat` | map | map | Material Icons, map | map | U+E1C4 | map |
 | `globe` | public | public | Browser, ic_web_holo_dark.png | globe | U+E12B | globe |
 | `add` | add_location_alt | add_location | Settings, ic_location.png | location_add | U+E139 | map_pin_ellipse |
-| `land` | landscape | terrain | Material Icons, terrain | mountain_trail | U+E128 | circle_grid_hex |
+| `land` | landscape | terrain | Material Icons, terrain | mountain_trail | U+E128 | square_stack_3d_up |
 | `seats` | event_seat | event_seat | frameworks/base, ic_menu_selectall_holo_dark.png | grid_dots | U+E179 | square_grid_3x2 |
 | `clear` | opacity | opacity | Camera, ic_effects_holo_light.png | transparency_square | U+E295 | circle_lefthalf_fill |
-| `select` | ink_selection | touch_app | frameworks/base, ic_commit_search_api_holo_dark.png | select_object | U+E1E3 | hand_point_right |
+| `select` | ink_selection | touch_app | frameworks/base, ic_commit_search_api_holo_dark.png | select_object | U+E1E3 | lasso |
 | `cities` | location_city | location_city | Material Icons, location_city | city | U+E161 | building_2 |
 | `towns` | cottage | home | Browser, ic_home_holo_dark.png | home | U+E1C3 | house |
 | `roads` | road | directions | Material Icons, directions | road | U+E1D1 | car_fill |
 | `districts` | dashboard | dashboard | Settings, ic_tab_selected_all.png | board | U+E138 | square_split_2x2 |
-| `counties` | layers | layers | Browser, ic_windows_holo_dark.png | layer | U+E14C | layers_alt |
+| `counties` | layers | layers | Browser, ic_windows_holo_dark.png | layer | U+E14C | layers |
 | `precincts` | how_to_vote | how_to_vote | Contacts, ic_groups_holo_dark.png | vote | U+E125 | tray_full |
 | `zin` | add | add | Settings, ic_menu_add.png | add | U+E109 | plus |
 | `zout` | remove | remove | Material Icons, remove | subtract | U+E108 | minus |

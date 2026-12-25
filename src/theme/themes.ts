@@ -216,6 +216,7 @@ const ICON_SHEETS: Record<string, string> = {
   holo: "icons/holo.css",
   fluent: "icons/fluent.css",
   metro: "icons/metro.css",
+  glass: "icons/glass.css",
 };
 /** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
  *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */

@@ -22,18 +22,13 @@
 /* toolbar: Hide settings and Resimulate become symbols in one glass group */
 :root[data-family="glass"] .view-btns { padding: 3px; }
 :root[data-family="glass"] .view-btns button { position: relative; width: 44px; min-height: 40px; padding: 0; font-size: 0; color: var(--ink); }
-:root[data-family="glass"] .view-btns button::before { content: ""; position: absolute; inset: 0; margin: auto; width: 21px; height: 21px; background: currentColor; -webkit-mask: var(--i) center/contain no-repeat; mask: var(--i) center/contain no-repeat; }
-:root[data-family="glass"] .view-btns .panel-btn { --i: var(--i-sidebar); }
-:root[data-family="glass"] .view-btns .resim-btn { --i: var(--i-refresh); }
-:root[data-family="glass"] .view-btns .setup-btn { --i: var(--i-setup); }
 :root[data-family="glass"] .view-btns .panel-btn[aria-expanded="true"] { color: var(--accent); }
 :root[data-family="glass"] .view-btns .panel-btn[aria-expanded="false"] { background: transparent; color: var(--ink); }
-:root[data-family="glass"] .view-btns .resim-btn:active::before { animation: lg-spin 0.6s var(--spring); }
 @keyframes lg-spin { to { transform: rotate(360deg); } }
 /* the standard Back button: a circle of glass with a chevron */
 :root[data-family="glass"] :is(.page-back, .map-mode .back) { position: relative; width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-size: 0; color: var(--ink); }
-:root[data-family="glass"] :is(.page-back, .map-mode .back)::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i-back) center/contain no-repeat; mask: var(--i-back) center/contain no-repeat; }
-:root[data-family="glass"] :is(.page-back, .map-mode .back):dir(rtl)::before { transform: scaleX(-1); }
+:root[data-family="glass"] .map-mode .back::before { content: ""; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--i-back) center/contain no-repeat; mask: var(--i-back) center/contain no-repeat; }
+:root[data-family="glass"] .map-mode .back:dir(rtl)::before { transform: scaleX(-1); }
 :root[data-family="glass"] .page-back { background-color: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); box-shadow: var(--glass-shadow); border: 0; }
 /* pointer lift: glass rises a touch, a soft light sits under the pointer */
 :root[data-family="glass"] :is(.view-btns button, .zoom-btns button, .map-mode .back, .page-back, .hemi-tools button, .btn, .night-btn, .close, .seg[role="radiogroup"] button):hover {

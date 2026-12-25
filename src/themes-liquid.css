@@ -1,1 +1,134 @@
-/* Liquid Glass: what is its alone, loaded last. */
+/* Liquid Glass: macOS 26 and iOS 26. Loaded last; its alone. On a Mac's width: the map fills the window from
+   edge to edge and everything that acts on it floats over it in glass, as in Apple Maps; toolbar items in
+   capsules of symbols; the sidebar's button at its corner. On a phone's: a floating bar at the bottom and
+   the settings in a sheet. */
+
+:root[data-family="glass"][data-theme][data-kit] { --lq-tint: color-mix(in srgb, var(--accent) 72%, #000); --lq: rgba(255, 255, 255, 0.58); --lq-menu: rgba(250, 250, 252, 0.8); --lq-sh: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 18px -4px rgba(0, 0, 0, 0.2); }
+:root[data-family="glass"][data-mode="dark"][data-theme][data-kit] { --lq-tint: color-mix(in srgb, var(--accent) 72%, #fff); --lq: rgba(44, 44, 50, 0.58); --lq-menu: rgba(38, 38, 43, 0.82); --lq-sh: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 8px 22px -4px rgba(0, 0, 0, 0.6); }
+/* ---------- capsules of symbols ---------- */
+:root[data-family="glass"][data-theme][data-kit] .display.bar { display: block; padding: 0; }
+:root[data-family="glass"][data-theme][data-kit] .display.bar .view-btns { position: relative; display: flex; flex-wrap: nowrap; gap: 0; padding: 0; border-radius: 999px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--lq-sh); isolation: isolate; }
+/* the glass is a layer of its own: a menu inside a frosted box couldn't frost what is behind it */
+:root[data-family="glass"][data-theme][data-kit] .display.bar .view-btns::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background-color: var(--lq); -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: var(--lg-f, blur(2px)) blur(10px) saturate(180%); }
+:root[data-family="glass"][data-theme][data-kit] .display.bar .view-btns::after { content: none; }
+:root[data-family="glass"][data-theme][data-kit] .display.bar :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn) { --ic: 18px; display: grid; place-items: center; width: 42px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--ink); }
+:root[data-family="glass"][data-theme][data-kit] .display.bar .panel-btn { width: 36px; }
+:root[data-family="glass"][data-theme][data-kit] .display.bar :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn):hover { background-color: var(--fill-quiet); }
+:root[data-family="glass"][data-theme][data-kit] .omenu-btn[aria-expanded="true"] { background-color: var(--fill-quiet); }
+:root[data-family="glass"][data-theme][data-kit] .display.bar .resim-btn:active .ic { animation: lg-spin 0.6s var(--spring); }
+:root[data-family="glass"][data-theme][data-kit] .vb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* the menu grows out of its button */
+:root[data-family="glass"][data-theme][data-kit] .omenu-pop { top: calc(100% + 8px); gap: 12px; min-width: 270px; padding: 16px 18px; border: 0; border-radius: 24px; background: var(--lq-menu); -webkit-backdrop-filter: blur(30px) saturate(190%); backdrop-filter: blur(30px) saturate(190%); box-shadow: var(--lq-sh), 0 24px 48px -12px rgba(0, 0, 0, 0.3); animation: lq-pop 0.38s var(--spring); transform-origin: calc(100% - 20px) 0; }
+:root[dir="rtl"][data-family="glass"][data-kit] .omenu-pop { transform-origin: 20px 0; }
+@keyframes lq-pop { from { opacity: 0; transform: scale(0.4); } }
+:root[data-family="glass"][data-theme][data-kit] .omenu-pop label { color: var(--ink); font: 500 13px/18px var(--font); }
+:root[data-family="glass"][data-theme][data-kit] .omenu-pop > label:not(.dark-toggle) { color: var(--ink-2); font-size: 12px; }
+:root[data-family="glass"][data-theme][data-kit] .omenu-pop select { min-height: 34px; max-width: none; border: 0; border-radius: 999px; background-color: var(--fill-quiet); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink); font-size: 14px; }
+/* bordered buttons on a page or in the sidebar are a quiet fill: glass is only for what floats */
+:root[data-family="glass"][data-theme][data-kit] :is(.btn, .hemi-tools button):not(.primary, .live-btn, .night-btn), :root[data-family="glass"][data-theme][data-kit] .live-btn { --ic: 16px; gap: 7px; min-height: 34px; padding: 0 14px; background: var(--fill-quiet); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--lq-tint); font: 590 14px/1 var(--font); }
+:root[data-family="glass"][data-theme][data-kit] :is(.btn, .hemi-tools button):not(.night-btn)::after { content: none; }
+:root[data-family="glass"][data-theme][data-kit] :is(.btn.primary, .night-btn) { background: var(--accent); color: #fff; }
+:root[data-family="glass"][data-theme][data-kit] .night-btn { --ic: 20px; gap: 9px; }
+:root[data-family="glass"][data-theme][data-kit] .live-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
+:root[data-family="glass"][data-theme][data-kit] :is(.ib-btn, .chip) { --ic: 16px; gap: 6px; }
+:root[data-family="glass"][data-theme][data-kit] :is(.ib-btn, .chip, .co-chip, .co-chip b, .step, .add-party, .linkish, .more, .ballot-foot button, .ed-actions button, .site-dl a):not([aria-pressed="true"], .primary) { color: var(--lq-tint); }
+:root[data-family="glass"][data-theme][data-kit] .seg[role="radiogroup"] button { --ic: 17px; gap: 6px; }
+:root[data-family="glass"][data-theme][data-kit] .page-back { --ic: 20px; display: grid; place-items: center; color: var(--ink); }
+:root[data-family="glass"][data-theme][data-kit] .page-back::before { content: none; }
+:root[data-family="glass"][data-theme][data-kit] .page-back .pb-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-family="glass"][data-theme][data-kit] .finding { max-width: none; }
+:root[data-family="glass"][data-theme][data-kit] :is(.canvass, .model) > summary { padding-block: 12px; }
+:root[data-family="glass"][data-theme][data-kit] :is(.canvass, .model) > summary::after { width: 16px; height: 16px; color: var(--ink-2); }
+/* + and − share one capsule */
+:root[data-family="glass"][data-theme][data-kit] .zoom-btns { gap: 0; padding: 3px; border-radius: 999px; background-color: var(--lq); -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%); box-shadow: var(--lq-sh); }
+:root[data-family="glass"][data-theme][data-kit] .zoom-btns button { --ic: 18px; width: 38px; height: 38px; min-height: 0; border-radius: 999px; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: var(--ink); }
+:root[data-family="glass"][data-theme][data-kit] .zoom-btns button::after { content: none; }
+:root[data-family="glass"][data-theme][data-kit] .zoom-btns button:hover { background-color: var(--fill-quiet); transform: none; }
+/* the real-time bar: a player's floating bar */
+:root[data-family="glass"][data-theme][data-kit] .live-bar { border: 0; border-radius: 26px; background: var(--lq-menu); -webkit-backdrop-filter: blur(24px) saturate(190%); backdrop-filter: blur(24px) saturate(190%); box-shadow: var(--lq-sh), 0 18px 40px -14px rgba(0, 0, 0, 0.35); padding: 10px 18px; }
+:root[data-family="glass"][data-theme][data-kit] .live-bar button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--fill-quiet); color: var(--ink); font: 590 13px/1 var(--font); }
+:root[data-family="glass"][data-theme][data-kit] .live-bar button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+:root[data-family="glass"][data-theme][data-kit] .live-bar select { min-height: 32px; border: 0; border-radius: 999px; background-color: var(--fill-quiet); font: 590 13px/1 var(--font); }
+:root[data-family="glass"][data-theme][data-kit] .lv-badge { border-radius: 999px; }
+:root[data-family="glass"][data-theme][data-kit] .bt-back { display: none; }
+
+@media (min-width: 1000px) {
+  /* ---------- a Mac's window ---------- */
+  :root[data-family="glass"][data-theme][data-kit] .display.pane { position: fixed; z-index: 63; top: 18px; inset-inline-start: calc(var(--mac-side) - 46px); }
+  :root[data-family="glass"][data-theme][data-kit] .display.pane:has(~ main.layout.no-ballot) { top: 8px; inset-inline-start: 14px; }
+  :root[data-family="glass"][data-theme][data-kit] .display.commands { position: fixed; z-index: 63; top: 8px; inset-inline-end: 14px; }
+  /* what scrolls under the toolbar blurs and fades: no bar of its own */
+  :root[data-family="glass"][data-theme][data-kit] header.masthead { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+  :root.ea-desk[data-family="glass"][data-theme][data-kit] header.masthead { pointer-events: auto; }
+  :root.ea-desk[data-family="glass"][data-theme][data-kit] body:not(:has(.main-menu)) { padding-top: var(--mac-bar); }
+  :root[dir="rtl"][data-family="glass"][data-kit] header.masthead { left: 0; right: calc(var(--mac-side) + 10px); padding: 0 16px 0 150px; }
+  :root[dir="rtl"][data-family="glass"][data-kit] header.masthead:has(~ main.layout.no-ballot) { right: 0; padding-right: 60px; }
+  :root[data-family="glass"][data-theme][data-kit] header.masthead::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; background: linear-gradient(color-mix(in srgb, var(--bg) 74%, transparent) 40%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+  :root[data-family="glass"][data-theme][data-kit] header.masthead .mast-text { flex-direction: row; align-items: center; gap: 9px; }
+  :root[data-family="glass"][data-theme][data-kit] header.masthead .mast-text > .ea-logo { width: 24px; height: 24px; }
+  /* the map, from edge to edge, a little under the sidebar */
+  :root[data-family="glass"][data-theme][data-kit] main.layout > .results.top > .mapsec > .map-col { top: 0; height: 100dvh; margin: calc(-1 * var(--mac-bar)) 0 0; margin-inline-start: -12px; padding: 0; z-index: 0; }
+  :root[data-family="glass"][data-theme][data-kit] main.layout.no-ballot > .results.top > .mapsec > .map-col { margin-inline-start: 0; }
+  :root[data-family="glass"][data-theme][data-kit] main.layout > .ballot { z-index: 2; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .mapview { border-radius: 0; box-shadow: none; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools { position: absolute; z-index: 4; top: calc(var(--mac-bar) + 10px); inset-inline: 28px 16px; margin: 0; gap: 6px; pointer-events: none; }
+  :root[data-family="glass"][data-theme][data-kit] main.layout.no-ballot .map-col .map-tools { inset-inline: 16px; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools > * { pointer-events: auto; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools .seg:not([role="radiogroup"]) { gap: 6px; justify-content: center; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools .chip { min-height: 34px; padding: 0 13px 0 11px; border: 0; background-color: var(--lq); -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%); box-shadow: var(--lq-sh); color: var(--ink); font: 590 13px/1 var(--font); }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools .chip[aria-pressed="true"] { background-color: color-mix(in srgb, var(--accent) 88%, transparent); color: #fff; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools .seg[role="radiogroup"] { padding: 3px; background-color: var(--lq); }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-tools .seg[role="radiogroup"] button { min-height: 28px; font-size: 13px; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .map-ctl { inset: 0; }
+  :root[data-family="glass"][data-theme][data-kit] .map-col .zoom-btns { position: absolute; bottom: 18px; inset-inline-end: 16px; margin: 0; }
+  :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .chamber { grid-template-columns: minmax(0, 1fr); }
+  :root[data-family="glass"][data-theme][data-kit] main.layout > .results.top > .summary { padding-top: 14px; }
+  /* the real-time bar floats at the foot of the map */
+  :root[data-family="glass"][data-theme][data-kit] .top-stack { position: static; height: 0; }
+  :root[data-family="glass"][data-theme][data-kit] .top-stack > .live-bar { position: fixed; z-index: 61; top: auto; bottom: 18px; inset-inline: calc(var(--mac-side) + 26px) calc(var(--mac-insp) + 76px); }
+  :root[data-family="glass"][data-theme][data-kit] .top-stack:has(~ main.layout.no-ballot) > .live-bar { inset-inline-start: 16px; }
+  :root[data-family="glass"][data-theme][data-kit] .top-stack:has(~ main.layout.paged) > .live-bar { inset-inline-end: 18px; }
+}
+@media (max-width: 999.98px) {
+  /* ---------- a phone, or a narrow window ---------- */
+  :root[data-family="glass"][data-theme][data-kit] body { padding-bottom: 104px; }
+  :root[data-family="glass"][data-theme][data-kit] .masthead { padding: 18px 16px 2px; }
+  :root[data-family="glass"][data-theme][data-kit] .masthead .mast-text { flex-wrap: nowrap; align-items: center; gap: 10px; min-width: 0; }
+  :root[data-family="glass"][data-theme][data-kit] .masthead .mast-text > .ea-logo { flex: none; width: 36px; height: 36px; }
+  :root[data-family="glass"][data-theme][data-kit] .masthead h1 { font-size: clamp(22px, 7.4vw, 34px); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar { position: fixed; z-index: 58; inset: auto 0 max(14px, env(safe-area-inset-bottom)); display: grid; justify-items: center; pointer-events: none; }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar .view-btns { padding: 4px; pointer-events: auto; }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn) { --ic: 23px; grid-template-rows: auto auto; align-content: center; gap: 3px; width: auto; min-width: 80px; height: 54px; padding: 0 8px; }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar .panel-btn .ic { --ico: var(--ico-gear); }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar .vb-t { position: static; width: auto; height: auto; max-width: 84px; overflow: hidden; clip-path: none; font: 590 10px/12px var(--font); letter-spacing: 0; white-space: normal; text-align: center; }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar button[aria-expanded="true"] { background-color: var(--fill-quiet); color: var(--accent); }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar .omenu { position: static; }
+  :root[data-family="glass"][data-theme][data-kit] .display.bar .omenu-pop { top: auto; bottom: calc(100% + 12px); inset-inline-end: 0; transform-origin: calc(100% - 40px) 100%; }
+  :root[data-family="glass"][data-theme][data-kit] .results .chamber .rtable, :root[data-family="glass"][data-theme][data-kit] .rtable { letter-spacing: -0.02em; }
+  :root[data-family="glass"][data-theme][data-kit] .page-card .rtable :is(th, td) { padding-inline: 5px; font-size: 14.5px; }
+  :root[data-family="glass"][data-theme][data-kit] .page-card .rtable :is(th, td):first-child { padding-inline-start: 20px; }
+  :root[data-family="glass"][data-theme][data-kit] .page-card .rtable :is(th, td):last-child { padding-inline-end: 20px; }
+  :root[data-family="glass"][data-theme][data-kit] .live-bar { margin: 8px 12px 0; }
+  /* the sheet */
+  :root[data-family="glass"][data-theme][data-kit] .drawer-scrim { background: rgba(0, 0, 0, 0.22); }
+  :root[data-family="glass"][data-theme][data-kit] .drawer-box { inset: auto 0 0; width: 100%; max-width: 620px; height: 86dvh; margin-inline: auto; border-radius: 36px 36px 0 0; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%); box-shadow: var(--lq-sh), 0 -10px 40px rgba(0, 0, 0, 0.2); transform: translateY(102%); transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1); }
+  :root[dir="rtl"][data-family="glass"][data-kit] .drawer-box { transform: translateY(102%); }
+  :root[data-family="glass"][data-theme][data-kit] .drawer.on .drawer-box { transform: none; animation: lq-sheet 0.5s cubic-bezier(0.2, 0.9, 0.25, 1); }
+  @keyframes lq-sheet { from { transform: translateY(102%); } }
+  :root[data-family="glass"][data-theme][data-kit] .drawer .ballot { position: static; width: 100%; max-height: none; margin: 0; padding: 0 16px 40px; overflow: visible; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  :root[data-family="glass"][data-theme][data-kit] .drawer .ballot-top { position: sticky; top: 0; z-index: 5; display: grid; place-items: center; min-height: 64px; margin: 0 -16px; padding: 14px 64px 4px; background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent) 70%, transparent); font: 600 17px/22px var(--font); text-align: center; }
+  :root[data-family="glass"][data-theme][data-kit] .drawer .ballot-top::before { content: ""; position: absolute; top: 6px; left: calc(50% - 18px); width: 36px; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 28%, transparent); }
+  :root[data-family="glass"][data-theme][data-kit] .drawer .bt-back { --ic: 17px; position: absolute; top: 14px; inset-inline-end: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background-color: var(--lq); box-shadow: var(--lq-sh); color: var(--ink); }
+}
+/* ---------- the first page ---------- */
+:root[data-family="glass"][data-theme][data-kit] .mm-toolbar .omenu-btn { --ic: 19px; display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background-color: var(--lq); box-shadow: var(--lq-sh); color: var(--ink); }
+:root[data-family="glass"][data-theme][data-kit] .mm-side .btn { margin-block: 2px; }
+:root[data-family="glass"][data-theme][data-kit] .mm-hero .mm-go { min-width: 150px; border-radius: 999px; }
+@media (max-width: 760px) {
+  :root[data-family="glass"][data-theme][data-kit] .main-menu { padding: 12px 10px 24px; }
+  :root[data-family="glass"][data-theme][data-kit] .mm-window { position: relative; min-height: 0; border-radius: 34px; }
+  :root[data-family="glass"][data-theme][data-kit] .mm-toolbar { position: absolute; z-index: 5; top: 16px; inset-inline-end: 18px; padding: 0; }
+  :root[data-family="glass"][data-theme][data-kit] .mm-nav-item { padding-block: 8px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-family="glass"][data-theme][data-kit] :is(.omenu-pop, .drawer.on .drawer-box) { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { :root[data-family="glass"][data-theme][data-kit] { --lq: #f6f7f9; --lq-menu: #f6f7f9; } :root[data-family="glass"][data-mode="dark"][data-theme][data-kit] { --lq: #26262b; --lq-menu: #26262b; } }

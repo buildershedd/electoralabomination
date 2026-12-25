@@ -1,5 +1,6 @@
 // Android's navigation drawer, and Windows' overlay pane: on a screen too narrow for the settings beside
-// the results, they slide in from the side over the page, opened by the bar's three lines. Metro's come from the right edge, as Windows 8's settings did.
+// the results, they slide in from the side over the page, opened by the bar's three lines. Metro's come from the right edge, as Windows 8's settings did, and Liquid Glass's
+// are a sheet from the bottom, as an iPhone's are.
 import { useEffect, useRef, useState } from "react";
 import { setDrawer } from "../state/drawer.ts";
 import Ballot from "./Ballot.tsx";
