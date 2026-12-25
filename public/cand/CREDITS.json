@@ -50,6 +50,36 @@
     "bytes": 150192
   },
   {
+    "year": 2000,
+    "name": "Art Olivier",
+    "file": "/cand/2000-art-olivier.jpg",
+    "title": "File:Art Olivier (105415391) (cropped).jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "philosophygeek",
+    "source": "https://commons.wikimedia.org/wiki/File:Art_Olivier_(105415391)_(cropped).jpg",
+    "bytes": 16322
+  },
+  {
+    "year": 2008,
+    "name": "Barack Obama",
+    "file": "/cand/2008-barack-obama.jpg",
+    "title": "File:Barack Obama.jpg",
+    "license": "Public domain",
+    "credit": "United States Senate",
+    "source": "https://commons.wikimedia.org/wiki/File:Barack_Obama.jpg",
+    "bytes": 20423
+  },
+  {
+    "year": 2012,
+    "name": "Barack Obama",
+    "file": "/cand/2012-barack-obama.jpg",
+    "title": "File:President Barack Obama.jpg",
+    "license": "Public domain",
+    "credit": "Pete Souza",
+    "source": "https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg",
+    "bytes": 27872
+  },
+  {
     "year": 1992,
     "name": "Bill Clinton",
     "file": "/cand/1992-bill-clinton.jpg",
@@ -68,6 +98,16 @@
     "credit": "Gary Johnson from Taos, NM",
     "source": "https://commons.wikimedia.org/wiki/File:Bill_Weld_campaign_portrait.jpg",
     "bytes": 31938
+  },
+  {
+    "year": 2008,
+    "name": "Bob Barr",
+    "file": "/cand/2008-bob-barr.jpg",
+    "title": "File:Bob Barr (27767931773) (cropped).jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Gage Skidmore",
+    "source": "https://commons.wikimedia.org/wiki/File:Bob_Barr_(27767931773)_(cropped).jpg",
+    "bytes": 23899
   },
   {
     "year": 2024,
@@ -120,6 +160,26 @@
     "bytes": 33636
   },
   {
+    "year": 2012,
+    "name": "Cheri Honkala",
+    "file": "/cand/2012-cheri-honkala.jpg",
+    "title": "File:Cheri Honkala 2012 portrait.png",
+    "license": "CC BY-SA 4.0",
+    "credit": "Green Party USA",
+    "source": "https://commons.wikimedia.org/wiki/File:Cheri_Honkala_2012_portrait.png",
+    "bytes": 24568
+  },
+  {
+    "year": 2008,
+    "name": "Chuck Baldwin",
+    "file": "/cand/2008-chuck-baldwin.jpg",
+    "title": "File:CBaldwin08.jpg",
+    "license": "Public domain",
+    "credit": "Baldwin/Castle 2008 campaign",
+    "source": "https://commons.wikimedia.org/wiki/File:CBaldwin08.jpg",
+    "bytes": 13037
+  },
+  {
     "year": 2024,
     "name": "Claudia De la Cruz",
     "file": "/cand/2024-claudia-de-la-cruz.png",
@@ -140,6 +200,16 @@
     "bytes": 30716
   },
   {
+    "year": 2008,
+    "name": "Cynthia McKinney",
+    "file": "/cand/2008-cynthia-mckinney.jpg",
+    "title": "File:Cynthia McKinney.jpg",
+    "license": "Public domain",
+    "credit": "U.S. Congress",
+    "source": "https://commons.wikimedia.org/wiki/File:Cynthia_McKinney.jpg",
+    "bytes": 34222
+  },
+  {
     "year": 1992,
     "name": "Dan Quayle",
     "file": "/cand/1992-dan-quayle.jpg",
@@ -158,6 +228,16 @@
     "credit": "2008 Baldwin/Castle National Campaign Headquarters",
     "source": "https://commons.wikimedia.org/wiki/File:Darrell_Castle.jpg",
     "bytes": 18006
+  },
+  {
+    "year": 2000,
+    "name": "Dick Cheney",
+    "file": "/cand/2000-dick-cheney.jpg",
+    "title": "File:Dick Cheney.jpg",
+    "license": "Public domain",
+    "credit": "Karen Ballard, White House",
+    "source": "https://commons.wikimedia.org/wiki/File:Dick_Cheney.jpg",
+    "bytes": 25156
   },
   {
     "year": 2016,
@@ -280,6 +360,16 @@
     "bytes": 33155
   },
   {
+    "year": 2000,
+    "name": "George W. Bush",
+    "file": "/cand/2000-george-w-bush.jpg",
+    "title": "File:George-W-Bush.jpeg",
+    "license": "Public domain",
+    "credit": "Eric Draper",
+    "source": "https://commons.wikimedia.org/wiki/File:George-W-Bush.jpeg",
+    "bytes": 24849
+  },
+  {
     "year": 1968,
     "name": "George Wallace",
     "file": "/cand/1968-george-wallace.jpg",
@@ -288,6 +378,16 @@
     "credit": "State of Alabama",
     "source": "https://commons.wikimedia.org/wiki/File:George_Wallace_official_portrait.jpg",
     "bytes": 46224
+  },
+  {
+    "year": 2000,
+    "name": "Harry Browne",
+    "file": "/cand/2000-harry-browne.jpg",
+    "title": "File:HarryBrowneLPCon1998 (cropped).jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Carolmooredc",
+    "source": "https://commons.wikimedia.org/wiki/File:HarryBrowneLPCon1998_(cropped).jpg",
+    "bytes": 23328
   },
   {
     "year": 1968,
@@ -338,6 +438,16 @@
     "credit": "Ali Shaker/VOA",
     "source": "https://commons.wikimedia.org/wiki/File:Hillary_Clinton_2_DNC_July_2016_(cropped).jpg",
     "bytes": 18011
+  },
+  {
+    "year": 2000,
+    "name": "Howard Phillips",
+    "file": "/cand/2000-howard-phillips.jpg",
+    "title": "File:Howard Phillips -v2.JPG",
+    "license": "Public domain",
+    "credit": "Billandbeckypaul",
+    "source": "https://commons.wikimedia.org/wiki/File:Howard_Phillips_-v2.JPG",
+    "bytes": 25234
   },
   {
     "year": 2020,
@@ -430,6 +540,16 @@
     "bytes": 34760
   },
   {
+    "year": 2012,
+    "name": "Jim Gray",
+    "file": "/cand/2012-jim-gray.jpg",
+    "title": "File:Jim Gray.jpg",
+    "license": "CC BY 2.0",
+    "credit": "Gary Johnson",
+    "source": "https://commons.wikimedia.org/wiki/File:Jim_Gray.jpg",
+    "bytes": 18026
+  },
+  {
     "year": 2020,
     "name": "Jo Jorgensen",
     "file": "/cand/2020-jo-jorgensen.jpg",
@@ -450,6 +570,16 @@
     "bytes": 24915
   },
   {
+    "year": 2000,
+    "name": "Joe Lieberman",
+    "file": "/cand/2000-joe-lieberman.jpg",
+    "title": "File:Joe Lieberman official portrait 2.jpg",
+    "license": "Public domain",
+    "credit": "U.S. Senate",
+    "source": "https://commons.wikimedia.org/wiki/File:Joe_Lieberman_official_portrait_2.jpg",
+    "bytes": 16183
+  },
+  {
     "year": 1960,
     "name": "John F. Kennedy",
     "file": "/cand/1960-john-f-kennedy.jpg",
@@ -458,6 +588,16 @@
     "credit": "Louis Fabian Bachrach Jr.",
     "source": "https://commons.wikimedia.org/wiki/File:John_F._Kennedy_%E2%80%93_Presidential_Portrait_(1960).jpg",
     "bytes": 29122
+  },
+  {
+    "year": 2008,
+    "name": "John McCain",
+    "file": "/cand/2008-john-mccain.jpg",
+    "title": "File:John McCain official portrait 2009 (3x4 cropped).jpg",
+    "license": "Public domain",
+    "credit": "United States Congress",
+    "source": "https://commons.wikimedia.org/wiki/File:John_McCain_official_portrait_2009_(3x4_cropped).jpg",
+    "bytes": 19811
   },
   {
     "year": 1932,
@@ -571,6 +711,16 @@
     "bytes": 24470
   },
   {
+    "year": 2012,
+    "name": "Mitt Romney",
+    "file": "/cand/2012-mitt-romney.jpg",
+    "title": "File:Mitt Romney by Gage Skidmore 6.jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Gage Skidmore",
+    "source": "https://commons.wikimedia.org/wiki/File:Mitt_Romney_by_Gage_Skidmore_6.jpg",
+    "bytes": 16926
+  },
+  {
     "year": 1992,
     "name": "Nancy Lord",
     "file": "/cand/1992-nancy-lord.jpg",
@@ -599,6 +749,36 @@
     "credit": "Hakkerup Studio",
     "source": "https://commons.wikimedia.org/wiki/File:Norman_Thomas_1937.jpg",
     "bytes": 23727
+  },
+  {
+    "year": 2000,
+    "name": "Pat Buchanan",
+    "file": "/cand/2000-pat-buchanan.jpg",
+    "title": "File:Pat Buchanan.jpg",
+    "license": "CC BY 2.5",
+    "credit": "Kyle Cassidy",
+    "source": "https://commons.wikimedia.org/wiki/File:Pat_Buchanan.jpg",
+    "bytes": 13969
+  },
+  {
+    "year": 2012,
+    "name": "Paul Ryan",
+    "file": "/cand/2012-paul-ryan.jpg",
+    "title": "File:Speaker Paul Ryan official photo (cropped 2).jpg",
+    "license": "Public domain",
+    "credit": "U.S. Congress",
+    "source": "https://commons.wikimedia.org/wiki/File:Speaker_Paul_Ryan_official_photo_(cropped_2).jpg",
+    "bytes": 20395
+  },
+  {
+    "year": 2000,
+    "name": "Ralph Nader",
+    "file": "/cand/2000-ralph-nader.jpg",
+    "title": "File:Ralph Nader Headshot 2000.jpg",
+    "license": "CC BY-SA 4.0",
+    "credit": "Nader for President 2004 General Election Committee",
+    "source": "https://commons.wikimedia.org/wiki/File:Ralph_Nader_Headshot_2000.jpg",
+    "bytes": 17686
   },
   {
     "year": 2024,
@@ -651,6 +831,16 @@
     "bytes": 21231
   },
   {
+    "year": 2008,
+    "name": "Rosa Clemente",
+    "file": "/cand/2008-rosa-clemente.jpg",
+    "title": "File:Rosa Clemente Laura Flanders Show 2017.jpg",
+    "license": "CC BY 3.0",
+    "credit": "The Laura Flanders Show",
+    "source": "https://commons.wikimedia.org/wiki/File:Rosa_Clemente_Laura_Flanders_Show_2017.jpg",
+    "bytes": 26361
+  },
+  {
     "year": 1992,
     "name": "Ross Perot",
     "file": "/cand/1992-ross-perot.jpg",
@@ -669,6 +859,16 @@
     "credit": "Prohibition National Convention",
     "source": "https://commons.wikimedia.org/wiki/File:Rutherford_Decker_of_Prohibition_Party,_circa_early_1960s.jpg",
     "bytes": 30868
+  },
+  {
+    "year": 2008,
+    "name": "Sarah Palin",
+    "file": "/cand/2008-sarah-palin.jpg",
+    "title": "File:Sarah Palin by Gage Skidmore 2.jpg",
+    "license": "CC BY-SA 3.0",
+    "credit": "Gage Skidmore",
+    "source": "https://commons.wikimedia.org/wiki/File:Sarah_Palin_by_Gage_Skidmore_2.jpg",
+    "bytes": 23052
   },
   {
     "year": 2020,
@@ -751,6 +951,26 @@
     "bytes": 69435
   },
   {
+    "year": 2012,
+    "name": "Virgil Goode",
+    "file": "/cand/2012-virgil-goode.jpg",
+    "title": "File:Rep Virgil Goode.jpg",
+    "license": "Public domain",
+    "credit": "U.S. Congress",
+    "source": "https://commons.wikimedia.org/wiki/File:Rep_Virgil_Goode.jpg",
+    "bytes": 17298
+  },
+  {
+    "year": 2008,
+    "name": "Wayne Allyn Root",
+    "file": "/cand/2008-wayne-allyn-root.jpg",
+    "title": "File:Wayne Allyn Root in 2013.jpg",
+    "license": "CC BY-SA 2.0",
+    "credit": "Gage Skidmore",
+    "source": "https://commons.wikimedia.org/wiki/File:Wayne_Allyn_Root_in_2013.jpg",
+    "bytes": 20961
+  },
+  {
     "year": 1940,
     "name": "Wendell Willkie",
     "file": "/cand/1940-wendell-willkie.jpg",
@@ -780,6 +1000,16 @@
     "credit": "Unknown author Unknown author",
     "source": "https://commons.wikimedia.org/wiki/File:William_Z._Foster_circa_1932_Edit.jpg",
     "bytes": 50896
+  },
+  {
+    "year": 2000,
+    "name": "Winona LaDuke",
+    "file": "/cand/2000-winona-laduke.jpg",
+    "title": "File:Winona LaDuke.jpg",
+    "license": "CC BY 2.0",
+    "credit": "Sarah Deer",
+    "source": "https://commons.wikimedia.org/wiki/File:Winona_LaDuke.jpg",
+    "bytes": 17282
   },
   {
     "year": 1960,
