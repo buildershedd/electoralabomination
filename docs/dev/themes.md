@@ -6,6 +6,7 @@
 
 | File | What it holds |
 |---|---|
+| `src/themes-bars.css`, `src/themes-<system>.css` | The system themes: what they share, and one file each (see below) |
 | `src/theme/builtin.ts` | Every built-in theme as a `BuiltinStyle`: id, label key, light/dark, pair or night variant, colours, type (fonts), layout, map colours |
 | `src/theme/themes.ts` | The `Theme` type, `applyTheme` (CSS variables and `<html>` attributes), `resolveTheme` (dark mode) |
 | `src/theme/elabstyle.ts`, `src/theme/stylemap.ts` | The `.elabstyle` file format: parse, validate, export; mapping between a style and a `Theme` |
@@ -85,3 +86,23 @@ stays as it is) is still in `themes-retro.css` and `themes-win.css`.
   or border-editor tool, `icon` on a `PopWindow`. Other themes ignore all four.
 - **Font**: Segoe UI where the computer has it, Selawik (its free twin, `public/fonts/`) elsewhere.
 - In the desktop app the strip at the bottom is Explorer's details pane, since a real taskbar is under it.
+
+## The other system themes
+
+Material You, Marshmallow, Holo, Fluent, Metro, Liquid Glass, Aqua and Redmond each copy one system, part by
+part. Each has a stylesheet of its own that loads last and says at its top what it is copied from
+(`themes-material.css`, `-marshmallow`, `-holo`, `-fluent`, `-metro`, `-liquid`, `-aqua`, `-redmond`). What they
+share is in `themes-bars.css`.
+
+- **Commands.** `Display` (`ui/Display.tsx`) puts them where that system does, for the families in `BAR`: an app
+  bar (Android), a title bar and a command bar (Fluent), an app bar at the bottom (Metro), a toolbar on a Mac's
+  width and a floating bar on a phone's (Liquid Glass), a menu bar and a window toolbar (Aqua). `part` picks which
+  of them a `Display` draws; `App.tsx` places them. Language, theme, dark mode and sounds are in `MoreMenu`.
+  Redmond is `ui/redmond/RedmondApp.tsx`, with a Start menu and an Options dialog of its own.
+- **The settings on a narrow screen** slide over the page (`ui/Drawer.tsx`, `state/drawer.ts`): from the side on
+  Android, Fluent, Metro and Aqua, from the bottom in Liquid Glass. `closeSettings()` puts them away wherever they are.
+- **Icons**: `<Ico n="globe" />`. Each theme's are in `public/icons/<family>.css`, loaded only with that theme
+  (`ICON_SHEETS` in `themes.ts`), made by `tools/icons/sets.py` from `tools/icons/sets/<family>/`. All are existing
+  icons, the system's own where they are free (`SOURCES.md` there). Most are shapes drawn in the text's colour;
+  Aqua's and Redmond's are pictures in their own colours. A name new to the page needs a line in `themes-bars.css`.
+- A menu inside a frosted box can't frost what is behind it. Put the box's glass on a `::before` (see Liquid Glass's bars).

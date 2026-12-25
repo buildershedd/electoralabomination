@@ -22,18 +22,18 @@ wizard. Fonts load when the theme is picked (the apps carry them offline).
 | Charter | An old charter on parchment; state pages unroll like a scroll |
 | Civics class | A school notebook |
 | Encyclopedia | An encyclopedia election article: serif headings, wikitables, the settings as an infobox |
-| Liquid Glass | Apple's Liquid Glass: translucent, refracting controls over colourful content (light and dark) |
-| Material You | Google's Material 3: tonal colours from one seed, pill buttons, segmented buttons with a check (light and dark) |
-| Holo | Android 4.1–4.3: black or light grey, square corners, holo blue, ON/OFF switches |
-| Marshmallow | Material Design 1 (Android 5–6): paper cards, a coloured app bar, a pink accent, ripples (light and dark) |
+| Liquid Glass | macOS 26 and iOS 26: the map fills the window and the controls float over it in glass; on a phone, a floating bar and a settings sheet (light and dark) |
+| Material You | Android 16: tonal colours from one seed, an app bar, connected buttons, a floating map toolbar, a settings drawer (light and dark) |
+| Holo | Android 4.1–4.3: black, square corners, holo blue, ON/OFF switches, an action bar with Android's own icons |
+| Marshmallow | Material Design 1 (Android 5–6): paper cards, a coloured app bar, a pink accent, ripples, a toolbar and mini floating buttons (light and dark) |
 | Libadwaita | GNOME: a header bar, boxed lists, linked buttons, the GNOME blue (light and dark) |
 | New Generation | The command-centre screens of a late-90s mecha anime: black glass, amber wireframe, warning red, hexagons |
 | Aero | A Windows 7 program window: glass frame, a ribbon carrying the commands, Explorer lists, a taskbar with the seat count |
 | View | The first Aero look, kept as its own theme |
-| Metro | Windows 8.1: flat colour, big light headings, live tiles, pivots, entrance animations |
-| Redmond | Windows 2000: the whole page as a management console (title bar, menus, console tree, results pane, status bar) |
-| Aqua | Mac OS X 10.0: pinstripes, gel buttons with the pulsing default button, red/yellow/green window buttons |
-| Fluent | Windows 11: Mica, Segoe UI Variable, an accent used sparingly (light and dark) |
+| Metro | Windows 8.1: flat colour, big light headings, live tiles, pivots, an app bar of ringed icons along the bottom |
+| Redmond | Windows 2000: the whole page as a management console (title bar, menus, console tree, results pane, status bar) over a taskbar with a Start menu |
+| Aqua | Mac OS X 10.0: pinstripes, gel buttons with the pulsing default button, a toolbar of coloured icons, a menu bar and the Dock |
+| Fluent | Windows 11: Mica, Segoe UI, a command bar, toggles in the accent colour, acrylic menus (light and dark) |
 | High contrast | Maximum contrast for low vision |
 
 No theme uses a real logo, channel name or presenter.

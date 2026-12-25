@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: nine system themes closer to their systems
+
+- The owner asked for a critical second look at Aero, then the same treatment (the real system's parts, its own icons first) for Material You, Marshmallow, Holo, Fluent, Metro, Liquid Glass, Aqua and Redmond. How it is put together is in **docs/dev/themes.md**, "The other system themes".
+- **New files**: a stylesheet for each and `src/themes-bars.css` for what they share (all in `__root.tsx` and `mobile/build-web.mjs`), `src/ui/Ico.tsx`, `src/ui/Drawer.tsx`, `src/state/drawer.ts`, `tools/icons/sets/` and its script, eight sheets in `public/icons`, and the Go typeface in `public/fonts` for Aqua. No icon in these eight was drawn by us.
+- On a narrow screen their settings are a drawer or a sheet over the page now, opened from the bar. They used to open far down the page, out of sight.
+- **Bug fixed, needs a desktop build**: since 3.7 the first page in the Windows and Linux app had no window buttons and nothing to drag it by, in every theme (the menu had become a page of its own without `WindowChrome`). The 3.7 and 3.8 files have it.
+- Also fixed: Aero's Rules tab couldn't be scrolled to its end; Template elections was white on white in Metro; Liquid Glass's buttons inside the sidebar came out grey; the real-time bar was never styled in these themes.
+- Aero, Decision Maker and View keep their looks, and every other theme was compared before and after. After 3.8, no version bump; the website and the artifact have it. 250 tests pass.
+- The artifact may hold 512 files and has 510: there the eight icon sheets are one file and the small fonts are inside `app.js`.
+
 ## 2026-12-25 — Claude: Aero is a Windows 7 window
 
 - The owner asked for Aero to match Windows 7 more, icons included, so **Aero no longer "stays as it is"**: `src/themes-aero.css` (new, loaded last, Aero's alone) makes the page one Windows 7 program window. Glass frame with caption buttons (in a browser the X goes to Choose a map and the middle one is full screen), Paint's title bar and ribbon, Explorer's command bar over the map, its lists, group headings, Back button and address bar, command links for Election Night, and the taskbar with the app's icon at the bottom (the details pane in the desktop app). View is unchanged. The top of the file says what each part copies; docs/dev/themes.md has the rest.

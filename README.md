@@ -141,6 +141,12 @@ with a logo shows it in full colour where its symbol goes, unless a symbol has b
 (<https://develop.kde.org/frameworks/oxygen-icons>, LGPL 3 or later), with a few of our own.
 `tools/icons/aero/SOURCES.md` lists each one.
 
+**The other system themes' icons** (`tools/icons/sets/SOURCES.md` lists each one): Material Symbols and Material
+Icons by Google (Apache 2.0), Android 4.3's own from LineageOS and the Android Open Source Project (Apache 2.0),
+Fluent UI System Icons by Microsoft (MIT), Windows 8.1's app bar font from Microsoft's WinJS (Apache 2.0),
+Framework7 Icons (MIT) for Liquid Glass, Oxygen (LGPL 3 or later) for Aqua, and Microsoft's Visual C++ samples (MIT)
+for Redmond. Fonts are credited in `public/fonts/README.md`.
+
 **Set up**, on Aero's Quick Access Toolbar and in the application menu, opens a Windows 7 setup wizard
 (`src/ui/Wizard.tsx`): chamber, decade, rules, size, places, starting point and parties,
 applied only when you click Finish.
