@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: version 3.8.1_1, Carbon, and lists that couldn't be picked from
+
+- **Bug in 3.8.1, all builds**: the language and theme lists did nothing in the menus of Material You, Marshmallow, Holo, Fluent, Metro, Liquid Glass and Aqua. The open list is drawn at the end of the page, so the menu took a click on it for a click outside and closed. `within()` in `src/ui/selectPopup.ts` is the test to use (docs/dev/ui.md, "Lists inside menus").
+- **Bug in 3.8.1, Windows and Linux app**: on the first page the same lists couldn't be clicked in Fluent (Windows' default), Libadwaita (Linux's default) and Breeze, because the strip that drags the window lay over them. On a scenario's page those three, Liquid Glass, Redmond and Terminal couldn't be moved by their bar. A browser shows none of this: docs/dev/themes.md, "The desktop window's bar". Metro's menu on the first page opened off the screen, also fixed.
+- Checked with a real mouse in the packaged Linux app: the window moves by its bar in all 26 themes on both pages, no button is swallowed, and the lists pick in the ten themes with a bar of their own.
+- **New theme, Carbon**, the owner's request: IBM's design system, light and dark. `src/themes-carbon.css` (in `__root.tsx` and `mobile/build-web.mjs`), `CarbonMenu`, 58 of IBM's icons (`public/icons/carbon.css`), IBM Plex Sans in `public/fonts`. docs/dev/themes.md, "Carbon".
+- **Version 3.8.1_1**: npm, desktop and mobile 3.8.1-1, RELEASE_VERSION and EAApp 3.8.1_1, Android versionName 3.8.1_1 / versionCode 34. The owner said it is **not a native Mac release**, so that app stays at 3.8.1, build 30. It has its own screens and none of these bugs.
+- **Not published yet**: the owner wants Grok to build it; the note is in the side chat. The website and the artifact have it. 250 tests pass.
+
 ## 2026-12-25 — Grok: 3.8.1 packaged
 
 - The owner asked, so [v3.8.1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8.1) is commit f56e41a9. Nothing was bumped: versions were already 3.8.1 (Android versionCode 33). Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.8.1, versionCode 33), native Mac DMG only (3.8.1, build 30). No Windows installer. No native Mac zip. The DMG the owner attached matches `mac/release` (md5 4af157e0f589ad3bd9700eb73ad8f985).
