@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: clean-up
+
+- Two Python cache files are out of the repo, and `__pycache__` is ignored. No code changed. The Linux file Grok put on v3.8 has the same `graphics.cjs`, `main.cjs` and `preload.cjs` as main.
+- The build folder for the native 3.8 on the owner's Mac is gone. The live Liquid Glass icon still needs a rebuild there once Xcode has been opened, so the source has to be sent over again for that.
+
 ## 2026-12-25 — Grok: the Linux file on v3.8 replaced
 
 - The owner asked for a new Linux AppImage of 3.8 with the KDE Wayland fix, in place of the one that opens no window. Built from main (`edd4302`); the version stays 3.8.0, so the name stays `electoral-abomination-3.8.0-linux-x86_64.AppImage`. Swapped that one file on [v3.8](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8) (`gh release upload --clobber`). The tag (`77d91c1`) and the other four files are unchanged.
