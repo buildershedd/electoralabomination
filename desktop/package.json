@@ -34,7 +34,6 @@
       "graphics.cjs",
       "package.json",
       "build/icon.ico",
-      "build/aero.ico",
       "build/linux/*/256x256.png"
     ],
     "extraResources": [

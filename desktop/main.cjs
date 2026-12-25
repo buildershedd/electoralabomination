@@ -228,11 +228,19 @@ ipcMain.on("ea:look", (_e, theme) => {
   if (next === look) return;
   look = next;
   const icon = windowIcon();
-  if (icon && win && !win.isDestroyed()) win.setIcon(icon);
+  try {
+    if (icon && win && !win.isDestroyed()) win.setIcon(icon);
+  } catch {
+    /* the picture is gone: the icon stays as it was */
+  }
 });
 function windowIcon() {
   if (process.platform === "darwin") return undefined;
-  if (process.platform === "win32") return path.join(__dirname, "build", look === "aero" ? "aero.ico" : "icon.ico");
+  if (process.platform === "win32") {
+    if (look !== "aero") return path.join(__dirname, "build", "icon.ico");
+    // (packaged, this one lies beside the .exe, where a shortcut can use it too)
+    return app.isPackaged ? path.join(path.dirname(process.execPath), "Windows 7 icon.ico") : path.join(__dirname, "build", "aero.ico");
+  }
   if (look === "aero") return path.join(__dirname, "build", "linux", "aero", "256x256.png");
   const qt = /kde|plasma|lxqt|deepin|dde|ukui|trinity/i.test(`${process.env.XDG_CURRENT_DESKTOP ?? ""}:${process.env.DESKTOP_SESSION ?? ""}`);
   return path.join(__dirname, "build", "linux", qt ? "breeze" : "adwaita", "256x256.png");
