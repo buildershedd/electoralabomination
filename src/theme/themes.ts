@@ -174,7 +174,7 @@ export function applyTheme(th: Theme) {
     if (weight) desc.weight = weight;
     if (sizeAdjust) desc.sizeAdjust = sizeAdjust;
     const src = file.startsWith("data:") ? file : new URL("fonts/" + file, document.baseURI).href;
-    const own = SAME_AS[file];
+    const own = family === "Selawik" && SEGOE[weight ?? "400"];
     const face = new FontFace(family, `${own ? `local("${own}"), ` : ""}url(${JSON.stringify(src)})`, desc as FontFaceDescriptors);
     face.load().then((f) => {
       document.fonts.add(f);
@@ -209,12 +209,7 @@ export function applyTheme(th: Theme) {
 
 /** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
  *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */
-const SAME_AS: Record<string, string> = {
-  "Selawik-Light.woff2": "Segoe UI Light",
-  "Selawik-Regular.woff2": "Segoe UI",
-  "Selawik-Semibold.woff2": "Segoe UI Semibold",
-  "Selawik-Bold.woff2": "Segoe UI Bold",
-};
+const SEGOE: Record<string, string> = { "300": "Segoe UI Light", "400": "Segoe UI", "600": "Segoe UI Semibold", "700": "Segoe UI Bold" };
 
 /** The Google Fonts stylesheet for a theme's font list. */
 export const googleFontsUrl = (fonts: string[]) =>
