@@ -137,6 +137,8 @@ function MenuPage({ onClose }: { onClose: () => void }) {
     <RunCtx.Provider value={info}>
       <MainMenu onClose={onClose} />
       <CountAhead />
+      {/* the desktop window has no frame of the system's: without this it can't be closed or moved from here */}
+      <WindowChrome />
     </RunCtx.Provider>
   );
 }

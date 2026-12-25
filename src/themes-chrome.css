@@ -287,8 +287,18 @@
   :root.ea-desk[data-family="glass"] .ea-chrome-btns { left: 28px; pointer-events: auto; }
   :root.ea-desk[data-family="glass"] header.masthead { -webkit-app-region: drag; }
   :root.ea-desk[data-family="glass"] header.masthead :is(button, select, input, a, label, .display, .mm-prefs) { -webkit-app-region: no-drag; }
-  /* the sidebar buttons go after the lights */
-  :root.ea-desk[data-family="glass"] header.masthead .view-btns { left: calc(92px - var(--mac-side)); }
-  :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) .view-btns { left: 84px; }
-  :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 150px; }
+  :root.ea-desk[data-family="glass"] .display.bar { -webkit-app-region: no-drag; }
+  /* with the sidebar closed its button goes after the lights */
+  :root.ea-desk[data-family="glass"][data-theme][data-kit] .display.pane:has(~ main.layout.no-ballot) { inset-inline-start: auto; left: 88px; }
+  :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 134px; }
+}
+
+/* ---------- the first page in the desktop window ----------
+   Where a theme has no bar of its own there, the strip its buttons sit in moves the window; what can be
+   pressed under the strip still can, and what stood under the buttons makes room for them. */
+:root.ea-desk body:has(.main-menu) .ea-chrome { -webkit-app-region: drag; }
+:root.ea-desk .main-menu :is(button, select, input, a, label, .omenu-pop) { -webkit-app-region: no-drag; }
+@media (min-width: 761px) {
+  :root.ea-desk .main-menu.mm-l-m365 .mm-365-bar { padding-inline-end: 146px; }
+  :root.ea-desk .main-menu.mm-l-kde .mm-kde-prefs { padding-inline-end: 118px; }
 }
