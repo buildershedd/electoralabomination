@@ -7,6 +7,7 @@ import { checkForUpdate, type HostInfo, type UpdateOffer } from "../state/update
 import { fmt, t } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
 import { wizKind } from "./Wizard.tsx";
+import { NOTES_EVENT, notesOpen } from "./ReleaseNotes.tsx";
 
 type Progress = (pct: number) => void;
 interface Host {
@@ -71,6 +72,12 @@ export function UpdatePrompt() {
   const [state, setState] = useState<"ask" | "loading" | "installing" | "failed" | "permission">("ask");
   const [pct, setPct] = useState(0);
   const h = host();
+  const [waits, setWaits] = useState(false);
+  useEffect(() => {
+    const look = () => setWaits(notesOpen());
+    window.addEventListener(NOTES_EVENT, look);
+    return () => window.removeEventListener(NOTES_EVENT, look);
+  }, []);
   // the prompt is a small window in the theme's own system style (the Set up window's frames)
   const kind = wizKind(useTheme().id);
 
@@ -82,7 +89,9 @@ export function UpdatePrompt() {
       h.info()
         .then((info) => checkForUpdate(info))
         .then((o) => {
-          if (!gone && o) setOffer(o);
+          if (gone || !o) return;
+          setWaits(notesOpen());
+          setOffer(o);
         })
         .catch(() => {
           /* offline or rate-limited: say nothing */
@@ -95,7 +104,7 @@ export function UpdatePrompt() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (!h || !offer) return null;
+  if (!h || !offer || waits) return null;
   const update = async () => {
     setState("loading");
     setPct(0);

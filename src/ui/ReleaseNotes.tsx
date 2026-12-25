@@ -7,9 +7,16 @@ import { RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/relea
 import { useTheme } from "../state/prefs.ts";
 import { wizKind } from "./Wizard.tsx";
 
+/** the notes are open: a newer version's offer waits for them (one dialog at a time) */
+export const NOTES_EVENT = "ea:notes";
+export const notesOpen = () => !!document.getElementById("rel-title");
+
 export function ReleaseNotes() {
   const [open, setOpen] = useState(false);
   const kind = wizKind(useTheme().id);
+  useEffect(() => {
+    window.dispatchEvent(new Event(NOTES_EVENT));
+  }, [open]);
 
   useEffect(() => {
     let seen: string | null = null;
