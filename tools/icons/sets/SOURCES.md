@@ -18,7 +18,7 @@ Holo's few gaps (a map, land, a city, roads, a building) are filled from Materia
 
 | Name | material | marshmallow | holo | fluent | metro | glass |
 | --- | --- | --- | --- | --- | --- | --- |
-| `panel` | menu | menu | Material Icons, menu | options | U+E115 | slider_horizontal_3 |
+| `panel` | menu | menu | Material Icons, menu | navigation | U+E115 | slider_horizontal_3 |
 | `resim` | casino | casino | Browser, ic_refresh_holo_dark.png | arrow_sync | U+E117 | arrow_2_circlepath |
 | `setup` | wand_stars | auto_fix_high | Gallery2, ic_enhance.png | wand | U+E15E | wand_stars |
 | `more` | more_vert | more_vert | frameworks/base, ic_menu_moreoverflow_normal_holo_dark.png | more_horizontal | U+E10C | ellipsis |
@@ -74,5 +74,3 @@ Holo's few gaps (a map, land, a city, roads, a building) are filled from Materia
 | `gear` | settings | settings | Settings, ic_settings_advanced.png | settings | U+E115 | gear_alt |
 | `page` | note_add | note_add | Material Icons, note_add | document_add | U+E132 | doc |
 | `info` | info | info | Settings, ic_settings_about.png | info | U+E171 | info_circle |
-
-Holo also has the framework's own `radio`, `radio-on`, `checkbox` and `checkbox-on` (frameworks/base, btn_radio_*_holo_dark.png and btn_check_*_holo_dark.png), in their own colours.

@@ -212,6 +212,7 @@ function MainPage() {
   const drawer = useDrawer();
   const panel = drawer === null && prefs.panel;
   const ribbon = th.ballot === "ribbon";
+  const fluent = th.id.startsWith("fluent");
   // the settings above the results, full width (Aero's ribbon, Version 1's cards)
   const top = ribbon || !!th.ballotTop;
   const racePills = !!th.moved?.includes("chamber");
@@ -372,12 +373,13 @@ function MainPage() {
     <RunCtx.Provider value={info}>
       <header className="masthead">
         {ribbon && <Qat />}
+        {fluent && <Display part="pane" />}
         <div className="mast-text">
           <Logo size={44} />
           <h1>{t("app.title")}</h1>
         </div>
         {ribbon && <CaptionButtons />}
-        <Display />
+        {!fluent && <Display />}
       </header>
       {top && (ribbon || panel) && <Ballot />}
       <div className={info.live ? "top-stack" : "top-plain"}>
@@ -402,11 +404,13 @@ function MainPage() {
       <main className={`layout${paged ? " paged" : ""}${panel && !top ? "" : " no-ballot"}`}>
         {paged ? (
           <div className="results top">
+            {fluent && <Display part="commands" />}
             {racePills && <RacePicker />}
             <StatePage />
           </div>
         ) : (
         <div className="results top">
+          {fluent && <Display part="commands" />}
           {racePills && <RacePicker />}
           {headJsx}
           {!hidden && settings.chamber === "president" && <TicketCards />}

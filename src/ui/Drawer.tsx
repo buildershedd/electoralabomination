@@ -1,6 +1,6 @@
-// Android's navigation drawer: on a screen too narrow for the settings beside the results, they slide
-// in from the side over a dimmed page, opened by the app bar's three lines. Whether it is open isn't
-// kept: a page always starts with it closed.
+// Android's navigation drawer, and Windows' overlay pane: on a screen too narrow for the settings beside
+// the results, they slide in from the side over the page, opened by the bar's three lines. Whether it is
+// open isn't kept: a page always starts with it closed.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "../state/prefs.ts";
 import Ballot from "./Ballot.tsx";
@@ -24,9 +24,9 @@ const sub = (f: () => void) => {
 
 /** null where the settings stand in the page; otherwise whether the drawer is open */
 export function useDrawer(): boolean | null {
-  const android = /^(material|marshmallow|holo)(-|$)/.test(useTheme().id);
+  const has = /^(material|marshmallow|holo|fluent)(-|$)/.test(useTheme().id);
   const state = useSyncExternalStore(sub, () => (mq?.matches ? (open ? 2 : 1) : 0), () => 0);
-  return android && state ? state === 2 : null;
+  return has && state ? state === 2 : null;
 }
 
 export function Drawer({ show }: { show: boolean }) {

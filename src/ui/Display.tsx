@@ -18,7 +18,7 @@ import { openWizard } from "./Wizard.tsx";
 export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
 
 /** the families whose commands sit in an app bar or a toolbar (themes-bars.css and each one's own file) */
-const BAR = new Set(["material", "marshmallow", "holo"]);
+const BAR = new Set(["material", "marshmallow", "holo", "fluent"]);
 export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light)$/, ""));
 
 /** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */
@@ -67,8 +67,9 @@ export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; s
   );
 }
 
-/** Language and theme pickers in the masthead, with the panel switch and Resimulate. */
-export function Display() {
+/** Language and theme pickers in the masthead, with the panel switch and Resimulate. Fluent splits them
+ *  as Windows does: the settings pane's button in the title bar ("pane"), the commands over the page. */
+export function Display({ part }: { part?: "pane" | "commands" }) {
   const prefs = usePrefs();
   const bar = hasBar(useTheme().id);
   const drawer = useDrawer();
@@ -80,25 +81,31 @@ export function Display() {
     return () => clearTimeout(id);
   }, [done]);
   return (
-    <div className={bar ? "display bar" : "display"}>
+    <div className={`display${bar ? " bar" : ""}${part ? ` ${part}` : ""}`}>
       <div className="view-btns">
-        <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={shown} title={bar ? t(shown ? "view.hide" : "view.show") : undefined} onClick={drawer === null ? togglePanel : () => setDrawer(!drawer)}>
-          <Ico n="panel" /><span className="vb-t">{t(shown ? "view.hide" : "view.show")}</span>
-        </button>
-        <button
-          type="button"
-          className="resim-btn"
-          title={t("view.resimTitle")}
-          onClick={() => {
-            resimulate();
-            setDone(true);
-          }}
-        >
-          <Ico n="resim" /><span className="vb-t">{t(done ? "view.resimDone" : "view.resim")}</span>
-        </button>
-        <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
-        <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}><Ico n="setup" /><span className="vb-t">{t("wiz.open")}</span></button>
-        {bar && <MoreMenu setup />}
+        {part !== "commands" && (
+          <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={shown} title={bar ? t(shown ? "view.hide" : "view.show") : undefined} onClick={drawer === null ? togglePanel : () => setDrawer(!drawer)}>
+            <Ico n="panel" /><span className="vb-t">{t(shown ? "view.hide" : "view.show")}</span>
+          </button>
+        )}
+        {part !== "pane" && (
+          <>
+            <button
+              type="button"
+              className="resim-btn"
+              title={t("view.resimTitle")}
+              onClick={() => {
+                resimulate();
+                setDone(true);
+              }}
+            >
+              <Ico n="resim" /><span className="vb-t">{t(done ? "view.resimDone" : "view.resim")}</span>
+            </button>
+            <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
+            <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}><Ico n="setup" /><span className="vb-t">{t("wiz.open")}</span></button>
+            {bar && <MoreMenu setup />}
+          </>
+        )}
       </div>
       {!bar && (
         <>
