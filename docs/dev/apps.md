@@ -62,12 +62,21 @@ for a tint and drop backdrop filters, which can't see the desktop (`themes-chrom
 never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
 `npm run pack:win` makes the Windows installer and zip.
 
-**Graphics on Linux** (`graphics.cjs`): Chromium's graphics process runs without its own sandbox, because
-that sandbox refuses Mesa 25's driver folder (`/usr/lib/gbm`), and the process then crashes until Chromium
-gives up (`MESA-LOADER: failed to open dri … Permission denied`, `exit_code=139`). The page keeps its
-sandbox. If the process still dies twice in the app's first 30 seconds, the app starts again a step down and
-remembers the step until the next version: 1 is an opaque window with Chromium's own choices, 2 is no
-graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
+**Graphics on Linux** (`graphics.cjs`, the first thing `main.cjs` loads):
+
+- KDE's blur needs an X11 window, under XWayland on a Wayland session. Electron picks Wayland or X11 before
+  `main.cjs` runs, so setting `ozone-platform` there only reaches the graphics process, which then looks for an
+  X11 window that doesn't exist and crashes three times (`exit_code=139`, then `XGetWindowAttributes failed for
+  window 1`) with no window at all. 3.3.3 to 3.8 did that. Now the app replaces itself once with
+  `--ozone-platform=x11` on the command line (`process.execve`: same process, so an AppImage stays mounted).
+- It does so only on KDE under Wayland, with `xprop` and an X11 display that answers, and without
+  `ELECTORAL_NO_TRANSPARENCY=1` or a typed `--ozone-platform`. Otherwise the window is a Wayland one, opaque.
+- If the graphics process still dies twice in the first 30 seconds, the app starts again a step down and
+  remembers the step until the next version: 1 is an opaque window with Chromium's own choices, 2 is no
+  graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
+
+To try it without a KDE machine: `weston --backend=headless --xwayland`, then the packaged app as an ordinary
+user with `XDG_CURRENT_DESKTOP=KDE` and that session's `WAYLAND_DISPLAY` and `DISPLAY`. Xvfb alone doesn't show it.
 
 ## Icons
 

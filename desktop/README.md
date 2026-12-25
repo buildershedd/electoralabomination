@@ -22,13 +22,16 @@ The Windows zip also holds `Windows 7 icon.ico`, for a shortcut (its Properties 
 
 ## If the window stays empty on Linux
 
-The app starts again by itself with plainer graphics when the graphics process crashes (see "Graphics on
+3.3.3 to 3.8 open no window on KDE under Wayland (`exit_code=139` in the terminal). Start those with
+`--ozone-platform=x11` after the file's name; later versions do it by themselves.
+
+The app also starts again by itself with plainer graphics when the graphics process crashes (see "Graphics on
 Linux" in [docs/dev/apps.md](../docs/dev/apps.md)). `ELECTORAL_GRAPHICS=1` or `2` picks that by hand.
 
 ## See-through themes
 
 Aero, View and Liquid Glass let the desktop show through the window: on macOS blurred (the window's
-vibrancy), on Linux plain see-through where a compositor runs (set `ELECTORAL_NO_TRANSPARENCY=1` if
-your desktop has none). The window is made see-through once, when it opens; every other theme paints
+vibrancy), on KDE blurred by KWin (`ELECTORAL_NO_TRANSPARENCY=1` turns that off), and on other Linux
+desktops the window stays opaque. The window is made see-through once, when it opens; every other theme paints
 an opaque page over it. Windows keeps an opaque window (a frameless window can't show Acrylic
 reliably). The web app is unchanged.

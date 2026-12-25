@@ -3,12 +3,14 @@
 // not fetch() the map files from file://. The " EAApp/" user agent is what
 // the page looks for to load the bundled fonts instead of Google Fonts.
 const { app, BrowserWindow, shell, ipcMain } = require("electron");
+// first of all: on KDE under Wayland this starts the app over on X11, before there is a window
+const graphics = require("./graphics.cjs");
+const kdeBlur = graphics.kdeBlur();
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { registerUpdater } = require("./updater.cjs");
-const graphics = require("./graphics.cjs");
 
 const WWW = path.resolve(
   app.isPackaged ? path.join(process.resourcesPath, "www") : path.join(__dirname, "..", "mobile", "www"),
@@ -108,12 +110,8 @@ let win = null;
 // see-through themes (which leave it clear) show the desktop. ELECTORAL_NO_TRANSPARENCY=1 turns it off.
 // Linux has no system blur Electron can ask for, except KDE's KWin, which blurs behind any X11 window
 // carrying _KDE_NET_WM_BLUR_BEHIND_REGION (XWayland windows too, so on a Wayland session the app runs
-// under XWayland). Elsewhere (GNOME and the rest) the window stays opaque and the glass themes blur
+// under XWayland: graphics.cjs, which also says when the blur can be had). Elsewhere (GNOME and the rest) the window stays opaque and the glass themes blur
 // their own page, as in the browser, rather than showing an unblurred desktop.
-const xprop = process.platform === "linux" ? (process.env.PATH ?? "/usr/bin").split(":").map((d) => path.join(d, "xprop")).find((f) => { try { fs.accessSync(f, fs.constants.X_OK); return true; } catch { return false; } }) : undefined;
-// (graphics.step: 1 and up after a crash of the graphics process, and then nothing special is asked of it)
-const kdeBlur = process.platform === "linux" && graphics.step === 0 && /kde/i.test(process.env.XDG_CURRENT_DESKTOP ?? "") && !!xprop && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
-if (kdeBlur && process.env.WAYLAND_DISPLAY) app.commandLine.appendSwitch("ozone-platform", "x11");
 const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.platform === "darwin" || kdeBlur);
 // speed: draw the page and its canvases on the GPU even where Chromium's list of graphics chips
 // would leave it to the CPU (most of the maps' time goes on filling shapes), and copy tiles to the
@@ -129,7 +127,7 @@ function askKdeBlur(w) {
   try {
     const h = w.getNativeWindowHandle();
     const id = h.length >= 8 ? Number(h.readBigUInt64LE(0)) : h.readUInt32LE(0);
-    execFile(xprop, ["-id", String(id), "-f", "_KDE_NET_WM_BLUR_BEHIND_REGION", "32c", "-set", "_KDE_NET_WM_BLUR_BEHIND_REGION", "0"], () => {});
+    execFile(graphics.xprop, ["-id", String(id), "-f", "_KDE_NET_WM_BLUR_BEHIND_REGION", "32c", "-set", "_KDE_NET_WM_BLUR_BEHIND_REGION", "0"], () => {});
   } catch {
     /* no blur: the tint still reads */
   }
@@ -292,7 +290,8 @@ async function open() {
     shell.openExternal(url);
     return { action: "deny" };
   });
-  await win.loadURL(`http://127.0.0.1:${started.port}/`);
+  // closing the window (or the app) before the page is in is no error
+  await win.loadURL(`http://127.0.0.1:${started.port}/`).catch((e) => console.error(`Electoral Abomination: the page didn't load (${e.code ?? e.message}).`));
 }
 
 graphics.watch(() => server?.close());

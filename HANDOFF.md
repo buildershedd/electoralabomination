@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: the Linux crash on KDE, properly
+
+- **3.3.3 to 3.8 open no window on KDE under Wayland**, on any graphics card (the owner's NVIDIA desktop and Intel laptop). My entry below blamed Chromium's sandbox, which was wrong: running without it changed nothing. We asked for X11 (for KDE's blur) after Electron had already opened on Wayland, so its graphics process drew into a window that didn't exist.
+- `desktop/graphics.cjs` now starts the app over on X11 before there is a window; docs/dev/apps.md ("Graphics on Linux") has the detail and how to try it. The graphics process has its own sandbox back. The step-down after repeated crashes stays, and no longer counts being told to stop.
+- Tried in a Wayland session with XWayland, as an ordinary user, with the packaged app and a mounted AppImage: 3.8's code crashes three times without a window, this opens with the blur asked for. Also GNOME, an X11 session, no XWayland, and the graphics process killed twice. Not on a real KDE desktop or graphics card yet.
+- **Not released**: the version isn't bumped. For 3.8 as it is, `--ozone-platform=x11` after the AppImage's name gets round it.
+
 ## 2026-12-24 — Grok: 3.8 packaged
 
 - Portraits first: 23 free photographs for the 2000, 2008 and 2012 tickets, public domain or Creative Commons, in `public/cand`, `CREDITS.json` and `src/data/portraits.ts`. Obama has a Senate picture and a 2012 one. Ralph Nader's 2000 picture also covers 2008. 110 of 122 ticket spots have a portrait. Still initials: Scott Bradley, Jim Clymer, Matt Gonzalez, Ezola Foster, Curtis Frazier, George Taylor, Eric Hass (the Commons file is watermarked), Enoch Holtwick, Stephen Emery, Edgar Moorman, Frank S. Regan.
@@ -13,7 +20,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 ## 2026-12-25 — Claude: Linux graphics crash, a Windows 7 icon, Android's icon as a square
 
 - **Not released yet.** 3.8 is out without these; the version isn't bumped. The owner decides whether they become a release.
-- **The owner's KDE machine** (Mesa 25, the released AppImage): `MESA-LOADER: failed to open dri: /usr/lib/gbm/dri_gbm.so … Permission denied`, then the graphics process died three times (`exit_code=139`). Chromium's sandbox for that process has a fixed list of files and that folder isn't on it, in Chromium's main branch either, so a newer Electron wouldn't help. `desktop/graphics.cjs` starts it without its sandbox (the page keeps its own), and steps down to plainer graphics by restarting when it still crashes at the start. Tried under Xvfb as an ordinary user, unpacked and as an AppImage, by killing the process: it restarts at step 1, then 2, and keeps its port (so its settings). Not yet tried on a real graphics card.
+- (The cause given here is wrong, see the entry above.) **The owner's KDE machine** (Mesa 25, the released AppImage): `MESA-LOADER: failed to open dri: /usr/lib/gbm/dri_gbm.so … Permission denied`, then the graphics process died three times (`exit_code=139`). Chromium's sandbox for that process has a fixed list of files and that folder isn't on it, in Chromium's main branch either, so a newer Electron wouldn't help. `desktop/graphics.cjs` starts it without its sandbox (the page keeps its own), and steps down to plainer graphics by restarting when it still crashes at the start. Tried under Xvfb as an ordinary user, unpacked and as an AppImage, by killing the process: it restarts at step 1, then 2, and keeps its port (so its settings). Not yet tried on a real graphics card.
 - `desktop/build/aero.ico`: the window's icon while the Aero theme is on (`eaWindow.look`), and `Windows 7 icon.ico` in the Windows zip.
 - Android: the launcher art is a plain square, and the ready-cut picture for phones that don't cut is nearly one. The round picture and `android:roundIcon` are gone.
 
