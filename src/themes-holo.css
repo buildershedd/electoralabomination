@@ -1,0 +1,52 @@
+/* Holo: Android 4 (2011 to 2013). Loaded after themes-android.css and Android's app bar (themes-bars.css);
+   Holo's alone. Copied from: the 48 dp action bar with its up arrow, icon and actions, the overflow popup, the framework's own radio and check
+   buttons and seek bar (its pictures, in public/icons/holo.css), list rows with dividers, section headers. */
+
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead { min-height: 48px; padding: 0 0 0 4px; background: #222; border-bottom: 2px solid #33b5e5; box-shadow: none; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead h1 { margin-inline-start: 10px; font: 400 18px/48px var(--font-head); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead .ea-logo { width: 34px; height: 34px; margin-inline-start: 2px; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn) { width: 56px; height: 48px; min-width: 0; padding: 0 !important; box-shadow: none !important; color: #ccc !important; --ic: 30px; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead .panel-btn { width: 40px; --ic: 22px; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn):hover { background: rgba(255, 255, 255, 0.07) !important; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .masthead .omenu-btn[aria-expanded="true"] { background: rgba(51, 181, 229, 0.4) !important; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .omenu-pop { top: 100%; gap: 0; padding: 0 12px 6px; border: 1px solid #404040; border-radius: 2px; background: #282828; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.7); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .omenu-pop > label { padding: 8px 4px; border-bottom: 1px solid #3c3c3c; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .omenu-pop > label:last-child { border: 0; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .omenu-pop .dark-toggle { min-height: 48px; padding-block: 0; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .omenu-pop .dark-toggle span { font-size: 16px; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .finding { max-width: none; font: 300 clamp(26px, 2.6vw, 34px)/1.25 var(--font-head); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .results { gap: 24px; }
+/* the map's commands: borderless buttons in a bar, a hairline between them, the ones that are on underlined */
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools { gap: 0; background: #1a1a1a; border-bottom: 1px solid #333; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools .seg { gap: 0; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools .seg[role="radiogroup"] { border-bottom: 0; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools :is(.chip, .seg[role="radiogroup"] button) { --ic: 24px; position: relative; min-height: 44px; margin: 0; padding: 0 12px 0 8px; gap: 5px; border: 0; border-radius: 0 !important; background: transparent; color: #ddd; font: 400 14px/20px var(--font); text-transform: none; box-shadow: none; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools .chip::after, :root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools .seg[role="radiogroup"] button::after { content: ""; position: absolute; inset-inline: auto 0; top: 11px; bottom: 11px; width: 1px; background: #383838; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools :is(.chip[aria-pressed="true"], .seg[role="radiogroup"] button[aria-checked="true"]) { background: transparent; box-shadow: inset 0 -4px 0 #33b5e5; color: #fff; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools :is(.chip, .seg button):active { background: rgba(51, 181, 229, 0.4); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .zoom-btns { gap: 1px; background: #3c3c3c; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .zoom-btns button { --ic: 26px; width: 40px; height: 40px; border: 0; border-radius: 0 !important; background: #282828; color: #ddd; box-shadow: none; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.night-btn, .live-btn, .ib-btn, .hemi-tools button, .btn) { --ic: 24px; gap: 6px; }
+/* the real-time bar: a second row of the action bar */
+:root[data-kin][data-family="holo"][data-theme][data-kit] .live-bar { background: #1a1a1a; border-bottom: 1px solid #333; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .live-bar button { min-height: 36px; padding: 0 12px; border: 0; border-inline-start: 1px solid #383838; background: transparent; color: #fff; font: 400 14px/20px var(--font); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .live-bar button:hover { background: rgba(255, 255, 255, 0.07); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .live-bar button[aria-pressed="true"] { background: transparent; color: #33b5e5; box-shadow: inset 0 -3px 0 #33b5e5; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .omenu-act span { font: 400 16px/24px var(--font); text-transform: none; }
+/* list rows */
+:root[data-kin][data-family="holo"][data-theme][data-kit] .closest li { border-bottom: 1px solid #333; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .closest li button { min-height: 56px; border: 0; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .closest .cl-name { font-weight: 400; font-size: 17px; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] .closest .cl-m { font-weight: 400; }
+/* the framework's own radio and check buttons */
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.opts, .extras-row, .ballot) .opt input[type="radio"] + .oval { width: 32px; height: 32px; margin: -5px -4px -5px -7px; border: 0; border-radius: 0; background: var(--ico-radio) center / 32px no-repeat; box-shadow: none; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.opts, .extras-row, .ballot) .opt input[type="radio"]:checked + .oval { background-image: var(--ico-radio-on); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.opts, .extras-row, .ballot) .opt input[type="radio"] + .oval::after { content: none; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.ballot, .editor) .opt input[type="checkbox"] + .oval { width: 32px; height: 32px; margin: -5px -4px -5px -7px; border: 0; background: var(--ico-checkbox) center / 32px no-repeat; box-shadow: none; }
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.ballot, .editor) .opt input[type="checkbox"]:checked + .oval { background-image: var(--ico-checkbox-on); }
+:root[data-kin][data-family="holo"][data-theme][data-kit] :is(.ballot, .editor) .opt input[type="checkbox"] + .oval::after { content: none; }
+@media (max-width: 700px) {
+  :root[data-kin][data-family="holo"][data-theme][data-kit] .finding { font-size: 24px; line-height: 32px; }
+  :root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  :root[data-kin][data-family="holo"][data-theme][data-kit] .map-tools > * { flex: none; flex-wrap: nowrap; }
+}
