@@ -37,7 +37,6 @@
 /* list rows: no pills; the pressed and chosen row is a holo-blue wash */
 :root[data-kin][data-family="holo"] .opt:hover { background: rgba(51, 181, 229, 0.12); }
 :root[data-kin][data-family="holo"] .opt:active, :root[data-kin][data-family="holo"] .opts .opt:has(input[type="radio"]:checked) { background: rgba(51, 181, 229, 0.3); color: inherit; }
-:root[data-kin][data-family="holo"] .opts .opt:has(input[type="radio"]:checked) .opt-desc { color: var(--md-on-variant); }
 /* radio: grey ring, glowing blue dot */
 :root[data-kin][data-family="holo"] .opts .opt input[type="radio"] + .oval { border: 2px solid var(--md-outline); }
 :root[data-kin][data-family="holo"] .opts .opt input[type="radio"]:checked + .oval { border-color: var(--md-outline); background: radial-gradient(circle, var(--holo) 0 5px, transparent 5.5px); box-shadow: 0 0 6px rgba(51, 181, 229, 0.7); }

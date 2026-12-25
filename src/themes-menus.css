@@ -153,7 +153,7 @@
 .mm-ch-head .mm-lead { margin: 0; font: italic 400 19px/1.35 var(--font); }
 .mm-ch-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(20px, 3.4vw, 48px); align-items: start; margin: 22px 0 18px; }
 .mm-ch-articles { margin: 0; padding: 0; list-style: none; column-gap: 28px; }
-.mm-ch-articles button { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); width: 100%; min-height: 0; padding: 7px 8px; border: 0; border-bottom: 1px solid rgba(58, 37, 17, 0.22); border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: 400 16.5px/1.32 var(--font); text-align: start; cursor: pointer; }
+.mm-ch-articles button { display: grid; align-items: baseline; grid-template-columns: 3em minmax(0, 1fr); width: 100%; min-height: 0; padding: 7px 8px; border: 0; border-bottom: 1px solid rgba(58, 37, 17, 0.22); border-radius: 0; background: none; box-shadow: none; color: var(--ink); font: 400 16.5px/1.32 var(--font); text-align: start; cursor: pointer; }
 .mm-ch-articles i { font: 400 20px/1.1 "IM Fell English SC", var(--font-head); color: #8e1b12; text-align: end; padding-inline-end: 10px; }
 .mm-ch-articles b { font: 400 20px/1.15 "IM Fell English SC", var(--font-head); }
 .mm-ch-articles button:hover { background: rgba(142, 27, 18, 0.07); }

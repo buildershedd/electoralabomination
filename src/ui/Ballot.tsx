@@ -19,7 +19,7 @@ import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 import { RIB_ICON, RibbonAppMenu, RibbonView } from "./Ribbon.tsx";
 import { WinSection } from "./PopWindow.tsx";
-import { Tip } from "./Tip.tsx";
+import { Noted, Tip } from "./Tip.tsx";
 
 /** show one contest in tabbed layouts (the Redmond console tree picks them this way) */
 export function openBallotTab(id: string) {
@@ -102,18 +102,18 @@ export function Contest({ id, title, note, tip, children }: { id: string; title:
   );
 }
 
-export function Oval({ name, checked, onChange, label, desc, tip, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: ReactNode; tip?: string; type?: "radio" | "checkbox" }) {
-  // on a ribbon the description is the button's tooltip
-  const { mode } = useContext(BallotCtx);
+export function Oval({ name, checked, onChange, label, desc, tip, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: string; tip?: string; type?: "radio" | "checkbox" }) {
+  // what the option means is its note; Aero's ribbon has it as the button's tooltip, and under a House size
+  const ribbon = useContext(BallotCtx).mode === "ribbon";
   return (
-    <label className="opt" title={mode === "ribbon" ? (typeof desc === "string" ? desc : tip) : undefined}>
+    <Noted as="label" className="opt" title={ribbon ? (desc ?? tip) : undefined} tip={ribbon ? undefined : (desc ?? tip)}>
       <input type={type} name={name} checked={checked} onChange={onChange} />
       <span className="oval" aria-hidden="true" />
       <span className="opt-text">
-        <span className="opt-label"><Tip text={mode === "ribbon" ? undefined : tip}>{label}</Tip></span>
-        {desc && <span className="opt-desc">{desc}</span>}
+        <span className="opt-label">{label}</span>
+        {ribbon && desc && <span className="opt-desc">{desc}</span>}
       </span>
-    </label>
+    </Noted>
   );
 }
 

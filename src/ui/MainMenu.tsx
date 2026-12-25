@@ -28,6 +28,7 @@ import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu } from "./menus
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
+import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
 export const DISCORD = "https://discord.gg/9rtue9q8xJ";
@@ -237,15 +238,14 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <div className="mm-contest-q">{t("menu.choose")}</div>
             <div className="mm-rows" role="radiogroup" aria-label={t("menu.choose")}>
               {CHOICES.map((c) => (
-                <label key={c} className={`mm-row${sel === c ? " on" : ""}`}>
+                <Noted as="label" tip={descOf(c)} key={c} className={`mm-row${sel === c ? " on" : ""}`}>
                   <input type="radio" name="mm-map" checked={sel === c} onChange={choose(c)} />
                   <span className="oval" aria-hidden="true" />
                   {pic(c, { w: 150, h: 80 })}
                   <span className="mm-row-text">
                     <b>{nameOf(c)}</b>
-                    <span>{descOf(c)}</span>
                   </span>
-                </label>
+                </Noted>
               ))}
             </div>
             <div className="mm-paper-foot">
@@ -272,11 +272,10 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           </header>
           <div className="mm-cardgrid">
             {CHOICES.map((c) => (
-              <button key={c} type="button" className="mm-card" onClick={() => go(c)}>
+              <Noted tip={descOf(c)} key={c} className="mm-card" onClick={() => go(c)}>
                 {pic(c, { w: 300, h: 160 })}
                 <b>{nameOf(c)}</b>
-                <span>{descOf(c)}</span>
-              </button>
+              </Noted>
             ))}
           </div>
           <footer className="mm-foot">{links}{note}</footer>
@@ -295,20 +294,18 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <p className="mm-lead">{t("menu.choose")}</p>
           </header>
           <div className="mm-front">
-            <button type="button" className="mm-story mm-lead-story" onClick={() => go(lead)}>
+            <Noted tip={descOf(lead)} className="mm-story mm-lead-story" onClick={() => go(lead)}>
               {pic(lead, { w: 640, h: 330 })}
               <b>{nameOf(lead)}</b>
-              <span>{descOf(lead)}</span>
-            </button>
+            </Noted>
             <div className="mm-briefs">
               {CHOICES.filter((c) => c !== lead).map((c) => (
-                <button key={c} type="button" className="mm-story" onClick={() => go(c)}>
+                <Noted tip={descOf(c)} key={c} className="mm-story" onClick={() => go(c)}>
                   {pic(c, { w: 200, h: 110 })}
                   <span className="mm-story-text">
                     <b>{nameOf(c)}</b>
-                    <span>{descOf(c)}</span>
                   </span>
-                </button>
+                </Noted>
               ))}
             </div>
           </div>
@@ -405,10 +402,10 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                   </div>
                   <div className="mm-bs-grid mm-bs-elections">
                     {elections.filter((e) => match(e, eq)).map((e) => (
-                      <button key={e.key} type="button" className="mm-bs-tpl" title={e.sub} onClick={() => startElection(e)}>
+                      <Noted tip={e.sub} key={e.key} className="mm-bs-tpl" onClick={() => startElection(e)}>
                         {epic(e, 104, 68)}
                         <span>{e.title}</span>
-                      </button>
+                      </Noted>
                     ))}
                   </div>
                 </section>
@@ -442,11 +439,10 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <ul className="mm-s16-recent">
               {CHOICES.map((c) => (
                 <li key={c}>
-                  <button type="button" onClick={() => go(c)}>
+                  <Noted tip={descOf(c)} onClick={() => go(c)}>
                     <span className="mm-s16-ico">{ICON.page}</span>
                     <b>{nameOf(c)}</b>
-                    <span>{descOf(c)}</span>
-                  </button>
+                  </Noted>
                 </li>
               ))}
             </ul>
@@ -477,10 +473,10 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <h2 className="mm-s16-h">{t("eg.button")}</h2>
             <div className="mm-s16-grid">
               {elections.filter((e) => match(e, query)).map((e) => (
-                <button key={e.key} type="button" className="mm-s16-tpl" title={e.sub} onClick={() => startElection(e)}>
+                <Noted tip={e.sub} key={e.key} className="mm-s16-tpl" onClick={() => startElection(e)}>
                   <span className="mm-s16-thumb">{epic(e, 116, 150)}</span>
                   <span className="mm-s16-cap">{e.title}</span>
-                </button>
+                </Noted>
               ))}
             </div>
             {!shownC.length && !anyE && (
@@ -550,10 +546,10 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 <h2 className="mm-365-h">{t("eg.button")}</h2>
                 <div className="mm-365-grid">
                   {elections.map((e) => (
-                    <button key={e.key} type="button" className="mm-365-card" title={e.sub} onClick={() => startElection(e)}>
+                    <Noted tip={e.sub} key={e.key} className="mm-365-card" onClick={() => startElection(e)}>
                       <span className="mm-365-thumb">{epic(e, 150, 96)}</span>
                       <span className="mm-365-cap">{e.title}</span>
-                    </button>
+                    </Noted>
                   ))}
                 </div>
               </>
@@ -666,21 +662,19 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <h2>{t("ms.maps")}</h2>
             <div className="mm-kde-cards">
               {shownC.map((c) => (
-                <button key={c} type="button" className={`mm-kde-card${sel === c ? " on" : ""}`} onClick={() => go(c)}>
+                <Noted tip={descOf(c)} key={c} className={`mm-kde-card${sel === c ? " on" : ""}`} onClick={() => go(c)}>
                   {pic(c, { w: 240, h: 130 })}
                   <b>{nameOf(c)}</b>
-                  <span>{descOf(c)}</span>
-                </button>
+                </Noted>
               ))}
             </div>
             <h2>{t("eg.button")}</h2>
             <div className="mm-kde-cards">
               {shownE.map((e) => (
-                <button key={e.key} type="button" className="mm-kde-card" onClick={() => startElection(e)}>
+                <Noted tip={e.sub} key={e.key} className="mm-kde-card" onClick={() => startElection(e)}>
                   {epic(e, 240, 130)}
                   <b>{e.title}</b>
-                  <span>{e.sub}</span>
-                </button>
+                </Noted>
               ))}
             </div>
             {!shownC.length && !shownE.length && <p className="mm-kde-none">{t("ms.noneHint")}</p>}
@@ -733,13 +727,12 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <p className="mm-lead">{t("menu.choose")}</p>
           <div className="mm-cards">
             {CHOICES.map((c) => (
-              <button key={c} type="button" className="mm-mcard" onClick={() => go(c)}>
+              <Noted tip={descOf(c)} key={c} className="mm-mcard" onClick={() => go(c)}>
                 {pic(c, { w: 520, h: 220 })}
                 <div className="mm-mcard-text">
                   <b>{nameOf(c)}</b>
-                  <span>{descOf(c)}</span>
                 </div>
-              </button>
+              </Noted>
             ))}
           </div>
           <footer className="mm-foot">{links}{note}</footer>
@@ -779,9 +772,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <p className="mm-lead">{t("menu.choose")}</p>
           <ol className="mm-textmenu" role="listbox" aria-label={t("menu.choose")}>
             {CHOICES.map((c, i) => (
-              <li key={c} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
-                <span className="mm-key">[{i + 1}]</span> <b>{nameOf(c)}</b> <span className="mm-dim">— {descOf(c)}</span>
-              </li>
+              <Noted as="li" tip={descOf(c)} key={c} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
+                <span className="mm-key">[{i + 1}]</span> <b>{nameOf(c)}</b>
+              </Noted>
             ))}
           </ol>
           <div className="mm-term-pic">{pic(sel, { w: 360, h: 190, ink: th.c.ink, sea: th.c.bg, land: th.c.line })}</div>
@@ -893,14 +886,13 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           </header>
           <div className="mm-sheets">
             {CHOICES.map((c, i) => (
-              <button key={c} type="button" className="mm-sheet" onClick={() => go(c)}>
+              <Noted tip={descOf(c)} key={c} className="mm-sheet" onClick={() => go(c)}>
                 {pic(c, { w: 260, h: 150, ink: th.c.ink, sea: "transparent", land: "rgba(255,255,255,0.07)", outline: true })}
                 <span className="mm-titleblock">
                   <b>{nameOf(c)}</b>
-                  <span>{descOf(c)}</span>
                   <i>{String(i + 1).padStart(2, "0")} / {String(CHOICES.length).padStart(2, "0")}</i>
                 </span>
-              </button>
+              </Noted>
             ))}
           </div>
           <footer className="mm-foot">{links}{note}</footer>
@@ -925,10 +917,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <ul className="mm-biglist">
             {CHOICES.map((c) => (
               <li key={c}>
-                <button type="button" onClick={() => go(c)}>
+                <Noted tip={descOf(c)} onClick={() => go(c)}>
                   <b>{nameOf(c)}</b>
-                  <span>{descOf(c)}</span>
-                </button>
+                </Noted>
               </li>
             ))}
           </ul>

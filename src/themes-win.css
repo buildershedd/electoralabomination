@@ -29,7 +29,6 @@
 :root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opt { min-height: 26px; padding: 3px 4px; border: 1px solid transparent; border-radius: var(--w-opt-r, 0); }
 :root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opt:hover { background: var(--w-opt-hover, transparent); }
 :root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opt-label { font-size: var(--w-text, 13px); font-weight: 400; }
-:root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opt-desc { font-size: calc(var(--w-text, 13px) - 1px); color: var(--ink-2); }
 :root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opts .opt input[type="radio"] + .oval { width: var(--w-radio); height: var(--w-radio); margin-top: 2px; border: var(--w-radio-bd); border-radius: 50%; background: var(--w-radio-bg); box-shadow: var(--w-radio-sh, none); }
 :root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opts .opt input[type="radio"]:checked + .oval { background: var(--w-radio-on); border: var(--w-radio-on-bd, var(--w-radio-bd)); }
 :root:is([data-theme="redmond"], [data-theme="aqua"], [data-family="fluent"]) .opt input[type="checkbox"] + .oval { width: var(--w-radio); height: var(--w-radio); margin-top: 2px; border: var(--w-radio-bd); border-radius: var(--w-check-r); background: var(--w-radio-bg); box-shadow: var(--w-radio-sh, none); }

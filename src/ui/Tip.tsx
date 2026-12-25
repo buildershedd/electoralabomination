@@ -1,7 +1,7 @@
 // A note that isn't needed to use the page. It stays out of sight until the pointer has rested on the text it
 // explains for two seconds, or a finger has been held on it (a phone has no hover, so title="" would lose it).
 // Screen readers get it as the text's description.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 const HOVER = 2000;
@@ -110,4 +110,10 @@ export function Tip({ text, children }: { text?: string; children: ReactNode }) 
       {tip.note}
     </span>
   );
+}
+
+/** a whole button, option or list row with a note: what a second line under its name used to say */
+export function Noted({ as = "button", tip: text, className, children, ...rest }: { as?: "button" | "label" | "li"; tip?: string; className?: string; children: ReactNode; [prop: string]: unknown }) {
+  const tip = useTip(text);
+  return createElement(as, { ...(as === "button" ? { type: "button" } : {}), ...rest, ...tip.props, className: text ? `${className ?? ""} noted`.trim() : className }, children, tip.note);
 }

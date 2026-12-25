@@ -8,6 +8,7 @@ import { t } from "../i18n/core.ts";
 import type { ElectionEntry } from "./ElectionGallery.tsx";
 import { Logo } from "./Logo.tsx";
 import type { MiniMap } from "./MiniMap.tsx";
+import { Noted } from "./Tip.tsx";
 
 type Pic = Partial<Parameters<typeof MiniMap>[0]>;
 export interface MenuParts<C extends string> {
@@ -179,10 +180,10 @@ export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf
         <ol className="mm-ch-articles" role="listbox" aria-label={t("menu.choose")}>
           {choices.map((c, i) => (
             <li key={c}>
-              <button type="button" role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
+              <Noted tip={descOf(c)} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
                 <i aria-hidden="true">{ROMAN[i]}.</i>
-                <span><b>{nameOf(c)}</b> {descOf(c)}.</span>
-              </button>
+                <b>{nameOf(c)}</b>
+              </Noted>
             </li>
           ))}
         </ol>
@@ -283,10 +284,10 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
               <ul>
                 {elections.slice(0, 9).map((e) => (
                   <li key={e.key}>
-                    <button type="button" title={e.sub} onClick={() => startElection(e)}>
+                    <Noted tip={e.sub} onClick={() => startElection(e)}>
                       {epic(e, 54, 34)}
                       <span className="mm-link">{e.title}</span>
-                    </button>
+                    </Noted>
                   </li>
                 ))}
               </ul>

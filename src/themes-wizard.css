@@ -82,7 +82,7 @@
 .wiz-choices { margin: 4px 0; padding: 8px 12px 10px; border: 1px solid var(--line); }
 .wiz-choice { display: flex; align-items: flex-start; gap: 8px; margin: 5px 0; cursor: default; }
 .wiz-choice span { display: flex; flex-direction: column; min-width: 0; }
-.wiz-choice small, .wiz-note, .wiz-rev dt, .wiz-major { color: var(--ink-2); }
+.wiz-note, .wiz-rev dt, .wiz-major { color: var(--ink-2); }
 .wiz-field { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .wiz-field select { max-width: 100%; }
 .wiz :is(input[type="text"], input:not([type]), select) { min-height: 30px; border: 1px solid var(--line); background-color: var(--bg); color: var(--ink); font: inherit; }
@@ -184,7 +184,7 @@
 .wk-aero .wiz-body { padding: 8px 38px 14px; }
 .wk-aero .wiz-welcome-body { padding: 14px 38px; }
 .wk-aero .wiz-subhead { color: #003399; font: 400 13px/1.35 var(--font); }
-.wk-aero :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: #5a6270; }
+.wk-aero :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: #5a6270; }
 .wk-aero .wiz-choices { margin: 6px 0; padding: 2px 0; border: 0; }
 .wk-aero .wiz-choice { padding: 4px 6px; border: 1px solid transparent; border-radius: 3px; }
 .wk-aero .wiz-choice:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
@@ -243,7 +243,7 @@
 .wk-win97 .wiz-body { padding: 10px 20px 8px 30px; background: #d4d0c8; }
 .wk-win97 .wiz-choices { margin: 6px 0; padding: 4px 10px 8px; border: 0; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, 1px 1px 0 #fff, inset 2px 2px #d4d0c8; }
 .wk-win97 .wiz-subhead { margin: 10px 0 4px; font: 700 11px/1.3 var(--font); }
-.wk-win97 :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: #404040; }
+.wk-win97 :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: #404040; }
 /* the buttons below an etched line: < Back and Next > together, then Cancel */
 .wk-win97 .wiz-cmd { justify-content: flex-end; gap: 0; padding: 9px 4px 6px; border: 0; background: #d4d0c8; box-shadow: inset 0 1px 0 #808080, inset 0 2px 0 #fff; }
 .wk-win97 .wiz-prev { order: 0; margin: 0; visibility: visible; }
@@ -290,7 +290,7 @@
 .wk-metro .wiz-head p, .wk-metro .wiz-welcome-body p { color: #fff; font-size: 18px; line-height: 1.45; }
 .wk-metro .wiz-welcome-body, .wk-metro .wiz-body { overflow: visible; padding: 0 0 24px; }
 .wiz-back.wk-metro .wiz .wiz-subhead { color: #fff; font: 400 20px/1.3 var(--font); }
-.wk-metro :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: rgba(255, 255, 255, 0.78); }
+.wk-metro :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: rgba(255, 255, 255, 0.78); }
 .wk-metro .wiz-choices { padding: 0; border: 0; }
 .wk-metro .wiz-choice { margin: 12px 0; font-size: 16px; }
 .wiz-back.wk-metro .wiz input[type="radio"], .wiz-back.wk-metro .wiz input[type="checkbox"] { border-color: #fff; background: transparent; }
@@ -403,7 +403,7 @@
 }
 .wk-aqua .wiz-welcome-body { margin-top: 0; }
 .wk-aqua .wiz-subhead { font: 700 13px/1.4 var(--font); }
-.wk-aqua :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: #555; }
+.wk-aqua :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: #555; }
 .wk-aqua .wiz-choices { padding: 0; border: 0; }
 .wk-aqua .wiz-cmd { justify-content: flex-end; gap: 12px; padding: 14px 20px 16px; background: none; border: 0; }
 .wk-aqua .wiz-prev { order: 0; margin: 0; visibility: visible; }
@@ -469,7 +469,6 @@
 .wk-glass .wiz-choice + .wiz-choice::before { content: ""; position: absolute; top: 0; inset-inline: 20px 0; border-top: 0.5px solid color-mix(in srgb, var(--ink) 22%, transparent); }
 .wk-glass .wiz-choice:active { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .wk-glass .wiz-choice span { flex: 1; }
-.wk-glass .wiz-choice small { font-size: 13px; line-height: 18px; }
 .wiz-back.wk-glass .wiz input[type="radio"] {
   order: 2; width: 22px; height: 22px; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none;
 }
@@ -514,7 +513,7 @@
 .wk-adwaita .wiz-choice { align-items: center; gap: 12px; margin: 0; padding: 12px 14px; min-height: 50px; }
 .wk-adwaita .wiz-choice + .wiz-choice { box-shadow: inset 0 1px var(--adw-shade, rgba(0, 0, 6, 0.12)); }
 .wk-adwaita .wiz-choice:hover { background-color: color-mix(in srgb, currentColor 4%, transparent); }
-.wk-adwaita :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: var(--adw-dim, var(--ink-2)); }
+.wk-adwaita :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: var(--adw-dim, var(--ink-2)); }
 /* the header bar's buttons: Cancel at the start; Back and the suggested Next at the end */
 .wk-adwaita .wiz-cmd { position: absolute; top: 0; inset-inline: 0; height: 47px; padding: 0 6px; gap: 6px; background: none; border: 0; box-shadow: inset 0 -1px var(--adw-shade, rgba(0, 0, 6, 0.12)); pointer-events: none; }
 .wk-adwaita .wiz-cmd > * { pointer-events: auto; }
@@ -556,7 +555,7 @@
 .wk-material .wiz-choices { padding: 0; border: 0; }
 .wk-material .wiz-choice { position: relative; align-items: center; gap: 16px; margin: 0 -12px; padding: 10px 12px; min-height: 56px; border-radius: 12px; }
 .wk-material .wiz-choice:hover { background: color-mix(in srgb, var(--md-on-surface, var(--ink)) 8%, transparent); }
-.wk-material :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: var(--md-on-variant, var(--ink-2)); }
+.wk-material :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: var(--md-on-variant, var(--ink-2)); }
 .wk-material .wiz-cmd { gap: 8px; padding: 16px 24px 24px; background: none; border: 0; }
 .wk-material .wiz-cancel { order: 0; margin-inline-end: auto; }
 .wk-material .wiz-prev { order: 1; margin: 0; }
@@ -592,8 +591,7 @@
 .wk-dos .wiz-choices { margin: 0 0 24px; padding: 0 0 0 4ch; border: 0; }
 .wk-dos .wiz-choice { margin: 0; padding: 0 1ch; }
 .wk-dos .wiz-choice:has(input:checked) { background: #aaaaaa; color: #000; }
-.wk-dos .wiz-choice:has(input:checked) small { color: #000; }
-.wk-dos :is(.wiz-choice small, .wiz-note, .wiz-major, .wiz-rev dt) { color: #aaaaaa; }
+.wk-dos :is(.wiz-note, .wiz-major, .wiz-rev dt) { color: #aaaaaa; }
 .wiz-back.wk-dos .wiz input[type="radio"], .wiz-back.wk-dos .wiz input[type="checkbox"] { width: 16px; height: 16px; margin-top: 4px; border: 2px solid currentColor; border-radius: 0; background: transparent; }
 .wiz-back.wk-dos .wiz input[type="radio"]:checked, .wiz-back.wk-dos .wiz input[type="checkbox"]:checked { background: currentColor; box-shadow: inset 0 0 0 3px #aaaaaa; }
 .wiz-back.wk-dos .wiz :is(select, input[type="text"], input:not([type])) { min-height: 24px; border: 0; border-radius: 0; background-color: #00aaaa; color: #000; font: inherit; }

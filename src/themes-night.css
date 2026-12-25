@@ -130,9 +130,8 @@
 /* the two ways to watch: promo plates */
 :root[data-theme="night"] .results.top > .extras-row { align-items: stretch; gap: 12px; }
 :root[data-theme="night"] .results.top > .extras-row > :not(.night-entry, .live-entry) { align-self: center; }
-:root[data-theme="night"] .results.top :is(.night-entry, .live-entry) { flex: 1 1 380px; flex-wrap: nowrap; align-items: stretch; gap: 0; overflow: hidden; border: 1px solid var(--nt-edge); border-radius: 3px; background: linear-gradient(90deg, #14215f, #0b123c); }
-:root[data-theme="night"] .results.top :is(.night-entry, .live-entry) .night-note { align-self: center; padding: 10px 16px; }
-:root[data-theme="night"] .results.top :is(.night-btn, .live-btn) { flex: 0 0 auto; width: 188px; min-height: 66px; border: 0; border-radius: 0; color: #fff; font: 700 18px/1.15 var(--font-head); letter-spacing: 0.02em; text-transform: uppercase; white-space: normal; }
+:root[data-theme="night"] .results.top :is(.night-entry, .live-entry) { flex: 1 1 240px; flex-wrap: nowrap; align-items: stretch; gap: 0; overflow: hidden; border: 1px solid var(--nt-edge); border-radius: 3px; background: linear-gradient(90deg, #14215f, #0b123c); }
+:root[data-theme="night"] .results.top :is(.night-btn, .live-btn) { flex: 1; justify-content: center; min-height: 66px; border: 0; border-radius: 0; color: #fff; font: 700 18px/1.15 var(--font-head); letter-spacing: 0.02em; text-transform: uppercase; white-space: normal; }
 :root[data-theme="night"] .night-btn { border: 0; border-radius: 3px; background: linear-gradient(115deg, #2f46ff, #9a2ad4 55%, #e10600); }
 :root[data-theme="night"] .night-dot { flex: none; }
 :root[data-theme="night"] .results.top .live-btn { background: #26377f; }
@@ -257,7 +256,7 @@
   :root[data-theme="night"] .page-card .rtable { font-size: 14px; }
   :root[data-theme="night"] .page-card .rtable :is(th, td) { padding-inline: 4px; }
   :root[data-theme="night"] .tcard { padding-inline: 12px; }
-  :root[data-theme="night"] .results.top :is(.night-btn, .live-btn) { width: 132px; font-size: 16px; }
+  :root[data-theme="night"] .results.top :is(.night-btn, .live-btn) { min-height: 52px; font-size: 16px; }
   /* the map's controls in one row that slides, not three */
   :root[data-theme="night"] .map-tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   :root[data-theme="night"] .map-tools > * { flex: none; }

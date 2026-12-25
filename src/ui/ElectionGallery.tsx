@@ -16,6 +16,7 @@ import { update } from "../state/store.ts";
 import { chooseElection, chooseRegion } from "./Ballot.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { applyPartyTemplate } from "./Parties.tsx";
+import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
 
@@ -133,9 +134,9 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
         <div className="eg-pop" role="dialog" aria-label={t("eg.button")}>
           <div className="eg-grid">
             {list.map((e) => (
-              <button
+              <Noted
                 key={e.key}
-                type="button"
+                tip={e.sub}
                 className={`eg-card${cur === e ? " on" : ""}`}
                 aria-pressed={cur === e}
                 onClick={() => {
@@ -145,8 +146,7 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
               >
                 <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} w={168} h={100} />
                 <b>{e.title}</b>
-                <span>{e.sub}</span>
-              </button>
+              </Noted>
             ))}
           </div>
           {cur && (

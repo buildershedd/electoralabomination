@@ -199,10 +199,9 @@
 :root[data-theme="terminal"] .opt { min-height: 0; padding: 0 1ch; gap: 1ch; }
 :root[data-theme="terminal"] .opt:hover { background: #000055; }
 :root[data-theme="terminal"] .opt:has(input:checked) { background: var(--tty-cyan); }
-:root[data-theme="terminal"] .opt:has(input:checked) :is(.opt-label, .opt-desc, .oval) { color: #000; }
+:root[data-theme="terminal"] .opt:has(input:checked) :is(.opt-label, .oval) { color: #000; }
 :root[data-theme="terminal"] .opt:has(input:focus-visible) { background: var(--tty-yellow); outline: 0; }
-:root[data-theme="terminal"] .opt:has(input:focus-visible) :is(.opt-label, .opt-desc, .oval) { color: #000; }
-:root[data-theme="terminal"] .opt-desc { color: var(--tty-gray); }
+:root[data-theme="terminal"] .opt:has(input:focus-visible) :is(.opt-label, .oval) { color: #000; }
 :root[data-theme="terminal"] .oval { width: auto; height: auto; border: 0; background: none !important; margin-top: 0; color: #fff; }
 :root[data-theme="terminal"] .oval::before { content: "( )"; white-space: pre; }
 :root[data-theme="terminal"] input:checked + .oval::before { content: "(*)"; }
@@ -327,7 +326,7 @@
 :root[data-theme="civics"] .contest-head { background: linear-gradient(transparent 52%, rgba(255, 128, 170, 0.45) 52% 90%, transparent 90%); color: var(--ink); width: auto; margin: 8px 12px 0; padding: 0 4px; font-family: var(--font-head); font-weight: 400; font-size: 17px; }
 :root[data-theme="civics"] .oval { border-radius: 52% 46% 55% 44% / 50% 58% 42% 50%; border-width: 2px; }
 :root[data-theme="civics"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .btn, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .mm-prefs select, .dlist-head select) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
-:root[data-theme="civics"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .dl-shares, .cl-where) { font-size: 15.5px; }
+:root[data-theme="civics"] :is(.sub-note, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .dl-shares, .cl-where) { font-size: 15.5px; }
 @media (min-width: 1000px) {
   :root[data-theme="civics"] .layout { grid-template-columns: minmax(0, 1fr) clamp(320px, 22vw, 380px); gap: 36px; }
   :root[data-theme="civics"] .ballot { grid-column: 2; transform: rotate(0.6deg); }
@@ -339,7 +338,7 @@
 :root[data-theme="contrast"] :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
 :root[data-theme="contrast"] .masthead { border-bottom: 4px solid var(--rule); }
 :root[data-theme="contrast"] .masthead p, :root[data-theme="contrast"] .display label { font-size: 17px; }
-:root[data-theme="contrast"] :is(.sub-note, .opt-desc, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .sp-table thead th, .canvass thead th, .dl-shares, .cl-where, .ladder-axis, .tip, .tip-axes, .tip-hint, .hemi figcaption, .ballot-hint, .seatbar-maj, .seatbar-labels, .map-note, .axis-ends, .ed-row label, .ed-label) { font-size: 16px; }
+:root[data-theme="contrast"] :is(.sub-note, .contest-note, .map-key, .figs dt, .fig-note, .tally thead th, .sp-table thead th, .canvass thead th, .dl-shares, .cl-where, .ladder-axis, .tip, .tip-axes, .tip-hint, .hemi figcaption, .ballot-hint, .seatbar-maj, .seatbar-labels, .map-note, .axis-ends, .ed-row label, .ed-label) { font-size: 16px; }
 :root[data-theme="contrast"] :is(.seg button, .chip, .ballot-foot button, .ed-actions button, .hemi-tools button, .btn, .map-mode .back, .zoom-btns button, .close, .add-party, .more, .step, .display select, .mm-prefs select, .dlist-head select) { border-width: 2px; border-color: var(--ink); font-size: 16px; }
 :root[data-theme="contrast"] .seg button[aria-checked="true"], :root[data-theme="contrast"] .chip[aria-pressed="true"] { background: var(--focus); border-color: var(--focus); color: #000; }
 :root[data-theme="contrast"] .linkish, :root[data-theme="contrast"] .closest .cl-name { text-decoration: underline; text-decoration-color: var(--ink); }
@@ -393,7 +392,6 @@
 :root[data-theme="night"] :is(.opts, .sub) .opt { margin: 4px 0; padding: 9px 12px; border: 1px solid rgba(190, 205, 255, 0.22); border-radius: 10px; background: rgba(255, 255, 255, 0.03); }
 :root[data-theme="night"] :is(.opts, .sub) .opt .oval { display: none; }
 :root[data-theme="night"] :is(.opts, .sub) .opt:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--bg); box-shadow: 0 0 22px -4px rgba(125, 211, 252, 0.6); }
-:root[data-theme="night"] :is(.opts, .sub) .opt:has(input:checked) .opt-desc { color: #3a4a74; }
 :root[data-theme="night"] .opts.two { column-gap: 8px; }
 :root[data-theme="night"] .opts { padding-top: 8px; }
 
@@ -440,7 +438,6 @@
 :root[data-theme="nyt"] :is(.opts, .sub) .opt { flex: 0 1 220px; min-height: 0; padding: 8px 12px; border: 1px solid #c7c7c7; border-radius: 3px; background: #fff; }
 :root[data-theme="nyt"] :is(.opts, .sub) .opt .oval { display: none; }
 :root[data-theme="nyt"] :is(.opts, .sub) .opt:has(input:checked) { background: #121212; border-color: #121212; color: #fff; }
-:root[data-theme="nyt"] :is(.opts, .sub) .opt:has(input:checked) .opt-desc { color: #d6d6d6; }
 :root[data-theme="nyt"] .opt-label { font-weight: 600; }
 :root[data-theme="nyt"] .sub { margin: 8px 0 0; }
 :root[data-theme="nyt"] .parties, :root[data-theme="nyt"] .tickets { padding-inline: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 24px; }
@@ -553,7 +550,6 @@
 :root[data-theme="ddhq"] :is(.opts, .sub) .opt { flex-direction: row-reverse; justify-content: space-between; gap: 10px; min-height: 0; padding: 8px 8px; border-radius: 6px; }
 :root[data-theme="ddhq"] :is(.opts, .sub) .opt:hover { background: var(--hover); }
 :root[data-theme="ddhq"] :is(.opts, .sub) .opt .opt-label { font-size: 13px; font-weight: 600; }
-:root[data-theme="ddhq"] :is(.opts, .sub) .opt .opt-desc { font-size: 11.5px; }
 :root[data-theme="ddhq"] :is(.opts, .sub) .opt .oval { width: 16px; height: 16px; border: 1.5px solid #585b63; border-radius: 50%; margin-top: 2px; }
 :root[data-theme="ddhq"] :is(.opts, .sub) .opt input:checked + .oval { background: var(--dm-yellow); border-color: var(--dm-yellow); box-shadow: inset 0 0 0 3px var(--ballot); }
 :root[data-theme="ddhq"] :is(.opts, .sub) .opt:has(input:checked) { background: var(--selected); }
@@ -590,7 +586,6 @@
 :root[data-theme="broadsheet"] :is(.opts, .sub) .opt .opt-text { order: 1; flex: 0 1 auto; }
 :root[data-theme="broadsheet"] :is(.opts, .sub) .opt:has(input:checked) .opt-label { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 :root[data-theme="broadsheet"] :is(.opts, .sub) .opt .opt-label { font-weight: 400; }
-:root[data-theme="broadsheet"] .opt-desc { font-style: italic; }
 
 /* ---------- Blueprint: sheet tabs and tick boxes ---------- */
 :root[data-theme="blueprint"] .ballot-tabs { border-bottom: 1px solid var(--ink-2); gap: 0; padding: 10px 10px 0; }
@@ -608,7 +603,6 @@
 /* ---------- High contrast: big bordered rows ---------- */
 :root[data-theme="contrast"] :is(.opts, .sub) .opt { margin: 6px 0; padding: 12px; border: 2px solid var(--ink); }
 :root[data-theme="contrast"] :is(.opts, .sub) .opt:has(input:checked) { background: var(--focus); border-color: var(--focus); color: #000; }
-:root[data-theme="contrast"] :is(.opts, .sub) .opt:has(input:checked) .opt-desc { color: #000; }
 :root[data-theme="contrast"] :is(.opts, .sub) .opt:has(input:checked) .oval { border-color: #000; background: #000; }
 :root[data-theme="contrast"] .opts.two { column-gap: 10px; }
 
@@ -803,7 +797,7 @@
 :root[data-theme="encyclopedia"] .contest-head { float: none; display: block; box-sizing: border-box; width: calc(100% - 12px); margin: 6px 6px 0; padding: 3px 8px; background: #eaecf0; color: #202122; text-align: center; font: 700 14.5px/1.35 var(--font); }
 :root[data-theme="encyclopedia"] .oval { border-width: 1px; border-color: #72777d; width: 16px; height: 16px; border-radius: 2px; background: #fff; }
 :root[data-theme="encyclopedia"] .opt input:checked + .oval { background: #3366cc; border-color: #3366cc; box-shadow: inset 0 0 0 3px #fff; }
-:root[data-theme="encyclopedia"] :is(.sub-note, .opt-desc, .contest-note) { color: #54595d; }
+:root[data-theme="encyclopedia"] :is(.sub-note, .contest-note) { color: #54595d; }
 /* candidate cards like an infobox's columns */
 :root[data-theme="encyclopedia"] .tcard { border: 1px solid #a2a9b1; border-radius: 0; background: #f8f9fa; }
 :root[data-theme="encyclopedia"] .tcard-win { background: #3366cc; }
@@ -938,14 +932,11 @@
 :root[data-family="v1"] .ballot .opts > .opt:hover { background: var(--hover); }
 :root[data-family="v1"] .ballot .opts > .opt .oval { display: none; }
 :root[data-family="v1"] .ballot .opts > .opt .opt-label { display: block; font: 500 14px/1.25 var(--font); }
-:root[data-family="v1"] .ballot .opts > .opt .opt-desc { display: block; margin-top: 2px; color: var(--v1-muted); font: 400 10px/1.3 var(--font); letter-spacing: 0.05em; text-transform: uppercase; }
 :root[data-family="v1"] .ballot .opts > .opt:has(input:checked) { background: var(--ink); color: var(--bg); box-shadow: 0 1px 2px rgba(21, 28, 40, 0.18); }
-:root[data-family="v1"] .ballot .opts > .opt:has(input:checked) .opt-desc { color: color-mix(in srgb, var(--bg) 70%, transparent); }
 :root[data-family="v1"] .ballot .opts > .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 /* a yes/no setting: a switch */
 :root[data-family="v1"] .ballot .opt:has(> input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; text-align: start; }
 :root[data-family="v1"] .ballot .opts > .opt:has(> input[type="checkbox"]) { background: transparent; color: var(--ink); box-shadow: none; }
-:root[data-family="v1"] .ballot .opts > .opt:has(> input[type="checkbox"]) .opt-desc { color: var(--v1-muted); text-transform: none; letter-spacing: 0; font-size: 12px; }
 :root[data-family="v1"] .ballot .opt > input[type="checkbox"] {
   position: static; order: 2; flex: none; width: 44px; height: 24px; margin: 0 0 0 auto; opacity: 1; pointer-events: auto; appearance: none;
   border-radius: 999px; background: var(--v1-border); transition: background 0.15s; cursor: pointer;

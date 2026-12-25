@@ -18,6 +18,7 @@ import { getState, update } from "../state/store.ts";
 import { useTheme } from "../state/prefs.ts";
 import { compareNames, localParty, placeName, signed, t, type Key } from "../i18n/core.ts";
 import { fmt, pct } from "./util.ts";
+import { Noted } from "./Tip.tsx";
 
 const SYSTEMS: Record<Chamber, System[]> = {
   house: ["fptp", "pr", "mmp", "parallel", "wta"],
@@ -319,13 +320,12 @@ function Wizard({ onClose }: { onClose: () => void }) {
     body = (
       <div className="wiz-choices" role="radiogroup" aria-label={t("wiz.chamberHead")}>
         {(["house", "senate", "president"] as const).map((c) => (
-          <label key={c} className="wiz-choice">
+          <Noted as="label" key={c} className="wiz-choice" tip={c === "senate" ? t("chamber.senateDesc", { n: senateSize({ decade: d.decade === "2020" ? undefined : d.decade, expanded: d.expanded }) }) : undefined}>
             <input type="radio" name="wiz-chamber" checked={d.chamber === c} onChange={() => setD((cur) => ({ ...cur, chamber: c, system: SYSTEMS[c].includes(cur.system) ? cur.system : SYSTEMS[c][0] }))} />
             <span>
               {t(`chamber.${c}`)}
-              {c === "senate" && <small>{t("chamber.senateDesc", { n: senateSize({ decade: d.decade === "2020" ? undefined : d.decade, expanded: d.expanded }) })}</small>}
             </span>
-          </label>
+          </Noted>
         ))}
       </div>
     );
@@ -358,13 +358,12 @@ function Wizard({ onClose }: { onClose: () => void }) {
       <>
         <div className="wiz-choices" role="radiogroup" aria-label={t("wiz.systemHead")}>
           {SYSTEMS[d.chamber].map((x) => (
-            <label key={x} className="wiz-choice">
+            <Noted as="label" key={x} className="wiz-choice" tip={t(`sys.${d.chamber}.${x}.d` as Key)}>
               <input type="radio" name="wiz-system" checked={d.system === x} onChange={() => setD((cur) => ({ ...cur, system: x }))} />
               <span>
                 {t(`sys.${d.chamber}.${x}` as Key)}
-                <small>{t(`sys.${d.chamber}.${x}.d` as Key)}</small>
               </span>
-            </label>
+            </Noted>
           ))}
         </div>
         {d.chamber === "president" && d.system === "wta" && (
@@ -398,13 +397,12 @@ function Wizard({ onClose }: { onClose: () => void }) {
     body = (
       <div className="wiz-choices" role="radiogroup" aria-label={t("wiz.sizeHead")}>
         {sizePresets(mapOf(d, s0), d.decade, null, d.template).map((p) => (
-          <label key={p.desc} className="wiz-choice">
+          <Noted as="label" key={p.desc} className="wiz-choice" tip={t(p.desc as Key)}>
             <input type="radio" name="wiz-size" checked={d.houseSize === p.n} onChange={() => setD((cur) => ({ ...cur, houseSize: p.n }))} />
             <span>
               {fmt(p.n)}
-              <small>{t(p.desc as Key)}</small>
             </span>
-          </label>
+          </Noted>
         ))}
       </div>
     );
@@ -417,15 +415,14 @@ function Wizard({ onClose }: { onClose: () => void }) {
           }} />
           <span>{t("wiz.places50")}</span>
         </label>
-        <label className="wiz-choice">
+        <Noted as="label" className="wiz-choice" tip={t("places.expanded.d")}>
           <input type="radio" name="wiz-places" checked={d.expanded} onChange={() => {
             setD((cur) => ({ ...cur, expanded: true, houseSize: carryPreset(cur.houseSize, cur.expanded, true, cur.decade, cur.decade) }));
           }} />
           <span>
             {t("wiz.placesExp")}
-            <small>{t("places.expanded.d")}</small>
           </span>
-        </label>
+        </Noted>
       </div>
     );
   else if (step === "base")
@@ -507,14 +504,14 @@ function Wizard({ onClose }: { onClose: () => void }) {
     body = (
       <>
         <div className="wiz-choices" role="radiogroup" aria-label={t("iss.q")}>
-          <label className="wiz-choice">
+          <Noted as="label" className="wiz-choice" tip={t("iss.simpleD")}>
             <input type="radio" name="wiz-model" checked={!d.advanced} onChange={() => setD((cur) => ({ ...cur, advanced: false }))} />
-            <span>{t("iss.simple")}<small>{t("iss.simpleD")}</small></span>
-          </label>
-          <label className="wiz-choice">
+            <span>{t("iss.simple")}</span>
+          </Noted>
+          <Noted as="label" className="wiz-choice" tip={t("iss.advancedD")}>
             <input type="radio" name="wiz-model" checked={d.advanced} onChange={() => setD((cur) => ({ ...cur, advanced: true }))} />
-            <span>{t("iss.advanced")}<small>{t("iss.advancedD")}</small></span>
-          </label>
+            <span>{t("iss.advanced")}</span>
+          </Noted>
         </div>
         {d.advanced && (
           <>

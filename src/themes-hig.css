@@ -188,7 +188,6 @@
 :root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn::before { content: "➜"; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 13px; background: radial-gradient(circle at 50% 30%, #9ae27a, #2f9a1d 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.35); }
 :root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn .night-dot { display: none; }
 :root:is([data-theme="aero"], [data-theme="view"]) .extras-row { background: rgba(255, 255, 255, 0.92); border-radius: 4px; padding: 6px 10px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.3); }
-:root:is([data-theme="aero"], [data-theme="view"]) .extras-row .night-note { color: #5a6270; text-shadow: none; }
 :root:is([data-theme="aero"], [data-theme="view"]) .night-entry .night-btn:hover { background: linear-gradient(#f5fbfe, #e3f2fb); border-color: #b8d6fb; transition-duration: 0.05s; }
 /* the taskbar glow follows the pointer */
 :root:is([data-theme="aero"], [data-theme="view"]) .sticky-bar:hover { background-image: radial-gradient(circle 120px at var(--hx, 50%) 100%, rgba(140, 200, 255, 0.45), transparent 70%), linear-gradient(rgba(96, 110, 124, 0.55), rgba(22, 28, 34, 0.82) 48%, rgba(0, 0, 0, 0.9) 50%, rgba(10, 14, 18, 0.92)); }

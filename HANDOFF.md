@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: no second line on buttons
+
+- The owner asked for the text left on clickable things to become notes too. An option (the ballot's and Set up's), the Mystery switch, a map or an election on a menu or in the gallery now shows its name, and its description is the note of the whole button: `Noted` in `src/ui/Tip.tsx`. Aero's ribbon is as it was.
+- Election Night's two big buttons fill their boxes again; the notes that left them had left the boxes half empty.
+- After 3.8, no version bump; the website and the artifact have it. 250 tests pass.
+
 ## 2026-12-25 — Claude: less on the page
 
 - The owner sent a design video (ten rules against interfaces that look AI-made) and asked for them here. The rules, as they apply to this app, are in **docs/dev/ui.md**: please follow them for anything new on the page.

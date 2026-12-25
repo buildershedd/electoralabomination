@@ -44,7 +44,7 @@ import { Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
-import { useTip } from "./Tip.tsx";
+import { Noted, useTip } from "./Tip.tsx";
 export { togglePanel };
 
 /** Text with *italic* spans. */
@@ -56,12 +56,10 @@ function rich(s: string) {
 function MysteryToggle() {
   const m = useMystery();
   return (
-    <label className="mystery-toggle">
+    <Noted as="label" className="mystery-toggle" tip={t("mys.note")}>
       <input type="checkbox" checked={m.on} onChange={(e) => setMystery(e.target.checked)} />
-      <span>
-        <b>{t("mys.label")}</b> <span className="night-note">{t("mys.note")}</span>
-      </span>
-    </label>
+      <b>{t("mys.label")}</b>
+    </Noted>
   );
 }
 
