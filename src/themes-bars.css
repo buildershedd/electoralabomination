@@ -3,14 +3,14 @@
    Bar: `Display` in src/ui/Display.tsx, for the families in BAR there; each theme dresses it in its own file. */
 
 .ic { display: none; }
-:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) .ic {
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"]) .ic {
   display: inline-block; flex: none; width: var(--ic, 18px); height: var(--ic, 18px); vertical-align: -0.22em; background: currentColor;
   -webkit-mask: var(--ico, linear-gradient(transparent, transparent)) center / contain no-repeat; mask: var(--ico, linear-gradient(transparent, transparent)) center / contain no-repeat;
 }
 /* what an icon says needs no sign beside it */
-:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) :is(.gl, .night-dot) { display: none; }
-:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) :is(.chip, .seg button, .view-btns button, .night-btn, .live-btn, .ib-btn, .eg-btn, .hemi-tools button, .zoom-btns button) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) .zoom-btns button { gap: 0; --ic: 20px; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"]) :is(.gl, .night-dot) { display: none; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"]) :is(.chip, .seg button, .view-btns button, .night-btn, .live-btn, .ib-btn, .eg-btn, .hemi-tools button, .zoom-btns button) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"]) .zoom-btns button { gap: 0; --ic: 20px; }
 [data-ico="panel"] { --ico: var(--ico-panel); }
 [data-ico="resim"] { --ico: var(--ico-resim); }
 [data-ico="setup"] { --ico: var(--ico-setup); }
@@ -88,7 +88,7 @@
 :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .vb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .main-menu .omenu-btn { border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; color: inherit !important; }
 /* the button's own icon is the arrow back */
-:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="aero"]) .pb-mark { display: none; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"], [data-family="aero"]) .pb-mark { display: none; }
 
 /* ---------- Android's drawer (src/ui/Drawer.tsx): the settings on a narrow screen ---------- */
 .drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s 0.25s; }
@@ -112,12 +112,12 @@
   :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead h1 { margin-inline-start: 8px; font-size: 18px; }
 }
 
-/* what opens a section: the system's own arrow at the end of the row, turned over when it is open */
+/* what opens a section: the system's own arrow (Windows 8 has its › after the words) at the end of the row, turned over when it is open */
 :root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) :is(.canvass, .model) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; }
 :root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) :is(.canvass, .model) > summary::-webkit-details-marker { display: none; }
 :root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) :is(.canvass, .model) > summary::after { content: ""; flex: none; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--ico-chevron) center / contain no-repeat; mask: var(--ico-chevron) center / contain no-repeat; transition: rotate 0.2s; }
 :root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) :is(.canvass, .model)[open] > summary::after { rotate: 180deg; }
-:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"]) .page-back { --ic: 20px; display: inline-flex; align-items: center; gap: 8px; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"]) .page-back { --ic: 20px; display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 520px) {
   :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .main-menu h1 { font-size: 20px !important; line-height: 28px !important; white-space: nowrap; }
   :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] :is(.rtable, .tally) { letter-spacing: 0; }

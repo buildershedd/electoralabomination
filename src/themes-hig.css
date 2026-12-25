@@ -214,11 +214,11 @@
 :root[data-theme="metro"] :is(.st-side, .tcard, .chip, .ballot-foot button, .view-btns button, .page-back, .night-btn, .race-pill, .co-chip) { transition: transform 0.35s var(--mt-ease); }
 /* live tiles: the emblem slides up and out, the count rises to fill the tile, then back */
 :root[data-theme="metro"] .st-icon > * { animation: mt-peek-a 10s var(--mt-ease) infinite; }
-:root[data-theme="metro"] .st-text { animation: mt-peek-b 10s var(--mt-ease) infinite; }
-:root[data-theme="metro"] .st-side.r .st-icon > *, :root[data-theme="metro"] .st-side.r .st-text { animation-delay: 1.6s; }
+:root[data-theme="metro"] .st-num { animation: mt-peek-b 10s var(--mt-ease) infinite; }
+:root[data-theme="metro"] .st-side.r .st-icon > *, :root[data-theme="metro"] .st-side.r .st-num { animation-delay: 1.6s; }
 @keyframes mt-peek-a { 0%, 55% { transform: none; opacity: 1; } 62%, 90% { transform: translateY(-160px); opacity: 1; } 96%, 100% { transform: none; } }
-@keyframes mt-peek-b { 0%, 55% { transform: none; } 62%, 90% { transform: translateY(-46px) scale(1.25); } 96%, 100% { transform: none; } }
-:root[data-theme="metro"] .st-text { transform-origin: 0 100%; }
+@keyframes mt-peek-b { 0%, 55% { transform: none; } 62%, 90% { transform: translateY(-40px) scale(1.5); } 96%, 100% { transform: none; } }
+:root[data-theme="metro"] .st-num { transform-origin: 0 100%; }
 /* marching dots */
 :root[data-theme="metro"] :is(.map-loading, .page-loader)::before { content: ""; display: block; width: 6px; height: 6px; margin: 0 auto 14px; border-radius: 50%; background: #fff; box-shadow: 14px 0 #fff, 28px 0 #fff, 42px 0 #fff, 56px 0 #fff; animation: mt-dots 2.4s cubic-bezier(0.1, 0.9, 0.9, 0.1) infinite; }
 @keyframes mt-dots { from { transform: translateX(-180px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } to { transform: translateX(120px); opacity: 0; } }
@@ -229,7 +229,7 @@
 }
 :root[data-theme="metro"] .ea-toast.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-theme="metro"] :is(.st-icon > *, .st-text) { animation: none; }
+  :root[data-theme="metro"] :is(.st-icon > *, .st-num) { animation: none; }
 }
 
 /* ═══ NEW GENERATION ═════════════════════════════════════════════════════════════

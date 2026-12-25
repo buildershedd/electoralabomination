@@ -16,8 +16,10 @@ import { sim } from "./context.ts";
 import { MoodContest, TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
+import { closeSettings } from "../state/drawer.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 import { RIB_ICON, RibbonAppMenu, RibbonScroll, RibbonView } from "./Ribbon.tsx";
+import { Ico } from "./Ico.tsx";
 import { WinSection } from "./PopWindow.tsx";
 import { Noted, Tip } from "./Tip.tsx";
 
@@ -282,6 +284,10 @@ export default function Ballot() {
     <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
       <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : together[active] ? new Set(together[active]) : undefined }}>
       <div className="ballot-top">
+        {/* Windows 8's settings: the ringed arrow puts them away */}
+        {theme.id === "metro" && (
+          <button type="button" className="bt-back" aria-label={t("view.hide")} title={t("view.hide")} onClick={closeSettings}><Ico n="back" /></button>
+        )}
         <span>{t("ballot.top")}</span>
         {/* the paper themes are ballots; anywhere else there is no oval to fill in */}
         {theme.id.startsWith("ballot") && <span className="ballot-hint">{t("ballot.hint")}</span>}

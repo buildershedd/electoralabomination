@@ -269,10 +269,10 @@
 
 /* Metro (Windows 8): a dim rim, a track inset from it that fills with the accent, a full-height thumb */
 :root[data-family="metro"] { --sw-w: 50px; --sw-h: 20px; --sw-bd: 2px solid rgba(255, 255, 255, 0.35); --sw-bg: rgba(255, 255, 255, 0.26); --sw-on-bg: #1ba1e2; --sw-on-bc: rgba(255, 255, 255, 0.35); --sw-k: 12px; --sw-kh: 20px; --sw-kr: 0; --sw-knob: #fff; --sw-knob-on: #fff; --sw-x: -2px; --sw-x-on: 36px; }
-:root[data-family="metro"] .ballot { --sw-bd: 2px solid rgba(0, 0, 0, 0.35); --sw-bg: rgba(0, 0, 0, 0.26); --sw-on-bc: rgba(0, 0, 0, 0.35); --sw-knob: #000; --sw-knob-on: #000; }
+:root[data-family="metro"] :is(.ballot, .omenu-pop) { --sw-bd: 2px solid rgba(0, 0, 0, 0.35); --sw-bg: rgba(0, 0, 0, 0.26); --sw-on-bc: rgba(0, 0, 0, 0.35); --sw-knob: #000; --sw-knob-on: #000; }
 :root[data-family="metro"] input[type="checkbox"][role="switch"]:not(:where(.wiz *, .opt *)) { padding: 3px; background-clip: content-box; }
 :root[data-family="metro"] input[type="checkbox"][role="switch"]:not(:where(.wiz *, .opt *)):hover { border-color: rgba(255, 255, 255, 0.53); }
-:root[data-family="metro"] .ballot input[type="checkbox"][role="switch"]:not(:where(.wiz *, .opt *)):hover { border-color: rgba(0, 0, 0, 0.53); }
+:root[data-family="metro"] :is(.ballot, .omenu-pop) input[type="checkbox"][role="switch"]:not(:where(.wiz *, .opt *)):hover { border-color: rgba(0, 0, 0, 0.53); }
 
 /* Holo (Android 4): the Switch; a dark track under a thumb that says OFF, or ON in holo blue */
 :root[data-kin][data-family="holo"] input[type="checkbox"][role="switch"]:not(.opt input) {

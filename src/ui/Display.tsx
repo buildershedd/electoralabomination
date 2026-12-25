@@ -4,21 +4,18 @@
 import { useEffect, useRef, useState } from "react";
 import { resimulate } from "../state/store.ts";
 import { LANGS, t, type Lang } from "../i18n/core.ts";
-import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
+import { setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { exportStyle, onStyles, pickStyleFile, removeStyle, setStyleMessage, themeName, useStyleMessage } from "../theme/elabstyle.ts";
 import { canDetectGtk, pickGtkTheme, useSystemGtk } from "../theme/gtk.ts";
 import { setSound } from "./tty/keys.ts";
-import { setDrawer, useDrawer } from "./Drawer.tsx";
+import { setDrawer, togglePanel, useDrawer } from "../state/drawer.ts";
 import { Ico } from "./Ico.tsx";
 import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
 
-/** Show or hide the settings panel. */
-export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
-
 /** the families whose commands sit in an app bar or a toolbar (themes-bars.css and each one's own file) */
-const BAR = new Set(["material", "marshmallow", "holo", "fluent"]);
+const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro"]);
 export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light)$/, ""));
 
 /** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */

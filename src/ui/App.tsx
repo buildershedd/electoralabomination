@@ -39,8 +39,9 @@ import { BordersButton, BordersLayer } from "./Borders.tsx";
 import { localizeRun, t } from "../i18n/core.ts";
 import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
-import { Display, togglePanel } from "./Display.tsx";
-import { Drawer, useDrawer } from "./Drawer.tsx";
+import { Display } from "./Display.tsx";
+import { Drawer } from "./Drawer.tsx";
+import { togglePanel, useDrawer } from "../state/drawer.ts";
 import { CaptionButtons, Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
@@ -213,6 +214,7 @@ function MainPage() {
   const panel = drawer === null && prefs.panel;
   const ribbon = th.ballot === "ribbon";
   const fluent = th.id.startsWith("fluent");
+  const metro = th.id === "metro";
   // the settings above the results, full width (Aero's ribbon, Version 1's cards)
   const top = ribbon || !!th.ballotTop;
   const racePills = !!th.moved?.includes("chamber");
@@ -379,8 +381,10 @@ function MainPage() {
           <h1>{t("app.title")}</h1>
         </div>
         {ribbon && <CaptionButtons />}
-        {!fluent && <Display />}
+        {!fluent && !metro && <Display />}
       </header>
+      {/* Windows 8: the commands in the app bar along the bottom, with the seats */}
+      {metro && <Display />}
       {top && (ribbon || panel) && <Ballot />}
       <div className={info.live ? "top-stack" : "top-plain"}>
         {info.live && <LiveBar />}
