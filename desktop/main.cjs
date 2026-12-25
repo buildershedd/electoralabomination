@@ -219,10 +219,19 @@ ipcMain.handle("ea:material", (_e, kind) => {
 });
 
 // The window's icon: Windows' own style there; on Linux Breeze's on KDE and the other Qt desktops, Adwaita's on
-// GNOME and the rest (tools/icons). macOS takes it from the app itself.
+// GNOME and the rest (tools/icons). macOS takes it from the app itself. With the Aero theme on, Windows 7's style.
+let look = "";
+ipcMain.on("ea:look", (_e, theme) => {
+  const next = theme === "aero" ? "aero" : "";
+  if (next === look) return;
+  look = next;
+  const icon = windowIcon();
+  if (icon && win && !win.isDestroyed()) win.setIcon(icon);
+});
 function windowIcon() {
   if (process.platform === "darwin") return undefined;
-  if (process.platform === "win32") return path.join(__dirname, "build", "icon.ico");
+  if (process.platform === "win32") return path.join(__dirname, "build", look === "aero" ? "aero.ico" : "icon.ico");
+  if (look === "aero") return path.join(__dirname, "build", "linux", "aero", "256x256.png");
   const qt = /kde|plasma|lxqt|deepin|dde|ukui|trinity/i.test(`${process.env.XDG_CURRENT_DESKTOP ?? ""}:${process.env.DESKTOP_SESSION ?? ""}`);
   return path.join(__dirname, "build", "linux", qt ? "breeze" : "adwaita", "256x256.png");
 }

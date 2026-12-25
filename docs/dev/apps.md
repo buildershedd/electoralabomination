@@ -70,8 +70,9 @@ them and `python3 tools/icons/make.py` writes the files; don't edit the files by
 | Platform | Style | Files |
 |---|---|---|
 | Mac | Liquid Glass | `AppIcon.icon`, `tools/mac-icon/` (see Mac above) |
-| Android | adaptive icon, with a one-colour layer for themed icons | `mobile/android/app/src/main/res/drawable/ic_launcher_*.xml` |
+| Android | adaptive icon of square layers, which the phone cuts to its own shape, with a one-colour layer for themed icons; a near-square picture for phones that don't cut | `mobile/android/app/src/main/res/drawable/ic_launcher_*.xml` |
 | Windows | Fluent: no tile, folded layers; the first letter alone under 40 pixels | `desktop/build/icon.ico` |
+| Windows 7 | Aero: polished glass; the window's icon while the Aero theme is on (Windows and Linux) | `desktop/build/aero.ico`, `desktop/build/linux/aero/` |
 | KDE and other Qt desktops | Breeze: flat, long shadow | `desktop/build/linux/breeze*` |
 | GNOME and the rest of Linux | Adwaita: a block with thickness | `desktop/build/linux/adwaita*`, `symbolic.svg` |
 

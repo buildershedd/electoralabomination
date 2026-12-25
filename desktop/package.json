@@ -33,6 +33,7 @@
       "updater.cjs",
       "package.json",
       "build/icon.ico",
+      "build/aero.ico",
       "build/linux/*/256x256.png"
     ],
     "extraResources": [
@@ -105,6 +106,12 @@
         }
       ],
       "icon": "build/icon.ico",
+      "extraFiles": [
+        {
+          "from": "build/aero.ico",
+          "to": "Windows 7 icon.ico"
+        }
+      ],
       "signExecutable": false
     },
     "nsis": {

@@ -129,29 +129,25 @@ ANDROID = dict(cx=54, base=57.4, R=24.6, r=11.8, corner=1.5, word=(54, 69.2, 31)
 A_BG = ("#4a219b", "#1a0440")
 A_ARCH = [(0, "#4d63ff"), (0.5, "#b23ee0"), (1, "#ff3b30")]
 SPLASH = "#1a0440"
-A_RINGS = (35, 48, 61, 74)
 def android_paths():
     a = ANDROID
     return arch(a["cx"], a["base"], a["R"], a["r"], a["corner"]), word(*a["word"])
 
-def android(mask="none"):
-    """the layers together, cut as a launcher cuts them (none, circle or square), or the mark alone (mark)"""
+def android(cut="square"):
+    """The layers together. The phone cuts an adaptive icon to its own shape (a circle, a squircle…), so the art is a
+    plain square with nothing round behind the mark; `square` is the whole of it with its corners just taken off, for
+    phones that don't cut. `circle` shows a launcher's cut, and `mark` is the mark alone."""
     ar, wd = android_paths()
     a = ANDROID
-    rings = "".join(f'<circle cx="54" cy="{a["base"]}" r="{r}" fill="none" stroke="#fff" stroke-opacity="0.07" stroke-width="6.5"/>' for r in A_RINGS)
-    defs = (grad("bg", 0, 0, 0, 108, [(0, A_BG[0]), (1, A_BG[1])])
+    shape = {"square": '<rect x="18" y="18" width="72" height="72" rx="6.5"/>', "circle": '<circle cx="54" cy="54" r="36"/>'}.get(cut, "")
+    defs = (grad("bg", 0, 18, 0, 90, [(0, A_BG[0]), (1, A_BG[1])])
             + grad("ar", a["cx"] - a["R"], 0, a["cx"] + a["R"], 0, A_ARCH)
-            + '<clipPath id="m"><circle cx="54" cy="54" r="36"/></clipPath>')
+            + f'<clipPath id="m">{shape}</clipPath>')
     mark = f'<path d="{ar}" fill="url(#ar)"/><path d="{wd}" fill="#fff" fill-rule="evenodd"/>'
-    if mask == "mark":
+    if cut == "mark":
         return svg(108, mark, defs)
-    body = f'<rect width="108" height="108" fill="url(#bg)"/>{rings}{mark}'
-    if mask == "circle":
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="18 18 72 72"><defs>{defs}</defs><g clip-path="url(#m)">{body}</g></svg>'
-    if mask == "square":
-        d2 = defs.replace('<circle cx="54" cy="54" r="36"/>', '<rect x="20" y="20" width="68" height="68" rx="15"/>')
-        return f'<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="18 18 72 72"><defs>{d2}</defs><g clip-path="url(#m)">{body}</g></svg>'
-    return svg(108, body, defs)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="18 18 72 72"><defs>{defs}</defs>'
+            f'<g clip-path="url(#m)"><rect width="108" height="108" fill="url(#bg)"/>{mark}</g></svg>')
 
 # ── Windows: Fluent's way, an object with no tile: folded layers, soft shadows between them ──
 def windows(px):
@@ -190,6 +186,49 @@ def windows(px):
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rad}" fill="url(#card)"/>'
             f'<rect x="{x + 1}" y="{y + 1}" width="{w - 2}" height="{h - 2}" rx="{rad - 1}" fill="none" stroke="url(#edge)" stroke-width="2"/>'
             f'<path d="{text}" fill="#fff" fill-rule="evenodd"/>')
+    return svg(256, body, defs)
+
+# ── Windows 7: Aero's way, polished glass: a rounded arch with light along its top, a glossy plate, a shadow under it ──
+def aero(px):
+    small = px <= 32
+    if small:
+        cx, base, R, r, c = 128, 160, 122, 54, 10
+        x, y, w, h, rad = 44, 122, 168, 122, 26
+        text = letter(128, 185, 78)
+    else:
+        cx, base, R, r, c = 128, 150, 120, 58, 10
+        x, y, w, h, rad = 30, 134, 196, 100, 22
+        text = word(128, 185, 146)
+    ring = arch(cx, base, R, r, c)
+    q = r / R
+    at = lambda t: round(q + (1 - q) * t, 4)
+    radial = lambda id, stops: f'<radialGradient id="{id}" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{base}" r="{R}">' + "".join(f'<stop offset="{at(t)}" stop-color="{col}" stop-opacity="{o}"/>' for t, col, o in stops) + "</radialGradient>"
+    mid = y + h * 0.47
+    defs = (grad("a", cx - R, 0, cx + R, 0, [(0, "#0a3fd6"), (0.22, "#2f6bff"), (0.5, "#9a35e6"), (0.78, "#ff3a34"), (1, "#c20812")])
+            + radial("tube", [(0, "#05002a", 0.62), (0.16, "#05002a", 0.22), (0.4, "#ffffff", 0.16), (0.62, "#ffffff", 0.3), (0.84, "#05002a", 0.05), (1, "#05002a", 0.5)])
+            + radial("shine", [(0.5, "#ffffff", 0), (0.6, "#ffffff", 0.75), (0.86, "#ffffff", 0.9), (0.93, "#ffffff", 0)])
+            + grad("fade", 0, base - R, 0, base - R * 0.12, [(0, "#ffffff", 1), (0.55, "#ffffff", 0.42), (1, "#ffffff", 0)])
+            + '<mask id="top" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256"><rect width="256" height="256" fill="url(#fade)"/></mask>'
+            + grad("p", 0, y, 0, y + h, [(0, "#8d62ea"), (0.47, "#5524b8"), (0.471, "#320c86"), (1, "#5a22c4")])
+            + f'<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="{cx}" cy="{y + h}" r="{w * 0.55}" gradientTransform="translate(0 {(y + h) * 0.5}) scale(1 0.5)"><stop offset="0" stop-color="#d9a6ff" stop-opacity="0.85"/><stop offset="1" stop-color="#d9a6ff" stop-opacity="0"/></radialGradient>'
+            + grad("gl", 0, y, 0, mid, [(0, "#ffffff", 0.72), (1, "#ffffff", 0.16)])
+            + f'<clipPath id="cp"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rad}"/></clipPath><clipPath id="cr"><path d="{ring}"/></clipPath>'
+            + '<filter id="b3" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>'
+            + '<filter id="b7" x="-30%" y="-90%" width="160%" height="280%"><feGaussianBlur stdDeviation="6"/></filter>')
+    thin = 3 if small else 2
+    body = (f'<ellipse cx="{cx}" cy="{y + h + 3}" rx="{w * 0.5}" ry="7" fill="#000" fill-opacity="0.55" filter="url(#b7)"/>'
+            f'<path d="{ring}" fill="url(#a)"/><path d="{ring}" fill="url(#tube)"/>'
+            f'<path d="{ring}" fill="url(#shine)" mask="url(#top)"/>'
+            f'<g clip-path="url(#cr)"><path d="{ring}" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="{thin * 2.6}"/>'
+            f'<rect x="{x - 3}" y="{y - 2}" width="{w + 6}" height="{h}" rx="{rad}" fill="#05002a" fill-opacity="0.75" filter="url(#b7)"/></g>'
+            f'<path d="{ring}" fill="none" stroke="#12053f" stroke-opacity="0.8" stroke-width="{thin}"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rad}" fill="url(#p)"/>'
+            f'<g clip-path="url(#cp)"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#glow)"/></g>'
+            f'<path d="{text}" fill="#0c0233" fill-opacity="0.8" fill-rule="evenodd" filter="url(#b3)" transform="translate(0 2)"/>'
+            f'<path d="{text}" fill="#fff" fill-rule="evenodd"/>'
+            f'<g clip-path="url(#cp)"><path d="M{x} {y}h{w}v{mid - y - 8}q{-w / 2} 16 {-w} 0z" fill="url(#gl)" fill-opacity="{0.3 if px <= 24 else 0.62}"/></g>'
+            f'<rect x="{x + thin}" y="{y + thin}" width="{w - 2 * thin}" height="{h - 2 * thin}" rx="{rad - thin}" fill="none" stroke="#fff" stroke-opacity="0.5" stroke-width="{thin}"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rad}" fill="none" stroke="#1a0752" stroke-width="{thin}"/>')
     return svg(256, body, defs)
 
 # ── Breeze: KDE's flat tile: its palette, a hard bottom edge, long shadows down to the right ──

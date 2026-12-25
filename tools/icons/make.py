@@ -2,9 +2,11 @@
 
   python3 tools/icons/make.py        (needs Pillow, shapely and rsvg-convert)
 
-Android  mobile/android/app/src/main/res: an adaptive icon of vector layers (background, mark, and the one-colour
-         layer Android 13 tints to the wallpaper), the ready-cut pictures for Android 7, and the splash screens
+Android  mobile/android/app/src/main/res: an adaptive icon of square vector layers, which the phone cuts to its own
+         shape (background, mark, and the one-colour layer Android 13 tints to the wallpaper), the near-square
+         pictures for phones that don't cut, and the splash screens
 Windows  desktop/build/icon.ico: Fluent's style; under 40 pixels its card carries the first letter alone
+         desktop/build/aero.ico: Windows 7's, for the window while the Aero theme is on
 Linux    desktop/build/linux/: `breeze` for KDE and other Qt desktops, `adwaita` for GNOME and the rest, each as an
          .svg and as pictures (under 32 pixels the arch alone), and the one-colour `symbolic`
          desktop/main.cjs picks one by the desktop it runs on; the AppImage's own icon is Adwaita's
@@ -40,9 +42,8 @@ def gradient(x0, y0, x1, y1, stops):
             f'android:endX="{x1}" android:endY="{y1}">\n{items}            </gradient>\n        </aapt:attr>\n')
 arch, word = art.android_paths()
 A = art.ANDROID
-ring = lambda r: f'    <path android:pathData="M{A["cx"] - r},{A["base"]}a{r},{r} 0 1,0 {2 * r},0a{r},{r} 0 1,0 {-2 * r},0" android:strokeWidth="6.5" android:strokeColor="#12FFFFFF" />\n'
 write(os.path.join(RES, "drawable", "ic_launcher_background.xml"), vector(
-    f'    <path android:pathData="M0,0h108v108h-108z">\n{gradient(0, 0, 0, 108, [(0, art.A_BG[0]), (1, art.A_BG[1])])}    </path>\n' + "".join(ring(r) for r in art.A_RINGS)))
+    f'    <path android:pathData="M0,0h108v108h-108z">\n{gradient(0, 18, 0, 90, [(0, art.A_BG[0]), (1, art.A_BG[1])])}    </path>\n'))
 write(os.path.join(RES, "drawable", "ic_launcher_foreground.xml"), vector(
     f'    <path android:pathData="{arch}">\n{gradient(A["cx"] - A["R"], 0, A["cx"] + A["R"], 0, art.A_ARCH)}    </path>\n'
     f'    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="{word}" />\n'))
@@ -51,15 +52,10 @@ write(os.path.join(RES, "drawable", "ic_launcher_monochrome.xml"), vector(
 adaptive = ('<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
             '    <background android:drawable="@drawable/ic_launcher_background" />\n    <foreground android:drawable="@drawable/ic_launcher_foreground" />\n'
             '    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />\n</adaptive-icon>\n')
-for n in ("ic_launcher", "ic_launcher_round"):
-    write(os.path.join(RES, "mipmap-anydpi-v26", n + ".xml"), adaptive)
+write(os.path.join(RES, "mipmap-anydpi-v26", "ic_launcher.xml"), adaptive)
 for dens, k in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}.items():
     d = os.path.join(RES, f"mipmap-{dens}")
     draw(art.android("square"), int(48 * k)).save(os.path.join(d, "ic_launcher.png"))
-    draw(art.android("circle"), int(48 * k)).save(os.path.join(d, "ic_launcher_round.png"))
-    old = os.path.join(d, "ic_launcher_foreground.png")
-    if os.path.exists(old):
-        os.remove(old)
 # the splash screens: the mark alone in the middle, over the icon's own dark
 for root, _, files in os.walk(RES):
     if "splash.png" in files:
@@ -86,7 +82,9 @@ def ico(path, images):
             data = struct.pack("<IiiHHIIiiII", 40, n, n * 2, 1, 32, 0, n * n * 4 + len(mask), 0, 0, 0, 0) + px.tobytes("raw", "BGRA") + mask
         entries.append(struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(data), at)); parts.append(data); at += len(data)
     open(path, "wb").write(struct.pack("<HHH", 0, 1, len(images)) + b"".join(entries) + b"".join(parts))
-ico(os.path.join(DESK, "icon.ico"), [draw(art.windows(n), n) for n in (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)])
+SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
+ico(os.path.join(DESK, "icon.ico"), [draw(art.windows(n), n) for n in SIZES])
+ico(os.path.join(DESK, "aero.ico"), [draw(art.aero(n), n) for n in SIZES])
 
 # ── Linux ──
 for name, f in (("breeze", art.breeze), ("adwaita", art.adwaita)):
@@ -94,5 +92,7 @@ for name, f in (("breeze", art.breeze), ("adwaita", art.adwaita)):
     for n in (16, 22, 24, 32, 48, 64, 96, 128, 256, 512):
         os.makedirs(os.path.join(DESK, "linux", name), exist_ok=True)
         draw(f(n), n).save(os.path.join(DESK, "linux", name, f"{n}x{n}.png"), optimize=True)
+os.makedirs(os.path.join(DESK, "linux", "aero"), exist_ok=True)
+draw(art.aero(256), 256).save(os.path.join(DESK, "linux", "aero", "256x256.png"), optimize=True)
 write(os.path.join(DESK, "linux", "symbolic.svg"), art.symbolic())
 print("Android, Windows and Linux icons written")

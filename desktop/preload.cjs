@@ -44,6 +44,10 @@ contextBridge.exposeInMainWorld("eaWindow", {
   material(kind) {
     return ipcRenderer.invoke("ea:material", String(kind));
   },
+  /** The theme now on: the window's icon follows Aero (Windows and Linux). */
+  look(theme) {
+    ipcRenderer.send("ea:look", String(theme));
+  },
   setOnFocus(fn) {
     onFocus = typeof fn === "function" ? fn : () => {};
   },

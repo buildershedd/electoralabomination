@@ -18,6 +18,8 @@ The icons (Windows' and Linux's two) are drawn by `tools/icons/make.py`.
 
 Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md). Windows builds: `npm run pack:win` (the installer needs Wine off Windows; the zip doesn't).
 
+The Windows zip also holds `Windows 7 icon.ico`, for a shortcut (its Properties > Change Icon).
+
 ## See-through themes
 
 Aero, View and Liquid Glass let the desktop show through the window: on macOS blurred (the window's

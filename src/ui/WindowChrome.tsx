@@ -16,6 +16,7 @@ interface EaWindow {
   setOnFocus?: (fn: (v: boolean) => void) => void;
   material?: (kind: string) => Promise<string>;
   seeThrough?: () => Promise<boolean>;
+  look?: (theme: string) => void;
 }
 
 /** Which themes show the desktop through the window: the glass ones (Aero, View, Liquid Glass). */
@@ -53,6 +54,7 @@ export function WindowChrome() {
     void win.seeThrough?.().then((on) => root.classList.toggle("ea-see", !!on), () => {});
     let asked = "";
     const sync = () => {
+      win.look?.(root.dataset.theme ?? "");
       const want = materialFor(root);
       if (want === asked) return;
       asked = want;
