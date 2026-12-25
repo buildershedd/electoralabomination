@@ -181,12 +181,13 @@ export function applyTheme(th: Theme) {
       window.dispatchEvent(new Event("ea-fonts"));
     }, () => loadedFonts.delete(file));
   }
-  // Aero's icons are pictures: they load only for the theme that shows them
-  if (th.id === "aero" && !document.getElementById("aero-icons")) {
+  // a system theme's icons load only while it is on
+  const icons = ICON_SHEETS[fam];
+  if (icons && !document.getElementById(`ico-${fam}`)) {
     const link = document.createElement("link");
-    link.id = "aero-icons";
+    link.id = `ico-${fam}`;
     link.rel = "stylesheet";
-    link.href = new URL("icons/aero.css", document.baseURI).href;
+    link.href = new URL(icons, document.baseURI).href;
     document.head.appendChild(link);
   }
   const key = th.fonts.join("|");
@@ -207,6 +208,13 @@ export function applyTheme(th: Theme) {
   document.fonts?.ready.then(() => window.dispatchEvent(new Event("ea-fonts")));
 }
 
+/** each system theme's icons (public/icons, made by tools/icons), by family */
+const ICON_SHEETS: Record<string, string> = {
+  aero: "icons/aero.css",
+  material: "icons/material.css",
+  marshmallow: "icons/marshmallow.css",
+  holo: "icons/holo.css",
+};
 /** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
  *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */
 const SEGOE: Record<string, string> = { "300": "Segoe UI Light", "400": "Segoe UI", "600": "Segoe UI Semibold", "700": "Segoe UI Bold" };

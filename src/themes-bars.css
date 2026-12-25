@@ -1,0 +1,127 @@
+/* The system themes' icons, and the bar that carries their commands. Icons: `<Ico n>` in the page (src/ui/Ico.tsx),
+   the shapes from public/icons/<theme>.css (tools/icons/sets/SOURCES.md), the colour from the words beside them.
+   Bar: `Display` in src/ui/Display.tsx, for the families in BAR there; each theme dresses it in its own file. */
+
+.ic { display: none; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) .ic {
+  display: inline-block; flex: none; width: var(--ic, 18px); height: var(--ic, 18px); vertical-align: -0.22em; background: currentColor;
+  -webkit-mask: var(--ico, linear-gradient(transparent, transparent)) center / contain no-repeat; mask: var(--ico, linear-gradient(transparent, transparent)) center / contain no-repeat;
+}
+/* what an icon says needs no sign beside it */
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) :is(.gl, .night-dot) { display: none; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) :is(.chip, .seg button, .view-btns button, .night-btn, .live-btn, .ib-btn, .eg-btn, .hemi-tools button, .zoom-btns button) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) .zoom-btns button { gap: 0; --ic: 20px; }
+[data-ico="panel"] { --ico: var(--ico-panel); }
+[data-ico="resim"] { --ico: var(--ico-resim); }
+[data-ico="setup"] { --ico: var(--ico-setup); }
+[data-ico="more"] { --ico: var(--ico-more); }
+[data-ico="language"] { --ico: var(--ico-language); }
+[data-ico="theme"] { --ico: var(--ico-theme); }
+[data-ico="dark"] { --ico: var(--ico-dark); }
+[data-ico="sound"] { --ico: var(--ico-sound); }
+[data-ico="flat"] { --ico: var(--ico-flat); }
+[data-ico="globe"] { --ico: var(--ico-globe); }
+[data-ico="add"] { --ico: var(--ico-add); }
+[data-ico="land"] { --ico: var(--ico-land); }
+[data-ico="seats"] { --ico: var(--ico-seats); }
+[data-ico="clear"] { --ico: var(--ico-clear); }
+[data-ico="select"] { --ico: var(--ico-select); }
+[data-ico="cities"] { --ico: var(--ico-cities); }
+[data-ico="towns"] { --ico: var(--ico-towns); }
+[data-ico="roads"] { --ico: var(--ico-roads); }
+[data-ico="districts"] { --ico: var(--ico-districts); }
+[data-ico="counties"] { --ico: var(--ico-counties); }
+[data-ico="precincts"] { --ico: var(--ico-precincts); }
+[data-ico="zin"] { --ico: var(--ico-zin); }
+[data-ico="zout"] { --ico: var(--ico-zout); }
+[data-ico="fit"] { --ico: var(--ico-fit); }
+[data-ico="full"] { --ico: var(--ico-full); }
+[data-ico="back"] { --ico: var(--ico-back); }
+[data-ico="close"] { --ico: var(--ico-close); }
+[data-ico="check"] { --ico: var(--ico-check); }
+[data-ico="chevron"] { --ico: var(--ico-chevron); }
+[data-ico="search"] { --ico: var(--ico-search); }
+[data-ico="tv"] { --ico: var(--ico-tv); }
+[data-ico="clock"] { --ico: var(--ico-clock); }
+[data-ico="elections"] { --ico: var(--ico-elections); }
+[data-ico="infobox"] { --ico: var(--ico-infobox); }
+[data-ico="borders"] { --ico: var(--ico-borders); }
+[data-ico="plus"] { --ico: var(--ico-plus); }
+[data-ico="share"] { --ico: var(--ico-share); }
+[data-ico="save"] { --ico: var(--ico-save); }
+[data-ico="open"] { --ico: var(--ico-open); }
+[data-ico="reset"] { --ico: var(--ico-reset); }
+[data-ico="undo"] { --ico: var(--ico-undo); }
+[data-ico="redo"] { --ico: var(--ico-redo); }
+[data-ico="paint"] { --ico: var(--ico-paint); }
+[data-ico="precinct"] { --ico: var(--ico-precinct); }
+[data-ico="fill"] { --ico: var(--ico-fill); }
+[data-ico="country"] { --ico: var(--ico-country); }
+[data-ico="bucket"] { --ico: var(--ico-bucket); }
+[data-ico="pick"] { --ico: var(--ico-pick); }
+[data-ico="pan"] { --ico: var(--ico-pan); }
+[data-ico="house"] { --ico: var(--ico-house); }
+[data-ico="senate"] { --ico: var(--ico-senate); }
+[data-ico="president"] { --ico: var(--ico-president); }
+[data-ico="home"] { --ico: var(--ico-home); }
+[data-ico="gear"] { --ico: var(--ico-gear); }
+[data-ico="page"] { --ico: var(--ico-page); }
+[data-ico="info"] { --ico: var(--ico-info); }
+[data-ico="link"] { --ico: var(--ico-link); }
+
+/* ---------- the options behind the bar's last button ---------- */
+.omenu { position: relative; display: inline-flex; }
+.omenu-pop { position: absolute; z-index: 70; top: calc(100% + 6px); inset-inline-end: 0; display: grid; gap: 14px; width: min(320px, calc(100vw - 24px)); padding: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28); text-align: start; }
+.omenu-pop > label:not(.dark-toggle) { display: grid; gap: 5px; justify-items: stretch; }
+.omenu-pop select { width: 100%; max-width: none; min-width: 0; }
+.omenu-pop .dark-toggle { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin: 0; }
+
+/* ---------- Android's app bar: the drawer's three lines, the title, the actions, the overflow menu ---------- */
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead { display: flex; align-items: center; gap: 0; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead .mast-text { order: -1; flex: 1; min-width: 0; display: flex; align-items: center; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead .mast-text { flex-wrap: nowrap; gap: 0; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead .mast-text > .ea-logo { flex: none; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead .mast-text h1 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] :is(.display.bar, .display.bar .view-btns) { display: contents; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .display.bar .panel-btn { order: -2; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] :is(.display.bar .view-btns, .main-menu) :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn) { --ic: 24px; display: inline-grid; place-items: center; flex: none; width: 48px; min-width: 0; height: 48px; min-height: 0; padding: 0; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .vb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .main-menu .omenu-btn { border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; color: inherit !important; }
+/* the button's own icon is the arrow back */
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="aero"]) .pb-mark { display: none; }
+
+/* ---------- Android's drawer (src/ui/Drawer.tsx): the settings on a narrow screen ---------- */
+.drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s 0.25s; }
+.drawer.on { visibility: visible; transition: none; }
+.drawer-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity 0.25s; }
+.drawer-box { position: absolute; inset-block: 0; inset-inline-start: 0; width: min(360px, calc(100vw - 56px)); overflow: hidden auto; overscroll-behavior: contain; outline: 0 !important; background: var(--md-s-low, var(--bg)); box-shadow: 0 8px 10px -5px rgba(0, 0, 0, 0.2), 0 16px 24px 2px rgba(0, 0, 0, 0.14); transform: translateX(-102%); transition: transform 0.25s cubic-bezier(0.4, 0, 0.6, 1); }
+:root[dir="rtl"] .drawer-box { transform: translateX(102%); }
+.drawer.on .drawer-scrim { opacity: 1; animation: drawer-dim 0.25s; }
+.drawer.on .drawer-box, :root[dir="rtl"] .drawer.on .drawer-box { transform: none; animation: drawer-in 0.3s cubic-bezier(0, 0, 0.2, 1); }
+:root[dir="rtl"] .drawer.on .drawer-box { animation-name: drawer-in-rtl; }
+@keyframes drawer-dim { from { opacity: 0; } }
+@keyframes drawer-in { from { transform: translateX(-102%); } }
+@keyframes drawer-in-rtl { from { transform: translateX(102%); } }
+:root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .drawer .ballot { position: static; box-sizing: border-box; width: 100%; max-height: none; margin: 0; border-radius: 0; background: none; box-shadow: none; }
+:root.drawer-open body { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .drawer.on :is(.drawer-scrim, .drawer-box) { animation: none; } .drawer-box { transition: none; } }
+.omenu-act { display: none; }
+@media (max-width: 520px) {
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .display.bar .view-btns .setup-btn { display: none; }
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .omenu-act { --ic: 24px; display: flex; align-items: center; justify-content: flex-start; gap: 16px; min-height: 48px; padding: 0 4px; border: 0; background: none; box-shadow: none; color: var(--md-on-surface); font: 400 16px/24px var(--font); text-transform: none; }
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .masthead h1 { margin-inline-start: 8px; font-size: 18px; }
+}
+
+/* what opens a section: the system's own arrow at the end of the row, turned over when it is open */
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) :is(.canvass, .model) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) :is(.canvass, .model) > summary::-webkit-details-marker { display: none; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) :is(.canvass, .model) > summary::after { content: ""; flex: none; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--ico-chevron) center / contain no-repeat; mask: var(--ico-chevron) center / contain no-repeat; transition: rotate 0.2s; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) :is(.canvass, .model)[open] > summary::after { rotate: 180deg; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) .page-back { --ic: 20px; gap: 8px; }
+@media (max-width: 520px) {
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .main-menu h1 { font-size: 20px !important; line-height: 28px !important; white-space: nowrap; }
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] :is(.rtable, .tally) { letter-spacing: 0; }
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .rtable :is(th, td) { padding-inline: 4px; }
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .rtable :is(th, td):first-child { padding-inline-start: 12px; }
+  :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .rtable :is(th, td):last-child { padding-inline-end: 12px; }
+}

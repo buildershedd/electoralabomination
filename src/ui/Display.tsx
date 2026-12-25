@@ -1,6 +1,7 @@
 // The masthead's display controls: the settings panel switch, Resimulate, language, theme,
-// dark mode and sounds. Aero shows them on its ribbon's View tab instead.
-import { useEffect, useState } from "react";
+// dark mode and sounds. Aero shows them on its ribbon's View tab instead; the systems with an app bar
+// or a toolbar show the first three as its buttons and the rest behind its last one.
+import { useEffect, useRef, useState } from "react";
 import { resimulate } from "../state/store.ts";
 import { LANGS, t, type Lang } from "../i18n/core.ts";
 import { getPrefs, setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
@@ -8,15 +9,70 @@ import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/
 import { exportStyle, onStyles, pickStyleFile, removeStyle, setStyleMessage, themeName, useStyleMessage } from "../theme/elabstyle.ts";
 import { canDetectGtk, pickGtkTheme, useSystemGtk } from "../theme/gtk.ts";
 import { setSound } from "./tty/keys.ts";
+import { setDrawer, useDrawer } from "./Drawer.tsx";
+import { Ico } from "./Ico.tsx";
 import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
 
 /** Show or hide the settings panel. */
 export const togglePanel = () => setPrefs({ panel: !getPrefs().panel });
 
+/** the families whose commands sit in an app bar or a toolbar (themes-bars.css and each one's own file) */
+const BAR = new Set(["material", "marshmallow", "holo"]);
+export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light)$/, ""));
+
+/** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */
+export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; setup?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      box.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div className="omenu" ref={box}>
+      <button type="button" className="omenu-btn" aria-expanded={open} aria-haspopup="dialog" title={t("ms.options")} onClick={() => setOpen(!open)}>
+        <Ico n="more" />
+        <span className="vb-t">{t("ms.options")}</span>
+      </button>
+      {open && (
+        <div className="omenu-pop" role="dialog" aria-label={t("ms.options")}>
+          {/* an action the bar has no room for goes in its menu, as Android does it */}
+          {setup && (
+            <button type="button" className="omenu-act" onClick={() => (setOpen(false), openWizard())}>
+              <Ico n="setup" /><span>{t("wiz.open")}</span>
+            </button>
+          )}
+          <LangPick />
+          <ScriptToggles />
+          <ThemePickSelect />
+          <DarkToggle />
+          {sounds && <SoundToggle />}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Language and theme pickers in the masthead, with the panel switch and Resimulate. */
 export function Display() {
   const prefs = usePrefs();
+  const bar = hasBar(useTheme().id);
+  const drawer = useDrawer();
+  const shown = drawer ?? prefs.panel;
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -24,10 +80,10 @@ export function Display() {
     return () => clearTimeout(id);
   }, [done]);
   return (
-    <div className="display">
+    <div className={bar ? "display bar" : "display"}>
       <div className="view-btns">
-        <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={prefs.panel} onClick={togglePanel}>
-          {t(prefs.panel ? "view.hide" : "view.show")}
+        <button type="button" className="panel-btn" aria-controls="ballot" aria-expanded={shown} title={bar ? t(shown ? "view.hide" : "view.show") : undefined} onClick={drawer === null ? togglePanel : () => setDrawer(!drawer)}>
+          <Ico n="panel" /><span className="vb-t">{t(shown ? "view.hide" : "view.show")}</span>
         </button>
         <button
           type="button"
@@ -38,16 +94,21 @@ export function Display() {
             setDone(true);
           }}
         >
-          {t(done ? "view.resimDone" : "view.resim")}
+          <Ico n="resim" /><span className="vb-t">{t(done ? "view.resimDone" : "view.resim")}</span>
         </button>
         <span className="sr-only" aria-live="polite">{done ? t("view.resimDone") : ""}</span>
-        <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}>{t("wiz.open")}</button>
+        <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}><Ico n="setup" /><span className="vb-t">{t("wiz.open")}</span></button>
+        {bar && <MoreMenu setup />}
       </div>
-      <LangPick />
-      <ScriptToggles />
-      <ThemePickSelect />
-      <DarkToggle />
-      <SoundToggle />
+      {!bar && (
+        <>
+          <LangPick />
+          <ScriptToggles />
+          <ThemePickSelect />
+          <DarkToggle />
+          <SoundToggle />
+        </>
+      )}
     </div>
   );
 }

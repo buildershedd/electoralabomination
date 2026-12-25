@@ -35,6 +35,7 @@ import { loadLive } from "../live/live.ts";
 import { registerResettable } from "../../state/store.ts";
 import { seatName } from "../seatNames.ts";
 import { Tip } from "../Tip.tsx";
+import { Ico } from "../Ico.tsx";
 
 const SPEEDS = [0.5, 1, 2, 4, 8, 16];
 
@@ -180,6 +181,7 @@ export function NightButton() {
     <div className="night-entry">
       <button type="button" className="night-btn" onClick={() => setNight({ open: true })}>
         <span className="night-dot" aria-hidden="true" />
+        <Ico n="tv" />
         <Tip text={t("nb.watchNote")}>{t("nb.watch")}</Tip>
       </button>
     </div>

@@ -30,6 +30,7 @@ import { fitFrame, onMap, placeBox, placeShape, plainPlace } from "./night/maps.
 import { decadeOf } from "../data/decades.ts";
 import { openRings } from "./worldRef.ts";
 import { Tip } from "./Tip.tsx";
+import { Ico } from "./Ico.tsx";
 
 /** who held the presidency going into each decade's election (the 2030s' isn't known) */
 const INCUMBENT: Record<string, [string, string] | null> = {
@@ -85,7 +86,7 @@ export const openInfobox = () => setOpen(true);
 export function InfoboxButton() {
   return (
     <button type="button" className="ib-btn" onClick={() => setOpen(true)}>
-      {t("ib.button")}
+      <Ico n="infobox" />{t("ib.button")}
     </button>
   );
 }

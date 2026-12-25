@@ -5,6 +5,7 @@ import { colorOf, fmt, ideologicalOrder, nationalBallots, pct } from "./util.ts"
 import { t } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
 import { useTip } from "./Tip.tsx";
+import { Ico } from "./Ico.tsx";
 
 const MAX_DOTS = 2500;
 
@@ -250,7 +251,7 @@ export default function Hemicycle() {
     <figure className={full ? "hemi full" : "hemi"} ref={fig}>
       <div className="hemi-tools">
         <button type="button" onClick={full ? exitFull : enterFull} aria-pressed={full}>
-          {t(full ? "hemi.exit" : "hemi.full")}
+          <Ico n={full ? "close" : "full"} />{t(full ? "hemi.exit" : "hemi.full")}
         </button>
       </div>
       <div className="hemi-box noted" dir="ltr" {...order.props}>

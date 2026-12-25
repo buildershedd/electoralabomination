@@ -28,7 +28,7 @@ import { RIB_ICON } from "./Ribbon.tsx";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu } from "./menus.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
-import { DarkToggle, LangPick, ThemePickSelect } from "./Display.tsx";
+import { DarkToggle, hasBar, LangPick, MoreMenu, ThemePickSelect } from "./Display.tsx";
 import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
@@ -147,7 +147,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", key);
   });
 
-  const prefs = (
+  const prefs = hasBar(th.id) ? <MoreMenu sounds={false} /> : (
     <div className="mm-prefs">
       <LangPick />
       <ThemePickSelect />

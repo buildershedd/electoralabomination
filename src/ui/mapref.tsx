@@ -1,6 +1,7 @@
 // Cities, towns and roads are view chrome, not part of a scenario or a share link.
 import { useSyncExternalStore } from "react";
 import { t } from "../i18n/core.ts";
+import { Ico } from "./Ico.tsx";
 
 export type RefKey = "cities" | "towns" | "roads";
 export type RefToggles = Record<RefKey, boolean>;
@@ -48,9 +49,9 @@ export function MapRefToggles() {
   const refs = useMapRef();
   return (
     <div className="seg" role="group" aria-label={t("map.reference")}>
-      <button type="button" className="chip" data-ico="cities" aria-pressed={refs.cities} onClick={() => toggleRef("cities")}>{t("map.cities")}</button>
-      <button type="button" className="chip" data-ico="towns" aria-pressed={refs.towns} onClick={() => toggleRef("towns")}>{t("map.towns")}</button>
-      <button type="button" className="chip" data-ico="roads" aria-pressed={refs.roads} onClick={() => toggleRef("roads")}>{t("map.roads")}</button>
+      <button type="button" className="chip" aria-pressed={refs.cities} onClick={() => toggleRef("cities")}><Ico n="cities" />{t("map.cities")}</button>
+      <button type="button" className="chip" aria-pressed={refs.towns} onClick={() => toggleRef("towns")}><Ico n="towns" />{t("map.towns")}</button>
+      <button type="button" className="chip" aria-pressed={refs.roads} onClick={() => toggleRef("roads")}><Ico n="roads" />{t("map.roads")}</button>
     </div>
   );
 }

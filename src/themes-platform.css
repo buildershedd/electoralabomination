@@ -6,7 +6,7 @@
 :root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .timing { display: none; }
 :root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .ballot { padding-inline-start: 0; }
 :root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .seatbar .seg:first-child { border-start-start-radius: 999px; border-end-start-radius: 999px; }
-:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .seatbar .seg:last-child { border-start-end-radius: 999px; border-end-end-radius: 999px; }
+:root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .seatbar .seg:is(:last-child, :has(+ .majline)) { border-start-end-radius: 999px; border-end-end-radius: 999px; }
 /* on/off settings are switches on all three platforms, at the end of their row */
 :root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .opt input[type="checkbox"] + .oval { order: 5; margin-inline-start: auto; position: relative; flex: none; box-sizing: border-box; }
 :root:is([data-family="glass"], :is([data-family="material"], [data-kin="android"]), [data-family="adwaita"]) .opt input[type="checkbox"] + .oval::after { content: ""; position: absolute; top: 50%; }

@@ -40,11 +40,13 @@ import { localizeRun, t } from "../i18n/core.ts";
 import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
 import { Display, togglePanel } from "./Display.tsx";
+import { Drawer, useDrawer } from "./Drawer.tsx";
 import { CaptionButtons, Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
 import { Noted, useTip } from "./Tip.tsx";
+import { Ico } from "./Ico.tsx";
 export { togglePanel };
 
 /** Text with *italic* spans. */
@@ -207,7 +209,8 @@ function MainPage() {
   const th = useTheme();
   useEffect(() => tintPage(info.run, th.dark, hidden), [info.run, th, hidden]);
   const paged = !!selected && th.open !== "zoom" && !hidden;
-  const panel = prefs.panel;
+  const drawer = useDrawer();
+  const panel = drawer === null && prefs.panel;
   const ribbon = th.ballot === "ribbon";
   // the settings above the results, full width (Aero's ribbon, Version 1's cards)
   const top = ribbon || !!th.ballotTop;
@@ -244,35 +247,35 @@ function MainPage() {
                   <div className="seg map-views" role="radiogroup" aria-label={t("view.label")} {...(keyed ? {} : howTo.props)}>
                     {!keyed && howTo.note}
                     {(["flat", "globe"] as const).map((v) => (
-                      <button key={v} type="button" role="radio" data-ico={v} aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}>{t(`view.${v}`)}</button>
+                      <button key={v} type="button" role="radio" aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}><Ico n={v} />{t(`view.${v}`)}</button>
                     ))}
                   </div>
                 )}
                 {(geoOk || !selected) && (
                   <>
-                  <button type="button" className="chip" data-ico="add" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
-                    {t("view.addLand")}
+                  <button type="button" className="chip" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
+                    <Ico n="add" />{t("view.addLand")}
                   </button>
                   <div className="seg" role="group" aria-label={t("view.otherLandD")}>
-                    <button type="button" className="chip" data-ico="land" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
-                      {t("view.otherLand")}
+                    <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
+                      <Ico n="land" />{t("view.otherLand")}
                     </button>
                     {hasSeats && !selected && (
-                      <button type="button" className="chip" data-ico="seats" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
-                        {t("map.districts")}
+                      <button type="button" className="chip" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
+                        <Ico n="seats" />{t("map.districts")}
                       </button>
                     )}
                     {canSeeThrough(th) && (
-                      <button type="button" className="chip" data-ico="clear" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
-                        {t("view.clear")}
+                      <button type="button" className="chip" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
+                        <Ico n="clear" />{t("view.clear")}
                       </button>
                     )}
                   </div>
                   </>
                 )}
                 {!selected && (
-                  <button type="button" data-ico="select" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
-                    {t("px.select")}
+                  <button type="button" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
+                    <Ico n="select" />{t("px.select")}
                   </button>
                 )}
                 {(geoOk || !selected) && <MapRefToggles />}
@@ -411,7 +414,7 @@ function MainPage() {
           {hidden ? <Veil /> : mapJsx}
         </div>
         )}
-        {!top && (panel ? (
+        {!top && drawer === null && (panel ? (
           // Election Night's settings follow the page beside the map and stop where it ends: that takes a
           // box of its own (browsers let a grid item that follows the page run on over the rows below it)
           th.id === "night" ? <div className="ballot-slot"><Ballot /></div> : <Ballot />
@@ -433,6 +436,7 @@ function MainPage() {
         </div>
         )}
       </main>
+      {drawer !== null && <Drawer show={drawer} />}
       <footer className="site-dl">
         <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
       </footer>

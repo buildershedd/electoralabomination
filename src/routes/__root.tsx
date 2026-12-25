@@ -18,6 +18,15 @@ import themesMenusCss from "../themes-menus.css?url";
 import themesStageCss from "../themes-stage.css?url";
 import themesNightCss from "../themes-night.css?url";
 import themesAeroCss from "../themes-aero.css?url";
+import themesBarsCss from "../themes-bars.css?url";
+import themesRedmondCss from "../themes-redmond.css?url";
+import themesMaterialCss from "../themes-material.css?url";
+import themesMarshmallowCss from "../themes-marshmallow.css?url";
+import themesHoloCss from "../themes-holo.css?url";
+import themesFluentCss from "../themes-fluent.css?url";
+import themesMetroCss from "../themes-metro.css?url";
+import themesAquaCss from "../themes-aqua.css?url";
+import themesLiquidCss from "../themes-liquid.css?url";
 
 const APP_NAME = "Electoral Abomination";
 
@@ -60,6 +69,15 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesStageCss },
       { rel: "stylesheet", href: themesNightCss },
       { rel: "stylesheet", href: themesAeroCss },
+      { rel: "stylesheet", href: themesBarsCss },
+      { rel: "stylesheet", href: themesRedmondCss },
+      { rel: "stylesheet", href: themesMaterialCss },
+      { rel: "stylesheet", href: themesMarshmallowCss },
+      { rel: "stylesheet", href: themesHoloCss },
+      { rel: "stylesheet", href: themesFluentCss },
+      { rel: "stylesheet", href: themesMetroCss },
+      { rel: "stylesheet", href: themesAquaCss },
+      { rel: "stylesheet", href: themesLiquidCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],

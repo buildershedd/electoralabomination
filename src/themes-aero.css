@@ -226,11 +226,13 @@
   border: 1px solid transparent; border-radius: 2px; background: none; box-shadow: none; color: #1e395b; font: 400 12px/1.2 var(--font); text-shadow: none; white-space: nowrap;
 }
 :root[data-theme="aero"][data-kit] .map-tools .seg[role="radiogroup"] button[aria-checked] { margin-bottom: 0; }
-:root[data-theme="aero"][data-kit] .map-tools [data-ico]::before { content: ""; position: static; inset: auto; z-index: auto; flex: none; width: 16px; height: 16px; border-radius: 0; opacity: 1; background: var(--ico) center / 16px no-repeat; box-shadow: none; transition: none; }
+:root[data-theme="aero"][data-kit] .ic { display: inline-block; flex: none; width: 16px; height: 16px; background: var(--ico) center / 16px no-repeat; }
 :root[data-theme="aero"][data-kit] .map-tools :is(.chip, .seg button):hover:not(:disabled) { border-color: var(--a-hot-line); background: var(--a-hot); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75); }
 :root[data-theme="aero"][data-kit] .map-tools :is(.chip[aria-pressed="true"], .seg button[aria-checked="true"]) { border-color: var(--a-on-line); background: var(--a-on); box-shadow: inset 0 1px 2px rgba(30, 80, 140, 0.25); }
 :root[data-theme="aero"][data-kit] .map-tools :is(.chip, button):disabled { color: #8a97a8; }
-:root[data-theme="aero"][data-kit] .map-tools :disabled::before { filter: grayscale(1); opacity: 0.5; }
+:root[data-theme="aero"][data-kit] :disabled > .ic { filter: grayscale(1); opacity: 0.5; }
+/* only the map's and the editor's commands have a small icon here */
+:root[data-theme="aero"][data-kit] :is(.zoom-btns, .night-btn, .live-btn, .page-back, .hemi-tools, .view-btns, .ib-btn) .ic { display: none; }
 :root[data-theme="aero"][data-kit] [data-ico="flat"], :root[data-theme="aero"][data-kit] [data-ico="districts"], :root[data-theme="aero"][data-kit] [data-ico="seats"] { --ico: var(--ico-map16); }
 :root[data-theme="aero"][data-kit] [data-ico="globe"] { --ico: var(--ico-globe16); }
 :root[data-theme="aero"][data-kit] [data-ico="add"] { --ico: var(--ico-land16); }
@@ -335,18 +337,16 @@
 :root[data-theme="aero"][data-kit] .pw-icon { border-radius: 0; background: center / 16px no-repeat; box-shadow: none; }
 
 /* ---------- the border editor's tools ---------- */
-:root[data-theme="aero"][data-kit] .bd-tools .chip[data-ico] { display: inline-flex; align-items: center; gap: 5px; }
-:root[data-theme="aero"][data-kit] .bd-tools .chip[data-ico]::before { content: ""; position: static; inset: auto; flex: none; width: 16px; height: 16px; border-radius: 0; opacity: 1; background: var(--ico) center / 16px no-repeat; box-shadow: none; }
-:root[data-theme="aero"][data-kit] .bd-tools .chip:disabled::before { filter: grayscale(1); opacity: 0.45; }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="paint"] { --ico: var(--ico-mapedit16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="precinct"] { --ico: var(--ico-precinct16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="fill"] { --ico: var(--ico-fill16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="country"] { --ico: var(--ico-globe16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="bucket"] { --ico: var(--ico-paint16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="pick"] { --ico: var(--ico-pick16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="pan"] { --ico: var(--ico-pan16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="undo"] { --ico: var(--ico-undo16); }
-:root[data-theme="aero"][data-kit] .bd-tool[data-ico="redo"] { --ico: var(--ico-redo16); }
+:root[data-theme="aero"][data-kit] .bd-tools .chip { display: inline-flex; align-items: center; gap: 5px; }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="paint"] { --ico: var(--ico-mapedit16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="precinct"] { --ico: var(--ico-precinct16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="fill"] { --ico: var(--ico-fill16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="country"] { --ico: var(--ico-globe16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="bucket"] { --ico: var(--ico-paint16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="pick"] { --ico: var(--ico-pick16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="pan"] { --ico: var(--ico-pan16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="undo"] { --ico: var(--ico-undo16); }
+:root[data-theme="aero"][data-kit] .bd-tool > [data-ico="redo"] { --ico: var(--ico-redo16); }
 
 /* ---------- the main menu's window ---------- */
 :root[data-theme="aero"][data-kit] .main-menu.mm-l-backstage .mm-bs-win { background: var(--a-glass); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 0 0 1px rgba(0, 0, 0, 0.72), 0 2px 24px rgba(0, 10, 40, 0.5); }

@@ -21,6 +21,7 @@ import { ResultTable } from "./ResultTable.tsx";
 import { chamberName, colorOf, fmt, num, pct } from "./util.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { seatName } from "./seatNames.ts";
+import { Ico } from "./Ico.tsx";
 
 const FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!]));
 const reduceMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -224,6 +225,7 @@ export default function StatePage() {
     <div className={`state-page open-${th.open}`} key={key} style={{ ["--pc" as string]: pc }}>
       <header className="page-head">
         <button type="button" className="page-back" title={th.id === "aero" ? backTo : undefined} onClick={back}>
+          <Ico n="back" />
           <span className="pb-mark" aria-hidden="true">‹ </span>
           <span className="pb-text">{backTo}</span>
         </button>

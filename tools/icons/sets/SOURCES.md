@@ -1,0 +1,78 @@
+# The icon sets of the system themes
+
+Each theme shows its own system's icons. Every one here is an existing icon; none was drawn by us.
+`tools/icons/sets.py` packs a folder into `public/icons/<theme>.css`, which loads only while that theme is on.
+Look in the set for a new one before drawing anything.
+
+| Theme | Set | Whose | Licence | From |
+| --- | --- | --- | --- | --- |
+| `material` | Material Symbols (rounded, weight 400) | Google | Apache 2.0 | npm @material-symbols/svg-400 0.51.0 |
+| `marshmallow` | Material Icons (filled) | Google | Apache 2.0 | npm @material-design-icons/svg 0.14.15 |
+| `holo` | Android 4.3: the framework and its own apps | The Android Open Source Project | Apache 2.0 | LineageOS android_packages_apps_* (cm-10.2) and aosp-mirror platform_frameworks_base (kitkat-release) |
+| `fluent` | Fluent UI System Icons (20 regular) | Microsoft | MIT | npm @fluentui/svg-icons 1.1.348 |
+| `metro` | Symbols, the icon font of WinJS (Windows 8.1's app bar icons) | Microsoft | Apache 2.0 | github.com/winjs/winjs src/fonts/Symbols.ttf |
+| `glass` | Framework7 Icons | Vladimir Kharlampidi | MIT | npm framework7-icons 5.0.5 |
+
+Apple's SF Symbols may not be shipped outside Apple's systems, so Liquid Glass uses Framework7's look-alikes.
+Holo's few gaps (a map, land, a city, roads, a building) are filled from Material Icons, Google's next set.
+
+| Name | material | marshmallow | holo | fluent | metro | glass |
+| --- | --- | --- | --- | --- | --- | --- |
+| `panel` | menu | menu | Material Icons, menu | options | U+E115 | slider_horizontal_3 |
+| `resim` | casino | casino | Browser, ic_refresh_holo_dark.png | arrow_sync | U+E117 | arrow_2_circlepath |
+| `setup` | wand_stars | auto_fix_high | Gallery2, ic_enhance.png | wand | U+E15E | wand_stars |
+| `more` | more_vert | more_vert | frameworks/base, ic_menu_moreoverflow_normal_holo_dark.png | more_horizontal | U+E10C | ellipsis |
+| `language` | translate | translate | Settings, ic_settings_language.png | local_language | U+E164 | textformat_alt |
+| `theme` | palette | palette | Calendar, ic_menu_colorpicker_holo_dark.png | color | U+E193 | paintbrush |
+| `dark` | dark_mode | brightness_2 | Settings, ic_settings_display.png | weather_moon | U+E18A | moon |
+| `sound` | volume_up | volume_up | Settings, ic_settings_sound.png | speaker_2 | U+E15D | speaker_2 |
+| `flat` | map | map | Material Icons, map | map | U+E1C4 | map |
+| `globe` | public | public | Browser, ic_web_holo_dark.png | globe | U+E12B | globe |
+| `add` | add_location_alt | add_location | Settings, ic_location.png | location_add | U+E139 | map_pin_ellipse |
+| `land` | landscape | terrain | Material Icons, terrain | mountain_trail | U+E128 | circle_grid_hex |
+| `seats` | event_seat | event_seat | frameworks/base, ic_menu_selectall_holo_dark.png | grid_dots | U+E179 | square_grid_3x2 |
+| `clear` | opacity | opacity | Camera, ic_effects_holo_light.png | transparency_square | U+E295 | circle_lefthalf_fill |
+| `select` | ink_selection | touch_app | frameworks/base, ic_commit_search_api_holo_dark.png | select_object | U+E1E3 | hand_point_right |
+| `cities` | location_city | location_city | Material Icons, location_city | city | U+E161 | building_2 |
+| `towns` | cottage | home | Browser, ic_home_holo_dark.png | home | U+E1C3 | house |
+| `roads` | road | directions | Material Icons, directions | road | U+E1D1 | car_fill |
+| `districts` | dashboard | dashboard | Settings, ic_tab_selected_all.png | board | U+E138 | square_split_2x2 |
+| `counties` | layers | layers | Browser, ic_windows_holo_dark.png | layer | U+E14C | layers_alt |
+| `precincts` | how_to_vote | how_to_vote | Contacts, ic_groups_holo_dark.png | vote | U+E125 | tray_full |
+| `zin` | add | add | Settings, ic_menu_add.png | add | U+E109 | plus |
+| `zout` | remove | remove | Material Icons, remove | subtract | U+E108 | minus |
+| `fit` | fit_screen | zoom_out_map | Material Icons, zoom_out_map | page_fit | U+E1D8 | arrow_up_left_arrow_down_right |
+| `full` | fullscreen | fullscreen | Email, ic_exchange_minitab_selected.png | full_screen_maximize | U+E1D9 | viewfinder |
+| `back` | arrow_back | arrow_back | frameworks/base, ic_ab_back_holo_dark_am.png | arrow_left | U+E112 | chevron_left |
+| `close` | close | close | Browser, ic_close_window_holo_dark.png | dismiss | U+E10A | xmark |
+| `check` | check | check | frameworks/base, ic_cab_done_holo_dark.png | checkmark | U+E10B | checkmark_alt |
+| `chevron` | keyboard_arrow_down | arrow_drop_down | frameworks/base, ic_find_next_holo_dark.png | chevron_down | U+E019 | chevron_down |
+| `search` | search | search | frameworks/base, ic_menu_search_holo_dark.png | search | U+E11A | search |
+| `tv` | live_tv | live_tv | frameworks/base, ic_media_route_off_holo_dark.png | tv | U+E173 | tv |
+| `clock` | schedule | access_time | Browser, ic_history_holo_dark.png | clock | U+E121 | clock |
+| `elections` | ballot | ballot | Settings, ic_settings_notifications.png | clipboard_task_list_ltr | U+E133 | square_list |
+| `infobox` | article | description | Phone, ic_text_holo_dark.png | document_text | U+E12A | doc_text |
+| `borders` | edit_location_alt | edit_location | Calendar, ic_menu_compose_holo_dark.png | draw_shape | U+E104 | pencil_outline |
+| `plus` | add | add | Settings, ic_menu_add.png | add | U+E109 | plus |
+| `share` | share | share | Browser, ic_share_holo_dark.png | share | U+E167 | square_arrow_up |
+| `save` | save | save | Settings, ic_menu_save.png | save | U+E105 | square_arrow_down |
+| `open` | folder_open | folder_open | Browser, ic_folder_holo_dark.png | folder_open | U+E188 | folder |
+| `reset` | restart_alt | restore | DeskClock, ic_reset_normal.png | arrow_reset | U+E1CD | arrow_counterclockwise |
+| `undo` | undo | undo | Gallery2, ic_menu_revert_holo_dark.png | arrow_undo | U+E10E | arrow_uturn_left |
+| `redo` | redo | redo | Material Icons, redo | arrow_redo | U+E10D | arrow_uturn_right |
+| `paint` | brush | brush | Calendar, ic_menu_compose_holo_dark.png | paint_brush | U+E104 | paintbrush |
+| `precinct` | draw | edit | Gallery2, ic_menu_edit_holo_dark.png | edit | U+E104 | pencil |
+| `fill` | format_color_fill | format_color_fill | Gallery2, ic_tint.png | paint_bucket | U+E191 | square_fill |
+| `country` | flag | flag | Browser, ic_web_holo_dark.png | flag | U+E129 | flag |
+| `bucket` | colors | format_paint | Calendar, ic_menu_colorpicker_holo_dark.png | color_fill | U+E193 | drop_fill |
+| `pick` | colorize | colorize | Material Icons, colorize | eyedropper | U+E1D2 | eyedropper |
+| `pan` | pan_tool | pan_tool | Settings, ic_settings_accessibility.png | arrow_move | U+E1E3 | hand_raised |
+| `house` | account_balance | account_balance | Material Icons, account_balance | building_government | U+E1D3 | building_columns_fill |
+| `senate` | account_balance | account_balance | Material Icons, account_balance | building_bank | U+E125 | building_columns |
+| `president` | person | person | Settings, ic_see_contacts_holo_dark.png | person | U+E13D | person |
+| `home` | home | home | Browser, ic_home_holo_dark.png | home | U+E10F | house |
+| `gear` | settings | settings | Settings, ic_settings_advanced.png | settings | U+E115 | gear_alt |
+| `page` | note_add | note_add | Material Icons, note_add | document_add | U+E132 | doc |
+| `info` | info | info | Settings, ic_settings_about.png | info | U+E171 | info_circle |
+
+Holo also has the framework's own `radio`, `radio-on`, `checkbox` and `checkbox-on` (frameworks/base, btn_radio_*_holo_dark.png and btn_check_*_holo_dark.png), in their own colours.

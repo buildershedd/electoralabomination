@@ -52,6 +52,7 @@ import { uiSound } from "./uiSound.ts";
 import { useTheme } from "../state/prefs.ts";
 import { rgbOf, type Theme } from "../theme/themes.ts";
 import { Tip } from "./Tip.tsx";
+import { Ico } from "./Ico.tsx";
 
 // ── open / close ────────────────────────────────────────────────────────────────
 let open = false;
@@ -75,7 +76,7 @@ export function BordersButton() {
   const g = useGeo();
   return (
     <button type="button" className="ib-btn" disabled={g.status !== "ready"} onClick={() => setOpen(true)}>
-      {t("bd.button")}
+      <Ico n="borders" />{t("bd.button")}
     </button>
   );
 }
@@ -1251,8 +1252,8 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   })();
 
   const toolBtn = (id: Tool, label: string, key: string) => (
-    <button type="button" data-ico={id} className={`chip bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
-      {label}
+    <button type="button" className={`chip bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
+      <Ico n={id} />{label}
     </button>
   );
   const switchMode = (m: Mode) => {
@@ -1292,11 +1293,11 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             {toolBtn("pick", t(mode === "states" ? "bd.pick" : "bd.pickDistrict"), "I")}
             {toolBtn("pan", t("bd.pan"), "H")}
             <span className="bd-sep" />
-            <button type="button" data-ico="undo" className="chip bd-tool bd-undo" disabled={!past.length} onClick={undo}>
-              {t("bd.undo")}
+            <button type="button" className="chip bd-tool bd-undo" disabled={!past.length} onClick={undo}>
+              <Ico n="undo" />{t("bd.undo")}
             </button>
-            <button type="button" data-ico="redo" className="chip bd-tool bd-redo" disabled={!future.length} onClick={redo}>
-              {t("bd.redo")}
+            <button type="button" className="chip bd-tool bd-redo" disabled={!future.length} onClick={redo}>
+              <Ico n="redo" />{t("bd.redo")}
             </button>
           </div>
           {tool === "bucket" && (

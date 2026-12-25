@@ -9,6 +9,7 @@ import { MissControl } from "../night/Night.tsx";
 import { liveVoiceOn, onTheWeb, resetLiveVoice, sayLiveUpdate, setLiveVoice, stopLiveVoice } from "./voice.ts";
 import { seatName } from "../seatNames.ts";
 import { Tip } from "../Tip.tsx";
+import { Ico } from "../Ico.tsx";
 
 /** back up to the headline and map, where the count shows, when the button that started it is below them */
 const toTheCount = () => {
@@ -22,6 +23,7 @@ export function LiveButton() {
   return (
     <div className="live-entry">
       <button type="button" className="ib-btn live-btn" aria-pressed={c.on} onClick={() => (c.on ? stopLive() : (startLive(), toTheCount()))}>
+        <Ico n="clock" />
         <Tip text={t("live.openNote")}>{t(c.on ? "live.leave" : "live.open")}</Tip>
       </button>
     </div>

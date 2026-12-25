@@ -9,6 +9,7 @@ import { select, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
 import { joinedPlaces } from "./joinedLand.ts";
 import { isState, shownParts } from "./openPlace.ts";
+import { Ico } from "./Ico.tsx";
 
 const KIND: Record<MapUi["view"], MapFocus["kind"]> = { districts: "district", counties: "county", precincts: "precinct" };
 
@@ -40,14 +41,14 @@ export function PlaceTools({ back = true }: { back?: boolean }) {
       {views.length > 1 && (
         <div className="seg" role="radiogroup" aria-label={t("gm.colourBy")}>
           {views.map((v) => (
-            <button key={v} type="button" role="radio" data-ico={v} aria-checked={now === v} onClick={() => setUi({ view: v, ...(v === "districts" ? {} : { zoomed: null }) })}>
-              {t(v === "districts" ? "map.districts" : v === "counties" ? "gm.countyResults" : "gm.precincts")}
+            <button key={v} type="button" role="radio" aria-checked={now === v} onClick={() => setUi({ view: v, ...(v === "districts" ? {} : { zoomed: null }) })}>
+              <Ico n={v} />{t(v === "districts" ? "map.districts" : v === "counties" ? "gm.countyResults" : "gm.precincts")}
             </button>
           ))}
         </div>
       )}
-      <button type="button" data-ico="select" className={selecting === kind ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === kind} onClick={() => setUi({ selecting: selecting === kind ? null : kind })}>
-        {t("px.select")}
+      <button type="button" className={selecting === kind ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === kind} onClick={() => setUi({ selecting: selecting === kind ? null : kind })}>
+        <Ico n="select" />{t("px.select")}
       </button>
     </div>
   );

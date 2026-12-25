@@ -71,6 +71,7 @@ import { PHONE, useLoadPlaces } from "./loadPlaces.ts";
 import { planOf, shownParts, useDistrictLand, useOpenPlace } from "./openPlace.ts";
 import { seatLand, type SeatLand } from "./seatLand.ts";
 import { seatName } from "./seatNames.ts";
+import { Ico } from "./Ico.tsx";
 
 export type WorldMode = "flat" | "globe";
 
@@ -1533,12 +1534,12 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       <canvas ref={over} aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }} />
       <div className="map-ctl">
         <div className="zoom-btns">
-          <button type="button" onClick={() => zoomAt(1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomIn")}>+</button>
-          <button type="button" onClick={() => zoomAt(1 / 1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomOut")}>−</button>
-          <button type="button" onClick={() => { view.current = null; schedule(); }} aria-label={t("mv.fit")}>⤢</button>
+          <button type="button" onClick={() => zoomAt(1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomIn")}><Ico n="zin" /><span className="gl">+</span></button>
+          <button type="button" onClick={() => zoomAt(1 / 1.6, size.W / 2, size.H / 2)} aria-label={t("mv.zoomOut")}><Ico n="zout" /><span className="gl">−</span></button>
+          <button type="button" onClick={() => { view.current = null; schedule(); }} aria-label={t("mv.fit")}><Ico n="fit" /><span className="gl">⤢</span></button>
           {!pickMode && (
             <button type="button" onClick={toggleFull} aria-pressed={full} aria-label={t(full ? "mv.fullOff" : "mv.fullOn")} title={t(full ? "mv.fullOff" : "mv.fullOn")}>
-              {full ? "⤡" : "⛶"}
+              <Ico n="full" /><span className="gl">{full ? "⤡" : "⛶"}</span>
             </button>
           )}
         </div>
