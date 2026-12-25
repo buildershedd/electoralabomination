@@ -136,10 +136,12 @@ files on Wikimedia Commons with their licences (credits under the template picke
 are imported with `node tools/import-logos.mjs <logos.json>` into `public/logos/<id>.webp`; a party
 with a logo shows it in full colour where its symbol goes, unless a symbol has been uploaded.
 
-**Aero's ribbon icons** are from the Farm-Fresh Web Icons set by FatCow
-(https://www.fatcow.com/free-icons), licensed CC BY 3.0. They are embedded as data URLs in
-`src/themes-win.css` (`--ico-*`); the application menu credits them too. **Wizard**, on the
-Quick Access Toolbar and in the application menu, opens a Windows 7 setup wizard
+**Aero's icons** are Microsoft's own from its published samples (MIT), Farm-Fresh Web Icons by FatCow
+(<https://www.fatcow.com/free-icons>, CC BY 3.0) and Oxygen icons, copyright KDE
+(<https://develop.kde.org/frameworks/oxygen-icons>, LGPL 3 or later), with a few of our own.
+`tools/icons/aero/SOURCES.md` lists each one.
+
+**Set up**, on Aero's Quick Access Toolbar and in the application menu, opens a Windows 7 setup wizard
 (`src/ui/Wizard.tsx`): chamber, decade, rules, size, places, starting point and parties,
 applied only when you click Finish.
 

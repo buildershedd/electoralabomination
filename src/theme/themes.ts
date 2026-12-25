@@ -174,11 +174,20 @@ export function applyTheme(th: Theme) {
     if (weight) desc.weight = weight;
     if (sizeAdjust) desc.sizeAdjust = sizeAdjust;
     const src = file.startsWith("data:") ? file : new URL("fonts/" + file, document.baseURI).href;
-    const face = new FontFace(family, `url(${JSON.stringify(src)})`, desc as FontFaceDescriptors);
+    const own = SAME_AS[file];
+    const face = new FontFace(family, `${own ? `local("${own}"), ` : ""}url(${JSON.stringify(src)})`, desc as FontFaceDescriptors);
     face.load().then((f) => {
       document.fonts.add(f);
       window.dispatchEvent(new Event("ea-fonts"));
     }, () => loadedFonts.delete(file));
+  }
+  // Aero's icons are pictures: they load only for the theme that shows them
+  if (th.id === "aero" && !document.getElementById("aero-icons")) {
+    const link = document.createElement("link");
+    link.id = "aero-icons";
+    link.rel = "stylesheet";
+    link.href = new URL("icons/aero.css", document.baseURI).href;
+    document.head.appendChild(link);
   }
   const key = th.fonts.join("|");
   if (th.fonts.length && !loadedFonts.has(key)) {
@@ -197,6 +206,15 @@ export function applyTheme(th: Theme) {
   // canvases draw text with these fonts: redraw once they arrive
   document.fonts?.ready.then(() => window.dispatchEvent(new Event("ea-fonts")));
 }
+
+/** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
+ *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */
+const SAME_AS: Record<string, string> = {
+  "Selawik-Light.woff2": "Segoe UI Light",
+  "Selawik-Regular.woff2": "Segoe UI",
+  "Selawik-Semibold.woff2": "Segoe UI Semibold",
+  "Selawik-Bold.woff2": "Segoe UI Bold",
+};
 
 /** The Google Fonts stylesheet for a theme's font list. */
 export const googleFontsUrl = (fonts: string[]) =>

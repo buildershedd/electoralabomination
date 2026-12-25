@@ -6,3 +6,6 @@
 - `W95FA.woff2`: **W95FA** by MadeByArne, a re-creation of the Windows 95 system font, used by the
   Redmond theme. Licensed SIL Open Font License 1.1 (`W95FA-LICENSE.txt`). Unmodified webfont from the
   dafont.com download. It covers basic Latin only; other letters fall back to EA Pixel Sans.
+- `Selawik-{Light,Regular,Semibold,Bold}.woff2`: **Selawik** by Microsoft, the free twin of Segoe UI, used by
+  the Aero theme where the computer has no Segoe UI. Licensed SIL Open Font License 1.1
+  (`Selawik-LICENSE.txt`). From the npm package `@fontsource/selawik` 5.2.1, Latin only.

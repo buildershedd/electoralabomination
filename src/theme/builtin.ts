@@ -199,12 +199,12 @@ export const BUILTIN: BuiltinStyle[] = [
     layout: { settings: "tabs", open: "wipe", kit: true },
     map: { gap: "#000000", softLine: "rgba(255,138,0,0.38)", grid: "rgba(255,138,0,0.22)", halo: "#000000", fadeTo: "#000000", fade: 0.62, fadedTile: "#141414", look: { shadow: { color: "rgba(255,138,0,0.55)", blur: 14 }, coast: { color: "#ff8a00", width: 1.2 } } },
   },
-  // Aero: Windows Vista. Translucent glass window frames over an aurora desktop, white client
+  // Aero: Windows 7. Translucent glass window frames over an aurora desktop, white client
   // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI
   {
     id: "aero", label: "theme.aero", dark: false,
     colors: { background: "#ffffff", text: "#1e1e1e", textMuted: "#5a6270", rule: "#3c7fb1", line: "#d5dfe5", panel: "#ffffff", ballot: "#ffffff", emptyTile: "#e8ecf0", tieTile: "#c2c8d0", focus: "#3399ff", hover: "#e5f3fb", selected: "#cce8ff", danger: "#c42b1c" },
-    type: { googleFonts: ["Noto Sans:wght@400;600;700"], body: "\"Segoe UI\", Selawik, \"Noto Sans\", Tahoma, Geneva, Verdana, sans-serif", headings: "\"Segoe UI\", Selawik, \"Noto Sans\", Tahoma, sans-serif", figures: "\"Segoe UI\", Selawik, \"Noto Sans\", Tahoma, sans-serif", size: 14.5 },
+    type: { fontFiles: [{ family: "Selawik", src: "Selawik-Light.woff2", weight: "300" }, { family: "Selawik", src: "Selawik-Regular.woff2", weight: "400" }, { family: "Selawik", src: "Selawik-Semibold.woff2", weight: "600" }, { family: "Selawik", src: "Selawik-Bold.woff2", weight: "700" }], googleFonts: ["Noto Sans:wght@400;600;700"], body: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, Geneva, Verdana, sans-serif", headings: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", figures: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", size: 14.5 },
     layout: { settings: "ribbon", open: "page", kit: true },
     map: { gap: "#ffffff", softLine: "rgba(30,30,30,0.26)", grid: "rgba(30,30,30,0.12)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#f1f4f7", look: { shadow: { color: "rgba(0,40,90,0.28)", blur: 12, dy: 4 }, gloss: [[0, "rgba(255,255,255,0.28)"], [0.4, "rgba(255,255,255,0.06)"], [0.6, "rgba(255,255,255,0)"], [1, "rgba(255,255,255,0.06)"]] } },
   },
