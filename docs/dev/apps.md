@@ -62,6 +62,13 @@ for a tint and drop backdrop filters, which can't see the desktop (`themes-chrom
 never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
 `npm run pack:win` makes the Windows installer and zip.
 
+**Graphics on Linux** (`graphics.cjs`): Chromium's graphics process runs without its own sandbox, because
+that sandbox refuses Mesa 25's driver folder (`/usr/lib/gbm`), and the process then crashes until Chromium
+gives up (`MESA-LOADER: failed to open dri … Permission denied`, `exit_code=139`). The page keeps its
+sandbox. If the process still dies twice in the app's first 30 seconds, the app starts again a step down and
+remembers the step until the next version: 1 is an opaque window with Chromium's own choices, 2 is no
+graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
+
 ## Icons
 
 Each platform gets the same mark, the arch over the word, in its own style. `tools/icons/art.py` draws

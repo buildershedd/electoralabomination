@@ -8,6 +8,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { registerUpdater } = require("./updater.cjs");
+const graphics = require("./graphics.cjs");
 
 const WWW = path.resolve(
   app.isPackaged ? path.join(process.resourcesPath, "www") : path.join(__dirname, "..", "mobile", "www"),
@@ -110,13 +111,14 @@ let win = null;
 // under XWayland). Elsewhere (GNOME and the rest) the window stays opaque and the glass themes blur
 // their own page, as in the browser, rather than showing an unblurred desktop.
 const xprop = process.platform === "linux" ? (process.env.PATH ?? "/usr/bin").split(":").map((d) => path.join(d, "xprop")).find((f) => { try { fs.accessSync(f, fs.constants.X_OK); return true; } catch { return false; } }) : undefined;
-const kdeBlur = process.platform === "linux" && /kde/i.test(process.env.XDG_CURRENT_DESKTOP ?? "") && !!xprop && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
+// (graphics.step: 1 and up after a crash of the graphics process, and then nothing special is asked of it)
+const kdeBlur = process.platform === "linux" && graphics.step === 0 && /kde/i.test(process.env.XDG_CURRENT_DESKTOP ?? "") && !!xprop && process.env.ELECTORAL_NO_TRANSPARENCY !== "1";
 if (kdeBlur && process.env.WAYLAND_DISPLAY) app.commandLine.appendSwitch("ozone-platform", "x11");
 const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.platform === "darwin" || kdeBlur);
 // speed: draw the page and its canvases on the GPU even where Chromium's list of graphics chips
 // would leave it to the CPU (most of the maps' time goes on filling shapes), and copy tiles to the
 // screen without an extra pass. ELECTORAL_SAFE_GPU=1 leaves Chromium's own choices.
-if (process.env.ELECTORAL_SAFE_GPU !== "1") {
+if (process.env.ELECTORAL_SAFE_GPU !== "1" && graphics.step === 0) {
   app.commandLine.appendSwitch("ignore-gpu-blocklist");
   app.commandLine.appendSwitch("enable-gpu-rasterization");
   app.commandLine.appendSwitch("enable-zero-copy");
@@ -285,6 +287,7 @@ async function open() {
   await win.loadURL(`http://127.0.0.1:${started.port}/`);
 }
 
+graphics.watch(() => server?.close());
 app.whenReady().then(open);
 app.on("window-all-closed", () => {
   server?.close();

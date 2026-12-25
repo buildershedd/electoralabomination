@@ -20,6 +20,11 @@ Or use the graphical builder: [`tools/builder/`](../tools/builder/README.md). Wi
 
 The Windows zip also holds `Windows 7 icon.ico`, for a shortcut (its Properties > Change Icon).
 
+## If the window stays empty on Linux
+
+The app starts again by itself with plainer graphics when the graphics process crashes (see "Graphics on
+Linux" in [docs/dev/apps.md](../docs/dev/apps.md)). `ELECTORAL_GRAPHICS=1` or `2` picks that by hand.
+
 ## See-through themes
 
 Aero, View and Liquid Glass let the desktop show through the window: on macOS blurred (the window's
