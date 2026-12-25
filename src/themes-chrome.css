@@ -299,6 +299,27 @@
 :root.ea-desk body:has(.main-menu) .ea-chrome { -webkit-app-region: drag; }
 :root.ea-desk .main-menu :is(button, select, input, a, label, .omenu-pop) { -webkit-app-region: no-drag; }
 @media (min-width: 761px) {
-  :root.ea-desk .main-menu.mm-l-m365 .mm-365-bar { padding-inline-end: 146px; }
-  :root.ea-desk .main-menu.mm-l-kde .mm-kde-prefs { padding-inline-end: 118px; }
+  :root.ea-desk .main-menu.mm-l-m365 .mm-365-bar { padding-right: 146px; }
+  :root.ea-desk .main-menu.mm-l-kde .mm-kde-tool { padding-right: 128px; }
+  :root.ea-desk .main-menu.mm-l-kde .mm-kde-prefs { flex: none; }
+  /* GNOME's and KDE's bars hold the settings beside the buttons, on one line: the lists say what they are
+     (their names stay for screen readers) */
+  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs { flex-wrap: nowrap; }
+  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs label { flex: none; white-space: nowrap; }
+  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs label:has(> select) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs select { width: 128px; }
+  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar .mm-prefs { padding-inline-end: 122px; }
+  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar:dir(rtl) { padding-right: 130px; }
+  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar:dir(rtl) .mm-prefs { padding-inline-end: 0; }
+  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita):dir(rtl) .mm-prefs select { width: 150px; }
+  :root.ea-desk .main-menu.mm-l-kde .mm-kde-search { flex: 0 1 360px; min-width: 60px; }
+  :root.ea-desk .main-menu.mm-l-kde .mm-kde-tool b { flex: none; white-space: nowrap; }
 }
+@media (min-width: 761px) and (max-width: 1239px) {
+  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar { grid-template-columns: auto auto 1fr; }
+}
+/* it fills the window and no more: the page's own space at the end is for the scenario's page, and the
+   strip above takes its height off */
+:root:not(.native-app) body:has(.main-menu) { padding-bottom: 0 !important; }
+:root.ea-desk :is(.main-menu, .mm-bs-win, .mm-s16, .mm-365, .mm-kde) { min-height: calc(100dvh - var(--ea-chrome-h)) !important; }
+:root.ea-desk .mm-show-stage { min-height: clamp(300px, calc(100dvh - 380px - var(--ea-chrome-h)), 760px); }
