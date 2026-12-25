@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Grok: 3.8.1 packaged
+
+- The owner asked, so [v3.8.1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8.1) is commit f56e41a9. Nothing was bumped: versions were already 3.8.1 (Android versionCode 33). Assets: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.8.1, versionCode 33), native Mac DMG only (3.8.1, build 30). No Windows installer. No native Mac zip. The DMG the owner attached matches `mac/release` (md5 4af157e0f589ad3bd9700eb73ad8f985).
+- The unpacked Linux app has `resources/www/icons` with the nine stylesheets. 250 tests pass.
+
 ## 2026-12-25 — Claude: version 3.8.1
 
 - The owner asked for 3.8.1 with a new Mac .dmg. Everything carries it: npm, desktop and mobile 3.8.1, RELEASE_VERSION 3.8.1, EAApp/3.8.1, Android versionName 3.8.1 / versionCode 33, native Mac 3.8.1 build 30. What's new is in the 22 catalogs.
