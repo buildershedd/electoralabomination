@@ -12,10 +12,12 @@ import { carryPreset } from "../engine/defaults.ts";
 import type { Settings } from "../engine/types.ts";
 import { t, type Key } from "../i18n/core.ts";
 import { useWorldGeo } from "../state/geostore.ts";
+import { useTheme } from "../state/prefs.ts";
 import { update } from "../state/store.ts";
 import { chooseElection, chooseRegion } from "./Ballot.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { applyPartyTemplate } from "./Parties.tsx";
+import { RIB_ICON } from "./Ribbon.tsx";
 import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
@@ -123,9 +125,11 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
+  const aero = useTheme().id === "aero";
   return (
     <div className="tpl-row past-row eg" ref={box}>
-      <button type="button" id={id} className="btn eg-btn" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+      <button type="button" id={id} className={aero ? "rib-large eg-btn" : "btn eg-btn"} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+        {aero && RIB_ICON.elections(32)}
         <span>{t("eg.button")}</span>
         {cur && <b>{cur.title}</b>}
         <span aria-hidden="true">▾</span>

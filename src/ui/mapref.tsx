@@ -48,9 +48,9 @@ export function MapRefToggles() {
   const refs = useMapRef();
   return (
     <div className="seg" role="group" aria-label={t("map.reference")}>
-      <button type="button" className="chip" aria-pressed={refs.cities} onClick={() => toggleRef("cities")}>{t("map.cities")}</button>
-      <button type="button" className="chip" aria-pressed={refs.towns} onClick={() => toggleRef("towns")}>{t("map.towns")}</button>
-      <button type="button" className="chip" aria-pressed={refs.roads} onClick={() => toggleRef("roads")}>{t("map.roads")}</button>
+      <button type="button" className="chip" data-ico="cities" aria-pressed={refs.cities} onClick={() => toggleRef("cities")}>{t("map.cities")}</button>
+      <button type="button" className="chip" data-ico="towns" aria-pressed={refs.towns} onClick={() => toggleRef("towns")}>{t("map.towns")}</button>
+      <button type="button" className="chip" data-ico="roads" aria-pressed={refs.roads} onClick={() => toggleRef("roads")}>{t("map.roads")}</button>
     </div>
   );
 }

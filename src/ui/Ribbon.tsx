@@ -1,10 +1,12 @@
 // Aero's Windows 7 ribbon parts: the application button and its menu, the Quick Access Toolbar in
-// the title bar, and the View tab. The icons are drawn here, in the spirit of the era, not copied.
+// the title bar, the caption buttons and the View tab. The icons are pictures from public/icons/aero.css
+// (whose they are: tools/icons/aero/SOURCES.md).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { resimulate, undo, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
 import { t } from "../i18n/core.ts";
+import { Logo } from "./Logo.tsx";
 import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
 import { openWizard } from "./Wizard.tsx";
 import { openInfobox } from "./Infobox.tsx";
@@ -17,12 +19,12 @@ const svg = (body: ReactNode, size = 16) => (
   </svg>
 );
 
-/** a ribbon icon: a Farm-Fresh icon (FatCow, CC BY 3.0) set as a CSS variable in themes-win.css */
+/** one of Aero's icons, by its name in public/icons/aero.css; `small` is its 16-pixel drawing */
 const ico = (name: string, small?: string) => (size = 16) => (
   <span className="rib-ico" aria-hidden="true" style={{ width: size, height: size, backgroundImage: `var(--ico-${size <= 16 && small ? small : name})` }} />
 );
 
-/** the icons: the application button's page is drawn here; the rest are the icon set's */
+/** the icons: the application button's page is drawn here */
 export const RIB_ICON = {
   doc: (s?: number) =>
     svg(
@@ -34,26 +36,24 @@ export const RIB_ICON = {
       s,
     ),
   save: ico("save", "save16"),
-  open: ico("open"),
+  open: ico("open", "open16"),
+  page: ico("doc", "doc16"),
+  gear: ico("gear", "gear16"),
+  home: ico("home", "home16"),
   link: ico("link"),
-  reset: ico("reset"),
+  reset: ico("reset", "clear16"),
   undo: ico("undo", "undo16"),
-  dice: ico("dice"),
-  sliders: ico("sliders"),
-  scales: ico("scales"),
+  dice: ico("seal"),
+  elections: ico("ballotbox"),
+  map: ico("map", "map16"),
+  plus: ico("plus"),
+  sliders: ico("sliders", "sliders16"),
+  scales: ico("scales", "scales16"),
   people: ico("stances"),
-  credits: ico("credits"),
-  infobox: ico("vcard", "vcard16"),
+  credits: ico("credits", "credits16"),
+  infobox: ico("infobox", "info16"),
   borders: ico("mapedit", "mapedit16"),
-  wizard: (s?: number) =>
-    svg(
-      <>
-        <path d="M16 3l8 12H8z" fill="#3b78d8" stroke="#1d4c9e" strokeWidth="1.2" />
-        <path d="M9 15h14v3.2H9z" fill="#f0d060" stroke="#a07820" strokeWidth="1" />
-        <path d="M23.2 6.2l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.9-1.8.9.3-2-1.4-1.4 2-.3z" fill="#ffe36b" />
-      </>,
-      s,
-    ),
+  wizard: ico("setup", "setup16"),
 };
 
 export interface AppMenuItem {
@@ -110,7 +110,7 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
           <div className="rib-app-side" aria-hidden="true">
             <p>{t("app.title")}</p>
             <span>{t("file.drop")}</span>
-            <span className="rib-app-credit">Icons: Farm-Fresh Web Icons, FatCow (CC BY 3.0)</span>
+            <span className="rib-app-credit">Icons: Microsoft (MIT), Farm-Fresh Web Icons by FatCow (CC BY 3.0), Oxygen by KDE (LGPL 3)</span>
           </div>
         </div>
       )}
@@ -123,6 +123,7 @@ export function Qat() {
   const canUndo = useApp((st) => st.past.length > 0);
   return (
     <div className="qat" role="toolbar" aria-label={t("rib.qat")}>
+      <Logo size={18} className="qat-icon" />
       <button type="button" title={t("file.save")} aria-label={t("file.save")} onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile)}>
         {RIB_ICON.save(16)}
       </button>
@@ -130,9 +131,29 @@ export function Qat() {
         {RIB_ICON.undo(16)}
       </button>
       <button type="button" className="qat-wiz" title={t("wiz.open")} onClick={openWizard}>
-        {RIB_ICON.sliders(16)}
+        {RIB_ICON.wizard(16)}
         <span>{t("wiz.open")}</span>
       </button>
+    </div>
+  );
+}
+
+/** The window's caption buttons in a browser: full screen, and the X leaves the map for the main menu. The desktop app has its own (WindowChrome.tsx). */
+export function CaptionButtons() {
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", on);
+    return () => document.removeEventListener("fullscreenchange", on);
+  }, []);
+  if ("eaWindow" in globalThis) return null;
+  const can = typeof document !== "undefined" && document.fullscreenEnabled;
+  const fullLabel = t(full ? "mv.fullOff" : "mv.fullOn");
+  return (
+    <div className="cap-btns">
+      <span className="cap-min" aria-hidden="true" />
+      <button type="button" className="cap-max" disabled={!can} aria-label={fullLabel} title={fullLabel} onClick={() => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {})} />
+      <button type="button" className="cap-close" aria-label={t("menu.choose")} title={t("menu.choose")} onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))} />
     </div>
   );
 }

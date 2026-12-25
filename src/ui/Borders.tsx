@@ -1251,7 +1251,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
   })();
 
   const toolBtn = (id: Tool, label: string, key: string) => (
-    <button type="button" className={`chip bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
+    <button type="button" data-ico={id} className={`chip bd-tool${tool === id ? " on" : ""}`} aria-pressed={tool === id} title={`${label} (${key})`} onClick={() => setTool(id)}>
       {label}
     </button>
   );
@@ -1292,10 +1292,10 @@ function BordersEditor({ geo }: { geo: GeoData }) {
             {toolBtn("pick", t(mode === "states" ? "bd.pick" : "bd.pickDistrict"), "I")}
             {toolBtn("pan", t("bd.pan"), "H")}
             <span className="bd-sep" />
-            <button type="button" className="chip bd-tool bd-undo" disabled={!past.length} onClick={undo}>
+            <button type="button" data-ico="undo" className="chip bd-tool bd-undo" disabled={!past.length} onClick={undo}>
               {t("bd.undo")}
             </button>
-            <button type="button" className="chip bd-tool bd-redo" disabled={!future.length} onClick={redo}>
+            <button type="button" data-ico="redo" className="chip bd-tool bd-redo" disabled={!future.length} onClick={redo}>
               {t("bd.redo")}
             </button>
           </div>

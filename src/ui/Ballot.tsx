@@ -102,11 +102,12 @@ export function Contest({ id, title, note, tip, children }: { id: string; title:
   );
 }
 
-export function Oval({ name, checked, onChange, label, desc, tip, type = "radio" }: { name: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: string; tip?: string; type?: "radio" | "checkbox" }) {
+/** `ico`: the picture on its ribbon button in Aero, a name in public/icons/aero.css */
+export function Oval({ name, checked, onChange, label, desc, tip, ico, type = "radio" }: { name: string; ico?: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: string; tip?: string; type?: "radio" | "checkbox" }) {
   // what the option means is its note; Aero's ribbon has it as the button's tooltip, and under a House size
   const ribbon = useContext(BallotCtx).mode === "ribbon";
   return (
-    <Noted as="label" className="opt" title={ribbon ? (desc ?? tip) : undefined} tip={ribbon ? undefined : (desc ?? tip)}>
+    <Noted as="label" className="opt" style={ribbon && ico ? { ["--ico" as string]: `var(--ico-${ico})` } : undefined} title={ribbon ? (desc ?? tip) : undefined} tip={ribbon ? undefined : (desc ?? tip)}>
       <input type={type} name={name} checked={checked} onChange={onChange} />
       <span className="oval" aria-hidden="true" />
       <span className="opt-text">
@@ -181,7 +182,7 @@ function DecadePick({ s }: { s: Settings }) {
         {DECADE_IDS.map((d) => {
           const x = DECADES[d];
           return (
-            <Oval key={d} name="decade" checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : undefined} tip={x.projected ? undefined : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
+            <Oval key={d} name="decade" ico={`d${d}`} checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : undefined} tip={x.projected ? undefined : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
           );
         })}
       </div>
@@ -195,8 +196,8 @@ function SeatSize({ s }: { s: Settings }) {
   return (
     <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : undefined} tip={t("size.note")}>
       <div className="opts two">
-        {presets.map((p) => (
-          <Oval key={p.desc} name="size" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
+        {presets.map((p, i) => (
+          <Oval key={p.desc} name="size" ico={`seats${Math.round((i * 9) / Math.max(1, presets.length - 1))}`} checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
         ))}
       </div>
     </Contest>
@@ -329,9 +330,9 @@ export default function Ballot() {
 
       {!moved.has("chamber") && <Contest id="chamber" title={t("chamber.q")}>
         <div className="opts">
-          <Oval name="chamber" checked={s.chamber === "house"} onChange={() => setChamber("house")} label={t("chamber.house")} />
-          <Oval name="chamber" checked={s.chamber === "senate"} onChange={() => setChamber("senate")} label={t("chamber.senate")} desc={t("chamber.senateDesc", { n: senateSize(s) })} />
-          <Oval name="chamber" checked={s.chamber === "president"} onChange={() => setChamber("president")} label={t("chamber.president")} />
+          <Oval name="chamber" ico="house" checked={s.chamber === "house"} onChange={() => setChamber("house")} label={t("chamber.house")} />
+          <Oval name="chamber" ico="senate" checked={s.chamber === "senate"} onChange={() => setChamber("senate")} label={t("chamber.senate")} desc={t("chamber.senateDesc", { n: senateSize(s) })} />
+          <Oval name="chamber" ico="president" checked={s.chamber === "president"} onChange={() => setChamber("president")} label={t("chamber.president")} />
         </div>
       </Contest>}
 
@@ -340,7 +341,7 @@ export default function Ballot() {
       <Contest id="system" title={t("sys.q")} tip={usesDistricts ? t(s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? "sys.noteReal" : "sys.noteMaps") : undefined}>
         <div className="opts">
           {systems.map((x) => (
-            <Oval key={x} name="system" checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
+            <Oval key={x} name="system" ico={s.chamber === "president" && x === "fptp" ? "districts" : x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
           ))}
         </div>
         {s.chamber === "president" && s.system === "wta" && (
@@ -384,7 +385,10 @@ export default function Ballot() {
       <Contest id="places" title={t("places.q")} tip={regionOf(s) === "custom" ? undefined : t(`region.${regionOf(s)}.d` as Key)}>
         <div className="sub-row region-row">
           <b>{regionOf(s) === "custom" ? t("menu.custom") : t(`region.${regionOf(s)}` as Key)}</b>
-          <button type="button" className="btn" onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>{t("menu.choose")}</button>
+          <button type="button" className={mode === "ribbon" ? "rib-large" : "btn"} onClick={() => window.dispatchEvent(new Event("ea:mainmenu"))}>
+            {mode === "ribbon" && RIB_ICON.map(32)}
+            <span>{t("menu.choose")}</span>
+          </button>
         </div>
       </Contest>
 
@@ -392,7 +396,7 @@ export default function Ballot() {
         <Contest id="gov" title={t("gov.q")}>
           <div className="opts">
             {(["us", "uk", "de", "wc", "wu"] as const).map((g) => (
-              <Oval key={g} name="gov" checked={(s.gov ?? "us") === g} onChange={() => chooseGov(g)} label={t(`gov.${g}` as Key)} desc={t(`gov.${g}.d` as Key)} />
+              <Oval key={g} name="gov" ico={g} checked={(s.gov ?? "us") === g} onChange={() => chooseGov(g)} label={t(`gov.${g}` as Key)} desc={t(`gov.${g}.d` as Key)} />
             ))}
           </div>
           {govNote(s) && <p className="sub-note">{govNote(s)}</p>}

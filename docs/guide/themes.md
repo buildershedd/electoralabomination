@@ -28,7 +28,7 @@ wizard. Fonts load when the theme is picked (the apps carry them offline).
 | Marshmallow | Material Design 1 (Android 5–6): paper cards, a coloured app bar, a pink accent, ripples (light and dark) |
 | Libadwaita | GNOME: a header bar, boxed lists, linked buttons, the GNOME blue (light and dark) |
 | New Generation | The command-centre screens of a late-90s mecha anime: black glass, amber wireframe, warning red, hexagons |
-| Aero | Windows Vista and 7: glass frames, glossy buttons, and a ribbon carrying the commands |
+| Aero | A Windows 7 program window: glass frame, a ribbon carrying the commands, Explorer lists, a taskbar with the seat count |
 | View | The first Aero look, kept as its own theme |
 | Metro | Windows 8.1: flat colour, big light headings, live tiles, pivots, entrance animations |
 | Redmond | Windows 2000: the whole page as a management console (title bar, menus, console tree, results pane, status bar) |

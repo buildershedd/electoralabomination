@@ -13,7 +13,7 @@ let cascade = 0;
  * A block of settings that Aero moves out of the ribbon into its own window, opened by a ribbon
  * button (used for the sliders). Other themes show the block where it is.
  */
-export function WinSection({ label, title, icon, small, fallback, children }: { label: string; title?: string; icon?: ReactNode; small?: boolean; fallback?: ReactNode; children: ReactNode }) {
+export function WinSection({ label, title, icon, winIcon = "sliders16", small, fallback, children }: { label: string; title?: string; icon?: ReactNode; winIcon?: string; small?: boolean; fallback?: ReactNode; children: ReactNode }) {
   const th = useTheme();
   const [open, setOpen] = useState(false);
   if (th.id !== "aero") return <>{fallback ?? children}</>;
@@ -24,7 +24,7 @@ export function WinSection({ label, title, icon, small, fallback, children }: { 
         <span>{label}</span>
       </button>
       {open && (
-        <FloatingWindow title={title ?? label} onClose={() => setOpen(false)}>
+        <FloatingWindow title={title ?? label} icon={winIcon} onClose={() => setOpen(false)}>
           <div className="editor win-section">
             {children}
             <div className="ed-actions">
@@ -39,17 +39,18 @@ export function WinSection({ label, title, icon, small, fallback, children }: { 
   );
 }
 
-export function PopWindow({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+/** `icon`: the title bar's, a name in public/icons/aero.css */
+export function PopWindow({ title, icon, onClose, children }: { title: string; icon: string; onClose: () => void; children: ReactNode }) {
   const th = useTheme();
   if (th.id !== "aero") return <>{children}</>;
   return (
-    <FloatingWindow title={title} onClose={onClose}>
+    <FloatingWindow title={title} icon={icon} onClose={onClose}>
       {children}
     </FloatingWindow>
   );
 }
 
-function FloatingWindow({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+function FloatingWindow({ title, icon, onClose, children }: { title: string; icon: string; onClose: () => void; children: ReactNode }) {
   const win = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [z, setZ] = useState(() => ++stack);
@@ -133,7 +134,7 @@ function FloatingWindow({ title, onClose, children }: { title: string; onClose: 
       onPointerDown={() => setZ(++stack)}
     >
       <div className="pw-title" onPointerDown={startDrag} onKeyDown={nudge} tabIndex={0} aria-label={t("win.move", { title })}>
-        <span className="pw-icon" aria-hidden="true" />
+        <span className="pw-icon" aria-hidden="true" style={{ backgroundImage: `var(--ico-${icon})` }} />
         <span className="pw-text" id={titleId}>
           {title}
         </span>

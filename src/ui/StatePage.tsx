@@ -208,6 +208,7 @@ export default function StatePage() {
   const race = chamberName(settings);
   const title = district ? `${e.name} ${fmt(zoomed! + 1)} · ${race}` : `${e.name} · ${race}`;
   const shares = district ? district.shares.map((v) => v * 100) : e.shares;
+  const backTo = district ? t("gm.backTo", { name: e.name }) : t(settings.expanded ? "gm.backWhole" : "gm.backUS");
   const back = () => {
     if (district) setUi({ zoomed: null });
     else {
@@ -222,9 +223,9 @@ export default function StatePage() {
     {th.open === "wipe" && <div className="page-wipe" key={`w-${key}`} style={{ ["--pc" as string]: pc }} aria-hidden="true" />}
     <div className={`state-page open-${th.open}`} key={key} style={{ ["--pc" as string]: pc }}>
       <header className="page-head">
-        <button type="button" className="page-back" onClick={back}>
+        <button type="button" className="page-back" title={th.id === "aero" ? backTo : undefined} onClick={back}>
           <span className="pb-mark" aria-hidden="true">‹ </span>
-          {district ? t("gm.backTo", { name: e.name }) : t(settings.expanded ? "gm.backWhole" : "gm.backUS")}
+          <span className="pb-text">{backTo}</span>
         </button>
         <h2>{title}</h2>
         <nav className="page-crumbs" aria-label={t("page.crumbs")}>

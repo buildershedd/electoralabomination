@@ -11,7 +11,7 @@
 | `src/theme/elabstyle.ts`, `src/theme/stylemap.ts` | The `.elabstyle` file format: parse, validate, export; mapping between a style and a `Theme` |
 | `src/theme/fx.ts` | Effects run in script: Liquid Glass refraction and light, Material ripples, Metro press tilt, Material You's seed palette |
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
-| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night, loaded last), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
+| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `aero` (Aero alone, loaded last; see below), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
 
 The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own
@@ -70,3 +70,18 @@ Colours and fonts reach CSS as variables (`--bg`, `--ink`, `--rule`, `--line`, `
 ## The `.elabstyle` format
 
 See [elabstyle.md](../elabstyle.md).
+
+## Aero
+
+Aero is a Windows 7 program window, part by part: `src/themes-aero.css` says at its top which Windows program
+each part is copied from (Paint's ribbon, Explorer's lists, headings, command bar and address bar, command
+links, the taskbar). It loads last and is Aero's alone; what Aero shares with View (the first Aero look, which
+stays as it is) is still in `themes-retro.css` and `themes-win.css`.
+
+- **Icons** are in `public/icons/aero.css`, which `src/theme/themes.ts` loads only when Aero is on. Made by
+  `tools/icons/aero_ui.py` from `tools/icons/aero/`. They are existing icons: Microsoft's own from its MIT
+  samples first, then Farm-Fresh and Oxygen (`tools/icons/aero/SOURCES.md`). Draw one only if none of those has it.
+- To use one: `RIB_ICON` in `ui/Ribbon.tsx` for a ribbon or menu button, `ico` on an `Oval`, `data-ico` on a map
+  or border-editor tool, `icon` on a `PopWindow`. Other themes ignore all four.
+- **Font**: Segoe UI where the computer has it, Selawik (its free twin, `public/fonts/`) elsewhere.
+- In the desktop app the strip at the bottom is Explorer's details pane, since a real taskbar is under it.

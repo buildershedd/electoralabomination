@@ -1,7 +1,7 @@
 # What goes on the page
 
 The owner's rules for the interface, from a video he picked ("How to unslop your UI, part 1", @gkurttech,
-December 2026). They hold for every theme; Aero and Decision Maker keep their own look.
+December 2026). They hold for every theme; Decision Maker keeps its own look, and Aero copies Windows 7.
 
 1. **No coloured bars down the left edge** of rows, cards or notes. A party shows as its symbol or a small
    square; a selected row has a tint. (Decision Maker keeps its party edges.)

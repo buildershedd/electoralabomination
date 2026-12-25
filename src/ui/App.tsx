@@ -40,7 +40,7 @@ import { localizeRun, t } from "../i18n/core.ts";
 import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { installScenarioDrop } from "./scenarioFile.ts";
 import { Display, togglePanel } from "./Display.tsx";
-import { Qat } from "./Ribbon.tsx";
+import { CaptionButtons, Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
@@ -244,26 +244,26 @@ function MainPage() {
                   <div className="seg map-views" role="radiogroup" aria-label={t("view.label")} {...(keyed ? {} : howTo.props)}>
                     {!keyed && howTo.note}
                     {(["flat", "globe"] as const).map((v) => (
-                      <button key={v} type="button" role="radio" aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}>{t(`view.${v}`)}</button>
+                      <button key={v} type="button" role="radio" data-ico={v} aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}>{t(`view.${v}`)}</button>
                     ))}
                   </div>
                 )}
                 {(geoOk || !selected) && (
                   <>
-                  <button type="button" className="chip" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
+                  <button type="button" className="chip" data-ico="add" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
                     {t("view.addLand")}
                   </button>
                   <div className="seg" role="group" aria-label={t("view.otherLandD")}>
-                    <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
+                    <button type="button" className="chip" data-ico="land" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
                       {t("view.otherLand")}
                     </button>
                     {hasSeats && !selected && (
-                      <button type="button" className="chip" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
+                      <button type="button" className="chip" data-ico="seats" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
                         {t("map.districts")}
                       </button>
                     )}
                     {canSeeThrough(th) && (
-                      <button type="button" className="chip" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
+                      <button type="button" className="chip" data-ico="clear" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
                         {t("view.clear")}
                       </button>
                     )}
@@ -271,7 +271,7 @@ function MainPage() {
                   </>
                 )}
                 {!selected && (
-                  <button type="button" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
+                  <button type="button" data-ico="select" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
                     {t("px.select")}
                   </button>
                 )}
@@ -373,12 +373,14 @@ function MainPage() {
           <Logo size={44} />
           <h1>{t("app.title")}</h1>
         </div>
+        {ribbon && <CaptionButtons />}
         <Display />
       </header>
       {top && (ribbon || panel) && <Ballot />}
       <div className={info.live ? "top-stack" : "top-plain"}>
         {info.live && <LiveBar />}
         <div className="sticky-bar" aria-hidden="true">
+          {ribbon && <Logo size={34} className="tb-icon" />}
           <span>{chamberName(settings)}</span>
           {!hidden && <SeatBar compact />}
           <span>{t("app.needed", { n: info.run.majority })}</span>

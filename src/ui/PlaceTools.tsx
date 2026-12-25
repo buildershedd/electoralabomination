@@ -40,13 +40,13 @@ export function PlaceTools({ back = true }: { back?: boolean }) {
       {views.length > 1 && (
         <div className="seg" role="radiogroup" aria-label={t("gm.colourBy")}>
           {views.map((v) => (
-            <button key={v} type="button" role="radio" aria-checked={now === v} onClick={() => setUi({ view: v, ...(v === "districts" ? {} : { zoomed: null }) })}>
+            <button key={v} type="button" role="radio" data-ico={v} aria-checked={now === v} onClick={() => setUi({ view: v, ...(v === "districts" ? {} : { zoomed: null }) })}>
               {t(v === "districts" ? "map.districts" : v === "counties" ? "gm.countyResults" : "gm.precincts")}
             </button>
           ))}
         </div>
       )}
-      <button type="button" className={selecting === kind ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === kind} onClick={() => setUi({ selecting: selecting === kind ? null : kind })}>
+      <button type="button" data-ico="select" className={selecting === kind ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === kind} onClick={() => setUi({ selecting: selecting === kind ? null : kind })}>
         {t("px.select")}
       </button>
     </div>

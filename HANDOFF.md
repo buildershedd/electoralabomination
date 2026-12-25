@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: Aero is a Windows 7 window
+
+- The owner asked for Aero to match Windows 7 more, icons included, so **Aero no longer "stays as it is"**: `src/themes-aero.css` (new, loaded last, Aero's alone) makes the page one Windows 7 program window. Glass frame with caption buttons (in a browser the X goes to Choose a map and the middle one is full screen), Paint's title bar and ribbon, Explorer's command bar over the map, its lists, group headings, Back button and address bar, command links for Election Night, and the taskbar with the app's icon at the bottom (the details pane in the desktop app). View is unchanged. The top of the file says what each part copies; docs/dev/themes.md has the rest.
+- **Icons**: the owner's rule is an existing icon first, a new one only where none exists. 78 are found ones, Microsoft's own from its MIT samples first, then Farm-Fresh and Oxygen (`tools/icons/aero/SOURCES.md`); we drew only the decades, the House sizes, the Capitol and the ballot box. They are in `public/icons/aero.css`, loaded only with Aero, so every other theme's stylesheet is 60 KB lighter. **A new `icons` folder has to go along in any build that copies `public/` folder by folder** (`mobile/build-web.mjs` does).
+- **Stylesheet list**: `themes-aero.css` is in `src/routes/__root.tsx` and `mobile/build-web.mjs`.
+- Font: Selawik, Microsoft's free twin of Segoe UI, where the computer has no Segoe UI.
+- Fixed on the way, in Aero: Template elections opened inside the ribbon and couldn't be seen; the tally was cut off on a laptop screen; the title was printed over the toolbar on a phone; half the Rules tab was off the right edge at 1366.
+- After 3.8, no version bump; the website and the artifact have it. 250 tests pass.
+
 ## 2026-12-25 — Claude: no second line on buttons
 
 - The owner asked for the text left on clickable things to become notes too. An option (the ballot's and Set up's), the Mystery switch, a map or an election on a menu or in the gallery now shows its name, and its description is the note of the whole button: `Noted` in `src/ui/Tip.tsx`. Aero's ribbon is as it was.

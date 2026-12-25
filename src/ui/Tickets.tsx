@@ -268,7 +268,7 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
                     </span>
                   </button>
                   {open === p.id && (
-                    <PopWindow title={title} onClose={() => setOpen(null)}>
+                    <PopWindow title={title} icon="people16" onClose={() => setOpen(null)}>
                       <div className="editor ticket-ed">
                         {editors}
                         <p className="sub-note">{t("tk.picNote")}</p>
@@ -296,7 +296,7 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
                   <span className="row-go" aria-hidden="true" />
                 </button>
                 {open === p.id && (
-                  <PopWindow title={title} onClose={() => setOpen(null)}>
+                  <PopWindow title={title} icon="people16" onClose={() => setOpen(null)}>
                   <div className="editor ticket-ed">
                     {editors}
                     <p className="sub-note">{t("tk.picNote")}</p>

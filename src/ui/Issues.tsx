@@ -61,12 +61,12 @@ export function IssuesContest() {
   return (
     <Contest id="issues" title={t("iss.q")} tip={t("iss.note")}>
       <div className="opts">
-        <Oval name="model" checked={!s.advanced} onChange={() => chooseAdvanced(false)} label={t("iss.simple")} desc={t("iss.simpleD")} />
-        <Oval name="model" checked={!!s.advanced} onChange={() => chooseAdvanced(true)} label={t("iss.advanced")} desc={t("iss.advancedD")} />
+        <Oval name="model" ico="axes" checked={!s.advanced} onChange={() => chooseAdvanced(false)} label={t("iss.simple")} desc={t("iss.simpleD")} />
+        <Oval name="model" ico="people" checked={!!s.advanced} onChange={() => chooseAdvanced(true)} label={t("iss.advanced")} desc={t("iss.advancedD")} />
       </div>
       {s.advanced && (
         <>
-          <WinSection label={t("iss.weightQ")} icon={RIB_ICON.scales(32)}>
+          <WinSection label={t("iss.weightQ")} icon={RIB_ICON.scales(32)} winIcon="scales16">
           <h4 className="iss-sub"><Tip text={t("iss.weightNote")}>{t("iss.weightQ")}</Tip></h4>
           <ul className="iss-list">
             {ISSUES.map((iss) => {
@@ -134,7 +134,7 @@ export function IssuesContest() {
           </WinSection>
           {party && (
             <>
-              <WinSection label={t("iss.stanceQ")} icon={RIB_ICON.people(32)}>
+              <WinSection label={t("iss.stanceQ")} icon={RIB_ICON.people(32)} winIcon="people16">
               <h4 className="iss-sub">{t("iss.stanceQ")}</h4>
               <div className="tpl-row">
                 <label htmlFor="iss-party">{t("iss.party")}</label>
