@@ -1,0 +1,73 @@
+/* Material You: Android 16's Material 3 Expressive. Loaded after the shared Material rules
+   (themes-platform.css) and Android's app bar (themes-bars.css); Material You's alone.
+   Copied from: the small top app bar with its overflow menu, connected button groups, filter chips whose
+   check takes the icon's place, the floating toolbar, segmented lists, Google Sans Flex with rounded ends. */
+
+:root[data-family="material"][data-theme][data-kit] { --m-spring: cubic-bezier(0.38, 1.21, 0.22, 1); }
+:root[data-family="material"][data-theme][data-kit] :is(h1, h2, h3, .finding, .tcard-who b, .mast-text) { font-variation-settings: "ROND" 100; }
+:root[data-family="material"][data-theme][data-kit] body { letter-spacing: 0.012em; }
+:root[data-family="material"][data-theme][data-kit] :is(.tcard, .tally, .rtable, .bignum, .seatbar) { letter-spacing: 0; }
+/* app bar */
+:root[data-family="material"][data-theme][data-kit] .masthead { position: relative; z-index: 8; min-height: 64px; padding: 8px max(8px, 1.2vw); background: var(--md-surface); }
+:root[data-family="material"][data-theme][data-kit] .masthead h1 { margin-inline-start: 12px; font: 500 22px/28px var(--font-head); }
+:root[data-family="material"][data-theme][data-kit] .masthead .ea-logo { width: 32px; height: 32px; margin-inline-start: 4px; }
+:root[data-family="material"][data-theme][data-kit] :is(.view-btns :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn), .omenu-btn) { border: 0; border-radius: 999px; background: transparent; box-shadow: none; color: var(--md-on-variant); transition: border-radius 0.35s var(--m-spring), background-color 0.2s; }
+:root[data-family="material"][data-theme][data-kit] .view-btns :is(.panel-btn, .resim-btn, .setup-btn, .omenu-btn):hover { background: color-mix(in srgb, var(--md-on-variant) 8%, transparent); box-shadow: none; }
+:root[data-family="material"][data-theme][data-kit] .view-btns :is(button, .omenu-btn):active { border-radius: 12px; }
+:root[data-family="material"][data-theme][data-kit] .omenu-btn[aria-expanded="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root[data-family="material"][data-theme][data-kit] .omenu-pop { gap: 12px; padding: 16px; border: 0; border-radius: 20px; background: var(--md-s-high); box-shadow: 0 2px 6px 2px rgba(0, 0, 0, 0.15), 0 1px 2px rgba(0, 0, 0, 0.3); animation: m-pop 0.3s var(--m-spring); transform-origin: top right; }
+:root[dir="rtl"][data-family="material"] .omenu-pop { transform-origin: top left; }
+@keyframes m-pop { from { opacity: 0; transform: scale(0.85); } }
+/* the headline takes the room it has */
+:root[data-family="material"][data-theme][data-kit] .finding { max-width: none; font: 500 clamp(28px, 2.9vw, 40px)/1.18 var(--font-head); }
+:root[data-family="material"][data-theme][data-kit] .results { gap: 24px; }
+/* two views of one map: a connected button group, the chosen one a full pill */
+:root[data-family="material"][data-theme][data-kit] .seg[role="radiogroup"] { gap: 2px; }
+:root[data-family="material"][data-theme][data-kit] .seg[role="radiogroup"] button { min-height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 8px; background: var(--md-s-highest); color: var(--md-on-variant); transition: border-radius 0.35s var(--m-spring), background-color 0.2s; }
+:root[data-family="material"][data-theme][data-kit] .seg[role="radiogroup"] button:first-child { border-start-start-radius: 20px; border-end-start-radius: 20px; }
+:root[data-family="material"][data-theme][data-kit] .seg[role="radiogroup"] button:last-child { border-start-end-radius: 20px; border-end-end-radius: 20px; }
+:root[data-family="material"][data-theme][data-kit] .seg[role="radiogroup"] button[aria-checked="true"] { border-radius: 20px; background: var(--md-primary); color: var(--md-on-primary); }
+:root[data-family="material"][data-theme][data-kit] .seg[role="radiogroup"] button[aria-checked="true"]::before { content: none; }
+/* filter chips: the check stands where the icon was */
+:root[data-family="material"][data-theme][data-kit] .chip { min-height: 32px; padding: 0 16px 0 8px; gap: 8px; border-color: var(--md-outline-variant); }
+:root[data-family="material"][data-theme][data-kit] .chip[aria-pressed="true"]::before { content: none; }
+:root[data-family="material"][data-theme][data-kit] .chip[aria-pressed="true"] .ic { --ico: var(--ico-check); }
+:root[data-family="material"][data-theme][data-kit] .map-tools { gap: 8px; }
+/* the map's buttons: one vertical floating toolbar */
+:root[data-family="material"][data-theme][data-kit] .zoom-btns { gap: 0; padding: 4px; border-radius: 28px; background: var(--md-s-high); box-shadow: var(--md-e1); }
+:root[data-family="material"][data-theme][data-kit] .zoom-btns button { width: 40px; height: 40px; border-radius: 20px; background: transparent; color: var(--md-on-variant); box-shadow: none; }
+:root[data-family="material"][data-theme][data-kit] .zoom-btns button:hover { background: color-mix(in srgb, var(--md-on-variant) 10%, transparent); box-shadow: none; }
+:root[data-family="material"][data-theme][data-kit] .zoom-btns button[aria-pressed="true"] { background: var(--md-secondary-container); }
+:root[data-family="material"][data-theme][data-kit] :is(.mapview, .worldview) { border-radius: 28px; }
+/* the evening's two ways in: an extended FAB and a tonal button */
+:root[data-family="material"][data-theme][data-kit] .night-btn { --ic: 24px; gap: 12px; padding: 0 20px 0 16px; border-radius: 16px; }
+:root[data-family="material"][data-theme][data-kit] .live-btn { --ic: 20px; min-height: 40px; gap: 8px; padding: 0 20px 0 16px; border: 0; border-radius: 999px; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root[data-family="material"][data-theme][data-kit] :is(.ib-btn, .hemi-tools button, .btn):not(.live-btn) { --ic: 18px; }
+/* the real-time bar */
+:root[data-family="material"][data-theme][data-kit] .live-bar { background: var(--md-s); border-bottom: 0; color: var(--md-on-surface); }
+:root[data-family="material"][data-theme][data-kit] .live-bar button { min-height: 36px; padding: 0 14px; border: 1px solid var(--md-outline-variant); border-radius: 999px; background: transparent; color: var(--md-on-variant); font: 500 14px/20px var(--font); }
+:root[data-family="material"][data-theme][data-kit] .live-bar button:hover { background: color-mix(in srgb, var(--md-on-variant) 8%, transparent); }
+:root[data-family="material"][data-theme][data-kit] .live-bar button[aria-pressed="true"] { border-color: transparent; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
+:root[data-family="material"][data-theme][data-kit] .live-bar .live-ctl select { min-height: 40px; border-radius: 8px 8px 0 0; }
+:root[data-family="material"][data-theme][data-kit] .tally :is(th, td) { padding-inline: 8px; }
+:root[data-family="material"][data-theme][data-kit] .tally tbody :is(th, td) { font-size: 13.5px; }
+/* a segmented list: each row its own shape, close together, round at the ends */
+:root[data-family="material"][data-theme][data-kit] .closest { padding: 0; background: none; box-shadow: none; }
+:root[data-family="material"][data-theme][data-kit] .statepanel:has(> .closest:only-child) { padding: 0; background: none; box-shadow: none; }
+:root[data-family="material"][data-theme][data-kit] .closest h3 { margin: 0 0 8px; padding-inline: 16px; color: var(--md-primary); font: 500 14px/20px var(--font); }
+:root[data-family="material"][data-theme][data-kit] .closest ol { display: grid; gap: 2px; padding: 0; }
+:root[data-family="material"][data-theme][data-kit] .closest li { border: 0; }
+:root[data-family="material"][data-theme][data-kit] .closest li button { min-height: 56px; padding: 8px 16px; border: 0; border-radius: 4px; background: var(--md-s); transition: border-radius 0.35s var(--m-spring), background-color 0.2s; }
+:root[data-family="material"][data-theme][data-kit] .closest li:first-child button { border-radius: 20px 20px 4px 4px; }
+:root[data-family="material"][data-theme][data-kit] .closest li:last-child button { border-radius: 4px 4px 20px 20px; }
+:root[data-family="material"][data-theme][data-kit] .closest li button:hover { background: var(--md-s-highest); }
+:root[data-family="material"][data-theme][data-kit] .closest li button:active { border-radius: 20px; }
+/* the modal drawer: rounded where it ends */
+:root[data-family="material"][data-theme][data-kit] .drawer-box { border-start-end-radius: 16px; border-end-end-radius: 16px; }
+@media (max-width: 700px) {
+  :root[data-family="material"][data-theme][data-kit] .masthead { min-height: 64px; padding: 8px 4px; }
+  :root[data-family="material"][data-theme][data-kit] .masthead h1 { font-size: clamp(15px, 4.2vw, 20px); margin-inline-start: 6px; }
+  :root[data-family="material"][data-theme][data-kit] .finding { font-size: 28px; line-height: 36px; }
+  :root[data-family="material"][data-theme][data-kit] .rtable tbody :is(td, th) { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-family="material"][data-theme][data-kit] .omenu-pop { animation: none; } }

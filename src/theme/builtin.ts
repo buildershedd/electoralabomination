@@ -120,14 +120,14 @@ export const BUILTIN: BuiltinStyle[] = [
   {
     id: "material", label: "theme.material", dark: false, night: "material-dark",
     colors: { background: "#fef7ff", text: "#1d1b20", textMuted: "#49454f", rule: "#6750a4", line: "#cac4d0", panel: "#f3edf7", ballot: "#f7f2fa", emptyTile: "#e6e0e9", tieTile: "#c4bccd", focus: "#6750a4", hover: "rgba(29,27,32,0.08)", selected: "#e8def8", danger: "#b3261e" },
-    type: { googleFonts: ["Roboto Flex:opsz,wght@8..144,300..800"], body: "\"Google Sans Text\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", headings: "\"Google Sans\", \"Google Sans Display\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", figures: "\"Google Sans\", \"Roboto Flex\", Roboto, system-ui, sans-serif", size: 16 },
+    type: { googleFonts: ["Google Sans Flex:opsz,wght,ROND@6..144,300..800,0..100", "Roboto Flex:opsz,wght@8..144,300..800"], body: "\"Google Sans Flex\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", headings: "\"Google Sans Flex\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", figures: "\"Google Sans Flex\", \"Roboto Flex\", Roboto, system-ui, sans-serif", size: 16 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#fef7ff", softLine: "rgba(29,27,32,0.26)", grid: "rgba(29,27,32,0.12)", halo: "#fef7ff", fadeTo: "#fef7ff", fade: 0.6, fadedTile: "#f1ebf4", look: { shadow: { color: "rgba(0,0,0,0.2)", blur: 6, dy: 2 } } },
   },
   {
     id: "material-dark", label: "theme.material", dark: true, hidden: true,
     colors: { background: "#141218", text: "#e6e0e9", textMuted: "#cac4d0", rule: "#d0bcff", line: "#49454f", panel: "#211f26", ballot: "#1d1b20", emptyTile: "#36343b", tieTile: "#56525e", focus: "#d0bcff", hover: "rgba(230,224,233,0.08)", selected: "#4a4458", danger: "#f2b8b5" },
-    type: { googleFonts: ["Roboto Flex:opsz,wght@8..144,300..800"], body: "\"Google Sans Text\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", headings: "\"Google Sans\", \"Google Sans Display\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", figures: "\"Google Sans\", \"Roboto Flex\", Roboto, system-ui, sans-serif", size: 16 },
+    type: { googleFonts: ["Google Sans Flex:opsz,wght,ROND@6..144,300..800,0..100", "Roboto Flex:opsz,wght@8..144,300..800"], body: "\"Google Sans Flex\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", headings: "\"Google Sans Flex\", \"Roboto Flex\", Roboto, \"Segoe UI\", system-ui, sans-serif", figures: "\"Google Sans Flex\", \"Roboto Flex\", Roboto, system-ui, sans-serif", size: 16 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#141218", softLine: "rgba(230,224,233,0.3)", grid: "rgba(230,224,233,0.14)", halo: "#141218", fadeTo: "#141218", fade: 0.6, fadedTile: "#2b2930", look: { shadow: { color: "rgba(0,0,0,0.5)", blur: 6, dy: 2 } } },
   },
