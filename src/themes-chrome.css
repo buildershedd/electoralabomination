@@ -41,7 +41,7 @@
 .ea-chrome button:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: -3px; }
 :root.ea-blur .ea-chrome { color: color-mix(in srgb, var(--ink) 55%, transparent); }
 /* a bar that only carries the buttons over a title bar the page paints itself */
- :root.ea-desk:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"]) .ea-chrome { background: transparent; border: 0; box-shadow: none; pointer-events: none; -webkit-app-region: no-drag; }
+ :root.ea-desk:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"]) .ea-chrome { background: transparent; border: 0; box-shadow: none; pointer-events: none; -webkit-app-region: initial; }
 :root.ea-desk:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"]) :is(.ea-chrome-title, .ea-chrome-icon) { display: none; }
 :root.ea-desk:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"]) .ea-chrome-btns { pointer-events: auto; }
 
@@ -196,7 +196,8 @@
 :root[data-theme="terminal"] .ea-chrome .ea-min::before { content: "[\2193]"; }
 :root[data-theme="terminal"] .ea-chrome .ea-max::before { content: "[\2191]"; }
 :root[data-theme="terminal"] .ea-chrome .ea-close::before { content: "[\25a0]"; color: #55ff55; }
-:root[data-theme="terminal"] .ea-chrome-btns { position: static; flex: 1; display: flex; gap: 1ch; }
+:root[data-theme="terminal"] .ea-chrome-btns { position: static; flex: 1; display: flex; gap: 1ch; -webkit-app-region: drag; } /* the row is the whole bar */
+:root[data-theme="terminal"] .ea-chrome-btns button { -webkit-app-region: no-drag; }
 :root[data-theme="terminal"] .ea-chrome .ea-close { order: -1; margin-inline-end: auto; }
 :root[data-theme="terminal"] .ea-chrome button:hover, :root[data-theme="terminal"] .ea-chrome .ea-close:hover { background: #aaaaaa; color: #000; }
 
@@ -282,7 +283,7 @@
    draws them, the bar itself goes, and the toolbar is what drags the window. */
 @media (min-width: 1000px) {
   :root.ea-desk[data-family="glass"] { --ea-chrome-h: 0px; }
-  :root.ea-desk[data-family="glass"] .ea-chrome { height: 52px; padding: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; -webkit-app-region: no-drag; }
+  :root.ea-desk[data-family="glass"] .ea-chrome { height: 52px; padding: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; -webkit-app-region: initial; }
   :root.ea-desk[data-family="glass"] :is(.ea-chrome-title, .ea-chrome-icon) { display: none; }
   :root.ea-desk[data-family="glass"] .ea-chrome-btns { left: 28px; pointer-events: auto; }
   :root.ea-desk[data-family="glass"] header.masthead { -webkit-app-region: drag; }
@@ -296,7 +297,11 @@
 /* ---------- the first page in the desktop window ----------
    Where a theme has no bar of its own there, the strip its buttons sit in moves the window; what can be
    pressed under the strip still can, and what stood under the buttons makes room for them. */
-:root.ea-desk body:has(.main-menu) .ea-chrome { -webkit-app-region: drag; }
+:root.ea-desk:not([data-family="fluent"], [data-family="adwaita"], [data-family="carbon"]) body:has(.main-menu) .ea-chrome { -webkit-app-region: drag; }
+/* …and where it has one, the bar moves it. Electron lays the areas down in page order and the last one wins, and
+   the strip comes last: "drag" on it swallows every click on the bar, "no-drag" stops the bar from dragging.
+   Over a bar of the page's own it has to be "initial" ("none" means "no-drag"). (Only the real app shows this; a browser has no areas.) */
+:root.ea-desk .main-menu :is(.mm-365-bar, .mm-headerbar, .mm-kde-tool) { -webkit-app-region: drag; }
 :root.ea-desk .main-menu :is(button, select, input, a, label, .omenu-pop) { -webkit-app-region: no-drag; }
 @media (min-width: 761px) {
   :root.ea-desk .main-menu.mm-l-m365 .mm-365-bar { padding-right: 146px; }
