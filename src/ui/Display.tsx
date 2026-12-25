@@ -11,6 +11,7 @@ import { canDetectGtk, pickGtkTheme, useSystemGtk } from "../theme/gtk.ts";
 import { setSound } from "./tty/keys.ts";
 import { setDrawer, togglePanel, useDrawer } from "../state/drawer.ts";
 import { Ico } from "./Ico.tsx";
+import { within } from "./selectPopup.ts";
 import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
 
@@ -25,7 +26,7 @@ export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; s
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
+      if (!within(box.current, e.target)) setOpen(false);
     };
     const esc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;

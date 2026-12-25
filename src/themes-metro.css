@@ -27,6 +27,10 @@
 :root[data-theme="metro"][data-family][data-kit] .omenu-pop select:focus { border-color: var(--mt-accent); }
 :root[data-theme="metro"][data-family][data-kit] .main-menu .omenu-btn { --ic: 22px; display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; border: 2px solid currentColor; border-radius: 50%; background: transparent; box-shadow: none; color: inherit; }
 :root[data-theme="metro"][data-family][data-kit] .main-menu .omenu-btn .vb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* on the first page it stands at the top, beside the logo: at the end of the list it was under the page,
+   and its menu off the edge of it */
+:root[data-theme="metro"][data-family][data-kit] .main-menu .mm-s16-side { position: relative; }
+:root[data-theme="metro"][data-family][data-kit] .main-menu .mm-s16-side .omenu { position: absolute; z-index: 5; top: 44px; inset-inline-end: 36px; }
 /* ---------- the settings pane ---------- */
 :root[data-theme="metro"][data-family][data-kit] .drawer { z-index: 62; }
 :root[data-theme="metro"][data-family][data-kit] .ballot .btn { border-color: #000; color: #000; }

@@ -60,6 +60,11 @@ function setValue(sel: HTMLSelectElement, value: string) {
   sel.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+/** Is this inside the box, or in the open list of one of its drop-downs? The list is drawn at the end of
+ *  the page, not in the box, so a menu that closes on a press outside it has to ask here. */
+export const within = (box: Element | null, at: EventTarget | null) =>
+  !!box && at instanceof Node && (box.contains(at) || (!!current && current.box.contains(at) && box.contains(current.sel)));
+
 let seq = 0;
 function open(sel: HTMLSelectElement) {
   current?.close(false);

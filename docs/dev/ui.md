@@ -30,3 +30,10 @@ group's own tooltip. Don't use `title=""` for anything worth reading: a phone ne
 
 What must be seen without looking for it stays on the page: errors, what is still loading, a count such as the
 number of electors, and that pictures aren't part of a share link.
+
+## Lists inside menus
+
+An open drop-down (`.ea-listbox`, `src/ui/selectPopup.ts`) is drawn at the end of the page, not inside the menu its
+`<select>` is in. A menu that closes on a press outside itself has to ask `within(box, e.target)` from that file, not
+`box.contains(e.target)`, or it closes before the choice is made. Try such a menu with real clicks: setting the value
+from a test doesn't show it.
