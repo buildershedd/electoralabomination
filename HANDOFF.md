@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-24 — Claude: icons for Android, Windows and Linux
+
+- The owner asked for icons in each platform's style: Android (adaptive, with the one-colour layer for themed icons), Windows (Fluent), and Breeze and Adwaita variants for Linux. They go out with 3.8, which isn't packaged yet. `tools/icons/make.py` draws them all; docs/dev/apps.md has a table.
+- **The Windows `.exe` had Electron's own icon and name** (`signAndEditExecutable: false`). It is `signExecutable: false` now, which needs no Wine for the zip: tried here, the `.exe` has the icon and says Electoral Abomination.
+- On Linux `windowIcon()` in main.cjs picks Breeze's or Adwaita's by the desktop: checked under Xvfb with KDE, LXQt and GNOME. The AppImage's own icon is Adwaita's; a Wayland desktop that reads a window's icon from its menu entry shows that one.
+- `desktop/build/icon.png` is gone. A Gradle folder from before needs a clean build once: the launcher's old foreground file was removed, and the cache still looks for it. The Android resources link; nobody has looked at the icon on a phone yet.
+
 ## 2026-12-24 — Claude: 3.8
 
 - The owner asked for the real constituencies of Britain, Germany, Japan and South Korea on the main map and in the infobox, some bug fixes, and that as **3.8**; then the native Mac build, and a Liquid Glass icon for macOS. Versions are bumped everywhere (npm and Electron 3.8.0, Android 3.8 / versionCode 32, `RELEASE_VERSION` 3.8, native Mac build 29). The website and the artifact have it. Packaging is left to Grok (see the chat).
