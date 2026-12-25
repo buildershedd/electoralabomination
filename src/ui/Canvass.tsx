@@ -4,9 +4,12 @@ import { RunCtx } from "./context.ts";
 import { fmt, num } from "./util.ts";
 import { compareNames, t } from "../i18n/core.ts";
 import { Symbol } from "./Symbol.tsx";
+import { useTheme } from "../state/prefs.ts";
 
 export default function Canvass() {
   const { run, settings } = useContext(RunCtx);
+  // Aero's right pane is otherwise empty from here down on a big screen
+  const roomy = useTheme().id === "aero" && typeof innerWidth === "number" && innerWidth >= 1500;
   const cols = run.totals
     .map((v, j) => [v, j])
     .filter(([v]) => v > 0)
@@ -16,7 +19,7 @@ export default function Canvass() {
   const showDrawer = run.entities.some((e) => e.districts);
   const rows = run.entities.slice().sort((a, b) => compareNames(a.name, b.name));
   return (
-    <details className="canvass">
+    <details className="canvass" open={roomy || undefined}>
       <summary>{t(settings.expanded ? "canvass.places" : "canvass.states", { n: rows.length })}</summary>
       <div className="scroll">
         <table>

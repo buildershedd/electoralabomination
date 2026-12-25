@@ -158,6 +158,44 @@ export function CaptionButtons() {
   );
 }
 
+/** The arrows at the band's ends while there is more of the ribbon that way, as on a narrow Windows 7 window */
+export function RibbonScroll({ tab }: { tab: string }) {
+  const me = useRef<HTMLSpanElement>(null);
+  const [more, setMore] = useState({ back: false, on: false });
+  useEffect(() => {
+    const band = me.current?.previousElementSibling as HTMLElement | null;
+    if (!band) return;
+    const look = () => {
+      const at = Math.abs(band.scrollLeft);
+      const back = at > 2;
+      const on = at < band.scrollWidth - band.clientWidth - 2;
+      setMore((m) => (m.back === back && m.on === on ? m : { back, on }));
+    };
+    band.scrollTo({ left: 0 });
+    look();
+    const size = new ResizeObserver(look);
+    size.observe(band);
+    for (const c of band.children) size.observe(c);
+    band.addEventListener("scroll", look, { passive: true });
+    return () => {
+      size.disconnect();
+      band.removeEventListener("scroll", look);
+    };
+  }, [tab]);
+  const go = (dir: number) => {
+    const band = me.current?.previousElementSibling as HTMLElement;
+    const way = getComputedStyle(band).direction === "rtl" ? -dir : dir;
+    band.scrollBy({ left: way * band.clientWidth * 0.7, behavior: "smooth" });
+  };
+  // the keyboard reaches everything in the band already: these are for a pointer or a finger
+  return (
+    <span ref={me} aria-hidden="true">
+      {more.back && <button type="button" tabIndex={-1} className="rib-more back" onClick={() => go(-1)} />}
+      {more.on && <button type="button" tabIndex={-1} className="rib-more" onClick={() => go(1)} />}
+    </span>
+  );
+}
+
 /** One ribbon group: its controls, and its name underneath */
 function Group({ caption, children, className = "" }: { caption: string; children: ReactNode; className?: string }) {
   return (

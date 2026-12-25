@@ -17,7 +17,7 @@ import { MoodContest, TicketEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
-import { RIB_ICON, RibbonAppMenu, RibbonView } from "./Ribbon.tsx";
+import { RIB_ICON, RibbonAppMenu, RibbonScroll, RibbonView } from "./Ribbon.tsx";
 import { WinSection } from "./PopWindow.tsx";
 import { Noted, Tip } from "./Tip.tsx";
 
@@ -410,6 +410,7 @@ export default function Ballot() {
       <MoodContest />
 
       </div>
+      {mode === "ribbon" && panelOpen && <RibbonScroll tab={active} />}
       <div className="ribbon-tools">
       <div className="ballot-foot">
         <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>

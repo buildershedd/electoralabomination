@@ -381,8 +381,18 @@ function MainPage() {
         {info.live && <LiveBar />}
         <div className="sticky-bar" aria-hidden="true">
           {ribbon && <Logo size={34} className="tb-icon" />}
-          <span>{chamberName(settings)}</span>
-          {!hidden && <SeatBar compact />}
+          {/* Aero: the window's button on the taskbar holds the name and the seats */}
+          {ribbon ? (
+            <span className="tb-task">
+              <span>{chamberName(settings)}</span>
+              {!hidden && <SeatBar compact />}
+            </span>
+          ) : (
+            <>
+              <span>{chamberName(settings)}</span>
+              {!hidden && <SeatBar compact />}
+            </>
+          )}
           <span>{t("app.needed", { n: info.run.majority })}</span>
         </div>
       </div>
