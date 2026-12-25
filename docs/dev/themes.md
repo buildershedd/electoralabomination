@@ -53,7 +53,7 @@ Colours and fonts reach CSS as variables (`--bg`, `--ink`, `--rule`, `--line`, `
 ## The wizard and window frames
 
 `ui/Wizard.tsx` maps each theme to a wizard kind (`aero`, `win97`, `metro`, `fluent`, `aqua`, `glass`,
-`adwaita`, `material`, `dos`, `paper`), drawn with `.wk-*` classes in `themes-wizard.css`.
+`adwaita`, `material`, `carbon`, `dos`, `paper`), drawn with `.wk-*` classes in `themes-wizard.css`.
 `ui/WindowChrome.tsx` draws the desktop app's frame (title bar and window buttons) per theme in
 `themes-chrome.css`.
 
@@ -106,3 +106,24 @@ share is in `themes-bars.css`.
   icons, the system's own where they are free (`SOURCES.md` there). Most are shapes drawn in the text's colour;
   Aqua's and Redmond's are pictures in their own colours. A name new to the page needs a line in `themes-bars.css`.
 - A menu inside a frosted box can't frost what is behind it. Put the box's glass on a `::before` (see Liquid Glass's bars).
+
+## Carbon
+
+IBM's design system, version 11, light (White) and dark (Gray 100). `src/themes-carbon.css` holds all of it, the Set up
+window and the desktop window included, and says at its top which component each part is. Its numbers are Carbon's own:
+the tokens (`--cb-*`) from npm `@carbon/themes`, the sizes from `@carbon/styles`. To add a part, look the component up
+there first.
+
+- **Colours change by layer**: a tile, a table or a window is `--cb-layer`, and inside it fields are `--cb-field-2`.
+  The header is Gray 100 in both halves, so the tokens are set again on it.
+- **Shapes**: buttons are square with the icon at the end; what is on or off by itself is a selectable tag (round);
+  one of several is a content switcher. No shadow except under a menu.
+- **First page**: `CarbonMenu` in `ui/menus.tsx`. **Icons**: `tools/icons/sets/carbon`, IBM's own. **Font**: IBM Plex Sans.
+
+## The desktop window's bar
+
+Where a theme paints a bar of its own at the top (Aero, Redmond, Fluent, Libadwaita, Breeze, Liquid Glass, Carbon), the
+strip with the window's buttons lies over it. Electron adds up the drag areas in page order and the last one wins, so
+that strip must have `-webkit-app-region: initial` there: `drag` swallows every click on the bar, and `no-drag` (or
+`none`, which Chromium reads as `no-drag`) stops the bar from moving the window. A browser shows none of this. Try the
+packaged app with a real mouse.

@@ -12,3 +12,6 @@
 - `Go-{Regular,Bold}.woff2`: **Go** by Bigelow & Holmes, who also drew Lucida Grande, Mac OS X's own face;
   used by the Aqua theme where Lucida Grande isn't installed. BSD 3-Clause (`Go-LICENSE.txt`). From
   github.com/golang/image, packed as WOFF2 and with the fonts' plain zero for the slashed one.
+- `IBMPlexSans-{Light,Regular,SemiBold}.woff2`: **IBM Plex Sans** by IBM and Bold Monday, Carbon's face, used by
+  the Carbon theme. Licensed SIL Open Font License 1.1 (`IBMPlex-LICENSE.txt`). The Latin-1 files of the npm
+  package `@ibm/plex-sans` 2.0.0, unmodified; Cyrillic and Hebrew come from Google Fonts.

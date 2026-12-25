@@ -27,6 +27,7 @@ import themesFluentCss from "../themes-fluent.css?url";
 import themesMetroCss from "../themes-metro.css?url";
 import themesAquaCss from "../themes-aqua.css?url";
 import themesLiquidCss from "../themes-liquid.css?url";
+import themesCarbonCss from "../themes-carbon.css?url";
 
 const APP_NAME = "Electoral Abomination";
 
@@ -78,6 +79,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesMetroCss },
       { rel: "stylesheet", href: themesAquaCss },
       { rel: "stylesheet", href: themesLiquidCss },
+      { rel: "stylesheet", href: themesCarbonCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],

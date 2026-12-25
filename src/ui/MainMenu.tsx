@@ -25,7 +25,7 @@ import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
-import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu } from "./menus.tsx";
+import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } from "./menus.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, hasBar, LangPick, MoreMenu, ThemePickSelect } from "./Display.tsx";
@@ -43,13 +43,13 @@ const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" :
 const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
 const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
-type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "charter" | "class" | "wiki";
+type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "charter" | "class" | "wiki" | "carbon";
 function layoutOf(id: string): Layout {
   const base = id.replace(/-(dark|light)$/, "");
   const m: Record<string, Layout> = {
     glass: "glass", fluent: "m365", adwaita: "adwaita", breeze: "kde", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
     terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "charter",
-    civics: "class", ddhq: "paper", encyclopedia: "wiki", night: "show", blueprint: "blueprint", contrast: "contrast",
+    civics: "class", ddhq: "paper", encyclopedia: "wiki", night: "show", blueprint: "blueprint", contrast: "contrast", carbon: "carbon",
   };
   return m[base] ?? "ballot";
 }
@@ -119,7 +119,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const office = layout === "backstage" || layout === "start16" || layout === "m365" || layout === "kde";
   const page = office ? { sea: "#f4f7fb", land: "#e3e8ee", ink: th.c.focus } : th.id === "broadsheet" ? { sea: "#e3dfd4", land: "#d2cdbf", ink: "#27231d" } : {};
   // the template elections, offered as the suites offer their online templates
-  const past = office || layout === "wiki";
+  const past = office || layout === "wiki" || layout === "carbon";
   const elections = useMemo(() => (past ? electionEntries() : []), [past]);
   const match = (e: ElectionEntry, q: string) => !q || `${e.title} ${e.sub}`.toLowerCase().includes(q.toLowerCase());
   const startElection = (e: ElectionEntry) => {
@@ -217,6 +217,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(<ClassMenu {...parts} />);
     case "wiki":
       return shell(<WikiMenu {...parts} />);
+    case "carbon":
+      return shell(<CarbonMenu {...parts} />);
 
     // ── Ballot: a paper ballot; fill in one oval, then cast it ──
     case "ballot":

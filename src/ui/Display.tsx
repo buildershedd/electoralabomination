@@ -16,7 +16,7 @@ import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
 
 /** the families whose commands sit in an app bar or a toolbar (themes-bars.css and each one's own file) */
-const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro", "glass", "aqua"]);
+const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro", "glass", "aqua", "carbon"]);
 export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light)$/, ""));
 
 /** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */

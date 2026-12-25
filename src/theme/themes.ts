@@ -5,7 +5,7 @@ import type { Key } from "../i18n/core.ts";
 import { BUILTIN } from "./builtin.ts";
 import { styleToTheme } from "./stylemap.ts";
 
-export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "holo" | "marshmallow" | "marshmallow-dark" | "adwaita" | "adwaita-dark" | "breeze" | "breeze-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "contrast" | "v1" | "v1-dark";
+export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "holo" | "marshmallow" | "marshmallow-dark" | "adwaita" | "adwaita-dark" | "breeze" | "breeze-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "carbon" | "carbon-dark" | "contrast" | "v1" | "v1-dark";
 /** "auto", a built-in theme, or a loaded theme file's theme ("style:" and its id) */
 export type ThemePick = ThemeId | "auto" | `style:${string}`;
 
@@ -219,6 +219,7 @@ const ICON_SHEETS: Record<string, string> = {
   glass: "icons/glass.css",
   aqua: "icons/aqua.css",
   redmond: "icons/redmond.css",
+  carbon: "icons/carbon.css",
 };
 /** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
  *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */

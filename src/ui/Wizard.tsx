@@ -29,10 +29,10 @@ const SYSTEMS: Record<Chamber, System[]> = {
 /** Which real setup flow the wizard imitates in the current theme. Each kind lays out the same
  *  parts (title bar, step list, pages, buttons) the way that system did; the "paper" kind is
  *  the editorial themes, each dressed in its own stylesheet. */
-type WizKind = "aero" | "win97" | "metro" | "fluent" | "aqua" | "glass" | "adwaita" | "material" | "dos" | "paper";
+type WizKind = "aero" | "win97" | "metro" | "fluent" | "aqua" | "glass" | "adwaita" | "material" | "carbon" | "dos" | "paper";
 const WIZ_KIND: Record<string, WizKind> = {
   aero: "aero", view: "aero", redmond: "win97", metro: "metro", fluent: "fluent", aqua: "aqua",
-  glass: "glass", adwaita: "adwaita", breeze: "adwaita", material: "material", holo: "material", marshmallow: "material", terminal: "dos",
+  glass: "glass", adwaita: "adwaita", breeze: "adwaita", material: "material", holo: "material", marshmallow: "material", carbon: "carbon", terminal: "dos",
 };
 export const wizKind = (id: string): WizKind => WIZ_KIND[id.replace(/-(dark|light)$/, "")] ?? "paper";
 

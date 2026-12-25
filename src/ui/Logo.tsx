@@ -455,6 +455,17 @@ const SKINS: Record<string, Draw> = {
     </>
   ),
 
+  /** Carbon: a black tile, the arch as a chart of three segments with IBM's two-pixel gaps */
+  carbon: () => (
+    <>
+      <rect width="108" height="108" fill="#161616" />
+      <path d={wedge(0, 74)} fill="#0f62fe" />
+      <path d={wedge(78, 102)} fill="#a56eff" />
+      <path d={wedge(106, 180)} fill="#fa4d56" />
+      {word("plex", 92, 30)}
+    </>
+  ),
+
   /** high contrast: black, white and one yellow */
   contrast: () => (
     <>

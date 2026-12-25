@@ -117,3 +117,8 @@ cut from their strips with the grey, green or magenta ground taken out. Drawn at
 - `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/VisualStudioDemo/res/menuimages.bmp`: overview, seats, info, options
 - `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/VisualStudioDemo/res/resource.bmp`: folderopen, flat
 - `VC2010Samples/MFC/Visual C++ 2008 Feature Pack/WordPad/res/toolbar_images.bmp`: help
+
+## carbon
+
+Carbon icons, IBM's own (npm @carbon/icons 11.94.0, Apache 2.0, the 32 px drawings).
+panel menu; resim renew; setup magic-wand; more settings--adjust; language translate; theme color-palette; dark asleep; sound volume--up; flat map; globe earth--americas; add location--save; land mountain; seats list--boxes; clear opacity; select select--01; cities enterprise; towns home; roads road; districts map-boundary; counties data-vis--1; precincts task; zin add; zout subtract; fit center-to-fit; full maximize; back arrow--left; close close; check checkmark; chevron chevron--down; search search; tv screen; clock time; elections list--checked; infobox document; borders edit; plus add; share share; save save; open folder--open; reset reset; undo undo; redo redo; paint paint-brush; precinct pen; fill area--custom; country flag; bucket rain-drop; pick eyedropper; pan move; house building; senate finance; president user; home home; gear settings; page document--blank; info information; arrow arrow--right; upload upload.

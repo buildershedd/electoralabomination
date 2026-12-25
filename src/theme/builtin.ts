@@ -7,6 +7,9 @@ import type { BuiltinStyle } from "./stylemap.ts";
 /** Microsoft's free twin of Segoe UI (themes.ts uses the real one where the computer has it) */
 const SELAWIK = [{ family: "Selawik", src: "Selawik-Light.woff2", weight: "300" }, { family: "Selawik", src: "Selawik-Regular.woff2", weight: "400" }, { family: "Selawik", src: "Selawik-Semibold.woff2", weight: "600" }, { family: "Selawik", src: "Selawik-Bold.woff2", weight: "700" }];
 
+/** Carbon's face, IBM Plex Sans, as IBM ships it (Latin; the other scripts come from Google Fonts) */
+const PLEX = [{ family: "IBM Plex Sans", src: "IBMPlexSans-Light.woff2", weight: "300" }, { family: "IBM Plex Sans", src: "IBMPlexSans-Regular.woff2", weight: "400" }, { family: "IBM Plex Sans", src: "IBMPlexSans-SemiBold.woff2", weight: "600" }];
+
 export const BUILTIN: BuiltinStyle[] = [
   {
     id: "ballot", label: "theme.ballot", dark: false, pair: "ballot-dark",
@@ -262,6 +265,22 @@ export const BUILTIN: BuiltinStyle[] = [
     type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600"], body: "\"Segoe UI Variable Text\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", headings: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", figures: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", sans-serif", size: 14 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#2b2b2b", softLine: "rgba(255,255,255,0.28)", grid: "rgba(255,255,255,0.12)", halo: "#2b2b2b", fadeTo: "#2b2b2b", fade: 0.6, fadedTile: "#333333", look: { shadow: { color: "rgba(0,0,0,0.45)", blur: 8, dy: 2 }, border: 1 } },
+  },
+  // Carbon: IBM's design system (v11). Its White theme under the black UI shell; IBM Plex Sans on the
+  // productive type scale, square corners, layers of grey instead of shadows, one blue for what acts
+  {
+    id: "carbon", label: "theme.carbon", dark: false, night: "carbon-dark",
+    colors: { background: "#ffffff", text: "#161616", textMuted: "#525252", rule: "#8d8d8d", line: "#e0e0e0", panel: "#f4f4f4", ballot: "#ffffff", emptyTile: "#e0e0e0", tieTile: "#a8a8a8", focus: "#0f62fe", hover: "#e8e8e8", selected: "#e0e0e0", danger: "#da1e28" },
+    type: { fontFiles: PLEX, googleFonts: ["IBM Plex Sans:wght@300;400;600", "IBM Plex Sans Hebrew:wght@300;400;600"], body: "\"IBM Plex Sans\", \"IBM Plex Sans Hebrew\", \"Helvetica Neue\", Arial, sans-serif", headings: "\"IBM Plex Sans\", \"IBM Plex Sans Hebrew\", \"Helvetica Neue\", Arial, sans-serif", figures: "\"IBM Plex Sans\", \"IBM Plex Sans Hebrew\", \"Helvetica Neue\", Arial, sans-serif", size: 14 },
+    layout: { settings: "accordion", open: "page", kit: true },
+    map: { gap: "#ffffff", softLine: "rgba(22,22,22,0.28)", grid: "rgba(22,22,22,0.12)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#f4f4f4", look: { border: 1, coast: { color: "#6f6f6f", width: 0.7 } } },
+  },
+  {
+    id: "carbon-dark", label: "theme.carbon", dark: true, hidden: true,
+    colors: { background: "#161616", text: "#f4f4f4", textMuted: "#c6c6c6", rule: "#6f6f6f", line: "#393939", panel: "#262626", ballot: "#161616", emptyTile: "#393939", tieTile: "#6f6f6f", focus: "#78a9ff", hover: "#333333", selected: "#393939", danger: "#fa4d56" },
+    type: { fontFiles: PLEX, googleFonts: ["IBM Plex Sans:wght@300;400;600", "IBM Plex Sans Hebrew:wght@300;400;600"], body: "\"IBM Plex Sans\", \"IBM Plex Sans Hebrew\", \"Helvetica Neue\", Arial, sans-serif", headings: "\"IBM Plex Sans\", \"IBM Plex Sans Hebrew\", \"Helvetica Neue\", Arial, sans-serif", figures: "\"IBM Plex Sans\", \"IBM Plex Sans Hebrew\", \"Helvetica Neue\", Arial, sans-serif", size: 14 },
+    layout: { settings: "accordion", open: "page", kit: true },
+    map: { gap: "#161616", softLine: "rgba(244,244,244,0.3)", grid: "rgba(244,244,244,0.12)", halo: "#161616", fadeTo: "#161616", fade: 0.6, fadedTile: "#262626", look: { border: 1, coast: { color: "#8d8d8d", width: 0.7 } } },
   },
   {
     id: "contrast", label: "theme.contrast", dark: true,

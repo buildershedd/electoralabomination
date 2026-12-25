@@ -1,11 +1,12 @@
 // The main menu's most dressed-up pages, one per theme: election night's studio, the command room, the
 // charter, the civics classroom and the encyclopedia's front page. MainMenu.tsx has
 // the choices and what they do, and the plainer pages.
-import type { KeyboardEvent, ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionPlaces, type Region } from "../data/regions.ts";
 import { t } from "../i18n/core.ts";
 import type { ElectionEntry } from "./ElectionGallery.tsx";
+import { Ico } from "./Ico.tsx";
 import { Logo } from "./Logo.tsx";
 import type { MiniMap } from "./MiniMap.tsx";
 import { Noted } from "./Tip.tsx";
@@ -308,6 +309,61 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
           </table>
         </article>
       </main>
+    </div>
+  );
+}
+
+/** Carbon: IBM's UI shell (header and side navigation), its big light type, a grid of clickable tiles, and
+ *  the past elections as a data table with a search in its toolbar. */
+export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
+  const [q, setQ] = useState("");
+  const rows = elections.filter((e) => `${e.title} ${e.sub}`.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className="mm-cb">
+      <header className="mm-cb-head">
+        <Logo size={24} />
+        <h1>{t("menu.title")}</h1>
+        {prefs}
+      </header>
+      <nav className="mm-cb-side" aria-label={t("ms.maps")}>
+        <h2>{t("ms.maps")}</h2>
+        {choices.map((c) => (
+          <button type="button" key={c} className={sel === c ? "on" : undefined} onFocus={choose(c)} onClick={() => go(c)}>{nameOf(c)}</button>
+        ))}
+        <div className="mm-cb-links">{links}</div>
+      </nav>
+      <div className="mm-cb-main">
+        <p className="mm-cb-lead">{t("menu.choose")}</p>
+        <div className="mm-cb-grid">
+          {choices.map((c) => (
+            <Noted tip={descOf(c)} key={c} className={`mm-cb-tile is-${c}`} onFocus={choose(c)} onClick={() => go(c)}>
+              <b>{nameOf(c)}</b>
+              {pic(c, c === "usa" ? { w: 520, h: 300 } : { w: 240, h: 130 })}
+              <Ico n="arrow" />
+            </Noted>
+          ))}
+        </div>
+        {note}
+        <section className="mm-cb-table" aria-labelledby="mm-cb-past">
+          <h2 id="mm-cb-past">{t("eg.button")}</h2>
+          <label className="mm-cb-search">
+            <Ico n="search" />
+            <input type="search" value={q} placeholder={t("ms.searchShort")} aria-label={t("ms.searchShort")} onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <table>
+            <thead><tr><th scope="col" /><th scope="col">{t("ms.name")}</th><th scope="col">{t("ms.about")}</th></tr></thead>
+            <tbody>
+              {rows.map((e) => (
+                <tr key={e.key} onClick={() => startElection(e)}>
+                  <td>{epic(e, 54, 32)}</td>
+                  <th scope="row"><button type="button">{e.title}</button></th>
+                  <td>{e.sub}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </div>
     </div>
   );
 }
