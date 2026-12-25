@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Grok: the Linux file on v3.8 replaced
+
+- The owner asked for a new Linux AppImage of 3.8 with the KDE Wayland fix, in place of the one that opens no window. Built from main (`edd4302`); the version stays 3.8.0, so the name stays `electoral-abomination-3.8.0-linux-x86_64.AppImage`. Swapped that one file on [v3.8](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8) (`gh release upload --clobber`). The tag (`77d91c1`) and the other four files are unchanged.
+- Checked before upload: `graphics.cjs` inside the AppImage contains `tookOver`. The old file had no `graphics.cjs`. No KDE desktop here, and no FUSE, so it was not opened on a real session.
+- The release page says to download it again. The app will not offer this as an update, because the version is the same.
+
 ## 2026-12-25 — Claude: the Linux crash on KDE, properly
 
 - **3.3.3 to 3.8 open no window on KDE under Wayland**, on any graphics card (the owner's NVIDIA desktop and Intel laptop). My entry below blamed Chromium's sandbox, which was wrong: running without it changed nothing. We asked for X11 (for KDE's blur) after Electron had already opened on Wayland, so its graphics process drew into a window that didn't exist.
