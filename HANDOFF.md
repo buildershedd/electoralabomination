@@ -11,7 +11,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - **Aero**: the editor's application button is now the same blue File tab as the main menu's, and both use `rib.file` (`ms.file` is gone; the two said different words in Portuguese, Latin, Hawaiian, Gullah and Cherokee).
 - **Same title on both screens**: Broadsheet (blackletter), Decision Maker (capitals), Marshmallow and Material You (size, weight, bar height), Breeze (colour, weight).
 - New strings `menu.findPlace` and `menu.noPlace` in every language; the Cherokee, Hawaiian, Gullah, Patois and Old English ones would be worth a reader's check.
-- Typecheck and 253 tests pass. No version bump. Not tried in the packaged apps or with a screen reader. On branch `claude/elegant-archimedes-n3k2k2`, not on main.
+- Typecheck and 253 tests pass. No version bump. Not tried in the packaged apps or with a screen reader. Merged into main at the owner's word.
 
 ## 2026-12-26 — Claude: fixes from a review of the first page and every theme
 
