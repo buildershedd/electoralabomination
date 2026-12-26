@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Grok: 3.8.1_3 packaged
+
+- The owner asked for 3.8.1_3. Versions were still 3.8.1_2, so they are now npm, desktop and mobile 3.8.1-3, `RELEASE_VERSION` and `EAApp` 3.8.1_3, Android versionName 3.8.1_3 / versionCode 36. The native Mac app stays 3.8.1.
+- [v3.8.1_3](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8.1_3) is commit f8e45da8. Four files: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK. No Windows installer. No native Mac file. The Linux app has `resources/ea-blur.so`. 252 tests pass.
+
 ## 2026-12-25 — Claude: the see-through window's glitches, and Aero's main menu
 
 - **The blur still didn't reach the owner in 3.8.1_2.** His window is an X11 one (KWin tiled it to 512 pixels, under its smallest size, which it does to X11 windows only), so the app took its fallback there. Either he starts it with `--ozone-platform=x11`, which 3.8 needed, or the graphics process crashed twice on his NVIDIA card. Both are dealt with: that switch no longer decides, and a crash first drops the speed switches before it gives up the Wayland window. Each run now says in the terminal which way it took. Not confirmed on his PC yet.
