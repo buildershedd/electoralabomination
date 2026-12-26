@@ -230,10 +230,10 @@ test("Britain's, Germany's, Canada's, Japan's and South Korea's constituencies e
     // Germany's constituencies alone, by the first votes
     const de = await settle(abroad("de", { system: "fptp", houseSize: 299 }));
     for (const [p, n] of Object.entries({ "de-cdu": 190, "de-afd": 46, "de-spd": 45, "de-gru": 12, "de-lin": 6 })) assert.ok(Math.abs(seats(de, p) - n) <= 2, `${p}: ${seats(de, p)} against ${n}`);
-    // Canada's ridings, as they were won (Yukon's and Nunavut's aren't on the map); some by a handful of votes
+    // Canada's ridings, as they were won; some by a handful of votes
     const ca = await settle(abroad("ca"));
-    assert.equal(ca.totalSeats, 341);
-    for (const [p, n] of Object.entries({ "ca-lpc": 168, "ca-cpc": 144, "ca-bq": 22, "ca-ndp": 6, "ca-gpc": 1 })) assert.equal(seats(ca, p), n, p);
+    assert.equal(ca.totalSeats, 343);
+    for (const [p, n] of Object.entries({ "ca-lpc": 169, "ca-cpc": 144, "ca-bq": 22, "ca-ndp": 7, "ca-gpc": 1 })) assert.equal(seats(ca, p), n, p);
     // Japan: 289 constituencies, and the lists of eleven blocks (one party's lists ran out of names in 2024, so others got three of its seats)
     const jp = await settle(abroad("jp"));
     assert.equal(jp.totalSeats, 465);

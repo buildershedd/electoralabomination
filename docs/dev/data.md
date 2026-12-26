@@ -14,7 +14,7 @@
 | `h/<year>.json` | Historic results for the decades and past elections |
 | `h/2008-cd.json`, `h/2012-cd.json` | How the real House districts of the year voted, which shapes their precincts (`engine/pastUnits.ts`, made by `tools/decades/cd-lean.ts`) |
 | `w/seats-uk.json`, `-de`, `-jp`, `-kr` | The real constituencies' outlines, as lines two of them share (made from the precincts by `tools/gen-seats/`) |
-| `w/cawk.json`, `w/seats-ca.json` | Canada's 341 ridings on the map: each voting unit's riding, and the outlines (`tools/gen-ca/`, from Elections Canada's boundaries) |
+| `w/cawk.json`, `w/seats-ca.json` | Canada's 343 ridings: each voting unit's riding, and the outlines (`tools/gen-ca/`, from Elections Canada's boundaries) |
 | `reference.json` | Cities, towns and roads for the map (Natural Earth) |
 | `settle.json` | Rural, suburban or urban class of every voting unit (one letter each) |
 | `logos/` | Default party logos (`<id>.webp`, from Wikimedia Commons) |

@@ -16,18 +16,19 @@ test("every voting unit of every province has its riding", () => {
     assert.equal(seats.assign.get(id)!.length, J(`p/${id}.json`).u.length, id);
     total += seats.count.get(id)!;
   }
-  assert.equal(total, 341);
+  assert.equal(total, 343);
+  assert.equal(seats.count.get("NT"), 3);
   assert.equal(seats.count.get("ON"), 122);
   assert.equal(seats.count.get("QC"), 78);
 });
 
-test("the ridings' winners are 2025's, less Yukon and Nunavut", () => {
+test("the ridings' winners are 2025's", () => {
   const { ids, votes } = SEATS.ca;
   const won: Record<string, number> = {};
   for (const row of votes.CA) {
     const top = ids[ids.reduce((a, _, i) => (row[i] > row[a] ? i : a), 0)];
     won[top] = (won[top] ?? 0) + 1;
   }
-  assert.deepEqual(won, { "ca-lpc": 168, "ca-cpc": 144, "ca-bq": 22, "ca-ndp": 6, "ca-gpc": 1 });
+  assert.deepEqual(won, { "ca-lpc": 169, "ca-cpc": 144, "ca-bq": 22, "ca-ndp": 7, "ca-gpc": 1 });
   assert.ok(ABROAD.ca.national["ca-lpc"] > ABROAD.ca.national["ca-cpc"]);
 });

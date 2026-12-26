@@ -7,7 +7,7 @@ export function realSeats(e: { id: string; planKey?: string | null } | null | un
   const k = e?.planKey;
   return !!e && !!k && (k.startsWith("R|") || (e.id === "EN" && k.startsWith("U")));
 }
-/** the places of Canada's that have ridings (Yukon and Nunavut aren't on the map) */
+/** the map's places of Canada's ("NT" holds all three territories) */
 export const CA_PLACES: ReadonlySet<string> = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "NT", "ON", "PE", "QC", "SK"]);
 /** which country's files a place is in */
 export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : CA_PLACES.has(id) ? "ca" : "uk");

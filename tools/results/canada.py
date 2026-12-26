@@ -4,14 +4,14 @@ Results, table 12 (candidates and their votes), and into src/data/abroad.ts.
     python3 canada.py table_tableau12.csv <riding numbers, in cawk.json's order>    (tools/gen-ca/seats.py runs it)
     https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau12.csv (Open Government Licence - Canada)
 
-Yukon and Nunavut aren't places on the map: they count in the national shares only."""
+The map's "NT" is the Northern Territories: Yukon, the Northwest Territories and Nunavut together."""
 import collections, csv, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTIES = {"Libéral": "ca-lpc", "Conservateur": "ca-cpc", "Bloc Québécois": "ca-bq", "NPD-Nouveau Parti démocratique": "ca-ndp",
            "Parti Vert": "ca-gpc", "Parti populaire - PPC": "ca-ppc"}
 PLACES = {"Alberta": "AB", "British Columbia": "BC", "Manitoba": "MB", "New Brunswick": "NB", "Newfoundland and Labrador": "NL",
-          "Nova Scotia": "NS", "Ontario": "ON", "Prince Edward Island": "PE", "Quebec": "QC", "Saskatchewan": "SK", "Northwest Territories": "NT"}
+          "Nova Scotia": "NS", "Ontario": "ON", "Prince Edward Island": "PE", "Quebec": "QC", "Saskatchewan": "SK", "Northwest Territories": "NT", "Yukon": "NT", "Nunavut": "NT"}
 nat, places = collections.Counter(), collections.defaultdict(collections.Counter)
 ridings = collections.defaultdict(collections.Counter)
 for r in list(csv.reader(open(sys.argv[1], encoding="utf-8-sig")))[1:]:
@@ -40,7 +40,7 @@ def row(v):
         got[first] = second + 4
     return got + [sum(v.values())]
 seats = {"ids": IDS, "votes": {"CA": [row(ridings[n]) for n in sys.argv[2:]]}}
-assert len(seats["votes"]["CA"]) == 341
+assert len(seats["votes"]["CA"]) == 343
 json.dump({"election": out, "seats": seats}, open(f"{HERE}/ca.json", "w"), separators=(",", ":"), ensure_ascii=False)
 ts = f"{HERE}/../../src/data/abroad.ts"
 s = open(ts).read()

@@ -17,7 +17,7 @@ from shapely.ops import transform, unary_union
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 units = json.load(open(sys.argv[1]))
 src = os.path.join(sys.argv[2], "FED_CA_2025_EN")
-PROVINCE = {"10": "NL", "11": "PE", "12": "NS", "13": "NB", "24": "QC", "35": "ON", "46": "MB", "47": "SK", "48": "AB", "59": "BC", "61": "NT"}
+PROVINCE = {"10": "NL", "11": "PE", "12": "NS", "13": "NB", "24": "QC", "35": "ON", "46": "MB", "47": "SK", "48": "AB", "59": "BC", "60": "NT", "61": "NT", "62": "NT"}
 crs = CRS.from_wkt(open(src + ".prj").read())
 to_m = Transformer.from_crs("EPSG:4269", crs, always_xy=True).transform
 to_ll = Transformer.from_crs(crs, "EPSG:4269", always_xy=True).transform
@@ -26,10 +26,10 @@ for r in shapefile.Reader(src, encoding="utf-8").iterShapeRecords():
     num = str(r.record["FED_NUM"])
     parts[num].append(shapely.make_valid(shape(r.shape.__geo_interface__)))
     names[num] = r.record["ED_NAMEE"]
-# Yukon (60) and Nunavut (62) aren't places on the map
+# (the map's "NT" is the Northern Territories: Yukon (60), the Northwest Territories (61) and Nunavut (62))
 ids = sorted(n for n in parts if n[:2] in PROVINCE)
 geoms = [unary_union(parts[n]) for n in ids]
-assert len(ids) == 341, len(ids)
+assert len(ids) == 343, len(ids)
 assign = {}
 for place in sorted(set(PROVINCE.values())):
     mine = [i for i, n in enumerate(ids) if PROVINCE[n[:2]] == place]

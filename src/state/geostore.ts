@@ -791,7 +791,7 @@ export function getRealDE(): typeof dewk {
     });
   return null;
 }
-// ── 4.0 Canada's 343 ridings, the 341 on the map (public/w/cawk.json) ──
+// ── 4.0 Canada's 343 ridings (public/w/cawk.json) ──
 let cawk: RealSeats | null = null;
 let cawkState: "" | "loading" | "failed" = "";
 /** Canada's ridings by province, loading them the first time they're asked for. */

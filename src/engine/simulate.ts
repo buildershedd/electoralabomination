@@ -1694,9 +1694,9 @@ export class Simulator {
     const size = Math.round(s.houseSize);
     return s.gov === "de" && s.chamber === "house" && mapRegion(s) === "de" && !!this.realDistricts && (s.system === "fptp" ? size === 299 : size === 598 || size === 630);
   }
-  /** Canada's template on its own provinces at the 341 ridings the map has */
+  /** Canada's template on its own provinces at its 343 ridings */
   private caReal(s: Settings): boolean {
-    return this.tpl === "ca" && s.chamber === "house" && mapRegion(s) === "custom" && Math.round(s.houseSize) === 341 && !hasLandEdits(s.borders) && !!this.realDistricts;
+    return this.tpl === "ca" && s.chamber === "house" && mapRegion(s) === "custom" && Math.round(s.houseSize) === 343 && !hasLandEdits(s.borders) && !!this.realDistricts;
   }
   /** Japan or South Korea under its own template: its single-member districts are the real ones. */
   private homeReal(e: EntityDef): boolean {
@@ -1992,7 +1992,7 @@ export class Simulator {
     if (this.caReal(s)) {
       const own = this.entities.filter((e) => e.kind === "expanded" && inRegion(mapRegion(s), e));
       const out = Object.fromEntries(own.map((e) => [e.id, CA_PLACES.has(e.id) ? this.realDistricts!.count(e.id) : 0]));
-      if (Object.values(out).reduce((a, k) => a + k, 0) === 341 && Object.values(out).every((k) => k > 0)) return out;
+      if (Object.values(out).reduce((a, k) => a + k, 0) === 343 && Object.values(out).every((k) => k > 0)) return out;
     }
     const pops = Object.fromEntries(
       (b?.list ?? this.entities).filter((e) => (e.kind === "state" || e.kind === "expanded") && inRegion(mapRegion(s), e)).map((e) => [e.id, e.pop]),
