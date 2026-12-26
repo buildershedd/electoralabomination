@@ -70,10 +70,9 @@ winner, and the single transferable vote. The count is shown round by round in t
   1,000 nights would be 36 seconds, before any precincts.
 - **Linux**: a C core shared by three fronts. GTK 4 is C; Qt 6 is C++, so its front needs a thin C++ layer. JavaScriptCoreGTK
   has a C interface and a compiler. `tty/` is a state-level model of its own today and would move to the shared engine.
-  **First version built** (`native/linux`, see its README): GTK 4, Qt 6 and ncurses fronts over one C engine host, with the
-  results, every setting the engine lists, other countries' elections, and (GTK and Qt) the map and the Ribbon, Classic,
-  Mac and Ballot layouts. Left: the editors, election night, coalition talks, Simulate, the infobox, the world maps,
-  Neo and Command, packages, and whether `tty/` goes.
+  **Built** (`native/linux`, see its README): GTK 4, Qt 6 and ncurses fronts over one C engine host, with the editors,
+  coalition talks, Simulate, the infobox, election night, the borders editor, the maps, the layouts and a `.deb`. Still
+  plainer than the web (no broadcast graphics or themes; the README lists it). **Open:** a Flatpak, and whether `tty/` goes.
 - **Windows**: Microsoft's own Fluent controls (WinUI 3) don't run on Windows 7, 8 or 8.1, so all three looks have to be
   drawn by the app over Win32 and Direct2D. The JavaScript engine has to be one that still runs on 7. **Open:** which.
 - **Android**: Kotlin and Compose, with the themes read from the same definitions as the web.

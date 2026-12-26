@@ -27,18 +27,37 @@ The programs look for `resources/` beside themselves, then `../share/electoral-a
 
 ## What's here and what isn't
 
-All three: the results, the closest races, each place's figures, every setting the engine lists (decade and past
-elections, other countries' elections, chamber, size, system, mood, places), undo, reset, share codes, and the
-scenario kept between runs. The GTK and Qt fronts add the map (the county map, the Expanded map, or a country's
-real constituencies) and the Mac, Ribbon, Classic and Ballot layouts.
+All three: the results, closest races and each place's figures; every setting; past and foreign elections; undo,
+reset and share codes; the scenario kept between runs; and the screens for parties, tickets, issues, coalitions
+(with the talks you lead yourself), Simulate, the infobox, election night and the command line. The GTK and Qt
+fronts add the map (US counties, the Expanded map, real constituencies, or each country's border elsewhere), the
+borders editor's painting, and the Mac, Ribbon, Classic, Ballot, Neo and Command layouts. In the terminal the
+screens are under `m`; painting borders needs a pointer, so it isn't there.
 
-Not yet: the parties, tickets, issues and borders editors, election night, coalition talks, Simulate, the
-infobox, the world and continent maps, themes, and packages (.deb, Flatpak). The Electron app is still the
-released Linux one. `tty/`, the older state-level terminal program, is left as it was.
+Plainer than the web app:
+
+- Election night is the count on the map and in figures, with no broadcast graphics, presenters or voices.
+- The infobox is shown as figures (copy it as wikitext); it isn't drawn as an article box and has no map.
+- No themes, no "Theme's custom" layout (there's no theme to take one from), no candidate pictures or party symbols.
+- The borders editor has no county search.
+
+The Electron app is still the released Linux one. `tty/`, the older state-level terminal program, is left as it
+was: whether it goes is still open.
+
+## Package
+
+```
+./package.sh    # build/electoral-abomination_<version>_<arch>.deb
+```
+
+Built on Ubuntu 24.04, so it wants that release's libraries or newer. No Flatpak yet.
 
 ## Parts
 
 - `src/engine.c` runs `core.js` (`mac/core`, the same bridge the Mac app uses) and gives it files, storage and a
   log. Settings live in `~/.config/electoral-abomination-native`.
+- `mac/core/pages.ts` describes each screen as a list of controls; the fronts draw them and send back what was
+  used. A new control or screen goes there, not in the fronts.
 - `src/map.c` turns what the engine says into coloured shapes, for both windowed fronts.
-- `src/gtk.c`, `src/qt.cpp`, `src/tty.c` draw.
+- `src/gtk.c`, `src/qt.cpp`, `src/tty.c` draw. `EA_PAGE=simulate` (or `parties`, `borders`…) opens the GTK or Qt
+  front on that screen; `electoral-abomination-tty --page simulate` prints it.

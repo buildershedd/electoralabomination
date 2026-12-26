@@ -3,5 +3,6 @@ Type=Application
 Name=Electoral Abomination (Qt)
 Comment=Elections under different rules
 Exec=electoral-abomination-qt
+Icon=electoral-abomination
 Terminal=false
 Categories=Education;Simulation;

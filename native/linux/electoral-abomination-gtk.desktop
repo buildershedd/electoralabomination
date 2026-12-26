@@ -3,5 +3,6 @@ Type=Application
 Name=Electoral Abomination (GTK)
 Comment=Elections under different rules
 Exec=electoral-abomination-gtk
+Icon=electoral-abomination
 Terminal=false
 Categories=Education;Simulation;

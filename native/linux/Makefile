@@ -31,6 +31,7 @@ install: all
 	install -m755 $(B)/electoral-abomination-tty $(B)/electoral-abomination-gtk $(B)/electoral-abomination-qt $(DESTDIR)$(PREFIX)/bin
 	cp -rL $(B)/resources/. $(DESTDIR)$(PREFIX)/share/electoral-abomination
 	install -m644 electoral-abomination-gtk.desktop electoral-abomination-qt.desktop $(DESTDIR)$(PREFIX)/share/applications
+	install -Dm644 ../../public/favicon.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/electoral-abomination.svg
 
 # the engine and real results, through the terminal front
 test: $(B)/electoral-abomination-tty

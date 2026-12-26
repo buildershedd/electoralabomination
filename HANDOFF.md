@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the native Linux app has its screens and a package
+
+- Parties, tickets, issues, coalition talks, Simulate, infobox, election night, borders editor (painting in GTK and Qt), world maps, Neo and Command layouts, and `native/linux/package.sh` for a `.deb`.
+- The screens are described once, in `mac/core/pages.ts`; the three fronts only draw them. `minimalWinning` moved from `src/ui/Coalition.tsx` to `src/engine/government.ts`.
+- Plainer than the web: no broadcast graphics or voices, no themes, pictures or party symbols, no county search (see `native/linux/README.md`). Still only run under a virtual display; the Mac app still not built. `tty/` untouched. Nothing is in `main`.
+
 ## 2026-12-26 — Claude: stage 5 started: native Linux, first version
 
 - `native/linux`: GTK 4, Qt 6 and terminal fronts in C over the web engine (JavaScriptCoreGTK). Its README says how to build and what's missing; `make test` holds four real elections to their seats.

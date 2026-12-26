@@ -80,7 +80,7 @@ export function makePages(d: Deps) {
       { kind: "text", label: tr("ed.short"), value: p.short, action: "ui.party", args: { ...a, field: "short" } },
       { kind: "menu", label: tr("ed.colour"), value: p.color, options: colors.map((c: string) => ({ value: c, label: c })), action: "ui.party", args: { ...a, field: "color" } },
       { kind: "text", label: tr("ed.custom"), value: p.color, action: "ui.party", args: { ...a, field: "color" } },
-      { kind: "toggle", label: tr("ed.ballot"), value: p.onBallot, action: "ballot", args: a },
+      { kind: "toggle", label: tr("win.onBallot"), value: p.onBallot, action: "ballot", args: a },
       { kind: "toggle", label: tr("parties.major"), value: p.major, action: "major", args: a },
       slider(tr("parties.swingAria", { name: p.name }), p.swing, -50, 50, 0.5, "swing", a, signed(p.swing, 1)),
     ];
