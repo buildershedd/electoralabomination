@@ -604,8 +604,41 @@
 .main-menu a.mm-link { color: var(--focus); text-underline-offset: 3px; }
 .main-menu .mm-msg { flex-basis: 100%; margin: 0; color: var(--danger); }
 .main-menu .mm-go { min-width: 120px; }
-.main-menu.mm-picking .mm-picker { flex: 1; display: grid; grid-template-rows: minmax(420px, 1fr) auto; gap: 12px; }
-.main-menu.mm-picking .worldview { height: 100%; min-height: 420px; }
+.main-menu.mm-picking h1:focus { outline: none; }
+/* the menus that reach the window's edges take their padding off; the picker has the same everywhere, clear of a desktop window's buttons */
+.main-menu.mm-picking { gap: 16px; padding: clamp(12px, 2.4vw, 32px) !important; }
+:root.ea-desk .main-menu.mm-picking { padding-top: 44px !important; }
+.main-menu.mm-picking > .mm-head.mm-head { width: 100%; }
+/* on a desktop's wallpaper: white words, as on its icons */
+.main-menu.mm-picking:is(.mm-l-backstage, .mm-l-aqua, .mm-l-aero, .mm-l-wizard) .mm-head :is(h1, .mm-lead, .mm-prefs label) { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.main-menu.mm-picking.mm-l-wizard .mm-head :is(h1, .mm-lead, .mm-prefs label) { text-shadow: none; }
+/* these pages centre a window of their own; the picker fills them instead */
+.main-menu.mm-picking:is(.mm-l-aqua, .mm-l-aero, .mm-l-wizard) > * { width: min(1180px, 100%); }
+.main-menu.mm-picking .mm-picker { flex: 1; display: grid; grid-template: minmax(300px, 1fr) auto / minmax(240px, 320px) minmax(0, 1fr); gap: 12px; }
+.main-menu.mm-picking .mm-actions { grid-column: 1 / -1; }
+.main-menu.mm-picking .mm-picker > .worldview { height: 100%; min-height: 0 !important; }
+.main-menu.mm-picking .mm-picker > .worldview .world-canvas { min-height: 0 !important; }
+/* the list beside the globe (PlaceList.tsx): as tall as the globe, whatever is in it */
+.pl { display: flex; flex-direction: column; gap: 8px; height: 0; min-height: 100%; min-width: 0; }
+.pl-find { flex: none; width: 100%; font: inherit; font-size: 15px; }
+.pl-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.pl-row { display: flex; align-items: center; gap: 8px; min-height: 30px; padding-inline-start: 8px; font-size: 14px; line-height: 1.25; cursor: pointer; }
+.pl-row[aria-level="2"] { padding-inline-start: 32px; }
+.pl-row:focus-visible { outline: 2px solid var(--focus); }
+.pl-row:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.pl-row:focus-visible { outline-offset: -2px !important; box-shadow: none; }
+.pl-row input { pointer-events: none; }
+.pl-row input[data-mixed] { background: linear-gradient(var(--ink), var(--ink)) center / 50% 2px no-repeat; }
+.pl-name { flex: 1; min-width: 0; padding-block: 4px; overflow-wrap: anywhere; }
+.pl-num { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pl-fold { display: grid; place-items: center; align-self: stretch; width: 34px; }
+.pl-row[aria-expanded="true"] svg { transform: scaleY(-1); }
+.pl-none { margin: 0; }
+.pl-none:empty { display: none; }
+@media (pointer: coarse) { .pl-row { min-height: 40px; } .pl-fold { width: 44px; } .pl-find { min-height: 40px; font-size: 16px; } }
+@media (max-width: 760px) {
+  .main-menu.mm-picking .mm-picker { grid-template: 230px minmax(240px, 1fr) auto / minmax(0, 1fr); }
+}
 .main-menu .mm-actions { display: flex; justify-content: space-between; gap: 12px; }
 
 /* Ballot (and Night): a paper ballot with one contest; fill in an oval, cast it */
@@ -641,6 +674,8 @@
 .main-menu.mm-l-paper .mm-masthead { margin-bottom: 18px; padding-bottom: 10px; border-bottom: 4px double var(--rule); text-align: center; }
 .main-menu.mm-l-paper .mm-ears { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); }
 .main-menu.mm-l-paper .mm-masthead h1 { margin: 14px 0 4px; font: 700 clamp(40px, 7vw, 84px)/1 var(--font-head); letter-spacing: -0.01em; }
+:root[data-theme="broadsheet"] .main-menu.mm-l-paper .mm-masthead h1 { font-family: UnifrakturCook, "Old Standard TT", serif; letter-spacing: 0; }
+:root[data-theme="ddhq"] .main-menu.mm-l-paper .mm-masthead h1 { font-size: clamp(34px, 6.2vw, 74px); font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; }
 .main-menu.mm-l-paper .mm-masthead .mm-lead { margin: 0; font-style: italic; }
 .main-menu.mm-l-paper .mm-front { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .main-menu.mm-l-paper .mm-story { display: grid; gap: 6px; align-content: start; padding: 0 0 14px; border: 0; border-radius: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
@@ -877,8 +912,9 @@
 
 /* Material You (and Marshmallow): a phone; a top app bar, a column of cards, a floating button */
 .main-menu.mm-l-material { gap: 0; padding: 0 0 96px; background: var(--md-surface, var(--bg)); color: var(--md-on-surface, var(--ink)); }
-.main-menu.mm-l-material .mm-appbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px; background: var(--md-surface, var(--bg)); }
-.main-menu.mm-l-material .mm-appbar h1 { margin: 0; font: 400 24px/32px var(--font-head); }
+.main-menu.mm-l-material .mm-appbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--md-surface, var(--bg)); }
+.main-menu.mm-l-material .mm-appbar h1 { margin: 0; font: 500 22px/28px var(--font-head); }
+:root[data-family="marshmallow"] .main-menu.mm-l-material .mm-appbar h1 { font-size: 20px; }
 .main-menu.mm-l-material > .mm-lead { margin: 0; padding: 0 16px 8px; color: var(--md-on-variant, var(--ink-2)); }
 .main-menu.mm-l-material .mm-cards { box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; width: min(1200px, 100%); margin: 0 auto; padding: 8px 16px; }
 .main-menu.mm-l-material .mm-mcard { display: grid; align-content: start; padding: 0; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow: hidden; border-radius: 12px; background: var(--md-s-low, var(--panel)); box-shadow: var(--md-e1, none); }
@@ -889,7 +925,7 @@
 .main-menu.mm-l-material .mm-fab { position: fixed; right: 16px; bottom: 16px; z-index: 3; height: 56px; padding: 0 20px; border: 0; border-radius: 16px; background: var(--md-primary-container, var(--panel)); color: var(--md-on-primary-container, var(--ink)); font: 500 14px var(--font); box-shadow: var(--md-e3, 0 4px 10px rgba(0, 0, 0, 0.3)); cursor: pointer; }
 .main-menu.mm-l-material .mm-foot { padding: 16px; border-top: 0; }
 .main-menu.mm-l-material .mm-foot .mm-import { display: none; }
-:root[data-family="marshmallow"] .main-menu.mm-l-material .mm-appbar { min-height: 56px; padding-top: 36px; background: var(--mm-bar); color: #fff; box-shadow: inset 0 24px 0 var(--mm-status), var(--md-e2); }
+:root[data-family="marshmallow"] .main-menu.mm-l-material .mm-appbar { min-height: 56px; padding-block: 28px 4px; background: var(--mm-bar); color: #fff; box-shadow: inset 0 24px 0 var(--mm-status), var(--md-e2); }
 :root[data-family="marshmallow"] .main-menu.mm-l-material > .mm-lead { padding-top: 16px; }
 :root[data-family="marshmallow"] .main-menu.mm-l-material .mm-mcard { border-radius: 2px; background: var(--md-s-lowest, #fff); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.12); }
 :root[data-family="marshmallow"] .main-menu.mm-l-material .mm-fab { border-radius: 28px; background: var(--mm-accent); color: #fff; text-transform: uppercase; }
@@ -1142,7 +1178,7 @@
    headers (a bold label, then a hairline), not boxed lists. View switches are a tab bar marked with
    the highlight. Spacing: 4 inside a group, 8 between, 12 from the page edge (Kirigami units). */
 :root[data-theme^="breeze"][data-family] .masthead .view-btns button { border-color: transparent; background: transparent; box-shadow: none; }
-:root[data-theme^="breeze"][data-family] .mast-text h1 { font-size: 14px; font-weight: 400; color: var(--adw-dim); }
+:root[data-theme^="breeze"][data-family] .mast-text h1 { font-size: 14px; font-weight: 600; color: var(--adw-fg); }
 :root[data-theme^="breeze"][data-family] .mast-text p { display: none; }
 @media (min-width: 1000px) {
   :root[data-theme^="breeze"][data-family] .masthead { height: 46px; gap: 8px; padding: 6px 8px; }

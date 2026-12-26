@@ -11,7 +11,7 @@
 // icon window (Aqua), Getting Started (View), a text menu (Terminal), drawing sheets (Blueprint) and a
 // plain large list (Contrast).
 // They share the same choices, labels and links.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ENTITIES } from "../data/base.ts";
 import { REGIONS, isoOf, regionOf, setCustomPlaces, type Region } from "../data/regions.ts";
@@ -23,6 +23,7 @@ import { update } from "../state/store.ts";
 import { chooseRegion } from "./Ballot.tsx";
 import { chooseGov } from "./gov.ts";
 import { pickScenarioFile } from "./scenarioFile.ts";
+import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } from "./menus.tsx";
@@ -112,6 +113,21 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       else next.delete(x);
       return next;
     });
+  const setPlaces = (ids: string[], on: boolean) =>
+    setChosen((cur) => {
+      const next = new Set(cur);
+      for (const x of ids) if (on) next.add(x);
+      else next.delete(x);
+      return next;
+    });
+  // the button that led to or from the picker is gone with its page: the new page's heading or the
+  // chosen map takes the focus
+  const wasPicking = useRef(false);
+  useEffect(() => {
+    if (picking) document.querySelector<HTMLElement>(".mm-picking h1")?.focus();
+    else if (wasPicking.current) pickedEl()?.focus();
+    wasPicking.current = picking;
+  }, [picking]);
   const importFile = () =>
     void pickScenarioFile().then((r) => {
       if (!r) return;
@@ -188,12 +204,13 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       <div className={`main-menu mm-l-${layout} mm-picking`} role="main" aria-label={t("menu.title")}>
         <header className="mm-head">
           <div className="mm-titles">
-            <h1>{t("menu.custom")}</h1>
+            <h1 tabIndex={-1}>{t("menu.custom")}</h1>
             <p className="mm-lead">{t("menu.customD")}</p>
           </div>
           {prefs}
         </header>
         <div className="mm-picker">
+          <PlaceList chosen={chosen} set={setPlaces} />
           <WorldCanvas mode="globe" pickMode={{ chosen, toggle }} />
           <div className="mm-actions">
             <button type="button" className="btn" onClick={() => setPicking(false)}>{t("menu.back")}</button>

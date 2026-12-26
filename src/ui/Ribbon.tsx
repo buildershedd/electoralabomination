@@ -1,4 +1,4 @@
-// Aero's Windows 7 ribbon parts: the application button and its menu, the Quick Access Toolbar in
+// Aero's Windows 7 ribbon parts: the File tab and its menu, the Quick Access Toolbar in
 // the title bar, the caption buttons and the View tab. The icons are pictures from public/icons/aero.css
 // (whose they are: tools/icons/aero/SOURCES.md).
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -17,28 +17,12 @@ import { openInfobox } from "./Infobox.tsx";
 import { openBorders } from "./Borders.tsx";
 import { useGeo } from "../state/geostore.ts";
 
-const svg = (body: ReactNode, size = 16) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    {body}
-  </svg>
-);
-
 /** one of Aero's icons, by its name in public/icons/aero.css; `small` is its 16-pixel drawing */
 const ico = (name: string, small?: string) => (size = 16) => (
   <span className="rib-ico" aria-hidden="true" style={{ width: size, height: size, backgroundImage: `var(--ico-${size <= 16 && small ? small : name})` }} />
 );
 
-/** the icons: the application button's page is drawn here */
 export const RIB_ICON = {
-  doc: (s?: number) =>
-    svg(
-      <>
-        <path d="M7 3h13l6 6v20H7z" fill="#fff" stroke="#5a7ba6" strokeWidth="1.5" />
-        <path d="M20 3v6h6" fill="#dbe8f7" stroke="#5a7ba6" strokeWidth="1.5" />
-        <path d="M11 15h11M11 19h11M11 23h7" stroke="#8aa6c8" strokeWidth="1.5" />
-      </>,
-      s,
-    ),
   save: ico("save", "save16"),
   open: ico("open"),
   link: ico("link"),
@@ -72,7 +56,7 @@ export interface AppMenuItem {
   disabled?: boolean;
 }
 
-/** The blue application button at the start of the tabs, and the menu it drops down */
+/** The blue File tab at the start of the tabs, the same as the main menu's (Backstage.tsx), and the menu it drops down */
 export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -92,9 +76,8 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
   }, [open]);
   return (
     <div className="rib-app" ref={box}>
-      <button type="button" className="rib-app-btn" aria-haspopup="menu" aria-expanded={open} aria-label={t("rib.file")} title={t("rib.file")} onClick={() => setOpen(!open)}>
-        {RIB_ICON.doc(16)}
-        <span className="rib-app-arrow" aria-hidden="true" />
+      <button type="button" className="rib-app-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {t("rib.file")}
       </button>
       {open && (
         <div className="rib-app-menu" role="menu" aria-label={t("rib.file")}>

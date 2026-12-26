@@ -7,6 +7,9 @@
 The map, laid flat or on a globe, colours every place by its result. Scroll or pinch to zoom, drag to
 pan, and use the zoom buttons. Hovering shows a tooltip with the place's vote and seats.
 
+For **Make your own**, click places on the globe or tick them in the list beside it: type to search, move with the
+arrow keys, open a country with the right arrow and choose with Space.
+
 Britain, Germany, Japan and South Korea, under their own templates, are coloured by constituency, each
 with its own name and result; **Districts** above the map turns that off. Clicking a constituency opens
 its place, zoomed to it.

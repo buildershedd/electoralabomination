@@ -365,20 +365,20 @@
   background: linear-gradient(#dfe9f5, #d3e1f2);
 }
 :root[data-theme="aero"] .ballot.mode-ribbon :is(.timing, .ballot-top) { display: none; }
-/* the application button: a blue tab with a page and an arrow */
-:root[data-theme="aero"] .rib-app { position: relative; margin: 3px 2px 0 6px; }
+/* the File tab, the same as the main menu's (.mm-bs-file, themes-platform.css) */
+:root[data-theme="aero"] .rib-app { position: relative; margin: 3px 2px 0 0; }
 :root[data-theme="aero"] .rib-app-btn {
-  display: flex; align-items: center; gap: 4px; height: 23px; min-height: 0; min-width: 0; padding: 0 9px 0 10px;
-  border: 1px solid #1d4c9e; border-bottom: 0; border-radius: 3px 3px 0 0; color: #fff;
-  background: linear-gradient(#69a3ef, #3b78d8 48%, #2160c8 50%, #3a85e3); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.12);
+  display: flex; align-items: center; height: 23px; min-height: 0; min-width: 0; padding: 1px 16px 2px;
+  border: 1px solid #1d4b9c; border-bottom: 0; border-radius: 2px 2px 0 0; color: #fff; font: 400 12px var(--font); white-space: nowrap;
+  background: linear-gradient(#2a56a4, #2961bc 55%, #347ae0); box-shadow: inset 0 1px rgba(255, 255, 255, 0.35);
 }
-:root[data-theme="aero"] .rib-app-btn:hover, :root[data-theme="aero"] .rib-app-btn[aria-expanded="true"] { background: linear-gradient(#86b8f5, #4f8ce6 48%, #2c70da 50%, #4f97ef); }
-:root[data-theme="aero"] .rib-app-arrow { width: 0; height: 0; border: 3px solid transparent; border-top: 4px solid #fff; transform: translateY(2px); }
+:root[data-theme="aero"] .rib-app-btn:hover, :root[data-theme="aero"] .rib-app-btn[aria-expanded="true"] { background: linear-gradient(#3a68ba, #3a74d0 55%, #4a90f0); }
 :root[data-theme="aero"] .rib-app-menu {
   position: absolute; top: 100%; inset-inline-start: 0; z-index: 60; display: grid; grid-template-columns: 210px 220px; min-height: 260px;
   border: 1px solid #6a87b0; border-radius: 0 3px 3px 3px; padding: 4px; background: linear-gradient(#dbe6f4, #c9d9ee);
   box-shadow: 2px 3px 10px rgba(0,0,0,.35);
 }
+@media (max-width: 480px) { :root[data-theme="aero"] .rib-app-menu { grid-template-columns: min(250px, calc(100vw - 48px)); } }
 :root[data-theme="aero"] .rib-app-items { display: flex; flex-direction: column; gap: 1px; padding: 2px; border: 1px solid #a9bfd6; border-inline-end: 0; background: #fbfcfe; }
 :root[data-theme="aero"] .rib-app-items button {
   display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 3px 8px; border: 1px solid transparent; border-radius: 2px;

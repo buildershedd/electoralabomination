@@ -60,7 +60,7 @@ export function Backstage<C extends string>(p: Props<C>) {
     <div className="mm-bs-win">
       <div className="mm-bs-title"><Logo size={18} />{t("menu.title")}</div>
       <div className="mm-bs-tabs">
-        <span className="mm-bs-file" aria-current="page">{t("ms.file")}</span>
+        <span className="mm-bs-file" aria-current="page">{t("rib.file")}</span>
         {tabs.map(([id, label]) => (
           <button key={id} type="button" onClick={() => { openTab(id); setPrefs({ panel: true }); p.onClose(); }}>{t(label)}</button>
         ))}
