@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: the owner's corrections to Aero, Metro and Decision Maker, and redrawn borders
+
+- **Aero**: every button that had an icon before Aero became a Windows 7 window has that one back (Farm-Fresh mostly); buttons that never had one keep the new ones. The winner's cards are the glass ones again. Watch election night, Real-time election night and Mystery are on the ribbon's Home tab (`RibbonNight`), not on the page.
+- **Metro**: icons only in the app bar, the map's round buttons and the way back; the other buttons are words. The live tiles' figures are Light like the headline (a `<b>` had made them Regular), and nominees' photographs no longer come out as white boxes.
+- **Decision Maker**: the map's options and the election nights stand under the map, on a place's page too.
+- **"Show settings" was there twice** in most themes: the second button is gone everywhere, the top bar's stays. Blueprint's was invisible (its text had the page's colour), fixed.
+- **Map, a real bug**: where the borders editor split a county between states there were pale slivers, broken borders and stray specks. The painting is in `src/ui/holderPaint.ts` now, for the map, its lines and the infobox. The native Mac app has its own drawing (`mac/core`) and wasn't changed; it may have the same slivers.
+- Liquid Glass with the sidebar closed left half the window empty in a presidential race, fixed.
+- After 3.8.1_1, **no version bump**: the website and the artifact have it, the downloads don't. 250 tests pass.
+
 ## 2026-12-25 — Grok: 3.8.1_1 packaged
 
 - The owner asked, so [v3.8.1_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8.1_1) is commit fc5de7b9. Nothing was bumped. Four files: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.8.1_1, versionCode 34). No Windows installer. No native Mac file: attaching 3.8.1's .dmg would make the Mac app install 3.8.1 and offer the update again.
