@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Grok: 3.8.1_1 packaged
+
+- The owner asked, so [v3.8.1_1](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8.1_1) is commit fc5de7b9. Nothing was bumped. Four files: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK (versionName 3.8.1_1, versionCode 34). No Windows installer. No native Mac file: attaching 3.8.1's .dmg would make the Mac app install 3.8.1 and offer the update again.
+- The unpacked Linux app has ten stylesheets in `resources/www/icons` (including `carbon.css`) and `IBMPlexSans-*.woff2`. This machine has no GTK and no FUSE, so the window was not opened here. 250 tests pass.
+
 ## 2026-12-25 — Claude: version 3.8.1_1, Carbon, and lists that couldn't be picked from
 
 - **Bug in 3.8.1, all builds**: the language and theme lists did nothing in the menus of Material You, Marshmallow, Holo, Fluent, Metro, Liquid Glass and Aqua. The open list is drawn at the end of the page, so the menu took a click on it for a click outside and closed. `within()` in `src/ui/selectPopup.ts` is the test to use (docs/dev/ui.md, "Lists inside menus").
