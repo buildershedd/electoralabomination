@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Grok: 3.8.1_2 packaged
+
+- The owner asked for 3.8.1_2. Versions were still 3.8.1_1, so they are now npm, desktop and mobile 3.8.1-2, `RELEASE_VERSION` and `EAApp` 3.8.1_2, Android versionName 3.8.1_2 / versionCode 35. The native Mac app stays 3.8.1.
+- [v3.8.1_2](https://github.com/buildershedd/electoralabomination/releases/tag/v3.8.1_2) is commit 7b9559a9. Four files: Linux AppImage, Windows zip, unsigned Intel Electron Mac zip, Android debug APK. No Windows installer. No native Mac file. The Linux app has `resources/ea-blur.so`. 252 tests pass.
+
 ## 2026-12-25 — Claude: KDE's blur for the see-through window
 
 - The owner's window on KDE was see-through but sharp. The app asked for the blur with an X11 property, which KDE's own effect reads and added ones (he has Aero Glass Blur) don't; those go by the Wayland request, which Electron can't make. Now the app makes it: `desktop/native/ea-blur.so` (source `ea-blur.c`, `build.sh`; the built file is in git, so **packaging needs no compiler**), started from `graphics.cjs`. The X11 way is still there for X11 sessions and as the fallback, also after graphics crashes. docs/dev/apps.md, "Graphics on Linux".
