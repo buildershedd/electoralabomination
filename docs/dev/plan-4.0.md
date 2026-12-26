@@ -53,7 +53,12 @@ winner, and the single transferable vote. The count is shown round by round in t
 
 - As for Britain, Germany, Japan and South Korea (`data/abroad.ts`, `public/w/`, `tools/gen-jpkr`). The owner's countries, in
   the proposed order: Canada, France (two rounds), Australia (ranked ballots), India. The last three wait for stage 1.
-- Each needs official results and constituency outlines with a licence that allows reuse. Not yet looked for.
+- **Canada** (done on the work branch): the 2025 election on all 343 ridings (`tools/gen-ca`).
+- **France** (done on the work branch): 2024 on the 558 constituencies at home and overseas, both rounds
+  (`tools/gen-fr`); the 19 seats abroad and in the collectivities aren't places on the map. Still open: in a real
+  constituency's second round, the "closest races" bars show the first round while the margin is the second's.
+- **Australia** and **India**: waiting for their electoral commissions' sites (`www.aec.gov.au`, `www.eci.gov.in`
+  and the open data portals) to be allowed in the cloud environment.
 
 ## Stage 5: native apps
 

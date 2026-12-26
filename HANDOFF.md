@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: France done; Australia and India next
+
+- The owner asked Claude to carry on through the plan **up to the native apps and stop there**, and not to merge into `main` until they say so.
+- Australia and India wait on network access to their commissions' sites.
+- France's data isn't published yet (`tools/publish-data.mjs`), and nor is Canada's.
+
 ## 2026-12-26 — Claude: France (2024), first step
 
 - France is a template and past election: the official first round by region (`tools/results/france.py`), under two-round voting (`sys.ballot`, and `abroad.held` now carries it so the real shares aren't adjusted again).
