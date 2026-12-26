@@ -75,15 +75,19 @@ See [elabstyle.md](../elabstyle.md).
 ## Aero
 
 Aero is a Windows 7 program window, part by part: `src/themes-aero.css` says at its top which Windows program
-each part is copied from (Paint's ribbon, Explorer's lists, headings, command bar and address bar, command
-links, the taskbar). It loads last and is Aero's alone; what Aero shares with View (the first Aero look, which
+each part is copied from (Paint's ribbon, Explorer's lists, headings, command bar and address bar, the
+taskbar). It loads last and is Aero's alone; what Aero shares with View (the first Aero look, which
 stays as it is) is still in `themes-retro.css` and `themes-win.css`.
 
 - **Icons** are in `public/icons/aero.css`, which `src/theme/themes.ts` loads only when Aero is on. Made by
-  `tools/icons/aero_ui.py` from `tools/icons/aero/`. They are existing icons: Microsoft's own from its MIT
-  samples first, then Farm-Fresh and Oxygen (`tools/icons/aero/SOURCES.md`). Draw one only if none of those has it.
-- To use one: `RIB_ICON` in `ui/Ribbon.tsx` for a ribbon or menu button, `ico` on an `Oval`, `data-ico` on a map
-  or border-editor tool, `icon` on a `PopWindow`. Other themes ignore all four.
+  `tools/icons/aero_ui.py` from `tools/icons/aero/`. They are existing icons (`tools/icons/aero/SOURCES.md`).
+  Most are Farm-Fresh. The owner tried other ones on the buttons that already had an icon and wanted the first ones
+  back, so **don't replace an icon that's there**.
+- To use one: `RIB_ICON` in `ui/Ribbon.tsx` for a ribbon or menu button, `ico` on an `Oval`, or `data-ico` on
+  a map or border-editor tool. Other themes ignore them.
+- **The winner's cards** are the first Aero look's (themes-retro.css, shared with View), also at the owner's wish.
+- **Election night** (`RibbonNight`) is the Home tab's last group, not on the page: large buttons in a wide window,
+  three short rows in a narrower one, first on a phone.
 - **Font**: Segoe UI where the computer has it, Selawik (its free twin, `public/fonts/`) elsewhere.
 - In the desktop app the strip at the bottom is Explorer's details pane, since a real taskbar is under it.
 
@@ -106,6 +110,12 @@ share is in `themes-bars.css`.
   icons, the system's own where they are free (`SOURCES.md` there). Most are shapes drawn in the text's colour;
   Aqua's and Redmond's are pictures in their own colours. A name new to the page needs a line in `themes-bars.css`.
 - A menu inside a frosted box can't frost what is behind it. Put the box's glass on a `::before` (see Liquid Glass's bars).
+
+**Metro has icons only where Windows 8 does**: the app bar, the map's round buttons and the way back. A button in the
+page is its words (`.ic` is hidden there, `themes-metro.css`); the owner found icons on every button too much.
+
+**One button for the settings**: every theme's top bar (or Metro's app bar) shows and hides them. There is no second
+"Show settings" where the settings were.
 
 ## Carbon
 

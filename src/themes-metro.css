@@ -7,6 +7,13 @@
 :root[data-theme="metro"][data-family][data-kit] .masthead .mast-text { flex-wrap: nowrap; align-items: center; gap: 20px; }
 :root[data-theme="metro"][data-family][data-kit] .masthead .mast-text > .ea-logo { flex: none; width: 50px; height: 50px; }
 :root[data-theme="metro"][data-family][data-kit] .finding { max-width: none; }
+/* Windows 8 puts icons in the app bar and in round buttons; a button in the page is its words */
+:root[data-theme="metro"][data-family][data-kit] .ic:not(:is(.view-btns, .omenu, .zoom-btns, .bt-back) .ic) { display: none; }
+/* a live tile: its figure as light as the headline, and a nominee's own photograph, not its white shape */
+:root[data-theme="metro"][data-family][data-kit] .st-num b { font-weight: inherit; }
+:root[data-theme="metro"][data-family][data-kit] .st-icon.face img { filter: none; }
+:root[data-theme="metro"][data-family][data-kit] .st-icon.face .avatar { width: 96px !important; height: 96px !important; margin-bottom: 26px; border-radius: 0; }
+:root[data-theme="metro"][data-family][data-kit] .st-icon.face .avatar img { width: 100% !important; height: 100% !important; }
 /* ---------- the app bar: the seats, then the commands ---------- */
 :root[data-theme="metro"][data-family][data-kit] .sticky-bar { height: 88px; padding-inline: max(16px, 3vw) 428px; background: #000; font-size: 15px; }
 :root[data-theme="metro"][data-family][data-kit] .display.bar { position: fixed; z-index: 61; bottom: 0; inset-inline-end: 0; display: block; padding: 0; }
@@ -42,7 +49,6 @@
 :root[data-theme="metro"][data-family][data-kit] .bt-back:hover { background: rgba(255, 255, 255, 0.21); }
 :root[data-theme="metro"][data-family][data-kit] .bt-back:active { background: #fff; color: var(--mt-accent); }
 :root[dir="rtl"][data-theme="metro"] .bt-back .ic { scale: -1 1; }
-:root[data-theme="metro"][data-family][data-kit] .layout.no-ballot > .ballot-reopen { display: none; }
 :root[data-theme="metro"][data-family][data-kit] .drawer-scrim { background: transparent; }
 :root[data-theme="metro"][data-family][data-kit] .drawer-box { inset-inline: auto 0; width: min(346px, 100vw); background: #fff; box-shadow: -1px 0 0 rgba(0, 0, 0, 0.35); transform: translateX(102%); }
 :root[dir="rtl"][data-theme="metro"][data-kit] .drawer-box { transform: translateX(-102%); }
@@ -52,16 +58,13 @@
 :root[dir="rtl"][data-theme="metro"] .st-num { transform-origin: 100% 100%; }
 /* ---------- the map's commands ---------- */
 :root[data-theme="metro"][data-family][data-kit] .map-tools { gap: 8px; }
-:root[data-theme="metro"][data-family][data-kit] .chip { --ic: 18px; gap: 7px; padding: 4px 12px 4px 9px; }
+:root[data-theme="metro"][data-family][data-kit] .chip { padding: 4px 12px; }
 :root[data-theme="metro"][data-family][data-kit] .chip[aria-pressed="true"]:hover { background: #ddd; }
-:root[data-theme="metro"][data-family][data-kit] .seg[role="radiogroup"] button { --ic: 20px; }
 :root[data-theme="metro"][data-family][data-kit] .zoom-btns { gap: 0; background: rgba(0, 0, 0, 0.72); }
 :root[data-theme="metro"][data-family][data-kit] .zoom-btns button { --ic: 18px; width: 40px; height: 40px; border: 0; background: transparent; }
-:root[data-theme="metro"][data-family][data-kit] :is(.night-btn, .live-btn) { --ic: 20px; gap: 9px; }
 :root[data-theme="metro"][data-family][data-kit] .night-btn { border-color: var(--mt-accent); background: var(--mt-accent); color: #fff; }
 :root[data-theme="metro"][data-family][data-kit] .night-btn:hover { border-color: #40b4ea; background: #40b4ea; }
 :root[data-theme="metro"][data-family][data-kit] .live-btn { min-height: 44px; }
-:root[data-theme="metro"][data-family][data-kit] :is(.ib-btn, .hemi-tools button, .page-back, .btn):not(.live-btn) { --ic: 18px; gap: 8px; }
 /* ---------- lists: a square tile, two lines beside it ---------- */
 :root[data-theme="metro"][data-family][data-kit] .closest ol { display: grid; gap: 10px; }
 :root[data-theme="metro"][data-family][data-kit] .closest li button { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; column-gap: 12px; min-height: 50px; padding: 0; padding-inline-end: 10px; }

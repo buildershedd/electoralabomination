@@ -14,6 +14,8 @@ Look in the set for a new one before drawing anything.
 | `glass` | Framework7 Icons | Vladimir Kharlampidi | MIT | npm framework7-icons 5.0.5 |
 
 Apple's SF Symbols may not be shipped outside Apple's systems, so Liquid Glass uses Framework7's look-alikes.
+Metro keeps only the icons of its app bar, the map's round buttons and the way back: the rest of its column below is where
+the others are, if they're ever wanted. Its buttons are words, as in Windows 8.
 Holo's few gaps (a map, land, a city, roads, a building) are filled from Material Icons, Google's next set.
 
 | Name | material | marshmallow | holo | fluent | metro | glass |
