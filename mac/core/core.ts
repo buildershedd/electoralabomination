@@ -1215,6 +1215,7 @@ const EA = {
     else SCREEN.pick(a.pick ?? []);
   },
   startChoices: () => J(SCREEN.choices()),
+  startGallery: () => J(SCREEN.gallery()),
   startPicture: (choice: string, w: number, h: number) => J(SCREEN.picture(choice, w, h)),
   results: () => J(results()),
   place: (id: string) => J(place(id)),

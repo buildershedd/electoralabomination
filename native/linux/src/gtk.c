@@ -766,7 +766,6 @@ static void fill_lower(App *app, JsonObject *s) {
   GtkWidget *host = app->lower;
   empty(host);
   GtkWidget *pair = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 18);
-  gtk_box_set_homogeneous(GTK_BOX(pair), TRUE);
   JsonObject *t = json_object_get_object_member(s, "tally");
   GtkWidget *tally = card(14), *g = table();
   JsonArray *head = arr(t, "head"), *rows = arr(t, "rows"), *figures = arr(t, "figures");
@@ -785,6 +784,7 @@ static void fill_lower(App *app, JsonObject *s) {
   GtkWidget *wide = gtk_scrolled_window_new();
   gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(wide), GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER);
   gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(wide), TRUE);
+  gtk_scrolled_window_set_propagate_natural_width(GTK_SCROLLED_WINDOW(wide), TRUE);
   gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(wide), g);
   gtk_box_append(GTK_BOX(tally), wide);
   GtkWidget *figs = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 28);
@@ -803,7 +803,9 @@ static void fill_lower(App *app, JsonObject *s) {
   gtk_widget_set_size_request(seats, 320, 240);
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(seats), draw_hemicycle, json_object_ref(h), (GDestroyNotify)json_object_unref);
   spoken(seats, str(h, "label"));
+  gtk_widget_set_hexpand(seats, TRUE);
   gtk_box_append(GTK_BOX(chamber), seats);
+  gtk_widget_set_hexpand(chamber, TRUE);
   gtk_box_append(GTK_BOX(pair), chamber);
   gtk_box_append(GTK_BOX(host), pair);
 

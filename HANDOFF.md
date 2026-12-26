@@ -3,9 +3,9 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
-## 2026-12-26 — Claude: GTK is now libadwaita in the web's Adwaita layout; Windows started
+## 2026-12-26 — Claude: the native Linux windows follow the web's Adwaita and Breeze layouts; Windows started
 
-- Owner: language, theme and layout belong in settings everywhere (done); the native Linux app has the exact layouts of the web's Adwaita and Breeze looks; GTK is libadwaita. **GTK is done; Qt to Breeze is next.**
+- Owner: language, theme and layout belong in settings everywhere (done); the native Linux app has the exact layouts of the web's Adwaita and Breeze looks; GTK is libadwaita. Both are done; what still differs is listed in `native/linux/README.md`. The AppImage was rebuilt and both windows run from it.
 - Linux now packages as an AppImage (`native/linux/package.sh`), not a `.deb` as the entry below says.
 - Shared data for the layouts is `mac/core/screen.ts`. GTK's old Resimulate button did nothing (wrong action name); fixed.
 - `native/windows`: rewritten on Windows' own controls (look follows the Windows version). Cross-compiles only; **not yet run since the rewrite**.

@@ -70,11 +70,13 @@ winner, and the single transferable vote. The count is shown round by round in t
   1,000 nights would be 36 seconds, before any precincts.
 - **Linux**: a C core shared by three fronts. GTK 4 is C; Qt 6 is C++, so its front needs a thin C++ layer. JavaScriptCoreGTK
   has a C interface and a compiler. `tty/` is a state-level model of its own today and would move to the shared engine.
-  **Built** (`native/linux`, see its README): GTK 4, Qt 6 and ncurses fronts over one C engine host, with the editors,
+  **Built** (`native/linux`, see its README): GTK 4 with libadwaita, Qt 6 and ncurses fronts over one C engine host, with the editors,
   coalition talks, Simulate, the infobox, election night, the borders editor, the maps, the layouts and an AppImage. Still
   plainer than the web (no broadcast graphics or themes; the README lists it). **Open:** whether `tty/` goes.
-- **Windows**: Microsoft's own Fluent controls (WinUI 3) don't run on Windows 7, 8 or 8.1, so all three looks have to be
-  drawn by the app over Win32 and Direct2D. The JavaScript engine has to be one that still runs on 7. **Open:** which.
+- **Windows**: the owner's call: the look follows the Windows version (Aero, Metro, Fluent) using Windows' own
+  controls, not drawn imitations. **Started** (`native/windows`): Win32 controls, the engine in Node 13 (the last that
+  runs on 7); it cross-compiles and hasn't been run in this form. Win32's controls only go part of the way to
+  Windows 11's Fluent.
 - **Android**: Kotlin and Compose, with the themes read from the same definitions as the web.
 - **Mac**: the scenarios move to the menu bar's menus; the layouts are added.
 - Until each is ready, the Electron and Capacitor apps stay the released ones.

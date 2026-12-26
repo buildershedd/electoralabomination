@@ -2,6 +2,7 @@
 // the engine's lists of controls), a thin C++ layer over the same C engine host and map.
 #include "map.h"
 #include <QtWidgets>
+#include <functional>
 
 static const char *const LAY_ID[] = { "mac", "ribbon", "classic", "ballot", "neo", "command" };
 enum Layout { LAY_MAC, LAY_RIBBON, LAY_CLASSIC, LAY_BALLOT, LAY_NEO, LAY_COMMAND, LAYS };
@@ -43,7 +44,13 @@ public:
   bool paint = false;
   double zoom = 1;
   QPointF pan;
-  ~MapView() override { map_free(map); }
+  JsonNode *overlay = nullptr; // roads, cities and towns, once asked for
+  bool roads = false, cities = false, towns = false;
+  QWidget *corner = nullptr; // the zoom buttons
+  ~MapView() override {
+    map_free(map);
+    if (overlay) json_node_unref(overlay);
+  }
   void zoomBy(double f, QPointF at) {
     const double z = qBound(1.0, zoom * f, 40.0), k = z / zoom;
     const QPointF middle(width() / 2.0, height() / 2.0); // the point under the pointer stays put
@@ -54,7 +61,6 @@ public:
   void set(Map *m) {
     map_free(map);
     map = m;
-    setVisible(m && m->shapes->len);
     update();
   }
 
@@ -62,6 +68,48 @@ protected:
   QTransform fit() const {
     const double k = qMin((width() - 8) / map->width, (height() - 8) / map->height) * zoom;
     return QTransform(k, 0, 0, k, (width() - map->width * k) / 2 - map->x * k + pan.x(), (height() - map->height * k) / 2 - map->y * k + pan.y());
+  }
+  void resizeEvent(QResizeEvent *) override {
+    if (corner) corner->move(layoutDirection() == Qt::RightToLeft ? 8 : width() - corner->width() - 8, 8);
+  }
+  void drawOverlay(QPainter &cr, const QTransform &t) {
+    if (paint || !overlay || !JSON_NODE_HOLDS_OBJECT(overlay)) return;
+    JsonObject *o = json_node_get_object(overlay);
+    cr.setTransform(QTransform());
+    if (roads) {
+      JsonArray *classes = arr(o, "roads");
+      for (guint k = 0; k < len(classes) && (k < 2 || zoom > 3); k++) {
+        JsonArray *lines = json_array_get_array_element(classes, k);
+        QPainterPath path;
+        for (guint i = 0; i < len(lines); i++) {
+          JsonArray *p = json_array_get_array_element(lines, i);
+          path.moveTo(t.map(QPointF(element(p, 0), element(p, 1))));
+          for (guint j = 2; j + 1 < len(p); j += 2) path.lineTo(t.map(QPointF(element(p, j), element(p, j + 1))));
+        }
+        cr.strokePath(path, QPen(QColor(26, 26, 26, k ? 76 : 128), k ? 0.7 : 1.1));
+      }
+    }
+    QFont f = font();
+    f.setBold(true);
+    f.setPointSizeF(f.pointSizeF() * 0.8);
+    for (int small = 0; small < 2; small++) {
+      if (!(small ? towns : cities)) continue;
+      JsonArray *marks = arr(o, small ? "towns" : "cities");
+      for (guint i = 0; i < len(marks); i++) {
+        JsonObject *m = at(marks, i);
+        const int tier = int(num(m, "tier"));
+        // the bigger first; the rest as the map is zoomed
+        if (small ? zoom < 4 || (zoom < 8 && num(m, "rank") > 2) : tier > (zoom < 2 ? 0 : zoom < 4 ? 1 : 2)) continue;
+        const QPointF at_ = t.map(QPointF(num(m, "x"), num(m, "y")));
+        cr.setPen(Qt::NoPen);
+        cr.setBrush(QColor(18, 18, 18));
+        cr.drawEllipse(at_, small ? 1.5 : 2.5, small ? 1.5 : 2.5);
+        QPainterPath path;
+        path.addText(at_ + QPointF(5, 3), f, str(m, "name"));
+        cr.strokePath(path, QPen(QColor(255, 255, 255, 220), 3));
+        cr.fillPath(path, QColor(18, 18, 18));
+      }
+    }
   }
   int last[3] = { -2, -2, -2 };
   QPointF from;
@@ -133,8 +181,9 @@ protected:
     cr.setPen(white);
     cr.setBrush(Qt::NoBrush);
     cr.drawPath(lines);
-    if (!map->labels->len) return;
     const QTransform t = fit();
+    drawOverlay(cr, t);
+    if (!map->labels->len) return;
     cr.resetTransform();
     QFont f = font();
     f.setBold(true);
@@ -162,26 +211,170 @@ protected:
   }
 };
 
+/* ── the drawn pieces ── */
+static QColor colourOf(const QString &hex) {
+  double r, g, b;
+  map_colour(hex.toUtf8().constData(), &r, &g, &b);
+  return QColor::fromRgbF(float(r), float(g), float(b));
+}
+
+/** the seat bar: a segment a party, the majority line and, under it, what the line means */
+class SeatBar : public QWidget {
+public:
+  struct Part { QColor colour; double seats; QString label; };
+  QList<Part> parts;
+  double total = 1, majority = 0;
+  QString note;
+  SeatBar(JsonObject *s, const char *segments, double total_, double majority_, const QString &note_, const QString &name)
+      : total(qMax(1.0, total_)), majority(majority_), note(note_) {
+    JsonArray *a = arr(s, segments);
+    for (guint i = 0; i < len(a); i++) parts.append({ colourOf(str(at(a, i), "color")), num(at(a, i), "seats"), str(at(a, i), "label") });
+    setAccessibleName(name);
+    setFixedHeight(note.isEmpty() ? 16 : 58);
+  }
+
+protected:
+  void paintEvent(QPaintEvent *) override {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const bool labelled = !note.isEmpty(), back = layoutDirection() == Qt::RightToLeft;
+    const double top = labelled ? 18 : 2, high = labelled ? 22 : 12;
+    auto x = [&](double seats) { return back ? width() - width() * seats / total : width() * seats / total; };
+    QPainterPath round;
+    round.addRoundedRect(QRectF(0, top, width(), high), high / 2, high / 2);
+    QColor trough = palette().color(QPalette::Text);
+    trough.setAlphaF(0.12);
+    p.fillPath(round, trough);
+    p.save();
+    p.setClipPath(round);
+    double done = 0, clear = 0;
+    QFont f = font();
+    f.setBold(true);
+    f.setPointSizeF(f.pointSizeF() * 0.9);
+    for (const Part &part : parts) {
+      p.fillRect(QRectF(QPointF(x(done), top), QPointF(x(done + part.seats), top + high)).normalized(), part.colour);
+      done += part.seats;
+      p.setPen(palette().color(QPalette::Window));
+      p.drawLine(QPointF(x(done), top), QPointF(x(done), top + high));
+    }
+    p.restore();
+    p.setFont(f);
+    p.setPen(palette().color(QPalette::Text));
+    done = 0;
+    const QFontMetricsF m(f);
+    for (const Part &part : parts) { // a name over each segment with room for one
+      const double from = width() * done / total, wide = m.horizontalAdvance(part.label);
+      done += part.seats;
+      if (!labelled || part.label.isEmpty() || from < clear || from + wide > width()) continue;
+      p.drawText(QPointF(back ? width() - from - wide : from, 13), part.label);
+      clear = from + wide + 8;
+    }
+    if (majority > 0) {
+      p.setPen(QPen(palette().color(QPalette::Text), 1.5));
+      p.drawLine(QPointF(x(majority), top - 3), QPointF(x(majority), top + high + 3));
+      if (labelled) {
+        const double wide = m.horizontalAdvance(note);
+        p.setPen(palette().color(QPalette::PlaceholderText));
+        p.drawText(QPointF(qBound(0.0, x(majority), width() - wide), top + high + 16), note);
+      }
+    }
+  }
+};
+
+class Hemicycle : public QWidget {
+public:
+  QList<QPointF> dots;
+  QList<int> party;
+  QList<QColor> colours;
+  double dot = 0.01;
+  QString total, label;
+  Hemicycle(JsonObject *h) {
+    JsonArray *a = arr(h, "dots"), *c = arr(h, "colors");
+    for (guint i = 0; i < len(c); i++) colours << colourOf(QString::fromUtf8(json_array_get_string_element(c, i)));
+    for (guint i = 0; i < len(a); i++) {
+      JsonArray *d = json_array_get_array_element(a, i);
+      dots << QPointF(element(d, 0), element(d, 1));
+      party << int(element(d, 2));
+    }
+    dot = num(h, "dot");
+    total = str(h, "total");
+    label = str(h, "label");
+    setMinimumSize(300, 230);
+    setAccessibleName(label + " " + total);
+  }
+
+protected:
+  void paintEvent(QPaintEvent *) override {
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing);
+    const double r = qMin((width() - 8) / (2.0 + 2 * dot), (height() - 30) / (1.0 + 2 * dot));
+    const QPointF foot(width() / 2.0, (height() + r) / 2 + 8);
+    QColor empty_ = palette().color(QPalette::Text);
+    empty_.setAlphaF(0.15);
+    p.setPen(Qt::NoPen);
+    for (int i = 0; i < dots.size(); i++) {
+      p.setBrush(party[i] >= 0 && party[i] < colours.size() ? colours[party[i]] : empty_);
+      p.drawEllipse(QPointF(foot.x() + dots[i].x() * r, foot.y() - dots[i].y() * r), qMax(1.0, dot * r), qMax(1.0, dot * r));
+    }
+    p.setPen(QPen(palette().color(QPalette::Text), 1, Qt::DashLine));
+    p.drawLine(QPointF(foot.x(), foot.y() - r - 6), QPointF(foot.x(), foot.y() - r * 0.45));
+    QFont f = font();
+    f.setBold(true);
+    f.setPointSizeF(f.pointSizeF() * 0.85);
+    p.setFont(f);
+    p.setPen(palette().color(QPalette::Text));
+    p.drawText(QRectF(0, foot.y() - r - 26, width(), 18), Qt::AlignCenter, label);
+    f.setPointSizeF(font().pointSizeF() * 1.9);
+    p.setFont(f);
+    p.drawText(QRectF(0, foot.y() - 34, width(), 36), Qt::AlignCenter, total);
+  }
+};
+
+/* Scrolling the page mustn't move a slider or a list it passes over. */
+class NoWheel : public QObject {
+  bool eventFilter(QObject *, QEvent *e) override {
+    if (e->type() != QEvent::Wheel) return false;
+    e->ignore();
+    return true; // (the scroll area gets it instead)
+  }
+};
+
 /* ── the window ── */
 class Window : public QMainWindow {
+  NoWheel noWheel;
   Engine *ea;
   MapCache *cache;
   MapView *view = new MapView;
-  QWidget *body = new QWidget;
+  QStackedWidget *stack = new QStackedWidget;
+  QToolBar *bar = nullptr;
+
+  // the editor's pieces, which outlive the arrangement holding them
+  QWidget *editor = new QWidget, *main_ = nullptr, *finding = new QWidget, *mapsec = new QWidget, *mapcard = new QFrame;
   QLabel *headline = new QLabel, *sub = new QLabel;
-  QAction *undo = nullptr;
+  QVBoxLayout *seatbar = new QVBoxLayout, *buttons = new QVBoxLayout, *maptools = new QVBoxLayout, *asideBox = nullptr, *lowerBox = nullptr;
+  QWidget *aside = new QWidget, *lower = new QWidget, *zooms = nullptr;
+  QScrollArea *side = nullptr, *top = nullptr, *tilesArea = nullptr;
+  QWidget *settingsHost = nullptr, *partiesHost = nullptr;
+
+  // the start screen
+  QWidget *start = new QWidget, *prefsPage = new QWidget, *cardsHost = nullptr, *heroHost = nullptr;
+  QListWidget *mapList = nullptr;
+  QLineEdit *search = nullptr;
+  QString choice = "usa";
+  int cardColumns = 0;
+  QHash<QString, QPixmap> pictures;
+
   Layout layout_ = LAY_MAC;
-  QString open;
+  bool themed = true, hidden_ = false, pending = false, canvassOpen = false, modelOpen = false;
+  bool roads = false, cities = false, towns = false;
+  QString open, page, back, from = "editor";
   int tab = 0;
   QPointer<QTabWidget> tabs;
-  QPointer<QScrollArea> settingsArea, resultsArea, tilesArea;
-  bool pending = false;
+  QPointer<QDialog> dialog;
 
-  QString page, back;
-  QWidget *panel = new QWidget, *zooms = new QWidget, *prompt = new QWidget;
+  QWidget *panel = new QWidget, *prompt = new QWidget;
   QLabel *panelTitle = new QLabel, *log = new QLabel;
   QPushButton *panelBack = new QPushButton;
-  QScrollArea *list = nullptr;
   QVBoxLayout *items = nullptr;
   struct Slot { QByteArray json; QWidget *w; };
   QList<Slot> slots_;
@@ -191,17 +384,18 @@ class Window : public QMainWindow {
   QString tr_(const char *key) const { return take(engine_call(ea, "t", key, NULL)); }
   QString fmt(const char *how, double v, int digits) const { return take(engine_format(ea, how, v, digits)); }
   QByteArray prefs; // EA.prefs() as last read
-  std::vector<std::function<void()>> relabel;
   // the language and layout chosen in Preferences; true if anything changed
   bool readPrefs() {
     const QByteArray now = take(engine_call(ea, "prefs", NULL)).toUtf8();
     if (now == prefs) return false;
     prefs = now;
     const QJsonObject p = QJsonDocument::fromJson(now).object();
-    layout_ = LAY_MAC; // ("theme", the default, is GTK's; here it's this)
+    layout_ = LAY_MAC; // ("theme", the default, is the window's own: the sidebar and the page)
+    themed = p["layout"].toString() == "theme";
     for (int i = 0; i < LAYS; i++)
       if (p["layout"].toString() == LAY_ID[i]) layout_ = Layout(i);
     QGuiApplication::setLayoutDirection(p["rtl"].toBool() ? Qt::RightToLeft : Qt::LeftToRight);
+    pictures.clear();
     return true;
   }
 
@@ -219,24 +413,116 @@ class Window : public QMainWindow {
     changed();
   }
 
+  /* ── small pieces ── */
   static QLabel *label(const QString &text, bool quiet = false) {
     auto *l = new QLabel(text);
     l->setWordWrap(true);
+    l->setTextFormat(Qt::PlainText);
     if (quiet) l->setForegroundRole(QPalette::PlaceholderText);
     return l;
   }
-  static QLabel *heading(const QString &text) {
+  static QLabel *heading(const QString &text, double size = 1.0) {
     auto *l = label(text);
     QFont f = l->font();
     f.setBold(true);
+    f.setPointSizeF(f.pointSizeF() * size);
     l->setFont(f);
     return l;
   }
+  // one line, cut to fit
+  static QLabel *cut(const QString &text) {
+    auto *l = new QLabel(text);
+    l->setTextFormat(Qt::PlainText);
+    l->setMinimumWidth(1);
+    l->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    l->setToolTip(text);
+    return l;
+  }
+  static QFrame *card(QBoxLayout **inside) {
+    auto *f = new QFrame;
+    f->setObjectName("card");
+    *inside = new QVBoxLayout(f);
+    (*inside)->setContentsMargins(12, 12, 12, 12);
+    return f;
+  }
+  static QPixmap swatch(const QString &hex) {
+    QPixmap p(10, 10);
+    p.fill(colourOf(hex));
+    return p;
+  }
+  static QLabel *mark(const QString &hex) {
+    auto *l = new QLabel;
+    l->setPixmap(swatch(hex));
+    l->setFixedWidth(12);
+    return l;
+  }
+  static void drop(QWidget *w) {
+    w->hide(); // now: it would hold its place until deleted
+    w->setParent(nullptr);
+    w->deleteLater();
+  }
+  static void clear(QLayout *l) {
+    while (QLayoutItem *item = l->takeAt(0)) {
+      if (item->widget()) drop(item->widget());
+      else if (item->layout()) clear(item->layout());
+      delete item;
+    }
+  }
+  static QVBoxLayout *bare(QWidget *w, int spacing = 6) {
+    auto *col = new QVBoxLayout(w);
+    col->setContentsMargins(0, 0, 0, 0);
+    col->setSpacing(spacing);
+    return col;
+  }
+  static QScrollArea *scrolled() {
+    auto *s = new QScrollArea;
+    s->setWidgetResizable(true);
+    s->setFrameShape(QFrame::NoFrame);
+    return s;
+  }
+  QPushButton *button(const QString &text, const std::function<void()> &then) {
+    auto *b = new QPushButton(text);
+    connect(b, &QPushButton::clicked, this, then);
+    return b;
+  }
+  QPushButton *pageLink(const QString &text, const QString &to) { return button(text, [this, to] { openPage(to); }); }
+  static QHBoxLayout *flush(QWidget *w) { // widgets side by side, not stretched
+    auto *line = new QHBoxLayout;
+    line->addWidget(w);
+    line->addStretch(1);
+    return line;
+  }
 
-  /* ── the settings, from EA.ballot() ── */
-  QWidget *control(JsonObject *ctl, const QString &caption) {
+  /* ── the sidebar, from EA.ballot() and EA.parties() ── */
+  QWidget *slider(double min, double max, double step, double value, const QString &name, int wait, const std::function<void(double)> &then) {
+    auto *s = new QSlider(Qt::Horizontal);
+    s->installEventFilter(&noWheel);
+    s->setFocusPolicy(Qt::StrongFocus);
+    s->setRange(0, qRound((max - min) / step));
+    s->setValue(qRound((value - min) / step));
+    s->setAccessibleName(name);
+    auto *rest = new QTimer(s); // act once the hand rests
+    rest->setSingleShot(true);
+    rest->setInterval(wait);
+    connect(s, &QSlider::valueChanged, rest, qOverload<>(&QTimer::start));
+    connect(rest, &QTimer::timeout, this, [s, min, step, then] { then(min + s->value() * step); });
+    return s;
+  }
+  QComboBox *combo(JsonArray *options, const QString &value, const char *key, const QString &name) {
+    auto *d = new QComboBox;
+    d->installEventFilter(&noWheel);
+    d->setFocusPolicy(Qt::StrongFocus);
+    d->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    d->setMinimumContentsLength(12);
+    d->setAccessibleName(name);
+    for (guint i = 0; i < len(options); i++) d->addItem(str(at(options, i), "label"), str(at(options, i), key));
+    d->setCurrentIndex(d->findData(value));
+    return d;
+  }
+  QWidget *control(JsonObject *ctl, JsonObject *sec) {
     const QString kind = str(ctl, "kind"), text = str(ctl, "label");
     const QByteArray action = str(ctl, "action").toUtf8();
+    const QString name = text.isEmpty() ? str(sec, "title") : text;
     if (kind == "note") return nullptr;
     if (kind == "toggle") {
       auto *b = new QCheckBox(text);
@@ -248,174 +534,524 @@ class Window : public QMainWindow {
       return b;
     }
     auto *box = new QWidget;
-    auto *col = new QVBoxLayout(box);
-    col->setContentsMargins(0, 0, 0, 0);
-    col->setSpacing(2);
-    if (!text.isEmpty()) col->addWidget(label(text, true));
-    const QString name = text.isEmpty() ? caption : text;
-    if (kind == "slider") {
-      // a slider of whole steps over the control's own range
-      const double min = num(ctl, "min"), step = num(ctl, "step");
-      auto *row = new QHBoxLayout;
-      auto *s = new QSlider(Qt::Horizontal);
-      s->setRange(0, qRound((num(ctl, "max") - min) / step));
-      s->setValue(qRound((num(ctl, "value") - min) / step));
-      s->setMinimumWidth(130);
-      s->setAccessibleName(name);
-      auto *rest = new QTimer(s); // act once the hand rests
-      rest->setSingleShot(true);
-      rest->setInterval(250);
-      connect(s, &QSlider::valueChanged, rest, qOverload<>(&QTimer::start));
-      connect(rest, &QTimer::timeout, this, [this, action, s, min, step] {
-        engine_act_number(ea, action.constData(), min + s->value() * step);
-        changed();
-      });
-      row->addWidget(s, 1);
-      row->addWidget(new QLabel(str(ctl, "display")));
-      col->addLayout(row);
+    auto *col = bare(box, 4);
+    // which places vote: the map's name, and the start screen's maps
+    if (action == "map") {
+      JsonArray *options = arr(ctl, "options");
+      auto *line = new QHBoxLayout;
+      for (guint i = 0; i < len(options); i++)
+        if (str(at(options, i), "value") == str(ctl, "value")) line->addWidget(heading(str(at(options, i), "label")), 1);
+      line->addWidget(button(tr_("menu.choose"), [this] { showView("start"); }));
+      col->addLayout(line);
       return box;
     }
-    auto *d = new QComboBox;
-    d->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    d->setMinimumContentsLength(20);
-    d->setAccessibleName(name);
-    JsonArray *options = arr(ctl, "options");
-    for (guint i = 0; i < len(options); i++) d->addItem(str(at(options, i), "label"), str(at(options, i), "value"));
-    d->setCurrentIndex(qMax(0, d->findData(str(ctl, "value"))));
+    if (!text.isEmpty() && kind != "slider") col->addWidget(label(text, true));
+    if (kind == "choice" || action == "voting") { // a radio an answer; short ones two to a row
+      JsonArray *options = arr(ctl, "options");
+      int longest = 0;
+      for (guint i = 0; i < len(options); i++) longest = qMax(longest, int(str(at(options, i), "label").size()));
+      const int columns = len(options) > 3 && longest <= 12 ? 2 : 1;
+      auto *grid = new QGridLayout;
+      grid->setSpacing(1);
+      for (guint i = 0; i < len(options); i++) {
+        JsonObject *o = at(options, i);
+        auto *r = new QRadioButton(str(o, "label"));
+        r->setToolTip(str(o, "desc"));
+        r->setChecked(str(o, "value") == str(ctl, "value"));
+        const QString value = str(o, "value");
+        connect(r, &QRadioButton::toggled, this, [this, action, value](bool on) {
+          if (on) act(action, value);
+        });
+        grid->addWidget(r, int(i) / columns, int(i) % columns);
+      }
+      col->addLayout(grid);
+      return box;
+    }
+    if (kind == "slider") {
+      if (!text.isEmpty() && text != str(sec, "title")) col->addWidget(label(text, true));
+      auto *line = new QHBoxLayout;
+      line->addWidget(slider(num(ctl, "min"), num(ctl, "max"), num(ctl, "step"), num(ctl, "value"), name, 250, [this, action](double v) {
+        engine_act_number(ea, action.constData(), v);
+        changed();
+      }), 1);
+      line->addWidget(new QLabel(str(ctl, "display")));
+      col->addLayout(line);
+      return box;
+    }
+    if (kind == "segmented") {
+      auto *line = new QHBoxLayout;
+      line->setSpacing(0);
+      JsonArray *options = arr(ctl, "options");
+      for (guint i = 0; i < len(options); i++) {
+        const QString value = str(at(options, i), "value");
+        auto *b = button(str(at(options, i), "label"), [this, action, value] { act(action, value); });
+        b->setCheckable(true);
+        b->setChecked(value == str(ctl, "value"));
+        line->addWidget(b, 1);
+      }
+      col->addLayout(line);
+      return box;
+    }
+    auto *d = combo(arr(ctl, "options"), str(ctl, "value"), "value", name);
     connect(d, &QComboBox::activated, this, [this, action, d](int i) { act(action, d->itemData(i).toString()); });
     col->addWidget(d);
     return box;
   }
 
-  // the sections: down a column, side by side across the top, or as tabs (the ribbon)
-  QWidget *settings() {
+  // the sections: down the sidebar, side by side across the top, or as tabs (the ribbon)
+  void fillSettings() {
+    if (tabs) tab = tabs->currentIndex();
+    clear(settingsHost->layout());
     Json ballot(ea, "ballot");
     JsonArray *sections = ballot.array();
     const bool ribbon = layout_ == LAY_RIBBON, across = layout_ == LAY_CLASSIC;
-    auto *host = new QWidget;
-    QBoxLayout *all = new QBoxLayout(across ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom, host);
-    all->setSpacing(16);
+    auto *all = static_cast<QBoxLayout *>(settingsHost->layout());
+    all->setDirection(across ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
     if (ribbon) {
       tabs = new QTabWidget;
       all->addWidget(tabs);
+    } else if (!across) {
+      all->addWidget(heading(tr_("ballot.top"), 1.25));
     }
     for (guint i = 0; sections && i < len(sections); i++) {
       JsonObject *sec = at(sections, i);
       auto *box = new QWidget;
-      QBoxLayout *col = new QBoxLayout(ribbon ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom, box);
-      col->setContentsMargins(ribbon ? 8 : 0, ribbon ? 6 : 0, ribbon ? 8 : 0, ribbon ? 6 : 0);
-      if (!ribbon) col->addWidget(heading(str(sec, "caption")));
+      auto *col = new QBoxLayout(ribbon ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom, box);
+      col->setContentsMargins(ribbon ? 8 : 0, ribbon ? 6 : 8, ribbon ? 8 : 0, ribbon ? 6 : 0);
+      if (!ribbon) col->addWidget(heading(str(sec, "title")));
       JsonArray *cs = arr(sec, "controls");
       for (guint c = 0; c < len(cs); c++)
-        if (QWidget *w = control(at(cs, c), str(sec, "caption"))) col->addWidget(w, 0, ribbon ? Qt::AlignTop : Qt::Alignment());
-      col->addStretch(1);
+        if (QWidget *w = control(at(cs, c), sec)) col->addWidget(w, 0, ribbon ? Qt::AlignTop : Qt::Alignment());
+      if (ribbon || across) col->addStretch(1);
       if (ribbon) tabs->addTab(box, str(sec, "caption"));
-      else all->addWidget(box, 0, across ? Qt::AlignTop : Qt::Alignment());
+      else {
+        if (across) box->setFixedWidth(240);
+        all->addWidget(box, 0, across ? Qt::AlignTop : Qt::Alignment());
+      }
     }
-    if (ribbon) {
-      tabs->setCurrentIndex(tab);
-      tabs->setMaximumHeight(tabs->sizeHint().height());
-    } else {
-      all->addStretch(1);
+    if (ribbon) tabs->setCurrentIndex(tab);
+    if (across) all->addStretch(1);
+  }
+
+  // parties on the ballot: the slate, then each party with its switch, seats and swing
+  void fillParties(JsonObject *r) {
+    clear(partiesHost->layout());
+    auto *host = static_cast<QVBoxLayout *>(partiesHost->layout());
+    Json root(ea, "parties");
+    JsonObject *m = root.object();
+    if (!m) return;
+    host->addWidget(heading(tr_("parties.q")));
+    auto *slate = combo(arr(m, "templates"), str(m, "template"), "id", tr_("tab.parties"));
+    connect(slate, &QComboBox::activated, this, [this, slate](int i) { act("template", slate->itemData(i).toString()); });
+    host->addWidget(slate);
+    JsonArray *ps = arr(m, "parties");
+    for (guint i = 0; i < len(ps); i++) {
+      JsonObject *p = at(ps, i);
+      const bool on = json_object_get_boolean_member(p, "onBallot");
+      const QString id = str(p, "id"), name = str(p, "name");
+      QBoxLayout *item;
+      host->addWidget(card(&item));
+      item->setContentsMargins(8, 6, 8, 6);
+      auto *head = new QHBoxLayout;
+      auto *sw = new QCheckBox;
+      sw->setChecked(on);
+      sw->setAccessibleName(name);
+      connect(sw, &QCheckBox::toggled, this, [this, id] {
+        sendAction("ballot", id, nullptr);
+      });
+      head->addWidget(sw);
+      head->addWidget(mark(str(p, "color")));
+      auto *names = new QVBoxLayout;
+      names->setSpacing(0);
+      names->addWidget(cut(name));
+      JsonArray *q = r ? arr(r, "parties") : nullptr;
+      for (guint j = 0; q && on && j < len(q); j++) {
+        JsonObject *x = at(q, j);
+        if (str(x, "id") != id) continue;
+        const QString share = fmt("pct", num(x, "vote"), 1);
+        auto *l = cut(num(x, "votes") > 0 ? fmt("fmt", num(x, "votes"), 0) + " · " + share : share);
+        l->setForegroundRole(QPalette::PlaceholderText);
+        QFont f = l->font();
+        f.setPointSizeF(f.pointSizeF() * 0.85);
+        l->setFont(f);
+        names->addWidget(l);
+      }
+      head->addLayout(names, 1);
+      if (on) head->addWidget(new QLabel(fmt("fmt", num(p, "seats"), 0)));
+      auto *more = pageLink("›", "party:" + id);
+      more->setFlat(true);
+      more->setFixedWidth(28);
+      more->setAccessibleName(name);
+      head->addWidget(more);
+      item->addLayout(head);
+      if (!on) continue;
+      auto *swing = new QHBoxLayout;
+      const double now = num(p, "swing");
+      for (int step = -1; step <= 1; step += 2) {
+        auto *b = button(step < 0 ? "−" : "+", [this, id, now, step] { sendAction("swing", id, json_node_init_double(json_node_alloc(), now + step * 0.5)); });
+        b->setFixedWidth(32);
+        b->setAccessibleName(name);
+        swing->addWidget(b);
+        if (step < 0)
+          swing->addWidget(slider(-20, 20, 0.5, now, name, 250, [this, id](double v) { sendAction("swing", id, json_node_init_double(json_node_alloc(), v)); }), 1);
+      }
+      auto *shown = new QLabel(fmt("signed", now, 1));
+      shown->setMinimumWidth(40);
+      shown->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+      swing->addWidget(shown);
+      item->addLayout(swing);
     }
-    return host;
+    host->addWidget(pageLink(tr_("parties.add"), "parties"));
+  }
+  // an action the engine takes with a party named; takes the value
+  void sendAction(const char *type, const QString &party, JsonNode *value) {
+    JsonObject *args = json_object_new(), *o = json_object_new();
+    json_object_set_string_member(args, "party", party.toUtf8().constData());
+    json_object_set_string_member(o, "action", type);
+    json_object_set_object_member(o, "args", args);
+    JsonNode *answer = engine_page_act(ea, o, value);
+    if (answer) json_node_unref(answer);
+    json_object_unref(o);
+    changed();
   }
 
   /* ── the results ── */
-  static QPixmap swatch(const QString &hex) {
-    double r, g, b;
-    map_colour(hex.toUtf8().constData(), &r, &g, &b);
-    QPixmap p(10, 10);
-    p.fill(QColor::fromRgbF(float(r), float(g), float(b)));
-    return p;
-  }
-  // colour, name (cut to fit), figures
-  QWidget *row(const QString &colour, const QString &name, const QStringList &figures, const QString &place = QString()) {
-    QWidget *w;
-    if (place.isEmpty()) {
-      w = new QWidget;
-    } else {
-      auto *b = new QPushButton;
-      b->setFlat(true);
-      b->setAccessibleName(name + " " + figures.join(" "));
-      connect(b, &QPushButton::clicked, this, [this, place] {
-        open = place;
-        changed();
-      });
-      w = b;
+  QWidget *twoLines(const QString &first, const QString &second, bool right) {
+    auto *w = new QWidget;
+    auto *col = bare(w, 0);
+    auto *a = right ? new QLabel(first) : cut(first), *b = right ? new QLabel(second) : cut(second);
+    QFont f = a->font();
+    f.setBold(true);
+    a->setFont(f);
+    f.setBold(false);
+    f.setPointSizeF(f.pointSizeF() * 0.85);
+    b->setFont(f);
+    b->setForegroundRole(QPalette::PlaceholderText);
+    for (QLabel *l : { a, b }) {
+      if (right) l->setAlignment(Qt::AlignRight);
+      col->addWidget(l);
     }
-    auto *line = new QHBoxLayout(w);
-    line->setContentsMargins(4, 3, 4, 3);
-    auto *mark = new QLabel;
-    mark->setPixmap(swatch(colour));
-    line->addWidget(mark);
-    auto *n = new QLabel(name);
-    n->setMinimumWidth(1);
-    n->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    n->setToolTip(name);
-    line->addWidget(n, 1);
-    for (const QString &f : figures) line->addWidget(new QLabel(f));
-    if (!place.isEmpty()) w->setMinimumHeight(line->sizeHint().height());
+    if (second.isEmpty()) b->hide();
     return w;
   }
-
-  QWidget *results() {
-    Json res(ea, "results");
-    JsonObject *r = res.object();
-    auto *host = new QWidget;
-    auto *col = new QVBoxLayout(host);
+  // a whole line that opens its place
+  QPushButton *placeButton(const QString &place, const QString &name, QHBoxLayout *line) {
+    auto *b = button(QString(), [this, place] {
+      open = place;
+      changed();
+    });
+    b->setFlat(true);
+    b->setAccessibleName(name);
+    line->setContentsMargins(4, 4, 4, 4);
+    b->setLayout(line);
+    b->setMinimumHeight(line->sizeHint().height());
+    return b;
+  }
+  void fillClosest(JsonObject *s) {
+    QBoxLayout *col;
+    asideBox->addWidget(card(&col));
     col->setSpacing(2);
-    if (!r) return host;
-    JsonArray *parties = arr(r, "parties"), *closest = arr(r, "closest");
-    headline->setText(str(r, "headline"));
-    sub->setText(str(r, "sub"));
-    if (!open.isEmpty()) {
-      Json one(ea, "place", open.toUtf8().constData());
-      if (JsonObject *p = one.object()) {
-        auto *head = new QHBoxLayout;
-        auto *name = heading(str(p, "name"));
-        auto *close = new QPushButton(tr_("mac.close"));
-        connect(close, &QPushButton::clicked, this, [this] {
-          open.clear();
+    col->addWidget(heading(str(s, "closestTitle"), 1.2));
+    JsonArray *close = arr(s, "closest");
+    for (guint i = 0; i < len(close); i++) {
+      JsonObject *x = at(close, i);
+      auto *line = new QHBoxLayout;
+      line->addWidget(mark(str(x, "color")), 0, Qt::AlignTop);
+      line->addWidget(twoLines(str(x, "name"), str(x, "line"), false), 1);
+      line->addWidget(twoLines(str(x, "lead"), str(x, "votes"), true));
+      line->addWidget(new QLabel("›"));
+      col->addWidget(placeButton(str(x, "place"), str(x, "name") + " " + str(x, "lead"), line));
+    }
+  }
+  bool fillPlace(JsonObject *r) {
+    Json one(ea, "place", open.toUtf8().constData());
+    JsonObject *p = one.object();
+    if (!p) {
+      open.clear();
+      return false;
+    }
+    JsonArray *parties = arr(r, "parties"), *shares = arr(p, "shares"), *seats = arr(p, "seats"), *ds = arr(p, "districts");
+    QBoxLayout *col;
+    asideBox->addWidget(card(&col));
+    auto *head = new QHBoxLayout;
+    head->addWidget(heading(str(p, "name"), 1.2), 1);
+    auto *close = button("✕", [this] {
+      open.clear();
+      changed();
+    });
+    close->setFlat(true);
+    close->setFixedWidth(28);
+    close->setAccessibleName(tr_("mac.close"));
+    close->setToolTip(tr_("mac.close"));
+    head->addWidget(close);
+    col->addLayout(head);
+    auto row = [&](const QString &colour, const QString &name, const QStringList &figures) {
+      auto *line = new QHBoxLayout;
+      line->addWidget(mark(colour));
+      line->addWidget(cut(name), 1);
+      for (const QString &f : figures) line->addWidget(new QLabel(f));
+      col->addLayout(line);
+    };
+    for (guint j = 0; j < len(parties); j++) {
+      if (element(shares, j) <= 0.05) continue;
+      QStringList figures{ fmt("pct", element(shares, j), 1) };
+      if (element(seats, j) > 0) figures << fmt("num", element(seats, j), 0);
+      row(str(at(parties, j), "color"), str(at(parties, j), "name"), figures);
+    }
+    for (guint i = 0; len(ds) > 1 && i < len(ds); i++) {
+      JsonObject *d = at(ds, i);
+      const int w = int(num(d, "winner"));
+      if (w < 0) continue;
+      QString dn = str(d, "name");
+      if (dn.isEmpty()) dn = tr_("sp.district") + " " + QString::number(int(num(d, "n")));
+      row(str(at(parties, w), "color"), dn, { str(at(parties, w), "short") + " +" + fmt("pct", num(d, "margin") * 100, 1) });
+    }
+    return true;
+  }
+  static void cell(QGridLayout *g, const QString &text, int col, int line, bool quiet = false, bool bold = false) {
+    auto *l = new QLabel(text);
+    l->setTextFormat(Qt::PlainText);
+    l->setAlignment(col ? Qt::AlignRight | Qt::AlignVCenter : Qt::AlignLeft | Qt::AlignVCenter);
+    if (quiet) l->setForegroundRole(QPalette::PlaceholderText);
+    if (bold) {
+      QFont f = l->font();
+      f.setBold(true);
+      l->setFont(f);
+    }
+    g->addWidget(l, line, col);
+  }
+  QWidget *fold(const QString &title, bool *keptOpen, const std::function<void(QVBoxLayout *)> &fill) {
+    QBoxLayout *col;
+    QFrame *f = card(&col);
+    auto *head = new QToolButton;
+    head->setText(title);
+    head->setArrowType(*keptOpen ? Qt::DownArrow : Qt::RightArrow);
+    head->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    head->setAutoRaise(true);
+    connect(head, &QToolButton::clicked, this, [this, keptOpen] {
+      *keptOpen = !*keptOpen;
+      changed();
+    });
+    col->addWidget(head);
+    if (*keptOpen) {
+      auto *inside = new QVBoxLayout;
+      col->addLayout(inside);
+      fill(inside);
+    }
+    return f;
+  }
+  // below the map: the tally and the chamber, who governs, coalitions, the canvass and the model's notes
+  void fillLower(JsonObject *s) {
+    auto *pair = new QHBoxLayout;
+    pair->setSpacing(16);
+    JsonObject *t = json_object_get_object_member(s, "tally");
+    QBoxLayout *tally;
+    pair->addWidget(card(&tally), 1);
+    auto *g = new QGridLayout;
+    g->setHorizontalSpacing(14);
+    g->setVerticalSpacing(8);
+    g->setColumnStretch(0, 1);
+    JsonArray *head = arr(t, "head"), *rows = arr(t, "rows"), *figures = arr(t, "figures");
+    for (guint i = 0; i < len(head); i++) cell(g, QString::fromUtf8(json_array_get_string_element(head, i)), int(i), 0, true);
+    for (guint i = 0; i < len(rows); i++) {
+      JsonObject *x = at(rows, i);
+      auto *name = new QHBoxLayout;
+      name->addWidget(mark(str(x, "color")));
+      auto *who = cut(str(x, "name"));
+      who->setMinimumWidth(90);
+      name->addWidget(who, 1);
+      g->addLayout(name, int(i) + 1, 0);
+      JsonArray *cells = arr(x, "cells");
+      for (guint c = 0; c < len(cells); c++) cell(g, QString::fromUtf8(json_array_get_string_element(cells, c)), int(c) + 1, int(i) + 1, false, c == 1);
+    }
+    tally->addLayout(g);
+    auto *figs = new QHBoxLayout;
+    figs->setSpacing(28);
+    for (guint i = 0; i < len(figures); i++) {
+      JsonObject *f = at(figures, i);
+      auto *one = new QWidget;
+      auto *col = bare(one, 0);
+      col->addWidget(label(str(f, "label"), true));
+      col->addWidget(heading(str(f, "value"), 1.6));
+      one->setToolTip(str(f, "note"));
+      figs->addWidget(one);
+    }
+    figs->addStretch(1);
+    tally->addLayout(figs);
+    tally->addStretch(1);
+    QBoxLayout *chamber;
+    pair->addWidget(card(&chamber), 1);
+    chamber->addWidget(new Hemicycle(json_object_get_object_member(s, "hemicycle")));
+    lowerBox->addLayout(pair);
+
+    if (!json_object_get_null_member(s, "government")) {
+      JsonObject *gov = json_object_get_object_member(s, "government");
+      QBoxLayout *col;
+      lowerBox->addWidget(card(&col));
+      col->addWidget(heading(str(gov, "title"), 1.2));
+      col->addWidget(label(str(gov, "text")));
+      JsonArray *posts = arr(gov, "posts");
+      for (guint i = 0; i < len(posts); i++) {
+        JsonObject *x = at(posts, i);
+        auto *line = new QHBoxLayout;
+        line->addWidget(mark(str(x, "color")));
+        line->addWidget(new QLabel(str(x, "name")));
+        line->addWidget(heading(str(x, "posts")));
+        line->addStretch(1);
+        col->addLayout(line);
+      }
+      if (!str(gov, "talks").isEmpty()) col->addLayout(flush(pageLink(str(gov, "talks"), "talks")));
+    }
+    if (!json_object_get_null_member(s, "coalition")) {
+      JsonObject *co = json_object_get_object_member(s, "coalition");
+      QBoxLayout *col;
+      QFrame *f = card(&col);
+      lowerBox->addWidget(f);
+      f->setToolTip(str(co, "note"));
+      col->addWidget(heading(str(co, "title"), 1.2));
+      auto *chips = new QGridLayout;
+      JsonArray *cs = arr(co, "chips");
+      for (guint i = 0; i < len(cs); i++) {
+        JsonObject *x = at(cs, i);
+        const QByteArray json = QString("{\"toggle\":\"%1\"}").arg(str(x, "id")).toUtf8(); // ids are letters and digits
+        auto *b = button(str(x, "short") + "  " + str(x, "seats"), [this, json] { pick(json); });
+        b->setIcon(swatch(str(x, "color")));
+        b->setCheckable(true);
+        b->setChecked(json_object_get_boolean_member(x, "on"));
+        chips->addWidget(b, int(i) / 6, int(i) % 6);
+      }
+      chips->setColumnStretch(6, 1);
+      col->addLayout(chips);
+      col->addWidget(new SeatBar(co, "bar", num(s, "total"), num(s, "majority"), QString(), str(co, "verdict")));
+      col->addWidget(label(str(co, "verdict")));
+      if (!str(co, "spread").isEmpty()) col->addWidget(label(str(co, "spread"), true));
+      if (!str(co, "clear").isEmpty()) col->addLayout(flush(button(str(co, "clear"), [this] { pick("{\"pick\":[]}"); })));
+      JsonArray *suggest = arr(co, "suggest");
+      if (len(suggest)) col->addWidget(heading(str(co, "suggestTitle")));
+      for (guint i = 0; i < len(suggest); i++) {
+        JsonObject *x = at(suggest, i);
+        QStringList ids;
+        JsonArray *a = arr(x, "ids");
+        for (guint k = 0; k < len(a); k++) ids << "\"" + QString::fromUtf8(json_array_get_string_element(a, k)) + "\"";
+        const QByteArray json = ("{\"pick\":[" + ids.join(",") + "]}").toUtf8();
+        auto *b = button(str(x, "label"), [this, json] { pick(json); });
+        b->setFlat(true);
+        col->addLayout(flush(b));
+      }
+    }
+
+    JsonObject *canvass = json_object_get_object_member(s, "canvass");
+    lowerBox->addWidget(fold(str(canvass, "title"), &canvassOpen, [&](QVBoxLayout *in) {
+      auto *grid = new QGridLayout;
+      grid->setColumnStretch(0, 1);
+      JsonArray *head = arr(canvass, "head"), *rows = arr(canvass, "rows");
+      for (guint i = 0; i < len(head); i++) cell(grid, QString::fromUtf8(json_array_get_string_element(head, i)), int(i), 0, true);
+      // (a world of places would be thousands of widgets: the first few hundred)
+      for (guint i = 0; i < len(rows) && i < 300; i++) {
+        JsonObject *x = at(rows, i);
+        JsonArray *cells = arr(x, "cells");
+        const QString place = str(x, "place"), name = QString::fromUtf8(json_array_get_string_element(cells, 0));
+        auto *b = button(name, [this, place] {
+          open = place;
           changed();
         });
-        head->addWidget(name, 1);
-        head->addWidget(close);
-        col->addLayout(head);
-        JsonArray *shares = arr(p, "shares"), *seats = arr(p, "seats"), *ds = arr(p, "districts");
-        for (guint j = 0; j < len(parties); j++) {
-          if (element(shares, j) <= 0.05) continue;
-          QStringList figures{ fmt("pct", element(shares, j), 1) };
-          if (element(seats, j) > 0) figures << fmt("num", element(seats, j), 0);
-          col->addWidget(row(str(at(parties, j), "color"), str(at(parties, j), "name"), figures));
-        }
-        for (guint i = 0; len(ds) > 1 && i < len(ds); i++) {
-          JsonObject *d = at(ds, i);
-          const int w = int(num(d, "winner"));
-          if (w < 0) continue;
-          QString dn = str(d, "name");
-          if (dn.isEmpty()) dn = tr_("sp.district") + " " + QString::number(int(num(d, "n")));
-          col->addWidget(row(str(at(parties, w), "color"), dn, { str(at(parties, w), "short") + " +" + fmt("pct", num(d, "margin") * 100, 1) }));
-        }
-        col->addStretch(1);
-        return host;
+        b->setFlat(true);
+        b->setStyleSheet("text-align:left;padding:2px 4px;");
+        grid->addWidget(b, int(i) + 1, 0);
+        for (guint c = 1; c < len(cells); c++) cell(grid, QString::fromUtf8(json_array_get_string_element(cells, c)), int(c), int(i) + 1);
       }
-      open.clear();
+      in->addLayout(grid);
+    }));
+
+    auto *tools = new QHBoxLayout;
+    tools->addWidget(pageLink(tr_("ib.button"), "infobox"));
+    tools->addWidget(pageLink(tr_("bd.button"), "borders"));
+    tools->addStretch(1);
+    lowerBox->addLayout(tools);
+
+    JsonObject *model = json_object_get_object_member(s, "model");
+    lowerBox->addWidget(fold(str(model, "title"), &modelOpen, [&](QVBoxLayout *in) {
+      JsonArray *ps = arr(model, "paragraphs");
+      for (guint i = 0; i < len(ps); i++) in->addWidget(label(str(at(ps, i), "head") + " " + str(at(ps, i), "text")));
+    }));
+    lowerBox->addStretch(1);
+  }
+  void pick(const QByteArray &json) {
+    g_free(engine_call(ea, "coalition", json.constData(), NULL));
+    changed();
+  }
+  // the headline, the bar and, unless only those move (a count in motion), the rest of the page
+  void fillResults(JsonObject *r, JsonObject *s, bool all) {
+    headline->setText(str(r, "headline"));
+    sub->setText(str(r, "sub"));
+    clear(seatbar);
+    seatbar->addWidget(new SeatBar(s, "bar", num(s, "total"), num(s, "majority"), str(s, "majorityText"), str(r, "headline")));
+    if (!all) return;
+    clear(buttons);
+    auto *line = new QHBoxLayout;
+    line->addWidget(pageLink(tr_("sim.button"), "simulate"));
+    if (str(r, "chamberId") == "president") {
+      line->addWidget(pageLink(tr_("tk.q"), "tickets"));
+      line->addWidget(pageLink(tr_("nb.show"), "night"));
     }
-    for (guint j = 0; j < len(parties); j++) {
+    line->addStretch(1);
+    buttons->addLayout(line);
+    clear(asideBox);
+    if (open.isEmpty() || !fillPlace(r)) fillClosest(s);
+    asideBox->addStretch(1);
+    clear(lowerBox);
+    fillLower(s);
+  }
+
+  // over the map: what to draw on the county map
+  void fillMapTools() {
+    clear(maptools);
+    Json world(ea, "worldMap");
+    if (view->paint || (world.node && !JSON_NODE_HOLDS_NULL(world.node))) return;
+    auto *line = new QHBoxLayout;
+    const struct { const char *key; bool *on; } tools[] = { { "map.cities", &cities }, { "map.towns", &towns }, { "map.roads", &roads } };
+    for (const auto &t : tools) {
+      bool *which = t.on;
+      auto *b = new QPushButton(tr_(t.key));
+      b->setCheckable(true);
+      b->setChecked(*which);
+      connect(b, &QPushButton::toggled, this, [this, which](bool on) {
+        *which = on;
+        overlayNow();
+      });
+      line->addWidget(b);
+    }
+    line->addStretch(1);
+    maptools->addLayout(line);
+    overlayNow();
+  }
+  void overlayNow() {
+    view->roads = roads, view->cities = cities, view->towns = towns;
+    if ((roads || cities || towns) && !view->overlay) view->overlay = engine_json(ea, "overlay", "");
+    view->update();
+  }
+  // Neo: a tile a party across the top
+  void fillTiles(JsonObject *r) {
+    auto *host = new QWidget;
+    auto *line = new QHBoxLayout(host);
+    line->setContentsMargins(12, 8, 12, 0);
+    JsonArray *parties = r ? arr(r, "parties") : nullptr;
+    int n = 0;
+    for (guint j = 0; parties && j < len(parties) && n < 8; j++) {
       JsonObject *p = at(parties, j);
-      if (!json_object_get_boolean_member(p, "onBallot") || (num(p, "seats") == 0 && num(p, "vote") < 0.5)) continue;
-      col->addWidget(row(str(p, "color"), str(p, "name"), { fmt("pct", num(p, "vote"), 1), "<b>" + fmt("num", num(p, "seats"), 0) + "</b>" }));
+      if (!json_object_get_boolean_member(p, "onBallot") || num(p, "seats") == 0) continue;
+      QBoxLayout *col;
+      line->addWidget(card(&col), 1);
+      auto *name = new QHBoxLayout;
+      name->addWidget(mark(str(p, "color")));
+      name->addWidget(cut(str(p, "short")), 1);
+      name->addWidget(new QLabel(fmt("pct", num(p, "vote"), 1)));
+      col->addLayout(name);
+      col->addWidget(heading(fmt("num", num(p, "seats"), 0), 2.0));
+      n++;
     }
-    col->addWidget(heading(tr_("sp.closest")));
-    for (guint i = 0; i < len(closest) && i < 8; i++) {
-      JsonObject *c = at(closest, i), *w = at(parties, guint(num(c, "winner")));
-      const QString d = str(c, "label");
-      col->addWidget(row(str(w, "color"), d.isEmpty() ? str(c, "name") : str(c, "name") + " · " + d,
-                         { str(w, "short") + " +" + fmt("pct", num(c, "margin") * 100, 1) }, str(c, "place")));
-    }
-    col->addStretch(1);
-    return host;
+    tilesArea->setWidget(host);
+    tilesArea->setFixedHeight(host->sizeHint().height() + 4);
   }
 
   /* ── the other screens ── */
@@ -447,12 +1083,23 @@ class Window : public QMainWindow {
       JsonArray *values = arr(it, "values");
       for (guint i = 0; i < len(values); i++) figures << QString::fromUtf8(json_array_get_string_element(values, i));
       const QString to = str(it, "open"), colour = str(it, "color");
-      if (to.isEmpty()) return row(colour, name, figures);
-      auto *b = new QPushButton(name);
-      if (!colour.isEmpty()) b->setIcon(swatch(colour));
+      auto *line = new QHBoxLayout;
+      if (!colour.isEmpty()) line->addWidget(mark(colour));
+      line->addWidget(cut(name), 1);
+      for (const QString &f : figures) line->addWidget(new QLabel(f));
+      if (to.isEmpty()) {
+        auto *w = new QWidget;
+        line->setContentsMargins(4, 3, 4, 3);
+        w->setLayout(line);
+        return w;
+      }
+      line->addWidget(new QLabel("›"));
+      line->setContentsMargins(4, 4, 4, 4);
+      auto *b = pageLink(QString(), to);
       b->setFlat(true);
-      b->setStyleSheet("text-align:left;padding:4px;");
-      connect(b, &QPushButton::clicked, this, [this, to] { openPage(to); });
+      b->setAccessibleName(name);
+      b->setLayout(line);
+      b->setMinimumHeight(line->sizeHint().height());
       return b;
     }
     if (kind == "button") {
@@ -486,26 +1133,15 @@ class Window : public QMainWindow {
       return w;
     }
     auto *box = new QWidget;
-    auto *col = new QVBoxLayout(box);
-    col->setContentsMargins(0, 0, 0, 0);
-    col->setSpacing(2);
+    auto *col = bare(box, 2);
     if (!name.isEmpty()) col->addWidget(label(name, true));
     if (kind == "slider") {
-      const double min = num(it, "min"), step = num(it, "step");
       auto *line = new QHBoxLayout;
-      auto *r = new QSlider(Qt::Horizontal);
-      r->setRange(0, qRound((num(it, "max") - min) / step));
-      r->setValue(qRound((num(it, "value") - min) / step));
-      r->setAccessibleName(name);
+      line->addWidget(slider(num(it, "min"), num(it, "max"), num(it, "step"), num(it, "value"), name, 200,
+                             [this, json](double v) { send(json, json_node_init_double(json_node_alloc(), v)); }), 1);
       auto *shown = new QLabel(str(it, "display"));
       shown->setMinimumWidth(56);
       shown->setAlignment(Qt::AlignRight);
-      auto *rest = new QTimer(r);
-      rest->setSingleShot(true);
-      rest->setInterval(200);
-      connect(r, &QSlider::valueChanged, rest, qOverload<>(&QTimer::start));
-      connect(rest, &QTimer::timeout, this, [this, json, r, min, step] { send(json, json_node_init_double(json_node_alloc(), min + r->value() * step)); });
-      line->addWidget(r, 1);
       line->addWidget(shown);
       col->addLayout(line);
       return box;
@@ -524,21 +1160,14 @@ class Window : public QMainWindow {
       col->addWidget(e);
       return box;
     }
-    auto *d = new QComboBox;
-    d->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    d->setMinimumContentsLength(20);
-    d->setAccessibleName(name);
-    JsonArray *options = arr(it, "options");
-    for (guint i = 0; i < len(options); i++) d->addItem(str(at(options, i), "label"), str(at(options, i), "value"));
-    d->setCurrentIndex(d->findData(str(it, "value")));
+    auto *d = combo(arr(it, "options"), str(it, "value"), "value", name);
     connect(d, &QComboBox::activated, this, [this, json, d](int i) { sendString(json, d->itemData(i).toString()); });
     col->addWidget(d);
     return box;
   }
-  void drop(QWidget *w) {
-    items->removeWidget(w); // now: it would hold its place in the column until deleted
-    w->hide();
-    w->deleteLater();
+  void dropItem(QWidget *w) {
+    items->removeWidget(w);
+    drop(w);
   }
   // only what changed is rebuilt, so focus and scrolling stay put
   void syncItems(JsonArray *list_) {
@@ -549,34 +1178,39 @@ class Window : public QMainWindow {
       QWidget *w = pageWidget(at(list_, guint(i)), json);
       items->insertWidget(i, w);
       if (i < slots_.size()) {
-        drop(slots_[i].w);
+        dropItem(slots_[i].w);
         slots_[i] = { json, w };
       } else {
         slots_.append({ json, w });
       }
     }
-    while (slots_.size() > n) drop(slots_.takeLast().w);
+    while (slots_.size() > n) dropItem(slots_.takeLast().w);
   }
   void clearItems() {
-    while (!slots_.isEmpty()) drop(slots_.takeLast().w);
+    while (!slots_.isEmpty()) dropItem(slots_.takeLast().w);
   }
+  // the screens that work on the map stand where the sidebar is; the rest are windows over the page
+  static bool beside(const QString &id) { return id == "borders" || id == "night" || id == "simulate"; }
   /** the open page's controls; the engine shows its result (the night's count, Simulate's average) as a side effect */
   void fillPage() {
-    Json root(ea, "page", page.toUtf8().constData());
-    JsonObject *o = root.object();
     view->paint = false;
     int every = 0;
-    if (!page.isEmpty() && o) {
-      panelTitle->setText(str(o, "title"));
-      back = str(o, "back");
-      panelBack->setText(tr_(back.isEmpty() ? "ib.close" : "menu.back"));
-      view->paint = json_object_has_member(o, "paint");
-      if (json_object_has_member(o, "tick")) every = int(num(o, "tick"));
-      syncItems(arr(o, "items"));
+    if (!page.isEmpty() && page != "settings") {
+      Json root(ea, "page", page.toUtf8().constData());
+      if (JsonObject *o = root.object()) {
+        panelTitle->setText(str(o, "title"));
+        back = str(o, "back");
+        panelBack->setText(tr_(back.isEmpty() ? "ib.close" : "menu.back"));
+        panelBack->setVisible(beside(page) || !back.isEmpty());
+        if (dialog) dialog->setWindowTitle(str(o, "title"));
+        panelTitle->setVisible(beside(page));
+        view->paint = json_object_has_member(o, "paint");
+        if (json_object_has_member(o, "tick")) every = int(num(o, "tick"));
+        syncItems(arr(o, "items"));
+      }
     }
     if (!every) tick->stop();
     else if (!tick->isActive() || tick->interval() != every) tick->start(every);
-    zooms->setVisible(view->paint);
   }
   void openPage(const QString &id) {
     // after the signal that asked has finished with its widget
@@ -586,35 +1220,35 @@ class Window : public QMainWindow {
       view->zoom = 1;
       view->pan = {};
       tick->stop();
-      arrange();
-      refresh();
+      if (page == "settings") {
+        closeDialog();
+        showView("prefs");
+      } else {
+        if (!page.isEmpty()) showView("editor");
+        arrange();
+        refresh();
+      }
     });
   }
-  // Neo: a tile a party across the top
-  QWidget *tiles() {
-    auto *host = new QWidget;
-    auto *line = new QHBoxLayout(host);
-    line->setContentsMargins(0, 0, 0, 0);
-    Json res(ea, "results");
-    JsonArray *parties = res.object() ? arr(res.object(), "parties") : nullptr;
-    int n = 0;
-    for (guint j = 0; parties && j < len(parties) && n < 8; j++) {
-      JsonObject *p = at(parties, j);
-      if (!json_object_get_boolean_member(p, "onBallot") || num(p, "seats") == 0) continue;
-      auto *tile = new QFrame;
-      tile->setFrameShape(QFrame::StyledPanel);
-      auto *col = new QVBoxLayout(tile);
-      col->addWidget(row(str(p, "color"), str(p, "short"), { fmt("pct", num(p, "vote"), 1) }));
-      auto *seats = new QLabel(fmt("num", num(p, "seats"), 0));
-      QFont f = seats->font();
-      f.setPointSizeF(f.pointSizeF() * 2.2);
-      f.setBold(true);
-      seats->setFont(f);
-      col->addWidget(seats);
-      line->addWidget(tile, 1);
-      n++;
+  void closeDialog() {
+    if (!dialog) return;
+    panel->setParent(nullptr);
+    dialog->disconnect(this);
+    dialog->hide();
+    dialog->deleteLater();
+    dialog = nullptr;
+  }
+  void showDialog() {
+    if (!dialog) {
+      dialog = new QDialog(this);
+      auto *col = bare(dialog);
+      col->setContentsMargins(12, 12, 12, 12);
+      col->addWidget(panel);
+      panel->show();
+      dialog->resize(460, 600);
+      connect(dialog, &QDialog::finished, this, [this] { openPage(QString()); });
     }
-    return host;
+    dialog->show();
   }
   void fillLog() {
     Json root(ea, "page", "command");
@@ -622,6 +1256,8 @@ class Window : public QMainWindow {
   }
   // Command: Tab completes, up and down recall
   bool eventFilter(QObject *o, QEvent *e) override {
+    if (cardsHost && o == cardsHost && e->type() == QEvent::Resize && qMax(1, cardsHost->width() / 210) != cardColumns)
+      QTimer::singleShot(0, this, [this] { fillCards(); });
     if (o != entry || e->type() != QEvent::KeyPress) return QMainWindow::eventFilter(o, e);
     const int key = static_cast<QKeyEvent *>(e)->key();
     if (key != Qt::Key_Tab && key != Qt::Key_Up && key != Qt::Key_Down) return false;
@@ -632,7 +1268,10 @@ class Window : public QMainWindow {
     return true;
   }
   // the map alone, after a stroke of the brush
-  void remap() { view->set(view->paint ? map_borders(cache) : map_build(cache)); }
+  void remap() {
+    view->set(view->paint ? map_borders(cache) : map_build(cache));
+    mapcard->setVisible(view->map && view->map->shapes->len);
+  }
   void point(const char *phase, const Shape *s, QPointF w) {
     const QByteArray json = QString("{\"phase\":\"%1\",\"ci\":%2,\"k\":%3,\"unit\":%4,\"x\":%5,\"y\":%6}")
                                 .arg(phase).arg(s ? s->id[0] : -1).arg(s ? s->id[1] : -1).arg(s ? s->id[2] : -1)
@@ -642,44 +1281,29 @@ class Window : public QMainWindow {
     else if (!qstrcmp(phase, "up")) changed();
     else if (!redraw->isActive()) redraw->start();
   }
+
+  /* ── built once ── */
   void buildPanel() {
-    auto *col = new QVBoxLayout(panel);
-    col->setContentsMargins(0, 0, 0, 0);
+    auto *col = bare(panel);
     auto *head = new QHBoxLayout;
     QFont f = panelTitle->font();
     f.setBold(true);
     f.setPointSizeF(f.pointSizeF() * 1.2);
     panelTitle->setFont(f);
     panelTitle->setWordWrap(true);
-    head->addWidget(panelTitle, 1);
     head->addWidget(panelBack);
+    head->addWidget(panelTitle, 1);
     connect(panelBack, &QPushButton::clicked, this, [this] { openPage(back); });
     col->addLayout(head);
-    auto *z = new QHBoxLayout(zooms);
-    z->setContentsMargins(0, 0, 0, 0);
-    const struct { const char *sign, *key; double f; } marks[] = { { "+", "bd.zoomIn", 1.6 }, { "−", "bd.zoomOut", 1 / 1.6 }, { "⊡", "bd.fit", 1.0 / 40 } };
-    for (const auto &m : marks) {
-      auto *b = new QPushButton(m.sign);
-      relabel.push_back([this, b, key = m.key] { b->setToolTip(tr_(key)); b->setAccessibleName(tr_(key)); });
-      b->setFixedWidth(40);
-      const double by = m.f;
-      connect(b, &QPushButton::clicked, this, [this, by] { view->zoomBy(by, QPointF(view->width() / 2.0, view->height() / 2.0)); });
-      z->addWidget(b);
-    }
-    z->addStretch(1);
-    col->addWidget(zooms);
-    list = scrolled();
+    auto *list = scrolled();
     list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     auto *inside = new QWidget;
     items = new QVBoxLayout(inside);
     items->addStretch(1); // keeps the items at the top (an alignment would clip wrapped text)
-    list->setWidgetResizable(true);
     list->setWidget(inside);
     col->addWidget(list, 1);
-    panel->setFixedWidth(390);
 
-    auto *p = new QVBoxLayout(prompt);
-    p->setContentsMargins(0, 0, 0, 0);
+    auto *p = bare(prompt);
     log->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     log->setAlignment(Qt::AlignLeft | Qt::AlignBottom);
     log->setWordWrap(true);
@@ -690,7 +1314,6 @@ class Window : public QMainWindow {
     logs->setFrameShape(QFrame::StyledPanel);
     connect(logs->verticalScrollBar(), &QScrollBar::rangeChanged, logs, [logs](int, int most) { logs->verticalScrollBar()->setValue(most); });
     p->addWidget(logs);
-    relabel.push_back([this] { entry->setPlaceholderText(tr_("cli.prompt")); entry->setAccessibleName(tr_("cli.prompt")); });
     entry->installEventFilter(this);
     connect(entry, &QLineEdit::returnPressed, this, [this] {
       const QString line = entry->text();
@@ -710,189 +1333,644 @@ class Window : public QMainWindow {
     connect(redraw, &QTimer::timeout, this, [this] { remap(); });
     view->pointed = [this](const char *phase, const Shape *s, QPointF w) { point(phase, s, w); };
   }
+  void buildMain() {
+    main_ = scrolled();
+    auto *pageWidget_ = new QWidget;
+    auto *col = new QVBoxLayout(pageWidget_);
+    col->setContentsMargins(20, 14, 20, 20);
+    col->setSpacing(14);
+    auto *f = bare(finding, 6);
+    QFont big = headline->font();
+    big.setPointSizeF(big.pointSizeF() * 2.1);
+    big.setBold(true);
+    headline->setFont(big);
+    headline->setWordWrap(true);
+    sub->setWordWrap(true);
+    sub->setForegroundRole(QPalette::PlaceholderText);
+    f->addWidget(headline);
+    f->addWidget(sub);
+    f->addLayout(seatbar);
+    f->addLayout(buttons);
+    col->addWidget(finding);
+    auto *middle = new QHBoxLayout(mapsec);
+    middle->setContentsMargins(0, 0, 0, 0);
+    middle->setSpacing(16);
+    auto *mapcol = new QVBoxLayout;
+    mapcol->addLayout(maptools);
+    mapcard->setObjectName("card");
+    auto *in = bare(mapcard);
+    in->setContentsMargins(1, 1, 1, 1);
+    in->addWidget(view);
+    mapcol->addWidget(mapcard, 1);
+    mapcol->addStretch(0);
+    middle->addLayout(mapcol, 1);
+    asideBox = bare(aside);
+    aside->setFixedWidth(327);
+    middle->addWidget(aside, 0, Qt::AlignTop);
+    col->addWidget(mapsec);
+    lowerBox = bare(lower, 16);
+    col->addWidget(lower, 1);
+    static_cast<QScrollArea *>(main_)->setWidget(pageWidget_);
 
-  static QScrollArea *scrolled() {
-    auto *s = new QScrollArea;
-    s->setWidgetResizable(true);
-    s->setFrameShape(QFrame::NoFrame);
-    return s;
-  }
-  static void put(QScrollArea *s, QWidget *w) {
-    const int x = s->horizontalScrollBar()->value(), y = s->verticalScrollBar()->value();
-    s->setWidget(w); // (the old one is deleted)
-    w->adjustSize();
-    s->horizontalScrollBar()->setValue(x);
-    s->verticalScrollBar()->setValue(y);
+    // the zoom buttons sit over the map's corner
+    zooms = new QWidget(view);
+    auto *z = bare(zooms);
+    const struct { const char *sign, *key; double f; } marks[] = { { "+", "bd.zoomIn", 1.6 }, { "−", "bd.zoomOut", 1 / 1.6 }, { "⤢", "bd.fit", 1.0 / 40 } };
+    for (const auto &m : marks) {
+      const double by = m.f;
+      auto *b = button(m.sign, [this, by] { view->zoomBy(by, QPointF(view->width() / 2.0, view->height() / 2.0)); });
+      b->setFixedSize(30, 30);
+      b->setProperty("key", m.key);
+      z->addWidget(b);
+    }
+    zooms->adjustSize();
+    view->corner = zooms;
   }
 
+  /* ── the start screen: maps down the side, the chosen one, then a card a map and a card an election ── */
+  QPixmap picture(const QString &of, int w, int h) {
+    const QString key = QString("%1:%2x%3").arg(of).arg(w).arg(h);
+    if (pictures.contains(key)) return pictures[key];
+    const qreal dpr = devicePixelRatioF();
+    QPixmap p(QSize(w, h) * dpr);
+    p.setDevicePixelRatio(dpr);
+    const bool dark = palette().color(QPalette::Window).lightness() < 128;
+    p.fill(QColor(dark ? "#1b1e21" : "#f3f6fb"));
+    const QByteArray ws = QByteArray::number(w), hs = QByteArray::number(h);
+    const QJsonObject o = QJsonDocument::fromJson(take(engine_call(ea, "startPicture", of.toUtf8().constData(), ws.constData(), hs.constData(), NULL)).toUtf8()).object();
+    QPainter cr(&p);
+    cr.setRenderHint(QPainter::Antialiasing);
+    for (const char *which : { "rest", "places" }) {
+      QPainterPath path;
+      const QJsonArray rings = o[which].toArray();
+      for (const QJsonValue &v : rings) {
+        const QJsonArray r = v.toArray();
+        path.moveTo(r[0].toDouble(), r[1].toDouble());
+        for (int j = 2; j + 1 < r.size(); j += 2) path.lineTo(r[j].toDouble(), r[j + 1].toDouble());
+        path.closeSubpath();
+      }
+      path.setFillRule(Qt::WindingFill);
+      cr.fillPath(path, QColor(!qstrcmp(which, "places") ? "#3daee9" : dark ? "#31363b" : "#e1e5ea"));
+    }
+    cr.end();
+    pictures.insert(key, p);
+    return p;
+  }
+  void goMap(const QString &map) {
+    engine_act(ea, "map", map.toUtf8().constData());
+    open.clear();
+    showView("editor");
+    changed();
+  }
+  void goElection(const QString &value) {
+    if (!value.startsWith("tpl:")) engine_act(ea, "map", "usa");
+    engine_act(ea, "election", value.toUtf8().constData());
+    open.clear();
+    showView("editor");
+    changed();
+  }
+  void fillHero() {
+    clear(heroHost->layout());
+    Json all(ea, "startChoices");
+    for (guint i = 0; all.array() && i < len(all.array()); i++) {
+      JsonObject *c = at(all.array(), i);
+      if (str(c, "id") != choice) continue;
+      QBoxLayout *col;
+      QFrame *f = card(&col);
+      heroHost->layout()->addWidget(f);
+      auto *line = new QHBoxLayout;
+      line->setSpacing(18);
+      auto *pic = new QLabel;
+      pic->setPixmap(picture(choice, 300, 170));
+      pic->setFixedSize(300, 170);
+      line->addWidget(pic);
+      auto *words = new QVBoxLayout;
+      words->addStretch(1);
+      auto *name = label(str(c, "name"));
+      QFont big = name->font();
+      big.setPointSizeF(big.pointSizeF() * 1.7);
+      name->setFont(big);
+      words->addWidget(name);
+      words->addWidget(label(str(c, "desc"), true));
+      const QString id = choice;
+      auto *go = button(tr_("menu.start"), [this, id] { goMap(id); });
+      go->setObjectName("suggested");
+      go->setFixedWidth(120);
+      words->addWidget(go, 0, Qt::AlignLeft);
+      words->addStretch(1);
+      line->addLayout(words, 1);
+      col->addLayout(line);
+    }
+  }
+  QToolButton *tile(const QString &picture_, const QString &title, const QString &tip, bool on) {
+    auto *b = new QToolButton;
+    b->setObjectName(on ? "tileOn" : "tile");
+    b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    b->setIconSize(QSize(188, 100));
+    b->setIcon(QIcon(picture(picture_, 188, 100)));
+    b->setText(QFontMetrics(b->font()).elidedText(title, Qt::ElideRight, 184));
+    b->setAccessibleName(title);
+    b->setToolTip(tip);
+    b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    return b;
+  }
+  void fillCards() {
+    if (!cardsHost) return;
+    clear(cardsHost->layout());
+    auto *col = static_cast<QVBoxLayout *>(cardsHost->layout());
+    cardColumns = qMax(1, cardsHost->width() / 210);
+    const QString query = search ? search->text() : QString();
+    int found = 0;
+    auto section = [&](const QString &title, const char *source, const std::function<QToolButton *(JsonObject *)> &make) {
+      Json all(ea, source);
+      auto *grid = new QGridLayout;
+      grid->setSpacing(8);
+      int n = 0;
+      for (guint i = 0; all.array() && i < len(all.array()); i++)
+        if (QToolButton *b = make(at(all.array(), i))) {
+          grid->addWidget(b, n / cardColumns, n % cardColumns);
+          n++;
+        }
+      for (int c = 0; c < cardColumns; c++) grid->setColumnStretch(c, 1);
+      if (n) {
+        col->addWidget(heading(title, 1.25));
+        col->addLayout(grid);
+      } else {
+        delete grid;
+      }
+      found += n;
+    };
+    section(tr_("ms.maps"), "startChoices", [&](JsonObject *c) -> QToolButton * {
+      const QString id = str(c, "id"), name = str(c, "name");
+      if (id == "custom" || !name.contains(query, Qt::CaseInsensitive)) return nullptr; // (no map maker here yet)
+      auto *b = tile(id, name, str(c, "desc"), id == choice);
+      connect(b, &QToolButton::clicked, this, [this, id] { goMap(id); });
+      return b;
+    });
+    section(tr_("eg.button"), "startGallery", [&](JsonObject *e) -> QToolButton * {
+      const QString value = str(e, "value"), title = str(e, "title"), sub_ = str(e, "sub");
+      if (!(title + " " + sub_).contains(query, Qt::CaseInsensitive)) return nullptr;
+      auto *b = tile(str(e, "picture"), title, sub_, false);
+      connect(b, &QToolButton::clicked, this, [this, value] { goElection(value); });
+      return b;
+    });
+    if (!found) col->addWidget(label(tr_("ms.noneHint"), true));
+    col->addStretch(1);
+  }
+  void importScenario() {
+    const QString path = QFileDialog::getOpenFileName(this);
+    if (path.isEmpty()) return;
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return;
+    if (take(engine_call(ea, "loadScenario", f.readAll().constData(), NULL)) != "true") QMessageBox::warning(this, windowTitle(), tr_("mac.badCode"));
+    else showView("editor");
+    changed();
+  }
+  void fillStart() {
+    if (start->layout()) {
+      clear(start->layout());
+      delete start->layout();
+    }
+    auto *all = new QHBoxLayout(start);
+    all->setContentsMargins(0, 0, 0, 0);
+    all->setSpacing(0);
+    auto *nav = new QWidget;
+    nav->setObjectName("side");
+    nav->setAttribute(Qt::WA_StyledBackground);
+    nav->setFixedWidth(230);
+    auto *col = new QVBoxLayout(nav);
+    col->addWidget(label(tr_("ms.maps"), true));
+    mapList = new QListWidget;
+    mapList->setIconSize(QSize(32, 22));
+    mapList->setFrameShape(QFrame::NoFrame);
+    mapList->setWordWrap(true);
+    mapList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    Json choices(ea, "startChoices");
+    for (guint i = 0; choices.array() && i < len(choices.array()); i++) {
+      JsonObject *c = at(choices.array(), i);
+      const QString id = str(c, "id");
+      if (id == "custom") continue;
+      auto *item = new QListWidgetItem(QIcon(picture(id, 32, 22)), str(c, "name"), mapList);
+      item->setData(Qt::UserRole, id);
+      if (id == choice) mapList->setCurrentItem(item);
+    }
+    connect(mapList, &QListWidget::currentItemChanged, this, [this](QListWidgetItem *item) {
+      if (!item) return;
+      choice = item->data(Qt::UserRole).toString();
+      fillHero();
+      fillCards();
+    });
+    connect(mapList, &QListWidget::itemActivated, this, [this](QListWidgetItem *item) { goMap(item->data(Qt::UserRole).toString()); });
+    col->addWidget(mapList, 1);
+    auto *import = button(tr_("menu.import"), [this] { importScenario(); });
+    col->addWidget(import);
+    const struct { const char *url, *key; } links[] = { { "https://github.com/buildershedd/electoralabomination/releases", "dl.releases" }, { "https://discord.gg/9rtue9q8xJ", "menu.discord" } };
+    for (const auto &l : links) {
+      auto *a = new QLabel(QString("<a href=\"%1\">%2</a>").arg(l.url, tr_(l.key).toHtmlEscaped()));
+      a->setOpenExternalLinks(true);
+      a->setWordWrap(true);
+      col->addWidget(a);
+    }
+    all->addWidget(nav);
+    auto *area = scrolled();
+    auto *right = new QWidget;
+    auto *rc = new QVBoxLayout(right);
+    rc->setContentsMargins(18, 14, 18, 18);
+    rc->setSpacing(16);
+    heroHost = new QWidget;
+    bare(heroHost);
+    rc->addWidget(heroHost);
+    cardsHost = new QWidget;
+    bare(cardsHost, 10);
+    cardsHost->installEventFilter(this);
+    rc->addWidget(cardsHost, 1);
+    area->setWidget(right);
+    all->addWidget(area, 1);
+    fillHero();
+    fillCards();
+  }
+
+  /* ── Preferences: a page of its own, from the engine's controls ── */
+  void fillPrefs() {
+    if (prefsPage->layout()) {
+      clear(prefsPage->layout());
+      delete prefsPage->layout();
+    }
+    auto *all = new QVBoxLayout(prefsPage);
+    auto *mid = new QHBoxLayout;
+    QBoxLayout *col;
+    QFrame *f = card(&col);
+    f->setFixedWidth(520);
+    Json root(ea, "page", "settings");
+    JsonArray *list_ = root.object() ? arr(root.object(), "items") : nullptr;
+    auto *form = new QFormLayout;
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    for (guint i = 0; list_ && i < len(list_); i++) {
+      JsonObject *it = at(list_, i);
+      if (str(it, "kind") != "menu") continue;
+      const QByteArray json = text(json_array_get_element(list_, i));
+      auto *d = combo(arr(it, "options"), str(it, "value"), "value", str(it, "label"));
+      connect(d, &QComboBox::activated, this, [this, json, d](int n) { sendString(json, d->itemData(n).toString()); });
+      form->addRow(str(it, "label"), d);
+    }
+    col->addLayout(form);
+    mid->addStretch(1);
+    mid->addWidget(f);
+    mid->addStretch(1);
+    all->addSpacing(12);
+    all->addLayout(mid);
+    all->addStretch(1);
+  }
+
+  /* ── the toolbar and its menu ── */
+  QToolButton *tool(const char *icon, const QString &text, const std::function<void()> &then) {
+    auto *b = new QToolButton;
+    b->setText(text);
+    b->setIcon(QIcon::fromTheme(icon));
+    b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    b->setAutoRaise(true);
+    connect(b, &QToolButton::clicked, this, then);
+    bar->addWidget(b);
+    return b;
+  }
+  void space() {
+    auto *s = new QWidget;
+    s->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    bar->addWidget(s);
+  }
+  void title(const QString &words) {
+    auto *w = new QWidget;
+    auto *line = new QHBoxLayout(w);
+    line->setContentsMargins(6, 0, 6, 0);
+    const QIcon icon = QIcon::fromTheme("electoral-abomination");
+    if (!icon.isNull()) {
+      auto *l = new QLabel;
+      l->setPixmap(icon.pixmap(22, 22));
+      line->addWidget(l);
+    }
+    line->addWidget(heading(words));
+    line->itemAt(line->count() - 1)->widget()->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+    static_cast<QLabel *>(line->itemAt(line->count() - 1)->widget())->setWordWrap(false);
+    bar->addWidget(w);
+  }
+  QString shown() const { return stack->currentWidget() == start ? "start" : stack->currentWidget() == prefsPage ? "prefs" : "editor"; }
+  void fillHeader() {
+    bar->clear();
+    search = nullptr;
+    const QString now = shown();
+    if (now == "start") {
+      title("Electoral Abomination");
+      search = new QLineEdit;
+      search->setPlaceholderText(tr_("ms.searchShort"));
+      search->setAccessibleName(tr_("ms.search"));
+      search->setClearButtonEnabled(true);
+      search->setFixedWidth(270);
+      connect(search, &QLineEdit::textChanged, this, [this] { fillCards(); });
+      bar->addWidget(search);
+      space();
+    } else if (now == "prefs") {
+      tool("go-previous", tr_("menu.back"), [this] {
+        page.clear();
+        showView(from);
+        changed();
+      });
+      space();
+      title(tr_("prefs.title"));
+      space();
+      return;
+    } else {
+      QToolButton *hide = tool("view-left-close", tr_(hidden_ ? "view.show" : "view.hide"), [] {});
+      hide->setCheckable(true);
+      hide->setChecked(hidden_);
+      connect(hide, &QToolButton::toggled, this, [this, hide](bool on) {
+        hidden_ = on;
+        hide->setText(tr_(on ? "view.show" : "view.hide"));
+        arrange();
+      });
+      tool("view-refresh", tr_("mac.resimulate"), [this] { act("resimulate"); });
+      tool("configure", tr_("wiz.open"), [this] { openPage("setup:0"); });
+      tool("preferences-system", tr_("prefs.title"), [this] { openPage("settings"); });
+      space();
+      title("Electoral Abomination");
+      space();
+    }
+    auto *menuButton = new QToolButton;
+    menuButton->setText("☰");
+    menuButton->setAutoRaise(true);
+    menuButton->setPopupMode(QToolButton::InstantPopup);
+    menuButton->setToolTip(tr_("menu.title"));
+    menuButton->setAccessibleName(tr_("menu.title"));
+    auto *menu = new QMenu(menuButton);
+    // (the list is made as it opens: tickets and the night need the presidency)
+    connect(menu, &QMenu::aboutToShow, this, [this, menu] {
+      menu->clear();
+      if (shown() == "editor") {
+        Json entries(ea, "menu");
+        for (guint i = 0; entries.array() && i < len(entries.array()); i++) {
+          const QString id = str(at(entries.array(), i), "id");
+          if (id != "settings") menu->addAction(str(at(entries.array(), i), "label"), this, [this, id] { openPage(id); });
+        }
+        menu->addSeparator();
+        menu->addAction(tr_("menu.choose"), this, [this] {
+          openPage(QString());
+          showView("start");
+        });
+        QAction *undo = menu->addAction(tr_("foot.undo"), this, [this] { act("undo"); });
+        Json state(ea, "state");
+        if (state.object()) undo->setEnabled(json_object_get_boolean_member(state.object(), "canUndo"));
+        menu->addAction(tr_("tty.reset"), this, [this] { act("reset"); });
+        menu->addAction(tr_("mac.copyCode"), this, [this] { QGuiApplication::clipboard()->setText(take(engine_call(ea, "shareCode", NULL))); });
+      } else {
+        menu->addAction(tr_("prefs.title"), this, [this] { openPage("settings"); });
+      }
+      menu->addAction(tr_("mac.pasteCode"), this, [this] { paste(); });
+    });
+    menuButton->setMenu(menu);
+    bar->addWidget(menuButton);
+  }
+  void paste() {
+    const QByteArray code = QGuiApplication::clipboard()->text().toUtf8();
+    if (take(engine_call(ea, "loadCode", code.constData(), NULL)) != "true") QMessageBox::warning(this, windowTitle(), tr_("mac.badCode"));
+    else showView("editor");
+    changed();
+  }
+  void showView(const QString &name) {
+    if (shown() == name) return;
+    if (shown() != "prefs") from = shown();
+    stack->setCurrentWidget(name == "start" ? start : name == "prefs" ? prefsPage : editor);
+    fillHeader();
+  }
+
+  // A rebuild replaces the widgets: keep the page where it was, and the keyboard on the same control.
+  static QList<QWidget *> stops(QWidget *in) {
+    QList<QWidget *> out;
+    for (QWidget *w : in->findChildren<QWidget *>())
+      if (w->focusPolicy() != Qt::NoFocus && !w->isHidden()) out << w;
+    return out;
+  }
   void refresh() {
+    QWidget *focused = QApplication::focusWidget(), *within = nullptr;
+    int stop = -1;
+    for (QWidget *in : { settingsHost, partiesHost, finding, mapsec, lower })
+      if (focused && in && in->isAncestorOf(focused) && !view->isAncestorOf(focused) && focused != view) {
+        within = in;
+        stop = stops(in).indexOf(focused);
+      }
+    if (within) focused->clearFocus(); // (or it hops to a neighbour, and the page scrolls after it)
+    QScrollBar *a = side ? side->verticalScrollBar() : nullptr, *b = static_cast<QScrollArea *>(main_)->verticalScrollBar();
+    const int ya = a ? a->value() : 0, yb = b->value();
+    const QPointer<QScrollBar> pa = a;
+    rebuild();
+    const QList<QWidget *> now = within ? stops(within) : QList<QWidget *>();
+    if (stop >= 0 && stop < now.size()) now[stop]->setFocus(Qt::OtherFocusReason);
+    QTimer::singleShot(0, this, [pa, b, ya, yb] { // once the new widgets are laid out
+      if (pa) pa->setValue(ya);
+      b->setValue(yb);
+    });
+  }
+  void rebuild() {
     if (readPrefs()) {
-      for (auto &name : relabel) name();
+      fillHeader();
+      fillStart();
+      fillPrefs();
+      for (QPushButton *b : zooms->findChildren<QPushButton *>()) {
+        const QByteArray key = b->property("key").toByteArray();
+        b->setToolTip(tr_(key.constData()));
+        b->setAccessibleName(tr_(key.constData()));
+      }
+      view->setAccessibleName(tr_("map.region"));
+      entry->setPlaceholderText(tr_("cli.prompt"));
+      entry->setAccessibleName(tr_("cli.prompt"));
       arrange();
     }
-    if (tabs) tab = tabs->currentIndex();
     fillPage(); // first: a page may show a result of its own
-    if (page.isEmpty() && layout_ == LAY_COMMAND) fillLog();
+    if (layout_ == LAY_COMMAND) fillLog();
+    Json res(ea, "results"), screen(ea, "screen");
     remap();
-    headline->setVisible(!view->paint);
-    sub->setVisible(!view->paint);
-    if (page.isEmpty() && settingsArea) put(settingsArea, settings());
-    if (page.isEmpty() && resultsArea) put(resultsArea, results());
-    else delete results(); // (the headline comes with them)
-    if (tilesArea) {
-      put(tilesArea, tiles());
-      tilesArea->setFixedHeight(tilesArea->widget()->sizeHint().height() + 4);
-    }
-    // across the top: as tall as the settings are, up to a point
-    if (page.isEmpty() && (layout_ == LAY_RIBBON || layout_ == LAY_CLASSIC)) {
-      settingsArea->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-      settingsArea->setFixedHeight(settingsArea->widget()->sizeHint().height() + settingsArea->horizontalScrollBar()->sizeHint().height() + 4);
-    }
-    Json state(ea, "state");
-    if (state.object()) undo->setEnabled(json_object_get_boolean_member(state.object(), "canUndo"));
-  }
-
-  void arrange() {
-    view->setParent(nullptr);
-    headline->setParent(nullptr);
-    sub->setParent(nullptr);
-    panel->setParent(nullptr);
-    prompt->setParent(nullptr);
-    settingsArea = nullptr;
-    resultsArea = nullptr;
-    tilesArea = nullptr;
-    body = new QWidget;
-    auto *all = new QVBoxLayout(body);
-    auto *across = new QHBoxLayout;
-    auto *middle = new QVBoxLayout;
-    middle->addWidget(headline);
-    middle->addWidget(sub);
-    middle->addWidget(view, 1);
-    middle->addStretch(0);
-    if (!page.isEmpty()) { // a screen of its own: its controls beside the map
-      across->addWidget(panel);
-      across->addLayout(middle, 1);
-      all->addLayout(across, 1);
-      setCentralWidget(body);
-      panel->show();
-      view->setVisible(true);
+    const bool paint = view->paint;
+    finding->setVisible(!paint);
+    aside->setVisible(!paint);
+    lower->setVisible(!paint);
+    view->setMinimumHeight(paint ? qMax(380, main_->height() - 90) : 380);
+    if (!res.object() || !screen.object()) return;
+    if (tick->isActive()) { // a count or a simulation in motion: only what moves
+      fillResults(res.object(), screen.object(), false);
       return;
     }
-    settingsArea = scrolled();
-    resultsArea = scrolled();
-    switch (layout_) {
-    case LAY_NEO: // the parties across the top, then settings, map and the closest races
+    fillMapTools();
+    if (!beside(page)) {
+      if (settingsHost->parent()) fillSettings();
+      if (partiesHost->parent()) fillParties(res.object());
+      if (top && layout_ != LAY_COMMAND) top->setFixedHeight(qMin(settingsHost->sizeHint().height() + 26, 250));
+    }
+    if (tilesArea) fillTiles(res.object());
+    fillResults(res.object(), screen.object(), true);
+  }
+
+  /* where the sidebar, the settings and the prompt go, by layout */
+  void arrange() {
+    const bool panelled = beside(page);
+    const bool across = !panelled && (layout_ == LAY_RIBBON || layout_ == LAY_CLASSIC);
+    if (!page.isEmpty() && page != "settings" && !panelled) {
+      if (!dialog) panel->setParent(nullptr);
+      showDialog();
+    } else {
+      closeDialog();
+    }
+    // lift out what outlives the arrangement
+    main_->setParent(nullptr);
+    prompt->setParent(nullptr);
+    if (!dialog) panel->setParent(nullptr);
+    if (settingsHost) {
+      settingsHost->setParent(nullptr);
+      partiesHost->setParent(nullptr);
+    } else {
+      settingsHost = new QWidget;
+      partiesHost = new QWidget;
+      bare(settingsHost, 8);
+      bare(partiesHost, 8);
+    }
+    side = top = tilesArea = nullptr;
+    if (editor->layout()) {
+      clear(editor->layout());
+      delete editor->layout();
+    }
+    auto *all = bare(editor, 0);
+    if (layout_ == LAY_NEO && !panelled) {
       tilesArea = scrolled();
       all->addWidget(tilesArea);
-      settingsArea->setFixedWidth(290);
-      resultsArea->setFixedWidth(330);
-      across->addWidget(settingsArea);
-      across->addLayout(middle, 1);
-      across->addWidget(resultsArea);
-      break;
-    case LAY_COMMAND: // map and results over the command line
-      resultsArea->setFixedWidth(340);
-      across->addLayout(middle, 1);
-      across->addWidget(resultsArea);
-      delete settingsArea.data(); // the command line is the settings
-      break;
-    case LAY_MAC: // settings, map, results
-      settingsArea->setFixedWidth(290);
-      resultsArea->setFixedWidth(340);
-      across->addWidget(settingsArea);
-      across->addLayout(middle, 1);
-      across->addWidget(resultsArea);
-      break;
-    case LAY_BALLOT: { // map with the results under it, the ballot at the right
-      auto *left = new QVBoxLayout;
-      left->addLayout(middle, 1);
-      resultsArea->setFixedHeight(260);
-      left->addWidget(resultsArea);
-      settingsArea->setFixedWidth(330);
-      across->addLayout(left, 1);
-      across->addWidget(settingsArea);
-      break;
     }
-    default: // Ribbon and Classic: the settings across the top
-      resultsArea->setFixedWidth(340);
-      all->addWidget(settingsArea);
-      across->addLayout(middle, 1);
-      across->addWidget(resultsArea);
+    if (across) {
+      top = scrolled();
+      auto *holder = new QWidget;
+      auto *h = new QVBoxLayout(holder);
+      h->addWidget(settingsHost);
+      settingsHost->show();
+      top->setWidget(holder);
+      all->addWidget(top);
     }
-    all->addLayout(across, 1);
-    if (layout_ == LAY_COMMAND) {
+    auto *both = new QHBoxLayout;
+    both->setSpacing(0);
+    if (panelled) {
+      auto *w = new QWidget;
+      w->setObjectName("side");
+      w->setAttribute(Qt::WA_StyledBackground);
+      w->setFixedWidth(330);
+      (new QVBoxLayout(w))->addWidget(panel);
+      panel->show();
+      both->addWidget(w);
+    } else if (!across && layout_ != LAY_COMMAND && !hidden_) {
+      side = scrolled();
+      side->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+      side->setFixedWidth(330);
+      auto *inside = new QWidget;
+      inside->setObjectName("side");
+      inside->setAttribute(Qt::WA_StyledBackground);
+      auto *col = new QVBoxLayout(inside);
+      col->setSpacing(14);
+      col->addWidget(settingsHost);
+      col->addWidget(partiesHost);
+      col->addStretch(1);
+      settingsHost->show();
+      partiesHost->show();
+      side->setWidget(inside);
+      both->addWidget(side);
+    }
+    if (side && layout_ == LAY_BALLOT) {
+      both->removeWidget(side);
+      both->addWidget(main_, 1);
+      both->addWidget(side);
+    } else {
+      both->addWidget(main_, 1);
+    }
+    main_->show();
+    all->addLayout(both, 1);
+    if (layout_ == LAY_COMMAND && page.isEmpty()) {
       all->addWidget(prompt);
       prompt->show();
     }
-    view->setVisible(true);
-    setCentralWidget(body); // (the old arrangement is deleted)
   }
 
 public:
   Window(Engine *e) : ea(e), cache(map_cache_new(e)) {
     setWindowTitle("Electoral Abomination");
     resize(1280, 800);
-    QFont big = headline->font();
-    big.setPointSizeF(big.pointSizeF() * 1.5);
-    big.setBold(true);
-    headline->setFont(big);
-    headline->setWordWrap(true);
-    sub->setWordWrap(true);
-    sub->setForegroundRole(QPalette::PlaceholderText);
-    view->setMinimumSize(320, 220);
     view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    relabel.push_back([this] { view->setAccessibleName(tr_("map.region")); });
+    view->setMinimumSize(320, 380);
     view->picked = [this](const QString &place) {
       open = place;
       changed();
     };
-
-    QToolBar *bar = addToolBar("Electoral Abomination");
+    bar = addToolBar("Electoral Abomination");
     bar->setMovable(false);
     bar->toggleViewAction()->setEnabled(false);
-    auto named = [this](QAction *a, const char *key) { relabel.push_back([this, a, key] { a->setText(tr_(key)); }); return a; };
-    named(bar->addAction("", QKeySequence("Ctrl+R"), this, [this] { act("resimulate"); }), "mac.resimulate");
-    undo = named(bar->addAction("", QKeySequence::Undo, this, [this] { act("undo"); }), "foot.undo");
-    named(bar->addAction("", this, [this] { act("reset"); }), "tty.reset");
-    // the other screens (tickets and the night need the presidency, so the list is made as it opens)
-    auto *screens = new QToolButton;
-    screens->setText("☰");
-    relabel.push_back([this, screens] { screens->setToolTip(tr_("menu.title")); screens->setAccessibleName(tr_("menu.title")); });
-    screens->setPopupMode(QToolButton::InstantPopup);
-    auto *menu = new QMenu(screens);
-    connect(menu, &QMenu::aboutToShow, this, [this, menu] {
-      menu->clear();
-      Json entries(ea, "menu");
-      for (guint i = 0; entries.array() && i < len(entries.array()); i++) {
-        const QString id = str(at(entries.array(), i), "id");
-        menu->addAction(str(at(entries.array(), i), "label"), this, [this, id] { openPage(id); });
-      }
-    });
-    screens->setMenu(menu);
-    bar->addWidget(screens);
+    connect(new QShortcut(QKeySequence("Ctrl+R"), this), &QShortcut::activated, this, [this] { act("resimulate"); });
+    connect(new QShortcut(QKeySequence::Undo, this), &QShortcut::activated, this, [this] { act("undo"); });
     buildPanel();
-    page = QString::fromUtf8(qgetenv("EA_PAGE")); // a screen to open at once
-    auto *space = new QWidget;
-    space->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-    bar->addWidget(space);
-    named(bar->addAction("", this, [this] { QGuiApplication::clipboard()->setText(take(engine_call(ea, "shareCode", NULL))); }), "mac.copyCode");
-    named(bar->addAction("", this, [this] {
-      const QByteArray code = QGuiApplication::clipboard()->text().toUtf8();
-      if (take(engine_call(ea, "loadCode", code.constData(), NULL)) != "true") QMessageBox::warning(this, windowTitle(), tr_("mac.badCode"));
-      changed();
-    }), "mac.pasteCode");
-    refresh(); // arranges too: nothing has been read yet
+    buildMain();
+    stack->addWidget(start);
+    stack->addWidget(editor);
+    stack->addWidget(prefsPage);
+    setCentralWidget(stack);
+    // $EA_PAGE: a screen to open at once (parties, simulate, borders…); $EA_VIEW=editor skips the start screen
+    const QString wanted = QString::fromUtf8(qgetenv("EA_PAGE")), seen = QString::fromUtf8(qgetenv("EA_VIEW"));
+    if (!wanted.isEmpty()) {
+      page = wanted;
+      stack->setCurrentWidget(wanted == "settings" ? prefsPage : editor);
+    } else if (!seen.isEmpty()) {
+      stack->setCurrentWidget(seen == "prefs" ? prefsPage : editor);
+    }
+    refresh(); // fills and arranges: nothing has been read yet
   }
   ~Window() override {
+    closeDialog();
     view->set(nullptr);
     map_cache_free(cache);
   }
 };
 
+/* Under KDE the platform's own Breeze style draws the widgets. Elsewhere, Fusion in Breeze's colours.
+ * The cards, sidebar and suggested button are the web's Breeze look either way, in the palette's colours. */
+static void breeze(QApplication &app) {
+  if (app.style()->name().compare("breeze", Qt::CaseInsensitive)) {
+    app.setStyle("Fusion");
+    const bool dark = app.palette().color(QPalette::Window).lightness() < 128; // the desktop theme's
+    QPalette p;
+    const auto set = [&p](QPalette::ColorRole r, const char *light, const char *night, bool d) { p.setColor(r, QColor(d ? night : light)); };
+    set(QPalette::Window, "#eff0f1", "#202326", dark);
+    set(QPalette::Base, "#ffffff", "#141618", dark);
+    set(QPalette::AlternateBase, "#f7f7f8", "#1b1e21", dark);
+    set(QPalette::Button, "#fcfcfc", "#292c30", dark);
+    for (QPalette::ColorRole r : { QPalette::WindowText, QPalette::Text, QPalette::ButtonText, QPalette::ToolTipText }) set(r, "#232629", "#fcfcfc", dark);
+    set(QPalette::ToolTipBase, "#ffffff", "#31363b", dark);
+    set(QPalette::PlaceholderText, "#707d8a", "#a1a9b1", dark);
+    set(QPalette::Highlight, "#3daee9", "#3daee9", dark);
+    set(QPalette::HighlightedText, "#ffffff", "#ffffff", dark);
+    set(QPalette::Link, "#2980b9", "#3daee9", dark);
+    app.setPalette(p);
+    QFont f = app.font();
+    if (QFontDatabase::families().contains("Noto Sans")) f.setFamily("Noto Sans");
+    f.setPointSize(10);
+    app.setFont(f);
+  }
+  app.setStyleSheet(
+      "QFrame#card{background:palette(base);border:1px solid rgba(127,127,127,0.32);border-radius:5px;}"
+      "QWidget#side{background:palette(base);}"
+      "QWidget#side QListWidget{background:palette(base);}"
+      "QWidget#side QListWidget::item{padding:3px;border:1px solid transparent;border-radius:5px;color:palette(text);}"
+      "QWidget#side QListWidget::item:selected{border:1px solid #3daee9;background:rgba(61,174,233,0.2);color:palette(text);}"
+      "QRadioButton{padding:4px 6px;border-radius:5px;}"
+      "QRadioButton:checked{background:rgba(61,174,233,0.2);}"
+      "QPushButton#suggested{background:rgba(61,174,233,0.2);border:1px solid #3daee9;border-radius:5px;padding:5px 20px;}"
+      "QToolButton#tile,QToolButton#tileOn{background:palette(base);border:1px solid rgba(127,127,127,0.32);border-radius:5px;padding:4px;font-weight:bold;}"
+      "QToolButton#tile:hover,QToolButton#tileOn{border:1px solid #3daee9;}");
+}
+
 int main(int argc, char **argv) {
   QApplication app(argc, argv);
   app.setApplicationName("Electoral Abomination");
   app.setDesktopFileName("com.buildershedd.electoralabomination");
+  breeze(app);
   char *lang = engine_system_lang(), *data = engine_find_data();
   if (QLocale().textDirection() == Qt::RightToLeft) app.setLayoutDirection(Qt::RightToLeft);
   Engine *ea = engine_new(data, lang);

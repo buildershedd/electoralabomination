@@ -40,7 +40,8 @@ server/, scripts/, public/__grok/  Grok platform pieces: never change these
   `routes/__root.tsx`, `mobile/build-web.mjs` and that build.
 - **Native Linux** (`native/linux`) runs the same bundle as the Mac app (`mac/core`) in JavaScriptCoreGTK. A change to
   `mac/core` reaches both: check it with `make -C native/linux test` after `./native/linux/build-resources.sh`.
-  Its screens (editors, talks, Simulate, night, borders) are lists of controls from `mac/core/pages.ts`.
+  Its screens (editors, talks, Simulate, night, borders) are lists of controls from `mac/core/pages.ts`; what
+  the Adwaita and Breeze layouts show below the headline and on the start screen is `mac/core/screen.ts`.
 - **The Mac app** bundles `src/engine`, `src/state` and `src/i18n` with `mac/core/build-core.mjs`
   and runs them in JavaScriptCore.
 

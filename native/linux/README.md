@@ -25,13 +25,20 @@ sudo make install                  # optional: PREFIX=/usr/local
 The programs look for `resources/` beside themselves, then `../share/electoral-abomination`, or wherever
 `EA_DATA` points.
 
-## The GTK window
+## The two windows
 
-It is laid out as the web app is in its Adwaita look: a start screen with one map at a time, then the header bar,
-the ballot sidebar, and the headline, seat bar, map, closest races, tally, chamber, government, coalitions,
-canvass and model notes. Differences from the web app: no flat/globe switch, Add land, See-through or Select
-over the map, no party symbols, no "Make your own" map on the start screen, and Set up shows one question's
-control at a time in a small window. The Qt window doesn't yet follow the Breeze look.
+Each is laid out as the web app is in that desktop's look. Both have a start screen, the toolbar, the ballot
+sidebar, and the headline, seat bar, map, closest races, tally, chamber, government, coalitions, canvass and
+model notes; Preferences is a page of its own.
+
+- **GTK (Adwaita):** the start screen shows one map at a time.
+- **Qt (Breeze):** the start screen has a search box, a sidebar of maps, the chosen one in a card, then a card for
+  each map and each past election. Under KDE the Breeze style draws the widgets; elsewhere it's Fusion in Breeze's
+  colours.
+
+Differences from the web app: no flat/globe switch, Add land, See-through or Select over the map, no party symbols,
+no "Make your own" map on the start screen, the past elections' pictures aren't coloured by their result (and only
+the Qt window has that gallery, as on the web), and Set up shows one question's control at a time in a small window.
 
 ## What's here and what isn't
 

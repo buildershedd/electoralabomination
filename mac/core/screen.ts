@@ -6,8 +6,11 @@ import { minimalWinning } from "../../src/engine/government.ts";
 import { governmentOf, governmentLine, shorts } from "../../src/state/government.ts";
 import { leadIn, ranked } from "../../src/engine/ballots.ts";
 import { ideologicalOrder, nationalBallots, plural } from "../../src/ui/util.ts";
+import { PRES_TEMPLATES } from "../../src/data/eras.ts";
+import { FOREIGN_ELECTIONS } from "../../src/data/foreignElections.ts";
+import { TEMPLATES } from "../../src/data/templates.ts";
 import { fmt, num, pct, ucfirst, type Key, type Vars } from "../../src/i18n/core.ts";
-import { REGIONS, hasUS, regionPlaces, type Region } from "../../src/data/regions.ts";
+import { REGIONS, hasUS, isoOf, regionPlaces, type Region } from "../../src/data/regions.ts";
 
 interface Deps {
   tr: (k: string, v?: Vars) => string;
@@ -178,14 +181,15 @@ export function makeScreen(d: Deps) {
   function picture(choice: string, w: number, h: number) {
     const key = `${choice}:${w}x${h}`;
     if (pictures.has(key)) return pictures.get(key);
-    const region = (choice === "wgu" || choice === "wgc" ? "world" : choice === "custom" ? null : choice) as Region | null;
-    const ids = new Set<string>(region ? regionPlaces(region) : []);
+    const region = choice.startsWith("iso:") ? null : (choice === "wgu" || choice === "wgc" ? "world" : choice === "custom" ? null : choice) as Region | null;
+    const iso = choice.startsWith("iso:") ? choice.slice(4) : "";
+    const ids = new Set<string>(iso ? d.allLand().filter((id) => isoOf(id) === iso) : region ? regionPlaces(region) : []);
     if (region && hasUS(region)) for (const id of d.states()) ids.add(id);
     const mine: number[][] = [], rest: number[][] = [];
     for (const id of d.allLand()) for (const r of d.placeLand(id) ?? []) (ids.has(id) ? mine : rest).push(r);
     // frame the places (the far side of the date line stays off), or the whole world
     let x0 = -180, x1 = 180, y0 = -58, y1 = 84;
-    if (region && region !== "world") {
+    if (iso || (region && region !== "world")) {
       const big = [...mine].sort((a, b) => b.length - a.length).slice(0, 60);
       if (big.length) {
         x0 = y0 = 1e9, x1 = y1 = -1e9;
@@ -196,9 +200,10 @@ export function makeScreen(d: Deps) {
         if (region === "usa") (x0 = -126, x1 = -66, y0 = 24, y1 = 50);
       }
     }
+    const local = !!iso || (!!region && region !== "world");
     const kx = Math.cos((((y0 + y1) / 2) * Math.PI) / 180) || 1;
-    const scale = Math.min((w * 0.94) / ((x1 - x0) * (region && region !== "world" ? kx : 1)), (h * 0.94) / (y1 - y0));
-    const sx = scale * (region && region !== "world" ? kx : 1);
+    const scale = Math.min((w * 0.94) / ((x1 - x0) * (local ? kx : 1)), (h * 0.94) / (y1 - y0));
+    const sx = scale * (local ? kx : 1);
     const ox = w / 2 - ((x0 + x1) / 2) * sx, oy = h / 2 + ((y0 + y1) / 2) * scale;
     const fit = (rings: number[][]) => rings.map((r) => {
       const out: number[] = [];
@@ -214,5 +219,16 @@ export function makeScreen(d: Deps) {
     pictures.set(key, made);
     return made;
   }
-  return { results, pick, toggle, choices, picture };
+  /** the past elections of the start screen's gallery: the value the "election" action takes */
+  function gallery() {
+    const last = (n: string) => n.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop() ?? n;
+    const us = PRES_TEMPLATES.map((x) => ({ value: String(x.year), title: tr("eg.us", { year: String(x.year) }), sub: Object.values(x.tickets).slice(0, 3).map((k) => last(k.pres.name)).join(", "), year: x.year, picture: "usa" }));
+    const abroad = TEMPLATES.filter((t) => FOREIGN_ELECTIONS[t.id]).map((t) => {
+      const f = FOREIGN_ELECTIONS[t.id];
+      const country = tr(`tpl.${t.id}` as Key).replace(/\s*\(.*\)\s*$/, "");
+      return { value: `tpl:${t.id}`, title: tr("eg.tpl", { year: String(f.year), country }), sub: t.parties.slice(0, 3).map((p) => p.short).join(", "), year: f.year, picture: f.region ?? `iso:${f.iso}` };
+    });
+    return [...us, ...abroad].sort((a, b) => b.year - a.year);
+  }
+  return { results, pick, toggle, choices, picture, gallery };
 }
