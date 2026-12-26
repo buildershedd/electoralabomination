@@ -71,10 +71,10 @@
    bar takes a container colour once content scrolls under it. Snackbars give feedback. The loading
    indicator is a morphing shape. */
 :root:is([data-family="material"], [data-kin="android"]) { --md-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9); --md-spring-slow: cubic-bezier(0.38, 1.21, 0.22, 1); }
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill, .chip, .co-chip) {
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .page-back, .race-pill, .chip, .co-chip) {
   transition: border-radius 0.35s var(--md-spring), background-color 0.2s var(--md-ease), box-shadow 0.2s;
 }
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .page-back, .race-pill):active { border-radius: 10px; }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .page-back, .race-pill):active { border-radius: 10px; }
 :root:is([data-family="material"], [data-kin="android"]) :is(.chip, .co-chip):active { border-radius: 16px; }
 :root:is([data-family="material"], [data-kin="android"]) .night-btn { transition: border-radius 0.35s var(--md-spring), box-shadow 0.2s, background-color 0.2s; }
 :root:is([data-family="material"], [data-kin="android"]) .night-btn:active { border-radius: 28px; }

@@ -167,7 +167,7 @@ function placeThumbs() {
 // The controls that float above the content (Apple keeps glass to that layer).
 const GLASS = [
   ".ballot", ".sticky-bar", ".tip", ".view-btns", ".display select", ".zoom-btns", '.seg[role="radiogroup"]',
-  ".map-mode .back", ".hemi-tools button", ".night-btn", ".ballot-reopen", ".close",
+  ".map-mode .back", ".hemi-tools button", ".night-btn", ".close",
   // the Set up sheet's toolbar buttons and its main button
   ".wk-glass.wiz", ".wk-glass .wiz-up", ".wk-glass .wiz-x", ".wk-glass .wiz-btn",
   // the main menu's floating sidebar

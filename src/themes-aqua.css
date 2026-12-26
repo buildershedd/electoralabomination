@@ -29,7 +29,6 @@
 :root.ea-desk[data-theme="aqua"][data-family][data-kit] .aq-tools { inset: 0 0 auto; }
 :root.ea-desk[data-theme="aqua"][data-family][data-kit] .aq-pill { display: none; }
 :root.ea-desk[data-theme="aqua"][data-family][data-kit] .layout { padding-top: 78px; }
-:root[data-theme="aqua"][data-family][data-kit] .layout.no-ballot > .ballot-reopen { display: none; }
 /* the map's tools, icons over their names too; the ones that are on sit in a shaded well, as in a preferences window */
 :root[data-theme="aqua"][data-family][data-kit] .map-tools { gap: 2px; }
 :root[data-theme="aqua"][data-family][data-kit] .map-tools .seg { gap: 2px; }

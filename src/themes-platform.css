@@ -73,7 +73,7 @@
 
 /* the glass material: fx.ts adds a refraction filter (--lg-f) where the browser can draw one;
    elsewhere it is a clear frost */
-:root[data-family="glass"] :where(.ballot, .sticky-bar, .tip, .view-btns, .display select, .mm-prefs select, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close) {
+:root[data-family="glass"] :where(.ballot, .sticky-bar, .tip, .view-btns, .display select, .mm-prefs select, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .close) {
   background-color: var(--glass);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   backdrop-filter: var(--lg-f, blur(14px)) blur(1.2px) saturate(185%) brightness(1.05);
@@ -83,8 +83,8 @@
 /* text over the map needs the thicker material: no refraction, more frost, so a tooltip reads over any colour */
 :root[data-family="glass"] .tip { background-color: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); }
 /* the rim catches a light that follows the pointer (--lg-angle) */
-:root[data-family="glass"] :where(.view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close) { position: relative; }
-:root[data-family="glass"] :where(.sticky-bar, .tip, .view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close)::after {
+:root[data-family="glass"] :where(.view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .close) { position: relative; }
+:root[data-family="glass"] :where(.sticky-bar, .tip, .view-btns, .zoom-btns button, .seg[role="radiogroup"], .map-mode .back, .hemi-tools button, .btn, .night-btn, .close)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none; z-index: 2;
   background: linear-gradient(var(--lg-angle, 150deg), var(--rim-hi), transparent 28%, transparent 62%, var(--rim-lo));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
@@ -178,11 +178,11 @@
 :root[data-family="glass"] .ballot-foot .primary, :root[data-family="glass"] .btn.primary { min-height: 50px; font-size: 17px; font-weight: 600; }
 :root[data-family="glass"] :is(.chip, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn):active { transform: scale(0.96); }
 /* glass buttons over content: brighten where pressed and swell */
-:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close) {
+:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .btn, .night-btn, .close) {
   border-radius: 999px; color: var(--ink); font: 590 15px/1 var(--font); transition: transform 0.45s var(--spring), background-color 0.2s;
 }
 :root[data-family="glass"] .zoom-btns button { width: 44px; height: 44px; min-height: 44px; padding: 0; }
-:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .btn, .night-btn, .ballot-reopen, .close, .view-btns button):active {
+:root[data-family="glass"] :is(.zoom-btns button, .map-mode .back, .hemi-tools button, .btn, .night-btn, .close, .view-btns button):active {
   transform: scale(1.12); background-image: radial-gradient(circle at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.6), transparent 70%);
 }
 :root[data-family="glass"] .night-btn { min-height: 50px; padding: 0 24px; background-color: color-mix(in srgb, var(--accent) 80%, transparent); color: #fff; font-size: 17px; }
@@ -309,10 +309,10 @@
 :root:is([data-family="material"], [data-kin="android"]) .party-on { padding: 8px 8px 8px 12px; }
 :root:is([data-family="material"], [data-kin="android"]) .sub { border-top: 1px solid var(--md-outline-variant); margin-inline: 16px; }
 /* buttons: outlined, tonal and filled pills */
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen) {
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button) {
   min-height: 40px; padding: 0 24px; border: 1px solid var(--md-outline); border-radius: 999px; background: transparent; color: var(--md-primary); font: 500 14px/20px var(--font); letter-spacing: 0.007em; transition: background-color 0.2s var(--md-ease), box-shadow 0.2s;
 }
-:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen):hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
+:root:is([data-family="material"], [data-kin="android"]) :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn):hover { background: color-mix(in srgb, var(--md-primary) 8%, transparent); }
 :root:is([data-family="material"], [data-kin="android"]) .view-btns button { border: 0; background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 :root:is([data-family="material"], [data-kin="android"]) .view-btns button:hover { background: color-mix(in srgb, var(--md-on-secondary-container) 8%, var(--md-secondary-container)); box-shadow: var(--md-e1); }
 :root:is([data-family="material"], [data-kin="android"]) :is(.ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]) { border: 0; background: var(--md-primary); color: var(--md-on-primary); }
@@ -447,11 +447,11 @@
 :root[data-family="adwaita"] .party-on { border-bottom: 0; min-height: 46px; }
 :root[data-family="adwaita"] .sub { border-top: 0; }
 /* buttons */
-:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen) {
+:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn) {
   min-height: 34px; padding: 5px 14px; border: 0; border-radius: 6px; background: var(--adw-btn); color: var(--adw-fg); font-weight: 700; transition: background-color 0.2s;
 }
-:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen):hover { background: var(--adw-btn-hover); }
-:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .ballot-reopen):active { background: var(--adw-btn-on); }
+:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn):hover { background: var(--adw-btn-hover); }
+:root[data-family="adwaita"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn):active { background: var(--adw-btn-on); }
 :root[data-family="adwaita"] .step { padding: 0; width: 34px; height: 34px; border-radius: 50%; background: transparent; }
 :root[data-family="adwaita"] .step:hover { background: var(--adw-flat-hover); }
 :root[data-family="adwaita"] .chip[aria-pressed="true"] { background: var(--adw-btn-on); }
@@ -578,9 +578,9 @@
   :root[data-family="glass"] main.layout.no-ballot { grid-template-columns: minmax(0, 1fr) var(--mac-insp) !important; }
   :root[data-family="glass"] main.layout.no-ballot > .results.top > .mapsec > .map-col { grid-column: 1 !important; }
   :root[data-family="glass"] main.layout.no-ballot > .results.top > .summary,
+  :root[data-family="glass"] main.layout.no-ballot > .results.top > :is(.tcards, .extras-row),
   :root[data-family="glass"] main.layout.no-ballot > .results.top > .mapsec > .statepanel,
   :root[data-family="glass"] main.layout.no-ballot > .results.bottom { grid-column: 2 !important; }
-  :root[data-family="glass"] main.layout.no-ballot > .ballot-reopen { display: none; }
   :root[data-family="glass"] main.layout.no-ballot ~ footer.site-dl, :root[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-left: 56px; }
   /* an open place's page: the middle and the inspector together */
   :root[data-family="glass"] main.layout.paged > .results.top { display: block; grid-column: 2 / -1; grid-row: 1; padding: 18px 22px 24px; min-width: 0; }
@@ -1012,12 +1012,12 @@
 :root[data-theme^="breeze"][data-family] .opt:hover { background: var(--bz-hl-hover); }
 :root[data-theme^="breeze"][data-family] .tip { border-radius: var(--bz-radius); background: var(--adw-view); box-shadow: 0 0 0 1px var(--bz-frame), 0 3px 10px rgba(0, 0, 0, 0.16); }
 /* buttons: framed, 5px, the frame lights on hover; pressed is a highlight tint */
-:root[data-theme^="breeze"][data-family] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn, .ballot-reopen) {
+:root[data-theme^="breeze"][data-family] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn) {
   min-height: 32px; padding: 4px 12px; border: 1px solid var(--bz-btn-bd); border-radius: var(--bz-radius); background: var(--bz-btn); color: var(--adw-fg); font-weight: 400;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06); transition: border-color 0.12s, background-color 0.12s;
 }
-:root[data-theme^="breeze"][data-family] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn, .ballot-reopen):hover { border-color: var(--bz-hl); background: var(--bz-btn); }
-:root[data-theme^="breeze"][data-family] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn, .ballot-reopen):active,
+:root[data-theme^="breeze"][data-family] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn):hover { border-color: var(--bz-hl); background: var(--bz-btn); }
+:root[data-theme^="breeze"][data-family] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .co-chip, .ed-actions button, .ib-btn):active,
 :root[data-theme^="breeze"][data-family] .chip[aria-pressed="true"] { border-color: var(--bz-hl); background: var(--bz-hl-tint); box-shadow: none; }
 :root[data-theme^="breeze"][data-family] .step { border: 1px solid transparent; border-radius: var(--bz-radius); }
 :root[data-theme^="breeze"][data-family] .step:hover { border-color: var(--bz-hl); background: var(--bz-hl-hover); }

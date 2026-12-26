@@ -510,7 +510,9 @@
 :root[data-theme="ddhq"] .majline { background: var(--dm-yellow); width: 3px; margin-left: -1.5px; top: -3px; bottom: -3px; }
 /* map straight on the ground */
 :root[data-theme="ddhq"] .mapsec { grid-template-columns: minmax(0, 1fr) !important; width: min(100%, 1240px); justify-self: center; margin-top: 18px; }
-:root[data-theme="ddhq"] .map-tools { justify-content: center; }
+:root[data-theme="ddhq"] .map-tools { justify-content: center; margin: 12px 0 0; }
+:root[data-theme="ddhq"] .extras-row:not(.ib-row) { justify-content: center; margin-top: 18px; }
+:root[data-theme="ddhq"] .extras-row:not(.ib-row) .night-entry { flex: none; }
 :root[data-theme="ddhq"] .mapview { background: transparent; border: 0; }
 :root[data-theme="ddhq"] .map-key { text-align: center; margin-inline: auto; font-size: 12.5px; }
 :root[data-theme="ddhq"] .statepanel { position: static !important; max-height: none !important; }
@@ -740,20 +742,15 @@
   :root[data-theme="nyt"] .masthead, :root[data-theme="nyt"] .layout { max-width: 2200px; }
 }
 
-:root[data-theme="ddhq"] .ballot-reopen { margin: 16px max(16px, 3vw) 0; border: 1px solid #34363e; border-radius: 6px; background: #18191e; color: #e5e9f0; font-size: 13px; }
-:root[data-theme="night"] .ballot-reopen { border: 1px solid rgba(190, 205, 255, 0.3); border-radius: 999px; background: transparent; }
-:root[data-theme="terminal"] .ballot-reopen { border: 0; background: var(--tty-gray); color: #000; font: inherit; min-height: 0; padding: 0 1ch; }
-:root[data-theme="terminal"] .ballot-reopen::before { display: none; }
-:root[data-theme="terminal"] .ballot-reopen span::before { content: "F6 "; color: #aa0000; }
 :root[data-theme="terminal"] .view-btns button { border: 0; background: var(--tty-blue); color: #fff; font: inherit; min-height: 0; padding: 0 1ch; }
-:root[data-theme="civics"] .ballot-reopen { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; background: #fff59d; }
 :root[data-theme="civics"] :is(.view-btns button, .ib-btn) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; }
 :root[data-theme="night"] :is(.view-btns button, .ib-btn) { border-radius: 8px; border-color: rgba(190, 205, 255, 0.4); background: transparent; }
 :root[data-theme="night"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--ink); color: var(--bg); }
-:root[data-theme="nyt"] :is(.view-btns button, .ib-btn), :root[data-theme="nyt"] .ballot-reopen { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; background: #fff; }
+:root[data-theme="nyt"] :is(.view-btns button, .ib-btn) { border: 1px solid #c7c7c7; border-radius: 3px; font-weight: 500; background: #fff; }
 :root[data-theme="nyt"] .view-btns .panel-btn[aria-expanded="false"] { background: #121212; color: #fff; border-color: #121212; }
-:root[data-theme="blueprint"] :is(.view-btns button, .ib-btn), :root[data-theme="blueprint"] .ballot-reopen { border-style: dashed; background: transparent; }
-:root[data-theme="contrast"] :is(.view-btns button, .ib-btn), :root[data-theme="contrast"] .ballot-reopen { border-width: 2px; border-color: var(--ink); font-size: 16px; }
+:root[data-theme="blueprint"] :is(.view-btns button, .ib-btn) { border-style: dashed; background: transparent; }
+:root[data-theme="blueprint"] .view-btns .panel-btn[aria-expanded="false"] { background: var(--ink); color: var(--bg); }
+:root[data-theme="contrast"] :is(.view-btns button, .ib-btn) { border-width: 2px; border-color: var(--ink); font-size: 16px; }
 /* election night button per theme */
 :root[data-theme="ddhq"] .night-entry { justify-content: center; }
 :root[data-theme="ddhq"] .night-btn { border: 1px solid var(--dm-yellow); border-radius: 6px; background: #18191e; color: #fff; }
@@ -783,7 +780,7 @@
 :root[data-theme="encyclopedia"] .mapview { border: 1px solid #c8ccd1; background: #fff; box-shadow: 0 0 0 3px #f8f9fa, 0 0 0 4px #c8ccd1; }
 :root[data-theme="encyclopedia"] .map-key { font-size: 13px; color: #202122; }
 /* controls: link blue, grey-bordered buttons */
-:root[data-theme="encyclopedia"] :is(.seg button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select, .display select, .mm-prefs select, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .tpl-row select) { border: 1px solid #a2a9b1; border-radius: 2px; background: #f8f9fa; color: #202122; font-weight: 700; }
+:root[data-theme="encyclopedia"] :is(.seg button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .dlist-head select, .display select, .mm-prefs select, .ed-actions button, .step, .ib-btn, .view-btns button, .tpl-row select) { border: 1px solid #a2a9b1; border-radius: 2px; background: #f8f9fa; color: #202122; font-weight: 700; }
 :root[data-theme="encyclopedia"][data-mode] :is(.display select, .mm-prefs select, .dlist-head select) { padding-inline-end: 30px; background-image: var(--sel-img); background-repeat: no-repeat; background-position: var(--sel-pos); }
 :root[data-theme="encyclopedia"] :is(.seg button, .chip, .ib-btn, .view-btns button, .ballot-foot button):hover { background: #ffffff; border-color: #72777d; }
 :root[data-theme="encyclopedia"] :is(.seg button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]) { background: #3366cc; border-color: #3366cc; color: #ffffff; }

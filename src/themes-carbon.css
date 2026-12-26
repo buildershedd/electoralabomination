@@ -121,7 +121,6 @@
 :root[data-family="carbon"][data-theme][data-kit] .editor :is(input[type="text"], input:not([type]), input[type="number"], select) { box-shadow: inset 0 -1px var(--cb-strong); }
 /* buttons that end the panel: a button set, edge to edge */
 :root[data-family="carbon"][data-theme][data-kit] .ballot-foot { gap: 1px; margin: 24px 0 0; padding: 0 16px; }
-:root[data-family="carbon"][data-theme][data-kit] .ballot-reopen { display: none; }
 
 /* ---------- the content ---------- */
 :root[data-family="carbon"][data-theme][data-kit] .results { gap: 32px; }

@@ -51,10 +51,10 @@
 :root[data-kin][data-family="holo"] .opt:active input[type="checkbox"] + .oval::after { width: 34px; height: 22px; margin-top: -11px; left: 2px; }
 :root[data-kin][data-family="holo"] .opt:active input[type="checkbox"]:checked + .oval::after { left: 36px; }
 /* buttons: flat grey blocks with a hairline edge; pressed turns holo blue */
-:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button) {
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button) {
   border: 1px solid var(--holo-btn-edge); background: var(--holo-btn); color: var(--md-on-surface); box-shadow: none; text-transform: none; font-weight: 400; letter-spacing: 0;
 }
-:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: color-mix(in srgb, var(--holo) 18%, var(--holo-btn)); color: var(--md-on-surface); box-shadow: none; }
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .night-btn, .zoom-btns button, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: color-mix(in srgb, var(--holo) 18%, var(--holo-btn)); color: var(--md-on-surface); box-shadow: none; }
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo) !important; color: #fff !important; }
 :root[data-kin][data-family="holo"] :is(.ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default) { border-color: var(--holo-dk); background: color-mix(in srgb, var(--holo) 30%, var(--holo-btn)); color: var(--md-on-surface); }
 /* tabs: caps labels, the chosen one underlined with a thick blue bar */
@@ -157,10 +157,10 @@
 :root[data-kin][data-family="marshmallow"][data-mode="dark"] .opt input[type="checkbox"] + .oval { background: rgba(255, 255, 255, 0.3); }
 :root[data-kin][data-family="marshmallow"][data-mode="dark"] .opt input[type="checkbox"]:not(:checked) + .oval::after { background: #bdbdbd; }
 /* flat buttons: ALL CAPS in the primary colour; raised buttons: filled, with a shadow that lifts on press */
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button) {
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .wiz-btn, .bd-tools button) {
   border: 0; background: transparent; color: var(--md-primary); text-transform: uppercase; font: 500 14px/20px var(--font); letter-spacing: 0.04em; min-height: 36px; padding: 0 12px;
 }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: rgba(153, 153, 153, 0.2); color: var(--md-primary); }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .wiz-btn, .bd-tools button):hover:not(:disabled) { background: rgba(153, 153, 153, 0.2); color: var(--md-primary); }
 :root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .view-btns .panel-btn[aria-expanded="false"], .wiz-btn.default, .ib-btn) {
   border: 0; background: var(--md-primary); color: #fff; box-shadow: var(--md-e1); text-transform: uppercase; font-weight: 500; letter-spacing: 0.04em; transition: box-shadow 0.2s var(--md-ease);
 }
@@ -235,7 +235,7 @@
 :root[data-kin][data-family="holo"] body { background: linear-gradient(#000000, #272d33) fixed; }
 /* buttons keep Holo's slight 2dp rounding (everything else stays square) */
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn, .ib-btn, .chip):not(.seg[role="radiogroup"] button, .wk-material .wiz-btn) { border-radius: 2px !important; }
-:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .zoom-btns button, .bd-tools button) {
+:root[data-kin][data-family="holo"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .view-btns button, .night-btn, .zoom-btns button, .bd-tools button) {
   min-height: 40px; padding: 0 16px; border: 0; background: linear-gradient(#3e3e3e, #333333); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 1px rgba(0, 0, 0, 0.6); color: #ffffff;
 }
 :root[data-kin][data-family="holo"] :is(button, .wiz-btn):active:not(:disabled) { background: var(--holo-press) !important; color: inherit !important; box-shadow: none !important; }
@@ -313,12 +313,12 @@
 :root[data-kin][data-family="marshmallow"] :is(.about h2, .coalition h2, .closest h3, .sp-head h3, .canvass summary, .ballot-top) { font: 400 24px/32px var(--font-head); }
 :root[data-kin][data-family="marshmallow"] .contest-head { color: var(--md-on-variant); font: 500 14px/20px var(--font); }
 /* buttons: 36dp high, at least 88dp wide, 2dp corners, 14sp Medium capitals */
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .ballot-reopen, .wiz-btn, .bd-tools button, .view-btns button, .night-btn) {
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button, .ed-actions button, .ib-btn, .wiz-btn, .bd-tools button, .view-btns button, .night-btn) {
   min-height: 36px; min-width: 88px; padding: 0 16px; border-radius: 2px !important; font: 500 14px/36px var(--font); letter-spacing: 0.01em; text-transform: uppercase;
 }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button) { min-width: 64px; padding: 0 8px; }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):hover:not(:disabled) { background: var(--mm-hover); }
-:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .ballot-reopen, .wiz-btn:not(.default), .bd-tools button):active:not(:disabled) { background: var(--mm-press); }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .wiz-btn:not(.default), .bd-tools button) { min-width: 64px; padding: 0 8px; }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .wiz-btn:not(.default), .bd-tools button):hover:not(:disabled) { background: var(--mm-hover); }
+:root[data-kin][data-family="marshmallow"] :is(.hemi-tools button, .btn, .close, .map-mode .back, .more, .ballot-foot button:not(.primary), .ed-actions button, .wiz-btn:not(.default), .bd-tools button):active:not(:disabled) { background: var(--mm-press); }
 :root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .ib-btn, .night-btn):hover:not(:disabled) { box-shadow: var(--md-e2); }
 :root[data-kin][data-family="marshmallow"] :is(.ballot-foot .primary, .btn.primary, .view-btns button, .ib-btn, .night-btn):active:not(:disabled) { box-shadow: var(--md-e3); }
 :root[data-kin][data-family="marshmallow"] button:disabled { color: rgba(0, 0, 0, 0.26) !important; }

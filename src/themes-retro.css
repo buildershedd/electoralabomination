@@ -113,11 +113,11 @@
 :root[data-theme="newgen"] .party { border-bottom-color: var(--ng-dim); }
 :root[data-theme="newgen"] .sub { border-top: 1px dashed var(--ng-dim); }
 /* buttons: cut-corner plates, amber until pressed */
-:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen) {
+:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button) {
   border: 0; border-radius: 0; clip-path: var(--ng-cut); background: var(--ng-faint); box-shadow: inset 0 0 0 1px var(--ng-amber); color: var(--ng-amber);
   font: 600 14px/1 var(--font); text-transform: uppercase; letter-spacing: 0.08em; min-height: 34px; padding: 0 14px; transition: background-color 0.12s, color 0.12s;
 }
-:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen):hover { background: rgba(255, 138, 0, 0.25); color: var(--ng-amber-hi); }
+:root[data-theme="newgen"] :is(.seg[role="radiogroup"] button, .chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button):hover { background: rgba(255, 138, 0, 0.25); color: var(--ng-amber-hi); }
 :root[data-theme="newgen"] :is(.seg[role="radiogroup"] button[aria-checked="true"], .chip[aria-pressed="true"], .ballot-foot .primary, .btn.primary, .view-btns .panel-btn[aria-expanded="false"]) { background: var(--ng-amber); color: #000; }
 :root[data-theme="newgen"] .zoom-btns button { width: 38px; height: 38px; padding: 0; background: rgba(0, 0, 0, 0.8); }
 :root[data-theme="newgen"] .step { width: 34px; padding: 0; }
@@ -239,12 +239,12 @@
 :root:is([data-theme="aero"], [data-theme="view"]) .party { border-bottom-color: #e3e8ec; }
 :root:is([data-theme="aero"], [data-theme="view"]) .sub { border-top: 1px solid #e3e8ec; }
 /* glossy buttons */
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .display select, .mm-prefs select, .dlist-head select, .tpl-row select) {
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .night-btn, .display select, .mm-prefs select, .dlist-head select, .tpl-row select) {
   border: 1px solid #707070; border-radius: 3px; background: var(--aero-btn); color: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
   font: 400 13.5px/1.2 var(--font); min-height: 26px; padding: 3px 14px; text-shadow: none; transition: border-color 0.15s;
 }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn, .display select, .mm-prefs select, .dlist-head select, .tpl-row select):hover { border-color: #3c7fb1; background: var(--aero-btn-hover); }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):active,
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .night-btn, .display select, .mm-prefs select, .dlist-head select, .tpl-row select):hover { border-color: #3c7fb1; background: var(--aero-btn-hover); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .night-btn):active,
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.chip[aria-pressed="true"], .view-btns .panel-btn[aria-expanded="false"]) { border-color: #2c628b; background: var(--aero-btn-down); box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25); }
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select) { appearance: none; -webkit-appearance: none; padding-inline-end: 26px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"), var(--aero-btn); background-repeat: no-repeat; background-position: right 9px center, 0 0; }
 :root:is([data-theme="aero"], [data-theme="view"]) :is(.display select, .mm-prefs select, .dlist-head select, .tpl-row select):hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"), var(--aero-btn-hover); }
@@ -367,11 +367,11 @@
 :root[data-theme="metro"] .tcard:active { transform: scale(0.97); }
 :root[data-theme="metro"] .tcard-win { background: #fff; color: #000; }
 /* buttons: square, 2px, inverted while pressed */
-:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn) {
+:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .night-btn) {
   border: 2px solid #fff; border-radius: 0; background: transparent; color: #fff; font: 600 15px/1.1 var(--font); min-height: 36px; padding: 4px 14px; box-shadow: none; transition: transform 0.12s var(--mt-ease);
 }
-:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):hover { background: rgba(255, 255, 255, 0.13); }
-:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .ballot-reopen, .night-btn):active { background: #fff; color: #000; transform: scale(0.97); }
+:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .night-btn):hover { background: rgba(255, 255, 255, 0.13); }
+:root[data-theme="metro"] :is(.chip, .hemi-tools button, .btn, .close, .map-mode .back, .zoom-btns button, .more, .ballot-foot button, .co-chip, .ed-actions button, .step, .ib-btn, .view-btns button, .night-btn):active { background: #fff; color: #000; transform: scale(0.97); }
 :root[data-theme="metro"] :is(.chip[aria-pressed="true"], .view-btns .panel-btn[aria-expanded="false"]) { background: #fff; color: #000; }
 :root[data-theme="metro"] .night-btn { border-color: var(--mt-accent); background: var(--mt-accent); min-height: 44px; padding: 6px 24px; }
 :root[data-theme="metro"] .zoom-btns button { width: 36px; height: 36px; padding: 0; background: rgba(29, 29, 29, 0.8); }
@@ -460,6 +460,5 @@
   :root[data-theme="metro"] .results.bottom { grid-row: 2; }
   :root[dir="rtl"][data-theme="metro"] .masthead { padding: 44px 120px 24px 40px; }
   :root[dir="rtl"][data-theme="metro"] .layout { padding: 12px 120px 48px 0; }
-  :root[data-theme="metro"] .ballot-reopen { grid-column: 1; }
 }
 :root:is([data-theme="aero"], [data-theme="view"]) body { padding-bottom: 48px; }

@@ -89,7 +89,7 @@
 :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .vb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .main-menu .omenu-btn { border: 0 !important; border-radius: 50% !important; background: transparent !important; box-shadow: none !important; color: inherit !important; }
 /* the button's own icon is the arrow back */
-:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="metro"], [data-family="glass"], [data-family="carbon"], [data-family="aero"]) .pb-mark { display: none; }
+:root[data-kit]:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"], [data-family="fluent"], [data-family="glass"], [data-family="carbon"], [data-family="aero"]) .pb-mark { display: none; }
 
 /* ---------- Android's drawer (src/ui/Drawer.tsx): the settings on a narrow screen ---------- */
 .drawer { position: fixed; inset: 0; z-index: 60; visibility: hidden; transition: visibility 0s 0.25s; }

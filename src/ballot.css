@@ -553,12 +553,9 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .view-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .view-btns button { min-height: 36px; padding: 4px 12px; border: 1.5px solid var(--rule); background: var(--bg); color: var(--ink); font: 600 14px/1.1 var(--font); }
 .view-btns .panel-btn[aria-expanded="false"] { background: var(--rule); color: var(--bg); }
-.ballot-reopen { justify-self: start; align-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 2px solid var(--rule); background: var(--ballot); color: var(--ink); font: 700 14px/1.1 var(--font); }
-.ballot-reopen::before { content: ""; width: 14px; height: 10px; border-block: 2px solid currentColor; box-shadow: inset 0 -4px 0 -2px currentColor; }
 /* with the settings hidden, the results take the whole width in every theme */
 .layout.no-ballot { grid-template-columns: minmax(0, 1fr) !important; }
 .layout.no-ballot > * { grid-column: 1 !important; grid-row: auto !important; }
-.layout.no-ballot > .ballot-reopen { order: -1; }
 
 /* ---------- Widescreen: three columns (settings · map · results) from 1900px ---------- */
 @media (min-width: 1900px) {
@@ -571,7 +568,6 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
   .layout.paged .results.top { grid-column: 2 / -1; }
   /* settings hidden: map and results side by side */
   .layout.no-ballot { grid-template-columns: minmax(0, 1.7fr) minmax(380px, 1fr) !important; }
-  .layout.no-ballot > .ballot-reopen { grid-column: 1 / -1 !important; grid-row: 1 !important; }
   .layout.no-ballot > .results.top { grid-column: 1 !important; grid-row: 2 !important; }
   .layout.no-ballot > .results.bottom { grid-column: 2 !important; grid-row: 2 !important; }
   .layout.no-ballot.paged > .results.top { grid-column: 1 / -1 !important; }

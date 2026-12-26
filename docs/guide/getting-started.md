@@ -48,8 +48,8 @@ Liquid Glass, a GNOME assistant in Libadwaita, a DOS installer in Terminal, and 
 
 ## Hide settings
 
-**Hide settings** gives the results the whole width, with a **Show settings** button where the
-ballot was. The choice is remembered with the language and theme.
+**Hide settings** gives the results the whole width; the same button (three lines or a gear in some
+themes) brings them back. The choice is remembered with the language and theme.
 
 ## Mystery
 
