@@ -205,12 +205,31 @@
 .mm-show-cap h2 { margin: 0; font-size: clamp(26px, 3vw, 44px); line-height: 1.05; }
 .mm-show-cap p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .main-menu.mm-l-show .mm-show-cap .btn.mm-go { min-width: 190px; min-height: 48px; margin: 8px 0 0; font-size: 17px; }
-.mm-show-wall { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; margin: 20px 0 14px; }
-.mm-show-tile { display: grid; grid-template-rows: auto 1fr; gap: 6px; padding: 8px; border: 0; border-radius: 10px; background: #210a45; color: #fff; text-align: center; cursor: pointer; }
-.mm-show-tile .mm-pic { width: 100%; }
-.mm-show-name { font: 600 13px/1.25 var(--font); }
-.mm-show-tile:hover { background: #30125a; }
-.mm-show-tile.on { background: #fff; color: #170033; }
+.mm-show-wall { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 9px; margin: 20px 0 14px; padding-top: 6px; }
+/* each map a slab of the board: lit from the top, a strip of its own colour along the foot (blue at one end of the
+   row to red at the other), rising and catching the light when pointed at */
+.mm-show-tile { --tint: #9a2ad4; position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; overflow: hidden; padding: 10px 8px 16px; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 12px; background: linear-gradient(170deg, color-mix(in srgb, var(--tint) 42%, #2a0e58), #1b0840 58%, #12042e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -14px rgba(0, 0, 0, 0.9); color: #fff; text-align: center; cursor: pointer; transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s, border-color 0.22s; }
+.mm-show-tile:nth-child(1) { --tint: #2f46ff; } .mm-show-tile:nth-child(2) { --tint: #3f41fb; } .mm-show-tile:nth-child(3) { --tint: #543cf2; } .mm-show-tile:nth-child(4) { --tint: #7233e4; } .mm-show-tile:nth-child(5) { --tint: #9a2ad4; }
+.mm-show-tile:nth-child(6) { --tint: #b124ae; } .mm-show-tile:nth-child(7) { --tint: #c41e86; } .mm-show-tile:nth-child(8) { --tint: #d31860; } .mm-show-tile:nth-child(9) { --tint: #dc0f38; } .mm-show-tile:nth-child(10) { --tint: #e10600; }
+.mm-show-tile::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: linear-gradient(90deg, var(--tint), color-mix(in srgb, var(--tint) 45%, #fff), var(--tint)); }
+.mm-show-tile::before { content: ""; position: absolute; inset: 0 auto 0 -70%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.3), transparent); transform: skewX(-12deg); pointer-events: none; }
+.mm-show-tile .mm-pic { width: 100%; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.mm-show-name { align-self: start; font: 600 14px/1.2 var(--font-head); letter-spacing: 0.04em; text-transform: uppercase; }
+.mm-show-tile:hover { transform: translateY(-6px); border-color: var(--tint); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 16px 28px -12px color-mix(in srgb, var(--tint) 75%, transparent); }
+.mm-show-tile:hover .mm-pic { transform: scale(1.08); }
+.mm-show-tile:hover::before { left: 130%; transition: left 0.6s ease-out; }
+.mm-show-tile:active { transform: translateY(-2px) scale(0.98); }
+.mm-show-tile:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.mm-show-tile.on { transform: translateY(-6px); border-color: #fff; background: linear-gradient(170deg, #fff, color-mix(in srgb, var(--tint) 16%, #fff)); color: #170033; box-shadow: 0 0 0 1px #fff, 0 18px 32px -10px color-mix(in srgb, var(--tint) 85%, transparent); }
+.mm-show-tile.on::after { height: 9px; background: linear-gradient(90deg, #2f46ff, #9a2ad4 50%, #e10600); }
+/* Start: the one big button, a slanted slab in the logo's three colours with a light running over it */
+.main-menu.mm-l-show .mm-show-cap .btn.mm-go { position: relative; overflow: hidden; isolation: isolate; min-width: 240px; min-height: 54px; margin: 12px 0 0; padding: 0 44px; border: 0; border-radius: 6px; background: linear-gradient(100deg, #2f46ff, #9a2ad4 50%, #e10600); color: #fff; font: 700 22px/1 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s; }
+.main-menu.mm-l-show .mm-show-cap .btn.mm-go::after { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 -50%; width: 35%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent); animation: mm-glint 4.5s ease-in-out infinite; }
+.main-menu.mm-l-show .mm-show-cap .btn.mm-go:hover:not(:disabled) { background: linear-gradient(100deg, #4a5fff, #b23ae8 50%, #ff1f18); color: #fff; transform: scale(1.05); }
+.main-menu.mm-l-show .mm-show-cap .btn.mm-go:active { transform: scale(0.97); }
+.main-menu.mm-l-show .mm-show-cap .btn.mm-go:focus-visible { clip-path: none; outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes mm-glint { 0%, 55% { left: -50%; } 85%, 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .mm-show-tile, .mm-show-tile .mm-pic, .main-menu.mm-l-show .mm-show-cap .btn.mm-go { transition: none; } .main-menu.mm-l-show .mm-show-cap .btn.mm-go::after { animation: none; display: none; } }
 .mm-show-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: auto 0 0; padding: 10px 0 18px; }
 @keyframes mm-rise { from { opacity: 0; transform: translateY(18px); } }
 @media (max-width: 1240px) { .mm-show-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
@@ -219,7 +238,7 @@
   .mm-show-arch { height: auto; inset: 0 0 auto; }
   .mm-show-map { width: 66%; margin-top: 8%; }
   .mm-show-cap { width: 100%; padding-top: 6px; }
-  .main-menu.mm-l-show .mm-show-cap .btn.mm-go { width: 100%; }
+  .main-menu.mm-l-show .mm-show-cap .btn.mm-go { width: 100%; min-width: 0; }
   .mm-show-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mm-show-name { font-size: 14.5px; }
 }
