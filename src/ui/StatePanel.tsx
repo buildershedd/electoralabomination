@@ -338,6 +338,8 @@ export default function StatePanel() {
   const made =
     stats?.real === "uk" || stats?.real === "de"
       ? `${t(stats.real === "uk" ? "gov.ukReal" : "gov.deReal")}.`
+      : stats?.real === "fr"
+        ? `${t("sp.frReal")}.`
       : stats?.real === "ca"
         ? `${t("sp.caReal")}.`
         : stats?.real

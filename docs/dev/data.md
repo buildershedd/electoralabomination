@@ -44,7 +44,8 @@ changes.
   Greenland, Mexico's states, the Dominican Republic, Haiti, Jamaica, the Bahamas), Kontur Population 2023.
 - Cities, towns and roads: Natural Earth (public domain).
 - Party logos: Wikimedia Commons, credited in the app.
-- France's 2024 first round: Ministère de l'Intérieur, Licence Ouverte 2.0 (`tools/results/france.py`).
+- France's 2024 constituencies (`w/frwk.json`, `w/seats-fr.json`, `tools/gen-fr`): data.gouv.fr, Licence Ouverte 2.0.
+- France's 2024 results: Ministère de l'Intérieur, both rounds, Licence Ouverte 2.0 (`tools/results/france.py`).
 - Canada's 2025 result and ridings: Elections Canada, Official Voting Results and Federal Electoral Districts 2025 (`tools/results/canada.py`, `tools/gen-ca/`). Contains information licensed under the Open Government Licence – Canada.
 
 ## The tools

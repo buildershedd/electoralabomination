@@ -6,7 +6,8 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 ## 2026-12-26 — Claude: France (2024), first step
 
 - France is a template and past election: the official first round by region (`tools/results/france.py`), under two-round voting (`sys.ballot`, and `abroad.held` now carries it so the real shares aren't adjusted again).
-- **The seat totals are far off** (National Rally about 284 of 577; in 2024 about 142): districts are generated, with none of the local variation. Shunning RN in second choices didn't fix it (tried), so the next step is the 558 constituencies on the map's places with each one's own two rounds. France's voting units (2,337) are too coarse to assign, so they need cutting and a map-numbering migration, as Japan's did.
+- **All 558 real constituencies on the map are in** (`tools/gen-fr`; the 19 seats abroad and in the collectivities aren't places), with both real rounds, so 2024 comes out exactly: NFP 176, Ensemble 146, RN 142, LR and right 65, others 29. The second round is the real one, moved by what changes in the first; if someone who was left out overtakes a finalist, it's counted from the first round instead.
+- **France's voting units were cut** along constituency borders (new pieces appended; `MAP_VERSION` 5 carries saved edits over, `src/data/frLegacy.ts`). The phone apps read `public/w` from the published data, so **publish the data** (`tools/publish-data.mjs`) before shipping them.
 
 ## 2026-12-26 — Claude: stage 4 starts, Canada
 

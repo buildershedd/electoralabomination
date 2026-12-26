@@ -553,6 +553,7 @@ export const haw: Catalog = {
   "sp.howDistricts": { one: "Pehea i koho ai nā ʻāpana {n}", other: "Pehea i koho ai nā ʻāpana {n}" },
   "sp.real": "Nā ʻāpana ʻAhaʻōlelo maoli o 2024 (ʻAhaʻōlelo 119), me nā palena o ka Census Bureau. Hele nā kānaka a me nā pāloka o kēlā me kēia ʻāpana koho i ka ʻāpana kahi i noho ai kona wahi.",
   "sp.caReal": "Ua hoʻohana ʻia nā ʻāpana koho maoli o Kanakā",
+  "sp.frReal": "Nā ʻāpana koho maoli o Palani",
   "sp.drawn": "He palapala ʻāina i kaha ʻia ma ka māhele pinepine ʻana i nā {units} o {n} ma nā lāʻau hoʻopili",
   "sp.hand": "Kaha ʻia me ka lima ma ka mea hoʻoponopono palena; ʻo {p} ka ʻokoʻa nui loa o ka heluna kanaka ma waena o nā ʻāpana.",
   "sp.editedDrawn": "He palapala ʻāina i kaha ʻia no kona mau palena hou mai {n} {units} ma o ka māhele lāʻau pinepine",

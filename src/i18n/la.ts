@@ -376,6 +376,7 @@ export const la: Catalog = {
   "sp.howDistricts": { one: "Quomodo {n} regio eius suffragata est", other: "Quomodo {n} regiones eius suffragatae sunt" },
   "sp.real": "Verae regiones anni MMXXIV (Congressus CXIX), finibus Officii Census; incolae et suffragia cuiusque sectionis regioni tribuuntur in qua area eius iacet.",
   "sp.caReal": "Verae regiones Canadae adhibentur",
+  "sp.frReal": "Verae Franciae regiones suffragiorum",
   "sp.drawn": "Tabula iam ducta ex {n} {units} divisionibus iteratis per arbores extensas",
   "sp.hand": "Manu in finium editore pictum; maxima incolarum differentia inter regiones est {p}.",
   "sp.editedDrawn": "Tabula pro novis finibus ex {n} {units} per iteratas arborum divisiones picta",

@@ -4,6 +4,7 @@
 // precinct number is moved onto the precincts that sat inside it. Counties keep their numbers, so
 // county moves and county divergences need nothing. Japan and South Korea follow the same way (toFour).
 import legacy from "../data/biLegacy.ts";
+import france from "../data/frLegacy.ts";
 import asia from "../data/jpkrLegacy.ts";
 import { decodeAssign, encodeAssign, type Borders } from "./borders.ts";
 import type { Settings, Vec3 } from "./types.ts";
@@ -14,7 +15,7 @@ import type { Settings, Vec3 } from "./types.ts";
  * straddle 2024 constituencies are cut along them. 4: Japan's municipalities are cut along its
  * constituencies, and South Korea's map has its cities and counties and their neighbourhoods.
  */
-export const MAP_VERSION = 4;
+export const MAP_VERSION = 5;
 
 /** Which older numbering a table maps from. */
 type From = "v1" | "v2";
@@ -185,6 +186,37 @@ export function migrateMap(s: Partial<Settings>): void {
   const v = s.mapVersion ?? 1;
   if (v < 3) toThree(s, v < 2 ? "v1" : "v2");
   if (v < 4) toFour(s);
+  if (v < 5) toFive(s);
+}
+
+/** Numbering 4 to 5: France's units cut along its constituencies, the pieces added after those there were. */
+function toFive(s: Partial<Settings>): void {
+  let b = s.borders as Borders | undefined;
+  for (const [place, { units, parent }] of Object.entries(france)) {
+    if (!parent.length) continue;
+    const pieces = <T>(rows: Record<string, T>): Record<string, T> => {
+      const out = { ...rows };
+      parent.forEach((p, i) => {
+        if (rows[String(p)] !== undefined) out[String(units + i)] ??= rows[String(p)];
+      });
+      return out;
+    };
+    if (s.precinctDiv?.[place]) s.precinctDiv = { ...s.precinctDiv, [place]: pieces(s.precinctDiv[place]) };
+    if (s.precinctPref?.[place]) s.precinctPref = { ...s.precinctPref, [place]: pieces(s.precinctPref[place]) };
+    const plan = b?.plans?.[place];
+    const old = plan ? decodeAssign(plan, units, plan.n) : null;
+    if (b && plan && old) b = { ...b, plans: { ...b.plans, [place]: encodeAssign(plan.n, [...Array.from({ length: units }, (_, i) => old[i] ?? 0), ...parent.map((p) => old[p] ?? 0)]) } };
+    const moved = b?.xmoves && Object.entries(b.xmoves).filter(([k]) => k.startsWith(`${place}:`) && k.includes("."));
+    if (b && moved?.length) {
+      const xmoves = { ...b.xmoves };
+      for (const [key, to] of moved) {
+        const [head, at] = key.split(".");
+        parent.forEach((p, i) => p === Number(at) && (xmoves[`${head}.${units + i}`] ??= to));
+      }
+      b = { ...b, xmoves };
+    }
+  }
+  if (b) s.borders = b;
 }
 
 /** The British Isles: 3.5's numbering goes straight to today's; early 3.6's goes through the cut parishes. */

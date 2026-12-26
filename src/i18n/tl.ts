@@ -553,6 +553,7 @@ export const tl: Catalog = {
   "sp.howDistricts": { one: "Paano bumoto ang {n} distrito", other: "Paano bumoto ang {n} distrito" },
   "sp.real": "Ang totoong mga distritong kongresyonal ng 2024 (ika-119 na Kongreso), gamit ang mga hangganan ng Census Bureau. Napupunta ang mga tao at boto ng bawat presinto sa distritong kinabibilangan ng lugar nito.",
   "sp.caReal": "Ginagamit ang mga tunay na distrito ng Canada",
+  "sp.frReal": "Ang mga tunay na distrito ng Pransiya",
   "sp.drawn": "Isang mapang iginuhit sa paulit-ulit na paghahati ng {units} ng {n} sa mga spanning tree",
   "sp.hand": "Iginuhit sa kamay sa editor ng hangganan; ang pinakamalaking agwat ng populasyon sa pagitan ng mga distrito ay {p}.",
   "sp.editedDrawn": "Isang mapang iginuhit para sa bagong hangganan mula sa {n} {units} sa paulit-ulit na paghati ng spanning tree",

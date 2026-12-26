@@ -1,5 +1,5 @@
 // A country's real constituencies, as their files hold them: which precinct is in which, their names
-// (public/w/ukwk.json, dewk.json, cawk.json, jpwk.json, krwk.json) and their outlines (seats-*.json, tools/gen-seats).
+// (public/w/ukwk.json, dewk.json, cawk.json, frwk.json, jpwk.json, krwk.json) and their outlines (seats-*.json, tools/gen-seats).
 // No loading here: the web's store and the Mac app's both read them.
 
 /** A place's districts are its country's real constituencies. */
@@ -9,8 +9,10 @@ export function realSeats(e: { id: string; planKey?: string | null } | null | un
 }
 /** the map's places of Canada's ("NT" holds all three territories) */
 export const CA_PLACES: ReadonlySet<string> = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "NT", "ON", "PE", "QC", "SK"]);
+/** France's places, its regions at home and overseas */
+export const FR_PLACES: ReadonlySet<string> = new Set("IF CV BF NO HF GE PL BR NA OC AR PA CO GF MQ GP RE YT".split(" ").map((r) => `FR${r}`));
 /** which country's files a place is in */
-export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : CA_PLACES.has(id) ? "ca" : "uk");
+export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : CA_PLACES.has(id) ? "ca" : FR_PLACES.has(id) ? "fr" : "uk");
 
 // `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland; Germany);
 // `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
@@ -40,7 +42,7 @@ export function ukSeats(t: { names: Record<string, string[]>; assign: Record<str
   count.set("EN", new Set([...(t.assign.EN ?? []), ...(t.assign.CW ?? [])]).size);
   return { count, assign, nation, names };
 }
-/** Germany's constituencies by state, or Canada's ridings by province */
+/** Germany's constituencies by state, or Canada's ridings or France's constituencies by province or region */
 export function deSeats(t: { names: string[]; assign: Record<string, number[]> }): RealSeats {
   const count = new Map<string, number>();
   const assign = new Map<string, number[]>();

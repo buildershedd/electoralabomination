@@ -374,6 +374,7 @@ export const de: Catalog = {
   "sp.howDistricts": { one: "So wählte sein {n} Wahlkreis", other: "So wählten seine {n} Wahlkreise" },
   "sp.real": "Die echten Kongresswahlkreise von 2024 (119. Kongress), mit Grenzen des Census Bureau; Einwohner und Stimmen jedes Wahlbezirks gehen an den Wahlkreis, in dem seine Fläche liegt.",
   "sp.caReal": "Kanadas echte Wahlkreise werden verwendet",
+  "sp.frReal": "Frankreichs echte Wahlkreise",
   "sp.drawn": "Eine vorgefertigte Karte aus {n} {units}, durch wiederholte Teilung entlang von Spannbäumen",
   "sp.hand": "Von Hand im Grenzeditor gezeichnet; die größte Bevölkerungsabweichung zwischen den Wahlkreisen beträgt {p}.",
   "sp.editedDrawn": "Eine für die neuen Grenzen gezeichnete Karte aus {n} {units}, durch wiederholte Spannbaum-Teilungen",

@@ -567,6 +567,7 @@ export const nl: Catalog = {
   "sp.howDistricts": { one: "Hoe het {n} district stemde", other: "Hoe de {n} districten stemden" },
   "sp.real": "De echte congresdistricten van 2024 (119e Congres), uit grenzen van het Census Bureau; inwoners en stemmen van elk stemdistrict gaan naar het district waarin het gebied valt.",
   "sp.caReal": "De echte kiesdistricten van Canada worden gebruikt",
+  "sp.frReal": "De echte Franse kiesdistricten",
   "sp.drawn": "Een kant-en-klare kaart, getekend uit {n} {units} door herhaalde splitsingen langs een opspannende boom",
   "sp.hand": "Met de hand getekend in de grenzeditor; het grootste bevolkingsverschil tussen districten is {p}.",
   "sp.editedDrawn": "Een kaart getekend voor de nieuwe grenzen uit {n} {units}, door herhaalde opspannende-boomsplitsingen",

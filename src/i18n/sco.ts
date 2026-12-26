@@ -568,6 +568,7 @@ export const sco: Catalog = {
   "sp.howDistricts": { one: "Hou its {n} destrict votit", other: "Hou its {n} destricts votit" },
   "sp.real": "The real 2024 congressional destricts (119t Congress), frae Census Bureau boondaries; ilk precinct's fowk an votes gang tae the destrict its area faws in.",
   "sp.caReal": "The real ridins o Canadae are uised",
+  "sp.frReal": "Fraunce’s real constituencies",
   "sp.drawn": "A premade map drawn frae {n} {units} by repeatit spannin-tree splits",
   "sp.hand": "Drawn by haund in the borders editor; the maist difference in fowk atween districts is {p}.",
   "sp.editedDrawn": "A map drawn for its new borders frae {n} {units} by spannin-tree splits ower and ower",

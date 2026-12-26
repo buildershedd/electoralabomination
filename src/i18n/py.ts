@@ -553,6 +553,7 @@ export const py: Catalog = {
   "sp.howDistricts": {"other":"Qí {n} gè xuǎn qū rú hé tóu piào"},
   "sp.real": "Zhēn shí de 2024 nián guó huì xuǎn qū (dì 119 jiè guó huì), biān jiè lái zì rén kǒu pǔ chá jú; měi gè tóu piào qū de rén kǒu hé xuǎn piào guī rù qí miàn jī suǒ luò rù de xuǎn qū.",
   "sp.caReal": "Shǐ yòng Jiā ná dà de shí jì xuǎn qū",
+  "sp.frReal": "Fǎ guó zhēn shí xuǎn qū",
   "sp.drawn": "Yóu {n} gè {units} jīng shēng chéng shù fǎn fù fēn gē yù xiān huà chéng de dì tú",
   "sp.hand": "Zài biān jiè biān jí qì zhōng shǒu huì; xuǎn qū jiān rén kǒu zuì dà piān chā wéi {p}.",
   "sp.editedDrawn": "Wèi xīn biān jiè yóu {n} gè {units} fǎn fù àn shēng chéng shù qiē fēn huì zhì de dì tú",

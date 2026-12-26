@@ -7,7 +7,7 @@ import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./distr
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
 import { barredIn } from "./ballot.ts";
-import { CA_PLACES } from "./realSeats.ts";
+import { CA_PLACES, FR_PLACES } from "./realSeats.ts";
 import { countRace, countStv, STV_SEATS, viewsOf } from "./ballots.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
@@ -377,6 +377,36 @@ export function seatAreas(list: DistrictResult[], areas: Area[]): DistrictResult
     }
   }
   return out;
+}
+
+/** a constituency's real two rounds, as shares by party */
+interface Runoff {
+  first: number[];
+  second: number[];
+}
+/**
+ * A second round as it really went, withdrawals and all, moved by what has changed in the first: each side of it gains or
+ * loses what it has there. Null when it no longer describes the race: someone left out has passed someone who was in it.
+ */
+function runoff(shares: ArrayLike<number>, real: Runoff | null): { winner: number; margin: number } | null {
+  if (!real) return null;
+  const n = real.first.length;
+  const votes = new Array<number>(n).fill(0);
+  for (let j = 0; j < n; j++) {
+    if (shares[j] > 0.5) return null;
+    if (real.second[j] <= 0) {
+      for (let k = 0; k < n; k++) if (real.second[k] > 0 && shares[j] > shares[k] + 0.01 && real.first[j] <= real.first[k]) return null;
+      continue;
+    }
+    // (under a point is only the region's balancing to its total, not a change)
+    const moved = shares[j] - real.first[j];
+    votes[j] = Math.max(0, real.second[j] + Math.sign(moved) * Math.max(0, Math.abs(moved) - 0.01));
+  }
+  const sum = votes.reduce((a, v) => a + v, 0);
+  if (sum <= 0) return null;
+  let winner = 0;
+  for (let j = 1; j < n; j++) if (votes[j] > votes[winner]) winner = j;
+  return { winner, margin: (votes[winner] - Math.max(...votes.filter((_, j) => j !== winner))) / sum };
 }
 
 export class Simulator {
@@ -911,7 +941,7 @@ export class Simulator {
     const seat = this.realDistricts.nation(e.id);
     if (!seat || seat.length !== u.n) return null;
     const rows = (this.tier === "local" && table.local ? table.local : table.votes);
-    const list = rows[e.id] ?? (CA_PLACES.has(e.id) ? rows.CA : rows.DE ?? rows.EN);
+    const list = rows[e.id] ?? (CA_PLACES.has(e.id) ? rows.CA : FR_PLACES.has(e.id) ? rows.FR : rows.DE ?? rows.EN);
     if (!list) return null;
     const ps = this.model.builtins;
     const B = ps.length;
@@ -1694,6 +1724,27 @@ export class Simulator {
     const size = Math.round(s.houseSize);
     return s.gov === "de" && s.chamber === "house" && mapRegion(s) === "de" && !!this.realDistricts && (s.system === "fptp" ? size === 299 : size === 598 || size === 630);
   }
+  /** France's template on its own regions, at its constituencies' number */
+  private frReal(s: Settings): boolean {
+    return this.tpl === "fr" && s.chamber === "house" && mapRegion(s) === "custom" && Math.round(s.houseSize) === 558 && !hasLandEdits(s.borders) && !!this.realDistricts;
+  }
+  /** each of a place's real constituencies' two rounds, in its districts' order, by the parties of this slate */
+  private secondRounds(e: EntityDef, s: Settings): (Runoff | null)[] | null {
+    const table = this.tpl ? SEATS[this.tpl] : undefined;
+    const seat = this.realDistricts?.nation?.(e.id);
+    const own = this.realDistricts?.assign(e.id);
+    if (!table?.second || !seat || !own) return null;
+    const col = s.parties.map((p) => table.ids.indexOf(p.id));
+    const by = (row: number[]) => col.map((i) => (i < 0 ? 0 : row[i] / 1000));
+    const out: (Runoff | null)[] = [];
+    Array.from(own).forEach((d, unit) => {
+      if (out[d] !== undefined) return;
+      const c = seat[unit];
+      const two = table.second!.FR[c];
+      out[d] = two ? { first: by(table.votes.FR[c]), second: by(two) } : null;
+    });
+    return out;
+  }
   /** Canada's template on its own provinces at its 343 ridings */
   private caReal(s: Settings): boolean {
     return this.tpl === "ca" && s.chamber === "house" && mapRegion(s) === "custom" && Math.round(s.houseSize) === 343 && !hasLandEdits(s.borders) && !!this.realDistricts;
@@ -1778,7 +1829,7 @@ export class Simulator {
   }
   private realPlans = new Map<string, { plan: Plan; units: Units }>();
   private realPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | null {
-    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s) || (this.caReal(s) && CA_PLACES.has(e.id)) || this.homeReal(e);
+    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s) || (this.caReal(s) && CA_PLACES.has(e.id)) || (this.frReal(s) && FR_PLACES.has(e.id)) || this.homeReal(e);
     if (!on || !this.realDistricts || this.realDistricts.count(e.id) !== n || n < 2) return null;
     const raw = this.plans?.loaded?.(e.id);
     const a = this.realDistricts.assign(e.id);
@@ -1793,7 +1844,7 @@ export class Simulator {
     plan.pDist.set(assign);
     plan.dPop = new Float64Array(n);
     for (let i = 0; i < raw.n; i++) plan.dPop[assign[i]] += raw.pop[i];
-    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "de" ? "de" : CA_PLACES.has(e.id) ? "ca" : "uk" };
+    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "de" ? "de" : CA_PLACES.has(e.id) ? "ca" : FR_PLACES.has(e.id) ? "fr" : "uk" };
     const out = { plan, units: raw };
     this.realPlans.set(key, out);
     return out;
@@ -1993,6 +2044,12 @@ export class Simulator {
       const own = this.entities.filter((e) => e.kind === "expanded" && inRegion(mapRegion(s), e));
       const out = Object.fromEntries(own.map((e) => [e.id, CA_PLACES.has(e.id) ? this.realDistricts!.count(e.id) : 0]));
       if (Object.values(out).reduce((a, k) => a + k, 0) === 343 && Object.values(out).every((k) => k > 0)) return out;
+    }
+    // and France under its, its regions their constituencies
+    if (this.frReal(s)) {
+      const own = this.entities.filter((e) => e.kind === "expanded" && inRegion(mapRegion(s), e));
+      const out = Object.fromEntries(own.map((e) => [e.id, FR_PLACES.has(e.id) ? this.realDistricts!.count(e.id) : 0]));
+      if (Object.values(out).reduce((a, k) => a + k, 0) === 558 && Object.values(out).every((k) => k > 0)) return out;
     }
     const pops = Object.fromEntries(
       (b?.list ?? this.entities).filter((e) => (e.kind === "state" || e.kind === "expanded") && inRegion(mapRegion(s), e)).map((e) => [e.id, e.pop]),
@@ -2365,7 +2422,8 @@ export class Simulator {
         }
         const r = twoVotes && !this.edited(e) ? this.byLocalVote(e, n, s, drawer, keep || !!rule) : this.districts(e, n, shares, s, drawer, keep || !!rule);
         // (a ballot with more on it than one name is counted again from each district's first choices)
-        districts = rule ? r.list.map((d) => (d.shares.length ? { ...d, ...decided(d.shares), shares: keep ? d.shares : [] } : d)) : r.list;
+        const seconds = rule === "tworound" && r.key?.startsWith("R|") ? this.secondRounds(e, s) : null;
+        districts = rule ? r.list.map((d, k) => (d.shares.length ? { ...d, ...((seconds && runoff(d.shares, seconds[k])) || decided(d.shares)), shares: keep ? d.shares : [] } : d)) : r.list;
         drawn = r.drawn;
         pKey = r.key;
         if (r.pending) pending++;

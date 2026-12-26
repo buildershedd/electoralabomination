@@ -170,8 +170,9 @@ export const TEMPLATES: PartyTemplate[] = [
     id: "fr",
     heirs: { D: "fr-nfp", R: "fr-rn" },
     iso: "FRA",
-    // the Assembly's 577, in single districts, won in two rounds
-    sys: { system: "fptp", seats: 577, threshold: 0, ballot: "tworound" },
+    // the Assembly's single districts, won in two rounds: 558 of the 577 (the French abroad and the collectivities
+    // aren't places on the map)
+    sys: { system: "fptp", seats: 558, threshold: 0, ballot: "tworound" },
     parties: [
       P("fr-nfp", "New Popular Front", "NFP", "#c4185c", [-2.25, -1, -1.75], [3, 2, 2.5], { colorDark: "#e8558f", plural: "the New Popular Front" }),
       P("fr-ens", "Ensemble", "ENS", "#e8a300", [0.75, -2, -1], [2.5, 3, 2], { colorDark: "#ffc53d" }),
