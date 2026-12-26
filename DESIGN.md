@@ -247,7 +247,7 @@ under reduced motion.
 
 - Every theme sets the same variables (`--bg`, `--ink`, `--rule`…) and restyles the same controls. Build a part from the variables first, then dress it per theme.
 - A theme that copies a system follows that system's own numbers, corners, shadows and icons, not this file's. Its stylesheet says at the top what it copies.
-- Contrast: Ballot and High contrast meet WCAG AA. A theme that copies a system may keep that system's.
+- Contrast: Ballot and High contrast have to meet WCAG AA. A theme that copies a system may keep that system's.
 - Terminal is plain ASCII text only.
 - The website starts with Ballot; the apps start in their system's look (Material You, Fluent, Libadwaita, Liquid Glass).
 
