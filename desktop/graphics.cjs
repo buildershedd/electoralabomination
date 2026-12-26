@@ -96,7 +96,7 @@ function become(way, args, env) {
 /** How KDE blurs behind this run's window: "wayland", "x11", or "" for not at all. It may replace the process (see above). */
 function kdeBlur() {
   way = findWay();
-  if (linux) console.log(`Electoral Abomination: graphics step ${step}${plain ? ", plain" : ""}${onlyX11 ? ", X11 asked for" : ""}; blur behind the window: ${way || "none"}${granted ? ` (KDE says ${granted})` : ""}.`);
+  if (linux) console.log(`Electoral Abomination: graphics step ${step}${plain ? ", plain" : ""}${onlyX11 ? ", X11 window" : ""}; blur behind the window: ${way || "none"}${granted ? ` (KDE says ${granted})` : ""}.`);
   return way;
 }
 function findWay() {

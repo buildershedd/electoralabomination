@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: the see-through window's glitches, and Aero's main menu
+
+- **The blur still didn't reach the owner in 3.8.1_2.** His window is an X11 one (KWin tiled it to 512 pixels, under its smallest size, which it does to X11 windows only), so the app took its fallback there. Either he starts it with `--ozone-platform=x11`, which 3.8 needed, or the graphics process crashed twice on his NVIDIA card. Both are dealt with: that switch no longer decides, and a crash first drops the speed switches before it gives up the Wayland window. Each run now says in the terminal which way it took. Not confirmed on his PC yet.
+- **Liquid Glass seen through**: dialogs, menus and lists are nearly solid (nothing there can frost the page under it), the map ends beside the sidebar, the strip by the scroll bar is tinted, no grey bar at the top right, no icon under the red light. `desk-kde` is a new class on `<html>`.
+- **Aero in the desktop app**: the title bar, ribbon and foot stay, `main.layout` scrolls between them. Send the page to its top with `toPageTop` (`src/ui/pageScroll.ts`).
+- **Aero's main menu** is Office 2010's File page now (`src/ui/Backstage.tsx`), after the owner's picture. Open, Options, Create, Home and Import have the icons back that they had in 3.8.1_1; the ribbon keeps Aero's first ones. The Discord link moved to Help there.
+- The window's smallest size is 480 × 320 (was 800 × 600), for tiling on small screens.
+- After 3.8.1_2, **no version bump** and no build asked for. The website and the artifact have it. 252 tests pass.
+
 ## 2026-12-26 — Grok: 3.8.1_2 packaged
 
 - The owner asked for 3.8.1_2. Versions were still 3.8.1_1, so they are now npm, desktop and mobile 3.8.1-2, `RELEASE_VERSION` and `EAApp` 3.8.1_2, Android versionName 3.8.1_2 / versionCode 35. The native Mac app stays 3.8.1.
