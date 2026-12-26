@@ -19,7 +19,7 @@ import { chamberName } from "../util.ts";
 import { currentTheme, setPrefs, usePrefs } from "../../state/prefs.ts";
 import { exportStyle, pickStyleFile } from "../../theme/elabstyle.ts";
 import { openWizard } from "../Wizard.tsx";
-import { LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "../Display.tsx";
+import { openPreferences } from "../Preferences.tsx";
 import { Logo } from "../Logo.tsx";
 
 export interface RedmondParts {
@@ -84,7 +84,6 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   const [status, setStatus] = useState("");
   const [tab, setTab] = useState<"tree" | "fav">("tree");
   const [start, setStart] = useState(false);
-  const [opts, setOpts] = useState(false);
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const pres = settings.chamber === "president";
 
@@ -342,7 +341,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     { n: "save", label: t("file.save"), run: menus.console[1].run },
     { n: "copylink", label: t("foot.copy"), run: link },
     null,
-    { n: "options", label: t("ms.options"), run: () => setOpts(true) },
+    { n: "options", label: t("prefs.title"), run: openPreferences },
   ];
   const title = `${t("app.title")} - [${path.map((p) => p.label).join("\\")}]`;
 
@@ -430,23 +429,6 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
         <span>{run.pending > 0 ? t("map.loadingPlansShort") : <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}</span>
       </div>
     </div>
-    {opts && (
-      <div className="rd-dialog" role="dialog" aria-label={t("ms.options")} onKeyDown={(e) => e.key === "Escape" && setOpts(false)}>
-        <div className="mmc-title">
-          <span>{t("ms.options")}</span>
-          <button type="button" className="rd-x" aria-label={t("win.close")} onClick={() => setOpts(false)} />
-        </div>
-        <div className="rd-dialog-in">
-          <LangPick />
-          <ScriptToggles />
-          <ThemePickSelect />
-          <SoundToggle />
-          <div className="rd-dialog-foot">
-            <button type="button" className="btn primary" autoFocus onClick={() => setOpts(false)}>{t("tty.ok")}</button>
-          </div>
-        </div>
-      </div>
-    )}
     <div className="rd-taskbar">
       <button type="button" className="rd-start" aria-haspopup="menu" aria-expanded={start} onClick={(e) => (e.stopPropagation(), setMenu(null), setCtx(null), setStart(!start))}>
         <Logo size={16} />

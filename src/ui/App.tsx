@@ -37,6 +37,8 @@ import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { averageHeadline, SimulateButtons, SimulateLayer, useAverage } from "./Simulate.tsx";
+import { PreferencesLayer } from "./Preferences.tsx";
+import { LayoutPage } from "./Layouts.tsx";
 import GovernmentPanel from "./Government.tsx";
 import { BordersButton, BordersLayer } from "./Borders.tsx";
 import { localizeRun, t } from "../i18n/core.ts";
@@ -114,6 +116,7 @@ export default function App() {
     <>
       {menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />}
       <TabIcon />
+      <PreferencesLayer />
     </>
   );
 }
@@ -249,7 +252,7 @@ function MainPage() {
     </div>
   );
   // Decision Maker: the map comes straight after the tickets, and these stand under it
-  const below = th.id === "ddhq";
+  const below = th.id === "ddhq" && !th.layout;
   const toolsJsx = (
     <div className="map-tools">
       {selected && geoOk && <PlaceTools />}
@@ -349,7 +352,7 @@ function MainPage() {
   const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : averageHeadline(info)} />;
 
   // Redmond: a management console window (console tree, results pane, actions pane)
-  if (th.id === "redmond")
+  if (th.id === "redmond" && !th.layout)
     return (
       <RunCtx.Provider value={info}>
         <RedmondApp
@@ -367,7 +370,7 @@ function MainPage() {
     );
 
   // the Terminal theme is a text console of its own: a command line and an ASCII map
-  if (th.id === "terminal")
+  if (th.id === "terminal" && !th.layout)
     return (
       <RunCtx.Provider value={info}>
         <TerminalApp />
@@ -378,6 +381,29 @@ function MainPage() {
         <SimulateLayer />
         <BordersLayer />
         <WizardHost />
+        <WindowChrome />
+      </RunCtx.Provider>
+    );
+
+  // a layout picked in Preferences: the same parts, arranged its way
+  if (th.layout)
+    return (
+      <RunCtx.Provider value={info}>
+        <LayoutPage
+          layout={th.layout}
+          parts={{
+            head: headJsx, tickets: !hidden && pres ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? null : chamberJsx,
+            tools: <div className="extras-row ib-row"><InfoboxButton /><BordersButton /></div>, about: about(false), live: info.live ? <LiveBar /> : null,
+            seats: <div className="sticky-bar" aria-hidden="true"><span>{chamberName(settings)}</span>{!hidden && <SeatBar compact />}<span>{t("app.needed", { n: info.run.majority })}</span></div>,
+          }}
+        />
+        <WizardHost />
+        <RunCtx.Provider value={base}>
+          <NightLayer />
+        </RunCtx.Provider>
+        <InfoboxLayer />
+        <SimulateLayer />
+        <BordersLayer />
         <WindowChrome />
       </RunCtx.Provider>
     );

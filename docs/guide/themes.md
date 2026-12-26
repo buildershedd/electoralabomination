@@ -38,6 +38,21 @@ wizard. Fonts load when the theme is picked (the apps carry them offline).
 
 No theme uses a real logo, channel name or presenter.
 
+## Preferences and layouts
+
+**Preferences** has everything that isn't about the election: theme, layout, dark mode, language, sounds, lighter effects and
+theme files. Its button is in the bar at the top, in the menu at the end of a bar, or on Aero's View tab.
+
+A **layout** is where things stand on the page, and any theme can use any of them:
+
+| Layout | How it is arranged |
+|---|---|
+| Theme's custom | The way the theme was designed |
+| Ribbon | Tabs of commands across the top; on a phone, at the foot of the screen |
+| Classic | Version 1's: the settings as cards above the results |
+| Mac | A sidebar with the settings, the map, and the results beside it; on a phone, three tabs |
+| Ballot | The settings as a ballot down the side |
+
 ## Dark mode
 
 The switch beside the theme picker picks the light or dark half of themes that have both

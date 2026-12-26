@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { detectLang, LANGS, setLang, setScript, type Lang } from "../i18n/core.ts";
 import { applyTheme, followsDevice, isThemePick, resolveTheme, systemTheme, type DarkMode, type Theme, type ThemePick } from "../theme/themes.ts";
+import { isLayout, withLayout, type LayoutId } from "../theme/layouts.ts";
 import { initStyles, openStyleFile, setStyleMessage, STYLE_EXT } from "../theme/elabstyle.ts";
 
 export interface Prefs {
@@ -15,6 +16,8 @@ export interface Prefs {
   /** Latin numbers in Roman numerals. Off writes Arabic digits. */
   roman: boolean;
   theme: ThemePick;
+  /** how the page is arranged: the theme's own way, or one of the layouts any theme can have */
+  layout: LayoutId;
   /** the settings (ballot) panel is shown */
   panel: boolean;
   /** dark mode: follow the device, or switched on or off by hand */
@@ -73,6 +76,7 @@ function read(): Prefs {
     // Libadwaita, macOS Liquid Glass), light or dark as the device is; the website in Election Night;
     // run locally (a dev server, a file), "Match device"
     theme: isThemePick(saved.theme) ? saved.theme : (systemTheme() ?? (runsLocally() ? "auto" : "night")),
+    layout: isLayout(saved.layout) ? saved.layout : "theme",
     panel: saved.panel !== false,
     dark: saved.dark === "on" || saved.dark === "off" ? saved.dark : "auto",
     mapView: saved.mapView === "globe" ? "globe" : "flat",
@@ -82,7 +86,7 @@ function read(): Prefs {
   };
 }
 
-let prefs: Prefs = { lang: "en", pinyin: false, zhNum: false, inscription: true, roman: true, theme: "auto", panel: true, dark: "auto" };
+let prefs: Prefs = { lang: "en", pinyin: false, zhNum: false, inscription: true, roman: true, theme: "auto", layout: "theme", panel: true, dark: "auto" };
 let osDark = false;
 let theme: Theme = resolveTheme("auto", false);
 const subs = new Set<() => void>();
@@ -96,7 +100,7 @@ function save() {
   }
 }
 function refreshTheme() {
-  theme = resolveTheme(prefs.theme, osDark, prefs.dark);
+  theme = withLayout(resolveTheme(prefs.theme, osDark, prefs.dark), prefs.layout);
   applyTheme(theme);
 }
 
@@ -137,7 +141,7 @@ export function setPrefs(patch: Partial<Prefs>) {
   if (patch.lang || patch.pinyin !== undefined || patch.zhNum !== undefined || patch.inscription !== undefined || patch.roman !== undefined) {
     setScript({ pinyin: prefs.pinyin, zhNumerals: prefs.zhNum, inscription: prefs.inscription, roman: prefs.roman });
   }
-  if (patch.theme || patch.dark) refreshTheme();
+  if (patch.theme || patch.dark || patch.layout) refreshTheme();
   save();
   emit();
 }
@@ -153,6 +157,8 @@ export const usePrefs = () => useSyncExternalStore(subscribe, prefsSnap, prefsSn
 export const useTheme = () => useSyncExternalStore(subscribe, themeSnap, themeSnap);
 export const currentTheme = () => theme;
 export const getPrefs = () => prefs;
+/** the theme without the chosen layout, as a theme file keeps it */
+export const baseTheme = () => resolveTheme(prefs.theme, osDark, prefs.dark);
 /** Switch dark mode on or off. Landing back where the device is hands it back to the device. */
 export function setDark(on: boolean) {
   setPrefs({ dark: on === osDark ? "auto" : on ? "on" : "off" });

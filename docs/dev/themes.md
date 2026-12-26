@@ -14,6 +14,7 @@
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
 | `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `aero` (Aero alone, loaded last; see below), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
+| `src/layouts.css` | The layouts any theme can have, and the Preferences window; loaded last |
 
 The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own
 icon, and a theme without a drawing gets that one). Its word is outlines, made by `tools/logo-glyphs.py`.
@@ -27,6 +28,19 @@ themes-aero.css). Whatever sends the page to its top goes through `toPageTop` (`
 Every stylesheet must be linked in `src/routes/__root.tsx` **and** listed in `mobile/build-web.mjs`
 (and in any other static build), or the apps will miss it.
 
+## Layouts
+
+A layout says where things stand; a theme says what they look like. `src/theme/layouts.ts` lists them, Preferences picks one,
+and it is kept in the browser with the theme (never in a scenario or a link). **Theme's custom** is each theme's own page in
+`App.tsx`, with all its stylesheets. For the others `App.tsx` hands the same parts to `LayoutPage` (`src/ui/Layouts.tsx`),
+which arranges them with classes of its own (`.lay-*`, `src/layouts.css`), so rules like `.layout` or `.results.top > …`
+don't reach them. A theme's rules for the parts themselves (`.contest`, `.tcard`, `.ib-btn`) do. If one of those moves or
+sizes a part, undo it in `layouts.css`, whose long selector outranks a theme's.
+
+- `withLayout` gives components a theme with the layout's own `ballot` mode, no `moved` sections and places opened on the map.
+- A theme whose own page already is that layout (Aero and Ribbon, Version 1 and Classic, Ballot) keeps its own.
+- Every layout has a phone version under 860 pixels: check both, in light and dark themes, when you add a part.
+
 ## The attributes on `<html>`
 
 `applyTheme` sets:
@@ -34,6 +48,7 @@ Every stylesheet must be linked in `src/routes/__root.tsx` **and** listed in `mo
 - `data-theme`: the theme id (`glass-dark`, `material-dark`…).
 - `data-family`: the id without `-dark` / `-light` (`glass`, `holo`), so one rule covers both halves.
 - `data-mode`: `light` or `dark`.
+- `data-layout`: the layout, when it isn't the theme's own.
 - `data-kit`: present for themes built on the shared control kit.
 - `data-kin="android"`: Material You, Holo and Marshmallow, which share Material's layout rules.
   Material rules are written `:is([data-family="material"], [data-kin="android"])`; Holo and

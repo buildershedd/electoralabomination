@@ -7,7 +7,7 @@ import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
 import { t } from "../i18n/core.ts";
 import { Logo } from "./Logo.tsx";
-import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
+import { openPreferences } from "./Preferences.tsx";
 import { openWizard } from "./Wizard.tsx";
 import { MysteryToggle } from "./Mystery.tsx";
 import { openNight } from "./night/Night.tsx";
@@ -237,7 +237,7 @@ export function RibbonNight() {
   );
 }
 
-/** The View tab: Resimulate, Create infobox, Edit borders, language, theme, dark mode and sounds */
+/** The View tab: Resimulate, Create infobox, Edit borders and Preferences */
 export function RibbonView() {
   const { key } = useContext(RunCtx);
   const [done, setDone] = useState(false);
@@ -267,14 +267,11 @@ export function RibbonView() {
         </button>
       </Group>
       <RibbonTools />
-      <Group caption={t("disp.language")}>
-        <LangPick bare />
-        <ScriptToggles />
-      </Group>
-      <Group caption={t("disp.theme")} className="rib-stack">
-        <ThemePickSelect bare />
-        <DarkToggle />
-        <SoundToggle />
+      <Group caption={t("prefs.look")}>
+        <button type="button" className="rib-large" onClick={openPreferences}>
+          {RIB_ICON.sliders(32)}
+          <span>{t("prefs.title")}</span>
+        </button>
       </Group>
     </div>
   );

@@ -22,7 +22,8 @@ const sub = (f: () => void) => {
 
 /** null where the settings stand in the page; otherwise whether the drawer is open */
 export function useDrawer(): boolean | null {
-  const has = /^(material|marshmallow|holo|fluent|metro|glass|aqua|carbon)(-|$)/.test(useTheme().id);
+  const th = useTheme();
+  const has = !th.layout && /^(material|marshmallow|holo|fluent|metro|glass|aqua|carbon)(-|$)/.test(th.id);
   const state = useSyncExternalStore(sub, () => (mq?.matches ? (open ? 2 : 1) : 0), () => 0);
   return has && state ? state === 2 : null;
 }

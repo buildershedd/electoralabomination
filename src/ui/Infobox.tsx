@@ -204,7 +204,7 @@ function useInfobox(run: RunResult, s: Settings) {
 const defaultFlag = (s: Settings): string => `/flags/${countryFlag(s)}.svg`;
 
 /** The flag's own controls: a picture of the user's (file or paste), or back to the map's flag. */
-function FlagControls() {
+function FlagControls({ search }: { search: string }) {
   const pics = usePictures();
   const [err, setErr] = useState(false);
   const take = async (f: File) => {
@@ -229,7 +229,7 @@ function FlagControls() {
           }}
         />
       </label>
-      <PasteImage onFile={(f) => void take(f)} label={t("ib.flag")} />
+      <PasteImage onFile={(f) => void take(f)} label={t("ib.flag")} search={search} />
       {pics[FLAG_PIC] && (
         <button type="button" className="chip" onClick={() => setPicture(FLAG_PIC, null)}>
           {t("ib.flagReset")}
@@ -361,7 +361,7 @@ function InfoboxDialog() {
             <input type="checkbox" checked={isThemed} onChange={flipThemed} />
             <span>{t("ib.themed")}</span>
           </label>
-          <FlagControls />
+          <FlagControls search={`${foreign ? t(`ib.country.${flagId}` as Key) : "United States"} flag`} />
           <button type="button" className="chip" onClick={copy}><Tip text={t("ib.note")}>{copied ? t("ib.copied") : t("ib.copy")}</Tip></button>
           <button type="button" className="chip" ref={closeBtn} onClick={close}>{t("ib.close")}</button>
         </div>

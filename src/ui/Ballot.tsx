@@ -1,3 +1,4 @@
+import type { Theme } from "../theme/themes.ts";
 import { BALLOT_RULES, oneWinner, STV_SEATS } from "../engine/ballots.ts";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { regionOf, type Region } from "../data/regions.ts";
@@ -209,10 +210,11 @@ function SeatSize({ s }: { s: Settings }) {
   );
 }
 
-export default function Ballot() {
+/** `mode`: laid out this way, whatever the theme says (a layout's phone version) */
+export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}) {
   const s = useApp((st) => st.settings);
   const theme = useTheme();
-  const mode = theme.ballot;
+  const mode = forced ?? theme.ballot;
   const moved = new Set(theme.moved ?? []);
   const panelOpen = usePrefs().panel;
   useBallotUi();

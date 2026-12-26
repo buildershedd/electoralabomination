@@ -1732,4 +1732,18 @@ export const en = {
   "rb.points": "Average score",
   "rb.area": "Area {n} of {m}",
   "rb.elects": "Its area elects {list}",
+  // Preferences and layouts
+  "up.google": "Search Google",
+  "prefs.title": "Preferences",
+  "prefs.look": "Look",
+  "prefs.layout": "Layout",
+  "prefs.layoutNote": "Where things stand on the page. Every theme has its own, and any theme can use these.",
+  "prefs.on": "On",
+  "prefs.off": "Off",
+  "lay.settings": "Settings",
+  "lay.theme": "Theme's custom",
+  "lay.ribbon": "Ribbon",
+  "lay.classic": "Classic",
+  "lay.mac": "Mac",
+  "lay.ballot": "Ballot",
 } as const;

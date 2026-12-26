@@ -30,7 +30,8 @@ import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } f
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
-import { DarkToggle, hasBar, hasMenu, LangPick, MoreMenu, ThemePickSelect } from "./Display.tsx";
+import { hasBar, hasMenu, LangPick, MoreMenu } from "./Display.tsx";
+import { PreferencesLayer, PrefsButton } from "./Preferences.tsx";
 import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
@@ -181,11 +182,11 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", key);
   });
 
-  const prefs = (hasBar(th.id) || hasMenu(th.id)) && th.id !== "aqua" ? <MoreMenu sounds={false} /> : (
+  // the language stays in reach here, for anyone who can't read the word Preferences
+  const prefs = (hasBar(th.id) || hasMenu(th.id)) && th.id !== "aqua" ? <MoreMenu lang /> : (
     <div className="mm-prefs">
       <LangPick />
-      <ThemePickSelect />
-      <DarkToggle />
+      <PrefsButton className="chip prefs-btn" />
     </div>
   );
   const links = (

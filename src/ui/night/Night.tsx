@@ -175,6 +175,9 @@ export function MissControl({ night, className, disabled }: { night: Night; clas
 /** The button in President mode that opens the broadcast. */
 /** open the election-night broadcast (the Terminal theme's `night` command) */
 export const openNight = () => setNight({ open: true });
+/** lighter effects, as Preferences has them */
+export const useLighter = () => !!useNightUi().lite;
+export const setLighter = (on: boolean) => setNight({ lite: on });
 
 export function NightButton() {
   return (
@@ -722,7 +725,7 @@ function Customize({ pics, look, hosts }: { pics: Record<string, string>; look: 
         {t("tk.upload")}
         <input type="file" accept="image/*" onChange={upload(key, max)} aria-label={`${t("tk.upload")}: ${label}`} />
       </label>
-      <PasteImage onFile={(f) => void take(key, max, f)} label={label} />
+      <PasteImage onFile={(f) => void take(key, max, f)} label={label} search={key === NB_LOGO ? "election night logo" : sub || label} />
       {mode && pics[key] && (
         <select value={pics[mode] === "figure" ? "figure" : "head"} onChange={(e) => setPicture(mode, e.target.value)} aria-label={`${label}: ${t("nb.useAs")}`}>
           <option value="head">{t("nb.head")}</option>

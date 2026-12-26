@@ -1,5 +1,6 @@
 // A "Paste image" button beside each upload: it takes an image from the clipboard where the browser
-// lets the page read it; otherwise it asks for Ctrl+V (⌘V) and takes the image from that paste.
+// lets the page read it; otherwise it asks for Ctrl+V (⌘V) and takes the image from that paste. Beside it,
+// "Search Google" opens Google Images in a window of its own (the desktop app: in the browser), to copy one from.
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n/core.ts";
 
@@ -16,7 +17,15 @@ function imageOf(data: DataTransfer | null): File | null {
   return null;
 }
 
-export function PasteImage({ onFile, label }: { onFile: (f: File) => void; label?: string }) {
+/** Google Images for these words, in a small window (Google doesn't let itself be shown inside another page) */
+function searchImages(words: string) {
+  const [w, h] = [Math.min(1000, screen.availWidth), Math.min(760, screen.availHeight)];
+  const at = `left=${Math.max(0, Math.round((screen.availWidth - w) / 2))},top=${Math.max(0, Math.round((screen.availHeight - h) / 2))}`;
+  window.open(`https://www.google.com/search?udm=2&q=${encodeURIComponent(words)}`, "_blank", `popup,width=${w},height=${h},${at},noopener,noreferrer`);
+}
+
+/** `search`: what the picture is of, for the search */
+export function PasteImage({ onFile, label, search }: { onFile: (f: File) => void; label?: string; search: string }) {
   const [state, setState] = useState<"" | "waiting" | "none">("");
   const stop = useRef<(() => void) | null>(null);
   useEffect(() => () => stop.current?.(), []);
@@ -85,6 +94,9 @@ export function PasteImage({ onFile, label }: { onFile: (f: File) => void; label
         aria-label={label ? `${t("up.paste")}: ${label}` : undefined}
       >
         {t("up.paste")}
+      </button>
+      <button type="button" className="chip paste-chip" onClick={() => searchImages(search)} aria-label={label ? `${t("up.google")}: ${label}` : undefined}>
+        {t("up.google")}
       </button>
       {state === "waiting" && <span className="sub-note paste-note" role="status">{t("up.pasteNow")}</span>}
       {state === "none" && <span className="sub-note paste-note err" role="status">{t("up.noImage")}</span>}

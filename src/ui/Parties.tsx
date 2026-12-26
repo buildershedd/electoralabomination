@@ -139,7 +139,7 @@ function Editor({ p, onDone }: { p: PartyDef; onDone: () => void }) {
               }}
             />
           </label>
-          <PasteImage onFile={(f) => void takeSym(f)} label={t("ed.symbol")} />
+          <PasteImage onFile={(f) => void takeSym(f)} label={t("ed.symbol")} search={`${p.name} logo`} />
           {sym && (
             <button type="button" className="chip" onClick={() => setPicture(picKey(p.id, "sym"), null)}>
               {t("ed.symbolRemove")}

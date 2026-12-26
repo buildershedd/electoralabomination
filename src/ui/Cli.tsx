@@ -14,7 +14,7 @@ import { regionOf } from "../data/regions.ts";
 import { LANGS, localParty, t, type Key, type Lang } from "../i18n/core.ts";
 import { getState, resetAll, resimulate, shareHash, undo, update, useApp } from "../state/store.ts";
 import { pickScenarioFile, saveScenarioFile } from "./scenarioFile.ts";
-import { currentTheme, getPrefs, setPrefs } from "../state/prefs.ts";
+import { baseTheme, getPrefs, setPrefs } from "../state/prefs.ts";
 import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { exportStyle, pickStyleFile, setStyleMessage, themeName } from "../theme/elabstyle.ts";
 import { PRES_TEMPLATES } from "../data/eras.ts";
@@ -28,6 +28,8 @@ import { scanlinesOn, setScanlines } from "./tty/scanlines.ts";
 import { openNight, setMiss } from "./night/Night.tsx";
 import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
+import { openPreferences } from "./Preferences.tsx";
+import { isLayout, LAYOUTS } from "../theme/layouts.ts";
 import { openInfobox } from "./Infobox.tsx";
 import { openSimulate } from "./Simulate.tsx";
 import { openBorders } from "./Borders.tsx";
@@ -46,7 +48,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "ballot", "areas", "men
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "simulate", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "simulate", "theme", "layout", "prefs", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -206,6 +208,8 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["resim", t("tty.hResim")],
               ["simulate", t("sim.button")],
               ["theme <id>", t("tty.hTheme")],
+              ["layout <id>", t("prefs.layout")],
+              ["prefs", t("prefs.title")],
               ["dark on|off|auto", t("tty.hDark")],
               ["election <year>|off", t("pe.label")],
               ["advanced on|off", t("iss.advanced")],
@@ -461,6 +465,17 @@ export default function Cli({ app = false }: { app?: boolean }) {
         if (!app) break;
         resimulate();
         return [out(t("view.resimDone"), "ok")];
+      case "prefs":
+        if (!app) break;
+        openPreferences();
+        return [out(t("tty.opened"), "ok")];
+      case "layout": {
+        if (!app) break;
+        const v = (args[0] ?? "").toLowerCase();
+        if (!isLayout(v)) return LAYOUTS.map((x) => out(`  ${pad(x, 16)}${t(`lay.${x}`)}${x === getPrefs().layout ? "  *" : ""}`));
+        setPrefs({ layout: v });
+        return [out(t("cli.set", { name: "layout", value: v }), "ok")];
+      }
       case "theme": {
         if (!app) break;
         const v = (args[0] ?? "").toLowerCase();
@@ -470,7 +485,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
           return [out(t("style.load"), "ok")];
         }
         if (v === "export") {
-          exportStyle(currentTheme());
+          exportStyle(baseTheme());
           return [out(t("style.export"), "ok")];
         }
         const files = customPicks().map((x) => ({ id: x.style!, name: themeName(x) }));

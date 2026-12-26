@@ -1,19 +1,17 @@
-// The masthead's display controls: the settings panel switch, Resimulate, language, theme,
-// dark mode and sounds. Aero shows them on its ribbon's View tab instead; the systems with an app bar
-// or a toolbar show the first three as its buttons and the rest behind its last one.
+// The masthead's controls: the settings panel switch, Resimulate, Set up and Preferences (Preferences.tsx has
+// everything that isn't about the election). Aero has them on its ribbon's View tab instead; the systems with an app
+// bar or a toolbar show the first three as its buttons and Preferences behind its last one.
 import { useEffect, useRef, useState } from "react";
 import { resimulate } from "../state/store.ts";
 import { LANGS, t, type Lang } from "../i18n/core.ts";
-import { setDark, setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
-import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
-import { exportStyle, onStyles, pickStyleFile, removeStyle, setStyleMessage, themeName, useStyleMessage } from "../theme/elabstyle.ts";
-import { canDetectGtk, pickGtkTheme, useSystemGtk } from "../theme/gtk.ts";
+import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
 import { setSound } from "./tty/keys.ts";
 import { setDrawer, togglePanel, useDrawer } from "../state/drawer.ts";
 import { Ico } from "./Ico.tsx";
 import { within } from "./selectPopup.ts";
 import { uiSound, useUiSound } from "./uiSound.ts";
 import { openWizard } from "./Wizard.tsx";
+import { openPreferences, PrefsButton } from "./Preferences.tsx";
 
 /** the families whose commands sit in an app bar or a toolbar (themes-bars.css and each one's own file) */
 const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro", "glass", "aqua", "carbon"]);
@@ -22,8 +20,8 @@ export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light
 /** GNOME's and KDE's own bars keep the app's options in one menu; their commands stay named buttons */
 export const hasMenu = (themeId: string) => /^(adwaita|breeze)(-|$)/.test(themeId);
 
-/** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */
-export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; setup?: boolean }) {
+/** the bar's last button: Preferences, and what the bar has no room for, in a menu of the system's own */
+export function MoreMenu({ setup = false, lang = false }: { setup?: boolean; lang?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -57,11 +55,10 @@ export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; s
               <Ico n="setup" /><span>{t("wiz.open")}</span>
             </button>
           )}
-          <LangPick />
-          <ScriptToggles />
-          <ThemePickSelect />
-          <DarkToggle />
-          {sounds && <SoundToggle />}
+          {lang && <LangPick />}
+          <button type="button" className="omenu-act" onClick={() => (setOpen(false), openPreferences())}>
+            <Ico n="more" /><span>{t("prefs.title")}</span>
+          </button>
         </div>
       )}
     </div>
@@ -75,7 +72,6 @@ export function Display({ part }: { part?: "pane" | "commands" | "tools" | "menu
   const prefs = usePrefs();
   const id = useTheme().id;
   const bar = hasBar(id);
-  const menu = hasMenu(id);
   const drawer = useDrawer();
   const shown = drawer ?? prefs.panel;
   const [done, setDone] = useState(false);
@@ -109,18 +105,9 @@ export function Display({ part }: { part?: "pane" | "commands" | "tools" | "menu
             <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}><Ico n="setup" /><span className="vb-t">{t("wiz.open")}</span></button>
           </>
         )}
+        {!bar && <PrefsButton />}
         {bar && part !== "pane" && part !== "tools" && <MoreMenu setup />}
       </div>
-      {menu && <MoreMenu />}
-      {!bar && !menu && (
-        <>
-          <LangPick />
-          <ScriptToggles />
-          <ThemePickSelect />
-          <DarkToggle />
-          <SoundToggle />
-        </>
-      )}
     </div>
   );
 }
@@ -171,20 +158,6 @@ export function SoundToggle() {
     </label>
   );
 }
-
-/** Dark mode: on or off by hand, for themes that come in both */
-export function DarkToggle() {
-  const prefs = usePrefs();
-  const th = useTheme();
-  const can = hasDarkMode(prefs.theme);
-  return (
-    <label className={`dark-toggle${can ? "" : " off"}`} title={can ? undefined : t("disp.darkNone")}>
-      <input type="checkbox" role="switch" checked={th.dark} disabled={!can} onChange={(e) => setDark(e.target.checked)} />
-      <span>{t("disp.dark")}</span>
-    </label>
-  );
-}
-
 
 /** the language picker; `bare` drops its visible label (a ribbon group names it) */
 export function LangPick({ bare = false }: { bare?: boolean }) {
@@ -238,71 +211,4 @@ export function ScriptToggles() {
     );
   }
   return null;
-}
-
-/** the theme picker; `bare` drops its visible label */
-export function ThemePickSelect({ bare = false }: { bare?: boolean }) {
-  const prefs = usePrefs();
-  const th = useTheme();
-  const msg = useStyleMessage();
-  const [, bump] = useState(0);
-  useEffect(() => onStyles(() => bump((n) => n + 1)), []);
-  const files = customPicks();
-  const pick = (v: string) => {
-    if (v === "__load") void pickStyleFile((p) => setPrefs({ theme: p })).then((m) => m && setStyleMessage(m));
-    else if (v === "__gtk") void useSystemGtk((p) => setPrefs({ theme: p }), (id) => setPrefs({ theme: id })).then(setStyleMessage);
-    else if (v === "__gtkdir" || v === "__gtkcss") void pickGtkTheme((p) => setPrefs({ theme: p }), v === "__gtkdir").then((m) => m && setStyleMessage(m));
-    else if (v === "__export") exportStyle(th);
-    else if (v === "__remove") {
-      const name = themeName(th);
-      removeStyle(prefs.theme);
-      setPrefs({ theme: "auto" });
-      setStyleMessage(t("style.removed", { name }));
-    } else setPrefs({ theme: v as ThemePick });
-  };
-  const sel = (
-    <select value={prefs.theme} aria-label={bare ? t("disp.theme") : undefined} onChange={(e) => pick(e.target.value)}>
-      {THEME_PICKS.map((x) => (
-        <option key={x.id} value={x.id}>
-          {t(x.label)}
-        </option>
-      ))}
-      {files.length > 0 && (
-        <optgroup label={t("style.group")}>
-          {files.map((x) => (
-            <option key={x.style} value={x.style}>
-              {themeName(x)}
-            </option>
-          ))}
-        </optgroup>
-      )}
-      <optgroup label={t("style.file")}>
-        <option value="__load">{t("style.load")}</option>
-        <option value="__export">{t("style.export")}</option>
-        {prefs.theme.startsWith("style:") && <option value="__remove">{t("style.remove")}</option>}
-      </optgroup>
-      <optgroup label={t("style.gtkGroup")}>
-        <option value="__gtk">{canDetectGtk() ? t("style.gtk") : t("style.gtkNoDetect")}</option>
-        <option value="__gtkdir">{t("style.gtkFolder")}</option>
-        <option value="__gtkcss">{t("style.gtkCss")}</option>
-      </optgroup>
-    </select>
-  );
-  const note = msg ? (
-    <span className="style-msg" role="status">
-      {msg}
-    </span>
-  ) : null;
-  return bare ? (
-    <>
-      {sel}
-      {note}
-    </>
-  ) : (
-    <label>
-      <span>{t("disp.theme")}</span>
-      {sel}
-      {note}
-    </label>
-  );
 }

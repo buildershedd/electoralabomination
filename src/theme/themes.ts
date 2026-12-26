@@ -23,6 +23,8 @@ export interface Theme {
   cond: string;
   /** base text size in px */
   size: number;
+  /** the layout in use when it isn't the theme's own (layouts.ts) */
+  layout?: import("./layouts.ts").LayoutId;
   /** how the settings are laid out */
   ballot: "stack" | "tabs" | "accordion" | "cli" | "ribbon";
   /** what clicking a state or district does: zoom the map in place, or open its own page with an entrance */
@@ -145,6 +147,8 @@ export function applyTheme(th: Theme) {
   else delete root.dataset.kin;
   if (th.kit) root.dataset.kit = "";
   else delete root.dataset.kit;
+  if (th.layout) root.dataset.layout = th.layout;
+  else delete root.dataset.layout;
   root.dataset.mode = th.dark ? "dark" : "light";
   // a theme file's own stylesheet, scoped to :root[data-style=…] when it was loaded
   if (th.style) root.dataset.style = th.style.slice(6);

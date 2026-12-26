@@ -169,7 +169,7 @@ function CandidateEditor({ party, role, c, onChange, list }: { party: PartyDef; 
               }}
             />
           </label>
-          <PasteImage onFile={(f) => void take(f)} label={t(role === "lead" ? "ld.leader" : role === "pres" ? "tk.pres" : "tk.vp")} />
+          <PasteImage onFile={(f) => void take(f)} label={t(role === "lead" ? "ld.leader" : role === "pres" ? "tk.pres" : "tk.vp")} search={c.name.trim() || `${party.name} ${t(role === "lead" ? "ld.leader" : role === "pres" ? "tk.pres" : "tk.vp")}`} />
           {pics[key] && (
             <button type="button" className="chip" onClick={() => setPicture(key, null)}>
               {t("tk.removePic")}

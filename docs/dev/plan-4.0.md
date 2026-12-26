@@ -34,11 +34,8 @@ winner, and the single transferable vote. The count is shown round by round in t
 
 ## Stage 2: Preferences, layouts and the new look
 
-- **Preferences** takes theme, dark mode, layout, language, sounds, effects and theme files. Election settings stay out.
-  Layout is saved in the browser, not in a scenario or link. `.elabstyle` files keep their own layout as "Theme's custom".
-- **Layouts** are separate from themes. Today a theme's layout is spread over switches in `App.tsx` and the stylesheets, so
-  the page's parts have to become slots that a layout arranges. That comes first; the five layouts follow.
-- 26 themes by 5 layouts by phone and computer is 260 pages: check them with a script that takes and compares pictures.
+- **Preferences** and four layouts (Ribbon, Classic, Mac, Ballot) are built; see `docs/dev/themes.md`.
+- **Neo** is the sixth layout: Election night's own, and any theme can use it. Election night can use the others too.
 - **Election night theme**: new from nothing, with a direction agreed with the owner before it is built. It replaces
   Ballot as the website's first look.
 

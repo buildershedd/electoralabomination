@@ -56,6 +56,9 @@ With the Electoral College picked, each party gets a ticket:
 The headline, the candidate cards, the infobox and the election-night broadcast use the ticket
 names and pictures.
 
+To add a picture from the web, press **Search Google** beside **Paste image**. It opens Google Images for that candidate or
+party. Copy the picture you want, then press **Paste image**. Many pictures belong to someone: check before you share one.
+
 ## The government
 
 When nobody has a majority in the House, the app works out who governs: the largest party looks for the nearest partners
