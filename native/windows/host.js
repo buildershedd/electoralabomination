@@ -1,0 +1,70 @@
+// Runs the engine (core.js, the bridge the Mac and Linux apps use) for the Windows window, over its stdin and
+// stdout: a line in is [name, ...args], a line out is [result] or [null, error]. Node 13.14, which runs on Windows 7.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const data = path.join(__dirname, "data");
+const store = path.join(process.env.APPDATA || process.env.HOME || ".", "Electoral Abomination");
+try { fs.mkdirSync(store, { recursive: true }); } catch (e) { /* it's there */ }
+const file = (folder, name) => (name.includes("..") ? null : path.join(folder, name));
+const read = (f) => { try { return f && fs.readFileSync(f, "utf8"); } catch (e) { return null; } };
+const kept = (key) => path.join(store, key.replace(/[^A-Za-z0-9_-]/g, "_"));
+global.__native = {
+  read: (p) => read(file(data, p)),
+  get: (k) => read(kept(k)),
+  set: (k, v) => { try { v === null ? fs.unlinkSync(kept(k)) : fs.writeFileSync(kept(k), v); } catch (e) { /* not there */ } },
+  log: () => {},
+};
+// stdout is the protocol's, and nothing here ever waits on a timer
+const quiet = () => {};
+global.console = { log: quiet, warn: quiet, error: quiet, info: quiet, debug: quiet };
+global.setTimeout = () => 0;
+global.clearTimeout = quiet;
+require("./core.js");
+
+function send(value) {
+  const bytes = Buffer.from(JSON.stringify(value) + "\n");
+  for (let at = 0; at < bytes.length; ) {
+    try { at += fs.writeSync(1, bytes, at); } catch (e) { if (e.code !== "EAGAIN") throw e; }
+  }
+}
+const scenario = path.join(store, "scenario.json");
+function call(line) {
+  try {
+    const [name, ...args] = JSON.parse(line);
+    if (name === "init") {
+      EA.initNative(args[0]);
+      const saved = read(scenario);
+      if (saved) EA.loadScenario(saved);
+      return send([""]);
+    }
+    if (name === "save") {
+      fs.writeFileSync(scenario, EA.scenario());
+      return send([""]);
+    }
+    const r = EA[name](...args);
+    send([r === undefined || r === null ? "" : r]);
+  } catch (e) {
+    send([null, String((e && e.message) || e)]);
+  }
+}
+const chunk = Buffer.alloc(65536);
+let waiting = [];
+for (;;) {
+  let n;
+  try { n = fs.readSync(0, chunk, 0, chunk.length, null); } catch (e) {
+    if (e.code === "EAGAIN") continue;
+    break; // the window has gone
+  }
+  if (!n) break;
+  let from = 0;
+  for (let i = 0; i < n; i++) {
+    if (chunk[i] !== 10) continue;
+    waiting.push(Buffer.from(chunk.slice(from, i)));
+    call(Buffer.concat(waiting).toString("utf8"));
+    waiting = [];
+    from = i + 1;
+  }
+  if (from < n) waiting.push(Buffer.from(chunk.slice(from, n)));
+}
