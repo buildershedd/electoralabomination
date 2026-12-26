@@ -520,7 +520,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   // what the results give the map to draw: a run that changes no colour (precincts coming in, a
   // world being counted a few places at a time) leaves the picture as it is
   const colours = useMemo(
-    () => JSON.stringify([run.parties.map((p) => [p.color, p.colorDark]), run.entities.map((e) => [e.id, e.live, e.total, e.plurality, e.plurality < 0 ? e.tiedParties : e.seats[e.plurality], byMargin(th) ? Math.round(leadIn(e).margin * 100) : 0])]),
+    () => JSON.stringify([run.parties.map((p) => [p.color, p.colorDark]), run.entities.map((e) => [e.id, e.live, e.total, e.plurality, e.plurality < 0 ? e.tiedParties : e.seats[e.plurality], e.odds === undefined ? 0 : Math.round(e.odds * 100), byMargin(th) ? Math.round(leadIn(e).margin * 100) : 0])]),
     [run, th],
   );
 

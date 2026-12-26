@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: Preferences in every theme, and Simulate keeps the rules
+
+- Preferences was missing in Metro, Glass, Material, Marshmallow, Holo, Fluent, Aqua and Carbon: a rule meant for the menu's Set up hid every `.omenu-act`. That item is now `.omenu-setup`.
+- Neo and the Ribbon layout had no Resimulate, and Neo on a phone no Set up (both are under its File chip there). Metro's phone Ribbon was black on dark.
+- **Simulate**'s average gives seats out by the scenario's own rules: a state's electors go whole to its leader. `EntityResult.odds` is only for the map's shade; average seats are in Odds and ranges.
+
 ## 2026-12-26 — Claude: the broadcast rebuilt in 3D (4.0, stage 3)
 
 - **`src/ui/night/gl/`** (Three.js, its own chunk): every host, set, map, light and camera is new and made in code; no model files. **`cv/gfx.ts`** replaces `hud.ts` and `cards.ts` (the heart monitor and swingometer box are gone). `cast.tsx` is now `cast.ts`.

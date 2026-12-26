@@ -105,7 +105,8 @@ export function entityFill(r: EntityResult | undefined, parties: PartyDef[], th:
     const cols = r.tiedParties.map((j) => colorOf(parties[j], th.dark));
     return (g: CanvasRenderingContext2D) => stripes(g, cols.length ? cols : ["#999"], 3);
   }
-  const share = r.seats[r.plurality] / r.total;
+  // (in the average of many runs, a place that goes whole to its winner is as pale as it was unsure)
+  const share = Math.min(r.seats[r.plurality] / r.total, r.odds ?? 1);
   if (th.vga) return vgaPair(parties[r.plurality].color)[share >= 0.75 ? 0 : 1];
   // Neo sets its places in an arch by how safe they are, and its map says the same: a whole win by its margin
   if (byMargin(th)) return sureShade(parties[r.plurality], share < 0.999 ? Math.max(0, (share - 0.5) / 0.5) : Math.min(1, leadIn(r).margin / 0.2), th);

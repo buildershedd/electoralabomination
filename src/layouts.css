@@ -140,7 +140,7 @@
     --gap: 20px;
     & .lay-head { padding-block: 10px; }
     & .lay-title h1 { font-size: 19px; }
-    & .lay-cmds { display: flex; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    & .lay-cmds { display: flex; flex-wrap: wrap; max-width: 100%; }
     & .lay-cmds .ib-btn { flex: none; min-height: 40px; white-space: nowrap; }
     & .lay-cmds .ic { display: none; }
   }
@@ -233,7 +233,8 @@
     & .neo-head { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px 6px; }
     & .neo-head h1 { font-size: 17px; }
     & .neo-set { grid-column: 1 / -1; grid-row: 2; }
-    & .neo-acts .ib-btn:first-child { display: none; }
+    & .neo-acts .ib-btn:not(:last-child) { display: none; }
+    & .neo-cmds { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 100px 0 16px; }
     & .neo-chips { flex-wrap: nowrap; margin-inline: -14px; padding-inline: 14px; overflow-x: auto; scrollbar-width: none; }
     & .neo-chips button { flex: none; min-height: 42px; }
     & .neo-pop, & .neo-pop.wide { position: fixed; inset: auto 0 0; top: auto; width: auto; max-height: 78dvh; padding-bottom: env(safe-area-inset-bottom); border-width: 1px 0 0; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5); }
@@ -279,6 +280,8 @@
 /* Windows 8 has its settings black on white, wherever they are */
 :root[data-layout][data-theme="metro"][data-mode][data-family] .lay :is(.lay-side, .lay-cards) { background: #fff !important; color: #000; }
 :root[data-layout][data-theme="metro"][data-mode][data-family] .lay .lay-cards { padding-bottom: 24px; }
+:root[data-layout][data-theme="metro"][data-mode][data-family] .lay.lay-ribbon.small .ballot.mode-ribbon { background: #fff; color: #000; }
+:root[data-layout][data-theme="metro"][data-mode][data-family] .lay.lay-ribbon .rib-more { background: #fff !important; color: #000 !important; }
 
 /* Preferences, a page of its own, laid out as a settings panel: categories down the side, rows in groups with the
    control at the end of each (ui/Preferences.tsx) */

@@ -47,6 +47,8 @@ interface Place {
   sumSeats: Float64Array;
   sumShares: Float64Array;
   dWins: Int32Array;
+  /** runs each party carried the whole place in */
+  wWins: Int32Array;
   dShares: Float64Array;
 }
 
@@ -147,7 +149,7 @@ export class OddsRunner {
         id: e.id, region: REGION[e.id] ?? (several ? isoOf(e.id) : e.id), sh, ds, nd, list, areas: areas?.map((a) => a.seats.reduce((x, y) => x + y, 0)) ?? null, areaSeats: new Float64Array(areas ? nd * P : 0), cast: e.cast ?? 1, total: e.total,
         z: Math.max(-2, Math.min(2, (sh[A] - sh[B] - lean) / 0.2)),
         wta: s.system === "pr" || areas ? 0 : s.chamber === "senate" ? (mixed ? 1 : e.total) : Math.max(0, e.total - nd - list),
-        sumSeats: new Float64Array(P), sumShares: new Float64Array(P), dWins: new Int32Array(nd * P), dShares: new Float64Array(nd * P),
+        sumSeats: new Float64Array(P), sumShares: new Float64Array(P), dWins: new Int32Array(nd * P), wWins: new Int32Array(P), dShares: new Float64Array(nd * P),
       };
     });
     // the list rule that comes nearest the scenario's own count, and what it still misses
@@ -203,7 +205,10 @@ export class OddsRunner {
       let sum = 0;
       for (let j = 0; j < P; j++) sum += cur[j];
       const own = cur.map((v) => v / (sum || 1));
-      if (keep) for (let j = 0; j < P; j++) p.sumShares[j] += own[j];
+      if (keep) {
+        p.wWins[w]++;
+        for (let j = 0; j < P; j++) p.sumShares[j] += own[j];
+      }
       for (let j = 0; j < P; j++) votes[j] += own[j] * p.cast;
       castAll += p.cast;
       if (margins) {
@@ -322,20 +327,36 @@ export class OddsRunner {
     }
   }
 
-  /** The average of the runs as a result the page can show: average seats and votes, and each district with the party that won it most often. */
+  /**
+   * The average of the runs as a result the page can show. Votes are averaged; seats are given out by the scenario's
+   * own rules, so whatever goes whole to one winner (a state's electors, a district) still does: to the party ahead
+   * in the average, or the one that won the district most often. Only list seats are averaged.
+   */
   average(): RunResult {
     const { P, run, done } = this;
     const n = done || 1;
     const at = new Map(this.places.map((p) => [p.id, p]));
     const national = this.rule === "add-all" || this.rule === "fill-all";
+    const lists = this.places.some((p) => p.list > 0 || p.areas);
     const entities = run.entities.map((e) => {
       const p = at.get(e.id);
       if (!p) return e;
+      let lead = 0;
+      for (let j = 1; j < P; j++) if (this.s.ballot ? p.wWins[j] > p.wWins[lead] : p.sumShares[j] > p.sumShares[lead]) lead = j;
       const shares = Array.from(p.sumShares, (v) => (v / n) * 100);
       // seats shared out nationwide belong to no place in particular: these keep the scenario's own
-      const seats = national ? e.seats : whole(Array.from(p.sumSeats, (v) => v / n), e.total);
+      const own = new Array<number>(P).fill(0);
+      own[lead] += p.wta;
+      if (!p.areas) for (let k = 0; k < p.nd; k++) {
+        let w = 0;
+        for (let j = 1; j < P; j++) if (p.dWins[k * P + j] > p.dWins[k * P + w]) w = j;
+        own[w]++;
+      }
+      const seats = national ? e.seats : p.list || p.areas ? whole(Array.from(p.sumSeats, (v) => v / n), e.total) : own;
       const top = Math.max(...seats);
       const tied = seats.flatMap((v, j) => (v === top ? [j] : []));
+      const next = Math.max(...shares.map((v, j) => (j === lead ? 0 : v)));
+      const whose = p.wta > 0 ? { odds: p.wWins[lead] / n, ...(this.s.ballot ? { race: { winner: lead, margin: Math.max(0, shares[lead] - next) / 100 } } : {}) } : {};
       const areas = p.areas && e.areas?.map((a, k): Area => ({ ...a, seats: whole(Array.from(p.areaSeats.subarray(k * P, k * P + P), (v) => v / n), p.areas![k]) }));
       const districts = areas && e.districts ? seatAreas(e.districts, areas) : e.districts?.map((d, k) => {
         if (k >= p.nd) return d;
@@ -345,10 +366,13 @@ export class OddsRunner {
         const next = Math.max(...sh.map((v, j) => (j === w ? 0 : v)));
         return { ...d, shares: d.shares.length ? sh : d.shares, winner: w, margin: Math.max(0, sh[w] - next), odds: p.dWins[k * P + w] / n, votes: undefined };
       });
-      return { ...e, seats, shares, listSeats: null, overhang: 0, uncovered: undefined, counted: undefined, race: undefined, ...(areas ? { areas } : {}), districts: districts ?? null, plurality: tied.length === 1 ? tied[0] : -1, tiedParties: tied.length > 1 ? tied : [] };
+      return { ...e, seats, shares, listSeats: null, overhang: 0, uncovered: undefined, counted: undefined, race: undefined, ...whose, ...(areas ? { areas } : {}), districts: districts ?? null, plurality: tied.length === 1 ? tied[0] : -1, tiedParties: tied.length > 1 ? tied : [] };
     });
     const o = this.result();
-    return { ...run, entities, totals: whole(o.seats.map((s) => s.mean), run.totalSeats), votes: o.votes.map((v) => v.mean), counted: undefined };
+    // (the totals are what the map adds up to; the average number of seats is in the window of odds)
+    const sum = Array.from({ length: P }, (_, j) => entities.reduce((a, e) => a + (e.seats[j] ?? 0), 0));
+    const totals = lists || sum.reduce((a, b) => a + b, 0) !== run.totalSeats ? whole(o.seats.map((s) => s.mean), run.totalSeats) : sum;
+    return { ...run, entities, totals, votes: o.votes.map((v) => v.mean), counted: undefined };
   }
 
   result(): Odds {

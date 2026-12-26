@@ -7,7 +7,7 @@ import { leadIn, oneWinner } from "../engine/ballots.ts";
 import { decadeOf } from "../data/decades.ts";
 import { regionOf } from "../data/regions.ts";
 import { placeShort, shownName, t, type Key } from "../i18n/core.ts";
-import { select, useApp } from "../state/store.ts";
+import { select, useApp, resimulate } from "../state/store.ts";
 import { useTheme } from "../state/prefs.ts";
 import type { Theme } from "../theme/themes.ts";
 import { RunCtx } from "./context.ts";
@@ -301,6 +301,13 @@ function Chips({ small }: { small: boolean }) {
       {open && now && (
         <div className={`neo-pop${["parties", "voters", people].includes(open.id) ? " wide" : ""}`} role="dialog" aria-label={now[1]} style={small ? undefined : ({ "--x": `${open.x}px` } as CSSProperties)}>
           {small && <button type="button" className="ib-btn neo-shut" onClick={() => setOpen(null)}>{t("ib.close")}</button>}
+          {/* a phone's header has no room for these two */}
+          {small && open.id === "foot" && (
+            <div className="neo-cmds">
+              <button type="button" className="ib-btn" title={t("view.resimTitle")} onClick={resimulate}><Ico n="resim" />{t("view.resim")}</button>
+              <button type="button" className="ib-btn" onClick={() => (setOpen(null), openWizard())}><Ico n="setup" />{t("wiz.open")}</button>
+            </div>
+          )}
           <Ballot mode="tabs" only={now[2]} />
         </div>
       )}
@@ -340,6 +347,7 @@ export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
         <div className="lay-title"><Logo size={small ? 34 : 38} /><h1>{t("app.title")}</h1></div>
         <Chips small={small} />
         <div className="neo-acts">
+          <button type="button" className="ib-btn" title={t("view.resimTitle")} onClick={resimulate}><Ico n="resim" />{t("view.resim")}</button>
           <button type="button" className="ib-btn" onClick={openWizard}><Ico n="setup" />{t("wiz.open")}</button>
           <PrefsButton className="ib-btn" />
         </div>

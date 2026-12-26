@@ -51,7 +51,7 @@ export function MoreMenu({ setup = false, lang = false }: { setup?: boolean; lan
         <div className="omenu-pop" role="dialog" aria-label={t("ms.options")}>
           {/* an action the bar has no room for goes in its menu, as Android does it */}
           {setup && (
-            <button type="button" className="omenu-act" onClick={() => (setOpen(false), openWizard())}>
+            <button type="button" className="omenu-act omenu-setup" onClick={() => (setOpen(false), openWizard())}>
               <Ico n="setup" /><span>{t("wiz.open")}</span>
             </button>
           )}

@@ -63,14 +63,29 @@ test("the average on the page: whole seats that add up, and the odds in each dis
       for (const d of e.districts ?? []) if (d.odds !== undefined) assert.ok(d.odds > 0 && d.odds <= 1 && d.margin >= 0, `${name} ${e.id}`);
     });
   }
-  // a state that could go either way keeps seats for both; a safe one doesn't
+  // winner take all stays that way: a state's electors all go to one party, however close it was
   const s: Settings = { ...D, chamber: "president", system: "wta", splitMeNe: false };
   const run = sim.run(s);
   const o = new OddsRunner(run, s);
   while (!o.step(1000));
-  const at = (id: string) => o.average().entities.find((e) => e.id === id)!.seats.filter((v) => v > 0).length;
-  assert.equal(at("PA"), 2);
-  assert.equal(at("CA"), 1);
+  const a = o.average();
+  for (const e of a.entities) assert.equal(e.seats.filter((v) => v > 0).length, e.total ? 1 : 0, e.id);
+  a.totals.forEach((v, j) => assert.equal(v, a.entities.reduce((x, e) => x + e.seats[j], 0)));
+  // and the map can tell which could have gone either way
+  const at = (id: string) => a.entities.find((e) => e.id === id)!.odds!;
+  assert.ok(at("PA") < 0.95 && at("CA") > 0.99);
+});
+
+test("the average keeps to the rules in districts and with other ballots", () => {
+  for (const s of [{ ...D, chamber: "house", system: "fptp" }, { ...D, chamber: "senate", system: "fptp" }, { ...D, chamber: "president", system: "wta", ballot: "rank" }, { ...D, chamber: "president", system: "wta", splitMeNe: true }] as Settings[]) {
+    const run = sim.run(s);
+    const o = new OddsRunner(run, s, { runs: 100 });
+    while (!o.step(1000));
+    const a = o.average();
+    a.totals.forEach((v, j) => assert.equal(v, a.entities.reduce((x, e) => x + e.seats[j], 0), s.chamber));
+    for (const e of a.entities) if (e.districts && s.chamber === "house") e.seats.forEach((v, j) => assert.equal(v, e.districts!.filter((d) => d.winner === j).length, e.id));
+    if (s.chamber === "senate") for (const e of a.entities) assert.ok(e.seats.filter((v) => v > 0).length <= 1, e.id);
+  }
 });
 
 test("the same seed gives the same odds", () => {

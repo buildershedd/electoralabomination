@@ -242,6 +242,8 @@ export interface EntityResult {
   uncovered?: number;
   /** a race with one winner decided by more than first choices: who won the place, and by how much at the end (fraction) */
   race?: { winner: number; margin: number };
+  /** the average of many runs (odds.ts): the share of them its leader carried the place in */
+  odds?: number;
   /** index of the party with the most seats, -1 if tied/none */
   plurality: number;
   tiedParties: number[];

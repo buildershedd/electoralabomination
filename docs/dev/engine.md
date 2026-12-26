@@ -126,8 +126,9 @@ keeping districts contiguous and balanced) and `floodUnits` (the Fill tool). `bo
 the same rules, so 1,000 runs take well under a second. Each run draws its own national miss, "lopsided", regional, state and
 district errors (sizes as in `night.ts`). With no miss it must give the scenario's own result in every system
 (`test-ea/odds.test.ts`); where a country's list rules are finer than the ones here (Japan's blocks), the difference is
-added back to the totals. `average()` is the result the page shows: a `RunResult` with average seats and votes, and
-`DistrictResult.odds` for the shade of a district. Lists shared out nationwide belong to no place, so places keep their own
+added back to the totals. `average()` is the result the page shows: a `RunResult` with average votes and seats by the
+scenario's own rules (a state's electors all go to its leader, a district to its likeliest winner; only list seats are
+averaged), and `odds` on places and districts for their shade. Lists shared out nationwide belong to no place, so places keep their own
 seats there. `src/ui/Simulate.tsx` puts it in `RunCtx`, with the scenario's own result as `sim.actual`.
 
 ## The government

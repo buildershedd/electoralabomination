@@ -106,7 +106,10 @@
 :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .drawer .ballot { position: static; box-sizing: border-box; width: 100%; max-height: none; margin: 0; border-radius: 0; background: none; box-shadow: none; }
 :root.drawer-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .drawer.on :is(.drawer-scrim, .drawer-box) { animation: none; } .drawer-box { transition: none; } }
-:root[data-kit] .omenu .omenu-pop .omenu-act { display: none; }
+:root[data-kit] .omenu .omenu-pop .omenu-act { display: flex; box-sizing: border-box; width: 100%; align-items: center; justify-content: flex-start; gap: 10px; min-height: 36px; margin: 0; padding: 6px 8px; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; text-align: start; text-transform: none; cursor: pointer; }
+:root[data-kit] .omenu .omenu-pop .omenu-act:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+/* (Set up is in the menu only where the bar has no room for it) */
+:root[data-kit] .omenu .omenu-pop .omenu-setup { display: none; }
 @media (max-width: 520px) {
   :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .display.bar .view-btns .setup-btn { display: none; }
   :root:is([data-family="material"], [data-kin="android"])[data-theme][data-kit] .omenu .omenu-pop .omenu-act { --ic: 24px; display: flex; align-items: center; justify-content: flex-start; gap: 16px; min-height: 48px; padding: 0 4px; border: 0; background: none; box-shadow: none; color: var(--md-on-surface); font: 400 16px/24px var(--font); text-transform: none; }

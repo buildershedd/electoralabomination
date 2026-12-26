@@ -108,6 +108,7 @@ function RibbonLayout({ p, small }: { p: Parts; small: boolean }) {
         <div className="lay-cmds">
           <button type="button" className="ib-btn" onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile)}>{t("ms.save")}</button>
           <button type="button" className="ib-btn" disabled={!canUndo} onClick={undo}>{t("foot.undo")}</button>
+          <button type="button" className="ib-btn" title={t("view.resimTitle")} onClick={resimulate}><Ico n="resim" />{t("view.resim")}</button>
           <button type="button" className="ib-btn" onClick={openWizard}><Ico n="setup" />{t("wiz.open")}</button>
           <PrefsButton className="ib-btn" />
         </div>
