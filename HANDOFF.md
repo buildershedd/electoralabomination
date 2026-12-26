@@ -3,10 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
-## 2026-12-26 — Claude: PRODUCT.md
+## 2026-12-26 — Claude: PRODUCT.md and DESIGN.md
 
 - New `PRODUCT.md`: who the app is for (election hobbyists), what design work must protect, and the accessibility target (WCAG AA in Ballot and High contrast; themes that copy a system are exempt). The owner answered those three, confirmed the five principles, and said phones and computers count equally; the rest is from the docs. It is for the owner's design tool, Impeccable, and useful to read before interface work.
-- `DESIGN.md` is out of date (it still rejects a theme switcher) and wasn't changed. No app code changed, so the tests weren't run.
+- `DESIGN.md` describes the app as it is now: Ballot, its night version, and what every theme shares. It had still rejected a theme switcher. Values are from `builtin.ts` and `ballot.css`, checked against the running page at 1440 and 390px.
+- **Found, not fixed**: on the dev server (`npm run dev`) the map stays blank. `WorldCanvas.tsx` cancels its waiting frame on clean-up but leaves `frame.current` set, and StrictMode runs that clean-up once at the start, so nothing is drawn again. Setting `frame.current = 0` there fixed it when tried in the browser. Built versions don't run the clean-up twice.
+- No app code changed, so the tests weren't run.
 
 ## 2026-12-25 — Grok: 3.8.1_3 packaged
 
