@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Electoral Abomination
+Comment=Elections under different rules
+Exec=electoral-abomination-gtk
+Icon=electoral-abomination
+Terminal=false
+Categories=Education;Simulation;

@@ -1,33 +1,44 @@
 #!/bin/sh
-# Builds everything and packs it as a .deb in build/: the three fronts, the engine and its data.
+# Builds everything and packs it as one AppImage in build/: the three fronts, their libraries, the engine and its data.
+# The packing tools are downloaded into build/tools the first time.
 set -eu
 cd "$(dirname "$0")"
 ./build-resources.sh
 make
 version=$(node -p "require('../../package.json').version")
-arch=$(dpkg --print-architecture)
-root=$PWD/build/deb
-rm -rf "$root"
-make install DESTDIR="$root" PREFIX=/usr
-mkdir -p "$root/DEBIAN"
-# the libraries the programs link to, as Debian names their packages
-work=$(mktemp -d)
-mkdir "$work/debian"
-printf 'Source: electoral-abomination\n' > "$work/debian/control"
-depends=$(cd "$work" && dpkg-shlibdeps -O "$root"/usr/bin/* | sed -n 's/^shlibs:Depends=//p')
-rm -rf "$work"
-cat > "$root/DEBIAN/control" <<EOF
-Package: electoral-abomination
-Version: $version
-Architecture: $arch
-Maintainer: buildershedd <noreply@users.noreply.github.com>
-Section: education
-Priority: optional
-Installed-Size: $(du -sk "$root/usr" | cut -f1)
-Depends: $depends
-Homepage: https://github.com/buildershedd/electoralabomination
-Description: elections under different rules
- Rebuild the United States or another country under different electoral rules
- and see who would win. GTK 4, Qt 6 and terminal programs, one engine.
-EOF
-dpkg-deb --root-owner-group --build "$root" "build/electoral-abomination_${version}_$arch.deb"
+arch=$(uname -m)
+tools=$PWD/build/tools
+app=$PWD/build/AppDir
+
+mkdir -p "$tools"
+fetch() { [ -x "$tools/${1##*/}" ] || { curl -fsSL -o "$tools/${1##*/}" "$1" && chmod +x "$tools/${1##*/}"; }; }
+gh=https://github.com
+fetch $gh/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-$arch.AppImage
+fetch $gh/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-$arch.AppImage
+fetch https://raw.githubusercontent.com/linuxdeploy/linuxdeploy-plugin-gtk/master/linuxdeploy-plugin-gtk.sh
+
+rm -rf "$app"
+make install DESTDIR="$app" PREFIX=/usr
+# one entry in the menu, for the one file
+rm "$app"/usr/share/applications/*.desktop
+
+export APPIMAGE_EXTRACT_AND_RUN=1 # the tools are AppImages too, and need no FUSE this way
+export NO_STRIP=1                 # their bundled strip can't read newer libraries
+export QMAKE="${QMAKE:-qmake6}" DEPLOY_GTK_VERSION=4
+export EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqwayland-egl.so"
+export EXTRA_QT_PLUGINS="wayland-shell-integration;wayland-decoration-client;wayland-graphics-integration-client"
+export LINUXDEPLOY="$tools/linuxdeploy-$arch.AppImage"
+"$LINUXDEPLOY" --appdir "$app" --plugin gtk --plugin qt \
+  --executable "$app/usr/bin/electoral-abomination-gtk" \
+  --executable "$app/usr/bin/electoral-abomination-qt" \
+  --executable "$app/usr/bin/electoral-abomination-tty" \
+  --desktop-file electoral-abomination.desktop \
+  --icon-file "$app/usr/share/icons/hicolor/scalable/apps/electoral-abomination.svg" \
+  --custom-apprun AppRun
+# the GTK plugin forces X11 and Adwaita on; GTK picks both well enough itself
+sed -i '/^export GDK_BACKEND=/d; /^export GTK_THEME=/d' "$app/apprun-hooks/linuxdeploy-plugin-gtk.sh"
+# nothing here plays video, and GTK's module for it would bring GStreamer along
+rm -rf "$app"/usr/lib/gtk-4.0/4.0.0/media "$app"/usr/lib/libgst*
+# Qt wants it, the usual list leaves it to the system, and not every desktop has it
+cp -L "$(ldconfig -p | awk '/libOpenGL.so.0 / { print $NF; exit }')" "$app/usr/lib/"
+LDAI_OUTPUT="$PWD/build/Electoral_Abomination-$version-$arch.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage

@@ -1,0 +1,15 @@
+#!/bin/sh
+# One AppImage, three fronts: --gtk, --qt or --tty. Left to itself it takes Qt on KDE and LXQt, GTK on other
+# desktops, and the terminal where there's no display.
+here=${APPDIR:-$(dirname "$(readlink -f "$0")")}
+front=
+case ${1-} in
+  --gtk | --qt | --tty) front=${1#--}; shift ;;
+  --print | --set | --page) front=tty ;;
+esac
+if [ -z "$front" ]; then
+  if [ -z "${DISPLAY-}${WAYLAND_DISPLAY-}" ]; then front=tty
+  else case ${XDG_CURRENT_DESKTOP-} in *KDE* | *LXQt*) front=qt ;; *) front=gtk ;; esac
+  fi
+fi
+exec "$here/usr/bin/electoral-abomination-$front" "$@"

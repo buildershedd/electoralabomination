@@ -47,10 +47,15 @@ was: whether it goes is still open.
 ## Package
 
 ```
-./package.sh    # build/electoral-abomination_<version>_<arch>.deb
+./package.sh    # build/Electoral_Abomination-<version>-<arch>.AppImage
 ```
 
-Built on Ubuntu 24.04, so it wants that release's libraries or newer. No Flatpak yet.
+One file with all three fronts and their libraries. It opens Qt on KDE and LXQt, GTK on other desktops and the
+terminal program where there's no display; `--gtk`, `--qt` or `--tty` as the first argument chooses. The first run
+downloads linuxdeploy into `build/tools`.
+
+Built on Ubuntu 24.04, so it wants a system with glibc 2.39 or newer. Graphics libraries and fonts are the
+system's own, as usual for AppImages. No Flatpak.
 
 ## Parts
 
