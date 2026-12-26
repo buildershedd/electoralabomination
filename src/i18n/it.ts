@@ -1023,6 +1023,7 @@ export const it: Catalog = {
   "tpl.weimar": "Germania di Weimar (1928–1932)",
   "tpl.es26": "Spagna (2026)",
   "tpl.ca": "Canada (2025)",
+  "tpl.fr": "Francia (2024)",
   "tpl.it24": "Italia (1924)",
   "tpl.blank": "Lista vuota",
   "ib.button": "Crea infobox",

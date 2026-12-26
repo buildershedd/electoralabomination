@@ -1305,7 +1305,7 @@ export class Simulator {
       const { v, ...sh } = vote.places?.[e.id] ?? { v: Math.round((vote.votes * e.pop) / Math.max(1, pop)) };
       return { ...e, votes: v, ...(vote.places?.[e.id] ? { real: sh } : home.size === 1 ? { real: vote.national } : {}) };
     });
-    const w = this.makeWorld(mine, seats, t.parties, { left: t.heirs.D, right: t.heirs.R, abroad: { home, national: vote.national, held: tier === "local" ? { system: "fptp", threshold: 0 } : { system: t.sys?.system ?? real.home, threshold: t.sys?.threshold ?? real.threshold } } });
+    const w = this.makeWorld(mine, seats, t.parties, { left: t.heirs.D, right: t.heirs.R, abroad: { home, national: vote.national, held: tier === "local" ? { system: "fptp", threshold: 0 } : { system: t.sys?.system ?? real.home, threshold: t.sys?.threshold ?? real.threshold, ballot: t.sys?.ballot } } });
     w.model.splitVote = !!real.local;
     return w;
   }

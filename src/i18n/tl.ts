@@ -1011,6 +1011,7 @@ export const tl: Catalog = {
   "tpl.weimar": "Weimar Germany (1928–1932)",
   "tpl.es26": "Espanya (2026)",
   "tpl.ca": "Canada (2025)",
+  "tpl.fr": "Pransiya (2024)",
   "tpl.it24": "Italya (1924)",
   "tpl.blank": "Blangkong Listahan",
   "ib.button": "Gumawa ng infobox",

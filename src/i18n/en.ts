@@ -1066,6 +1066,7 @@ export const en = {
   "tpl.weimar": "Weimar Germany (1928–1932)",
   "tpl.es26": "Spain (2026)",
   "tpl.ca": "Canada (2025)",
+  "tpl.fr": "France (2024)",
   "tpl.it24": "Italy (1924)",
   "tpl.blank": "Blank Slate",
   "ib.button": "Create infobox",

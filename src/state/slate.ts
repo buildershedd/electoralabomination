@@ -35,7 +35,7 @@ export function homeRules(tpl: PartyTemplate): Partial<Settings> {
   return {
     chamber: "house",
     system: y.system,
-    ballot: undefined,
+    ballot: y.ballot,
     threshold: y.threshold,
     ...(y.prFormula ? { prFormula: y.prFormula } : {}),
     houseSize: y.seats,

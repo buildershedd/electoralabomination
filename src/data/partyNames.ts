@@ -589,7 +589,7 @@ const OTHERS = T({
   la: ["Ceteri", "Cet.", "ceteri"], oe: ["Ōþre", "Ōþre", "ōþre"], ko: ["기타", "기타", "기타"], ja: ["その他", "他", "その他"], tl: ["Iba pa", "Iba pa", "ang iba pa"], haw: ["Nā mea ʻē aʻe", "ʻĒ aʻe", "nā mea ʻē aʻe"], zh: ["其他", "其他", "其他"],
   py: ["Qí tā", "Qí tā", "qí tā"], pt: ["Outros", "Outros", "os outros"], nl: ["Overige", "Overig", "de overige"], sco: ["Ithers", "Ith", "ithers"], chr: ["Others", "Oth", "others"], jam: ["Di res", "Res", "di res"], gul: ["De res", "Res", "de res"], aave: ["Others", "Oth", "others"],
 });
-for (const k of ["uk", "de", "kr", "jp", "ru", "il", "wm", "es", "it", "ca"]) TR[`${k}-oth`] = OTHERS;
+for (const k of ["uk", "de", "kr", "jp", "ru", "il", "wm", "es", "it", "ca", "fr"]) TR[`${k}-oth`] = OTHERS;
 TR["uk-sf"] = same("Sinn Féin", "SF", { ru: ["Шинн Фейн", "SF"], he: ["שין פיין", "SF"], ko: ["신 페인", "SF"], ja: ["シン・フェイン党", "SF"], zh: ["新芬党", "SF"], py: ["Xīn fēn dǎng", "SF"] });
 TR["uk-all"] = T({
   es: ["Partido de la Alianza", "Alliance"], de: ["Allianzpartei", "Alliance"], fr: ["Parti de l’Alliance", "Alliance"], it: ["Partito dell’Alleanza", "Alliance"], ru: ["Алья́нс", "Alliance"], he: ["מפלגת הברית", "Alliance"], la: ["Factio Foederis", "Alliance"], oe: ["Geþoftscipe", "Alliance"],

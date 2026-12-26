@@ -29,6 +29,8 @@ export interface PartyTemplate {
     threshold: number;
     prFormula?: PrFormula;
     seats: number;
+    /** how the ballot is marked, where it isn't one vote */
+    ballot?: "tworound";
     /** how many of the seats are constituencies', where there are lists too */
     direct?: number;
     /** lists share out the whole country's vote, not each place's */
@@ -162,6 +164,21 @@ export const TEMPLATES: PartyTemplate[] = [
       P("ca-gpc", "Green Party", "Green", "#3d9b35", [-1, -2, -2.5], [2, 2, 3], { plural: "the Greens" }),
       P("ca-ppc", "People's Party", "PPC", "#4e2a84", [2.25, 2.75, 2.5], [2, 3, 3], { colorDark: "#9a7bd0" }),
       others("ca"),
+    ],
+  },
+  {
+    id: "fr",
+    heirs: { D: "fr-nfp", R: "fr-rn" },
+    iso: "FRA",
+    // the Assembly's 577, in single districts, won in two rounds
+    sys: { system: "fptp", seats: 577, threshold: 0, ballot: "tworound" },
+    parties: [
+      P("fr-nfp", "New Popular Front", "NFP", "#c4185c", [-2.25, -1, -1.75], [3, 2, 2.5], { colorDark: "#e8558f", plural: "the New Popular Front" }),
+      P("fr-ens", "Ensemble", "ENS", "#e8a300", [0.75, -2, -1], [2.5, 3, 2], { colorDark: "#ffc53d" }),
+      P("fr-rn", "National Rally", "RN", "#14336b", [-0.25, 2.5, 2.5], [2, 3, 3], { colorDark: "#6f8fd0", plural: "the National Rally" }),
+      P("fr-lr", "The Republicans and the right", "LR", "#1f7ae0", [1.75, 0.25, 1.5], [3, 2, 2], { plural: "the Republicans" }),
+      P("fr-rec", "Reconquête", "REC", "#4a3020", [1.5, 2.9, 3], [2, 3, 3], { colorDark: "#b8957a" }),
+      others("fr"),
     ],
   },
   {
@@ -309,6 +326,14 @@ export const TEMPLATE_LEADERS: Record<string, Record<string, string>> = {
     "ca-gpc": "Elizabeth May",
     "ca-ppc": "Maxime Bernier",
   },
+  // 30 June 2024; the New Popular Front had no one leader, so its largest party's
+  fr: {
+    "fr-nfp": "Jean-Luc Mélenchon",
+    "fr-ens": "Gabriel Attal",
+    "fr-rn": "Jordan Bardella",
+    "fr-lr": "Laurent Wauquiez",
+    "fr-rec": "Éric Zemmour",
+  },
   // July 1932. The DDP had become the German State Party; Hermann Dietrich chaired it.
   weimar: {
     "wm-spd": "Otto Wels",
@@ -397,6 +422,13 @@ export const NATIVE: Record<string, { lang: string; names: Record<string, [name:
     names: {
       "ca-lpc": ["Parti libéral", "PLC"], "ca-cpc": ["Parti conservateur", "PCC"], "ca-bq": ["Bloc Québécois", "Bloc"],
       "ca-ndp": ["Nouveau Parti démocratique", "NPD"], "ca-gpc": ["Parti Vert", "Vert"], "ca-ppc": ["Parti populaire", "PPC"],
+    },
+  },
+  fr: {
+    lang: "fr",
+    names: {
+      "fr-nfp": ["Nouveau Front populaire", "NFP"], "fr-ens": ["Ensemble", "ENS"], "fr-rn": ["Rassemblement national", "RN"],
+      "fr-lr": ["Les Républicains et la droite", "LR"], "fr-rec": ["Reconquête", "REC"],
     },
   },
   it24: {

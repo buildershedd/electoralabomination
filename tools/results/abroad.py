@@ -141,6 +141,8 @@ out["it24"] = {"home": "pr", "threshold": 0, "votes": 7165502, "national": IN, "
 # Canada has its own script (canada.py): taken in as it left it
 canada = json.load(open(f"{ROOT}/tools/results/ca.json"))
 out["ca"] = canada["election"]
+# and France (france.py)
+out["fr"] = json.load(open(f"{ROOT}/tools/results/fr.json"))
 for k, v in out.items():
     s = sum(v["national"].values()); assert abs(s - 100) < 0.12, (k, s)
 j = lambda x: json.dumps(x, separators=(",", ":"), ensure_ascii=False)

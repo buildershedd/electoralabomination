@@ -1028,6 +1028,7 @@ export const jam: Catalog = {
   "tpl.weimar": "Waimaa Joermani (1928–1932)",
   "tpl.es26": "Spien (2026)",
   "tpl.ca": "Kyanada (2025)",
+  "tpl.fr": "Frans (2024)",
   "tpl.it24": "Itali (1924)",
   "tpl.blank": "Blank Slate",
   "ib.button": "Mek infabox",

@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: France (2024), first step
+
+- France is a template and past election: the official first round by region (`tools/results/france.py`), under two-round voting (`sys.ballot`, and `abroad.held` now carries it so the real shares aren't adjusted again).
+- **The seat totals are far off** (National Rally about 284 of 577; in 2024 about 142): districts are generated, with none of the local variation. Shunning RN in second choices didn't fix it (tried), so the next step is the 558 constituencies on the map's places with each one's own two rounds. France's voting units (2,337) are too coarse to assign, so they need cutting and a map-numbering migration, as Japan's did.
+
 ## 2026-12-26 — Claude: stage 4 starts, Canada
 
 - Canada (2025) is a template and a past election: the official result by province (`tools/results/canada.py`, `ca.json`; `abroad.py` takes it in). Totals check: LPC 169, CPC 144, BQ 22, NDP 7, Green 1.

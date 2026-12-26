@@ -1042,6 +1042,7 @@ export const zh: Catalog = {
   "tpl.weimar": "魏玛德国（1928–1932）",
   "tpl.es26": "西班牙（2026）",
   "tpl.ca": "加拿大 (2025)",
+  "tpl.fr": "法国 (2024)",
   "tpl.it24": "意大利（1924）",
   "tpl.blank": "白板",
   "ib.button": "制作信息框",

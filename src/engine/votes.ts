@@ -156,7 +156,7 @@ export interface ModelOptions {
     /** its national result, % by party */
     national: Record<string, number>;
     /** the voting system it was held under */
-    held: Pick<Settings, "system" | "threshold">;
+    held: Pick<Settings, "system" | "threshold" | "ballot">;
   };
 }
 interface Late {
