@@ -3,11 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the 17 failing platform tests are expected
+
+- None is a fault in the app: the tests in `scripts/` expect the blank starter project, and `.grok` isn't in the repository. `docs/dev/testing.md` lists all 17 and why, so any other failure is new. The tests are unchanged.
+- They stop `npm test` before its second set, under `src/lib/`; run on its own, all 59 pass (the command is in the same place).
+
 ## 2026-12-26 — Claude: the website leaves the app to the browser
 
 - Every visit made the server run the app, fail with `location is not defined` and send an empty page, and the browser logged React error 419 and started over. `src/routes/index.tsx` now draws the app only in the browser, after the visitor's settings are read: the server can't know the theme, the language or a shared link's map.
 - The page the server sends is as empty as it was, and the app appears as soon as before. No errors in the built website or under `npm run dev`.
-- Typecheck and 253 app tests pass. 17 of the platform tests in `npm test` fail with and without this change; some look for `.grok/skills/og`, which isn't in the repository. Not looked into further.
+- Typecheck and 253 app tests pass. 17 of the platform tests in `npm test` fail with and without this change; they are expected (`docs/dev/testing.md`).
 
 ## 2026-12-26 — Claude: the map draws under `npm run dev`
 
