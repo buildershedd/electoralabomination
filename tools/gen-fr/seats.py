@@ -15,6 +15,7 @@ import shapely
 from pyproj import Transformer
 from shapely import STRtree
 from shapely.geometry import Polygon, shape
+from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 BASE = "f43efa1"  # the last commit with the units uncut
@@ -187,6 +188,7 @@ for pid, part in world.items():
         big = max(p.area for p in polys)
         seat = []
         for p in (p for p in polys if p.area >= min(big, 4e-4)):  # no islets
+            p = orient(p, sign=-1.0)  # clockwise outside, as d3 reads a sphere
             rings = []
             for ring in [p.exterior, *(h for h in p.interiors if Polygon(h).area > 4e-4)]:
                 pts = []
