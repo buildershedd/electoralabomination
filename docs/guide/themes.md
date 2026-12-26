@@ -53,6 +53,7 @@ A **layout** is where things stand on the page, and any theme can use any of the
 | Classic | Version 1's: the settings as cards above the results |
 | Mac | A sidebar with the settings, the map, and the results beside it; on a phone, three tabs |
 | Ballot | The settings as a ballot down the side |
+| Command | The Terminal theme's: a status line, a command line down the left that does everything (type `help`), the results beside it and function keys along the foot. The Terminal theme itself keeps its own, with its ASCII map |
 
 ## Dark mode
 

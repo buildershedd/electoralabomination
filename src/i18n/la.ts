@@ -1724,6 +1724,7 @@ export const la: Catalog = {
   "lay.classic": "Classica",
   "lay.mac": "Mac",
   "lay.ballot": "Tabella",
+  "lay.command": "Mandata",
   "nr.hold": "In {state} urnae clausae sunt; iudicare nimis maturum est.",
   "nr.hold.2": "{state} clausit. Nondum iudicamus. Nemo abeat.",
   "nr.hold.3": "In {state} nihil iudicatum. {ev} suffragia electorum ibi iacent.",

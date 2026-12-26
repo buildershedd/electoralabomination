@@ -1709,6 +1709,7 @@ export const tl: Catalog = {
   "lay.classic": "Klasiko",
   "lay.mac": "Mac",
   "lay.ballot": "Balota",
+  "lay.command": "Utos",
   "nr.hold": "Sarado na ang botohan sa {state}, at masyado pang maaga para magdeklara.",
   "nr.hold.2": "Sarado na ang {state}. Wala pang proyeksiyon. Walang aalis.",
   "nr.hold.3": "Wala pang desisyon sa {state}. {ev} boto elektoral, nakatengga lang.",

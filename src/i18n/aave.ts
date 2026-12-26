@@ -1709,6 +1709,7 @@ export const aave: Catalog = {
   "lay.classic": "Classic",
   "lay.mac": "Mac",
   "lay.ballot": "Ballot",
+  "lay.command": "Command",
   "nr.hold": "Polls closed in {state}, and it too early to call.",
   "nr.hold.2": "{state} closed. No projection yet. Don't nobody go nowhere.",
   "nr.hold.3": "No call in {state}. That's {ev} electoral votes just sitting there.",

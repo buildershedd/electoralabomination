@@ -224,3 +224,12 @@
   .mm-show-name { font-size: 14.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .mm-show-map { animation: none; } }
+
+/* the ground isn't one violet: blue light from the top left, crimson from the top right, violet and magenta pooled
+   lower down, and two beams crossing slowly, on the menu and Preferences as on the results */
+:root[data-theme="night"] body { background: radial-gradient(70% 55% at 0% 0%, rgba(47, 70, 255, 0.42), transparent 70%), radial-gradient(65% 55% at 100% 4%, rgba(225, 6, 0, 0.3), transparent 70%), radial-gradient(80% 60% at 82% 100%, rgba(208, 32, 126, 0.34), transparent 72%), radial-gradient(70% 55% at 12% 96%, rgba(122, 61, 242, 0.4), transparent 72%), linear-gradient(165deg, #12004a, #170033 46%, #2a0638) fixed, #170033; }
+:root[data-theme="night"] :is(.mm-show, .pf) { position: relative; isolation: isolate; }
+:root[data-theme="night"] :is(.mm-show, .pf)::before, :root[data-theme="night"] :is(.mm-show, .pf)::after { content: ""; position: fixed; z-index: -1; top: -30vh; width: 70vw; height: 170vh; pointer-events: none; will-change: transform; }
+:root[data-theme="night"] :is(.mm-show, .pf)::before { left: -12vw; background: linear-gradient(100deg, transparent 12%, rgba(47, 70, 255, 0.3) 34%, rgba(47, 70, 255, 0.05) 35%, transparent 52%, rgba(122, 61, 242, 0.2) 66%, transparent 67%); animation: n-beam-l 17s ease-in-out infinite alternate; }
+:root[data-theme="night"] :is(.mm-show, .pf)::after { right: -12vw; background: linear-gradient(80deg, transparent 32%, rgba(208, 32, 126, 0.2) 33%, transparent 48%, rgba(225, 6, 0, 0.05) 65%, rgba(225, 6, 0, 0.26) 66%, transparent 88%); animation: n-beam-r 21s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="night"] :is(.neo, .mm-show, .pf)::before, :root[data-theme="night"] :is(.neo, .mm-show, .pf)::after { animation: none; } }

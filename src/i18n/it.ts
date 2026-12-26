@@ -1721,6 +1721,7 @@ export const it: Catalog = {
   "lay.classic": "Classica",
   "lay.mac": "Mac",
   "lay.ballot": "Scheda",
+  "lay.command": "Comandi",
   "nr.hold": "Urne chiuse in {state}, ed è troppo presto per una proiezione.",
   "nr.hold.2": "{state} ha chiuso. Ancora nessuna proiezione. Nessuno si muova.",
   "nr.hold.3": "Niente per {state}. {ev} voti elettorali, fermi lì.",

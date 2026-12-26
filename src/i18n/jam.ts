@@ -1726,6 +1726,7 @@ export const jam: Catalog = {
   "lay.classic": "Klasik",
   "lay.mac": "Mac",
   "lay.ballot": "Balat",
+  "lay.command": "Komaan",
   "nr.hold": "Di pal dem kluoz inna {state}, an it tu hoerli fi kaal.",
   "nr.hold.2": "{state} kluoz. No projekshan yet. Nobadi no go nowe.",
   "nr.hold.3": "No kaal inna {state}. Dat a {ev} ilektaral vuot, jos a sidong de.",

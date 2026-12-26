@@ -1723,6 +1723,7 @@ export const oe: Catalog = {
   "lay.classic": "Eald",
   "lay.mac": "Mac",
   "lay.ballot": "Cyrbrēf",
+  "lay.command": "Bebod",
   "nr.hold": "Þā cyrestōwa on {state} sind belocene, and hit is tō ǣr tō dēmanne.",
   "nr.hold.2": "{state} is belocen. Nān dōm gīet. Ne gā nān man onweg.",
   "nr.hold.3": "Nān dōm on {state}. {ev} cyrestefna licgaþ þǣr stille.",

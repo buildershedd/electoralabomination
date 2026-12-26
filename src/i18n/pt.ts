@@ -1724,6 +1724,7 @@ export const pt: Catalog = {
   "lay.classic": "Clássico",
   "lay.mac": "Mac",
   "lay.ballot": "Cédula",
+  "lay.command": "Comandos",
   "nr.hold": "As urnas fecharam em {state}, e é cedo demais para projetar.",
   "nr.hold.2": "{state} fechou. Ainda sem projeção. Ninguém sai daqui.",
   "nr.hold.3": "Nada decidido em {state}. São {ev} votos eleitorais, ali parados.",

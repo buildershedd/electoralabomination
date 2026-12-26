@@ -1724,6 +1724,7 @@ export const nl: Catalog = {
   "lay.classic": "Klassiek",
   "lay.mac": "Mac",
   "lay.ballot": "Stembiljet",
+  "lay.command": "Commando",
   "nr.hold": "De stembureaus in {state} zijn dicht, en het is te vroeg voor een prognose.",
   "nr.hold.2": "{state} is gesloten. Nog geen prognose. Niemand gaat weg.",
   "nr.hold.3": "Nog niets in {state}. {ev} kiesmannen, die daar maar liggen.",

@@ -117,7 +117,8 @@ function words(line: string): string[] {
 }
 const pad = (s: string, n: number) => (s.length >= n ? s + " " : s + " ".repeat(n - s.length));
 
-export default function Cli({ app = false }: { app?: boolean }) {
+/** `rich`: the words as they are, for the Command layout; the Terminal theme keeps to ASCII */
+export default function Cli({ app = false, rich = false }: { app?: boolean; rich?: boolean }) {
   const s = useApp((st) => st.settings);
   const info = useContext(RunCtx);
   const mys = useMystery();
@@ -692,7 +693,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
         {rows.map((r, i) => (
           <div key={i} className={`cli-row cli-k-${r.kind}`}>
             {r.kind === "in" ? <span className="cli-ps">ea&gt; </span> : null}
-            {app ? ascii(r.text) : r.text}
+            {app && !rich ? ascii(r.text) : r.text}
           </div>
         ))}
       </div>

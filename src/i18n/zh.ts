@@ -1740,6 +1740,7 @@ export const zh: Catalog = {
   "lay.classic": "经典",
   "lay.mac": "Mac",
   "lay.ballot": "选票",
+  "lay.command": "命令行",
   "nr.hold": "{state}投票结束，现在判定还太早。",
   "nr.hold.2": "{state}关门了。还没有预测。谁都别走。",
   "nr.hold.3": "{state}还没有结果。{ev}张选举人票，就这么放着。",

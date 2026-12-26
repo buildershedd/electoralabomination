@@ -1709,6 +1709,7 @@ export const gul: Catalog = {
   "lay.classic": "Ole time",
   "lay.mac": "Mac",
   "lay.ballot": "De ballot",
+  "lay.command": "Command",
   "nr.hold": "De poll dem shet inna {state}, an e too early fuh call.",
   "nr.hold.2": "{state} shet. No call yet. Don't nobody go nowhay.",
   "nr.hold.3": "No call inna {state}. Dat {ev} elector vote, jes da set dey.",

@@ -1725,6 +1725,7 @@ export const sco: Catalog = {
   "lay.classic": "Classic",
   "lay.mac": "Mac",
   "lay.ballot": "Ballot",
+  "lay.command": "Command",
   "nr.hold": "The polls are steekit in {state}, an it's ower early tae ca.",
   "nr.hold.2": "{state} is steekit. Nae projection yet. Naebody gang onywhaur.",
   "nr.hold.3": "Nae ca in {state}. That's {ev} electoral votes, juist sittin there.",

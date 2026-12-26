@@ -10,6 +10,7 @@ import { t } from "../i18n/core.ts";
 import Ballot from "./Ballot.tsx";
 import { Ico } from "./Ico.tsx";
 import { Logo } from "./Logo.tsx";
+import { CommandLayout } from "./Command.tsx";
 import { NeoLayout } from "./Neo.tsx";
 import { PrefsButton } from "./Preferences.tsx";
 import { saveScenarioFile } from "./scenarioFile.ts";
@@ -160,7 +161,7 @@ function MacLayout({ p, small }: { p: Parts; small: boolean }) {
   );
 }
 
-const DRAW: Partial<Record<LayoutId, (x: { p: Parts; small: boolean }) => ReactNode>> = { neo: NeoLayout, ballot: BallotLayout, classic: ClassicLayout, ribbon: RibbonLayout, mac: MacLayout };
+const DRAW: Partial<Record<LayoutId, (x: { p: Parts; small: boolean }) => ReactNode>> = { neo: NeoLayout, ballot: BallotLayout, classic: ClassicLayout, ribbon: RibbonLayout, mac: MacLayout, command: CommandLayout };
 
 export function LayoutPage({ layout, parts }: { layout: LayoutId; parts: Parts }) {
   const small = usePhone();

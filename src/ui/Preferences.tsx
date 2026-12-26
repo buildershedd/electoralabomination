@@ -74,6 +74,7 @@ function Diagram({ id }: { id: LayoutId }) {
     classic: [box(4, 4, 42, 10, true), box(50, 4, 42, 10, true), box(4, 17, 42, 10, true, "b"), box(50, 17, 42, 10, true, "b"), box(4, 31, 88, 25)],
     mac: [box(4, 4, 22, 52, true), box(30, 4, 38, 52), box(72, 4, 20, 52)],
     ballot: [box(4, 14, 24, 42, true), box(4, 4, 88, 6), box(32, 14, 60, 24), box(32, 42, 60, 14)],
+    command: [box(4, 4, 88, 6, false, "s"), box(4, 13, 34, 37, true), box(42, 13, 50, 37), box(4, 53, 88, 3, true, "k")],
   };
   return <svg className="pf-dia" viewBox="0 0 96 60" aria-hidden="true">{draw[id]}</svg>;
 }

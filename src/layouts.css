@@ -335,3 +335,49 @@
 }
 .prefs-btn { white-space: nowrap; }
 :root[data-family="adwaita"] .prefs-btn .ic.ic, :root[data-layout][data-family="adwaita"] [data-ico="more"] { display: none !important; }
+
+/* Command (ui/Command.tsx): the Terminal theme's arrangement. A status line, the command line down the left, the
+   results in ruled boxes beside it, and the function keys along the foot; the theme's own colours throughout. */
+:root[data-layout="command"][data-theme][data-mode][data-family] body { overflow: hidden; }
+@media (max-width: 859.98px) { :root[data-layout="command"][data-theme][data-mode][data-family] body { overflow: auto; } }
+:root[data-layout][data-theme][data-mode][data-family] .lay.lay-command {
+  --mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  height: calc(100dvh - var(--ea-chrome-h, 0px)); min-height: 0; display: flex; flex-direction: column;
+  & > .site-dl { display: none; }
+  & .cmd-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; padding: 7px var(--pad); border-bottom: 1px solid var(--line); background: var(--panel); color: var(--ink); font: 600 14px/1.5 var(--mono); }
+  & .cmd-status h1 { margin: 0; font: 700 14px/1.5 var(--mono); text-transform: uppercase; }
+  & .cmd-status span { white-space: nowrap; }
+  & .cmd-status i { display: inline-block; width: 0.75em; height: 0.75em; margin-inline-end: 0.5ch; background: var(--party); }
+  & .cmd-status .cmd-need { margin-inline-start: auto; }
+  & .cmd-panes { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr); gap: 16px; padding: 18px var(--pad) 12px; }
+  & .cmd-box { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--line); background: var(--panel); }
+  & .cmd-box > h2 { position: absolute; top: -0.75em; inset-inline-start: 12px; z-index: 2; margin: 0; padding: 0 1ch; background: var(--panel); color: var(--ink); font: 700 13px/1.5 var(--mono); text-transform: uppercase; }
+  & .cmd-con { display: flex; flex-direction: column; }
+  & .cmd-con .cli { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; padding: 10px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; font: 14px/1.5 var(--mono); }
+  & .cmd-con .cli-out { flex: 1; min-height: 0; height: auto; color: var(--ink); }
+  & .cmd-con .cli-line { border-top: 1px solid var(--line); padding: 8px 1ch; }
+  & .cmd-con .cli-line input { min-height: 28px; border: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--ink) !important; caret-color: var(--focus); box-shadow: none !important; font: inherit; }
+  & .cmd-con :is(.cli-ps, .cli-k-head) { color: var(--ink); font-weight: 700; }
+  & .cmd-con .cli-line:focus-within .cli-ps { background: var(--ink); color: var(--bg); }
+  & .cmd-con .cli-k-in, & .cmd-con .cli-k-out { color: var(--ink); }
+  & .cmd-con .cli-k-ok { color: var(--ink-2); }
+  & .cmd-con .cli-k-err { color: var(--ink); font-weight: 700; }
+  & .cmd-con .cli-k-err::before { content: "! "; }
+  & .cmd-view { display: flex; flex-direction: column; }
+  & .cmd-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-content: start; padding: 18px 16px; }
+  & .cmd-keys { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 0 var(--pad) 10px; }
+  & .cmd-keys button { display: inline-flex; align-items: center; gap: 0.75ch; min-height: 28px; padding: 3px 1ch; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--ink); box-shadow: none; font: 500 13px/1.3 var(--mono); }
+  & .cmd-keys button:hover { background: var(--hover); }
+  & .cmd-keys b { font-weight: 700; }
+  & .cmd-keys a { margin-inline-start: auto; align-self: center; font-size: 13px; }
+
+  &.small {
+    height: auto; min-height: 100dvh;
+    & .cmd-panes { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-inline: 10px; }
+    & .cmd-con { height: 46dvh; }
+    & .cmd-scroll { overflow: visible; padding-inline: 10px; }
+    & .cmd-keys { flex-wrap: nowrap; position: sticky; bottom: 0; z-index: 7; overflow-x: auto; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--bg); scrollbar-width: none; }
+    & .cmd-keys button { flex: none; min-height: 40px; }
+    & .cmd-keys a { display: none; }
+  }
+}

@@ -1710,6 +1710,7 @@ export const chr: Catalog = {
   "lay.classic": "ᎤᏪᏘ",
   "lay.mac": "Mac",
   "lay.ballot": "ᎪᏪᎵ ᏧᏍᏗ",
+  "lay.command": "ᎤᏁᏨ",
   "nr.hold": "{state} ᎤᏍᏆᏂᎪᏒ ᎠᎪᏪᎵᏍᏗ, ᎠᏎᏃ ᎤᎵᏍᎨᏗ ᎤᏓᏛᏁᏗ.",
   "nr.hold.2": "{state} ᎤᏍᏆᏂᎪᏒ. ᏝᏍᏊ ᎤᏓᏛᏅ. ᎢᏍᎩ ᎬᏂ ᎢᏥᏅᏁ.",
   "nr.hold.3": "Ꮭ ᎤᏓᏛᏅ {state}. {ev} ᎤᎬᏫᏳᎯ ᎪᏪᎵ ᏧᏍᏗ ᎾᎿᎢ.",

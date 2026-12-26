@@ -1709,6 +1709,7 @@ export const haw: Catalog = {
   "lay.classic": "Kuʻuna",
   "lay.mac": "Mac",
   "lay.ballot": "Pāloka",
+  "lay.command": "Kauoha",
   "nr.hold": "Ua pani ke koho ʻana ma {state}, a mua loa ka wānana.",
   "nr.hold.2": "Ua pani ʻo {state}. ʻAʻohe wānana i kēia manawa. Mai hele kekahi.",
   "nr.hold.3": "ʻAʻohe wānana ma {state}. {ev} pāloka ʻelele e waiho wale nei.",

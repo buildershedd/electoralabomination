@@ -41,8 +41,9 @@ sizes a part, undo it in `layouts.css`, whose long selector outranks a theme's.
   in its bar; the bar and the map share one shading (`byMargin`, `sureShade` in `GeoMap.tsx`). The owner wants no arch or half
   circle of results in it, so it leaves the hemicycle out. `<Ballot only={[…]}>` draws single sections. The show itself (lights,
   slants, entrances, ticker) is Election night's alone, in `themes-night.css`; "Lighter effects" and reduced motion still it.
+- **Command** (`src/ui/Command.tsx`) reuses the Terminal theme's command line (`Cli app rich`) beside the ordinary page parts.
 - `withLayout` gives components a theme with the layout's own `ballot` mode, no `moved` sections and places opened on the map.
-- A theme whose own page already is that layout (Aero and Ribbon, Version 1 and Classic, Ballot) keeps its own.
+- A theme whose own page already is that layout (Aero and Ribbon, Version 1 and Classic, Ballot, Terminal and Command) keeps its own.
 - Every layout has a phone version under 860 pixels: check both, in light and dark themes, when you add a part.
 
 ## The attributes on `<html>`

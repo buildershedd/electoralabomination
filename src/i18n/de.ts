@@ -1721,6 +1721,7 @@ export const de: Catalog = {
   "lay.classic": "Klassisch",
   "lay.mac": "Mac",
   "lay.ballot": "Stimmzettel",
+  "lay.command": "Kommando",
   "nr.hold": "Die Wahllokale in {state} sind zu, und für eine Prognose ist es zu früh.",
   "nr.hold.2": "{state} ist geschlossen. Noch keine Prognose. Niemand geht weg.",
   "nr.hold.3": "Keine Entscheidung in {state}. {ev} Wahlmännerstimmen, die einfach da liegen.",

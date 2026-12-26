@@ -1721,6 +1721,7 @@ export const he: Catalog = {
   "lay.classic": "קלאסית",
   "lay.mac": "Mac",
   "lay.ballot": "פתק הצבעה",
+  "lay.command": "שורת פקודה",
   "nr.hold": "הקלפיות ב{state} נסגרו, ומוקדם מדי להכריע.",
   "nr.hold.2": "{state}: סגור. עדיין אין תחזית. אף אחד לא זז.",
   "nr.hold.3": "אין הכרעה ב{state}. {ev} קולות אלקטורליים, פשוט מונחים שם.",

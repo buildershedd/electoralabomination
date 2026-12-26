@@ -1709,6 +1709,7 @@ export const ko: Catalog = {
   "lay.classic": "클래식",
   "lay.mac": "Mac",
   "lay.ballot": "투표용지",
+  "lay.command": "명령줄",
   "nr.hold": "{state} 투표가 끝났지만, 판정하기엔 아직 이릅니다.",
   "nr.hold.2": "{state} 투표 마감. 아직 예측은 없습니다. 아무도 자리를 뜨지 마세요.",
   "nr.hold.3": "{state}, 아직 결정 없음. 선거인단 {ev}표가 그냥 놓여 있습니다.",

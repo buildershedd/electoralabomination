@@ -1709,6 +1709,7 @@ export const ja: Catalog = {
   "lay.classic": "クラシック",
   "lay.mac": "Mac",
   "lay.ballot": "投票用紙",
+  "lay.command": "コマンド",
   "nr.hold": "{state}の投票が締め切られましたが、判定にはまだ早すぎます。",
   "nr.hold.2": "{state}、締め切りです。まだ判定は出ません。席を立たないでください。",
   "nr.hold.3": "{state}はまだ決まりません。選挙人{ev}票が、そこにあるだけです。",

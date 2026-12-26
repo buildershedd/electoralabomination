@@ -1709,6 +1709,7 @@ export const py: Catalog = {
   "lay.classic": "Jīng diǎn",
   "lay.mac": "Mac",
   "lay.ballot": "Xuǎn piào",
+  "lay.command": "Mìng lìng háng",
   "nr.hold": "{state} tóu piào jié shù, xiàn zài pàn dìng hái tài zǎo.",
   "nr.hold.2": "{state} guān mén le. hái méi yǒu yù cè. shéi dōu bié zǒu.",
   "nr.hold.3": "{state} hái méi yǒu jié guǒ. {ev} zhāng xuǎn jǔ rén piào, jiù zhè me fàng zhe.",

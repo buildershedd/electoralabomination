@@ -1747,6 +1747,7 @@ export const en = {
   "lay.classic": "Classic",
   "lay.mac": "Mac",
   "lay.ballot": "Ballot",
+  "lay.command": "Command",
   // election night: holds, rivals, batches, answers and more small talk
   "nr.hold": "Polls are closed in {state}, and it's too early to call.",
   "nr.hold.2": "{state} is closed. No projection yet. Nobody go anywhere.",

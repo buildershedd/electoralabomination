@@ -234,6 +234,14 @@ export function buildSet(look: LookId, spec: SetSpec, lite: boolean): Built {
         // blades of light sliding across
         for (int i = 0; i < 7; i++) { float n = float(i); float w = .012 + .05 * hash(n + 3.); float x = fract(hash(n) + time * (.012 + .02 * hash(n + 9.)) * (mod(n, 2.) < 1. ? 1. : -1.)) * 1.3 - .15;
           float k = abs(u.x + (u.y - .5) * slant * .25 - x) / w; float s = max(0., 1. - k); vec3 t = mod(n, 3.) < 1. ? b : a; c = mix(c, mix(c, t, .75), s * s * (light > .5 ? .22 : .5)); }
+        // pools of the second colour and of violet drifting about, a warm band low down, a different side brighter by turns
+        float soft = light > .5 ? .35 : 1.;
+        vec2 p1 = vec2(.16 + .09 * sin(time * .07), .78 + .1 * cos(time * .05)), p2 = vec2(.83 + .08 * cos(time * .06), .7 + .12 * sin(time * .045)), p3 = vec2(.5 + .3 * sin(time * .032), .06);
+        vec2 sq = vec2(2.9, 1.);
+        c = mix(c, a, soft * .55 * smoothstep(1., 0., length((u - p1) * sq)));
+        c = mix(c, b, soft * .5 * smoothstep(1., 0., length((u - p2) * sq)));
+        c = mix(c, vec3(.2, .02, .34), soft * .6 * smoothstep(1.2, 0., length((u - p3) * vec2(2.2, 1.7))));
+        c += mix(a, b, smoothstep(.2, .8, u.x + .25 * sin(time * .04))) * soft * .09 * smoothstep(.55, 0., u.y);
         if (flag > .5) {
           // the flag, rippling the width of the wall
           float wv = sin(u.x * 9. - time * .9) * .035 + sin(u.x * 21. - time * 1.6 + u.y * 3.) * .012;

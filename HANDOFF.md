@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the Command layout, and Election night's gradients
+
+- **Command** (`src/ui/Command.tsx`, the end of `layouts.css`) is a seventh layout after the Terminal theme: command line left, the page's parts right, function keys. In all 22 catalogs as `lay.command`.
+- Election night's ground is now a varied gradient on every page (end of `themes-night.css`), and the broadcast's video wall has drifting pools of colour (`gl/sets.ts`).
+
 ## 2026-12-26 — Claude: Preferences in every theme, and Simulate keeps the rules
 
 - Preferences was missing in Metro, Glass, Material, Marshmallow, Holo, Fluent, Aqua and Carbon: a rule meant for the menu's Set up hid every `.omenu-act`. That item is now `.omenu-setup`.
