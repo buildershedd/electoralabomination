@@ -1,6 +1,7 @@
 // House coalition builder: pick parties from the result, see whether they reach a majority,
 // how far apart they sit, and the smallest coalitions that would work.
 import { useContext, useMemo, useSyncExternalStore } from "react";
+import { minimalWinning } from "../engine/government.ts";
 import type { RunResult } from "../engine/types.ts";
 import { t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
@@ -27,31 +28,6 @@ const usePicked = () =>
 /** Parties with seats, in left-to-right order. */
 const seated = (run: RunResult) => ideologicalOrder(run.parties).filter((j) => run.totals[j] > 0);
 
-/** Every coalition that reaches a majority and would lose it without any one member. */
-function minimalWinning(run: RunResult) {
-  const all = seated(run);
-  // beyond 14 parties, only the biggest 14 are combined (16,384 subsets)
-  const pool = all.length > 14 ? all.slice().sort((a, b) => run.totals[b] - run.totals[a]).slice(0, 14) : all;
-  const out: { set: number[]; seats: number; spread: number; connected: boolean }[] = [];
-  const n = pool.length;
-  for (let mask = 1; mask < 1 << n; mask++) {
-    const set: number[] = [];
-    let seats = 0;
-    for (let i = 0; i < n; i++)
-      if (mask & (1 << i)) {
-        set.push(pool[i]);
-        seats += run.totals[pool[i]];
-      }
-    if (seats < run.majority) continue;
-    if (set.some((j) => seats - run.totals[j] >= run.majority)) continue;
-    const xs = set.map((j) => run.parties[j].pos[0]);
-    const idx = set.map((j) => all.indexOf(j)).sort((a, b) => a - b);
-    out.push({ set: set.sort((a, b) => all.indexOf(a) - all.indexOf(b)), seats, spread: Math.max(...xs) - Math.min(...xs), connected: idx[idx.length - 1] - idx[0] === idx.length - 1 });
-  }
-  // fewest parties first, then the barest majority, then the closest together
-  return out.sort((a, b) => a.set.length - b.set.length || a.seats - b.seats || Number(b.connected) - Number(a.connected) || a.spread - b.spread).slice(0, 6);
-}
-
 export default function Coalition() {
   const { run } = useContext(RunCtx);
   const ids = usePicked();
@@ -60,7 +36,7 @@ export default function Coalition() {
   const seats = sel.reduce((a, j) => a + run.totals[j], 0);
   const total = run.totalSeats || 1;
   const spare = seats - run.majority;
-  const suggestions = useMemo(() => minimalWinning(run), [run]);
+  const suggestions = useMemo(() => minimalWinning(run.parties, run.totals, run.majority, seated(run)), [run]);
   const range = (k: number) => {
     const xs = sel.map((j) => run.parties[j].pos[k]);
     return xs.length ? Math.max(...xs) - Math.min(...xs) : 0;

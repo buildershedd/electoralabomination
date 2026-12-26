@@ -1,5 +1,6 @@
 #!/bin/sh
-# The seats of each real election must come out as they did (the figures test-ea/realism holds the web app to).
+# The seats of each real election must come out as they did (the figures test-ea/realism holds the web app to),
+# and every screen must open.
 set -eu
 cd "$(dirname "$0")"
 XDG_CONFIG_HOME=$(mktemp -d)
@@ -21,5 +22,23 @@ check uk 650 "Labour=412" "Conservative=121"
 check ca 343 "Liberal Party=169" "Conservative Party=144"
 check fr 558 "New Popular Front=176" "Ensemble=146" "National Rally=142"
 check au 150 "Labor=94" "Liberal–National Coalition=43"
+# the other screens, printed: the election, the screen, what it has to say
+screen() {
+  rm -rf "$XDG_CONFIG_HOME"/*
+  out=$(build/electoral-abomination-tty --set "$1" --page "$2")
+  printf '%s\n' "$out" | grep -qF -- "$3" || { echo "$1 $2: no \"$3\""; printf '%s\n' "$out" | head -20; fails=1; }
+}
+screen election=tpl:uk parties "Conservative"
+screen election=tpl:uk issues "Simple: three axes"
+screen election=tpl:uk coalition "Labour have a majority alone"
+screen election=tpl:de coalition "Coalition:"
+screen election=tpl:de talks "Make the offer (5 left)"
+screen election=tpl:uk simulate "average of 1,000 runs"
+screen election=tpl:uk infobox "326 seats needed for a majority"
+screen chamber=president tickets "Democratic"
+screen chamber=president ticket:D "Running mate"
+screen chamber=president night "[ Play ]"
+screen chamber=president borders "New state"
+screen chamber=president command "Type help"
 [ $fails = 0 ] && echo "native/linux: ok"
 exit $fails

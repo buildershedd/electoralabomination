@@ -277,6 +277,12 @@ export function bordersEditor(sim: Simulator, geoOf: () => GeoData | null, ensur
   }
 
   const api = {
+    /** for pages.ts, which builds its own map and applies without Swift */
+    geo: () => geoOf(),
+    owners: () => (ed && geoOf() ? mapOf(geoOf()!, ed.draft).stateOf : null),
+    apply() {
+      if (ed) update({ borders: hasBorders(ed.draft) ? ed.draft : undefined });
+    },
     bdOpen(dark: boolean) {
       ensure();
       ed = { draft: getState().settings.borders ?? NO_BORDERS, past: [], future: [], mode: "states", tool: "paint", bucketBy: "counties", bucketCounty: false, active: "", dState: "", dActive: 0, gmSide: 1, gmPct: 0, dark: !!dark, stroke: null, note: false };

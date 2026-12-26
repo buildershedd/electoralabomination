@@ -38,6 +38,7 @@ import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
+import { makePages } from "./pages.ts";
 import { holderLandFrom } from "../../src/ui/holderLand.ts";
 import { districtLines } from "../../src/ui/districtLines.ts";
 import { REGIONS, countryFlag, customPlaces, hasUS, isoOf, isRegion, regionOf, regionPlaces, setCustomPlaces, type Region } from "../../src/data/regions.ts";
@@ -77,6 +78,10 @@ function homeOfSeats(s: Settings): string[] {
 }
 /** a constituency's name, where a place's districts are the real ones */
 const seatName = (e: { id: string; planKey?: string | null } | undefined, i: number): string | null => (e && realSeats(e) ? (constituencyNames(e.id, lang().id)?.[i] ?? null) : null);
+
+/** the result a page shows in place of the scenario's own: the night's count so far, or Simulate's average */
+let shown: RunResult | null = null;
+let shownHead: { headline: string; sub: string } | undefined;
 
 // ── settings actions (the web ballot's, without React) ─────────────────────────
 export const SYSTEMS: Record<Chamber, Settings["system"][]> = {
@@ -365,7 +370,7 @@ function ballot(): Section[] {
 // ── results ─────────────────────────────────────────────────────────────────────
 function results() {
   const { run, base, settings: s } = current();
-  return resultsOf(run, base, s);
+  return { ...resultsOf(shown ?? run, shown ? run : base, s), ...(shown && shownHead) };
 }
 function resultsOf(run: RunResult, base: RunResult, s: Settings) {
   const f = finding(run, s);
@@ -486,7 +491,8 @@ function geometry() {
 
 /** every county's winner and margin in the current run, by county index ([winner, margin] pairs) */
 function countyColors() {
-  const { run, settings: s } = current();
+  const { run: own, settings: s } = current();
+  const run = shown ?? own;
   const out = new Array<number>((geo?.counties.length ?? 0) * 2).fill(-1);
   if (!geo) return out;
   const eff = withTickets(s);
@@ -660,7 +666,7 @@ function districtGeometry() {
 // ── the real constituencies on the world map ─────
 /** The places drawn by constituency now, each with its constituencies' names and results. Swift asks for a
  *  place's outlines (seatLand) once and keeps them. */
-function seatResults(run: RunResult = current().run) {
+function seatResults(run: RunResult = shown ?? current().run) {
   return run.entities.filter((e) => e.districts && e.districts.length > 1 && realSeats(e)).map((e) => ({
     place: e.id, names: constituencyNames(e.id, lang().id) ?? [],
     // winner (-1: not called), margin
@@ -949,7 +955,7 @@ function nightNow(tm: number) {
     return c.district === null ? nm : seatName(e, c.district) ?? tr("nb.district", { state: nm, n: c.district + 1 });
   };
   return {
-    clock: liveClock(tm, false), t: tm, share: now.share, won: now.won,
+    clock: liveClock(tm, false), t: tm, share: now.share, won: now.won, winner: now.won ? night!.n.winner : -1,
     results: resultsOf(live, base, settings), seats: seatResults(live),
     contests: now.contests.filter((x) => x.c.major).map((x) => ({ place: x.c.place, name: names(x.c), status: x.status, r: x.r, lead: x.lead, margin: x.margin, votes: Math.round(x.votes), close: x.c.close, callAt: x.c.callAt })),
   };
@@ -1081,6 +1087,35 @@ function loadCode(code: string): boolean {
 
 // ── the API ────────────────────────────────────────────────────────────────────
 const BD = bordersEditor(sim, () => geo, () => void current());
+const PAGES = makePages({
+  tr, S, run: () => current().run, parties: partiesModel, tickets: ticketsModel, issues: issuesModel, ballot, infobox,
+  act: (a) => (a.type === "addParty" ? { id: addParty() } : act(a)),
+  night: { build: nightBuild, at: nightNow },
+  nightRun: (tm) => liveRun(night!.key as RunResult, nightAt(night!.n, tm)),
+  show: (run, head) => {
+    shown = run;
+    shownHead = head;
+  },
+  borders: BD,
+});
+/** A region the US county map can't draw: each place's own border, in its result's colour (longitude and latitude). */
+function worldMap() {
+  const s = S();
+  const r = regionOf(s);
+  if (r === "usa" || r === "na" || r === "legacy") return null;
+  const res = results();
+  const by = new Map(res.entities.map((e) => [e.id, e]));
+  const out: { place: string; rings: number[][]; winner: number; margin: number }[] = [];
+  for (const [id, holder] of mapPlaces()) {
+    const rings = placeLand(id);
+    const e = by.get(holder) ?? by.get(id);
+    if (!rings) continue;
+    const w = e ? e.plurality : -1;
+    const second = e ? Math.max(0, ...e.shares.filter((_, j) => j !== w)) : 0;
+    out.push({ place: holder, rings, winner: w, margin: w >= 0 ? (e!.shares[w] - second) / 100 : 0 });
+  }
+  return out;
+}
 const EA = {
   ...BD,
   init(langId: string, scriptJson?: string) {
@@ -1110,6 +1145,15 @@ const EA = {
   },
   mapPlaces: () => J(mapPlaces()),
   holderShapes,
+  menu: () => J(PAGES.menu()),
+  page: (id: string) => J(PAGES.page(id)),
+  pageAct: (json: string) => J(PAGES.act(JSON.parse(json))),
+  bordersMap: (have: string) => J(PAGES.bordersMap(have)),
+  pointer: (json: string) => {
+    const p = JSON.parse(json) as { phase: string; ci: number; k: number; unit: number; x: number; y: number };
+    return PAGES.pointer(p.phase, p.ci, p.k, p.unit, p.x, p.y);
+  },
+  worldMap: () => J(worldMap()),
   seatResults: () => J(seatResults()),
   seatLand: (id: string) => J(seatLand(id)),
   act(json: string) {

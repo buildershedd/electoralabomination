@@ -236,3 +236,25 @@ char *engine_system_lang(void) {
   lang[strcspn(lang, "_.@")] = 0;
   return lang;
 }
+
+static JsonNode *page_send(Engine *e, const char *type, JsonObject *args, JsonNode *value) {
+  JsonObject *a = json_object_new();
+  GList *keys = args ? json_object_get_members(args) : NULL;
+  for (GList *k = keys; k; k = k->next) json_object_set_member(a, k->data, json_node_copy(json_object_get_member(args, k->data)));
+  g_list_free(keys);
+  json_object_set_string_member(a, "type", type);
+  if (value) json_object_set_member(a, "value", value);
+  JsonNode *node = json_node_init_object(json_node_alloc(), a);
+  char *json = json_to_string(node, FALSE), *answer = engine_call(e, "pageAct", json, NULL);
+  JsonNode *out = *answer ? json_from_string(answer, NULL) : NULL;
+  g_free(answer);
+  g_free(json);
+  json_node_unref(node);
+  json_object_unref(a);
+  return out;
+}
+JsonNode *engine_page_act(Engine *e, JsonObject *item, JsonNode *value) {
+  JsonObject *args = json_object_has_member(item, "args") ? json_object_get_object_member(item, "args") : NULL;
+  return page_send(e, json_object_get_string_member(item, "action"), args, value);
+}
+JsonNode *engine_page_do(Engine *e, const char *type, JsonNode *value) { return page_send(e, type, NULL, value); }

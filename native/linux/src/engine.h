@@ -23,6 +23,11 @@ void engine_act(Engine *e, const char *type, const char *value);
 /* the same with a number or a true/false, as the sliders and toggles send */
 void engine_act_number(Engine *e, const char *type, double value);
 void engine_act_bool(Engine *e, const char *type, gboolean value);
+/* a page's control was used (item: one of EA.page()'s; value: what it was set to, or null; takes the value).
+ * Returns EA.pageAct's answer, {open} or {text}; free with json_node_unref. */
+JsonNode *engine_page_act(Engine *e, JsonObject *item, JsonNode *value);
+/* the same for an action with no item: a type and, if any, a value (taken) */
+JsonNode *engine_page_do(Engine *e, const char *type, JsonNode *value);
 /* the last error the script raised, or null */
 const char *engine_error(Engine *e);
 

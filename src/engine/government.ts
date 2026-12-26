@@ -203,3 +203,28 @@ export function openingOffer(lead: number, parties: PartyDef[], totals: number[]
   const share = sharePosts(members.map((j) => totals[j]));
   return { lead, posts: new Map(members.slice(1).map((j, i) => [j, share[i + 1]])), programme: [...parties[lead].pos] };
 }
+
+/** Every coalition that reaches a majority and would lose it without any one member, the six simplest first.
+ *  `all`: the parties with seats, left to right. */
+export function minimalWinning(parties: PartyDef[], totals: number[], majority: number, all: number[]) {
+  // beyond 14 parties, only the biggest 14 are combined (16,384 subsets)
+  const pool = all.length > 14 ? all.slice().sort((a, b) => totals[b] - totals[a]).slice(0, 14) : all;
+  const out: { set: number[]; seats: number; spread: number; connected: boolean }[] = [];
+  const n = pool.length;
+  for (let mask = 1; mask < 1 << n; mask++) {
+    const set: number[] = [];
+    let seats = 0;
+    for (let i = 0; i < n; i++)
+      if (mask & (1 << i)) {
+        set.push(pool[i]);
+        seats += totals[pool[i]];
+      }
+    if (seats < majority) continue;
+    if (set.some((j) => seats - totals[j] >= majority)) continue;
+    const xs = set.map((j) => parties[j].pos[0]);
+    const idx = set.map((j) => all.indexOf(j)).sort((a, b) => a - b);
+    out.push({ set: set.sort((a, b) => all.indexOf(a) - all.indexOf(b)), seats, spread: Math.max(...xs) - Math.min(...xs), connected: idx[idx.length - 1] - idx[0] === idx.length - 1 });
+  }
+  // fewest parties first, then the barest majority, then the closest together
+  return out.sort((a, b) => a.set.length - b.set.length || a.seats - b.seats || Number(b.connected) - Number(a.connected) || a.spread - b.spread).slice(0, 6);
+}

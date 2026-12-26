@@ -1,4 +1,5 @@
-/* The terminal front (ncurses): the results, each place, and every setting the engine lists (EA.ballot()). */
+/* The terminal front (ncurses): the results, each place, every setting the engine lists (EA.ballot())
+ * and the other screens (EA.page()). */
 #include "engine.h"
 #include <curses.h>
 #include <langinfo.h>
@@ -195,6 +196,176 @@ static void one_place(const char *id) {
   if (res) json_node_unref(res);
 }
 
+/* ── the other screens: the engine's lists of controls ── */
+static void ask(const char *prompt, char *out, int size) {
+  move(LINES - 1, 0);
+  clrtoeol();
+  addstr(prompt);
+  echo();
+  curs_set(1);
+  getnstr(out, size - 1);
+  curs_set(0);
+  noecho();
+}
+
+/* a note as lines no wider than `width` */
+static void wrap(GArray *a, int kind, int ref, const char *text, int width) {
+  char **paragraphs = g_strsplit(text, "\n", -1);
+  for (char **p = paragraphs; *p; p++) {
+    char **words = g_strsplit(*p, " ", -1);
+    GString *line = g_string_new(NULL);
+    for (char **w = words; *w; w++) {
+      if (line->len && g_utf8_strlen(line->str, -1) + 1 + g_utf8_strlen(*w, -1) > width) {
+        put(a, kind, ref, 0, g_strdup(line->str), NULL);
+        g_string_truncate(line, 0);
+      }
+      if (line->len) g_string_append_c(line, ' ');
+      g_string_append(line, *w);
+    }
+    put(a, kind, ref, 0, g_string_free(line, FALSE), NULL);
+    g_strfreev(words);
+  }
+  g_strfreev(paragraphs);
+}
+
+/* every line but a heading can be moved to, so the screen scrolls through the text as well */
+static GArray *page_lines(JsonArray *items, int width) {
+  GArray *a = lines_new();
+  for (guint i = 0; i < json_array_get_length(items); i++) {
+    JsonObject *it = at(items, i);
+    const char *kind = str(it, "kind"), *label = str(it, "label");
+    if (!strcmp(kind, "head")) put(a, 0, (int)i, 0, g_strdup(str(it, "text")), NULL);
+    else if (!strcmp(kind, "note")) wrap(a, 1, (int)i, str(it, "text"), width);
+    else if (!strcmp(kind, "button")) put(a, 1, (int)i, 0, g_strdup_printf("[ %s ]", label), NULL);
+    else {
+      char *value;
+      if (!strcmp(kind, "toggle")) value = g_strdup(json_object_get_boolean_member(it, "value") ? "[x]" : "[ ]");
+      else if (!strcmp(kind, "slider")) value = g_strdup_printf("‹ %s ›", str(it, "display"));
+      else if (!strcmp(kind, "menu")) value = g_strdup(option_label(it, str(it, "value")));
+      else if (!strcmp(kind, "text")) value = g_strdup(str(it, "value"));
+      else {
+        JsonArray *v = arr(it, "values");
+        GString *s = g_string_new(NULL);
+        for (guint k = 0; k < json_array_get_length(v); k++) g_string_append_printf(s, "%s%s", k ? "  " : "", json_array_get_string_element(v, k));
+        if (*str(it, "open")) g_string_append(s, "  ›");
+        value = g_string_free(s, FALSE);
+      }
+      put(a, 1, (int)i, 0, g_strdup(*label ? label : str(it, "value")), value);
+    }
+  }
+  return a;
+}
+
+/* a control was used: its answer may name the page to go to */
+static void use(JsonObject *item, JsonNode *value, char **open) {
+  JsonNode *out = engine_page_act(ea, item, value);
+  if (out && JSON_NODE_HOLDS_OBJECT(out) && json_object_has_member(json_node_get_object(out), "open")) {
+    g_free(*open);
+    *open = g_strdup(str(json_node_get_object(out), "open"));
+  }
+  if (out) json_node_unref(out);
+}
+
+static void screen(const char *first_page) {
+  char *id = g_strdup(first_page);
+  int sel = 0, first = 0;
+  while (*id) {
+    JsonNode *root = engine_json(ea, "page", id);
+    if (!root || !JSON_NODE_HOLDS_OBJECT(root)) {
+      if (root) json_node_unref(root);
+      break;
+    }
+    JsonObject *page = json_node_get_object(root);
+    JsonArray *items = arr(page, "items");
+    GArray *a = page_lines(items, COLS - 6);
+    if (sel >= (int)a->len) sel = (int)a->len - 1;
+    if (sel < 0 || !g_array_index(a, Line, sel).kind) sel = step(a, sel - 1, 1);
+    erase();
+    attron(A_BOLD);
+    cell(0, 0, COLS, str(page, "title"));
+    attroff(A_BOLD);
+    draw_list(a, 2, LINES - 3, sel, &first);
+    cell(LINES - 1, 0, COLS, "↑↓  Enter  ←→  Esc");
+    timeout(json_object_has_member(page, "tick") ? (int)num(page, "tick") : -1);
+    int c = getch();
+    timeout(-1);
+    Line *l = a->len ? &g_array_index(a, Line, MAX(sel, 0)) : NULL;
+    JsonObject *it = l && l->kind ? at(items, l->ref) : NULL;
+    const char *kind = str(it, "kind");
+    gboolean enter = c == '\n' || c == KEY_ENTER || c == ' ';
+    char *to = NULL;
+    if (c == ERR) {
+      JsonNode *out = engine_page_do(ea, "ui.tick", NULL);
+      if (out) json_node_unref(out);
+    } else if (c == KEY_UP || c == 'k') sel = step(a, sel, -1);
+    else if (c == KEY_DOWN || c == 'j') sel = step(a, sel, 1);
+    else if (c == KEY_PPAGE) for (int i = 0; i < LINES - 4; i++) sel = step(a, sel, -1);
+    else if (c == KEY_NPAGE) for (int i = 0; i < LINES - 4; i++) sel = step(a, sel, 1);
+    else if (c == 27 || c == 'q') to = g_strdup(str(page, "back"));
+    else if (it && !strcmp(kind, "slider") && (c == KEY_LEFT || c == KEY_RIGHT)) {
+      double v = num(it, "value") + (c == KEY_LEFT ? -1 : 1) * num(it, "step");
+      use(it, json_node_init_double(json_node_alloc(), CLAMP(v, num(it, "min"), num(it, "max"))), &to);
+    } else if (it && enter) {
+      if (!strcmp(kind, "row") && *str(it, "open")) to = g_strdup(str(it, "open"));
+      else if (!strcmp(kind, "button") && !(json_object_has_member(it, "disabled") && json_object_get_boolean_member(it, "disabled"))) {
+        if (json_object_has_member(it, "copy")) {
+          erase();
+          mvaddstr(0, 0, str(it, "copy"));
+          getch();
+        } else if (json_object_has_member(it, "open")) to = g_strdup(str(it, "open"));
+        else use(it, NULL, &to);
+      } else if (!strcmp(kind, "toggle")) use(it, json_node_init_boolean(json_node_alloc(), !json_object_get_boolean_member(it, "value")), &to);
+      else if (!strcmp(kind, "text")) {
+        char text[512];
+        ask("> ", text, sizeof text);
+        if (*text) use(it, json_node_init_string(json_node_alloc(), text), &to);
+      } else if (!strcmp(kind, "menu")) {
+        JsonArray *o = arr(it, "options");
+        GArray *opts = lines_new();
+        int now = 0;
+        for (guint i = 0; i < json_array_get_length(o); i++) {
+          if (!strcmp(str(at(o, i), "value"), str(it, "value"))) now = (int)i;
+          put(opts, 1, (int)i, 0, g_strdup(str(at(o, i), "label")), NULL);
+        }
+        int got = pick(l->text, opts, now);
+        if (got >= 0) use(it, json_node_init_string(json_node_alloc(), str(at(o, g_array_index(opts, Line, got).ref), "value")), &to);
+        g_array_unref(opts);
+      }
+    }
+    if (to) {
+      g_free(id);
+      id = to;
+      sel = first = 0;
+    }
+    g_array_unref(a);
+    json_node_unref(root);
+  }
+  g_free(id);
+  /* lets the engine drop the page */
+  JsonNode *none = engine_json(ea, "page", "");
+  if (none) json_node_unref(none);
+}
+
+/* the screens there are (painting borders needs a pointer, so that one is the windows' own) */
+static void screens(void) {
+  JsonNode *root = engine_json(ea, "menu", NULL);
+  if (!root) return;
+  JsonArray *entries = json_node_get_array(root);
+  GArray *a = lines_new();
+  for (guint i = 0; i < json_array_get_length(entries); i++)
+    if (strcmp(str(at(entries, i), "id"), "borders")) put(a, 1, (int)i, 0, g_strdup(str(at(entries, i), "label")), NULL);
+  char *title = engine_call(ea, "t", "menu.title", NULL), *cli = engine_call(ea, "t", "cli.prompt", NULL);
+  put(a, 1, -1, 0, cli, NULL);
+  int got = pick(title, a, 0);
+  if (got >= 0) {
+    int ref = g_array_index(a, Line, got).ref;
+    screen(ref < 0 ? "command" : str(at(entries, (guint)ref), "id"));
+  }
+  g_free(title);
+  g_array_unref(a);
+  json_node_unref(root);
+}
+
 /* ── the results ── */
 /* the lines of the first screen: the parties, the closest races, then every place */
 static GArray *main_lines(JsonObject *r, GPtrArray *ids) {
@@ -228,20 +399,9 @@ static GArray *main_lines(JsonObject *r, GPtrArray *ids) {
   return a;
 }
 
-static void ask(const char *prompt, char *out, int size) {
-  move(LINES - 1, 0);
-  clrtoeol();
-  addstr(prompt);
-  echo();
-  curs_set(1);
-  getnstr(out, size - 1);
-  curs_set(0);
-  noecho();
-}
-
 /* the keys, named in the chosen language */
 static char *keys_line(void) {
-  static const char *const KEYS[][2] = { { "s", "lay.settings" }, { "r", "mac.resimulate" }, { "u", "foot.undo" }, { "x", "tty.reset" }, { "c", "mac.copyCode" }, { "l", "mac.pasteCode" }, { "q", "mac.close" } };
+  static const char *const KEYS[][2] = { { "s", "lay.settings" }, { "m", "menu.title" }, { "r", "mac.resimulate" }, { "u", "foot.undo" }, { "x", "tty.reset" }, { "c", "mac.copyCode" }, { "l", "mac.pasteCode" }, { "q", "mac.close" } };
   GString *out = g_string_new(NULL);
   for (guint i = 0; i < G_N_ELEMENTS(KEYS); i++) {
     char *name = engine_call(ea, "t", KEYS[i][1], NULL);
@@ -281,6 +441,7 @@ static void run_screen(void) {
     else if (c == KEY_PPAGE) for (int i = 0; i < LINES - 5; i++) sel = step(a, sel, -1);
     else if (c == KEY_NPAGE) for (int i = 0; i < LINES - 5; i++) sel = step(a, sel, 1);
     else if (c == 's') settings();
+    else if (c == 'm') screens();
     else if (c == 'r') engine_act(ea, "resimulate", NULL);
     else if (c == 'u') engine_act(ea, "undo", NULL);
     else if (c == 'x') engine_act(ea, "reset", NULL);
@@ -324,6 +485,26 @@ static int print(void) {
   return 0;
 }
 
+static int print_page(const char *id) {
+  JsonNode *root = engine_json(ea, "page", id);
+  /* Simulate runs on until it has them all */
+  while (root && JSON_NODE_HOLDS_OBJECT(root) && !strcmp(id, "simulate") && json_object_has_member(json_node_get_object(root), "tick")) {
+    json_node_unref(root);
+    root = engine_json(ea, "page", id);
+  }
+  if (!root || !JSON_NODE_HOLDS_OBJECT(root)) return 1;
+  JsonObject *page = json_node_get_object(root);
+  printf("%s\n", str(page, "title"));
+  GArray *a = page_lines(arr(page, "items"), 100);
+  for (guint i = 0; i < a->len; i++) {
+    Line *l = &g_array_index(a, Line, i);
+    printf("%s%s%s\n", l->text, l->right ? "\t" : "", l->right ? l->right : "");
+  }
+  g_array_unref(a);
+  json_node_unref(root);
+  return 0;
+}
+
 int main(int argc, char **argv) {
   setlocale(LC_ALL, "");
   /* the names need UTF-8, whatever the locale says */
@@ -346,7 +527,11 @@ int main(int argc, char **argv) {
     g_strfreev(kv);
   }
   int status = 0;
-  if (printing) status = print();
+  const char *page = NULL;
+  for (int i = 1; i + 1 < argc; i++)
+    if (!strcmp(argv[i], "--page")) page = argv[i + 1];
+  if (page) status = print_page(page);
+  else if (printing) status = print();
   else run_screen();
   engine_free(ea);
   return status;

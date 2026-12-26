@@ -6,6 +6,8 @@ struct MapCache {
   Engine *e;
   JsonNode *geometry;      /* EA.geometry(), read once */
   GHashTable *seat_land;   /* place → JsonNode (EA.seatLand) */
+  char *border_key;        /* which borders shapes are kept */
+  JsonNode *border_shapes; /* the last EA.bordersMap answer that carried them */
 };
 
 /* the unfilled land, and how strongly a lead shows: as in the Mac app (MapGeometry.swift) */
@@ -75,7 +77,7 @@ static void add_rings(GArray *to, JsonArray *lists, double k, double tx, double 
 }
 
 static Shape shape_new(const char *place) {
-  Shape s = { rings_new(), 0, 0, 0, g_strdup(place), NULL };
+  Shape s = { rings_new(), 0, 0, 0, g_strdup(place), NULL, { -1, -1, -1 } };
   return s;
 }
 
@@ -89,6 +91,8 @@ void map_cache_free(MapCache *c) {
   if (!c) return;
   if (c->geometry) json_node_unref(c->geometry);
   g_hash_table_unref(c->seat_land);
+  g_free(c->border_key);
+  if (c->border_shapes) json_node_unref(c->border_shapes);
   g_free(c);
 }
 
@@ -255,35 +259,107 @@ static void us_map(MapCache *c, Map *m, JsonObject *results, gboolean expanded) 
   if (on) json_node_unref(on);
 }
 
-Map *map_build(MapCache *c) {
+static Map *map_new(void) {
   Map *m = g_new0(Map, 1);
   m->shapes = g_array_new(FALSE, FALSE, sizeof(Shape));
   g_array_set_clear_func(m->shapes, shape_clear);
   m->lines = rings_new();
   m->clips = g_ptr_array_new_with_free_func((GDestroyNotify)g_array_unref);
+  m->labels = g_array_new(FALSE, FALSE, sizeof(Label));
+  return m;
+}
+
+/* the box around the shapes */
+static void frame(Map *m) {
+  Box b = box_empty();
+  for (guint i = 0; i < m->shapes->len; i++) box_add(&b, g_array_index(m->shapes, Shape, i).rings);
+  if (b.x1 > b.x0 && b.y1 > b.y0) m->x = b.x0, m->y = b.y0, m->width = b.x1 - b.x0, m->height = b.y1 - b.y0;
+}
+
+/* regions beyond the US county map: each place's border, by longitude and latitude */
+static gboolean world_map(Map *m, JsonArray *places, JsonArray *parties) {
+  for (guint i = 0; i < len(places); i++) {
+    JsonObject *p = json_array_get_object_element(places, i);
+    Shape s = shape_new(str(p, "place"));
+    add_rings(s.rings, arr(p, "rings"), 1, 0, 0, -1);
+    shade(&s, parties, (int)json_object_get_int_member(p, "winner"), json_object_get_double_member(p, "margin"));
+    g_array_append_val(m->shapes, s);
+  }
+  Box b = box_empty();
+  for (guint i = 0; i < m->shapes->len; i++) box_add(&b, g_array_index(m->shapes, Shape, i).rings);
+  double south = -b.y1, north = -b.y0;
+  /* as wide as it would be at the middle latitude */
+  double k = cos(CLAMP((south + north) / 2, -50, 50) * G_PI / 180);
+  for (guint i = 0; i < m->shapes->len; i++) {
+    GArray *rings = g_array_index(m->shapes, Shape, i).rings;
+    move(rings, k, 1, 0, 0);
+    /* and their outlines drawn over the fills */
+    for (guint r = 0; r < rings->len; r++) {
+      Ring *from = &g_array_index(rings, Ring, r);
+      Ring copy = { from->n, g_memdup2(from->xy, 2 * from->n * sizeof(float)) };
+      g_array_append_val(m->lines, copy);
+    }
+  }
+  return m->shapes->len > 0;
+}
+
+Map *map_borders(MapCache *c) {
+  Map *m = map_new();
+  JsonNode *now = engine_json(c->e, "bordersMap", c->border_key ? c->border_key : "");
+  if (!now || !JSON_NODE_HOLDS_OBJECT(now)) {
+    if (now) json_node_unref(now);
+    return m;
+  }
+  JsonObject *o = json_node_get_object(now);
+  if (json_object_has_member(o, "polys")) {
+    g_free(c->border_key);
+    c->border_key = g_strdup(str(o, "key"));
+    if (c->border_shapes) json_node_unref(c->border_shapes);
+    c->border_shapes = json_node_ref(now);
+  }
+  JsonObject *shapes = c->border_shapes ? json_node_get_object(c->border_shapes) : NULL;
+  JsonArray *polys = shapes ? arr(shapes, "polys") : NULL, *ids = shapes ? arr(shapes, "ids") : NULL, *colors = arr(o, "colors");
+  for (guint i = 0; i < len(polys); i++) {
+    Shape s = shape_new("");
+    JsonArray *id = json_array_get_array_element(ids, i);
+    for (int k = 0; k < 3; k++) s.id[k] = (int)element(id, k);
+    add_rings(s.rings, json_array_get_array_element(polys, i), 1, 0, 0, 1);
+    const char *hex = i < len(colors) ? json_array_get_string_element(colors, i) : "";
+    if (hex && *hex) map_colour(hex, &s.r, &s.g, &s.b);
+    else s.r = TILE[0], s.g = TILE[1], s.b = TILE[2];
+    g_array_append_val(m->shapes, s);
+  }
+  add_rings(m->lines, arr(o, "lines"), 1, 0, 0, 1);
+  JsonArray *labels = arr(o, "labels");
+  for (guint i = 0; i < len(labels); i++) {
+    JsonObject *l = json_array_get_object_element(labels, i);
+    Label label = { g_strdup(str(l, "text")), json_object_get_double_member(l, "x"), json_object_get_double_member(l, "y") };
+    g_array_append_val(m->labels, label);
+  }
+  json_node_unref(now);
+  frame(m);
+  return m;
+}
+
+Map *map_build(MapCache *c) {
+  Map *m = map_new();
   JsonNode *res = engine_json(c->e, "results", NULL), *seats = engine_json(c->e, "seatResults", NULL), *state = engine_json(c->e, "state", NULL);
   if (res && state && JSON_NODE_HOLDS_OBJECT(res) && JSON_NODE_HOLDS_OBJECT(state)) {
     JsonObject *r = json_node_get_object(res), *settings = obj(json_node_get_object(state), "settings");
     JsonNode *x = json_object_get_member(settings, "expanded");
     JsonArray *places = seats && JSON_NODE_HOLDS_ARRAY(seats) ? json_node_get_array(seats) : NULL;
-    if (!len(places) || !seats_map(c, m, places, arr(r, "parties"))) us_map(c, m, r, x && json_node_get_boolean(x));
+    if (!len(places) || !seats_map(c, m, places, arr(r, "parties"))) {
+      JsonNode *world = engine_json(c->e, "worldMap", NULL);
+      if (!world || !JSON_NODE_HOLDS_ARRAY(world) || !world_map(m, json_node_get_array(world), arr(r, "parties")))
+        us_map(c, m, r, x && json_node_get_boolean(x));
+      if (world) json_node_unref(world);
+    }
   }
   if (res) json_node_unref(res);
   if (seats) json_node_unref(seats);
   if (state) json_node_unref(state);
 
-  double x0 = G_MAXDOUBLE, y0 = G_MAXDOUBLE, x1 = -G_MAXDOUBLE, y1 = -G_MAXDOUBLE;
-  for (guint i = 0; i < m->shapes->len; i++) {
-    GArray *rings = g_array_index(m->shapes, Shape, i).rings;
-    for (guint k = 0; k < rings->len; k++) {
-      Ring *r = &g_array_index(rings, Ring, k);
-      for (int v = 0; v < r->n; v++) {
-        x0 = MIN(x0, r->xy[2 * v]), x1 = MAX(x1, r->xy[2 * v]);
-        y0 = MIN(y0, r->xy[2 * v + 1]), y1 = MAX(y1, r->xy[2 * v + 1]);
-      }
-    }
-  }
-  if (x1 > x0 && y1 > y0) m->x = x0, m->y = y0, m->width = x1 - x0, m->height = y1 - y0;
+  frame(m);
   return m;
 }
 
@@ -292,6 +368,8 @@ void map_free(Map *m) {
   g_array_unref(m->shapes);
   g_array_unref(m->lines);
   g_ptr_array_unref(m->clips);
+  for (guint i = 0; i < m->labels->len; i++) g_free(g_array_index(m->labels, Label, i).text);
+  g_array_unref(m->labels);
   g_free(m);
 }
 
@@ -308,10 +386,14 @@ static int holds(const GArray *rings, double x, double y) {
   return inside;
 }
 
-const char *map_place_at(const Map *m, double x, double y) {
+const Shape *map_shape_at(const Map *m, double x, double y) {
   for (guint i = m->shapes->len; i-- > 0;) {
     const Shape *s = &g_array_index(m->shapes, Shape, i);
-    if (holds(s->rings, x, y) && (!s->within || holds(s->within, x, y))) return s->place;
+    if (holds(s->rings, x, y) && (!s->within || holds(s->within, x, y))) return s;
   }
   return NULL;
+}
+const char *map_place_at(const Map *m, double x, double y) {
+  const Shape *s = map_shape_at(m, x, y);
+  return s ? s->place : NULL;
 }

@@ -13,6 +13,7 @@ g.console ??= { log: (...a: unknown[]) => __native.log(a.join(" ")), warn: (...a
 g.setTimeout ??= () => 0;
 g.clearTimeout ??= () => {};
 g.queueMicrotask ??= (f: () => void) => Promise.resolve().then(f);
+g.performance ??= { now: () => Date.now() };
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 g.btoa ??= (bin: string) => {
   let out = "";
