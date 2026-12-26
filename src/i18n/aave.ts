@@ -552,6 +552,7 @@ export const aave: Catalog = {
   "sp.list": "List",
   "sp.howDistricts": { one: "How its {n} district voted", other: "How its {n} districts voted" },
   "sp.real": "The real 2024 congressional districts (119th Congress), from Census Bureau boundaries; each precinct's people and votes go to the district its area fall in.",
+  "sp.caReal": "Canada's real ridings bein used",
   "sp.drawn": "A premade map drawn from {n} {units} by repeated spanning-tree splits",
   "sp.hand": "Drawn by hand in the borders editor; the biggest people gap between districts is {p}.",
   "sp.editedDrawn": "A map drawn for its new borders from {n} {units} by spanning-tree splits over and over",

@@ -6,7 +6,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 ## 2026-12-26 — Claude: stage 4 starts, Canada
 
 - Canada (2025) is a template and a past election: the official result by province (`tools/results/canada.py`, `ca.json`; `abroad.py` takes it in). Totals check: LPC 169, CPC 144, BQ 22, NDP 7, Green 1.
-- **Not yet:** the 343 real ridings (outlines: `FederalElectoralDistricts_2025_SHP.zip` from elections.ca; needs Canada's precincts cut along them, as `tools/gen-uk-leans/split.py` did). Districts are generated, so modelled seats differ from the real ones. Yukon and Nunavut aren't on the map.
+- **The real ridings are in** (341; Yukon's and Nunavut's have no place on the map, so the House is 341, majority 171). No precincts were cut and saved maps are untouched: Canada's voting units (`p/`) are finer than its map precincts, so `tools/gen-ca/` only says which riding each is in. A very close winner is held 0.4 points ahead in the table so balancing a province can't flip it.
 - France (data.gouv.fr is allowed), Australia (results.aec.gov.au redirects to www.aec.gov.au, not allowed yet) and India are next.
 
 ## 2026-12-26 — Claude: Election night's buttons

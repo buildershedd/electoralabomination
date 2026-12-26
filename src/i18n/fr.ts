@@ -373,6 +373,7 @@ export const fr: Catalog = {
   "sp.list": "Liste",
   "sp.howDistricts": { one: "Le vote de sa {n} circonscription", other: "Le vote de ses {n} circonscriptions" },
   "sp.real": "Les vraies circonscriptions de 2024 (119e Congrès), d'après les limites du Census Bureau ; les habitants et les voix de chaque bureau vont à la circonscription où tombe sa surface.",
+  "sp.caReal": "Les vraies circonscriptions canadiennes sont utilisées",
   "sp.drawn": "Une carte déjà tracée à partir de {n} {units} par découpages successifs le long d'arbres couvrants",
   "sp.hand": "Dessiné à la main dans l'éditeur de frontières ; le plus grand écart de population entre circonscriptions est de {p}.",
   "sp.editedDrawn": "Une carte dessinée pour ses nouvelles frontières à partir de {n} {units} par découpages répétés d'arbres couvrants",

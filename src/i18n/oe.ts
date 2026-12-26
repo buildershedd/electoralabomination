@@ -375,6 +375,7 @@ export const oe: Catalog = {
   "sp.list": "Getæl",
   "sp.howDistricts": { one: "Hū his {n} gemǣre cēas", other: "Hū his {n} gemǣru curon" },
   "sp.real": "Þā sōþan gemǣru þæs gēares 2024 (se 119 Congressus), be þæs Census Bureau mearcum; ǣlcre stefnstōwe lēoda and stefna gāþ tō þǣm gemǣre þǣr hire land līþ.",
+  "sp.caReal": "Þā sōðan scīra Canadan sind gebrocen",
   "sp.drawn": "Mearc ǣr getogen of {n} {units} þurh oftrǣdlice tōdǣlunga be gesettum trēowum",
   "sp.hand": "Mid handa getogen on þǣm mearcwyrhtan; sēo mǣste folces ungelīcnes betwux gemǣrum is {p}.",
   "sp.editedDrawn": "Landbōc getogen for his nīwum mearcum of {n} {units} þurh oft trēowdǣlunga",

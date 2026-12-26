@@ -1,7 +1,7 @@
 """Canada, 28 April 2025: tools/results/ca.json (abroad.py takes it in) from Elections Canada's Official Voting
 Results, table 12 (candidates and their votes), and into src/data/abroad.ts.
 
-    python3 canada.py table_tableau12.csv
+    python3 canada.py table_tableau12.csv <riding numbers, in cawk.json's order>    (tools/gen-ca/seats.py runs it)
     https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau12.csv (Open Government Licence - Canada)
 
 Yukon and Nunavut aren't places on the map: they count in the national shares only."""
@@ -29,11 +29,28 @@ pct = lambda v: {k: round(100 * x / sum(v.values()), 2) for k, x in v.most_commo
 out = {"home": "fptp", "threshold": 0, "votes": sum(nat.values()), "national": pct(nat),
        "places": {k: {**pct(v), "v": sum(v.values())} for k, v in sorted(places.items())}}
 print(out["national"])
-json.dump(out, open(f"{HERE}/ca.json", "w"), separators=(",", ":"), ensure_ascii=False)
+# each riding's result: ‰ by party, then its valid votes, the real winner kept ahead in a close race
+IDS = [*PARTIES.values(), "ca-oth"]
+def row(v):
+    got = [round(1000 * v[p] / sum(v.values())) for p in IDS]
+    first = IDS.index(max(IDS, key=lambda p: v[p]))
+    second = max(x for i, x in enumerate(got) if i != first)
+    # (by 0.4 points at least: balancing a province's ridings to its total moves the closest by about that)
+    if got[first] < second + 4:
+        got[first] = second + 4
+    return got + [sum(v.values())]
+seats = {"ids": IDS, "votes": {"CA": [row(ridings[n]) for n in sys.argv[2:]]}}
+assert len(seats["votes"]["CA"]) == 341
+json.dump({"election": out, "seats": seats}, open(f"{HERE}/ca.json", "w"), separators=(",", ":"), ensure_ascii=False)
 ts = f"{HERE}/../../src/data/abroad.ts"
 s = open(ts).read()
 i = s.index("export const ABROAD")
 j = s.index("= ", i) + 2
 all_, end = json.JSONDecoder().raw_decode(s, j)
 all_["ca"] = out
+s = s[:j] + json.dumps(all_, separators=(",", ":"), ensure_ascii=False) + s[end:]
+# (the type before it has an "=" of its own)
+j = s.index('= {"', s.index("export const SEATS")) + 2
+all_, end = json.JSONDecoder().raw_decode(s, j)
+all_["ca"] = seats
 open(ts, "w").write(s[:j] + json.dumps(all_, separators=(",", ":"), ensure_ascii=False) + s[end:])

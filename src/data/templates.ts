@@ -153,7 +153,8 @@ export const TEMPLATES: PartyTemplate[] = [
     id: "ca",
     heirs: { D: "ca-lpc", R: "ca-cpc" },
     iso: "CAN",
-    sys: { system: "fptp", seats: 343, threshold: 0 },
+    // (341 of the 343: Yukon and Nunavut aren't places on the map)
+    sys: { system: "fptp", seats: 341, threshold: 0 },
     parties: [
       P("ca-lpc", "Liberal Party", "Liberal", "#d71920", [-0.25, -1.25, -1], [3, 2, 2], { plural: "the Liberals" }),
       P("ca-cpc", "Conservative Party", "Con", "#1a4782", [1.5, 1, 1.25], [3, 2.5, 2], { colorDark: "#5b8ed6", plural: "the Conservatives" }),

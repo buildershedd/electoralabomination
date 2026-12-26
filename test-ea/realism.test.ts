@@ -184,7 +184,7 @@ test("a preset's candidates come with their sliders, survive a link, and old lin
   assert.ok(Math.abs(two(run(old)) - two(run(past(1932)))) < 1e-6);
 });
 
-test("Britain's, Germany's, Japan's and South Korea's constituencies elect who they really did", { skip: !existsSync(pub("w/ukwk.json")) }, async () => {
+test("Britain's, Germany's, Canada's, Japan's and South Korea's constituencies elect who they really did", { skip: !existsSync(pub("w/ukwk.json")) }, async () => {
   // the page's own loader, reading the data files from disk
   const g = globalThis as Record<string, unknown>;
   const kept = { fetch: g.fetch, document: g.document, location: g.location };
@@ -209,6 +209,7 @@ test("Britain's, Germany's, Japan's and South Korea's constituencies elect who t
         left.forEach((id) => gs.ensurePlace(id));
         gs.constituencies.count("EN");
         gs.constituencies.count("DE-BY");
+        gs.constituencies.count("ON");
         for (const id of ["JP", "KR"]) if (places.includes(id)) gs.constituencies.count(id);
         if (!left.length && k > 5) break;
         await wait();
@@ -229,6 +230,10 @@ test("Britain's, Germany's, Japan's and South Korea's constituencies elect who t
     // Germany's constituencies alone, by the first votes
     const de = await settle(abroad("de", { system: "fptp", houseSize: 299 }));
     for (const [p, n] of Object.entries({ "de-cdu": 190, "de-afd": 46, "de-spd": 45, "de-gru": 12, "de-lin": 6 })) assert.ok(Math.abs(seats(de, p) - n) <= 2, `${p}: ${seats(de, p)} against ${n}`);
+    // Canada's ridings, as they were won (Yukon's and Nunavut's aren't on the map); some by a handful of votes
+    const ca = await settle(abroad("ca"));
+    assert.equal(ca.totalSeats, 341);
+    for (const [p, n] of Object.entries({ "ca-lpc": 168, "ca-cpc": 144, "ca-bq": 22, "ca-ndp": 6, "ca-gpc": 1 })) assert.equal(seats(ca, p), n, p);
     // Japan: 289 constituencies, and the lists of eleven blocks (one party's lists ran out of names in 2024, so others got three of its seats)
     const jp = await settle(abroad("jp"));
     assert.equal(jp.totalSeats, 465);

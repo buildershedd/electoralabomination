@@ -6,7 +6,7 @@
  * setting (mb/<group>.json, plan key → the plan's bytes as base64; see planGroup).
  * Nothing is drawn in the browser: every map was drawn ahead of time.
  */
-import { deSeats, ukSeats, type RealSeats, type SeatFile } from "../engine/realSeats.ts";
+import { CA_PLACES, deSeats, ukSeats, type RealSeats, type SeatFile } from "../engine/realSeats.ts";
 import { readLean, type DistrictLean, type RawLean } from "../engine/pastUnits.ts";
 import { worldBundleOf } from "../data/world.ts";
 import { useSyncExternalStore } from "react";
@@ -791,6 +791,25 @@ export function getRealDE(): typeof dewk {
     });
   return null;
 }
+// ── 4.0 Canada's 343 ridings, the 341 on the map (public/w/cawk.json) ──
+let cawk: RealSeats | null = null;
+let cawkState: "" | "loading" | "failed" = "";
+/** Canada's ridings by province, loading them the first time they're asked for. */
+export function getRealCA(): typeof cawk {
+  if (cawk || cawkState) return cawk;
+  cawkState = "loading";
+  dataFetch("w/cawk.json")
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((t: Parameters<typeof deSeats>[0]) => {
+      cawk = deSeats(t);
+      cawkState = "";
+      emit({ version: snap.version + 1 });
+    })
+    .catch(() => {
+      cawkState = "failed";
+    });
+  return null;
+}
 // ── 3.7.1 Japan's and South Korea's real constituencies (public/w/jpwk.json, krwk.json); each is one place ──
 interface Seats1 {
   count: number;
@@ -825,7 +844,7 @@ const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
 // ── 3.8 the real constituencies' outlines (public/w/seats-uk.json, -de, -jp, -kr), for the maps of a whole
 // country (ui/seatLand.ts) ──
 const seatFiles = new Map<string, SeatFile | "loading" | "failed">();
-/** One country's constituency outlines ("uk", "de", "jp", "kr"), loading them the first time they're asked for. */
+/** One country's constituency outlines ("uk", "de", "ca", "jp", "kr"), loading them the first time they're asked for. */
 export function getSeatFile(country: string): SeatFile | null {
   const hit = seatFiles.get(country);
   if (hit) return typeof hit === "string" ? null : hit;
@@ -839,7 +858,7 @@ export function getSeatFile(country: string): SeatFile | null {
     .catch(() => seatFiles.set(country, "failed"));
   return null;
 }
-const realOf = (id: string) => (id.startsWith("DE") ? getRealDE() : UK_PLACES.has(id) ? getRealUK() : null);
+const realOf = (id: string) => (id.startsWith("DE") ? getRealDE() : UK_PLACES.has(id) ? getRealUK() : CA_PLACES.has(id) ? getRealCA() : null);
 /** the real constituencies of the countries that have them, as the simulator asks for them */
 export const constituencies = {
   count: (id: string) => (single[id] ? (getRealSingle(id)?.count ?? 0) : (realOf(id)?.count.get(id) ?? 0)),

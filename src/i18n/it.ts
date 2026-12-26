@@ -373,6 +373,7 @@ export const it: Catalog = {
   "sp.list": "Lista",
   "sp.howDistricts": { one: "Come ha votato il suo {n} collegio", other: "Come hanno votato i suoi {n} collegi" },
   "sp.real": "I veri collegi del 2024 (119° Congresso), dai confini del Census Bureau; abitanti e voti di ogni sezione vanno al collegio in cui cade la sua superficie.",
+  "sp.caReal": "Si usano i veri collegi del Canada",
   "sp.drawn": "Una mappa già tracciata da {n} {units} con divisioni ripetute lungo alberi ricoprenti",
   "sp.hand": "Disegnato a mano nell'editor dei confini; lo scarto di popolazione più grande tra i collegi è {p}.",
   "sp.editedDrawn": "Una mappa disegnata per i nuovi confini da {n} {units} con ripetute divisioni di alberi ricoprenti",

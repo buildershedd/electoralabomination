@@ -7,6 +7,7 @@ import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./distr
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
 import { barredIn } from "./ballot.ts";
+import { CA_PLACES } from "./realSeats.ts";
 import { countRace, countStv, STV_SEATS, viewsOf } from "./ballots.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
@@ -910,7 +911,7 @@ export class Simulator {
     const seat = this.realDistricts.nation(e.id);
     if (!seat || seat.length !== u.n) return null;
     const rows = (this.tier === "local" && table.local ? table.local : table.votes);
-    const list = rows[e.id] ?? rows.DE ?? rows.EN;
+    const list = rows[e.id] ?? (CA_PLACES.has(e.id) ? rows.CA : rows.DE ?? rows.EN);
     if (!list) return null;
     const ps = this.model.builtins;
     const B = ps.length;
@@ -1693,6 +1694,10 @@ export class Simulator {
     const size = Math.round(s.houseSize);
     return s.gov === "de" && s.chamber === "house" && mapRegion(s) === "de" && !!this.realDistricts && (s.system === "fptp" ? size === 299 : size === 598 || size === 630);
   }
+  /** Canada's template on its own provinces at the 341 ridings the map has */
+  private caReal(s: Settings): boolean {
+    return this.tpl === "ca" && s.chamber === "house" && mapRegion(s) === "custom" && Math.round(s.houseSize) === 341 && !hasLandEdits(s.borders) && !!this.realDistricts;
+  }
   /** Japan or South Korea under its own template: its single-member districts are the real ones. */
   private homeReal(e: EntityDef): boolean {
     return (this.tpl === "jp" && e.id === "JP") || (this.tpl === "kr" && e.id === "KR");
@@ -1773,7 +1778,7 @@ export class Simulator {
   }
   private realPlans = new Map<string, { plan: Plan; units: Units }>();
   private realPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | null {
-    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s) || this.homeReal(e);
+    const on = (s.gov === "de" && mapRegion(s) === "de") || this.ukReal(s) || (this.caReal(s) && CA_PLACES.has(e.id)) || this.homeReal(e);
     if (!on || !this.realDistricts || this.realDistricts.count(e.id) !== n || n < 2) return null;
     const raw = this.plans?.loaded?.(e.id);
     const a = this.realDistricts.assign(e.id);
@@ -1788,7 +1793,7 @@ export class Simulator {
     plan.pDist.set(assign);
     plan.dPop = new Float64Array(n);
     for (let i = 0; i < raw.n; i++) plan.dPop[assign[i]] += raw.pop[i];
-    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "de" ? "de" : "uk" };
+    plan.stats = { maps: 1, maxDev: 0, countiesSplit: 0, cutEdges: 0, real: s.gov === "de" ? "de" : CA_PLACES.has(e.id) ? "ca" : "uk" };
     const out = { plan, units: raw };
     this.realPlans.set(key, out);
     return out;
@@ -1982,6 +1987,12 @@ export class Simulator {
         tot += k;
       }
       if (tot === 650) return out;
+    }
+    // Canada under its template: each province has its ridings
+    if (this.caReal(s)) {
+      const own = this.entities.filter((e) => e.kind === "expanded" && inRegion(mapRegion(s), e));
+      const out = Object.fromEntries(own.map((e) => [e.id, CA_PLACES.has(e.id) ? this.realDistricts!.count(e.id) : 0]));
+      if (Object.values(out).reduce((a, k) => a + k, 0) === 341 && Object.values(out).every((k) => k > 0)) return out;
     }
     const pops = Object.fromEntries(
       (b?.list ?? this.entities).filter((e) => (e.kind === "state" || e.kind === "expanded") && inRegion(mapRegion(s), e)).map((e) => [e.id, e.pop]),

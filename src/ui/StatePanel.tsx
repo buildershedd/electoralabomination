@@ -338,8 +338,10 @@ export default function StatePanel() {
   const made =
     stats?.real === "uk" || stats?.real === "de"
       ? `${t(stats.real === "uk" ? "gov.ukReal" : "gov.deReal")}.`
-      : stats?.real
-        ? t("sp.real")
+      : stats?.real === "ca"
+        ? `${t("sp.caReal")}.`
+        : stats?.real
+          ? t("sp.real")
         : hand
           ? t("sp.hand", { p: pct((stats?.maxDev ?? 0) * 100) })
           : e.drawn

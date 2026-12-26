@@ -568,6 +568,7 @@ export const jam: Catalog = {
   "sp.list": "Lis",
   "sp.howDistricts": { one: "Ou di {n} distrik vuot", other: "Ou di {n} distrik dem vuot" },
   "sp.real": "Di riil 2024 kangres distrik (119t Kangres), fram Sensos Byuuro baunjri; evry prisiinkt piipl an vuot go tu di distrik weh di ieria fal in.",
+  "sp.caReal": "Kyanada riil distrik dem a yuuz",
   "sp.drawn": "Wan pruimek map jraa fram {n} {units} by ripiit spanin-chrii split",
   "sp.hand": "Jraa bai an ina di borda edita; di bigis difrans ina piipl bitwiin districk a {p}.",
   "sp.editedDrawn": "A map jraa fi it nyuu borda dem fram {n} {units} bai spanin-chrii split agen an agen",

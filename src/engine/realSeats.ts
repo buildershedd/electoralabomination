@@ -1,5 +1,5 @@
 // A country's real constituencies, as their files hold them: which precinct is in which, their names
-// (public/w/ukwk.json, dewk.json, jpwk.json, krwk.json) and their outlines (seats-*.json, tools/gen-seats).
+// (public/w/ukwk.json, dewk.json, cawk.json, jpwk.json, krwk.json) and their outlines (seats-*.json, tools/gen-seats).
 // No loading here: the web's store and the Mac app's both read them.
 
 /** A place's districts are its country's real constituencies. */
@@ -7,8 +7,10 @@ export function realSeats(e: { id: string; planKey?: string | null } | null | un
   const k = e?.planKey;
   return !!e && !!k && (k.startsWith("R|") || (e.id === "EN" && k.startsWith("U")));
 }
+/** the places of Canada's that have ridings (Yukon and Nunavut aren't on the map) */
+export const CA_PLACES: ReadonlySet<string> = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "NT", "ON", "PE", "QC", "SK"]);
 /** which country's files a place is in */
-export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : "uk");
+export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : CA_PLACES.has(id) ? "ca" : "uk");
 
 // `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland; Germany);
 // `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
@@ -38,7 +40,7 @@ export function ukSeats(t: { names: Record<string, string[]>; assign: Record<str
   count.set("EN", new Set([...(t.assign.EN ?? []), ...(t.assign.CW ?? [])]).size);
   return { count, assign, nation, names };
 }
-/** Germany's constituencies by state */
+/** Germany's constituencies by state, or Canada's ridings by province */
 export function deSeats(t: { names: string[]; assign: Record<string, number[]> }): RealSeats {
   const count = new Map<string, number>();
   const assign = new Map<string, number[]>();

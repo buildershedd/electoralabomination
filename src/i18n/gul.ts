@@ -552,6 +552,7 @@ export const gul: Catalog = {
   "sp.list": "List",
   "sp.howDistricts": { one: "How e {n} district bin vote", other: "How e {n} district dem bin vote" },
   "sp.real": "De true 2024 congress district dem (119th Congress), fom Census Bureau boundary; ebry precinct own people an vote go ta de district weh e area fall.",
+  "sp.caReal": "Canada real district dem da use",
   "sp.drawn": "A premade map draw fom {n} {units} by span-tree split, ova an ova",
   "sp.hand": "Draw by han een de border fixa; de biggest diffunce een people tween district be {p}.",
   "sp.editedDrawn": "A map draw fa e new border fom {n} {units} by spannin-tree split gin an gin",

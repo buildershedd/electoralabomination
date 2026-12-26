@@ -566,6 +566,7 @@ export const pt: Catalog = {
   "sp.list": "Lista",
   "sp.howDistricts": { one: "Como votou o seu {n} distrito", other: "Como votaram os seus {n} distritos" },
   "sp.real": "Os distritos congressuais reais de 2024 (119.º Congresso), a partir dos limites do Census Bureau; a população e os votos de cada seção vão para o distrito em que a área dela cai.",
+  "sp.caReal": "São usados os círculos reais do Canadá",
   "sp.drawn": "Um mapa pronto, traçado a partir de {n} {units} por divisões sucessivas de árvore geradora",
   "sp.hand": "Desenhado à mão no editor de fronteiras; a maior diferença de população entre distritos é {p}.",
   "sp.editedDrawn": "Um mapa desenhado para as novas fronteiras a partir de {n} {units} por divisões repetidas de árvores geradoras",

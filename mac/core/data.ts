@@ -150,7 +150,7 @@ function seatTable(id: string) {
     const raw = readJSON<unknown>(`w/${c}wk.json`);
     if (!raw) seatTables.set(c, null);
     else if (c === "uk") seatTables.set(c, ukSeats(raw as Parameters<typeof ukSeats>[0]));
-    else if (c === "de") seatTables.set(c, deSeats(raw as Parameters<typeof deSeats>[0]));
+    else if (c === "de" || c === "ca") seatTables.set(c, deSeats(raw as Parameters<typeof deSeats>[0]));
     else {
       const t = raw as Single;
       const a = new Map([[id, t.assign[id]]]);

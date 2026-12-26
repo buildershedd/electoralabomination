@@ -581,6 +581,7 @@ export const zh: Catalog = {
   "sp.list": "名单",
   "sp.howDistricts": { other: "其{n}个选区如何投票" },
   "sp.real": "真实的2024年国会选区（第119届国会），边界来自人口普查局；每个投票区的人口和选票归入其面积所落入的选区。",
+  "sp.caReal": "使用加拿大的实际选区",
   "sp.drawn": "由{n}个{units}经生成树反复分割预先画成的地图",
   "sp.hand": "在边界编辑器中手绘；选区间人口最大偏差为 {p}。",
   "sp.editedDrawn": "为新边界由 {n} 个{units}反复按生成树切分绘制的地图",
