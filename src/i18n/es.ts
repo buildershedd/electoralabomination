@@ -1709,6 +1709,7 @@ export const es: Catalog = {
   "rb.elects": "Su zona elige {list}",
   "up.google": "Buscar en Google",
   "prefs.title": "Preferencias",
+  "prefs.sound": "Sonidos y efectos",
   "prefs.look": "Aspecto",
   "prefs.layout": "Disposición",
   "prefs.layoutNote": "Dónde va cada cosa en la página. Cada tema tiene la suya y cualquiera puede usar estas.",

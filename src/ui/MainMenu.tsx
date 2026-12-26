@@ -31,7 +31,7 @@ import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { hasBar, hasMenu, LangPick, MoreMenu } from "./Display.tsx";
-import { PreferencesLayer, PrefsButton } from "./Preferences.tsx";
+import { PrefsButton } from "./Preferences.tsx";
 import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);

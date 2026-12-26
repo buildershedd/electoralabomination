@@ -1735,6 +1735,7 @@ export const en = {
   // Preferences and layouts
   "up.google": "Search Google",
   "prefs.title": "Preferences",
+  "prefs.sound": "Sounds and effects",
   "prefs.look": "Look",
   "prefs.layout": "Layout",
   "prefs.layoutNote": "Where things stand on the page. Every theme has its own, and any theme can use these.",

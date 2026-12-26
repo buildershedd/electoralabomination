@@ -1709,6 +1709,7 @@ export const he: Catalog = {
   "rb.elects": "האזור בוחר {list}",
   "up.google": "חיפוש ב-Google",
   "prefs.title": "העדפות",
+  "prefs.sound": "צלילים ואפקטים",
   "prefs.look": "מראה",
   "prefs.layout": "פריסה",
   "prefs.layoutNote": "איפה כל דבר עומד בדף. לכל ערכת עיצוב יש פריסה משלה, וכל אחת יכולה להשתמש באלה.",

@@ -1697,6 +1697,7 @@ export const haw: Catalog = {
   "rb.elects": "Koho kona ʻāpana iā {list}",
   "up.google": "Huli ma Google",
   "prefs.title": "Nā makemake",
+  "prefs.sound": "Kani a me nā hopena",
   "prefs.look": "Nānaina",
   "prefs.layout": "Hoʻonohonoho",
   "prefs.layoutNote": "Kahi o nā mea ma ka ʻaoʻao. He hoʻonohonoho ko kēlā me kēia kumuhana, a hiki i nā mea a pau ke hoʻohana i kēia.",

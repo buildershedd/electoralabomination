@@ -1697,6 +1697,7 @@ export const tl: Catalog = {
   "rb.elects": "Inihalal ng lugar nito: {list}",
   "up.google": "Maghanap sa Google",
   "prefs.title": "Mga kagustuhan",
+  "prefs.sound": "Tunog at epekto",
   "prefs.look": "Itsura",
   "prefs.layout": "Ayos",
   "prefs.layoutNote": "Kung saan nakalagay ang mga bagay sa page. May sariling ayos ang bawat tema, at magagamit ng lahat ang mga ito.",

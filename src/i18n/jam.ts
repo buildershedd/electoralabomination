@@ -1714,6 +1714,7 @@ export const jam: Catalog = {
   "rb.elects": "It ieria ilek {list}",
   "up.google": "Saach Google",
   "prefs.title": "Prefrans",
+  "prefs.sound": "Soun an ifek",
   "prefs.look": "Luk",
   "prefs.layout": "Lieout",
   "prefs.layoutNote": "We tingz stan pan di piej. Evry tiim av it uon, an eni tiim kyan yuuz dem ya.",

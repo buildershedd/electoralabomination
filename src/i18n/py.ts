@@ -1697,6 +1697,7 @@ export const py: Catalog = {
   "rb.elects": "Gāi qū yù xuǎn chū: {list}",
   "up.google": "Yòng Gǔgē sōu suǒ",
   "prefs.title": "Piān hào shè zhì",
+  "prefs.sound": "Shēng yīn yǔ tè xiào",
   "prefs.look": "Wài guān",
   "prefs.layout": "Bù jú",
   "prefs.layoutNote": "Yè miàn shàng gè bù fèn de wèi zhì. Měi gè zhǔ tí dōu yǒu zì jǐ de bù jú, yě dōu néng shǐ yòng zhè xiē.",

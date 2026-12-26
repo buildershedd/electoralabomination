@@ -1697,6 +1697,7 @@ export const ja: Catalog = {
   "rb.elects": "この区域の当選：{list}",
   "up.google": "Googleで検索",
   "prefs.title": "環境設定",
+  "prefs.sound": "音と効果",
   "prefs.look": "見た目",
   "prefs.layout": "レイアウト",
   "prefs.layoutNote": "ページのどこに何を置くか。テーマごとに独自の配置があり、どのテーマでもこれらを使えます。",

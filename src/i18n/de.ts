@@ -1709,6 +1709,7 @@ export const de: Catalog = {
   "rb.elects": "Das Gebiet wählt {list}",
   "up.google": "Bei Google suchen",
   "prefs.title": "Programmeinstellungen",
+  "prefs.sound": "Töne und Effekte",
   "prefs.look": "Aussehen",
   "prefs.layout": "Layout",
   "prefs.layoutNote": "Wo was auf der Seite steht. Jedes Design hat sein eigenes, und jedes kann diese nutzen.",

@@ -1713,6 +1713,7 @@ export const sco: Catalog = {
   "rb.elects": "Its area elects {list}",
   "up.google": "Rake Google",
   "prefs.title": "Preferences",
+  "prefs.sound": "Soonds an effects",
   "prefs.look": "Leuk",
   "prefs.layout": "Layoot",
   "prefs.layoutNote": "Whaur things staund on the page. Ilka theme haes its ain, an ony theme can uise thir.",

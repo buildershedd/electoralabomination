@@ -1728,6 +1728,7 @@ export const zh: Catalog = {
   "rb.elects": "该区域选出：{list}",
   "up.google": "用谷歌搜索",
   "prefs.title": "偏好设置",
+  "prefs.sound": "声音与特效",
   "prefs.look": "外观",
   "prefs.layout": "布局",
   "prefs.layoutNote": "页面上各部分的位置。每个主题都有自己的布局，也都能使用这些。",

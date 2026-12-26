@@ -1697,6 +1697,7 @@ export const aave: Catalog = {
   "rb.elects": "Its area elect {list}",
   "up.google": "Search Google",
   "prefs.title": "Preferences",
+  "prefs.sound": "Sounds and effects",
   "prefs.look": "Look",
   "prefs.layout": "Layout",
   "prefs.layoutNote": "Where things sit on the page. Every theme got its own, and any theme can use these.",

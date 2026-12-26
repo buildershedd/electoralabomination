@@ -1697,6 +1697,7 @@ export const ko: Catalog = {
   "rb.elects": "이 구역의 당선: {list}",
   "up.google": "Google에서 검색",
   "prefs.title": "환경설정",
+  "prefs.sound": "소리와 효과",
   "prefs.look": "모양",
   "prefs.layout": "레이아웃",
   "prefs.layoutNote": "페이지에서 무엇이 어디에 놓이는지 정합니다. 테마마다 자기 레이아웃이 있고, 어느 테마든 이것들을 쓸 수 있습니다.",

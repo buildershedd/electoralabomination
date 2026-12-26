@@ -1697,6 +1697,7 @@ export const gul: Catalog = {
   "rb.elects": "E area elect {list}",
   "up.google": "Saach Google",
   "prefs.title": "Preference dem",
+  "prefs.sound": "Soun an effect dem",
   "prefs.look": "Look",
   "prefs.layout": "Layout",
   "prefs.layoutNote": "Weh ting dem stan pon de page. Ebry look hab e own, an any look kin use dese.",

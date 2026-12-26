@@ -14,7 +14,7 @@
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
 | `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `aero` (Aero alone, loaded last; see below), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
-| `src/layouts.css` | The layouts any theme can have, and the Preferences window; loaded last |
+| `src/layouts.css` | The layouts any theme can have, and the Preferences page; loaded last |
 
 The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own
 icon, and a theme without a drawing gets that one). Its word is outlines, made by `tools/logo-glyphs.py`.

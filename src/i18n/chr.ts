@@ -1698,6 +1698,7 @@ export const chr: Catalog = {
   "rb.elects": "ᏍᎦᏚᎩ ᎤᎾᏑᏴᏛ {list}",
   "up.google": "Google ᎭᏲᎦ",
   "prefs.title": "ᎠᏚᎸᏗ",
+  "prefs.sound": "ᎤᏃᏴᎬ ᎠᎴ ᎠᎪᏩᏛᏗ",
   "prefs.look": "ᏄᏍᏛ ᎠᎪᏩᏛᏗ",
   "prefs.layout": "ᎠᏝᎲ",
   "prefs.layoutNote": "ᎭᏢ ᎪᎱᏍᏗ ᎦᎧᎲ ᎪᏪᎵᎯ. ᏂᎦᏛ ᎤᏅᏒ ᎤᎾᏤᎵ ᎤᏂᎭ, ᎠᎴ ᏂᎦᏛ ᎯᎠ ᏰᎵ ᎬᏩᏅᏙᏗ.",

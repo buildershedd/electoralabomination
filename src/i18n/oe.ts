@@ -1711,6 +1711,7 @@ export const oe: Catalog = {
   "rb.elects": "His dǣl cīest {list}",
   "up.google": "Sēc on Google",
   "prefs.title": "Cystas",
+  "prefs.sound": "Swēgas and dǣda",
   "prefs.look": "Hīw",
   "prefs.layout": "Endebyrdnes",
   "prefs.layoutNote": "Hwǣr þā þing on þǣre sīdan standaþ. Ǣlc hīw hæfþ his āgene, and ǣlc mæg þās brūcan.",

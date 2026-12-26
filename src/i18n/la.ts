@@ -1712,6 +1712,7 @@ export const la: Catalog = {
   "rb.elects": "Regio eius eligit {list}",
   "up.google": "Quaere in Google",
   "prefs.title": "Optiones",
+  "prefs.sound": "Soni et effectus",
   "prefs.look": "Facies",
   "prefs.layout": "Dispositio",
   "prefs.layoutNote": "Ubi res in pagina stent. Quaeque species suam habet, et omnes his uti possunt.",

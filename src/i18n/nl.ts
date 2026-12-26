@@ -1712,6 +1712,7 @@ export const nl: Catalog = {
   "rb.elects": "Het gebied kiest {list}",
   "up.google": "Zoeken op Google",
   "prefs.title": "Voorkeuren",
+  "prefs.sound": "Geluid en effecten",
   "prefs.look": "Uiterlijk",
   "prefs.layout": "Indeling",
   "prefs.layoutNote": "Waar alles op de pagina staat. Elk thema heeft een eigen indeling en kan ook deze gebruiken.",

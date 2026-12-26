@@ -37,7 +37,7 @@ import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
 import { averageHeadline, SimulateButtons, SimulateLayer, useAverage } from "./Simulate.tsx";
-import { PreferencesLayer } from "./Preferences.tsx";
+import { PreferencesPage, scrollBefore, usePreferencesOpen } from "./Preferences.tsx";
 import { LayoutPage } from "./Layouts.tsx";
 import GovernmentPanel from "./Government.tsx";
 import { BordersButton, BordersLayer } from "./Borders.tsx";
@@ -112,11 +112,20 @@ export default function App() {
     was.current = menu;
     toPageTop();
   }, [menu]);
+  // Preferences stands in for either page; leaving it goes back to where that one was scrolled
+  const prefs = usePreferencesOpen();
+  const had = useRef(prefs);
+  useLayoutEffect(() => {
+    if (had.current === prefs) return;
+    had.current = prefs;
+    if (prefs) return toPageTop();
+    const id = requestAnimationFrame(() => window.scrollTo({ top: scrollBefore(), behavior: "instant" }));
+    return () => cancelAnimationFrame(id);
+  }, [prefs]);
   return (
     <>
-      {menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />}
+      {prefs ? <><PreferencesPage /><WindowChrome /></> : menu ? <MenuPage onClose={() => setMenu(false)} /> : <MainPage />}
       <TabIcon />
-      <PreferencesLayer />
     </>
   );
 }

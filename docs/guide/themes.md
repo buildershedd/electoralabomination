@@ -41,7 +41,7 @@ No theme uses a real logo, channel name or presenter.
 ## Preferences and layouts
 
 **Preferences** has everything that isn't about the election: theme, layout, dark mode, language, sounds, lighter effects and
-theme files. Its button is in the bar at the top, in the menu at the end of a bar, or on Aero's View tab.
+theme files, on a page of its own. Its button is in the bar at the top, in the menu at the end of a bar, or on Aero's View tab.
 
 A **layout** is where things stand on the page, and any theme can use any of them:
 

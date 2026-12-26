@@ -1709,6 +1709,7 @@ export const ru: Catalog = {
   "rb.elects": "Зо́на избира́ет: {list}",
   "up.google": "Иска́ть в Google",
   "prefs.title": "Пара́метры",
+  "prefs.sound": "Зву́ки и эффе́кты",
   "prefs.look": "Вид",
   "prefs.layout": "Расположе́ние",
   "prefs.layoutNote": "Где что стои́т на страни́це. У ка́ждой те́мы оно́ своё, и люба́я мо́жет взять э́ти.",
