@@ -11,7 +11,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - **What's new** takes the focus, keeps Tab inside and gives it back. **Ballot**: Cast ballot is the filled button, and the ballot's foot stays in view. On touch screens the dark mode switch and the first page's buttons and links are 40px high, except in Redmond, Aqua, Aero, View and Terminal.
 - **Not done**: "Make your own" still can't be used without a pointer (the globe has no keyboard way to pick places); it needs a list of places in every theme.
 - **Check in the packaged Linux app**: the new menu beside the window's buttons in Libadwaita and Breeze. Only tried in Chromium.
-- Typecheck and 252 tests pass. No version bump. On branch `claude/elegant-archimedes-n3k2k2`, not on main.
+- Typecheck and 252 tests pass. No version bump. Merged into main at the owner's word.
 
 ## 2026-12-26 — Claude: PRODUCT.md and DESIGN.md
 
