@@ -15,6 +15,9 @@
   .opt { min-height: 40px; }
   input[type="range"] { min-height: 32px; }
   select { min-height: 40px; }
+  /* the systems made for a mouse keep their own small sizes */
+  :root:not([data-theme="redmond"], [data-theme="aqua"], [data-theme="aero"], [data-theme="view"], [data-theme="terminal"]) :is(.dark-toggle, .main-menu :is(.mm-go, .mm-import)) { min-height: 40px; }
+  :root:not([data-theme="redmond"], [data-theme="aqua"], [data-theme="aero"], [data-theme="view"], [data-theme="terminal"]) .main-menu a.mm-link { display: inline-flex; align-items: center; min-height: 40px; }
   .mmc-tools button { width: 36px; height: 36px; }
   .mmc-node { min-height: 30px; }
   .mmc-drop button { padding-block: 9px; }

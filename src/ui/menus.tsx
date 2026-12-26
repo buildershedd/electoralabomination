@@ -83,7 +83,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
       </section>
       <div className="mm-show-wall" role="listbox" aria-label={t("menu.choose")}>
         {choices.map((c) => (
-          <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
+          <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
             {pic(c, { w: 168, h: 92, ink: "#b7c6ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
             <span className="mm-show-name">{nameOf(c)}{c !== choices[choices.length - 1] && <i aria-hidden="true">{sizeOf(regionOf(c))}</i>}</span>
           </button>
@@ -122,7 +122,7 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
       <div className="mm-cr-body">
         <div className="mm-cr-hive" role="listbox" aria-label={t("menu.choose")}>
           {choices.map((c, i) => (
-            <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-cr-cell${sel === c ? " on" : ""}`} onMouseEnter={choose(c)} onFocus={choose(c)} onClick={() => go(c)}>
+            <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-cr-cell${sel === c ? " on" : ""}`} onMouseEnter={choose(c)} onFocus={choose(c)} onClick={() => go(c)}>
               <span className="mm-cr-hex">
                 <i aria-hidden="true">{two(i + 1)}</i>
                 {pic(c, { w: 150, h: 84, ink: sel === c ? "#000000" : "#ff8a00", sea: "transparent", land: sel === c ? "rgba(0,0,0,0.22)" : "rgba(255,138,0,0.16)" })}
@@ -181,7 +181,7 @@ export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf
         <ol className="mm-ch-articles" role="listbox" aria-label={t("menu.choose")}>
           {choices.map((c, i) => (
             <li key={c}>
-              <Noted tip={descOf(c)} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
+              <Noted tip={descOf(c)} role="option" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
                 <i aria-hidden="true">{ROMAN[i]}.</i>
                 <b>{nameOf(c)}</b>
               </Noted>
@@ -226,7 +226,7 @@ export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, 
           <div className="mm-cl-opts" role="radiogroup" aria-label={t("menu.choose")}>
             {choices.map((c, i) => (
               <label key={c} className={sel === c ? "on" : ""}>
-                <input type="radio" name="mm-quiz" checked={sel === c} onChange={choose(c)} />
+                <input type="radio" name="mm-quiz" data-picked={sel === c} checked={sel === c} onChange={choose(c)} />
                 <i aria-hidden="true">{String.fromCharCode(65 + i)}</i>
                 <span>{nameOf(c)}</span>
               </label>
@@ -299,7 +299,7 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
             <thead><tr><th scope="col" aria-hidden="true" /><th scope="col">{t("ms.name")}</th><th scope="col">{t("ms.about")}</th></tr></thead>
             <tbody>
               {choices.map((c) => (
-                <tr key={c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
+                <tr key={c} data-picked={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
                   <td>{pic(c, { w: 72, h: 42, ink: "#3366cc", sea: "#d6e6f5", land: "#f6f6ee" })}</td>
                   <th scope="row"><button type="button" className="mm-link" onFocus={choose(c)} onClick={(e) => (e.stopPropagation(), go(c))}>{nameOf(c)}</button></th>
                   <td>{descOf(c)}</td>
@@ -328,7 +328,7 @@ export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf,
       <nav className="mm-cb-side" aria-label={t("ms.maps")}>
         <h2>{t("ms.maps")}</h2>
         {choices.map((c) => (
-          <button type="button" key={c} className={sel === c ? "on" : undefined} onFocus={choose(c)} onClick={() => go(c)}>{nameOf(c)}</button>
+          <button type="button" key={c} data-picked={sel === c} className={sel === c ? "on" : undefined} onFocus={choose(c)} onClick={() => go(c)}>{nameOf(c)}</button>
         ))}
         <div className="mm-cb-links">{links}</div>
       </nav>

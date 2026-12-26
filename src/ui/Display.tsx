@@ -19,6 +19,9 @@ import { openWizard } from "./Wizard.tsx";
 const BAR = new Set(["material", "marshmallow", "holo", "fluent", "metro", "glass", "aqua", "carbon"]);
 export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light)$/, ""));
 
+/** GNOME's and KDE's own bars keep the app's options in one menu; their commands stay named buttons */
+export const hasMenu = (themeId: string) => /^(adwaita|breeze)(-|$)/.test(themeId);
+
 /** the bar's last button: language, theme, dark mode and sounds in a menu of the system's own */
 export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; setup?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -70,7 +73,9 @@ export function MoreMenu({ sounds = true, setup = false }: { sounds?: boolean; s
  *  Mac OS X did: the options a menu of the menu bar ("menu"), the rest the window's toolbar ("tools"). */
 export function Display({ part }: { part?: "pane" | "commands" | "tools" | "menu" }) {
   const prefs = usePrefs();
-  const bar = hasBar(useTheme().id);
+  const id = useTheme().id;
+  const bar = hasBar(id);
+  const menu = hasMenu(id);
   const drawer = useDrawer();
   const shown = drawer ?? prefs.panel;
   const [done, setDone] = useState(false);
@@ -106,7 +111,8 @@ export function Display({ part }: { part?: "pane" | "commands" | "tools" | "menu
         )}
         {bar && part !== "pane" && part !== "tools" && <MoreMenu setup />}
       </div>
-      {!bar && (
+      {menu && <MoreMenu />}
+      {!bar && !menu && (
         <>
           <LangPick />
           <ScriptToggles />

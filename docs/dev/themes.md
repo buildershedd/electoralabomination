@@ -106,6 +106,8 @@ share is in `themes-bars.css`.
   bar (Android), a title bar and a command bar (Fluent), an app bar at the bottom (Metro), a toolbar on a Mac's
   width and a floating bar on a phone's (Liquid Glass), a menu bar and a window toolbar (Aqua). `part` picks which
   of them a `Display` draws; `App.tsx` places them. Language, theme, dark mode and sounds are in `MoreMenu`.
+  Libadwaita and Breeze (`hasMenu`) keep their commands as named buttons and put the same `MoreMenu` behind the three
+  lines at the end of the bar, on the first page too.
   Redmond is `ui/redmond/RedmondApp.tsx`, with a Start menu and an Options dialog of its own.
 - **The settings on a narrow screen** slide over the page (`ui/Drawer.tsx`, `state/drawer.ts`): from the side on
   Android, Fluent, Metro and Aqua, from the bottom in Liquid Glass. `closeSettings()` puts them away wherever they are.

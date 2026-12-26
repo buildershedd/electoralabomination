@@ -10,7 +10,7 @@
 :root[data-theme="aqua"][data-family][data-kit] .masthead { flex-wrap: nowrap; }
 :root[data-theme="aqua"][data-family][data-kit] .masthead .mast-text { flex-wrap: nowrap; }
 :root[data-theme="aqua"][data-family][data-kit] .masthead .omenu-btn { height: 22px; min-height: 0; padding: 0 10px; border: 0; border-radius: 0; background: none; box-shadow: none; color: #000; font: 400 14px/22px var(--font); }
-:root[data-theme="aqua"][data-family][data-kit] .masthead .omenu-btn:is(:hover, [aria-expanded="true"]) { background: linear-gradient(#6aa2ef, #3875d7 50%, #2a64c4 51%, #3f80df); color: #fff; }
+:root[data-theme="aqua"][data-family][data-kit] .masthead .omenu-btn:is(:hover, :focus-visible, [aria-expanded="true"]) { background: linear-gradient(#6aa2ef, #3875d7 50%, #2a64c4 51%, #3f80df); color: #fff; }
 :root[data-theme="aqua"][data-family][data-kit] .aq-clock { margin-inline-start: auto; padding-inline: 8px 4px; color: #000; font: 400 13px/22px var(--font); white-space: nowrap; }
 :root[data-theme="aqua"][data-family][data-kit] .omenu-pop { top: 100%; inset-inline: 0 auto; gap: 8px; min-width: 250px; padding: 8px 14px 10px; border: 1px solid rgba(0, 0, 0, 0.3); border-top: 0; border-radius: 0 0 5px 5px; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.985) 0 2px, rgba(242, 242, 242, 0.985) 2px 4px); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4); }
 :root[data-theme="aqua"][data-family][data-kit] .omenu-pop label { color: #000 !important; font: 400 13px/18px var(--font); }

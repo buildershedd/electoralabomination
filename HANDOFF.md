@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: fixes from a review of the first page and every theme
+
+- **Libadwaita, Breeze**: focus rings show again (one `:is()` in `themes-hig.css` outweighed the focus rule). Language, theme, dark mode and sounds are in a menu at the end of the bar, on both pages (`hasMenu` in `Display.tsx`). Links use the system's link blue.
+- **New Generation**: focus rings are drawn inside the cut-corner buttons; the title no longer breaks on a phone. **Terminal**: the Scanlines button can be seen. **Aqua**: Options lights up on focus.
+- **First page's keys** (`MainMenu.tsx`): keys with Alt, Ctrl or Cmd are left to the browser; arrows and 1–9 bring the chosen map into view; Enter starts it in every layout that marks one. A layout marks its chosen map with `data-picked`; one that marks none (cards) leaves the keys to scrolling. A new layout needs that attribute.
+- **What's new** takes the focus, keeps Tab inside and gives it back. **Ballot**: Cast ballot is the filled button, and the ballot's foot stays in view. On touch screens the dark mode switch and the first page's buttons and links are 40px high, except in Redmond, Aqua, Aero, View and Terminal.
+- **Not done**: "Make your own" still can't be used without a pointer (the globe has no keyboard way to pick places); it needs a list of places in every theme.
+- **Check in the packaged Linux app**: the new menu beside the window's buttons in Libadwaita and Breeze. Only tried in Chromium.
+- Typecheck and 252 tests pass. No version bump. On branch `claude/elegant-archimedes-n3k2k2`, not on main.
+
 ## 2026-12-26 — Claude: PRODUCT.md and DESIGN.md
 
 - New `PRODUCT.md`: who the app is for (election hobbyists), what design work must protect, and the accessibility target (WCAG AA in Ballot and High contrast; themes that copy a system are exempt). The owner answered those three, confirmed the five principles, and said phones and computers count equally; the rest is from the docs. It is for the owner's design tool, Impeccable, and useful to read before interface work.

@@ -9,6 +9,7 @@
   --i-refresh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2a6 6 0 015.2 3H11v1.5h4.5V2H14v1.6A7.5 7.5 0 1015.5 8H14A6 6 0 118 2z'/%3E%3C/svg%3E");
   --i-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10.4 2.3l1.1 1.1L6.9 8l4.6 4.6-1.1 1.1L4.7 8z'/%3E%3C/svg%3E");
   --i-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.6 2.3L4.5 3.4 9.1 8l-4.6 4.6 1.1 1.1L11.3 8z'/%3E%3C/svg%3E");
+  --i-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 2h14v2H1zm0 5h14v2H1zm0 5h14v2H1z'/%3E%3C/svg%3E");
   --i-setup: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 3.2h5.4v1.6H1zm7.6-1a1.8 1.8 0 110 3.6 1.8 1.8 0 010-3.6zM11.2 3.2H15v1.6h-3.8zM1 11.2h3.4v1.6H1zm5.2-1a1.8 1.8 0 110 3.6 1.8 1.8 0 010-3.6zM9.2 11.2H15v1.6H9.2z'/%3E%3C/svg%3E");
 }
 .ea-toast { position: fixed; z-index: 3000; pointer-events: none; opacity: 0; visibility: hidden; }
@@ -130,6 +131,36 @@
 :root[data-family="adwaita"] .masthead .panel-btn { --i: var(--i-sidebar); }
 :root[data-family="adwaita"] .masthead .resim-btn { --i: var(--i-refresh); }
 :root[data-family="adwaita"] .masthead .setup-btn { --i: var(--i-setup); }
+/* the primary menu: language, theme, dark mode and sounds behind the three lines at the bar's end, as GNOME's and KDE's
+   own apps keep their options (`hasMenu` in Display.tsx) */
+:root[data-family="adwaita"] .omenu { flex: none; }
+:root[data-family="adwaita"] .omenu-btn { display: grid; place-items: center; width: 34px; min-width: 0; height: 34px; min-height: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--adw-fg); }
+:root[data-family="adwaita"] .omenu-btn::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i-menu) center/contain no-repeat; mask: var(--i-menu) center/contain no-repeat; }
+:root[data-family="adwaita"] .omenu-btn:hover { background: var(--adw-flat-hover); }
+:root[data-family="adwaita"] .omenu-btn[aria-expanded="true"] { background: var(--adw-btn); }
+:root[data-family="adwaita"] .omenu-btn .vb-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root[data-family="adwaita"] .omenu-pop { border: 0; border-radius: 15px; background: var(--adw-pop, #fff); color: var(--adw-fg); font-size: 14px; box-shadow: 0 0 0 1px rgba(0, 0, 6, 0.08), 0 1px 5px 1px rgba(0, 0, 6, 0.09), 0 2px 14px 3px rgba(0, 0, 6, 0.05); }
+:root[data-family="adwaita"][data-mode="dark"] .omenu-pop { --adw-pop: #36363a; }
+:root[data-family="adwaita"] .omenu-pop :is(label, label span) { color: var(--adw-fg); }
+:root[data-family="adwaita"] .omenu-pop > label:not(.dark-toggle) { font-weight: 700; }
+:root[data-family="adwaita"] .omenu-pop select, :root[data-family="adwaita"] .masthead .omenu-pop select { background-color: var(--adw-btn); font-size: 14px; font-weight: 400; max-width: none; }
+:root[data-theme^="breeze"][data-family] .omenu-btn { width: 32px; height: 32px; border: 1px solid transparent; border-radius: var(--bz-radius); }
+:root[data-theme^="breeze"][data-family] .omenu-btn:hover { border-color: var(--bz-hl); background: var(--bz-hl-hover); }
+:root[data-theme^="breeze"][data-family] .omenu-btn[aria-expanded="true"] { border-color: var(--bz-hl); background: var(--bz-hl-tint); }
+:root[data-theme^="breeze"][data-family] .omenu-pop { --adw-pop: var(--adw-window); border: 1px solid var(--adw-border); border-radius: 5px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+:root[data-theme^="breeze"][data-family] .omenu-pop > label:not(.dark-toggle) { font-weight: 400; }
+:root[data-theme^="breeze"][data-family] .omenu-pop select, :root[data-theme^="breeze"][data-family] .masthead .omenu-pop select { border: 1px solid var(--adw-border); background-color: var(--adw-view); }
+/* links are the system's link blue, not the button's */
+:root[data-family="adwaita"] :is(.main-menu a.mm-link, .site-dl a) { color: var(--adw-accent); }
+@media (min-width: 1000px) { :root[data-family="adwaita"] .masthead .omenu { order: 3; } }
+@media (max-width: 999.98px) {
+  /* the title and the menu share the first line, the commands stand under them */
+  :root[data-family="adwaita"] .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  :root[data-family="adwaita"] .masthead .display:has(> .omenu) { display: contents; }
+  :root[data-family="adwaita"] .masthead:has(.omenu) .mast-text { flex: 1; min-width: 0; }
+  :root[data-family="adwaita"] .masthead .omenu { order: 1; }
+  :root[data-family="adwaita"] .masthead:has(.omenu) .view-btns { order: 2; flex: 1 1 100%; }
+}
 :root[data-family="adwaita"] .pb-mark { display: none; }
 :root[data-family="adwaita"] .page-back { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 8px; }
 :root[data-family="adwaita"] :is(.page-back, .map-mode .back)::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--i-back) center/contain no-repeat; mask: var(--i-back) center/contain no-repeat; }
@@ -143,7 +174,8 @@
 :root[data-family="adwaita"] :is(.closest button, .co-list button)::after { content: ""; position: absolute; inset-inline-end: 6px; top: 50%; width: 16px; height: 16px; margin-top: -8px; background: var(--adw-dim); -webkit-mask: var(--i-next) center/contain no-repeat; mask: var(--i-next) center/contain no-repeat; }
 :root[data-family="adwaita"] :is(.closest button, .co-list button):dir(rtl)::after { transform: scaleX(-1); }
 /* focus rings ease in from a wider offset */
-:root[data-family="adwaita"] :is(button, select, input, summary, .opt input + .oval) { transition: outline-offset 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), outline-color 0.2s, background-color 0.2s, box-shadow 0.2s; outline: 2px solid transparent; outline-offset: 5px; }
+/* (the oval apart: in one :is() its weight would be the buttons' too, and hide their rings) */
+:root[data-family="adwaita"] :is(button, select, input, summary), :root[data-family="adwaita"] .opt input + .oval { transition: outline-offset 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), outline-color 0.2s, background-color 0.2s, box-shadow 0.2s; outline: 2px solid transparent; outline-offset: 5px; }
 :root[data-family="adwaita"] :is(button, select, input, summary):focus-visible, :root[data-family="adwaita"] .opt input:focus-visible + .oval { outline-color: var(--adw-focus); outline-offset: 1px; }
 /* spinner */
 :root[data-family="adwaita"] :is(.map-loading, .page-loader)::before { content: ""; display: block; width: 32px; height: 32px; margin: 0 auto 12px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 25%, var(--adw-fg) 100%); -webkit-mask: radial-gradient(circle, transparent 54%, #000 56%); mask: radial-gradient(circle, transparent 54%, #000 56%); animation: lg-spokes 1s linear infinite; opacity: 0.6; }

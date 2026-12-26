@@ -128,7 +128,7 @@
   .mm-cr { grid-template-columns: minmax(0, 1fr); }
   .mm-cr-head { grid-template-columns: auto minmax(0, 1fr); }
   .mm-cr-head .ea-logo { width: 62px; height: auto; }
-  .mm-cr-head h1 { font-size: 13vw; margin-inline-end: 0; }
+  .mm-cr-head h1 { font-size: min(13vw, calc((100vw - 106px) / 5.9)); margin-inline-end: 0; } /* beside the badge, within the page's margins */
   .mm-cr-sub { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); justify-items: start; min-width: 0; }
   .mm-cr-sub .mm-prefs, .mm-cr-sub .mm-prefs label { max-width: 100%; min-width: 0; }
   .mm-cr-sub .mm-prefs select { min-width: 0; max-width: 100%; flex: 1 1 auto; }

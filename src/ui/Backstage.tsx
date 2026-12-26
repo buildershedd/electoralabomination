@@ -104,7 +104,7 @@ export function Backstage<C extends string>(p: Props<C>) {
               </div>
               <div className="mm-bs-grid" role="listbox" aria-label={t("menu.choose")}>
                 {p.choices.map((c) => (
-                  <button key={c} type="button" role="option" aria-selected={!tpl && p.sel === c} className={`mm-bs-tpl${!tpl && p.sel === c ? " on" : ""}`} onClick={pick(c)} onDoubleClick={() => p.go(c)}>
+                  <button key={c} type="button" role="option" aria-selected={!tpl && p.sel === c} data-picked={!tpl && p.sel === c} className={`mm-bs-tpl${!tpl && p.sel === c ? " on" : ""}`} onClick={pick(c)} onDoubleClick={() => p.go(c)}>
                     {doc(p.pic(c, { w: 58, h: 40 }), c === "custom", c === "custom" ? " new" : "")}
                     <span>{p.nameOf(c)}</span>
                   </button>

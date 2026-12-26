@@ -169,7 +169,7 @@
 :root.ea-desk[data-family="adwaita"] { --ea-chrome-h: 0px; }
 :root.ea-desk[data-family="adwaita"] .ea-chrome { height: 47px; }
 :root.ea-desk[data-family="adwaita"] .masthead { -webkit-app-region: drag; padding-inline-end: 132px; }
-:root.ea-desk[data-family="adwaita"] .masthead :is(button, select, input, a, label) { -webkit-app-region: no-drag; }
+:root.ea-desk[data-family="adwaita"] .masthead :is(button, select, input, a, label, .omenu-pop) { -webkit-app-region: no-drag; }
 :root[data-family="adwaita"] .ea-chrome-btns { align-items: center; gap: 6px; padding-right: 9px; }
 :root[data-family="adwaita"] .ea-chrome button { width: 34px; height: 34px; border-radius: 50%; color: var(--adw-fg, var(--ink)); background: center / 24px 24px no-repeat radial-gradient(circle, var(--adw-btn, rgba(0, 0, 6, 0.1)) 11.5px, transparent 12px); }
 :root[data-family="adwaita"] .ea-chrome button svg { width: 9px; height: 9px; stroke-width: 1.6; }
@@ -309,25 +309,13 @@
    Over a bar of the page's own it has to be "initial" ("none" means "no-drag"). (Only the real app shows this; a browser has no areas.) */
 :root.ea-desk .main-menu :is(.mm-365-bar, .mm-headerbar, .mm-kde-tool) { -webkit-app-region: drag; }
 :root.ea-desk .main-menu :is(button, select, input, a, label, .omenu-pop) { -webkit-app-region: no-drag; }
+/* GNOME's and KDE's menu stands beside the window's buttons, which are on the right in every language */
+:root.ea-desk .main-menu :is(.mm-headerbar, .mm-kde-tool) { padding-right: 130px; }
 @media (min-width: 761px) {
   :root.ea-desk .main-menu.mm-l-m365 .mm-365-bar { padding-right: 146px; }
-  :root.ea-desk .main-menu.mm-l-kde .mm-kde-tool { padding-right: 128px; }
   :root.ea-desk .main-menu.mm-l-kde .mm-kde-prefs { flex: none; }
-  /* GNOME's and KDE's bars hold the settings beside the buttons, on one line: the lists say what they are
-     (their names stay for screen readers) */
-  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs { flex-wrap: nowrap; }
-  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs label { flex: none; white-space: nowrap; }
-  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs label:has(> select) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita) .mm-prefs select { width: 128px; }
-  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar .mm-prefs { padding-inline-end: 122px; }
-  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar:dir(rtl) { padding-right: 130px; }
-  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar:dir(rtl) .mm-prefs { padding-inline-end: 0; }
-  :root.ea-desk .main-menu:is(.mm-l-kde, .mm-l-adwaita):dir(rtl) .mm-prefs select { width: 150px; }
   :root.ea-desk .main-menu.mm-l-kde .mm-kde-search { flex: 0 1 360px; min-width: 60px; }
   :root.ea-desk .main-menu.mm-l-kde .mm-kde-tool b { flex: none; white-space: nowrap; }
-}
-@media (min-width: 761px) and (max-width: 1239px) {
-  :root.ea-desk .main-menu.mm-l-adwaita .mm-headerbar { grid-template-columns: auto auto 1fr; }
 }
 /* it fills the window and no more: the page's own space at the end is for the scenario's page, and the
    strip above takes its height off */

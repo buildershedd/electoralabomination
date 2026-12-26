@@ -1,7 +1,7 @@
 // The first time the site or an app opens on a version, say which version it is and what changed.
 // Dismissing stores the version; the next version shows its own notes.
 import { Logo } from "./Logo.tsx";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "../i18n/core.ts";
 import { RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/release.ts";
 import { useTheme } from "../state/prefs.ts";
@@ -13,6 +13,8 @@ export const notesOpen = () => !!document.getElementById("rel-title");
 
 export function ReleaseNotes() {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const ok = useRef<HTMLButtonElement>(null);
   const kind = wizKind(useTheme().id);
   useEffect(() => {
     window.dispatchEvent(new Event(NOTES_EVENT));
@@ -39,17 +41,30 @@ export function ReleaseNotes() {
 
   useEffect(() => {
     if (!open) return;
+    // the window has the keyboard while it is open, and gives it back
+    const before = document.activeElement as HTMLElement | null;
+    ok.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") dismiss();
+      if (e.key !== "Tab" || !box.current) return;
+      const all = [...box.current.querySelectorAll<HTMLElement>("button")];
+      const i = all.indexOf(document.activeElement as HTMLElement);
+      const end = e.shiftKey ? 0 : all.length - 1;
+      if (i >= 0 && i !== end) return;
+      e.preventDefault();
+      all[e.shiftKey ? all.length - 1 : 0].focus();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (before?.isConnected && before !== document.body) before.focus();
+    };
   }, [open, dismiss]);
 
   if (!open) return null;
   return (
     <div className={`wiz-back up-back wk-${kind}`}>
-      <div className={`wiz up-wiz wk-${kind}`} role="dialog" aria-modal="true" aria-labelledby="rel-title" aria-describedby="rel-body">
+      <div ref={box} className={`wiz up-wiz wk-${kind}`} role="dialog" aria-modal="true" aria-labelledby="rel-title" aria-describedby="rel-body">
         <div className="wiz-titlebar">
           <Logo size={16} className="wiz-mark" />
           <span id="wiz-title">{t("app.title")}</span>
@@ -70,7 +85,7 @@ export function ReleaseNotes() {
           </div>
         </div>
         <div className="wiz-cmd">
-          <button type="button" className="wiz-btn default" onClick={dismiss}>
+          <button ref={ok} type="button" className="wiz-btn default" onClick={dismiss}>
             {t("rel.ok")}
           </button>
         </div>

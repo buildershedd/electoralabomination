@@ -12,6 +12,7 @@
 // plain large list (Contrast).
 // They share the same choices, labels and links.
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ENTITIES } from "../data/base.ts";
 import { REGIONS, isoOf, regionOf, setCustomPlaces, type Region } from "../data/regions.ts";
 import { carryPreset } from "../engine/defaults.ts";
@@ -28,7 +29,7 @@ import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } f
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
-import { DarkToggle, hasBar, LangPick, MoreMenu, ThemePickSelect } from "./Display.tsx";
+import { DarkToggle, hasBar, hasMenu, LangPick, MoreMenu, ThemePickSelect } from "./Display.tsx";
 import { Noted } from "./Tip.tsx";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
@@ -74,6 +75,9 @@ const ICON = {
   open: svg(<path d="M3.5 6.5h6l2 2h7v2M3.5 6.5v12h14l3-8h-14l-3 8" />),
   gear: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" /></>),
 };
+
+/** the chosen map's button on the page (or its radio button), where the layout shows one as chosen */
+const pickedEl = () => document.querySelector<HTMLElement>('.main-menu [data-picked="true"]');
 
 export default function MainMenu({ onClose }: { onClose: () => void }) {
   const th = useTheme();
@@ -132,21 +136,36 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (picking) return;
     const key = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+      // Alt+Left, Ctrl+3 and the like are the browser's; an open window has the keyboard to itself
+      if (e.altKey || e.ctrlKey || e.metaKey || document.querySelector('[aria-modal="true"]')) return;
+      const at = e.target as HTMLElement;
+      const radio = at instanceof HTMLInputElement && at.type === "radio";
+      if (!radio && /^(SELECT|INPUT|TEXTAREA)$/.test(at.tagName)) return;
+      // a page that marks no map as chosen (cards that start at once) leaves the keys to scrolling
+      const now = pickedEl();
+      if (!now) return;
       const i = CHOICES.indexOf(sel);
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") setSel(CHOICES[(i + 1) % CHOICES.length]);
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") setSel(CHOICES[(i + CHOICES.length - 1) % CHOICES.length]);
-      else if (/^[1-8]$/.test(e.key)) setSel(CHOICES[Number(e.key) - 1]);
-      else if (e.key === "Enter" && layout === "terminal") go(sel);
+      let to: Choice;
+      if (/^[1-9]$/.test(e.key)) to = CHOICES[Number(e.key) - 1];
+      else if (e.key === "Enter" && (at === document.body || (radio && !at.closest("form")))) {
+        e.preventDefault();
+        return go(sel);
+      } else if (radio) return; // the browser moves between radio buttons itself
+      else if (e.key === "ArrowDown" || e.key === "ArrowRight") to = CHOICES[(i + 1) % CHOICES.length];
+      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") to = CHOICES[(i + CHOICES.length - 1) % CHOICES.length];
       else return;
       e.preventDefault();
+      const follow = at === now || now instanceof HTMLInputElement;
+      flushSync(() => setSel(to));
+      const el = pickedEl();
+      if (follow) el?.focus({ preventScroll: true });
+      (el?.closest("label") ?? el)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
 
-  const prefs = hasBar(th.id) && th.id !== "aqua" ? <MoreMenu sounds={false} /> : (
+  const prefs = (hasBar(th.id) || hasMenu(th.id)) && th.id !== "aqua" ? <MoreMenu sounds={false} /> : (
     <div className="mm-prefs">
       <LangPick />
       <ThemePickSelect />
@@ -241,7 +260,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <div className="mm-rows" role="radiogroup" aria-label={t("menu.choose")}>
               {CHOICES.map((c) => (
                 <Noted as="label" tip={descOf(c)} key={c} className={`mm-row${sel === c ? " on" : ""}`}>
-                  <input type="radio" name="mm-map" checked={sel === c} onChange={choose(c)} />
+                  <input type="radio" name="mm-map" data-picked={sel === c} checked={sel === c} onChange={choose(c)} />
                   <span className="oval" aria-hidden="true" />
                   {pic(c, { w: 150, h: 80 })}
                   <span className="mm-row-text">
@@ -251,7 +270,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               ))}
             </div>
             <div className="mm-paper-foot">
-              <button type="submit" className="btn mm-go">{t("menu.cast")}</button>
+              <button type="submit" className="btn primary mm-go">{t("menu.cast")}</button>
             </div>
           </form>
           <footer className="mm-foot">{links}{note}</footer>
@@ -324,7 +343,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <div className="mm-side-title"><Logo size={34} />{t("menu.title")}</div>
             <nav className="mm-nav" aria-label={t("menu.choose")}>
               {CHOICES.map((c) => (
-                <button key={c} type="button" className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                <button key={c} type="button" data-picked={sel === c} className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
                   {pic(c, { w: 44, h: 28 })}
                   <span>{nameOf(c)}</span>
                 </button>
@@ -388,7 +407,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             </p>
             <div className="mm-s16-grid">
               {shownC.map((c) => (
-                <button key={c} type="button" className={`mm-s16-tpl${sel === c ? " on" : ""}`} onClick={() => go(c)} onMouseEnter={() => setSel(c)}>
+                <button key={c} type="button" data-picked={sel === c} className={`mm-s16-tpl${sel === c ? " on" : ""}`} onClick={() => go(c)} onMouseEnter={() => setSel(c)}>
                   <span className="mm-s16-thumb">{pic(c, { w: 116, h: 150 })}</span>
                   <span className="mm-s16-cap">{nameOf(c)}</span>
                 </button>
@@ -431,7 +450,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </button>
       );
       const card = (c: Choice) => (
-        <button key={c} type="button" className={`mm-365-card${sel === c ? " on" : ""}`} onClick={() => go(c)} onFocus={() => setSel(c)}>
+        <button key={c} type="button" data-picked={sel === c} className={`mm-365-card${sel === c ? " on" : ""}`} onClick={() => go(c)} onFocus={() => setSel(c)}>
           <span className="mm-365-thumb">{pic(c, { w: 150, h: 96 })}</span>
           <span className="mm-365-cap">{nameOf(c)}</span>
         </button>
@@ -562,7 +581,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <nav className="mm-kde-side" aria-label={t("ms.maps")}>
             <span className="mm-kde-sidehead">{t("ms.maps")}</span>
             {CHOICES.map((c) => (
-              <button key={c} type="button" className={sel === c ? "on" : ""} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
+              <button key={c} type="button" data-picked={sel === c} className={sel === c ? "on" : ""} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
                 {pic(c, { w: 32, h: 22 })}
                 <span>{nameOf(c)}</span>
               </button>
@@ -627,11 +646,11 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <p>{descOf(sel)}</p>
               <button type="button" className="btn mm-go suggested" onClick={() => go(sel)}>{t("menu.start")}</button>
             </div>
-            <button type="button" className="btn mm-arrow" onClick={step(1)} aria-label={t("menu.start")}>›</button>
+            <button type="button" className="btn mm-arrow" onClick={step(1)} aria-label={t("wiz.next")}>›</button>
           </div>
           <div className="mm-dots" role="tablist">
             {CHOICES.map((c) => (
-              <button key={c} type="button" role="tab" aria-selected={sel === c} aria-label={nameOf(c)} className={sel === c ? "on" : ""} onClick={choose(c)} />
+              <button key={c} type="button" role="tab" aria-selected={sel === c} aria-label={nameOf(c)} data-picked={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} />
             ))}
           </div>
           <footer className="mm-foot">{links}{note}</footer>
@@ -675,7 +694,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           </header>
           <div className="mm-tabs" role="tablist">
             {CHOICES.map((c) => (
-              <button key={c} type="button" role="tab" aria-selected={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)}>{nameOf(c)}</button>
+              <button key={c} type="button" role="tab" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)}>{nameOf(c)}</button>
             ))}
           </div>
           <div className="mm-tabpage">
@@ -696,7 +715,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <p className="mm-lead">{t("menu.choose")}</p>
           <ol className="mm-textmenu" role="listbox" aria-label={t("menu.choose")}>
             {CHOICES.map((c, i) => (
-              <Noted as="li" tip={descOf(c)} key={c} role="option" aria-selected={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
+              <Noted as="li" tip={descOf(c)} key={c} role="option" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
                 <span className="mm-key">[{i + 1}]</span> <b>{nameOf(c)}</b>
               </Noted>
             ))}
@@ -720,7 +739,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 <legend>{t("region.label")}</legend>
                 {CHOICES.map((c) => (
                   <label key={c} className="mm-wiz-opt">
-                    <input type="radio" name="mm-wiz" checked={sel === c} onChange={choose(c)} />
+                    <input type="radio" name="mm-wiz" data-picked={sel === c} checked={sel === c} onChange={choose(c)} />
                     <span>{nameOf(c)}</span>
                   </label>
                 ))}
@@ -749,7 +768,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <div className="mm-aqua-tools">{prefs}</div>
           <div className="mm-icons" role="listbox" aria-label={t("menu.choose")}>
             {CHOICES.map((c) => (
-              <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-icon${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
+              <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-icon${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
                 {pic(c, { w: 128, h: 80 })}
                 <span>{nameOf(c)}</span>
               </button>
@@ -775,7 +794,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <p className="mm-lead">{t("menu.choose")}</p>
             <div className="mm-gs-grid">
               {CHOICES.map((c) => (
-                <button key={c} type="button" className={`mm-gs-item${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
+                <button key={c} type="button" data-picked={sel === c} className={`mm-gs-item${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
                   {pic(c, { w: 64, h: 40 })}
                   <span>{nameOf(c)}</span>
                 </button>
