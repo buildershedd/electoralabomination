@@ -39,6 +39,16 @@ Nothing changes until you click **Finish**. The wizard looks like the setup prog
 its theme imitates (a Windows 7 Aero Wizard in Aero, a Mac OS X installer in Aqua, an iOS sheet in
 Liquid Glass, a GNOME assistant in Libadwaita, a DOS installer in Terminal, and so on).
 
+## Simulate
+
+**Simulate** runs your scenario 1,000 times. In every run the polls miss by a different amount: everywhere, then by region,
+place and district. The map, the seats and the votes then show the average of the runs, and a pale state or district is one
+that could go either way. **Odds and ranges** opens each party's chance of a majority, its average, the range 8 runs in 10
+fall in and, for the presidency, the states that decide most often. Slide **Usual polling miss** to make the polls better or
+worse. **Back to your result**, or any change to the scenario, returns to the single result.
+
+These are the model's odds for the scenario you set up, not a forecast.
+
 ## Undo, Resimulate, Reset
 
 - **Undo** (and redo) steps back through setting changes.

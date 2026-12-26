@@ -28,6 +28,7 @@ import { openNight, setMiss } from "./night/Night.tsx";
 import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openInfobox } from "./Infobox.tsx";
+import { openSimulate } from "./Simulate.tsx";
 import { openBorders } from "./Borders.tsx";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { chooseChamber, chooseDecade, chooseElection, SYSTEMS } from "./Ballot.tsx";
@@ -44,7 +45,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "thr
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
+const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "simulate", "theme", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -199,6 +200,7 @@ export default function Cli({ app = false }: { app?: boolean }) {
               ["canvass", t("tty.hCanvass")],
               ["zoom <id> / zoom out", t("tty.hZoom")],
               ["resim", t("tty.hResim")],
+              ["simulate", t("sim.button")],
               ["theme <id>", t("tty.hTheme")],
               ["dark on|off|auto", t("tty.hDark")],
               ["election <year>|off", t("pe.label")],
@@ -565,6 +567,10 @@ export default function Cli({ app = false }: { app?: boolean }) {
         setMystery(v === "on");
         return [out(t("cli.set", { name: "mystery", value: v }), "ok")];
       }
+      case "simulate":
+        if (!app || !info) break;
+        openSimulate(info.key);
+        return [out(t("tty.opened"), "ok")];
       case "infobox":
         if (!app) break;
         openInfobox();

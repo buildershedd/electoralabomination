@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: Simulate and coalitions (4.0, stage 1)
+
+- **Simulate** (`src/engine/odds.ts`, `src/ui/Simulate.tsx`): 1,000 runs, and the page shows their average. `RunCtx.run` is then the average and `RunCtx.sim.actual` the scenario's own result, so anything that must have the real one should read that.
+- **Governments** (`src/engine/government.ts`, `src/state/government.ts`, `src/ui/Government.tsx`): a hung House gets a government by itself, and Negotiate lets the player lead the talks. The headline names it; `find.coalition` is gone from the catalogs.
+- Every new phrase is in all 22 catalogs. Cherokee, Hawaiian, Gullah, Patois and Old English need a reader's check.
+- Aero: the results column no longer runs past the page with long party names.
+- Real ballots are next. The Mac app has neither feature yet.
+
 ## 2026-12-26 — Claude: the plan for 4.0
 
 - The owner set out 4.0. It is written up in stages in `docs/dev/plan-4.0.md`, with what was measured and what is still open. Nothing is built yet.

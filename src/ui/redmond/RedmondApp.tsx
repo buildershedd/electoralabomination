@@ -11,6 +11,7 @@ import { onScenarioFile, pickScenarioFile, saveScenarioFile } from "../scenarioF
 import { whenPicturesReady } from "../../state/pictures.ts";
 import { openNight } from "../night/Night.tsx";
 import { openInfobox } from "../Infobox.tsx";
+import { openSimulate } from "../Simulate.tsx";
 import { openBorders } from "../Borders.tsx";
 import { startLive, stopLive, useLive } from "../live/live.ts";
 import { placeName, t, type Key } from "../../i18n/core.ts";
@@ -69,7 +70,7 @@ function Clock() {
 }
 
 export default function RedmondApp({ parts }: { parts: RedmondParts }) {
-  const { run, settings } = useContext(RunCtx);
+  const { run, settings, key } = useContext(RunCtx);
   const selected = useApp((s) => s.selected);
   const live = useLive();
   const [node, setNode] = useState("map");
@@ -184,6 +185,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   const actions: { label: string; run: () => void }[] = [
     { label: t("view.resim"), run: () => (resimulate(), setStatus(t("view.resimDone"))) },
     ...(pres ? [{ label: t("nb.watch"), run: openNight }, { label: t(live.on ? "live.leave" : "live.open"), run: () => (live.on ? stopLive() : startLive()) }] : []),
+    { label: t("sim.button"), run: () => openSimulate(key) },
     { label: t("ib.button"), run: openInfobox },
     { label: t("bd.button"), run: openBorders },
     { label: t("foot.undo"), run: undo },
@@ -332,6 +334,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     { n: "setup", label: t("wiz.open"), run: () => openWizard() },
     null,
     ...(pres ? [{ n: "night", label: t("nb.watch"), run: () => void openNight() }, { n: "clock", label: t(live.on ? "live.leave" : "live.open"), run: () => void (live.on ? stopLive() : startLive()) }] : []),
+    { n: "seats", label: t("sim.button"), run: () => openSimulate(key) },
     { n: "infobox", label: t("ib.button"), run: () => void openInfobox() },
     { n: "borders", label: t("bd.button"), run: () => void openBorders() },
     null,

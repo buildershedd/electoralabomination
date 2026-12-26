@@ -1,5 +1,6 @@
 import { createContext } from "react";
 import type { RunResult, Settings } from "../engine/types.ts";
+import type { Odds } from "../engine/odds.ts";
 import type { Night, NightNow } from "../engine/night.ts";
 import { Simulator } from "../engine/simulate.ts";
 import { ENTITIES, BUILTIN_PARTIES } from "../data/base.ts";
@@ -15,6 +16,8 @@ export interface RunInfo {
   key: string;
   /** real-time election night: the night being counted and the count so far (null otherwise) */
   live: { night: Night; now: NightNow } | null;
+  /** Simulate is on: `run` is the average of its runs, `actual` the scenario's own result (absent otherwise) */
+  sim?: { odds: Odds; actual: RunResult };
 }
 
 export const RunCtx = createContext<RunInfo>(null as unknown as RunInfo);

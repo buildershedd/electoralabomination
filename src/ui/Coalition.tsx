@@ -2,9 +2,9 @@
 // how far apart they sit, and the smallest coalitions that would work.
 import { useContext, useMemo, useSyncExternalStore } from "react";
 import type { RunResult } from "../engine/types.ts";
-import { t, ucfirst } from "../i18n/core.ts";
+import { t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
-import { cssColor, fmt, ideologicalOrder, num, plural } from "./util.ts";
+import { cssColor, fmt, ideologicalOrder, num } from "./util.ts";
 import { Tip } from "./Tip.tsx";
 
 // the picked parties survive a change of language (which re-mounts the page)
@@ -99,8 +99,7 @@ export default function Coalition() {
             <b>{t("co.seats", { n: seats })}</b>: {spare >= 0 ? t("co.enough", { x: spare }) : t("co.short", { x: -spare })}
           </>
         ) : (
-          // nothing picked: what to do, or that one party needs nobody
-          suggestions[0]?.set.length === 1 ? t("co.single", { party: ucfirst(plural(run.parties[suggestions[0].set[0]])) }) : t("co.note", { m: run.majority, n: run.totalSeats })
+          t("co.note", { m: run.majority, n: run.totalSeats })
         )}
       </p>
       {sel.length > 1 && (

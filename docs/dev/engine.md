@@ -20,6 +20,8 @@ and in the Mac app's JavaScriptCore.
 | `borders.ts` | Edited state borders: moves, new and deleted states, the border map, flood fills |
 | `handplan.ts` | Hand-drawn districts: figures, balancing, gerrymandering, flood fill |
 | `night.ts` | The election-night count |
+| `odds.ts` | Simulate: the odds, ranges and average of 1,000 runs |
+| `government.ts` | Who governs a hung House, and the talks |
 | `tickets.ts` | Presidential tickets: home-state bonuses and divergence |
 | `math.ts` | Inverse normal, Halton sequence, hashing |
 | `defaults.ts` | Default settings and the house-size presets |
@@ -101,6 +103,23 @@ compactness, lean), `balanceAssign` (evens populations keeping districts whole),
 `fillUnassigned`, `gerrymanderAssign` (pack-and-crack on 2024 votes with an annealed margin width,
 keeping districts contiguous and balanced) and `floodUnits` (the Fill tool). `borders.ts` has
 `floodCounties` and `floodPrecincts` for Fill in States mode.
+
+## Simulate
+
+`odds.ts` doesn't run the simulation again: it moves the finished result's places and districts and gives the seats out by
+the same rules, so 1,000 runs take well under a second. Each run draws its own national miss, "lopsided", regional, state and
+district errors (sizes as in `night.ts`). With no miss it must give the scenario's own result in every system
+(`test-ea/odds.test.ts`); where a country's list rules are finer than the ones here (Japan's blocks), the difference is
+added back to the totals. `average()` is the result the page shows: a `RunResult` with average seats and votes, and
+`DistrictResult.odds` for the shade of a district. Lists shared out nationwide belong to no place, so places keep their own
+seats there. `src/ui/Simulate.tsx` puts it in `RunCtx`, with the scenario's own result as `sim.actual`.
+
+## The government
+
+`government.ts`: parties further apart than `REFUSE` on the three axes won't share a cabinet, checked between every pair.
+The three largest each try in turn for the closest group with a majority and nobody to spare; failing that, a minority with
+support from outside, then the largest group short of a majority, then nobody. The model knows only the axes, so feuds about
+something else (Spain's over Catalonia) aren't in it.
 
 ## The election-night count
 

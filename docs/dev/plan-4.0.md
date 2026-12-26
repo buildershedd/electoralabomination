@@ -23,23 +23,11 @@ The owner's list for 4.0 (26 December 2026), in the order proposed for building 
 
 ## Stage 1: the engine
 
-**Simulate.** 1,000 presidential nights take about 4 seconds in Node on a cloud machine (4.4 ms each), without precincts.
-Run them in slices or a worker, with a count, a Stop button, and a result that improves as it goes.
+**Simulate.** Built (`odds.ts`, `docs/dev/engine.md`). The owner wants it to change the page: the map and every figure show the
+average of the runs, with the odds and ranges in a window and a way back to the single result.
 
-- `buildNight` can't be looped as it is: its `miss` is one size in one direction, so every night leans the same way (the
-  default scenario gave the same winner 1,000 times out of 1,000). Simulate has to draw the miss for each run.
-- The House and the Senate need the same national, regional and local errors; `night.ts` covers the presidency only.
-- Show each side's chance, the range that holds 80% of runs, averages, the chance of no majority, and the state or
-  district that decides most often. Call it the model's odds, not a forecast.
-
-**Coalitions.** 1.0 (`computeCoalition` in `src/lib/allocation.ts` at tag `v1.2.0`) formed one by itself: the largest party
-added its nearest neighbour on the three axes until it had a majority, and the seat bar put the members side by side
-over a bracket. Today's builder only lists sums the user picks from.
-
-- Bring back the automatic government and its bracket, and keep picking by hand.
-- **Proposed**, for realism: partners must be close to every member, not only the leader; parties can refuse each other;
-  the largest party tries first, then the next; a minority government with outside support, or a new election, can be the
-  outcome; each partner's price is shown. "Partial" is read as this, with no talks to play through. **Open.**
+**Coalitions.** Built (`government.ts`): the government forms by itself as in 1.0, with its bracket on the seat bar, and
+**Negotiate** lets the player lead the talks. Picking by hand is still there.
 
 **Real ballots.** Each voter ranks parties by the distance the vote model already uses, so no new data is needed.
 
@@ -55,8 +43,8 @@ over a bracket. Today's builder only lists sums the user picks from.
 - **Layouts** are separate from themes. Today a theme's layout is spread over switches in `App.tsx` and the stylesheets, so
   the page's parts have to become slots that a layout arranges. That comes first; the five layouts follow.
 - 26 themes by 5 layouts by phone and computer is 260 pages: check them with a script that takes and compares pictures.
-- **Election night theme**: new from nothing, with a direction agreed with the owner before it is built. **Open:** whether
-  "the main theme" also means it replaces Ballot as the website's first look.
+- **Election night theme**: new from nothing, with a direction agreed with the owner before it is built. It replaces
+  Ballot as the website's first look.
 
 ## Stage 3: election night mode
 
@@ -69,8 +57,8 @@ over a bracket. Today's builder only lists sums the user picks from.
 
 ## Stage 4: more countries
 
-- As for Britain, Germany, Japan and South Korea (`data/abroad.ts`, `public/w/`, `tools/gen-jpkr`). **Proposed** order:
-  Canada, France (two rounds), Australia (ranked ballots), India. The last three wait for stage 1.
+- As for Britain, Germany, Japan and South Korea (`data/abroad.ts`, `public/w/`, `tools/gen-jpkr`). The owner's countries, in
+  the proposed order: Canada, France (two rounds), Australia (ranked ballots), India. The last three wait for stage 1.
 - Each needs official results and constituency outlines with a licence that allows reuse. Not yet looked for.
 
 ## Stage 5: native apps

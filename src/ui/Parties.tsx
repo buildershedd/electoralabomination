@@ -19,7 +19,7 @@ import { picKey, setPicture, symbolMask } from "../state/pictures.ts";
 import { Ico } from "./Ico.tsx";
 
 const CUSTOM_COLORS = ["#e0610e", "#5c6b78", "#7a8a00", "#22307a", "#b0157f", "#6b4a2b", "#0a6e4f", "#d14d72"];
-const AXES = [
+export const AXES = [
   { k: 0, name: "axis.economy", lo: "axis.left", hi: "axis.right" },
   { k: 1, name: "axis.foreign", lo: "axis.global", hi: "axis.national" },
   { k: 2, name: "axis.culture", lo: "axis.progressive", hi: "axis.traditional" },

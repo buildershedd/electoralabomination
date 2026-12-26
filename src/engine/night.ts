@@ -76,7 +76,7 @@ const FAR_EAST: Record<string, number> = { JP: 138, KR: 128, KP: 127, PH: 122, G
 const MAIL_LATE = new Set(["PA", "WI", "MI", "NY", "CA", "NV", "AZ", "UT", "OR", "WA", "AK", "MN", "ME", "MD", "NJ", "CO", "HI"]);
 /** states still counting at the end of the night */
 const SLOW = new Set(["CA", "NV", "AZ", "UT", "OR", "WA", "AK", "NY", "MD"]);
-const REGION: Record<string, string> = {};
+export const REGION: Record<string, string> = {};
 for (const [r, ids] of Object.entries({
   ne: "ME NH VT MA RI CT", ma: "NY NJ PA", enc: "OH IN IL MI WI", wnc: "MN IA MO ND SD NE KS", sa: "DE MD DC VA WV NC SC GA FL",
   esc: "KY TN AL MS", wsc: "AR LA OK TX", mtn: "MT ID WY CO NM AZ UT NV", pac: "WA OR CA AK HI",

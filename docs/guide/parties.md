@@ -56,6 +56,15 @@ With the Electoral College picked, each party gets a ticket:
 The headline, the candidate cards, the infobox and the election-night broadcast use the ticket
 names and pictures.
 
+## The government
+
+When nobody has a majority in the House, the app works out who governs: the largest party looks for the nearest partners
+that can all sit together, then the next largest tries. The result can be a coalition, a minority government that others
+keep in office, or a new election. Its seats stand under one bracket on the seat bar.
+
+**Negotiate** lets you lead the talks instead. Choose your party, invite partners, share out 20 cabinet posts and set the
+programme. Each partner agrees or says what it wants. You can make five offers before the talks fail.
+
 ## The coalition builder
 
 In the House, the coalition builder adds up any parties you pick against the majority line, and

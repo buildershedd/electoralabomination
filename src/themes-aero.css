@@ -356,8 +356,9 @@
 @media (min-width: 1000px) {
   :root[data-theme="aero"][data-kit] .layout.no-ballot { grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 460px) !important; }
   /* the tally is never cut off: the hemicycle stands over it */
-  :root[data-theme="aero"][data-kit] .results.bottom .chamber { display: flex; flex-direction: column; gap: 14px; }
+  :root[data-theme="aero"][data-kit] .results.bottom .chamber { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
   :root[data-theme="aero"][data-kit] .results.bottom .chamber > .hemi { order: -1; }
+  :root[data-theme="aero"][data-kit] .results.bottom .chamber > .tallysec { width: 100%; }
   :root[data-theme="aero"][data-kit] .layout.no-ballot .mapsec { display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 19vw, 300px); gap: 16px; }
 }
 @media (min-width: 1000px) and (max-width: 1199px) {

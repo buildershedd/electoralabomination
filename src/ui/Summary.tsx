@@ -1,3 +1,5 @@
+import { useGovernment } from "./Government.tsx";
+import { shorts } from "../state/government.ts";
 import { useContext, useEffect } from "react";
 import { setThemeSeed } from "../theme/fx.ts";
 import { RunCtx } from "./context.ts";
@@ -12,7 +14,12 @@ import { Tip } from "./Tip.tsx";
 
 export function SeatBar({ compact = false }: { compact?: boolean }) {
   const { run, settings } = useContext(RunCtx);
-  const order = ideologicalOrder(run.parties).filter((j) => run.totals[j] > 0);
+  const gov = useGovernment();
+  // who governs together stands together, on its leader's side of the bar, under one bracket
+  const held = !compact && gov && gov.members.length > 1 ? gov : null;
+  const right = !!held && run.parties[held.lead].pos[0] > 0;
+  const seated = ideologicalOrder(run.parties).filter((j) => run.totals[j] > 0);
+  const order = held ? seated.sort((a, b) => (Number(held.members.includes(a)) - Number(held.members.includes(b))) * (right ? 1 : -1)) : seated;
   const total = run.totalSeats || 1;
   const majPos = (run.majority / total) * 100;
   return (
@@ -37,6 +44,11 @@ export function SeatBar({ compact = false }: { compact?: boolean }) {
         {run.totals.reduce((a, v) => a + v, 0) < total && <span className="seg rest" style={{ flexGrow: total - run.totals.reduce((a, v) => a + v, 0) }} />}
         <span className="majline" style={{ left: `${majPos}%` }} />
       </div>
+      {held && (
+        <div className={`seatbar-gov${right ? " right" : ""}`} style={{ width: `${(held.seats / total) * 100}%`, ["--party" as string]: cssColor(run.parties[held.lead]) }} aria-hidden="true">
+          <span>{shorts(run, held.members)} {fmt(held.seats)}</span>
+        </div>
+      )}
       {!compact && (
         <div className="seatbar-maj" style={{ paddingLeft: `min(${majPos}%, calc(100% - 9em))` }}>
           {t(settings.chamber === "president" ? "seat.toWin" : "seat.forMajority", { n: run.majority })}

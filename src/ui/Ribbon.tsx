@@ -1,7 +1,7 @@
 // Aero's Windows 7 ribbon parts: the File tab and its menu, the Quick Access Toolbar in
 // the title bar, the caption buttons and the View tab. The icons are pictures from public/icons/aero.css
 // (whose they are: tools/icons/aero/SOURCES.md).
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { resimulate, undo, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
@@ -13,7 +13,9 @@ import { MysteryToggle } from "./Mystery.tsx";
 import { openNight } from "./night/Night.tsx";
 import { useLive } from "./live/live.ts";
 import { toggleLive } from "./live/LiveBar.tsx";
+import { RunCtx } from "./context.ts";
 import { openInfobox } from "./Infobox.tsx";
+import { openSimulate, simulateNote } from "./Simulate.tsx";
 import { openBorders } from "./Borders.tsx";
 import { useGeo } from "../state/geostore.ts";
 
@@ -29,6 +31,7 @@ export const RIB_ICON = {
   reset: ico("reset"),
   undo: ico("undo", "undo16"),
   dice: ico("seal"),
+  seats: ico("seats"),
   elections: ico("ballotbox"),
   map: ico("map"),
   clock: ico("clock"),
@@ -236,6 +239,7 @@ export function RibbonNight() {
 
 /** The View tab: Resimulate, Create infobox, Edit borders, language, theme, dark mode and sounds */
 export function RibbonView() {
+  const { key } = useContext(RunCtx);
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;
@@ -256,6 +260,10 @@ export function RibbonView() {
         >
           {RIB_ICON.dice(32)}
           <span>{t(done ? "view.resimDone" : "view.resim")}</span>
+        </button>
+        <button type="button" className="rib-large" title={simulateNote()} onClick={() => openSimulate(key)}>
+          {RIB_ICON.seats(32)}
+          <span>{t("sim.button")}</span>
         </button>
       </Group>
       <RibbonTools />

@@ -199,6 +199,8 @@ export interface DistrictResult {
   margin: number;
   /** the district's own ideology position [economic, diplomatic, cultural] */
   pos?: Vec3;
+  /** in the average of many runs (odds.ts): how many of them its winner won, 0 to 1 */
+  odds?: number;
   /** whole votes per party, once the precinct count is in */
   votes?: number[];
 }

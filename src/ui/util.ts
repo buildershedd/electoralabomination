@@ -1,5 +1,6 @@
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { fmt, t, ucfirst } from "../i18n/core.ts";
+import { governmentLine, governmentOf } from "../state/government.ts";
 import { useTheme } from "../state/prefs.ts";
 import { isTv, isVga, tvColor, vgaPair } from "../theme/themes.ts";
 
@@ -26,27 +27,6 @@ export function ideologicalOrder(parties: PartyDef[]): number[] {
 export const chamberName = (s: Settings) => t(s.chamber === "house" ? "chamber.name.house" : s.chamber === "senate" ? "chamber.name.senate" : "chamber.name.president");
 export const plural = (p: PartyDef) => p.plural ?? p.name;
 
-/** Smallest ideologically connected majority containing the largest party. */
-export function coalition(run: RunResult): number[] | null {
-  const order = ideologicalOrder(run.parties).filter((j) => run.totals[j] > 0);
-  if (!order.length) return null;
-  const largest = order.reduce((a, b) => (run.totals[b] > run.totals[a] ? b : a));
-  if (run.totals[largest] >= run.majority) return [largest];
-  let best: number[] | null = null;
-  for (let i = 0; i < order.length; i++) {
-    let sum = 0;
-    for (let k = i; k < order.length; k++) {
-      sum += run.totals[order[k]];
-      if (sum >= run.majority) {
-        const set = order.slice(i, k + 1);
-        if (set.includes(largest) && (!best || set.length < best.length)) best = set;
-        break;
-      }
-    }
-  }
-  return best;
-}
-
 export function finding(run: RunResult, s: Settings): { title: string; sub: string } {
   const ranked = run.totals.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
   const [top, second] = ranked;
@@ -65,7 +45,6 @@ export function finding(run: RunResult, s: Settings): { title: string; sub: stri
     return out(clean ? t(`find.winAll.${ch}`, { party, n }) : t(`find.win.${ch}`, { party, a: top[0], b: second[0] }), t("find.winSub", { m, n, x: top[0] - m + 1 }));
   }
   if (s.chamber === "president") return out(t("find.noPres", { m }), name ? t("find.noPresSubOne", { name, a: top[0] }) : t("find.noPresSub", { party, a: top[0] }));
-  const c = coalition(run);
-  const coal = c && c.length > 1 ? " " + t("find.coalition", { list: c.map((j) => run.parties[j].short).join(" + "), n: fmt(c.reduce((a, j) => a + run.totals[j], 0)) }) : "";
-  return out(t(`find.hung.${ch}`, { party, x: m - top[0] }), t("find.hungSub", { party, a: top[0], n }) + coal);
+  const gov = ch === "house" ? " " + governmentLine(run, governmentOf(run)) : "";
+  return out(t(`find.hung.${ch}`, { party, x: m - top[0] }), t("find.hungSub", { party, a: top[0], n }) + gov);
 }

@@ -57,7 +57,7 @@ import { select } from "../state/store.ts";
 import { canSeeThrough, fadeColor, fadeTo, inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
-import { entityFill, marginShade } from "./GeoMap.tsx";
+import { entityFill, districtShade } from "./GeoMap.tsx";
 import type { EntityResult } from "../engine/types.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, fmt, pct } from "./util.ts";
@@ -637,7 +637,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const places = !pickMode && (refs.cities || refs.towns) ? getWorldPlaces() : null;
   const roads = !pickMode && refs.roads ? getWorldRoads() : null;
   // the open joined-up place's districts' colours
-  const districtFills = useMemo(() => (districts && opened ? JSON.stringify(opened.districts?.map((d) => [d.winner, Math.round(d.margin * 500)])) : ""), [districts, opened]);
+  const districtFills = useMemo(() => (districts && opened ? JSON.stringify(opened.districts?.map((d) => [d.winner, Math.round((d.odds ?? d.margin) * 500)])) : ""), [districts, opened]);
   const partFills = open?.fills.join();
   // with the issues model on, a district's tip says who lives in it
   const comps = useMemo(() => {
@@ -645,7 +645,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     const plan = planOf(opened), units = got?.units ?? (sel ? getUnits(sel) : undefined);
     return settings.advanced && ownDistricts && plan && units && plan.unit.every((u) => u < units.n) ? sim.planComps(plan, units) : null;
   }, [settings.advanced, ownDistricts, opened, sel]);
-  const seatFills = useMemo(() => JSON.stringify(seats.map((x) => x.e.districts!.map((d) => [d.winner, Math.round(d.margin * 500)]))), [seats]);
+  const seatFills = useMemo(() => JSON.stringify(seats.map((x) => x.e.districts!.map((d) => [d.winner, Math.round((d.odds ?? d.margin) * 500)]))), [seats]);
   const otherList = useMemo(() => ({ list: feats.filter((f) => !onMap(String(f.properties?.abbr))) }), [feats, onMap]);
   const shown = useMemo(() => ({ list: mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))) }), [mine, land]);
   // the land, for the coasts: what is drawn (an edited map's states as their counties and precincts
@@ -1007,7 +1007,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         x.land.feats.forEach((f, i) => {
           const d = x.e.districts![i];
           if (!seen(f)) return;
-          let c = d.winner >= 0 ? (marginShade(run.parties[d.winner], d.margin, th) as string) : th.map.fadedTile;
+          let c = d.winner >= 0 ? (districtShade(d, run.parties, th) as string) : th.map.fadedTile;
           if (joined && x.e.id !== sel) c = fadeColor(c, th);
           (byFill.get(c) ?? byFill.set(c, new Path2D()).get(c)!).addPath(P(f));
         });
@@ -1047,7 +1047,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         districts.ids.forEach((id, i) => {
           const d = drawn[Number(id)];
           if (!d || !seen(districts.feats[i])) return;
-          b.fillStyle = d.winner >= 0 ? (marginShade(run.parties[d.winner], d.margin, th) as string) : th.map.fadedTile;
+          b.fillStyle = d.winner >= 0 ? (districtShade(d, run.parties, th) as string) : th.map.fadedTile;
           b.fill(P(districts.feats[i]));
         });
       // over the land, as the theme prints it: a colour multiplied in, a texture, a sheen

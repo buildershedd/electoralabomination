@@ -36,6 +36,8 @@ import { LiveBar, LiveButton } from "./live/LiveBar.tsx";
 import { NIGHT_END } from "../engine/night.ts";
 import { hiddenFor, resultKey, revealMystery, setMystery, useMystery } from "../state/mystery.ts";
 import { InfoboxButton, InfoboxLayer } from "./Infobox.tsx";
+import { averageHeadline, SimulateButtons, SimulateLayer, useAverage } from "./Simulate.tsx";
+import GovernmentPanel from "./Government.tsx";
 import { BordersButton, BordersLayer } from "./Borders.tsx";
 import { localizeRun, t } from "../i18n/core.ts";
 import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
@@ -187,7 +189,9 @@ function MainPage() {
     if (night) claimLive(nightKey);
   }, [night, nightKey]);
   const liveNow = useLiveNow(night && liveState.key === nightKey ? night : null);
-  const info = useMemo(() => (night && liveNow ? { ...base, run: liveRun(base.run, liveNow), live: { night, now: liveNow } } : base), [base, night, liveNow]);
+  const mystery = useMystery();
+  const averaged = useAverage(base, !night && !(isPres && hiddenFor(mystery, base.key)));
+  const info: RunInfo = useMemo(() => (night && liveNow ? { ...base, run: liveRun(base.run, liveNow), live: { night, now: liveNow } } : averaged), [averaged, base, night, liveNow]);
   useEffect(() => {
     if (liveNow && liveNow.t >= NIGHT_END) revealMystery(base.key);
   }, [liveNow, base.key]);
@@ -198,7 +202,6 @@ function MainPage() {
   const stateView = shownParts(info.run.entities.find((e) => e.id === selected), useUi((u) => u.view), settings);
   const geoOk = g.status === "ready";
   const hasDistricts = info.run.entities.some((e) => e.districts);
-  const mystery = useMystery();
   const hidden = settings.chamber === "president" && !info.live && hiddenFor(mystery, info.key);
   const th = useTheme();
   useEffect(() => tintPage(info.run, th.dark, hidden), [info.run, th, hidden]);
@@ -236,11 +239,13 @@ function MainPage() {
   const keyed = !!selected || (hasSeats && prefs.seats !== false);
   const howTo = useTip(t(!selected ? "key.world" : stateView === "districts" ? "key.navDistricts" : "key.nav"));
   // Aero has these on its ribbon's Home tab
-  const extrasJsx = settings.chamber === "president" && !ribbon && (
+  const pres = settings.chamber === "president";
+  const extrasJsx = !ribbon && (
     <div className="extras-row">
-      <NightButton />
-      <LiveButton />
-      <MysteryToggle />
+      {pres && <NightButton />}
+      {pres && <LiveButton />}
+      {!hidden && !info.live && <SimulateButtons />}
+      {pres && <MysteryToggle />}
     </div>
   );
   // Decision Maker: the map comes straight after the tickets, and these stand under it
@@ -322,6 +327,7 @@ function MainPage() {
             <Tally />
             <Hemicycle />
           </section>
+          <GovernmentPanel />
           {settings.chamber === "house" && <Coalition />}
           <Canvass />
           <ExitPoll />
@@ -340,7 +346,7 @@ function MainPage() {
             </div>
           </details>
   );
-  const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : undefined} />;
+  const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : averageHeadline(info)} />;
 
   // Redmond: a management console window (console tree, results pane, actions pane)
   if (th.id === "redmond")
@@ -353,6 +359,7 @@ function MainPage() {
           <NightLayer />
         </RunCtx.Provider>
         <InfoboxLayer />
+        <SimulateLayer />
         <BordersLayer />
         <WizardHost />
         <WindowChrome />
@@ -368,6 +375,7 @@ function MainPage() {
           <NightLayer />
         </RunCtx.Provider>
         <InfoboxLayer />
+        <SimulateLayer />
         <BordersLayer />
         <WizardHost />
         <WindowChrome />
@@ -461,6 +469,7 @@ function MainPage() {
         <NightLayer />
       </RunCtx.Provider>
       <InfoboxLayer />
+      <SimulateLayer />
       <BordersLayer />
       {/* last, so its buttons' no-drag area is laid over any title bar the page paints (Electron takes
           drag areas in page order: a later drag area would swallow the buttons' clicks) */}

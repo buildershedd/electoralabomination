@@ -1,4 +1,4 @@
-import type { EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
+import type { DistrictResult, EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import type { GeoData } from "../engine/geo.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
@@ -22,6 +22,9 @@ export function marginShade(p: PartyDef, margin: number, th: Theme) {
   if (th.vga) return vgaPair(p.color)[margin >= 0.12 ? 0 : 1];
   return mix(colorOf(p, th.dark), bgTile(th), 0.3 + 0.7 * Math.min(1, margin / 0.35));
 }
+
+/** A district by its winner and margin; in the average of many runs, by how surely it is won: pale at even odds. */
+export const districtShade = (d: DistrictResult, parties: PartyDef[], th: Theme) => marginShade(parties[d.winner], d.odds === undefined ? d.margin : Math.max(0, d.odds * 2 - 1) * 0.35, th);
 
 /** Colour a rolled-up share vector the same way a precinct is coloured. */
 export function shadeShares(s: ArrayLike<number>, parties: PartyDef[], th: Theme): MapItem["fill"] {

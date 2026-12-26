@@ -453,6 +453,66 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .co-list b { font-variant-numeric: tabular-nums; }
 .co-swatches { display: flex; gap: 2px; }
 .co-swatches i { width: 12px; height: 12px; border-radius: 2px; }
+/* who governs a House nobody won, and the talks (Government.tsx) */
+.seatbar-gov { box-sizing: border-box; margin-top: 4px; padding-top: 3px; border: solid var(--party); border-width: 0 2px 2px; border-radius: 0 0 4px 4px; text-align: center; font: 600 13px/1.4 var(--font); min-width: min-content; }
+.seatbar-gov.right { margin-left: auto; }
+.gov-cabinet, .neg-parties { list-style: none; margin: 0; padding: 0; }
+.gov-cabinet { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; }
+.neg { display: grid; gap: 12px; width: 100%; max-width: 640px; }
+.neg h3 { margin: 4px 0 0; }
+.neg-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
+.neg-lead select { min-height: 40px; max-width: 100%; }
+.neg-parties { display: grid; gap: 6px; }
+.neg-parties li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-height: 40px; }
+.neg-parties .co-chip { min-width: 9em; }
+.neg-parties .co-chip:disabled { opacity: 1; cursor: default; }
+.neg-posts { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+:root[data-theme] .neg .neg-posts .chip { width: 40px; min-width: 40px; }
+.neg-posts .chip { min-width: 36px; min-height: 36px; padding: 0; font-size: 16px; }
+.neg-posts .chip:disabled { opacity: 0.45; cursor: default; }
+.neg-says { font-size: 14px; font-weight: 700; }
+.neg-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.neg-go .chip { min-height: 36px; }
+.neg-end { font-weight: 700; }
+/* the scenario a thousand times over (Simulate.tsx, SimulateDialog.tsx) */
+.sim-btns { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.ib-panel.sim { width: min(720px, 100%); box-sizing: border-box; justify-items: stretch; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sim-body { grid-template-columns: minmax(0, 1fr); }
+.sim-scroll { overflow-x: auto; }
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="terminal"]) .ib-panel.sim { width: min(820px, 100%); }
+.sim .ib-tools { align-items: center; gap: 8px 16px; }
+.sim h2 { flex: 1 1 auto; margin: 0; font-size: 24px; font-weight: var(--head-weight); }
+.sim-miss { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.sim-miss input { width: 120px; }
+.sim-miss output { min-width: 2.6em; font-variant-numeric: tabular-nums; font-weight: 700; }
+.sim-body { display: grid; gap: 14px; }
+.sim-odds { display: flex; gap: 2px; height: 28px; }
+.sim-odds span { flex-basis: 0; min-width: 2px; }
+.sim-odds .rest { background: var(--tile-empty); box-shadow: inset 0 0 0 1px var(--line); }
+.sim-table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sim-table :is(th, td) { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: middle; }
+.sim-table thead th { font-size: 13px; font-weight: 600; vertical-align: bottom; }
+.sim-table tbody th { font-weight: 600; }
+.sim-table .brief { display: none; }
+.sim-table .n { text-align: end; }
+.sim-table :is(th, td):last-child { padding-inline: 12px 0; }
+.sim-range { width: 38%; }
+.sim-range > span { white-space: nowrap; }
+.sim-track { position: relative; display: block; height: 14px; margin-bottom: 2px; }
+.sim-track::before { content: ""; position: absolute; inset: 6.5px 0; background: var(--line); }
+.sim-track i { position: absolute; top: 2px; bottom: 2px; }
+.sim-track .span { min-width: 4px; border-radius: 2px; }
+.sim-track .maj { top: -2px; bottom: -2px; width: 0; border-left: 1px dashed currentColor; }
+.sim-track .now { top: -1px; bottom: -1px; width: 2px; margin-left: -1px; background: currentColor; }
+.sim-tip, .sim-wait { margin: 0; font-size: 14px; }
+@media (max-width: 560px) {
+  .sim .ib-tools .chip { order: 1; }
+  .sim-miss { order: 2; }
+  .sim-table { font-size: 14px; }
+  .sim-table .wide { display: none; }
+  .sim-table .brief { display: inline; }
+  .sim-range { width: 30%; }
+}
 .cand .ed-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .axis-ends { gap: 8px; }
 
@@ -971,7 +1031,7 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 }
 :root:is([data-theme="aero"], [data-theme="view"]) .ib-titlebar .pw-close::before { display: none; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ib-titlebar .pw-close:hover { background: linear-gradient(#f6bcae, #ea7a64 45%, #d9481f 50%, #f08a52); box-shadow: 0 0 8px rgba(255, 120, 80, 0.8); }
-:root:is([data-theme="aero"], [data-theme="view"]) :is(.ib-tools, .ib-note, .wb-wrap) { margin: 0; padding: 8px 10px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.35); }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.ib-tools, .ib-note, .wb-wrap, .sim-body) { margin: 0; padding: 8px 10px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.35); }
 :root:is([data-theme="aero"], [data-theme="view"]) .ib-tools { align-items: center; font-size: 12px; border-bottom: 0; }
 :root:is([data-theme="aero"], [data-theme="view"]) .ib-note { width: 100%; box-sizing: border-box; border-top: 0; border-bottom: 0; color: #5a6779; font-size: 12px; opacity: 1; }
 :root:is([data-theme="aero"], [data-theme="view"]) .wb-wrap { width: 100%; box-sizing: border-box; display: grid; justify-items: center; border-top: 0; }
