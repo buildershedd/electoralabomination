@@ -263,6 +263,8 @@
 :where(:root.ea-see) { background-color: Canvas; }
 :root:is(.desk-blur, .desk-clear):is([data-theme="aero"], [data-theme="view"], [data-family="glass"]) { background: transparent !important; }
 :root.desk-blur:is([data-theme="aero"], [data-theme="view"]) body { background: linear-gradient(rgba(64, 120, 180, 0.22), rgba(20, 60, 110, 0.32)) fixed !important; }
+:root.desk-blur[data-theme="view"] .ea-chrome { background: linear-gradient(#acd6f8, #66a6e3 60%, #4c90d5); } /* (what scrolls under it can't be blurred here) */
+:root.desk-blur.ea-blur[data-theme="view"] .ea-chrome { background: linear-gradient(#cbdeed, #aec7de); }
 /* Aero's title bar has round corners, and nothing of the window shows outside them */
 :root.desk-blur[data-theme="aero"] body { background: none !important; }
 :root.desk-blur[data-theme="aero"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; border-radius: 7px 7px 0 0; background: linear-gradient(rgba(64, 120, 180, 0.22), rgba(20, 60, 110, 0.32)); pointer-events: none; }

@@ -1,5 +1,6 @@
 // The strip along the top of the page in real-time mode: live or final, the clock, the latest news,
 // and the controls for the clock.
+import { toPageTop } from "../pageScroll.ts";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { NIGHT_END, type Contest } from "../../engine/night.ts";
 import { t } from "../../i18n/core.ts";
@@ -14,7 +15,7 @@ import { Ico } from "../Ico.tsx";
 /** back up to the headline and map, where the count shows, when the button that started it is below them */
 const toTheCount = () => {
   const top = document.querySelector(".finding");
-  if (top && top.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
+  if (top && top.getBoundingClientRect().top < 0) toPageTop();
 };
 
 /** starts the count on this page, or leaves it */

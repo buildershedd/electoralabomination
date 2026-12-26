@@ -1,3 +1,4 @@
+import { toPageTop } from "./pageScroll.ts";
 import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { constituencies, history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
@@ -105,7 +106,7 @@ export default function App() {
   useLayoutEffect(() => {
     if (was.current === menu) return;
     was.current = menu;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    toPageTop();
   }, [menu]);
   return (
     <>

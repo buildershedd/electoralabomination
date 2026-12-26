@@ -1,6 +1,7 @@
 // A state's (or a district's) own page, for themes that open places as pages instead of zooming
 // in place. Each theme brings its own way in: a plain page, a page turn, an unrolling scroll,
 // a flipped card, a loading screen or a colour wipe (see `open` in src/theme/themes.ts).
+import { toPageTop } from "./pageScroll.ts";
 import { useContext, useEffect, useMemo, useState } from "react";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
@@ -198,7 +199,7 @@ export default function StatePage() {
   const key = `${id}:${zoomed ?? ""}`;
   const [loading, setLoading] = useState(th.open === "load" && !reduceMotion());
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    toPageTop();
     if (th.open !== "load" || reduceMotion()) return;
     setLoading(true);
     const timer = setTimeout(() => setLoading(false), 750);

@@ -73,8 +73,9 @@ export function WindowChrome() {
       asked = want;
       void win.material!(want).then((got) => {
         if (asked !== want) return;
-        root.classList.remove("desk-blur", "desk-clear");
+        root.classList.remove("desk-blur", "desk-clear", "desk-kde");
         if (got === "blur" || got === "clear") root.classList.add(`desk-${got}`);
+        if (got === "blur" && /linux/i.test(navigator.userAgent)) root.classList.add("desk-kde");
         reshape();
       }, () => {});
     };

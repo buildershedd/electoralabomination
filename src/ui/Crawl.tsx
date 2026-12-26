@@ -1,5 +1,6 @@
 /** Election night's strip along the bottom of the page: the score, always in sight, and every place's result
  *  going by. The same results are on the page itself, so screen readers skip the strip. */
+import { toPageTop } from "./pageScroll.ts";
 import { useContext, useMemo, useState, type CSSProperties } from "react";
 import { fmt, num, t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
@@ -50,7 +51,7 @@ export default function Crawl() {
   const row = (copy: number) => (
     <span className="cr-row" key={copy}>
       {Array.from({ length: turns }, () => items).flat().map((x, k) => (
-        <button type="button" tabIndex={-1} key={`${x.id}.${k}`} onClick={() => { select(x.id); window.scrollTo(0, 0); }}>
+        <button type="button" tabIndex={-1} key={`${x.id}.${k}`} onClick={() => { select(x.id); toPageTop(); }}>
           <b>{x.name}</b>
           {x.n && <i>{x.n}</i>}
           {x.marks.map((m) => <em key={m.j} style={paint(m.j)}>{m.text}</em>)}

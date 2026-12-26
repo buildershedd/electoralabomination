@@ -5,6 +5,8 @@
 
 :root[data-family="glass"][data-theme][data-kit] { --lq-tint: color-mix(in srgb, var(--accent) 72%, #000); --lq: rgba(255, 255, 255, 0.58); --lq-menu: rgba(250, 250, 252, 0.8); --lq-sh: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 18px -4px rgba(0, 0, 0, 0.2); }
 :root[data-family="glass"][data-mode="dark"][data-theme][data-kit] { --lq-tint: color-mix(in srgb, var(--accent) 72%, #fff); --lq: rgba(44, 44, 50, 0.58); --lq-menu: rgba(38, 38, 43, 0.82); --lq-sh: inset 0 0 0 0.5px rgba(255, 255, 255, 0.22), inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 8px 22px -4px rgba(0, 0, 0, 0.6); }
+/* its headings are set close, so letters mustn't move to whole pixels: Linux with full hinting ran words together */
+:root[data-family="glass"] { text-rendering: geometricPrecision; }
 /* ---------- capsules of symbols ---------- */
 :root[data-family="glass"][data-theme][data-kit] .display.bar { display: block; padding: 0; }
 :root[data-family="glass"][data-theme][data-kit] .display.bar .view-btns { position: relative; display: flex; flex-wrap: nowrap; gap: 0; padding: 0; border-radius: 999px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--lq-sh); isolation: isolate; }
@@ -83,6 +85,14 @@
   :root[data-family="glass"][data-theme][data-kit] .map-col .zoom-btns { position: absolute; bottom: 18px; inset-inline-end: 16px; margin: 0; }
   :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .chamber { grid-template-columns: minmax(0, 1fr); }
   :root[data-family="glass"][data-theme][data-kit] main.layout > .results.top > .summary { padding-top: 14px; }
+  /* the tally in a narrow inspector: its last columns were behind a scroll bar */
+  @media (max-width: 1240px) {
+    :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .tallysec { padding: 8px 10px; }
+    :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .tally { font-size: 12.5px; letter-spacing: -0.01em; }
+    :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .tally :is(th, td) { padding-inline: 4px; }
+    :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .tally thead th { font-size: 11px; }
+    :root[data-family="glass"][data-theme][data-kit] main.layout > .results.bottom .tally :is(th, td):nth-child(4) { display: none; }
+  }
   /* the real-time bar floats at the foot of the map */
   :root[data-family="glass"][data-theme][data-kit] .top-stack { position: static; height: 0; }
   :root[data-family="glass"][data-theme][data-kit] .top-stack > .live-bar { position: fixed; z-index: 61; top: auto; bottom: 18px; inset-inline: calc(var(--mac-side) + 26px) calc(var(--mac-insp) + 76px); }
@@ -132,3 +142,30 @@
 }
 @media (prefers-reduced-motion: reduce) { :root[data-family="glass"][data-theme][data-kit] :is(.omenu-pop, .drawer.on .drawer-box) { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { :root[data-family="glass"][data-theme][data-kit] { --lq: #f6f7f9; --lq-menu: #f6f7f9; } :root[data-family="glass"][data-mode="dark"][data-theme][data-kit] { --lq: #26262b; --lq-menu: #26262b; } }
+
+/* ---------- the desktop app's see-through window (themes-chrome.css has the rest) ----------
+   Nothing in it can frost what lies under it on the page (no backdrop filters there), so whatever opens
+   over the page is nearly solid, or its text would run into the page's. The window's own tint also goes
+   behind the scroll bar, and the map ends beside the sidebar: a little way under it, its edge showed. */
+:root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] { --lq: rgba(255, 255, 255, 0.84); --lq-menu: rgba(250, 250, 252, 0.99); --lq-over: rgba(246, 247, 250, 0.99); --lq-pane: rgba(255, 255, 255, 0.4); --mac-pane: var(--lq-pane); }
+:root:is(.desk-blur, .desk-clear)[data-family="glass"][data-mode="dark"][data-theme][data-kit] { --lq: rgba(50, 50, 56, 0.86); --lq-menu: rgba(38, 38, 43, 0.99); --lq-over: rgba(28, 28, 31, 0.99); --lq-pane: rgba(28, 28, 32, 0.4); --mac-pane: var(--lq-pane); }
+:root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] :is(.wk-glass.wiz, .ib-panel, .bd-panel, .ea-listbox, .ea-toast, .tip, .drawer-box, .popwin, .sticky-bar) { background-color: var(--lq-over) !important; }
+:root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] .ea-listbox { background-color: var(--lq-menu) !important; }
+:root.desk-blur[data-theme="glass"][data-kit] { --lq-win: rgba(238, 241, 248, 0.38); }
+:root.desk-blur[data-theme="glass-dark"][data-kit] { --lq-win: rgba(5, 6, 9, 0.42); }
+/* KDE blurs and nothing more (the Mac also lightens what is behind), so the tint does more of the work */
+:root.desk-kde[data-theme="glass"][data-kit] { --lq-win: rgba(238, 241, 248, 0.56); }
+:root.desk-kde[data-theme="glass-dark"][data-kit] { --lq-win: rgba(16, 17, 22, 0.6); }
+:root.desk-blur[data-family="glass"][data-kit] body { background: var(--lq-win) !important; }
+:root.desk-blur[data-family="glass"][data-kit] { scrollbar-color: color-mix(in srgb, var(--ink) 34%, transparent) var(--lq-win); }
+:root.ea-desk[data-family="glass"] .ea-chrome-icon { display: none; }
+@media (min-width: 1000px) {
+  :root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] main.layout:not(.no-ballot) > .results.top > .mapsec > .map-col { margin-inline-start: 10px; }
+  :root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] main.layout:not(.no-ballot) .map-col .map-tools { inset-inline: 12px; }
+  /* the toolbar's fade is over the map only: over the see-through pane it was a grey bar with an edge. There the
+     pane goes on up to the top, and turns solid as soon as something scrolls under the buttons */
+  :root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] header.masthead::before { inset-inline-end: var(--mac-insp); }
+  :root:is(.desk-blur, .desk-clear)[data-family="glass"][data-theme][data-kit] header.masthead::after { content: ""; position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; box-sizing: border-box; width: var(--mac-insp); background: var(--lq-pane); border-inline-start: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); animation: lq-bar linear both; animation-timeline: scroll(root); animation-range: 0 36px; }
+  @keyframes lq-bar { to { background: var(--lq-over); box-shadow: 0 1px color-mix(in srgb, var(--ink) 12%, transparent); } }
+  :root:is(.desk-blur, .desk-clear)[data-family="glass"] body::before { content: none; }
+}

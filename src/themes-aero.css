@@ -45,6 +45,18 @@
 /* the desktop app shows the real desktop behind the glass, or the wallpaper where it can't */
 :root.ea-desk[data-theme="aero"] body { padding: 0 0 42px; }
 
+/* ---------- the desktop app's window: the title bar, the ribbon and the pane at the foot stay, and what is between
+   them scrolls, so the scroll bar is inside the frame (it stood beside the window, up past its title bar) ---------- */
+:root.ea-desk[data-theme="aero"][data-kit]:not(:has(.main-menu)) { overflow: hidden; }
+:root.ea-desk[data-theme="aero"][data-kit] body:not(:has(.main-menu)) { box-sizing: border-box; height: 100dvh; overflow: hidden; }
+:root.ea-desk[data-theme="aero"][data-kit][data-theme] body { padding: 0 0 42px; }
+:root.ea-desk[data-theme="aero"][data-kit][data-theme] body:has(.main-menu) { padding: 0; }
+:root.ea-desk[data-theme="aero"][data-kit] #root:not(:has(.main-menu)) { height: 100%; }
+:root.ea-desk[data-theme="aero"][data-kit] :has(> .masthead + *, > main.layout) { display: flex; flex-direction: column; height: 100%; }
+:root.ea-desk[data-theme="aero"][data-kit] :has(> main.layout) > * { flex: none; }
+:root.ea-desk[data-theme="aero"][data-kit] main.layout { flex: 1 1 0; align-content: start; min-height: 0; overflow: hidden auto; }
+:root.ea-desk[data-theme="aero"][data-kit] .site-dl { display: none; }
+
 /* ---------- the window ---------- */
 :root[data-theme="aero"][data-kit] .masthead {
   display: flex; align-items: center; gap: 8px; min-height: 31px; padding: 1px 6px 3px 9px; border-radius: 7px 7px 0 0;
@@ -336,6 +348,9 @@
 /* ---------- the main menu's window ---------- */
 :root[data-theme="aero"][data-kit] .main-menu.mm-l-backstage .mm-bs-win { background: var(--a-glass); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 0 0 1px rgba(0, 0, 0, 0.72), 0 2px 24px rgba(0, 10, 40, 0.5); }
 :root[data-theme="aero"][data-kit] .main-menu.mm-l-backstage .mm-bs-title { padding: 6px 12px 5px 34px; color: #000; font: 400 12px/20px var(--font); text-align: start; text-shadow: 0 0 6px #fff, 0 0 9px #fff, 0 0 14px #fff; }
+
+:root.ea-desk[data-theme="aero"][data-kit] .main-menu.mm-l-backstage .mm-bs-title { text-align: left; }
+@media (min-width: 721px) and (min-height: 420px) { :root:not(.ea-desk)[data-theme="aero"][data-kit] .main-menu.mm-l-backstage { --bs-out: 20px; min-height: calc(100dvh - 20px); } }
 
 /* ---------- a wide window ---------- */
 @media (min-width: 1000px) {
