@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the broadcast rebuilt in 3D (4.0, stage 3)
+
+- **`src/ui/night/gl/`** (Three.js, its own chunk): every host, set, map, light and camera is new and made in code; no model files. **`cv/gfx.ts`** replaces `hud.ts` and `cards.ts` (the Theo Cam, heart monitor, swingometer box and alert banner are gone). `cast.tsx` is now `cast.ts`.
+- The old flat studio (`cv/studio.ts`, `sets.ts`, `people.ts`, `central.ts`, `neon.ts`) is now only the fallback for no WebGL 2 or a device too slow for 3D.
+- **More on air:** holds, vote batches, another network's early call, milestones, recounts, answers between hosts, more small talk, in all 22 catalogs. Checked by `test-ea/night-events.test.ts`. The small-language lines need fluent readers.
+- **Not checked:** speed on a real graphics card (only software rendering here), so also how long a 3D pre-render takes. Android and desktop wrappers were not run.
+- `three` is in both `package.json` and `mobile/package.json`.
+
 ## 2026-12-26 — Claude: Election night and Neo (4.0, stage 2 done)
 
 - **Election night** is new from nothing, a news channel's coverage in the logo's colours: `src/themes-night.css` (the old one and its rules in seven other stylesheets are gone), `builtin.ts`, `archShade` in `GeoMap.tsx`. Its main menu is redrawn too.

@@ -19,7 +19,7 @@ import { neuralLangs, prefetchLine, sayLine, stopAll, voiceFor, type VoicePref }
 import type { TtsLang } from "../../tts/words.ts";
 import { cardText, lineString, listText } from "./hud.tsx";
 import { useCounties } from "./maps.ts";
-import { CAST, CREWS, crew, hostVars, member, roleOf, setHostEdits, speakerOf, speakersOf, type Gender, type HostEdits } from "./cast.tsx";
+import { CAST, CREWS, crew, hostVars, member, roleOf, setHostEdits, speakerOf, speakersOf, type Gender, type HostEdits } from "./cast.ts";
 import { planAt, type Scene } from "./plan.ts";
 import { LivePicture, VideoPicture } from "./Picture.tsx";
 import { frameAt, prerender, QUALITY, type Quality, type Rendered } from "./cv/prerender.ts";

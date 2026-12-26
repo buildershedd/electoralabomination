@@ -3,7 +3,7 @@
 // desk's anchor and partisan contributor; the public broadcaster's understated presenter and
 // psephologist; the central broadcaster's lone announcer in pink; and the three young men who run the
 // stream, known only by their usernames (no webcams). Slot 0 is the anchor, slot 1 is whoever works the wall, slot 2 the analyst. They are drawn on
-// the canvas by cv/people.ts.
+// the canvas by cv/people.ts and modelled in 3D by gl/head.ts and gl/body.ts.
 import { t, type Key } from "../../i18n/core.ts";
 import { VOICES } from "../../tts/synth.ts";
 import type { Speaker } from "../../tts/voice.ts";

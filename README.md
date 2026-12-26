@@ -105,27 +105,21 @@ votes, election-day votes and late mail lean until the count finishes
 (`src/engine/night.ts`). A state is projected only when its outcome can no longer change
 (safe states at poll closing), so projections are never wrong.
 
-The picture is a 3D studio drawn on a single canvas (`src/ui/night/cv/`): the national map laid on
-the floor (just-projected states stand up out of it), a magic wall with the state being talked about,
-Theo the data analyst at the wall, the anchor desk, an LED back wall, light pylons and moving beams.
-`three.ts` does CSS-style 3D (the same camera and element transforms the studio used to have in CSS)
-and draws each surface as a texture cut into triangle strips, which looks like true perspective;
-`studio.ts` paints the set and the people (`people.ts`, from the same SVG drawings), `hud.ts` the
-graphics over it, `particles.ts` the confetti and fireworks. The camera flies between a wide shot, the
-wall, the floor map and the desk, following whoever is speaking. With **Expanded America** on, the
-floor map, the rising states and the wall include the 57 extra places. Over it: the electoral vote
-race, the clock, the lower third, the results crawl, the **Theo Cam** (his face, up close, with a
-coffee counter) and the projection graphics: a big tilted panel that flies in with the race on a tab,
-a "projected winner" banner, the winner's name in huge type, party and flip tags, the portrait with a
-check mark and the network strip; several calls at once share one panel, a column per winner. What is
-on screen at each minute is a pure function of the minute (`plan.ts`), and the animations run on the
-picture's own clock, so the live picture and a pre-rendered video are drawn by the same code.
+The picture is a studio in 3D (`src/ui/night/gl/`, Three.js, loaded only when a broadcast opens) with the
+broadcast graphics drawn over it (`cv/gfx.ts`). Nothing is downloaded as a model: `sculpt.ts` turns shapes
+described in code into meshes, `head.ts` and `body.ts` model each host from their entry in `cast.ts`, and
+`actor.ts` poses them (gesturing, pointing, blinking, talking, fainting). `sets.ts` and `worlds.ts` build each
+network's studio, `screens.ts` draws what its screens show, `relief.ts` stands the results up as a raised
+map (the US, any other region, or with **Expanded America** the 57 extra places), and `stage.ts` runs the
+cameras and lights. What is on screen at each minute is a pure function of the minute (`plan.ts`), and the
+animations run on the picture's own clock, so the live picture and a pre-rendered video are drawn by the
+same code. A device that can't draw it gets the flat drawn studio (`cv/studio.ts` and friends).
 
 **Customize** (in the broadcast controls) takes a network logo, which replaces the network's name
 on screen (the corner bug, the anchor desk and the strip under the projection graphics), and a
-picture for each presenter (Marion, Theo and Rosa), used as just the head (cropped into the face's
-oval, on the drawn body) or as the whole figure (fitted where the presenter stands; a picture with a
-transparent background makes a cut-out). Theo's picture appears in the Theo Cam too.
+picture for each presenter (Marion, Theo and Rosa), used as just the head (standing where the face
+would be, on the modelled body) or as the whole figure (fitted where the presenter stands; a picture with a
+transparent background makes a cut-out).
 
 **Pictures stay in this browser.** Uploaded pictures (candidates, party symbols, the logo and the
 presenters) are kept in this browser and stored on the server under an id. A share link ends
@@ -135,6 +129,8 @@ presenters) are kept in this browser and stored on the server under an id. A sha
 files on Wikimedia Commons with their licences (credits under the template picker). The pictures
 are imported with `node tools/import-logos.mjs <logos.json>` into `public/logos/<id>.webp`; a party
 with a logo shows it in full colour where its symbol goes, unless a symbol has been uploaded.
+
+**The broadcast's 3D** is drawn with [Three.js](https://threejs.org) (MIT).
 
 **Aero's icons** are Microsoft's own from its published samples (MIT) and Farm-Fresh Web Icons by FatCow
 (<https://www.fatcow.com/free-icons>, CC BY 3.0), and a ballot box of our own.
@@ -160,10 +156,11 @@ their times during playback (the voice isn't in the file). Changing the scenario
 language or the theme marks the video as out of date.
 
 Reactions (`nightScript.ts`) are picked from what happened: poll-closing countdowns, first
-votes, mega calls (25+ electoral votes), landslides, photo finishes (a heart monitor across the
-picture), states flipping from 2024, upsets against the scenario, third-party wins, lead
-changes, the presidency (rays, confetti, fireworks) and no majority (alarm, Theo faints). Each
-comes with a stamp, effects (`fx.tsx`), poses for Theo and the desk, and a line.
+votes, mega calls (25+ electoral votes), landslides, photo finishes, states flipping from 2024,
+upsets against the scenario, third-party wins, lead changes, states too early or too close to call,
+big batches of votes, another network's early call, round numbers of electoral votes, recounts, the
+presidency (confetti, fireworks) and no majority (the data analyst faints). Each comes with a graphic,
+effects, the hosts' own movements and a line, often answered by another host.
 
 Every line has several versions (four for the ones said once a night, seven for the ones that
 come back all night, in every language), and each night shuffles them so none repeats before the

@@ -19,7 +19,8 @@
     "d3-delaunay": "6.0.4",
     "d3-geo": "3.1.1",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

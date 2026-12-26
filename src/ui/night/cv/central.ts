@@ -5,7 +5,7 @@
 // studio camera. Everything is drawn inside the 4:3 picture in the middle of the frame (the painter
 // adds the red and gold panels at the sides).
 import { keyRace, leadPair } from "../../nightScript.ts";
-import { member } from "../cast.tsx";
+import { member } from "../cast.ts";
 import { drawNation, MAP_H, MAP_W, type MapPal } from "../maps.ts";
 import { BIG, type Plan, type Scene } from "../plan.ts";
 import { lin, rad, rr, text, type Fonts } from "./draw.ts";

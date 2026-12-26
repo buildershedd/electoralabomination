@@ -4,9 +4,9 @@
 import { nightAt, type Contest, type ContestNow, type Night, type NightNow } from "../../engine/night.ts";
 import type { Settings } from "../../engine/types.ts";
 import { colorOf } from "../util.ts";
-import { keyRace, LINE, momentAt, onAir, type Card, type Line, type Moment, type Script } from "../nightScript.ts";
+import { keyRace, LINE, momentAt, onAir, replyAt, type Card, type Line, type Moment, type Script } from "../nightScript.ts";
 import type { Counties } from "./maps.ts";
-import type { Pose } from "./cast.tsx";
+import type { Pose } from "./cast.ts";
 import type { Look } from "./looks.ts";
 
 export type Shot = "wall" | "floor" | "desk" | "wide";
@@ -58,7 +58,7 @@ export interface Plan {
   winColor: string | null;
 }
 
-export const POSE: Partial<Record<Moment["kind"], Pose>> = { shock: "shock", nail: "sweat", leadflip: "spin", win: "cheer", nomajority: "faint", mega: "point", landslide: "point", flip24: "point", third: "point", batch: "tap", first: "point", safe: "tap" };
+export const POSE: Partial<Record<Moment["kind"], Pose>> = { shock: "shock", nail: "sweat", leadflip: "spin", win: "cheer", nomajority: "faint", mega: "point", landslide: "point", flip24: "point", third: "point", batch: "tap", first: "point", safe: "tap", dump: "point", close: "sweat", recount: "sweat", rival: "spin", hold: "idle", mile: "tap" };
 export const BIG = new Set<Moment["kind"]>(["mega", "landslide", "shock", "win", "nomajority", "third"]);
 
 export function planAt(sc: Scene, minute: number, playing = true): Plan {
@@ -67,7 +67,7 @@ export function planAt(sc: Scene, minute: number, playing = true): Plan {
   const air = onAir(script, minute);
   const moment = momentAt(script, minute);
   const mLine = moment?.line && minute < moment.start + LINE ? { at: moment.start, line: moment.line } : null;
-  const cap = mLine ?? air.line;
+  const cap = mLine ?? replyAt(script, minute) ?? air.line;
   const speaker = cap?.line.who ?? -1;
   // the wall shows the state the moment or the projection is about, or else the race to watch
   const single = air.card && air.card.kind === "calls" && air.card.ids.length === 1 ? air.card.ids[0] : null;

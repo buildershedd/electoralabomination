@@ -10,7 +10,7 @@ export type VoiceKind = "device" | "builtin" | "neural";
 /** what the user picked: the best available, always the built-in voice, or neural voices (English) */
 export type VoicePref = "auto" | "builtin" | "neural";
 
-/** how one host sounds in each kind of voice (made by ui/night/cast.tsx) */
+/** how one host sounds in each kind of voice (made by ui/night/cast.ts) */
 export interface Speaker {
   /** the built-in synthesiser's voice */
   synth: Voice;

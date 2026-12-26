@@ -38,14 +38,15 @@ winner, and the single transferable vote. The count is shown round by round in t
 - **Neo** is the sixth layout: Election night's own, and any theme can use it. Election night can use the others too.
 - **Election night** is redrawn from the logo and is what the app opens in; **Neo** is its layout, and any theme can use it.
 
-## Stage 3: election night mode
+## Stage 3: election night mode (done on the work branch)
 
-- The studio is a 2D canvas with perspective worked out by hand (`src/ui/night/cv/`, about 7,600 lines). **Proposed:** real
-  3D with Three.js, loaded only when a broadcast opens, with today's studio kept for devices that can't run it.
-- Pre-rendering a video, Lighter effects and Mystery must keep working.
-- Lines: `nightScript.ts` picks from what happened. More lines means 21 languages for each, so write in batches and
-  let one line fit many events. Networks and presenters stay fictional.
-- Realism: counties reporting unevenly, recounts, calls held back, corrections, presenters reacting to each other.
+- The broadcast is real 3D (`src/ui/night/gl/`, Three.js, loaded when a broadcast opens): hosts, sets, map,
+  lights and cameras are all modelled in code, so there are no model files. The graphics over it are new
+  (`cv/gfx.ts`). The old flat studio stays for devices without WebGL 2 or too slow for it.
+- New on air: calls held back, batches of votes, another network's early call, milestones, recounts, late-night
+  lines, what the trailing side needs, answers from the other hosts, and more small talk, in every language.
+- Still open: results are never corrected (a projection is never wrong), Central and Neon keep their own
+  small talk, and the flat studio could be deleted if every device we care about runs the 3D one.
 
 ## Stage 4: more countries
 

@@ -1,14 +1,15 @@
 // The whole broadcast picture on one canvas: background, studio, vignette, graphics and effects.
 // The same painter draws the live picture and every frame of a pre-rendered video.
 import type { Plan, Scene } from "../plan.ts";
-import { BIG } from "../plan.ts";
 import { lin, rad, type Fonts } from "./draw.ts";
-import { HudPainter } from "./hud.ts";
+import { Graphics } from "./gfx.ts";
 import { Particles } from "./particles.ts";
 import { StudioPainter, type Pictures } from "./studio.ts";
 import { NeonPainter } from "./neon.ts";
 import { CentralPainter } from "./central.ts";
 import type { Shot } from "../plan.ts";
+import { crew } from "../cast.ts";
+import type { Stage } from "../gl/stage.ts";
 
 /** each look's camera habits: the shots it would rather take instead of the usual ones */
 const SHOTS: Record<string, Partial<Record<Shot, Shot>>> = {
@@ -26,25 +27,46 @@ export interface PainterOpts {
 }
 
 export class Painter {
-  private studio: StudioPainter;
+  private studio: StudioPainter | null = null;
   private neon: NeonPainter | null = null;
   private central: CentralPainter | null = null;
-  private hud: HudPainter;
+  private hud: Graphics;
   private fx: Particles;
   private bg: HTMLCanvasElement | null = null;
   private vig: HTMLCanvasElement | null = null;
   private fired = new Set<string>();
   private shakeAt = new Map<string, number>();
-  constructor(private sc: Scene, private o: PainterOpts) {
-    this.studio = new StudioPainter(sc, o.fonts, o.pics, o.detail, o.lite, o.live);
-    this.hud = new HudPainter(sc, o.fonts, o.pics, o.detail, o.lite, o.reduced);
+  /** `stage`: the studio in 3D (openStage below); without it the picture is the flat one */
+  constructor(private sc: Scene, private o: PainterOpts, private stage: Stage | null = null) {
+    this.hud = new Graphics(sc, o.fonts, o.pics, o.lite, o.reduced);
     this.fx = new Particles(o.lite ? 350 : 1200);
+    if (!stage) this.flat();
+  }
+  get solid() {
+    return !!this.stage;
+  }
+  /** draw the studio at fewer pixels (the graphics stay sharp); false once it can't go any lower */
+  soften(): boolean {
+    if (!this.stage || this.stage.scale < 0.7) return false;
+    this.stage.scale = 0.6;
+    return true;
+  }
+  /** go on without the 3D studio (the device can't keep up, or lost it) */
+  flat() {
+    const { sc, o } = this;
+    this.release();
+    this.studio = new StudioPainter(sc, o.fonts, o.pics, o.detail, o.lite, o.live);
     if (sc.look.id === "neon") this.neon = new NeonPainter(sc, o.fonts, o.pics, o.lite, o.live);
     if (sc.look.id === "central") this.central = new CentralPainter(sc, o.fonts, o.pics, o.lite, o.reduced);
   }
+  release() {
+    if (this.stage) putStage(this.stage);
+    this.stage = null;
+  }
   /** after a seek: forget what has been seen, so entrances play again */
   reset() {
-    this.studio.reset();
+    this.studio?.reset();
+    this.stage?.reset();
     this.neon?.reset();
     this.central?.reset();
     this.hud.reset();
@@ -58,11 +80,12 @@ export class Painter {
    * clock (seconds) and `dt` the time since the last frame.
    */
   frame(g: CanvasRenderingContext2D, p: Plan, now: number, dt: number, playing: boolean) {
-    this.background(g, now);
+    const neon = this.sc.look.id === "neon";
+    if (!this.stage) this.background(g, now);
     // shake the studio on big moments
     let shook = false;
     // the stream has no effects of its own: no shake, no colour split, no confetti
-    if (p.shake && p.moment && !this.o.reduced && !this.neon) {
+    if (p.shake && p.moment && !this.o.reduced && !neon) {
       const key = `${p.moment.kind}${p.moment.start}`;
       if (!this.shakeAt.has(key)) this.shakeAt.set(key, now);
       const a = now - this.shakeAt.get(key)!;
@@ -81,16 +104,22 @@ export class Painter {
         shook = true;
       }
     }
-    if (this.neon) this.neon.draw(g, p, now);
+    if (this.stage) {
+      const c = g.canvas;
+      const pic = this.stage.draw(p, now, c.width, c.height);
+      // (a shaken picture is drawn a little large, so its edges stay out of view)
+      if (shook) g.drawImage(pic, -40, -22.5, 2000, 1125);
+      else g.drawImage(pic, 0, 0, 1920, 1080);
+    } else if (this.neon) this.neon.draw(g, p, now);
     else if (this.central) this.central.draw(g, p, now, playing);
     else {
       // the card's own moment keeps the usual shot; otherwise the look's habits
       const bias = SHOTS[this.sc.look.id]?.[p.shot];
-      this.studio.draw(g, bias && !(p.card && p.minute - p.card.start < 2) ? { ...p, shot: bias } : p, now);
+      this.studio?.draw(g, bias && !(p.card && p.minute - p.card.start < 2) ? { ...p, shot: bias } : p, now);
     }
     if (shook) g.restore();
     if (this.sc.look.id === "central") this.pillarbox(g, now);
-    if (p.rgb && !this.neon && !this.o.lite && !this.o.reduced && Math.floor(now / 0.12) % 2 === 0) {
+    if (p.rgb && !neon && !this.o.lite && !this.o.reduced && Math.floor(now / 0.12) % 2 === 0) {
       // a colour split on shocks
       const c = g.canvas;
       g.save();
@@ -102,10 +131,10 @@ export class Painter {
       g.drawImage(c, -12 * k, 3 * k);
       g.restore();
     }
-    if (!this.o.lite && !this.neon && !this.central) this.vignette(g);
-    this.hud.draw(g, p, now, playing);
+    if (!this.o.lite && !neon && !this.central) this.vignette(g);
+    this.hud.draw(g, p, now, playing, !!this.neon);
     // particles
-    if (!this.o.reduced && !this.neon) {
+    if (!this.o.reduced && !neon) {
       if (p.fresh) {
         const key = `${p.fresh.kind}${p.fresh.start}`;
         if (!this.fired.has(key)) {
@@ -116,7 +145,6 @@ export class Painter {
       this.fx.step(dt, p.moment?.kind === "win" ? p.momentColor : null);
       this.fx.draw(g);
     }
-    void BIG;
   }
 
   private background(g: CanvasRenderingContext2D, now: number) {
@@ -239,4 +267,55 @@ function star(x: CanvasRenderingContext2D, cx: number, cy: number, r: number) {
   }
   x.closePath();
   x.fill();
+}
+
+// ── the 3D studio, kept between paintings ────────────────────────────────────
+/** a studio just put away: a change of night, miss or language takes it up again instead of building anew */
+let spare: { key: string; stage: Stage; timer: ReturnType<typeof setTimeout> } | null = null;
+const keys = new WeakMap<Stage, string>();
+function putStage(stage: Stage) {
+  if (spare) {
+    clearTimeout(spare.timer);
+    spare.stage.dispose();
+  }
+  spare = {
+    key: keys.get(stage) ?? "",
+    stage,
+    timer: setTimeout(() => {
+      if (spare?.stage === stage) spare = null;
+      stage.dispose();
+    }, 8000),
+  };
+}
+let blocked = false;
+/** Build (or take up again) the 3D studio for a scene; null if this device can't draw it. */
+export async function openStage(sc: Scene, o: PainterOpts, dead: () => boolean = () => false): Promise<Stage | null> {
+  if (blocked) return null;
+  const key = JSON.stringify([sc.look.id, sc.accent, sc.wall, o.lite, crew(sc.look.id), [0, 1, 2].map((w) => { const p = o.pics.person(w); return p ? p.mode + p.src.length + p.src.slice(-32) : ""; })]);
+  if (spare?.key === key && o.live) {
+    const { stage } = spare;
+    clearTimeout(spare.timer);
+    spare = null;
+    stage.setScene(sc, o);
+    return stage;
+  }
+  try {
+    const { Stage, canStage } = await import("../gl/stage.ts");
+    if (dead()) return null;
+    if (!canStage()) {
+      blocked = true;
+      return null;
+    }
+    const stage = new Stage(sc, o);
+    await stage.build(dead);
+    if (dead()) {
+      stage.dispose();
+      return null;
+    }
+    keys.set(stage, key);
+    return stage;
+  } catch (e) {
+    console.warn("The 3D studio couldn't be built; the flat one is on air.", e);
+    return null;
+  }
 }

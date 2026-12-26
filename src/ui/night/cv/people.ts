@@ -6,7 +6,7 @@
 //
 // Head space: the middle of the face is 0,0; the crown is at y −88, the chin at y 81, the ears near
 // x ±57. A bust is drawn in −180,−110 .. 180,310 and a standing figure in 0,0 .. 360,760.
-import { CAST, type Cut, type Look, type Member, type Pose } from "../cast.tsx";
+import { CAST, type Cut, type Look, type Member, type Pose } from "../cast.ts";
 
 type G = CanvasRenderingContext2D;
 const P = new Map<string, Path2D>();

@@ -8,25 +8,35 @@ headline; in Aero on the ribbon's Home tab, in Decision Maker under the map.
 
 ## The broadcast
 
-A 16:9 picture (laid out at 1920×1080, scaled to fit) of a 3D studio: the national map on the
-floor (projected states stand up out of it), a magic wall with the state being discussed, the data
-analyst at the wall, the anchor desk, an LED wall and moving lights. The night runs from 6 PM to
-2 AM Eastern: polls close state by state at their real times, each state's count climbs in batches,
-and early votes, election-day votes and late mail lean the way they really do until the count
-finishes. A state is projected only when its outcome can no longer change, so projections are never
-wrong. The presenters (anchor Marion, analyst Theo, reporter Rosa) and the network are fictional.
+A 16:9 picture (laid out at 1920×1080, scaled to fit) of a studio in 3D. The hosts are modelled people who
+blink, talk, gesture, look at each other and react: the anchor at the desk, the data analyst at a touch
+wall, the analyst beside the anchor. Round them are a video wall with the two leaders and their electoral
+votes, a raised map on the floor (states stand up as they report and as they are projected, under a beam
+of light), rigged lights and several cameras. Each look has its own people and set; Central Broadcast has a
+painted lake and velvet curtains, Neon Stream a synthwave landscape with the map floating over it.
 
-On screen: the electoral vote race, the clock, lower thirds, the results crawl, the "Theo Cam", and
-projection graphics (a tilted panel, a projected-winner banner, the winner's name, flip tags, the
-portrait with a check mark). Reactions are picked from what happens: countdowns, mega calls,
-landslides, photo finishes, flips from 2024, upsets, third-party wins, lead changes, the presidency
-(confetti and fireworks) and no majority.
+The night runs from 6 PM to 2 AM Eastern: polls close state by state at their real times, each state's
+count climbs in batches, and early votes, election-day votes and late mail lean the way they really do
+until the count finishes. A state is projected only when its outcome can no longer change, so projections
+are never wrong. The presenters (anchor Marion, analyst Theo, reporter Rosa) and the network are
+fictional.
+
+On screen: the race for the majority, the clock, the speaker's lower third, the race to watch, a list of
+the closest races, the results crawl, and projections that wipe across the picture (one state, a whole
+wave, or the winner of the presidency). Moments are picked from what happens: countdowns, first votes,
+mega calls, landslides, photo finishes, flips from 2024, upsets, third-party wins, lead changes, states
+too early or too close to call, big batches of votes, another network calling a state before this one,
+round numbers of electoral votes, recounts, the presidency (confetti and fireworks) and no majority.
+The other hosts answer back when there's room.
+
+A device without WebGL 2, or one too slow even with lighter effects and a smaller picture, gets the
+flat drawn studio instead.
 
 ### Controls
 
 Play, pause, restart, speed (½× to 16×), a scrubbable timeline, previous/next moment and full screen.
-**Lighter effects** turns off the heavier effects and switches on by itself if the picture runs below
-24 frames a second.
+**Lighter effects** turns off shadows, reflections and glow, and switches on by itself if the picture runs
+below 24 frames a second.
 
 ### The polling miss
 
@@ -40,7 +50,7 @@ a typical presidential miss. Each night has a number: the same number and miss g
 ### Customize
 
 **Customize** takes a network logo (replacing the network's name on screen) and a picture for each
-presenter, used as just the head (cropped into the face's oval) or as the whole figure (a picture
+presenter, used as just the head (standing where the face would be) or as the whole figure (a picture
 with a transparent background makes a cut-out).
 
 ### Pre-render and save a video

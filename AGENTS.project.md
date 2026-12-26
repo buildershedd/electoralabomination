@@ -43,7 +43,7 @@ priority as `AGENTS.md`.
   its own language), with the same `{placeholders}`. Latin inscription style is what the
   spelling switch shows; it starts on, and the numbers stay Roman either way.
 - No real logos, channel names or presenters in the broadcast looks; the teams in
-  `src/ui/night/cast.tsx` are fictional.
+  `src/ui/night/cast.ts` are fictional.
 - The Grok platform pieces stay exactly as they are: `public/__grok/`, `server/`,
   `scripts/grok-pwa-*`, the branding injector and `<PreviewHostBridge />` (see `AGENTS.md`).
   The sandbox and preview rules in `AGENTS.md` apply only to Grok. Claude publishes its own

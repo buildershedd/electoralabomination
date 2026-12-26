@@ -1,7 +1,7 @@
 // Election night's running order: anchor-desk segments with lines written from the simulated count,
 // projection cards, and the key race on the lower third. Everything is a function of the minute,
 // so the night can be scrubbed and replayed exactly.
-import { NIGHT_END, nightAt, rng, type Contest, type Night, type NightNow } from "../engine/night.ts";
+import { NIGHT_END, nightAt, reported, rng, type Contest, type Night, type NightNow } from "../engine/night.ts";
 import type { Key } from "../i18n/core.ts";
 import { en } from "../i18n/en.ts";
 import { meters } from "./night/meters.ts";
@@ -27,7 +27,7 @@ export interface Card {
   more?: number;
 }
 /** a reaction on air: what happened, who reacts, and what they say */
-export type MomentKind = "countdown" | "first" | "safe" | "batch" | "mega" | "landslide" | "nail" | "flip24" | "shock" | "third" | "leadflip" | "win" | "nomajority";
+export type MomentKind = "countdown" | "first" | "safe" | "batch" | "mega" | "landslide" | "nail" | "flip24" | "shock" | "third" | "leadflip" | "win" | "nomajority" | "hold" | "close" | "dump" | "rival" | "mile" | "recount";
 export interface Moment {
   start: number;
   end: number;
@@ -37,6 +37,8 @@ export interface Moment {
   party: number;
   who: 0 | 1 | 2;
   line: Line | null;
+  /** what another host says back, straight after it */
+  reply?: Line | null;
 }
 export interface Script {
   desks: Desk[];
@@ -86,10 +88,21 @@ function voiced(look: string | undefined, key: Key, party: number, fav: number, 
  *  Lines said once a night have a few versions; lines that come back all night have more. */
 const ONCE = ["nd.open", "nd.open2", "nd.open2Many", "nd.watch", "nd.paths", "nd.noPath", "nd.win", "nd.winHow", "nd.winVote", "nd.noMajority", "nd.noMajority2", "nd.wrap", "nr.first", "nr.win", "nr.nomajority"];
 const OFTEN = ["nd.closeSoon", "nd.closeSoonMore", "nd.closeWatch", "nd.closeSafe", "nd.tally", "nd.lead", "nd.flip", "nd.path", "nd.tight", "nd.waiting", "nd.quiet", "nr.safe", "nr.batch", "nr.mega", "nr.landslide", "nr.nail", "nr.flip24", "nr.shock", "nr.third", "nr.leadflip"];
-export const VARIANTS: Record<string, number> = Object.fromEntries([...ONCE.map((k) => [k, 4]), ...OFTEN.map((k) => [k, 7])]);
+/** the answers another host has to a moment: how many of each, and how often one comes */
+const REPLIES = [["safe", 3], ["batch", 2], ["mega", 3], ["landslide", 2], ["nail", 3], ["flip24", 3], ["shock", 4], ["third", 2], ["leadflip", 3], ["win", 3], ["hold", 3], ["rival", 2], ["dump", 2]] as const;
+const ANSWERED = new Map<string, number>(REPLIES.map(([k]) => [k, k === "safe" ? 0.3 : k === "win" || k === "shock" ? 1 : 0.7]));
+/** the state announcer talks to nobody, and the streamers have their own way of answering */
+const talks = (look: string | undefined) => look !== "central" && look !== "neon";
+export const VARIANTS: Record<string, number> = Object.fromEntries([
+  ...ONCE.map((k) => [k, 4]),
+  ...OFTEN.map((k) => [k, 7]),
+  ["nr.hold", 4], ["nr.close", 3], ["nr.dump", 4], ["nr.rival", 3], ["nr.rivalYes", 2], ["nr.rivalNo", 2], ["nr.mile", 3], ["nr.recount", 2],
+  ["nd.needs", 3], ["nd.whyq", 2], ["nd.whya", 3], ["nd.mail", 2], ["nd.late", 4],
+  ...REPLIES.map(([k, n]) => [`nr.re.${k}`, n]),
+]);
 /** small talk for the quiet stretches: Marion asks, Theo (or Rosa) answers */
-export const BANTER = 12;
-const ROSA_ANSWERS = new Set([3, 7, 9, 12]);
+export const BANTER = 26;
+const ROSA_ANSWERS = new Set([3, 7, 9, 12, 14, 17, 19, 21, 24, 26]);
 
 const hash = (s: string) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 function shuffled(n: number, seed: number): number[] {
@@ -184,7 +197,7 @@ export function buildScript(night: Night, name: Namer): Script {
   }
 
   // where things stand
-  for (const t0 of [138, 206, 266, 326, 392, 436]) {
+  for (const [turn, t0] of [138, 206, 266, 326, 392, 436].entries()) {
     const now = nightAt(night, t0);
     const lines: Line[] = [{ who: 0, key: "nd.tally", vars: { time: name.clock(t0), a: name.who(A), x: now.ev[A], b: name.who(B), y: now.ev[B] } }];
     const watch = watchList(now, 4);
@@ -195,6 +208,7 @@ export function buildScript(night: Night, name: Namer): Script {
     } else if (watch[0] && watch[0].r > 0 && watch[0].lead >= 0) {
       lines.push({ who: 1, key: "nd.lead", vars: { state: name.place(watch[0].c), p: name.pct(watch[0].r), who: name.who(watch[0].lead), d: name.pts(watch[0].margin) } });
     }
+    if (watch[0] && talks(name.look)) lines.push(...detail(watch, turn, night.seed, name));
     const pathLine = path(night, now, A, name) ?? path(night, now, B, name);
     if (pathLine && !now.won) lines.push(pathLine);
     else if (watch[1] && watch[1].margin < 0.03 && watch[1].r > 0.2) lines.push({ who: 2, key: "nd.tight", vars: { state: name.place(watch[1].c), d: name.pts(watch[1].margin) } });
@@ -279,6 +293,8 @@ export function buildScript(night: Night, name: Namer): Script {
       ], 6),
     );
   }
+  // past midnight
+  if (talks(name.look)) plans.push(seg(364, [{ who: 0, key: "nd.late", vars: {} }], 1));
   plans.push(seg(NIGHT_END - 2 * LINE, [{ who: 0, key: "nd.wrap", vars: {} }], 2, true));
 
   // the stream's hosts react out loud as the crashout and excitement meters climb (night/meters.ts)
@@ -309,6 +325,13 @@ export function buildScript(night: Night, name: Namer): Script {
     if (Number.isNaN(s.start) || s.end > NIGHT_END || s.start - p.start > 30) continue;
     kept.push(s);
   }
+  // (a scoreboard read later than planned gives the time and the votes as they are then)
+  for (const p of kept)
+    for (const l of p.lines)
+      if (l.line.key === "nd.tally") {
+        const now = nightAt(night, l.at);
+        l.line.vars = { ...l.line.vars, time: name.clock(l.at), x: now.ev[A], y: now.ev[B] };
+      }
   // small talk in the long quiet stretches
   kept.sort((a, b) => a.start - b.start);
   const team = name.look ? TEAM_BANTER[name.look] : undefined;
@@ -334,12 +357,13 @@ export function buildScript(night: Night, name: Namer): Script {
     if (i < kept.length) from = Math.max(from, kept[i].end);
   }
   const desks = [...kept, ...banter].sort((a, b) => a.start - b.start).map(({ start, end, lines }) => ({ start, end, lines }));
-  const ms = moments(night, cards, name, A, B);
+  const ms = moments(night, cards, name, A, B, desks);
+  if (talks(name.look)) answers(ms, desks, night.seed);
   // a different way of saying each line, in the order they go on air
   const say = sayer(night.seed);
   const fav = B;
   const partyOf = (l: Line) => (l.key === "nd.win" ? night.winner : typeof l.vars.who === "string" && l.vars.who ? (l.vars.who === name.who(fav) ? fav : A) : -1);
-  const all = [...desks.flatMap((d) => d.lines.map((l) => ({ at: l.at, line: l.line, party: partyOf(l.line), ids: [] as string[] }))), ...ms.filter((m) => m.line).map((m) => ({ at: m.start, line: m.line!, party: m.party, ids: m.ids }))];
+  const all = [...desks.flatMap((d) => d.lines.map((l) => ({ at: l.at, line: l.line, party: partyOf(l.line), ids: [] as string[] }))), ...ms.filter((m) => m.line).map((m) => ({ at: m.start, line: m.line!, party: m.party, ids: m.ids })), ...ms.filter((m) => m.reply).map((m) => ({ at: m.start + LINE, line: m.reply!, party: -1, ids: [] as string[] }))];
   const seen = new Map<string, number>();
   for (const x of all.sort((a, b) => a.at - b.at)) {
     // the stream never lets North Carolina go by without a word for Ray Coper
@@ -367,7 +391,7 @@ export function reactionFor(night: Night, c: Contest, A: number, B: number, prio
 }
 const RANK: MomentKind[] = ["third", "shock", "nail", "flip24", "mega", "landslide", "safe"];
 
-function moments(night: Night, cards: Card[], name: Namer, A: number, B: number): Moment[] {
+function moments(night: Night, cards: Card[], name: Namer, A: number, B: number, desks: Desk[]): Moment[] {
   const out: Moment[] = [];
   const byId = new Map(night.contests.map((c) => [c.id, c]));
   const majors = night.contests.filter((c) => c.major);
@@ -416,7 +440,142 @@ function moments(night: Night, cards: Card[], name: Namer, A: number, B: number)
     const lead = nightAt({ ...night, contests: [c] }, f).contests[0].lead;
     out.push({ start: f, end: f + 3, kind: "leadflip", ids: [c.id], party: lead, who: 1, line: { who: 1, key: "nr.leadflip", vars: { state: name.place(c), who: lead >= 0 ? name.who(lead) : "" } } });
   }
+  if (name.look !== "central") happenings(night, cards, name, out, desks);
   return out.sort((a, b) => a.start - b.start);
+}
+
+/** What the rest of a real night is made of: calls held back, big batches, another network's early call, milestones, recounts.
+ *  Each looks for a gap near its minute and is left out when there isn't one. */
+function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], desks: Desk[]) {
+  const majors = night.contests.filter((c) => c.major);
+  const r = rng((night.seed * 6007 + 29) >>> 0);
+  const at = (c: Contest, t: number) => nightAt({ ...night, contests: [c] }, t).contests[0];
+  const free = (t: number, within: number): number | null => {
+    for (let s = Math.max(0, t); s <= t + within && s < NIGHT_END - 12; s++)
+      if (!out.some((m) => s < m.end + 1 && m.start < s + LINE + 1) && !cards.some((k) => s < k.end + 1 && k.start < s + LINE + 1) && !desks.some((d) => s < d.end && d.start < s + LINE)) return s;
+    return null;
+  };
+  const put = (kind: MomentKind, start: number | null, c: Contest | null, who: 0 | 1 | 2, key: string, party: number, vars: Vars) => {
+    if (start !== null) out.push({ start, end: start + LINE, kind, ids: c ? [c.id] : [], party, who, line: { who, key: key as Key, vars } });
+    return start !== null;
+  };
+  const margin = (c: Contest) => {
+    const m = c.final.slice().sort((x, y) => y - x);
+    return m[0] - (m[1] ?? 0);
+  };
+  const facts = (c: Contest, t: number) => {
+    const x = at(c, t);
+    return { x, vars: { state: name.place(c), who: x.lead >= 0 ? name.who(x.lead) : "", p: name.pct(x.r), d: name.pts(x.margin), ev: c.ev } };
+  };
+  // another network calls a state first; most of the time it's right. Ours comes later, and says so
+  let rivals = 0;
+  for (const c of majors.filter((k) => k.ev >= 6 && k.callAt !== null && k.callAt - k.callAfter >= 35 && k.callAt < NIGHT_END - 20).sort((x, y) => margin(x) - margin(y) || y.ev - x.ev)) {
+    if (rivals >= 2) break;
+    if (r() < 0.45) continue;
+    const start = free(Math.round(c.callAt! - 10 - r() * Math.min(45, c.callAt! - c.callAfter - 22)), 6);
+    if (start === null || start >= c.callAt! - 4) continue;
+    const { x, vars } = facts(c, start);
+    if (x.lead < 0 || x.margin < 0.008 || x.r < 0.25) continue;
+    put("rival", start, c, 2, "nr.rival", x.lead, vars);
+    rivals++;
+    const ours = out.find((m) => m.line && m.kind !== "rival" && m.kind !== "leadflip" && m.ids[0] === c.id && m.start >= c.callAt!);
+    if (ours) {
+      ours.who = 0;
+      ours.line = { who: 0, key: (x.lead === c.winner ? "nr.rivalYes" : "nr.rivalNo") as Key, vars: { state: name.place(c), who: name.who(c.winner) } };
+    }
+  }
+  // polls closed and no projection: the biggest state in doubt of each closing
+  for (const T of CLOSINGS) {
+    const c = majors.filter((k) => k.callAfter === T && k.ev >= 6 && (k.callAt === null || k.callAt > T + 20)).sort((x, y) => y.ev - x.ev)[0];
+    if (c) put("hold", free(T + 1, 18), c, 1, "nr.hold", -1, { state: name.place(c), ev: c.ev });
+  }
+  // the states still in doubt: big batches, and from too early to too close
+  const doubt = majors.filter((c) => c.ev >= 6 && margin(c) < 0.07).sort((x, y) => y.ev - x.ev);
+  let last = -99;
+  let close = 0;
+  const batches = doubt.flatMap((c) => {
+    const list: { c: Contest; t: number }[] = [];
+    for (let t = Math.max(1, c.close + 2); t < (c.callAt ?? NIGHT_END) - 6; t++) if (reported(c, t) - reported(c, t - 1) >= 0.055 && reported(c, t) < 0.96) list.push({ c, t });
+    return list;
+  }).sort((x, y) => x.t - y.t);
+  for (const { c, t } of batches) {
+    if (t - last < 26) continue;
+    const start = free(t, 6);
+    if (start === null || start >= (c.callAt ?? NIGHT_END) - 3) continue;
+    const { x, vars } = facts(c, start);
+    if (x.lead < 0 || x.margin < 0.001) continue;
+    put("dump", start, c, 1, "nr.dump", x.lead, vars);
+    last = start;
+  }
+  for (const c of doubt) {
+    if (close >= 3) break;
+    for (let t = c.close + 20; t < (c.callAt ?? NIGHT_END) - 8; t++) {
+      const x = at(c, t);
+      if (x.r < 0.7 || x.margin > 0.015) continue;
+      const start = free(t, 10);
+      if (start !== null && start < (c.callAt ?? NIGHT_END) - 4) {
+        const f = facts(c, start);
+        if (f.x.margin <= 0.02 && put("close", start, c, 1, "nr.close", -1, f.vars)) close++;
+      }
+      break;
+    }
+  }
+  // round numbers on the way to the majority
+  for (const j of night.pair)
+    for (let x = 100; x < night.majority - 20 && x <= 300; x += 100) {
+      let t = 0;
+      while (t <= NIGHT_END && nightAt(night, t).ev[j] < x) t++;
+      const now = t <= NIGHT_END ? nightAt(night, t).ev[j] : 0;
+      if (now >= x && now < night.majority - 8 && now < x + 60) put("mile", free(t + 1, 14), null, 0, "nr.mile", j, { who: name.who(j), x, m: night.majority });
+    }
+  // half a point or less at the end
+  const recount = majors.filter((c) => margin(c) < 0.005 && c.ev >= 3).sort((x, y) => y.ev - x.ev)[0];
+  if (recount) put("recount", free((recount.callAt ?? NIGHT_END - 40) + 6, 40), recount, 2, "nr.recount", recount.winner, { state: name.place(recount), d: name.pts(margin(recount)) });
+}
+
+/** Another host answers a moment, when the minutes after it are quiet. */
+function answers(ms: Moment[], desks: Desk[], seed: number) {
+  const r = rng((seed * 3571 + 11) >>> 0);
+  for (const m of ms) {
+    const often = ANSWERED.get(m.kind);
+    if (!m.line || often === undefined || r() > often) continue;
+    const [from, to] = [m.start + LINE, m.start + 2 * LINE];
+    if (to > NIGHT_END || ms.some((k) => k !== m && k.start < to && k.end > from && k.start >= m.start) || desks.some((d) => d.lines.some((l) => l.at >= from && l.at < to))) continue;
+    const who = ((m.who + (m.who === 1 && r() < 0.5 ? 2 : 1)) % 3) as 0 | 1 | 2;
+    // (a line that names the data desk isn't the data desk's to say)
+    m.reply = { who: who === 1 && ["nail", "win", "dump"].includes(m.kind) ? 0 : who, key: `nr.re.${m.kind}` as Key, vars: {} };
+  }
+}
+/** what another host says back at minute t */
+export function replyAt(script: Script, t: number): { at: number; line: Line } | null {
+  for (const m of script.moments) if (m.reply && t >= m.start + LINE && t < m.start + 2 * LINE) return { at: m.start + LINE, line: m.reply };
+  return null;
+}
+
+/** One closer look at the race to watch: what the other side needs, why there's no call, or what's still out. */
+function detail(watch: NightNow["contests"], turn: number, seed: number, name: Namer): Line[] {
+  const x = watch.find((w) => w.r > 0.3 && w.r < 0.97 && w.lead >= 0);
+  if (!x) return [];
+  const order = x.shares.map((v, j) => ({ v, j })).sort((a, b) => b.v - a.v);
+  const state = name.place(x.c);
+  // the share of what's left (between the two) that would close the gap
+  const gap = (order[0].v - order[1].v) * x.r;
+  const rest = (1 - x.r) * (order[0].v + order[1].v);
+  const need = rest > 0 ? (rest + gap) / (2 * rest) : 1;
+  const out: Record<number, () => Line[]> = {
+    0: () => (need > 0.515 && need < 0.85 ? [{ who: 1, key: "nd.needs", vars: { state, who: name.who(order[1].j), p: name.pct(need) } }] : []),
+    1: (): Line[] => [
+      { who: 0, key: "nd.whyq", vars: { state, who: name.who(x.lead) } },
+      { who: 1, key: "nd.whya", vars: { state, p: name.pct(1 - x.r) } },
+    ],
+    // (late mail leans left in the states that count it last)
+    2: () => (x.c.shiftKind === 1 && x.r > 0.45 ? [{ who: 2, key: "nd.mail", vars: { state, who: name.who(x.c.left) } }] : []),
+  };
+  for (let k = 0; k < 3; k++) {
+    const got = out[(turn + seed + k) % 3]();
+    if (got.length) return got;
+  }
+  return [];
 }
 
 /** the reaction on screen at minute t (the newest one wins) */

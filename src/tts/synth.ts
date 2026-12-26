@@ -14,7 +14,7 @@ export interface Voice {
   /** speaking rate (1 = normal) */
   rate: number;
 }
-/** every presenter's voice (ui/night/cast.tsx says whose is whose); `dev` is the device voice to use
+/** every presenter's voice (ui/night/cast.ts says whose is whose); `dev` is the device voice to use
  *  instead (0 and 2 two different higher voices, 1 a lower one) */
 export const VOICES: (Voice & { dev: number })[] = [
   { f0: 196, k: 1.16, rate: 1, dev: 0 }, // the studio's anchor

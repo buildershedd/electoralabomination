@@ -1,14 +1,14 @@
 // Pre-rendering: the whole night drawn frame by frame ahead of time and encoded into a video, so it
 // plays back perfectly smoothly however slow the device is at drawing. The voice isn't in the video:
 // its lines are made ahead too and played at their times during playback.
-import { speakerOf } from "../cast.tsx";
+import { speakerOf } from "../cast.ts";
 import { NIGHT_END } from "../../../engine/night.ts";
 import { lineString } from "../hud.tsx";
 import { planAt, type Plan, type Scene } from "../plan.ts";
 import { prepareLine, type VoiceKind } from "../../../tts/voice.ts";
 import type { TtsLang } from "../../../tts/words.ts";
 import { mp4, webm, type Chunk } from "./mux.ts";
-import { Painter, type PainterOpts } from "./painter.ts";
+import { openStage, Painter, type PainterOpts } from "./painter.ts";
 
 export interface SpokenLine {
   /** video time it starts, seconds */
@@ -112,93 +112,98 @@ export async function prerender(sc: Scene, o: PrerenderOpts): Promise<Rendered> 
   canvas.width = w;
   canvas.height = h;
   const g = canvas.getContext("2d", { alpha: false })!;
-  const painter = new Painter(sc, { ...o.painter, detail: w / 1920, live: false });
-  const plans = new Map<number, Plan>();
-  const draw = (i: number) => {
-    const m = Math.floor(minutes[i]);
-    let p = plans.get(m);
-    if (!p) {
-      plans.clear();
-      plans.set(m, (p = planAt(sc, m, true)));
+  const po = { ...o.painter, detail: w / 1920, live: false };
+  const painter = new Painter(sc, po, await openStage(sc, po));
+  try {
+    const plans = new Map<number, Plan>();
+    const draw = (i: number) => {
+      const m = Math.floor(minutes[i]);
+      let p = plans.get(m);
+      if (!p) {
+        plans.clear();
+        plans.set(m, (p = planAt(sc, m, true)));
+      }
+      g.setTransform(w / 1920, 0, 0, h / 1080, 0, 0);
+      painter.frame(g, p, i / fps, 1 / fps, true);
+    };
+    const abort = () => {
+      throw new DOMException("cancelled", "AbortError");
+    };
+    const pick = await pickCodec(w, h, fps, bitrate);
+    if (pick) {
+      const chunks: Chunk[] = [];
+      let description: Uint8Array | null = null;
+      let failure: Error | null = null;
+      const enc = new VideoEncoder({
+        output: (chunk, meta) => {
+          const data = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(data);
+          chunks.push({ data, key: chunk.type === "key", ts: chunk.timestamp });
+          const d = meta?.decoderConfig?.description;
+          if (d && !description) description = new Uint8Array(d instanceof ArrayBuffer ? d : (d as ArrayBufferView).buffer.slice((d as ArrayBufferView).byteOffset, (d as ArrayBufferView).byteOffset + (d as ArrayBufferView).byteLength));
+        },
+        error: (e) => (failure = e as Error),
+      });
+      enc.configure(pick.cfg);
+      let lastYield = performance.now();
+      for (let i = 0; i < total; i++) {
+        if (o.signal.aborted) {
+          enc.close();
+          abort();
+        }
+        if (failure) throw failure;
+        draw(i);
+        const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
+        enc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
+        frame.close();
+        // keep the encoder's queue short, and let the page breathe
+        while (enc.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 2));
+        if (performance.now() - lastYield > 40) {
+          o.onProgress(i, total);
+          await new Promise((r) => setTimeout(r, 0));
+          lastYield = performance.now();
+        }
+      }
+      await enc.flush();
+      enc.close();
+      if (failure) throw failure;
+      const blob = pick.ext === "mp4" ? mp4(chunks, description ?? new Uint8Array(), w, h, fps) : webm(chunks, pick.cfg.codec.startsWith("vp09") ? "V_VP9" : "V_VP8", w, h);
+      o.onProgress(total, total);
+      return { url: URL.createObjectURL(blob), blob, ext: pick.ext, fps, minutes, lines, rate: 1, width: w, height: h, voice: o.voice?.kind ?? null, key: o.key };
     }
-    g.setTransform(w / 1920, 0, 0, h / 1080, 0, 0);
-    painter.frame(g, p, i / fps, 1 / fps, true);
-  };
-  const abort = () => {
-    throw new DOMException("cancelled", "AbortError");
-  };
-  const pick = await pickCodec(w, h, fps, bitrate);
-  if (pick) {
-    const chunks: Chunk[] = [];
-    let description: Uint8Array | null = null;
-    let failure: Error | null = null;
-    const enc = new VideoEncoder({
-      output: (chunk, meta) => {
-        const data = new Uint8Array(chunk.byteLength);
-        chunk.copyTo(data);
-        chunks.push({ data, key: chunk.type === "key", ts: chunk.timestamp });
-        const d = meta?.decoderConfig?.description;
-        if (d && !description) description = new Uint8Array(d instanceof ArrayBuffer ? d : (d as ArrayBufferView).buffer.slice((d as ArrayBufferView).byteOffset, (d as ArrayBufferView).byteOffset + (d as ArrayBufferView).byteLength));
-      },
-      error: (e) => (failure = e as Error),
-    });
-    enc.configure(pick.cfg);
-    let lastYield = performance.now();
+    // no WebCodecs: record the canvas in slow motion with MediaRecorder, and play it back faster
+    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) throw new Error("This browser can't make videos.");
+    const SLOW = 2;
+    const stream = canvas.captureStream(0);
+    const track = stream.getVideoTracks()[0] as MediaStreamTrack & { requestFrame?: () => void };
+    const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    const mime = types.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
+    const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: bitrate });
+    const parts: Blob[] = [];
+    rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
+    const done = new Promise<void>((r) => (rec.onstop = () => r()));
+    rec.start(1000);
+    const t0 = performance.now();
     for (let i = 0; i < total; i++) {
       if (o.signal.aborted) {
-        enc.close();
+        rec.stop();
         abort();
       }
-      if (failure) throw failure;
       draw(i);
-      const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps), duration: Math.round(1e6 / fps) });
-      enc.encode(frame, { keyFrame: i % (fps * 2) === 0 });
-      frame.close();
-      // keep the encoder's queue short, and let the page breathe
-      while (enc.encodeQueueSize > 6) await new Promise((r) => setTimeout(r, 2));
-      if (performance.now() - lastYield > 40) {
-        o.onProgress(i, total);
-        await new Promise((r) => setTimeout(r, 0));
-        lastYield = performance.now();
-      }
+      track.requestFrame?.();
+      const due = t0 + ((i + 1) * 1000 * SLOW) / fps;
+      const wait = due - performance.now();
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      if (i % 10 === 0) o.onProgress(i, total);
     }
-    await enc.flush();
-    enc.close();
-    if (failure) throw failure;
-    const blob = pick.ext === "mp4" ? mp4(chunks, description ?? new Uint8Array(), w, h, fps) : webm(chunks, pick.cfg.codec.startsWith("vp09") ? "V_VP9" : "V_VP8", w, h);
+    rec.stop();
+    await done;
+    const blob = new Blob(parts, { type: rec.mimeType || "video/webm" });
     o.onProgress(total, total);
-    return { url: URL.createObjectURL(blob), blob, ext: pick.ext, fps, minutes, lines, rate: 1, width: w, height: h, voice: o.voice?.kind ?? null, key: o.key };
+    return { url: URL.createObjectURL(blob), blob, ext: rec.mimeType.includes("mp4") ? "mp4" : "webm", fps, minutes, lines, rate: SLOW, width: w, height: h, voice: o.voice?.kind ?? null, key: o.key };
+  } finally {
+    painter.release();
   }
-  // no WebCodecs: record the canvas in slow motion with MediaRecorder, and play it back faster
-  if (typeof MediaRecorder === "undefined" || !canvas.captureStream) throw new Error("This browser can't make videos.");
-  const SLOW = 2;
-  const stream = canvas.captureStream(0);
-  const track = stream.getVideoTracks()[0] as MediaStreamTrack & { requestFrame?: () => void };
-  const types = ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-  const mime = types.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
-  const rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: bitrate });
-  const parts: Blob[] = [];
-  rec.ondataavailable = (e) => e.data.size && parts.push(e.data);
-  const done = new Promise<void>((r) => (rec.onstop = () => r()));
-  rec.start(1000);
-  const t0 = performance.now();
-  for (let i = 0; i < total; i++) {
-    if (o.signal.aborted) {
-      rec.stop();
-      abort();
-    }
-    draw(i);
-    track.requestFrame?.();
-    const due = t0 + ((i + 1) * 1000 * SLOW) / fps;
-    const wait = due - performance.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    if (i % 10 === 0) o.onProgress(i, total);
-  }
-  rec.stop();
-  await done;
-  const blob = new Blob(parts, { type: rec.mimeType || "video/webm" });
-  o.onProgress(total, total);
-  return { url: URL.createObjectURL(blob), blob, ext: rec.mimeType.includes("mp4") ? "mp4" : "webm", fps, minutes, lines, rate: SLOW, width: w, height: h, voice: o.voice?.kind ?? null, key: o.key };
 }
 
 /** the frame shown at a minute of the night */

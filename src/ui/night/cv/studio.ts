@@ -4,7 +4,7 @@
 import { fmt, num, pct, t } from "../../../i18n/core.ts";
 import type { ContestNow } from "../../../engine/night.ts";
 import { leadPair } from "../../nightScript.ts";
-import { member, type Pose } from "../cast.tsx";
+import { member, type Pose } from "../cast.ts";
 import { DARK_MAP, drawNation, drawState, MAP_H, MAP_W, mapped, nightBox, nightFit, silhouette, type MapPal } from "../maps.ts";
 import type { Plan, Scene, Shot } from "../plan.ts";
 import { DESIGNS, type Design, type Kit } from "./sets.ts";

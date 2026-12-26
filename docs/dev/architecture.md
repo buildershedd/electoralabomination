@@ -69,9 +69,10 @@ server/, scripts/, public/__grok/  Grok platform pieces: never change these
 ## Election night
 
 `engine/night.ts` turns a finished Electoral College run into a deterministic count (seeded by the
-night number and the polling miss). `ui/night/` draws the broadcast on one canvas (`cv/three.ts` does
-CSS-style 3D, `cv/studio.ts` paints the set, `plan.ts` decides what is on screen at each minute,
-`nightScript.ts` picks the lines). `ui/live/` shows the same count on the normal page at the speed of
+night number and the polling miss). `ui/night/` draws the broadcast on one canvas: `plan.ts` decides what is
+on screen at each minute, `nightScript.ts` picks the lines, `gl/` is the studio in 3D (Three.js, a
+separate chunk), `cv/gfx.ts` the graphics over it, and the rest of `cv/` the flat studio for devices
+without 3D. `ui/live/` shows the same count on the normal page at the speed of
 the clock.
 
 ## Special layouts

@@ -1,5 +1,5 @@
 // Text helpers for the broadcast: lists, caption lines, and what a projection card says (for the
-// screen reader). The pictures themselves are drawn on the canvas (cv/hud.ts).
+// screen reader). The pictures themselves are drawn on the canvas (cv/gfx.ts).
 import type { Contest } from "../../engine/night.ts";
 import { t, textLang, ucfirst } from "../../i18n/core.ts";
 import type { Card, Line } from "../nightScript.ts";

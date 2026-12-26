@@ -2,7 +2,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
 import { t } from "../../i18n/core.ts";
 import { planAt, type Plan, type Scene } from "./plan.ts";
-import { Painter, type PainterOpts } from "./cv/painter.ts";
+import { openStage, Painter, type PainterOpts } from "./cv/painter.ts";
+import { opening } from "./cv/gfx.ts";
 import type { Rendered } from "./cv/prerender.ts";
 
 /** the largest 16:9 box that fits */
@@ -40,22 +41,30 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
   const size = useFit(box);
   const playingRef = useRef(playing);
   playingRef.current = playing;
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
   useEffect(() => {
     const c = cv.current;
     if (!c) return;
-    const dpr = window.devicePixelRatio || 1;
+    const g = c.getContext("2d", { alpha: false });
+    if (!g) return;
     // the canvas at the screen's resolution, but no more than 1080p (less on phones and tablets, and
     // less again with lighter effects: every pixel costs)
     const coarse = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
-    const cap = painter.lite ? 1024 : coarse ? 1440 : 1920;
-    const pw = Math.max(320, Math.min(cap, Math.round(size.w * dpr)));
-    const ph = Math.round((pw * 9) / 16);
-    c.width = pw;
-    c.height = ph;
-    const g = c.getContext("2d", { alpha: false });
-    if (!g) return;
-    const p = new Painter(scene, { ...painter, detail: Math.min(1, pw / 1920), live: true });
+    const cap = painter.lite ? 1024 : coarse ? 1280 : 1920;
+    const fit = () => {
+      const pw = Math.max(320, Math.min(cap, Math.round(sizeRef.current.w * (window.devicePixelRatio || 1))));
+      if (c.width !== pw) {
+        c.width = pw;
+        c.height = Math.round((pw * 9) / 16);
+      }
+      return pw;
+    };
+    const pw0 = fit();
+    const opts: PainterOpts = { ...painter, detail: Math.min(1, pw0 / 1920), live: true };
+    let p: Painter | null = null;
     let raf = 0;
+    let gone = false;
     let last = performance.now();
     let pic = 0;
     let lastMinute = -1;
@@ -63,10 +72,27 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
     let planPlaying = playingRef.current;
     let frames = 0;
     let since = last;
+    let poor = 0;
+    void openStage(scene, opts, () => gone).then((stage) => {
+      if (gone) {
+        if (stage) new Painter(scene, opts, stage).release();
+        return;
+      }
+      p = new Painter(scene, opts, stage);
+      since = performance.now();
+      frames = 0;
+    });
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       pic += dt;
+      const pw = fit();
+      g.setTransform(pw / 1920, 0, 0, pw / 1920, 0, 0);
+      if (!p) {
+        opening(g, scene, opts, pic);
+        return;
+      }
       const m = Math.floor(clock.current);
       // a jump (a seek) replays entrances from scratch
       if (lastMinute >= 0 && (m < lastMinute || m - lastMinute > 3)) p.reset();
@@ -75,20 +101,29 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
         planPlaying = playingRef.current;
         lastMinute = m;
       }
-      g.setTransform(pw / 1920, 0, 0, ph / 1080, 0, 0);
       p.frame(g, plan, pic, playingRef.current ? dt : 0, playingRef.current);
       frames++;
-      if (onFps && now - since > 2000) {
-        onFps((frames * 1000) / (now - since));
+      if (now - since > 2000) {
+        const fps = (frames * 1000) / (now - since);
+        onFps?.(fps);
+        // even the lighter 3D is too slow here: fewer pixels first, then the flat studio
+        poor = painter.lite && p.solid && fps < 7 ? poor + 1 : 0;
+        if (poor >= 2) {
+          if (!p.soften()) p.flat();
+          poor = 0;
+        }
         frames = 0;
         since = now;
       }
-      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      gone = true;
+      cancelAnimationFrame(raf);
+      p?.release();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scene, painter, size.w]);
+  }, [scene, painter]);
   return (
     <div className="nb-box" ref={box}>
       <canvas ref={cv} className="nb-canvas" style={{ width: size.w, height: size.h }} role="img" aria-label={t("nb.stage")} />
