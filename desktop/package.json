@@ -58,6 +58,12 @@
       "gatekeeperAssess": false
     },
     "linux": {
+      "extraResources": [
+        {
+          "from": "native/ea-blur.so",
+          "to": "ea-blur.so"
+        }
+      ],
       "target": [
         {
           "target": "AppImage",

@@ -53,30 +53,39 @@ A Capacitor app around the static site, with all data and every theme's fonts in
 
 Electron around the same offline site (`mobile/www`): `main.cjs` opens a frameless window,
 `preload.cjs` exposes window controls, and `ui/WindowChrome.tsx` draws the title bar and window
-buttons in the current theme's style. The window is made see-through once, at start: macOS vibrancy, Linux transparency where a
-compositor runs (`ELECTORAL_NO_TRANSPARENCY=1` turns it off), Windows stays opaque. It is never
+buttons in the current theme's style. The window is made see-through once, at start: macOS vibrancy, KDE's
+blur (`ELECTORAL_NO_TRANSPARENCY=1` turns it off); Windows and the other Linux desktops stay opaque. It is never
 switched afterwards (switching on a live window left stale, patchy paint). The page marks `<html>`
 `ea-see`, every theme paints its own opaque page, and Aero, View and Liquid Glass ask
-`eaWindow.material` and get `desk-blur` (macOS) or `desk-clear` (Linux): they swap their backdrop
+`eaWindow.material` and get `desk-blur`: they swap their backdrop
 for a tint and drop backdrop filters, which can't see the desktop (`themes-chrome.css`). The web app
 never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
 `npm run pack:win` makes the Windows installer and zip.
 
 **Graphics on Linux** (`graphics.cjs`, the first thing `main.cjs` loads):
 
-- KDE's blur needs an X11 window, under XWayland on a Wayland session. Electron picks Wayland or X11 before
-  `main.cjs` runs, so setting `ozone-platform` there only reaches the graphics process, which then looks for an
+- KWin blurs behind a window that asks for it, and Electron can't ask. On Wayland the app replaces itself once
+  (`process.execve`: same process, so an AppImage stays mounted) with `native/ea-blur.so` in `LD_PRELOAD`. That
+  library sits between Chromium and the compositor's socket and adds the request: `ext_background_effect_v1`
+  (Plasma 6.7 on), or `org_kde_kwin_blur` (up to 6.6). Every blur effect for KWin goes by it: KDE's own, and
+  added ones such as Aero Glass Blur, which never look at the X11 property below. How it does that is at the top of
+  `native/ea-blur.c`. After changing that file, run `native/build.sh` and commit both; packaging needs no compiler.
+- The page says which part of the window is see-through (`ui/blurShape.ts`, `eaWindow.blurBehind`): nothing in
+  most themes, and in Aero all but what lies outside the title bar's round corners.
+- Without the library, or when it finds nothing that blurs, the older way: an X11 window (under XWayland on a Wayland
+  session, with `--ozone-platform=x11` on the command line of the new run) with `_KDE_NET_WM_BLUR_BEHIND_REGION` set
+  by `xprop`. Setting `ozone-platform` in `main.cjs` is too late: only the graphics process hears of it, looks for an
   X11 window that doesn't exist and crashes three times (`exit_code=139`, then `XGetWindowAttributes failed for
-  window 1`) with no window at all. 3.3.3 to 3.8 did that. Now the app replaces itself once with
-  `--ozone-platform=x11` on the command line (`process.execve`: same process, so an AppImage stays mounted).
-- It does so only on KDE under Wayland, with `xprop` and an X11 display that answers, and without
-  `ELECTORAL_NO_TRANSPARENCY=1` or a typed `--ozone-platform`. Otherwise the window is a Wayland one, opaque.
+  window 1`) with no window at all. 3.3.3 to 3.8 did that.
+- Both only on KDE, and without `ELECTORAL_NO_TRANSPARENCY=1`. A typed `--ozone-platform` is kept. Otherwise the
+  window is a Wayland one, opaque.
 - If the graphics process still dies twice in the first 30 seconds, the app starts again a step down and
-  remembers the step until the next version: 1 is an opaque window with Chromium's own choices, 2 is no
-  graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
+  remembers the step until the next version: from the Wayland blur first to the X11 one, then 1 is an opaque
+  window with Chromium's own choices, 2 is no graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
 
-To try it without a KDE machine: `weston --backend=headless --xwayland`, then the packaged app as an ordinary
-user with `XDG_CURRENT_DESKTOP=KDE` and that session's `WAYLAND_DISPLAY` and `DISPLAY`. Xvfb alone doesn't show it.
+To try it without a KDE machine: `kwin_wayland --virtual --xwayland --socket wayland-9` with `blurEnabled=true` under
+`[Plugins]` in `kwinrc`, then the packaged app as an ordinary user with `XDG_CURRENT_DESKTOP=KDE` and that session's
+`WAYLAND_DISPLAY` and `DISPLAY`. Weston shows the crashes but has no blur; Xvfb alone shows neither.
 
 ## Icons
 

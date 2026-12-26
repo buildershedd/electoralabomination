@@ -3,7 +3,7 @@
 // not fetch() the map files from file://. The " EAApp/" user agent is what
 // the page looks for to load the bundled fonts instead of Google Fonts.
 const { app, BrowserWindow, shell, ipcMain } = require("electron");
-// first of all: on KDE under Wayland this starts the app over on X11, before there is a window
+// first of all: on KDE this may start the app over, before there is a window, so that KDE can blur behind it
 const graphics = require("./graphics.cjs");
 const kdeBlur = graphics.kdeBlur();
 const http = require("node:http");
@@ -108,11 +108,10 @@ let win = null;
 // and never switched afterwards; switching vibrancy or the background colour on a live window leaves
 // stale, patchy paint on macOS. Each theme's page paints its own opaque background, so only the
 // see-through themes (which leave it clear) show the desktop. ELECTORAL_NO_TRANSPARENCY=1 turns it off.
-// Linux has no system blur Electron can ask for, except KDE's KWin, which blurs behind any X11 window
-// carrying _KDE_NET_WM_BLUR_BEHIND_REGION (XWayland windows too, so on a Wayland session the app runs
-// under XWayland: graphics.cjs, which also says when the blur can be had). Elsewhere (GNOME and the rest) the window stays opaque and the glass themes blur
-// their own page, as in the browser, rather than showing an unblurred desktop.
-const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.platform === "darwin" || kdeBlur);
+// Linux has no system blur Electron can ask for, except KDE's: graphics.cjs says how, and when it can be had.
+// Elsewhere (GNOME and the rest) the window stays opaque and the glass themes blur their own page, as in the
+// browser, rather than showing an unblurred desktop.
+const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.platform === "darwin" || !!kdeBlur);
 // speed: draw the page and its canvases on the GPU even where Chromium's list of graphics chips
 // would leave it to the CPU (most of the maps' time goes on filling shapes), and copy tiles to the
 // screen without an extra pass. ELECTORAL_SAFE_GPU=1 leaves Chromium's own choices.
@@ -122,7 +121,7 @@ if (process.env.ELECTORAL_SAFE_GPU !== "1" && graphics.step === 0) {
   app.commandLine.appendSwitch("enable-zero-copy");
   app.commandLine.appendSwitch("canvas-oop-rasterization");
 }
-/** ask KWin to blur what is behind the window (all of it) */
+/** ask KWin to blur what is behind an X11 window (all of it) */
 function askKdeBlur(w) {
   try {
     const h = w.getNativeWindowHandle();
@@ -217,6 +216,11 @@ ipcMain.handle("ea:material", (_e, kind) => {
   if (!seeThrough || (kind !== "blur" && kind !== "mica")) return "none";
   return "blur";
 });
+// on KDE under Wayland the page says which part of the window is see-through (none, for most themes)
+ipcMain.on("ea:blurBehind", (_e, list) => {
+  if (kdeBlur !== "wayland" || !Array.isArray(list) || !graphics.blurBehind(list)) return;
+  if (win && !win.isDestroyed()) win.webContents.invalidate(); // it goes out with a frame
+});
 
 // The window's icon: Windows' own style there; on Linux Breeze's on KDE and the other Qt desktops, Adwaita's on
 // GNOME and the rest (tools/icons). macOS takes it from the app itself. With the Aero theme on, Windows 7's style.
@@ -273,7 +277,7 @@ async function open() {
   const tell = () => {
     if (win && !win.isDestroyed()) win.webContents.send("ea:maximized", win.isMaximized());
   };
-  if (kdeBlur) {
+  if (kdeBlur === "x11") {
     win.once("ready-to-show", () => askKdeBlur(win));
     win.webContents.once("did-finish-load", () => askKdeBlur(win));
   }

@@ -44,6 +44,10 @@ contextBridge.exposeInMainWorld("eaWindow", {
   material(kind) {
     return ipcRenderer.invoke("ea:material", String(kind));
   },
+  /** The see-through part of the window, for KDE's blur: [width, height, x, y, w, h, …] in the page's pixels, [] for none. */
+  blurBehind(list) {
+    ipcRenderer.send("ea:blurBehind", Array.from(list, Number));
+  },
   /** The theme now on: the window's icon follows Aero (Windows and Linux). */
   look(theme) {
     ipcRenderer.send("ea:look", String(theme));

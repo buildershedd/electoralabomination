@@ -5,6 +5,7 @@
 import { Logo } from "./Logo.tsx";
 import { useEffect, useState } from "react";
 import { t } from "../i18n/core.ts";
+import { blurShape, topBar } from "./blurShape.ts";
 
 interface EaWindow {
   minimize: () => void;
@@ -17,6 +18,7 @@ interface EaWindow {
   material?: (kind: string) => Promise<string>;
   seeThrough?: () => Promise<boolean>;
   look?: (theme: string) => void;
+  blurBehind?: (shape: number[]) => void;
 }
 
 /** Which themes show the desktop through the window: the glass ones (Aero, View, Liquid Glass). */
@@ -47,12 +49,23 @@ export function WindowChrome() {
     };
   }, [win]);
   // see-through themes: ask the window for its material whenever the theme changes, and mark the
-  // page with what it gets (desk-blur on macOS, desk-clear on Linux) so it leaves its own backdrop clear
+  // page with what it gets (desk-blur on macOS and KDE) so it leaves its own backdrop clear. KDE is also told
+  // which part of the window that is, as often as it changes
   useEffect(() => {
     if (!win?.material) return;
     const root = document.documentElement;
     void win.seeThrough?.().then((on) => root.classList.toggle("ea-see", !!on), () => {});
-    let asked = "";
+    let asked = "", told = "", soon = 0;
+    const shape = () => {
+      soon = 0;
+      const now = root.classList.contains("desk-blur") ? blurShape(innerWidth, innerHeight, topBar(document)) : [];
+      if (now.join() === told) return;
+      told = now.join();
+      win.blurBehind?.(now);
+    };
+    const reshape = () => {
+      soon ||= requestAnimationFrame(shape);
+    };
     const sync = () => {
       win.look?.(root.dataset.theme ?? "");
       const want = materialFor(root);
@@ -62,12 +75,25 @@ export function WindowChrome() {
         if (asked !== want) return;
         root.classList.remove("desk-blur", "desk-clear");
         if (got === "blur" || got === "clear") root.classList.add(`desk-${got}`);
+        reshape();
       }, () => {});
     };
     sync();
     const mo = new MutationObserver(sync);
     mo.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-family", "data-mode"] });
-    return () => mo.disconnect();
+    // the window's size, the page's scroll bar, and another page with another title bar
+    const ro = new ResizeObserver(reshape);
+    ro.observe(root);
+    const pages = new MutationObserver(reshape);
+    for (const el of [document.body, document.getElementById("root")]) if (el) pages.observe(el, { childList: true });
+    addEventListener("resize", reshape);
+    return () => {
+      mo.disconnect();
+      ro.disconnect();
+      pages.disconnect();
+      removeEventListener("resize", reshape);
+      cancelAnimationFrame(soon);
+    };
   }, [win]);
   useEffect(() => {
     if (!win) return;

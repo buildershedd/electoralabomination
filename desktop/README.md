@@ -31,7 +31,8 @@ Linux" in [docs/dev/apps.md](../docs/dev/apps.md)). `ELECTORAL_GRAPHICS=1` or `2
 ## See-through themes
 
 Aero, View and Liquid Glass let the desktop show through the window: on macOS blurred (the window's
-vibrancy), on KDE blurred by KWin (`ELECTORAL_NO_TRANSPARENCY=1` turns that off), and on other Linux
-desktops the window stays opaque. The window is made see-through once, when it opens; every other theme paints
+vibrancy), on KDE blurred by whichever blur effect is on in System Settings > Desktop Effects, KDE's own or an
+added one (`ELECTORAL_NO_TRANSPARENCY=1` turns that off), and on other Linux desktops the window stays opaque.
+How the app asks KDE for it: "Graphics on Linux" in [docs/dev/apps.md](../docs/dev/apps.md). The window is made see-through once, when it opens; every other theme paints
 an opaque page over it. Windows keeps an opaque window (a frameless window can't show Acrylic
 reliably). The web app is unchanged.

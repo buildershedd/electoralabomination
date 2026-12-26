@@ -258,11 +258,15 @@
    Desktop app only: the window is made see-through once, at start (macOS vibrancy, Linux
    transparency), and WindowChrome marks <html> ea-see. Every theme paints an opaque page as usual
    (the bare canvas colour where a theme leaves the root clear). Aero, View and Liquid Glass get
-   desk-blur (macOS: the system blurs the desktop) or desk-clear (Linux: no blur, so more tint) and
+   desk-blur (macOS and KDE: the system blurs the desktop) or desk-clear (Linux: no blur, so more tint) and
    swap their own backdrop for a tint. The web app never gets these classes. */
 :where(:root.ea-see) { background-color: Canvas; }
 :root:is(.desk-blur, .desk-clear):is([data-theme="aero"], [data-theme="view"], [data-family="glass"]) { background: transparent !important; }
 :root.desk-blur:is([data-theme="aero"], [data-theme="view"]) body { background: linear-gradient(rgba(64, 120, 180, 0.22), rgba(20, 60, 110, 0.32)) fixed !important; }
+/* Aero's title bar has round corners, and nothing of the window shows outside them */
+:root.desk-blur[data-theme="aero"] body { background: none !important; }
+:root.desk-blur[data-theme="aero"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; border-radius: 7px 7px 0 0; background: linear-gradient(rgba(64, 120, 180, 0.22), rgba(20, 60, 110, 0.32)); pointer-events: none; }
+:root.desk-blur[data-theme="aero"][data-kit] .masthead { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(255, 255, 255, 0.72); }
 :root.desk-blur[data-theme="glass"] body { background: rgba(238, 241, 248, 0.38) !important; }
 :root.desk-blur[data-theme="glass-dark"] body { background: rgba(5, 6, 9, 0.42) !important; }
 :root.desk-clear:is([data-theme="aero"], [data-theme="view"]) body { background: linear-gradient(rgba(64, 120, 180, 0.62), rgba(20, 60, 110, 0.72)) fixed !important; }
