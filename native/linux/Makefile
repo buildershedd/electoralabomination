@@ -1,0 +1,41 @@
+# The native Linux app: one engine host (src/engine.c) under each front.
+#   ./build-resources.sh && make && make test
+# One front alone: make build/electoral-abomination-gtk (or -qt, -tty).
+CFLAGS ?= -O2 -g
+CFLAGS += -Wall -Wextra -Wno-unused-parameter
+CORE := javascriptcoregtk-6.0 json-glib-1.0
+B := build
+
+all: $(B)/electoral-abomination-tty $(B)/electoral-abomination-gtk $(B)/electoral-abomination-qt
+
+$(B):
+	mkdir -p $(B)
+
+$(B)/electoral-abomination-tty: src/tty.c src/engine.c src/engine.h | $(B)
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) ncursesw) src/tty.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) ncursesw)
+
+$(B)/electoral-abomination-gtk: src/gtk.c src/map.c src/map.h src/engine.c src/engine.h | $(B)
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) gtk4) src/gtk.c src/map.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) gtk4) -lm
+
+$(B)/engine.o: src/engine.c src/engine.h | $(B)
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE)) -c src/engine.c -o $@
+$(B)/map.o: src/map.c src/map.h src/engine.h | $(B)
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE)) -c src/map.c -o $@
+# (QT_NO_KEYWORDS: GLib's headers use `signals` as a name)
+$(B)/electoral-abomination-qt: src/qt.cpp $(B)/engine.o $(B)/map.o
+	$(CXX) -std=c++17 -fPIC -DQT_NO_KEYWORDS $(CFLAGS) $(shell pkg-config --cflags $(CORE) Qt6Widgets) src/qt.cpp $(B)/engine.o $(B)/map.o -o $@ $(shell pkg-config --libs $(CORE) Qt6Widgets) -lm
+
+PREFIX ?= /usr/local
+install: all
+	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/electoral-abomination $(DESTDIR)$(PREFIX)/share/applications
+	install -m755 $(B)/electoral-abomination-tty $(B)/electoral-abomination-gtk $(B)/electoral-abomination-qt $(DESTDIR)$(PREFIX)/bin
+	cp -rL $(B)/resources/. $(DESTDIR)$(PREFIX)/share/electoral-abomination
+	install -m644 electoral-abomination-gtk.desktop electoral-abomination-qt.desktop $(DESTDIR)$(PREFIX)/share/applications
+
+# the engine and real results, through the terminal front
+test: $(B)/electoral-abomination-tty
+	./test.sh
+
+clean:
+	rm -f $(B)/electoral-abomination-* $(B)/*.o
+.PHONY: all clean install test

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Electoral Abomination (Qt)
+Comment=Elections under different rules
+Exec=electoral-abomination-qt
+Terminal=false
+Categories=Education;Simulation;

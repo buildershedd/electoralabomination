@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: stage 5 started: native Linux, first version
+
+- `native/linux`: GTK 4, Qt 6 and terminal fronts in C over the web engine (JavaScriptCoreGTK). Its README says how to build and what's missing; `make test` holds four real elections to their seats.
+- The shared bridge (`mac/core`) gained other countries' elections in the past-election menu (list now in `src/data/foreignElections.ts`, shared with the gallery), real constituencies for Canada, France and Australia, and world-bundle precincts. The Mac app gets these too and **hasn't been built or tried on a Mac**.
+- Built and screenshotted in the cloud under a virtual display only, not on a real desktop. Not packaged; Electron stays the released Linux app. Nothing is merged into `main`.
+
 ## 2026-12-26 — Claude: India skipped for now; stage 4 is done
 
 - The owner: skip India for now. Stage 4 is otherwise done on the work branch. Stage 5 (native apps) waits for them.

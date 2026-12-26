@@ -6,8 +6,9 @@ import { feature } from "../../src/engine/topojson.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../../src/engine/premade.ts";
 import { planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
-import { deSeats, seatCountry, seatOutlines, ukSeats, type RealSeats, type SeatFile } from "../../src/engine/realSeats.ts";
+import { deSeats, homeOf, seatCountry, seatOutlines, ukSeats, type RealSeats, type SeatFile } from "../../src/engine/realSeats.ts";
 import { ENTITIES } from "../../src/data/base.ts";
+import { worldBundleOf } from "../../src/data/world.ts";
 
 declare const __native: { read(path: string): string | null };
 
@@ -37,12 +38,14 @@ export function loadGeo(): boolean {
 }
 
 type RawUnits = Parameters<typeof decodeUnits>[2];
-/** Germany's states come in one file (w/deu.json, a world bundle): read once, each state's part let go once decoded. */
-let deu: Record<string, { p: RawUnits | null }> | null = null;
-function german(id: string): RawUnits | null {
-  deu ??= readJSON("w/deu.json") ?? {};
-  const p = deu![id]?.p ?? null;
-  if (p) deu![id].p = null;
+/** World places come in bundles, one a country or continent (w/NAME.json): read once, each place's part let go
+ *  once decoded. Germany's states, France's regions and the rest of the world's are all there. */
+const worlds = new Map<string, Record<string, { p: RawUnits | null }>>();
+function worldUnits(bundle: string, id: string): RawUnits | null {
+  let all = worlds.get(bundle);
+  if (!all) worlds.set(bundle, (all = readJSON(`w/${bundle}.json`) ?? {}));
+  const p = all[id]?.p ?? null;
+  if (p) all[id].p = null;
   return p;
 }
 
@@ -50,7 +53,8 @@ export function getUnits(id: string): Units | undefined {
   const hit = units.get(id);
   if (hit || failedUnits.has(id) || !geo) return hit;
   const e = ENTITIES.find((x) => x.id === id);
-  const raw = e ? (id.startsWith("DE") && e.kind === "expanded" ? german(id) : readJSON<RawUnits>(`p/${id}.json`)) : null;
+  const b = worldBundleOf(id);
+  const raw = e ? (b ? worldUnits(b, id) : readJSON<RawUnits>(`p/${id}.json`)) : null;
   if (!e || !raw) {
     failedUnits.add(id);
     return undefined;
@@ -159,7 +163,7 @@ function seatTable(id: string) {
   }
   return seatTables.get(c) ?? null;
 }
-const HAVE_SEATS = (id: string) => id === "JP" || id === "KR" || (id.length === 4 && id.startsWith("DE")) || ["EN", "CW", "SL", "WL", "NI"].includes(id);
+const HAVE_SEATS = (id: string) => !!homeOf(id) || id === "JP" || id === "KR" || (id.length === 4 && id.startsWith("DE")) || ["EN", "CW", "SL", "WL", "NI"].includes(id);
 export const constituencies = {
   count: (id: string) => (HAVE_SEATS(id) ? (seatTable(id)?.count.get(id) ?? 0) : 0),
   assign: (id: string) => (HAVE_SEATS(id) ? (seatTable(id)?.assign.get(id) ?? null) : null),
@@ -175,6 +179,21 @@ export function constituencyNames(id: string, lang: string): string[] | null {
 export function constituencyLand(id: string) {
   const p = readJSON<SeatFile>(`w/seats-${seatCountry(id)}.json`)?.[id];
   return p ? seatOutlines(p) : null;
+}
+
+/** A place's own border in longitude and latitude (w/geo.json), every ring of it: what its constituencies'
+ *  outlines are clipped to, as they run a little out over the sea and the next place. */
+let borders: Map<string, number[][]> | null = null;
+export function placeLand(id: string): number[][] | null {
+  if (!borders) {
+    borders = new Map();
+    type F = { properties: { abbr: string }; geometry: { type: string; coordinates: unknown } };
+    for (const f of readJSON<{ features: F[] }>("w/geo.json")?.features ?? []) {
+      const polys = (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) as [number, number][][][];
+      borders.set(f.properties.abbr, polys.flatMap((p) => p.map((ring) => ring.flat())));
+    }
+  }
+  return borders.get(id) ?? null;
 }
 
 const pastVotes = new Map<number, Map<string, [number, number, number]> | null>();

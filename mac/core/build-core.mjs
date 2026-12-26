@@ -1,7 +1,8 @@
 // Bundles the Mac app's engine (core.ts and the shared web code) into one script for JavaScriptCore.
-import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+// (esbuild comes with mobile/ where the repository's root has none)
+const { build } = await import("esbuild").catch(() => import("../../mobile/node_modules/esbuild/lib/main.js"));
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = process.argv[2] ?? path.join(here, "../ElectoralAbomination/Resources/core.js");
 await build({

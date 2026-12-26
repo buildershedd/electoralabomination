@@ -23,7 +23,7 @@ src/
 public/            map data, district plans, logos, fonts, sound effects (see Data and maps)
 tools/             data preparation, plan drawing, the native-app builder, screenshot checks
 test-ea/           the app's tests (Node's test runner)
-mac/, mobile/, desktop/, tty/   the native apps
+mac/, mobile/, desktop/, tty/, native/   the native apps
 server/, scripts/, public/__grok/  Grok platform pieces: never change these
 ```
 
@@ -38,6 +38,8 @@ server/, scripts/, public/__grok/  Grok platform pieces: never change these
   into a self-contained site (used by the Android and desktop apps). Claude keeps an equivalent
   esbuild bundle (`build.mjs`) for its published preview; every stylesheet must be listed in
   `routes/__root.tsx`, `mobile/build-web.mjs` and that build.
+- **Native Linux** (`native/linux`) runs the same bundle as the Mac app (`mac/core`) in JavaScriptCoreGTK. A change to
+  `mac/core` reaches both: check it with `make -C native/linux test` after `./native/linux/build-resources.sh`.
 - **The Mac app** bundles `src/engine`, `src/state` and `src/i18n` with `mac/core/build-core.mjs`
   and runs them in JavaScriptCore.
 

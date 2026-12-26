@@ -29,17 +29,18 @@ import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
-import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces } from "./data.ts";
+import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces, placeLand } from "./data.ts";
 import { governmentOf } from "../../src/state/government.ts";
 import { BALLOT_RULES, leadIn, oneWinner, STV_SEATS } from "../../src/engine/ballots.ts";
-import { realSeats, seatCountry } from "../../src/engine/realSeats.ts";
+import { homeOf, HOMES, realSeats, seatCountry, type Home } from "../../src/engine/realSeats.ts";
+import { FOREIGN_ELECTIONS } from "../../src/data/foreignElections.ts";
 import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
 import { holderLandFrom } from "../../src/ui/holderLand.ts";
 import { districtLines } from "../../src/ui/districtLines.ts";
-import { REGIONS, countryFlag, customPlaces, hasUS, isRegion, regionOf, regionPlaces, type Region } from "../../src/data/regions.ts";
+import { REGIONS, countryFlag, customPlaces, hasUS, isoOf, isRegion, regionOf, regionPlaces, setCustomPlaces, type Region } from "../../src/data/regions.ts";
 
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 const J = (v: unknown) => JSON.stringify(v);
@@ -66,11 +67,12 @@ function current() {
   return last;
 }
 
-/** the places whose country's real constituencies are used: Britain and Germany on their own maps, and Japan
- *  and South Korea under their own templates. They're counted precinct by precinct, as in the web app. */
+/** the places whose country's real constituencies are used: Britain and Germany on their own maps, and Japan,
+ *  South Korea, Canada, France and Australia under their own templates. They're counted precinct by precinct, as in the web app. */
 function homeOfSeats(s: Settings): string[] {
   const r = regionOf(s);
   if (r === "uk" || r === "de") return [...regionPlaces(r)].filter((id) => constituencies.count(id) > 0);
+  if (s.template && s.template in HOMES) return [...HOMES[s.template as Home].places].filter((id) => constituencies.count(id) > 0);
   return s.template === "jp" ? ["JP"] : s.template === "kr" ? ["KR"] : [];
 }
 /** a constituency's name, where a place's districts are the real ones */
@@ -96,7 +98,27 @@ function chooseDecade(d: DecadeId) {
     return { ...base, parties, removed: s.removed.filter((id) => ids.has(id)), majors: ["D", "R"], heirs: undefined, tweaks: keep(s.tweaks), tickets: Object.fromEntries(Object.entries(s.tickets).filter(([id, tk]) => ids.has(id) && !tk.baked)) };
   });
 }
-function chooseElection(year: number | null) {
+/** another country's election, as the web app's gallery sets it up: its map, its parties and the chamber */
+function chooseForeign(id: string) {
+  const f = FOREIGN_ELECTIONS[id];
+  if (!f) return;
+  if (f.region) chooseMap(f.region);
+  else {
+    const ids = ENTITIES.filter((e) => (e.kind === "state" || e.kind === "expanded") && isoOf(e.id) === f.iso).map((e) => e.id);
+    setCustomPlaces(ids);
+    update((s) => ({ region: "custom", expanded: true, customPlaces: ids, houseSize: carryPreset(s.houseSize, regionOf(s), "custom", s.decade, s.decade) }));
+  }
+  update(() => ({ chamber: "house" as Chamber, year: undefined, decade: undefined, gov: undefined }));
+  applyTemplate(id);
+}
+function chooseElection(value: string | null) {
+  if (value?.startsWith("tpl:")) return chooseForeign(value.slice(4));
+  // back from another country's: its map and parties go too
+  if (S().template && S().template! in FOREIGN_ELECTIONS) {
+    chooseMap("usa");
+    applyTemplate("us");
+  }
+  const year = value === null || value === "" ? null : Number(value);
   if (year === null) return chooseDecade(decadeOf(S().decade).id);
   const patch = templateSettings(year);
   if (patch) update(() => patch);
@@ -225,7 +247,7 @@ function act(a: Act): void {
   switch (a.type) {
     case "chamber": return chooseChamber(v as Chamber);
     case "decade": return chooseDecade(v as DecadeId);
-    case "election": return chooseElection(v === null || v === "" ? null : Number(v));
+    case "election": return chooseElection(v === null || v === undefined ? null : String(v));
     case "size": return update({ houseSize: Number(v) });
     case "system": return update({ system: v as Settings["system"] });
     case "voting": return update({ ballot: v === "one" ? undefined : (v as Settings["ballot"]) });
@@ -285,7 +307,7 @@ function ballot(): Section[] {
   const sec = (id: string, caption: string, title: string, controls: Control[], note?: string) => out.push({ id, caption: tr(caption), title, controls, note });
   sec("decade", "tab.decade", tr("dec.q"), [
     { kind: "choice", action: "decade", value: cur, options: DECADE_IDS.map((d) => { const x = DECADES[d]; return { value: d, label: tr("dec.label", { y: d }), desc: x.projected ? tr("dec.projected", { year: String(x.year) }) : tr("dec.desc", { census: String(x.census), year: String(x.year) }) }; }) },
-    { kind: "menu", action: "election", label: tr("pe.label"), value: s.year ? String(s.year) : "", options: [{ value: "", label: tr("pe.none") }, ...PRES_TEMPLATES.map((x) => ({ value: String(x.year), label: tr("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") }) }))] },
+    { kind: "menu", action: "election", label: tr("pe.label"), value: s.year ? String(s.year) : s.template && s.template in FOREIGN_ELECTIONS ? `tpl:${s.template}` : "", options: [{ value: "", label: tr("pe.none") }, ...PRES_TEMPLATES.map((x) => ({ value: String(x.year), label: tr("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") }) })), ...Object.entries(FOREIGN_ELECTIONS).sort((a, b) => b[1].year - a[1].year).map(([id, f]) => ({ value: `tpl:${id}`, label: tr("eg.tpl", { year: String(f.year), country: tr(`tpl.${id}`).replace(/\s*\(.*\)\s*$/, "") }) }))] },
     { kind: "note", text: tr("pe.note") },
   ], tr("dec.note"));
   sec("chamber", "tab.chamber", tr("chamber.q"), [
@@ -651,7 +673,7 @@ function seatLand(id: string) {
   const land = constituencyLand(id);
   if (!land) return null;
   const run = (r: [number, number][]) => r.flatMap(([x, y]) => [x, y]);
-  return { country: seatCountry(id), seats: land.seats.map((polys) => polys.flatMap((p) => p.map(run))), lines: land.lines.map(run) };
+  return { country: seatCountry(id), within: placeLand(id), seats: land.seats.map((polys) => polys.flatMap((p) => p.map(run))), lines: land.lines.map(run) };
 }
 
 // ── one state's precincts (the web map's precinct results when a state is open) ─────
