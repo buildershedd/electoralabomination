@@ -1,5 +1,6 @@
 // Aero's setup wizard: a Windows 7 install-style window. Nothing is written to the
 // election until Finish. Cancel, the close box and Escape leave it as it was.
+import { BALLOT_RULES, oneWinner, STV_SEATS, type BallotRule } from "../engine/ballots.ts";
 import { Logo } from "./Logo.tsx";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import type { Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
@@ -21,8 +22,8 @@ import { fmt, pct } from "./util.ts";
 import { Noted } from "./Tip.tsx";
 
 const SYSTEMS: Record<Chamber, System[]> = {
-  house: ["fptp", "pr", "mmp", "parallel", "wta"],
-  senate: ["fptp", "pr", "mmp", "parallel"],
+  house: ["fptp", "pr", "mmp", "parallel", "stv", "wta"],
+  senate: ["fptp", "pr", "mmp", "parallel", "stv"],
   president: ["wta", "fptp", "pr"],
 };
 
@@ -43,6 +44,8 @@ interface Draft {
   year: number | null;
   chamber: Chamber;
   system: System;
+  ballot?: BallotRule;
+  stvSeats?: number;
   houseSize: number;
   prFormula: PrFormula;
   threshold: number;
@@ -122,6 +125,8 @@ function fromSettings(s: Settings): Draft {
     year: s.year ?? null,
     chamber: s.chamber,
     system: s.system,
+    ballot: s.ballot,
+    stvSeats: s.stvSeats,
     houseSize: s.houseSize,
     prFormula: s.prFormula,
     threshold: s.threshold,
@@ -165,6 +170,8 @@ function finish(d: Draft, _s: Settings) {
   update({
     chamber: d.chamber,
     system: systems.includes(d.system) ? d.system : systems[0],
+    ballot: d.ballot,
+    stvSeats: d.stvSeats,
     houseSize: nearestPreset(d.houseSize, mapOf(d, _s), d.decade, d.template),
     prFormula: d.prFormula,
     threshold: d.threshold,
@@ -370,6 +377,24 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <label className="wiz-choice">
             <input type="checkbox" checked={d.splitMeNe} onChange={() => setD((cur) => ({ ...cur, splitMeNe: !cur.splitMeNe }))} />
             <span>{t("sys.mene")}</span>
+          </label>
+        )}
+        {oneWinner(d) && (
+          <label className="wiz-field">
+            <span>{t("rb.q")}</span>
+            <select value={d.ballot ?? ""} onChange={(e) => setD((cur) => ({ ...cur, ballot: (e.target.value || undefined) as BallotRule | undefined }))}>
+              <option value="">{t("rb.one")}</option>
+              {BALLOT_RULES.map((x) => (
+                <option key={x} value={x}>{t(`rb.${x}` as Key)}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {d.system === "stv" && d.chamber === "house" && (
+          <label className="wiz-field">
+            <span>{t("rb.seats")}</span>
+            <input type="range" min={3} max={9} step={1} value={d.stvSeats ?? STV_SEATS} onChange={(e) => setD((cur) => ({ ...cur, stvSeats: Number(e.target.value) }))} />
+            <b>{fmt(d.stvSeats ?? STV_SEATS)}</b>
           </label>
         )}
         {usesList(d.system) && (
@@ -649,7 +674,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <dt>{t("tab.decade")}</dt>
           <dd>{d.year ? String(d.year) : t("dec.label", { y: d.decade })}</dd>
           <dt>{t("tab.system")}</dt>
-          <dd>{t(`sys.${d.chamber}.${SYSTEMS[d.chamber].includes(d.system) ? d.system : SYSTEMS[d.chamber][0]}` as Key)}</dd>
+          <dd>{t(`sys.${d.chamber}.${SYSTEMS[d.chamber].includes(d.system) ? d.system : SYSTEMS[d.chamber][0]}` as Key)}{d.ballot && oneWinner(d) ? `, ${t(`rb.${d.ballot}` as Key)}` : ""}</dd>
           {d.chamber !== "senate" && (
             <>
               <dt>{t("tab.size")}</dt>

@@ -214,6 +214,7 @@ export function templateSettings(year: number): Partial<Settings> | null {
   return {
     chamber: "president",
     system: "wta",
+    ballot: undefined,
     // the House it had, and the real pull of its voting system
     houseSize: 435,
     majorEffect: 1,

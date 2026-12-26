@@ -98,7 +98,7 @@ export interface Ticket {
 }
 
 export type Chamber = "house" | "senate" | "president";
-export type System = "pr" | "fptp" | "mmp" | "parallel" | "wta";
+export type System = "pr" | "fptp" | "mmp" | "parallel" | "wta" | "stv";
 export type PrFormula = "dhondt" | "sainte-lague" | "hare";
 export type Baseline = "2024" | "2026" | "ideology";
 export type Gov = "us" | "uk" | "de" | "wu" | "wc";
@@ -124,6 +124,10 @@ export interface Settings {
   running?: boolean;
   houseSize: number;
   system: System;
+  /** how a race with one winner is voted on and decided; absent: one vote, most votes wins */
+  ballot?: import("./ballots.ts").BallotRule;
+  /** single transferable vote: seats in each area (3 to 9; absent: 5) */
+  stvSeats?: number;
   prFormula: PrFormula;
   /** statewide vote threshold for PR / list seats, in % */
   threshold: number;
@@ -201,8 +205,22 @@ export interface DistrictResult {
   pos?: Vec3;
   /** in the average of many runs (odds.ts): how many of them its winner won, 0 to 1 */
   odds?: number;
+  /** single transferable vote: the area whose seats it shares; its own winner is the area's member who did best here */
+  area?: Area;
   /** whole votes per party, once the precinct count is in */
   votes?: number[];
+}
+
+/** Several seats elected together from ranked ballots. */
+export interface Area {
+  /** its districts, by index */
+  members: number[];
+  /** first choices, fractions */
+  shares: number[];
+  seats: number[];
+  /** the party that took the last seat, and how near the best loser came to one, as a share of the area's votes */
+  last: number;
+  margin: number;
 }
 
 export interface EntityResult {
@@ -215,11 +233,15 @@ export interface EntityResult {
   /** votes cast */
   cast?: number;
   districts: DistrictResult[] | null;
+  /** single transferable vote: the areas its districts are gathered into */
+  areas?: Area[];
   /** MMP/parallel: list/PR seats per party (subset of `seats`) */
   listSeats: number[] | null;
   overhang: number;
   /** Germany's rule since 2025: constituencies won by parties whose list votes don't cover the seat (the winner gets none) */
   uncovered?: number;
+  /** a race with one winner decided by more than first choices: who won the place, and by how much at the end (fraction) */
+  race?: { winner: number; margin: number };
   /** index of the party with the most seats, -1 if tied/none */
   plurality: number;
   tiedParties: number[];

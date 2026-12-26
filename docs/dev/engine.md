@@ -20,6 +20,7 @@ and in the Mac app's JavaScriptCore.
 | `borders.ts` | Edited state borders: moves, new and deleted states, the border map, flood fills |
 | `handplan.ts` | Hand-drawn districts: figures, balancing, gerrymandering, flood fill |
 | `night.ts` | The election-night count |
+| `ballots.ts` | Ranked, two-round, approval and score ballots, and the single transferable vote |
 | `odds.ts` | Simulate: the odds, ranges and average of 1,000 runs |
 | `government.ts` | Who governs a hung House, and the talks |
 | `tickets.ts` | Presidential tickets: home-state bonuses and divergence |
@@ -70,6 +71,21 @@ of their precincts (`counted` in `EntityResult`).
 `allocate.ts`: highest averages (D'Hondt, Sainte-Laguë) or largest remainder (Hare), with a statewide
 threshold (nobody below it gets list seats unless nobody clears it). MMP tops up district seats to a
 proportional total and counts overhang; parallel adds a separate proportional tier.
+
+## Real ballots
+
+`ballots.ts` starts from each race's first choices. A voter's next choice falls off with distance on the three axes
+(`FALL`) and favours parties that are big locally; ranking nobody competes with them (`NOBODY`). Votes keep the first
+choice they came from as they move. `Settings.ballot` applies to every race with one winner (`fptp`, `wta`, and the district
+half of `mmp` and `parallel`), so it is a setting of its own and not a system. `EntityResult.race` has the winner and final
+lead of a statewide race; use `leadIn(e)` for who a place went to, never the biggest share.
+
+`stv` is a system: districts are gathered into areas (`areaGroups`, by splitting the map across its longer side) and
+`countStv` fills each with a Droop quota. So that the maps and lists still work, each seat is put on one of the area's
+districts (`seatAreas`); `DistrictResult.area` has the real result.
+
+`squeeze.ts` loosens the pull toward the big parties under these ballots. Election night counts first choices and calls a
+race for whoever wins in the end. The constants are judgement: they leave a fifth to a third of a small party's ballots with no next choice, about what American counts show.
 
 ## Drawing districts
 

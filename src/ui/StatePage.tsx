@@ -259,7 +259,7 @@ export default function StatePage() {
         <div className="page-main">
           <section className="page-card">
             <h3>{t(settings.chamber === "president" && !district ? "page.candidates" : "page.results")}</h3>
-            <ResultTable shares={shares} seats={district ? null : e.seats} votes={district ? district.votes : e.counted} turnout={!district && !e.counted && fips ? geo?.stateVotes.get(fips)?.[2] : undefined} parties={run.parties} settings={settings} winner={district ? district.winner : e.plurality} limit={8} />
+            <ResultTable shares={shares} seats={district ? null : e.seats} votes={district ? district.votes : e.counted} turnout={!district && !e.counted && fips ? geo?.stateVotes.get(fips)?.[2] : undefined} parties={run.parties} settings={settings} winner={district ? district.winner : e.plurality} margin={district ? (settings.ballot && !district.area ? district.margin : undefined) : e.race?.margin} limit={8} />
           </section>
           <section className="page-card balance-card">
             <h3>{t("page.balance")}</h3>

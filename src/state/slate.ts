@@ -35,6 +35,7 @@ export function homeRules(tpl: PartyTemplate): Partial<Settings> {
   return {
     chamber: "house",
     system: y.system,
+    ballot: undefined,
     threshold: y.threshold,
     ...(y.prFormula ? { prFormula: y.prFormula } : {}),
     houseSize: y.seats,
@@ -98,6 +99,8 @@ export function openingOf(s: Settings): Settings {
     borders: s.borders,
     chamber: s.chamber,
     system: s.system,
+    ballot: s.ballot,
+    stvSeats: s.stvSeats,
     houseSize: s.houseSize,
     prFormula: s.prFormula,
     threshold: s.threshold,

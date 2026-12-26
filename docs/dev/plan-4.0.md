@@ -29,12 +29,8 @@ average of the runs, with the odds and ranges in a window and a way back to the 
 **Coalitions.** Built (`government.ts`): the government forms by itself as in 1.0, with its bracket on the seat bar, and
 **Negotiate** lets the player lead the talks. Picking by hand is still there.
 
-**Real ballots.** Each voter ranks parties by the distance the vote model already uses, so no new data is needed.
-
-- **Proposed** systems: ranked choice, single transferable vote in districts of several seats, approval, score, and two rounds.
-- Show the count round by round, with where the votes went.
-- A new system touches `types.ts`, `allocate.ts`, `simulate.ts`, links and `.elabs`, the wizard, the night's counting, the
-  Mac core and every catalog.
+**Real ballots.** Built (`ballots.ts`, `docs/dev/engine.md`): ranked, two rounds, approval and score for any race with one
+winner, and the single transferable vote. The count is shown round by round in the place's panel.
 
 ## Stage 2: Preferences, layouts and the new look
 

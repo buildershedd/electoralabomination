@@ -2,7 +2,7 @@
 // instead (engine/government.ts has the rules of both).
 import { useContext, useId, useState, useSyncExternalStore } from "react";
 import type { Vec3 } from "../engine/types.ts";
-import { answerTo, cabinetFrom, leaderPosts, openingOffer, POSTS, ROUNDS, sharePosts, type Answer, type Government, type Offer } from "../engine/government.ts";
+import { able as canGovern, answerTo, cabinetFrom, leaderPosts, openingOffer, POSTS, ROUNDS, sharePosts, type Answer, type Government, type Offer } from "../engine/government.ts";
 import { t, ucfirst } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
 import { cssColor, fmt, ideologicalOrder, num, plural } from "./util.ts";
@@ -63,7 +63,7 @@ function Talks({ close }: { close: () => void }) {
   const { run } = useContext(RunCtx);
   const id = useId();
   const { parties, totals, majority } = run;
-  const able = ideologicalOrder(parties).filter((j) => totals[j] > 0 && !parties[j].lump);
+  const able = ideologicalOrder(parties).filter((j) => totals[j] > 0 && canGovern(parties[j]));
   const largest = able.reduce((a, j) => (totals[j] > totals[a] ? j : a), able[0]);
   const [offer, setOffer] = useState<Offer>(() => openingOffer(largest, parties, totals, majority));
   const [left, setLeft] = useState(ROUNDS);

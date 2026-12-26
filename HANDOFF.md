@@ -3,13 +3,21 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: real ballots (4.0, stage 1 done)
+
+- **`Settings.ballot`** (ranked, two rounds, approval, score) decides every race with one winner; **`stv`** is a new system with areas of 3 to 9 seats. `src/engine/ballots.ts`, `src/ui/Count.tsx`, `docs/dev/engine.md`. Links and `.elabs` files keep both; older versions of the app ignore the ballot.
+- The biggest share no longer means the winner: use `leadIn(e)` for a place and `d.winner` for a district.
+- **My last push broke the Mac core** (it imported a helper I had removed). Fixed; `test-ea/mac-core.test.ts` now checks its imports. The Mac core has the new settings, but no count table yet, and I can't build the app here.
+- Every new phrase is in all 22 catalogs; the same five languages need a reader's check.
+- Stage 2 is next, and its look has to be agreed with the owner first.
+
 ## 2026-12-26 — Claude: Simulate and coalitions (4.0, stage 1)
 
 - **Simulate** (`src/engine/odds.ts`, `src/ui/Simulate.tsx`): 1,000 runs, and the page shows their average. `RunCtx.run` is then the average and `RunCtx.sim.actual` the scenario's own result, so anything that must have the real one should read that.
 - **Governments** (`src/engine/government.ts`, `src/state/government.ts`, `src/ui/Government.tsx`): a hung House gets a government by itself, and Negotiate lets the player lead the talks. The headline names it; `find.coalition` is gone from the catalogs.
 - Every new phrase is in all 22 catalogs. Cherokee, Hawaiian, Gullah, Patois and Old English need a reader's check.
 - Aero: the results column no longer runs past the page with long party names.
-- Real ballots are next. The Mac app has neither feature yet.
+- The Mac app has neither feature yet.
 
 ## 2026-12-26 — Claude: the plan for 4.0
 

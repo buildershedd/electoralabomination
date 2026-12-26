@@ -8,7 +8,9 @@
  * country's own list rules are finer than these (blocks, linked seats), the difference from the real count at no
  * miss is added back, so a run without a miss is always the scenario's own result.
  */
-import type { PrFormula, RunResult, Settings } from "./types.ts";
+import type { Area, PrFormula, RunResult, Settings } from "./types.ts";
+import { countRace, countStv, viewsOf, type Views } from "./ballots.ts";
+import { seatAreas } from "./simulate.ts";
 import { proportional } from "./allocate.ts";
 import { hash, invNorm } from "./math.ts";
 import { REGION, rng } from "./night.ts";
@@ -35,6 +37,9 @@ interface Place {
   /** seats that go by districts, and each one's shares, one after another */
   nd: number;
   ds: Float64Array;
+  /** single transferable vote: `ds` holds its areas instead, with the seats of each */
+  areas: number[] | null;
+  areaSeats: Float64Array;
   /** seats by list, and seats that go to whoever leads statewide */
   list: number;
   wta: number;
@@ -94,6 +99,7 @@ export class OddsRunner {
   private run: RunResult;
   private s: Settings;
   private size: number;
+  private views: Views | null;
   private seed: string;
   readonly runs: number;
 
@@ -101,6 +107,7 @@ export class OddsRunner {
     this.run = run;
     this.s = s;
     this.size = opt.size ?? USUAL_MISS;
+    this.views = s.ballot || s.system === "stv" ? viewsOf(run.parties) : null;
     this.runs = opt.runs ?? RUNS;
     this.seed = `odds:${opt.seed ?? 1}`;
     const P = (this.P = run.parties.length);
@@ -122,9 +129,11 @@ export class OddsRunner {
       const sh = Float64Array.from(e.shares, (v) => v / sum);
       const list = s.system === "pr" ? e.total : mixed && e.listSeats ? e.listSeats.reduce((a, b) => a + b, 0) : 0;
       const dist = s.system === "pr" || !e.districts ? [] : e.districts;
-      const nd = Math.min(dist.length, e.total - (this.fills(mixed) ? 0 : list));
+      const areas = s.system === "stv" ? (e.areas ?? [{ members: [], shares: Array.from(sh), seats: e.seats, last: -1, margin: 0 }]) : null;
+      const nd = areas ? areas.length : Math.min(dist.length, e.total - (this.fills(mixed) ? 0 : list));
       const ds = new Float64Array(nd * P);
-      for (let k = 0; k < nd; k++) {
+      areas?.forEach((a, k) => ds.set(a.shares, k * P));
+      for (let k = 0; k < nd && !areas; k++) {
         const d = dist[k];
         if (d.shares.length === P) ds.set(d.shares, k * P);
         else if (d.winner >= 0) {
@@ -135,9 +144,9 @@ export class OddsRunner {
         }
       }
       return {
-        id: e.id, region: REGION[e.id] ?? (several ? isoOf(e.id) : e.id), sh, ds, nd, list, cast: e.cast ?? 1, total: e.total,
+        id: e.id, region: REGION[e.id] ?? (several ? isoOf(e.id) : e.id), sh, ds, nd, list, areas: areas?.map((a) => a.seats.reduce((x, y) => x + y, 0)) ?? null, areaSeats: new Float64Array(areas ? nd * P : 0), cast: e.cast ?? 1, total: e.total,
         z: Math.max(-2, Math.min(2, (sh[A] - sh[B] - lean) / 0.2)),
-        wta: s.system === "pr" ? 0 : s.chamber === "senate" ? (mixed ? 1 : e.total) : Math.max(0, e.total - nd - list),
+        wta: s.system === "pr" || areas ? 0 : s.chamber === "senate" ? (mixed ? 1 : e.total) : Math.max(0, e.total - nd - list),
         sumSeats: new Float64Array(P), sumShares: new Float64Array(P), dWins: new Int32Array(nd * P), dShares: new Float64Array(nd * P),
       };
     });
@@ -180,8 +189,9 @@ export class OddsRunner {
         cur[j] = (from[at + j] + (j === A ? d : j === B ? -d : 0)) * scale[j];
         if (cur[j] > cur[w]) w = j;
       }
-      return w;
+      return s.ballot && !stv ? countRace(s.ballot, cur, this.views!).winner : w;
     };
+    const stv = s.system === "stv";
     const small = s.threshold > 0 ? s.parties.map((p) => !!p.lump) : null;
     const f: PrFormula = s.prFormula;
     const lists = (v: ArrayLike<number>) => Array.from({ length: P }, (_, j) => (small?.[j] ? 0 : v[j] * 100));
@@ -200,12 +210,20 @@ export class OddsRunner {
         let second = 0;
         for (let j = 0; j < P; j++) if (j !== w && own[j] > second) second = own[j];
         this.lead[i] = w;
-        margins[i++] = own[w] - second;
+        margins[i++] = s.ballot ? countRace(s.ballot, own, this.views!).margin : own[w] - second;
       }
       const direct = new Array<number>(P).fill(0);
       direct[w] += p.wta;
       for (let k = 0; k < p.nd; k++) {
         const won = move(p.ds, k * P, err(p, k));
+        if (p.areas) {
+          const got = countStv(cur, p.areas[k], this.views!).seats;
+          for (let j = 0; j < P; j++) {
+            direct[j] += got[j];
+            if (keep) p.areaSeats[k * P + j] += got[j];
+          }
+          continue;
+        }
         direct[won]++;
         if (!keep) continue;
         p.dWins[k * P + won]++;
@@ -318,7 +336,8 @@ export class OddsRunner {
       const seats = national ? e.seats : whole(Array.from(p.sumSeats, (v) => v / n), e.total);
       const top = Math.max(...seats);
       const tied = seats.flatMap((v, j) => (v === top ? [j] : []));
-      const districts = e.districts?.map((d, k) => {
+      const areas = p.areas && e.areas?.map((a, k): Area => ({ ...a, seats: whole(Array.from(p.areaSeats.subarray(k * P, k * P + P), (v) => v / n), p.areas![k]) }));
+      const districts = areas && e.districts ? seatAreas(e.districts, areas) : e.districts?.map((d, k) => {
         if (k >= p.nd) return d;
         let w = 0;
         for (let j = 1; j < P; j++) if (p.dWins[k * P + j] > p.dWins[k * P + w]) w = j;
@@ -326,7 +345,7 @@ export class OddsRunner {
         const next = Math.max(...sh.map((v, j) => (j === w ? 0 : v)));
         return { ...d, shares: d.shares.length ? sh : d.shares, winner: w, margin: Math.max(0, sh[w] - next), odds: p.dWins[k * P + w] / n, votes: undefined };
       });
-      return { ...e, seats, shares, listSeats: null, overhang: 0, uncovered: undefined, counted: undefined, districts: districts ?? null, plurality: tied.length === 1 ? tied[0] : -1, tiedParties: tied.length > 1 ? tied : [] };
+      return { ...e, seats, shares, listSeats: null, overhang: 0, uncovered: undefined, counted: undefined, race: undefined, ...(areas ? { areas } : {}), districts: districts ?? null, plurality: tied.length === 1 ? tied[0] : -1, tiedParties: tied.length > 1 ? tied : [] };
     });
     const o = this.result();
     return { ...run, entities, totals: whole(o.seats.map((s) => s.mean), run.totalSeats), votes: o.votes.map((v) => v.mean), counted: undefined };

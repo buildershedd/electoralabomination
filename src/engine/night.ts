@@ -24,6 +24,7 @@
 import { TURNOUT } from "./turnout.ts";
 import type { EntityDef, PartyDef, RunResult, Settings } from "./types.ts";
 import { proportional } from "./allocate.ts";
+import { countRace, viewsOf, type Views } from "./ballots.ts";
 import { clamp, hash, invNorm } from "./math.ts";
 import { hasUS, regionOf } from "../data/regions.ts";
 import { WORLD_BY_ID } from "../data/world.ts";
@@ -113,7 +114,7 @@ export interface Contest {
   noise: [number, number, number][];
   /** final electors by party */
   alloc: number[];
-  /** final winner (most votes), -1 if tied */
+  /** final winner, -1 if tied */
   winner: number;
   /** when it is projected (minutes), null if never */
   callAt: number | null;
@@ -203,11 +204,16 @@ export function sharesAt(c: Contest, r: number): number[] {
   return transfer(c.final, c.left, c.right, offsetAt(c, r) / 200);
 }
 
-function outcome(c: Contest, s: number[], P: number, settings: Settings): number[] {
+/** who would win a contest on these votes, and by how much at the end of the count */
+function decide(s: number[], settings: Settings, v: Views | null): { winner: number; margin: number } {
+  if (settings.ballot && v) return countRace(settings.ballot, s, v);
+  return { winner: leader(s), margin: margin(s) };
+}
+function outcome(c: Contest, s: number[], P: number, settings: Settings, v: Views | null): number[] {
   if (c.rule === "fixed") return c.alloc;
   if (c.rule === "pr") return proportional(s.map((v) => v * 100), c.ev, settings.prFormula, settings.threshold);
   const out = new Array<number>(P).fill(0);
-  const w = leader(s);
+  const w = decide(s, settings, v).winner;
   if (w >= 0) out[w] = c.ev;
   return out;
 }
@@ -259,6 +265,8 @@ export const firstOf = (n: Night) => Math.max(0, n.contests.reduce((a, c) => Mat
 export function buildNight({ run, settings, entities, seed, miss, homeOf }: NightInput): Night {
   const P = run.parties.length;
   const signed = clamp(miss, -20, 20);
+  // ranked ballots and the like: the count shows first choices, and a race is called for whoever wins on the rest too
+  const views = settings.ballot ? viewsOf(run.parties) : null;
   const M = Math.abs(signed);
   const rand = LUMP;
   const byId = new Map(entities.map((e) => [e.id, e]));
@@ -326,9 +334,9 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
       const final = drift(base, extra);
       const c: Contest = {
         id, place: e.id, district, major: district === null, ev, rule, close, callAfter, turnout: turn, base, final,
-        left: A, right: B, ...shape(id), alloc: [], winner: leader(final), callAt: null, flips: [],
+        left: A, right: B, ...shape(id), alloc: [], winner: decide(final, settings, views).winner, callAt: null, flips: [],
       };
-      c.alloc = rule === "fixed" ? fixed! : outcome(c, final, P, settings);
+      c.alloc = rule === "fixed" ? fixed! : outcome(c, final, P, settings, views);
       contests.push(c);
     };
     const shares = normalise(e.shares.map((v) => v / 100));
@@ -348,21 +356,21 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
 
   // projections and lead changes, minute by minute
   for (const c of contests) {
-    const final = outcome(c, c.final, P, settings);
+    const final = outcome(c, c.final, P, settings, views);
     let lastBad = -1;
     let prevLead = -2;
     for (let t = Math.max(0, c.close); t <= NIGHT_END; t++) {
       const r = reported(c, t);
       if (r <= 0) continue;
       const s = sharesAt(c, r);
-      if (!same(outcome(c, s, P, settings), final)) lastBad = t;
+      if (!same(outcome(c, s, P, settings, views), final)) lastBad = t;
       const l = leader(s);
       if (r >= 0.1 && c.major && prevLead >= 0 && l >= 0 && l !== prevLead) c.flips.push(t);
       if (l >= 0) prevLead = l;
     }
     if (c.rule === "wta" && c.winner < 0) continue; // an exact tie is never projected
     const start = Math.max(c.callAfter, lastBad + 1, 0);
-    if (c.rule === "wta" && margin(c.final) >= SAFE_MARGIN && lastBad < c.callAfter) {
+    if (c.rule === "wta" && decide(c.final, settings, views).margin >= SAFE_MARGIN && lastBad < c.callAfter) {
       c.callAt = c.callAfter;
       continue;
     }
@@ -373,7 +381,7 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
         c.callAt = t;
         break;
       }
-      if (c.rule === "fixed" ? r >= 0.95 : c.rule === "pr" ? r >= 0.65 : margin(sharesAt(c, r)) * r > CATCH_UP * (1 - r)) {
+      if (c.rule === "fixed" ? r >= 0.95 : c.rule === "pr" ? r >= 0.65 : decide(sharesAt(c, r), settings, views).margin * r > CATCH_UP * (1 - r)) {
         c.callAt = t;
         break;
       }

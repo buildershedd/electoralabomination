@@ -56,6 +56,8 @@ const KEY: Record<string, string> = {
   chamber: "c",
   houseSize: "z",
   system: "y",
+  ballot: "bl",
+  stvSeats: "sv",
   prFormula: "f",
   threshold: "t",
   baseline: "b",
@@ -89,7 +91,8 @@ const KEY: Record<string, string> = {
 const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]));
 
 const CHAMBER: Record<string, string> = { house: "h", senate: "s", president: "p" };
-const SYSTEM: Record<string, string> = { pr: "p", fptp: "f", mmp: "m", parallel: "a", wta: "w" };
+const SYSTEM: Record<string, string> = { pr: "p", fptp: "f", mmp: "m", parallel: "a", wta: "w", stv: "v" };
+const BALLOT: Record<string, string> = { rank: "r", tworound: "t", approval: "a", score: "s" };
 const BASELINE: Record<string, string> = { "2024": "4", "2026": "6", ideology: "i" };
 const FORMULA: Record<string, string> = { dhondt: "d", "sainte-lague": "s", hare: "h" };
 const flip = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
@@ -214,6 +217,8 @@ export function packSettings(s: Settings): Record<string, unknown> {
   if (s.chamber !== DEFAULT_SETTINGS.chamber) put("chamber", CHAMBER[s.chamber] ?? s.chamber);
   if (s.houseSize !== DEFAULT_SETTINGS.houseSize) put("houseSize", s.houseSize);
   if (s.system !== DEFAULT_SETTINGS.system) put("system", SYSTEM[s.system] ?? s.system);
+  if (s.ballot) put("ballot", BALLOT[s.ballot]);
+  if (s.stvSeats) put("stvSeats", s.stvSeats);
   if (s.prFormula !== DEFAULT_SETTINGS.prFormula) put("prFormula", FORMULA[s.prFormula] ?? s.prFormula);
   if (s.threshold !== DEFAULT_SETTINGS.threshold) put("threshold", s.threshold);
   // (where the votes start follows from the year or the slate: state/slate.ts)
@@ -350,6 +355,7 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
   const code = (table: Record<string, string>, v: unknown) => (typeof v === "string" ? (flip(table)[v] ?? v) : v);
   if ("chamber" in o) o.chamber = code(CHAMBER, o.chamber);
   if ("system" in o) o.system = code(SYSTEM, o.system);
+  if ("ballot" in o) o.ballot = code(BALLOT, o.ballot);
   if ("baseline" in o) o.baseline = code(BASELINE, o.baseline);
   if ("prFormula" in o) o.prFormula = code(FORMULA, o.prFormula);
   if (o.expanded === 0 || o.expanded === 1) o.expanded = o.expanded === 1;

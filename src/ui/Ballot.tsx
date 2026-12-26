@@ -1,3 +1,4 @@
+import { BALLOT_RULES, oneWinner, STV_SEATS } from "../engine/ballots.ts";
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { regionOf, type Region } from "../data/regions.ts";
 import { chooseGov, govNote } from "./gov.ts";
@@ -123,8 +124,8 @@ export function Oval({ name, checked, onChange, label, desc, tip, ico, type = "r
 }
 
 export const SYSTEMS: Record<Chamber, System[]> = {
-  house: ["fptp", "pr", "mmp", "parallel", "wta"],
-  senate: ["fptp", "pr", "mmp", "parallel"],
+  house: ["fptp", "pr", "mmp", "parallel", "stv", "wta"],
+  senate: ["fptp", "pr", "mmp", "parallel", "stv"],
   president: ["wta", "fptp", "pr"],
 };
 
@@ -229,14 +230,14 @@ export default function Ballot() {
     ...(mode === "ribbon" ? [{ id: "view", label: "rib.view" as Key }] : []),
   ];
   // each section's own name (a ribbon group's caption, Version 1's eyebrow)
-  const captions = { ...Object.fromEntries(tabs.map((x) => [x.id, t(x.label)])), mood: t("tab.mood") };
+  const captions = { ...Object.fromEntries(tabs.map((x) => [x.id, t(x.label)])), mood: t("tab.mood"), ballot: t("rb.tab") };
   // sections that share another's tab
   const people = s.chamber === "president" ? "tickets" : "leaders";
-  const together: Record<string, string[]> = { system: ["system", "gov"], [people]: [people, "mood"] };
+  const together: Record<string, string[]> = { system: ["system", "ballot", "gov"], [people]: [people, "mood"] };
   // the ribbon puts several sections on one tab, as groups side by side
   const ribbonTabs: { id: string; label: Key; shows: string[] }[] = [
     { id: "home", label: "rib.home", shows: ["decade", "chamber", "places"] },
-    { id: "rules", label: "rib.rules", shows: ["size", "system", "gov"] },
+    { id: "rules", label: "rib.rules", shows: ["size", "system", "ballot", "gov"] },
     { id: "voters", label: "rib.voters", shows: ["baseline", "issues"] },
     { id: "parties", label: "tab.parties", shows: ["parties"] },
     { id: people, label: s.chamber === "president" ? "tab.tickets" : "ld.leader", shows: [people, "mood"] },
@@ -267,7 +268,7 @@ export default function Ballot() {
   const systems = SYSTEMS[s.chamber];
   const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
 
-  const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
+  const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel" || s.system === "stv")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
 
   const setChamber = chooseChamber;
   const link = () => {
@@ -349,12 +350,23 @@ export default function Ballot() {
       <Contest id="system" title={t("sys.q")} tip={usesDistricts ? t(s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? "sys.noteReal" : "sys.noteMaps") : undefined}>
         <div className="opts">
           {systems.map((x) => (
-            <Oval key={x} name="system" ico={x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
+            <Oval key={x} name="system" ico={x === "stv" ? "people" : x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
           ))}
         </div>
         {s.chamber === "president" && s.system === "wta" && (
           <div className="sub">
             <Oval type="checkbox" name="mene" checked={s.splitMeNe} onChange={() => update({ splitMeNe: !s.splitMeNe })} label={t("sys.mene")} desc={t("sys.mene.d")} />
+          </div>
+        )}
+        {s.system === "stv" && s.chamber === "house" && (
+          <div className="sub">
+            <WinSection label={t("rb.seats")} icon={RIB_ICON.sliders(32)}>
+              <div className="sub-row">
+                <label className="sub-label" htmlFor="stv-seats">{t("rb.seats")}</label>
+                <input id="stv-seats" type="range" min={3} max={9} step={1} value={s.stvSeats ?? STV_SEATS} onChange={(e) => update({ stvSeats: Number(e.target.value) })} />
+                <output htmlFor="stv-seats">{fmt(s.stvSeats ?? STV_SEATS)}</output>
+              </div>
+            </WinSection>
           </div>
         )}
         {usesList && (
@@ -379,6 +391,17 @@ export default function Ballot() {
           </div>
         )}
       </Contest>
+
+      {oneWinner(s) && (
+        <Contest id="ballot" title={t("rb.q")} tip={t("rb.note")}>
+          <div className="opts">
+            <Oval name="ballot" ico="ballotbox" checked={!s.ballot} onChange={() => update({ ballot: undefined })} label={t("rb.one")} desc={t("rb.one.d")} />
+            {BALLOT_RULES.map((x) => (
+              <Oval key={x} name="ballot" ico="ballotbox" checked={s.ballot === x} onChange={() => update({ ballot: x })} label={t(`rb.${x}` as Key)} desc={t(`rb.${x}.d` as Key)} />
+            ))}
+          </div>
+        </Contest>
+      )}
 
       <Contest id="baseline" title={t(mode === "ribbon" ? "base.q" : "base.squeeze")} tip={`${t("base.squeezeNote")}\n${t(s.baseline === "ideology" ? "base.ideology.d" : "base.real")}`}>
         <div className="sub">

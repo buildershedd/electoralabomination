@@ -18,11 +18,28 @@
 | Proportional representation | Each state's seats shared by vote, with a formula and a threshold |
 | Mixed-member proportional (MMP) | District seats, topped up by list seats so the total is proportional; overhang seats are counted |
 | Parallel | District seats plus a separate proportional tier, not compensating |
+| Single transferable vote | House and Senate: areas of 3 to 9 seats, made of neighbouring districts, filled from one ranked ballot |
 | Winner take all | The Electoral College's rule: the state's leader takes every elector |
 
 Proportional systems take a **formula**: D'Hondt, Sainte-Laguë, or largest remainder (Hare); and a
 **threshold** (a party below it statewide gets no list seats, unless nobody clears it). For the
 Electoral College, **Maine and Nebraska split by district** follows the real rules.
+
+## How voters mark the ballot
+
+For every race with one winner, whatever the system around it:
+
+| Ballot | How it is decided |
+|---|---|
+| One vote | The most votes wins |
+| Ranked | The last goes out and its votes move to their next choice, until one has over half (instant runoff) |
+| Two rounds | With no majority, the first two meet in a second round |
+| Approval | Voters approve as many as they like; the most approvals wins |
+| Score | Voters give each party 0 to 5; the best average wins |
+
+The votes shown on the page are first choices. Open a place, or one of its districts, and **The count** shows how it was
+decided, round by round. Next choices follow how near the parties are to each other, so moving a party changes them.
+Small parties also win more first choices under these ballots, because voting for them costs less.
 
 ## House size
 

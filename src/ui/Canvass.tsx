@@ -1,3 +1,4 @@
+import { leadIn } from "../engine/ballots.ts";
 import { useContext } from "react";
 import { select } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
@@ -39,7 +40,7 @@ export default function Canvass() {
           </thead>
           <tbody>
             {rows.map((e) => {
-              const s = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
+              const { winner, margin } = leadIn(e);
               return (
                 <tr key={e.id} className="row-link" onClick={() => select(e.id)}>
                   <th scope="row">
@@ -52,8 +53,8 @@ export default function Canvass() {
                     <td key={j}>{e.seats[j] ? fmt(e.seats[j]) : ""}</td>
                   ))}
                   <td className="nowrap">
-                    {run.parties[s[0][1]].short} +{num(s[0][0] - (s[1]?.[0] ?? 0))}
-                    {e.counted ? ` · ${fmt(e.counted[s[0][1]])}` : ""}
+                    {winner >= 0 && `${run.parties[winner].short} +${num(margin * 100)}`}
+                    {e.counted && winner >= 0 ? ` · ${fmt(e.counted[winner])}` : ""}
                   </td>
                   {showDrawer && <td>{e.districts ? t(e.drawer === "R" ? "canvass.rep" : e.drawer === "D" ? "canvass.dem" : "canvass.fair") : ""}</td>}
                 </tr>

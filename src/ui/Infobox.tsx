@@ -32,6 +32,7 @@ import { fitFrame, onMap, placeBox, placeShape, plainPlace } from "./night/maps.
 import { decadeOf } from "../data/decades.ts";
 import { openRings } from "./worldRef.ts";
 import { Tip } from "./Tip.tsx";
+import { leadIn } from "../engine/ballots.ts";
 import { Ico } from "./Ico.tsx";
 
 /** who held the presidency going into each decade's election (the 2030s' isn't known) */
@@ -138,18 +139,7 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
     const ds = e.districts;
     const split = !!ds && ds.length > 1 && ds.some((d) => d.winner !== ds[0].winner);
     let statewide = e.plurality;
-    if (split) {
-      let top = -1;
-      let tie = false;
-      e.shares.forEach((v, i) => {
-        if (v > top) {
-          top = v;
-          statewide = i;
-          tie = false;
-        } else if (v === top) tie = true;
-      });
-      if (tie) statewide = -1;
-    }
+    if (split) statewide = leadIn(e).winner;
     const wonState = statewide === j && (e.seats[j] ?? 0) > 0;
     if (wonState) {
       if (e.id === "DC") extra.push("DC");

@@ -15,6 +15,8 @@ import { ENTITIES } from "../data/base.ts";
 import Precincts from "./Precincts.tsx";
 import { seatName } from "./seatNames.ts";
 import { Tip } from "./Tip.tsx";
+import BallotCount from "./Count.tsx";
+import { leadIn, ranked } from "../engine/ballots.ts";
 
 const EXPANDED = new Set(ENTITIES.filter((x) => x.kind === "expanded").map((x) => x.id));
 
@@ -146,7 +148,7 @@ function Ladder({ districts, parties, drawn, seat }: { districts: DistrictResult
 }
 
 function Closest() {
-  const { run } = useContext(RunCtx);
+  const { run, settings } = useContext(RunCtx);
   const races: { id: string; name: string; label: string; m: number; w: number; v: number | null }[] = [];
   /** the winning margin in votes, where the precincts are counted */
   const lead = (votes: number[] | undefined, shares: number[], w: number) => {
@@ -157,12 +159,15 @@ function Closest() {
   for (const e of run.entities) {
     // real-time election night: nothing to compare until votes are counted
     if (e.live && !e.liveIn) continue;
-    if (e.districts) {
+    if (e.areas) {
+      // several seats elected together: how near the best loser came to the last of them
+      e.areas.forEach((a, i) => a.last >= 0 && races.push({ id: e.id, name: e.name, label: e.areas!.length > 1 ? t("rb.area", { n: i + 1, m: e.areas!.length }) : t("sp.statewide"), m: a.margin, w: a.last, v: null }));
+    } else if (e.districts) {
       const n = e.districts.length;
-      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: lead(d.votes, d.shares, d.winner) }));
+      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: ranked(settings) ? null : lead(d.votes, d.shares, d.winner) }));
     } else if (e.total > 0) {
-      const s = e.shares.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
-      races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: (s[0][0] - (s[1]?.[0] ?? 0)) / 100, w: s[0][1], v: lead(e.counted, e.shares, s[0][1]) });
+      const { winner, margin } = leadIn(e);
+      if (winner >= 0) races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: margin, w: winner, v: e.race ? null : lead(e.counted, e.shares, winner) });
     }
   }
   races.sort((a, b) => a.m - b.m);
@@ -281,7 +286,7 @@ function DistrictList({ e, parties, drawn }: { e: EntityResult; parties: PartyDe
                   {d.winner >= 0 ? (
                     <>
                       <span className="sw" style={{ background: cssColor(parties[d.winner]) }} aria-hidden="true" />
-                      {parties[d.winner].short} +{num(d.margin * 100)}
+                      {parties[d.winner].short}{!d.area && ` +${num(d.margin * 100)}`}
                     </>
                   ) : (
                     "–"
@@ -311,6 +316,7 @@ export default function StatePanel() {
   const { run, settings } = useContext(RunCtx);
   const g = useGeo();
   const id = useApp((s) => s.selected);
+  const zoomed = useUi((u) => u.zoomed);
   const e = run.entities.find((x) => x.id === id);
   if (!e) return <aside className="statepanel"><Closest /></aside>;
   const order = ideologicalOrder(run.parties).filter((j) => e.seats[j] > 0 || e.shares[j] >= 0.5);
@@ -380,7 +386,7 @@ export default function StatePanel() {
         <thead>
           <tr>
             <th scope="col">{t("sp.party")}</th>
-            <th scope="col">{t("sp.votes")}</th>
+            <th scope="col">{t(ranked(settings) ? "rb.first" : "sp.votes")}</th>
             <th scope="col">{t(e.listSeats ? "sp.district" : "sp.seats")}</th>
             {e.listSeats && <th scope="col">{t(settings.system === "mmp" ? "sp.topup" : "sp.list")}</th>}
           </tr>
@@ -399,6 +405,7 @@ export default function StatePanel() {
           ))}
         </tbody>
       </table>
+      <BallotCount e={e} district={zoomed} />
       <ExitPoll place={e.id} />
       {e.districts && (
         <>

@@ -6,8 +6,9 @@ import { useTheme } from "../state/prefs.ts";
 import { Avatar } from "./Tickets.tsx";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { Symbol } from "./Symbol.tsx";
+import { ranked } from "../engine/ballots.ts";
 
-export function ResultTable({ shares, seats, turnout, votes, parties, settings, winner, limit = 5, foot = true }: { shares: number[]; seats?: number[] | null; turnout?: number; votes?: number[]; parties: PartyDef[]; settings: Settings; winner: number; limit?: number; foot?: boolean }) {
+export function ResultTable({ shares, seats, turnout, votes, parties, settings, winner, margin, limit = 5, foot = true }: { /** a race that more than first choices decided: its winner's lead at the end */ margin?: number; shares: number[]; seats?: number[] | null; turnout?: number; votes?: number[]; parties: PartyDef[]; settings: Settings; winner: number; limit?: number; foot?: boolean }) {
   const th = useTheme();
   const pres = settings.chamber === "president";
   const rows = shares
@@ -26,7 +27,7 @@ export function ResultTable({ shares, seats, turnout, votes, parties, settings, 
           <tr>
             <th scope="col">{t(pres ? "tip.candidate" : "tally.party")}</th>
             {pres && <th scope="col">{t("tally.party")}</th>}
-            {showVotes && <th scope="col">{t("tally.votes")}</th>}
+            {showVotes && <th scope="col">{t(ranked(settings) ? "rb.first" : "tally.votes")}</th>}
             <th scope="col">{t("tip.pct")}</th>
             {seatCol && <th scope="col">{t(pres ? "canvass.electors" : "tally.seats")}</th>}
           </tr>
@@ -60,7 +61,7 @@ export function ResultTable({ shares, seats, turnout, votes, parties, settings, 
       {foot && rows[0] && (
         <div className="rt-foot">
           <span>
-            {`${parties[rows[0][1]].short} +${num(lead)}`}
+            {margin !== undefined && winner >= 0 ? `${parties[winner].short} +${num(margin * 100)}` : `${parties[rows[0][1]].short} +${num(lead)}`}
             {!counted && turnout ? ` · ${t("tip.est")}` : ""}
           </span>
           <span className="rt-bar" aria-hidden="true">

@@ -2,6 +2,7 @@
 // wide margin, then % and +, down to : for a close one, in the console colour nearest its winner's,
 // with its two-letter code written over it. The map is drawn into a hidden canvas one colour per place
 // and read back one character cell at a time, so it fits whatever size the pane is.
+import { leadIn } from "../../engine/ballots.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { regionOf, regionPlaces } from "../../data/regions.ts";
 import type { EntityResult, RunResult, Settings } from "../../engine/types.ts";
@@ -47,8 +48,7 @@ export const BLOCK = (margin: number) => (margin >= 0.2 ? "#" : margin >= 0.1 ? 
 export function lead(e: EntityResult): { j: number; margin: number } {
   let j = -1;
   e.seats.forEach((v, k) => (j < 0 || v > e.seats[j] || (v === e.seats[j] && e.shares[k] > e.shares[j]) ? (j = k) : 0));
-  const sorted = [...e.shares].sort((a, b) => b - a);
-  return { j, margin: ((sorted[0] ?? 0) - (sorted[1] ?? 0)) / 100 };
+  return { j, margin: leadIn(e).margin };
 }
 
 function raster(run: RunResult, cols: number, rows: number, s: Settings, zoom: string | null, aspect: number, hidden = false): Cell[][] {

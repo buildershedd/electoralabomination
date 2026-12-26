@@ -1,4 +1,4 @@
-import type { DistrictResult, EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
+import type { Area, DistrictResult, EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import type { GeoData } from "../engine/geo.ts";
 import { withTickets } from "../engine/tickets.ts";
 import { ENTITIES } from "../data/base.ts";
@@ -24,7 +24,10 @@ export function marginShade(p: PartyDef, margin: number, th: Theme) {
 }
 
 /** A district by its winner and margin; in the average of many runs, by how surely it is won: pale at even odds. */
-export const districtShade = (d: DistrictResult, parties: PartyDef[], th: Theme) => marginShade(parties[d.winner], d.odds === undefined ? d.margin : Math.max(0, d.odds * 2 - 1) * 0.35, th);
+export const districtShade = (d: DistrictResult, parties: PartyDef[], th: Theme) =>
+  marginShade(parties[d.winner], d.area ? (0.35 * d.area.seats[d.winner]) / d.area.members.length : d.odds === undefined ? d.margin : Math.max(0, d.odds * 2 - 1) * 0.35, th);
+/** "3 Dem, 2 GOP": the seats of an area under the single transferable vote */
+export const areaSeats = (a: Area, parties: PartyDef[]) => a.seats.map((n, j) => ({ n, j })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n).map((x) => `${fmt(x.n)} ${parties[x.j].short}`).join(", ");
 
 /** Colour a rolled-up share vector the same way a precinct is coloured. */
 export function shadeShares(s: ArrayLike<number>, parties: PartyDef[], th: Theme): MapItem["fill"] {
@@ -257,12 +260,12 @@ export const moveRect = (r: Rect, m: Move): Rect => [r[0] * m.k + m.tx, r[1] * m
 
 const ax = (v: number) => `${v > 0.05 ? "+" : v < -0.05 ? "−" : ""}${num(Math.abs(v))}`;
 
-export function DistrictTip({ name, seat, dr, parties, pop }: { name: string; /** a real constituency's own name */ seat?: string | null; dr: { winner: number; margin: number; shares: number[]; votes?: number[]; pos?: number[] }; parties: PartyDef[]; pop?: number }) {
+export function DistrictTip({ name, seat, dr, parties, pop }: { name: string; /** a real constituency's own name */ seat?: string | null; dr: { area?: Area; winner: number; margin: number; shares: number[]; votes?: number[]; pos?: number[] }; parties: PartyDef[]; pop?: number }) {
   const th = useTheme();
   return (
     <>
       <b>{seat ?? t("gm.district", { name })}</b>
-      <span>{dr.winner >= 0 ? t("gm.by", { party: parties[dr.winner].short, m: num(dr.margin * 100) }) : t("gm.noWinner")}</span>
+      <span>{dr.area ? t("rb.elects", { list: areaSeats(dr.area, parties) }) : dr.winner >= 0 ? t("gm.by", { party: parties[dr.winner].short, m: num(dr.margin * 100) }) : t("gm.noWinner")}</span>
       {pop !== undefined && <span>{t("gm.people", { n: pop })}</span>}
       {dr.votes && <span>{t("gm.ballots", { n: dr.votes.reduce((a, b) => a + b, 0) })}</span>}
       {dr.pos && (

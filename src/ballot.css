@@ -474,6 +474,15 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .neg-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .neg-go .chip { min-height: 36px; }
 .neg-end { font-weight: 700; }
+/* a race counted round by round (Count.tsx) */
+.count-scroll { overflow-x: auto; }
+.count table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.count :is(th, td) { padding: 6px 0 6px 10px; border-bottom: 1px solid var(--line); text-align: end; white-space: nowrap; font-weight: 400; }
+.count :is(th, td):first-child { padding-inline: 0 8px; text-align: start; }
+.count thead th { font-size: 13px; font-weight: 600; }
+.count .won :is(th, td) { font-weight: 700; }
+.count .out { text-decoration: line-through; }
+.count .spent :is(th, td) { color: var(--ink-2); }
 /* the scenario a thousand times over (Simulate.tsx, SimulateDialog.tsx) */
 .sim-btns { display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .ib-panel.sim { width: min(720px, 100%); box-sizing: border-box; justify-items: stretch; grid-template-columns: minmax(0, 1fr); gap: 14px; }

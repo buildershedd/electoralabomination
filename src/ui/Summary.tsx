@@ -1,4 +1,5 @@
 import { useGovernment } from "./Government.tsx";
+import { ranked } from "../engine/ballots.ts";
 import { shorts } from "../state/government.ts";
 import { useContext, useEffect } from "react";
 import { setThemeSeed } from "../theme/fx.ts";
@@ -146,7 +147,7 @@ export function Headline({ live }: { live?: { title: string; sub: string } } = {
 }
 
 export default function Tally() {
-  const { run, base } = useContext(RunCtx);
+  const { run, base, settings } = useContext(RunCtx);
   const order = ideologicalOrder(run.parties);
   const shown = order.filter((j) => run.totals[j] > 0 || run.votes[j] >= 1);
   // Gallagher least-squares index of disproportionality
@@ -163,7 +164,7 @@ export default function Tally() {
         <thead>
           <tr>
             <th scope="col">{t("tally.party")}</th>
-            <th scope="col">{t("tally.votes")}</th>
+            <th scope="col">{t(ranked(settings) ? "rb.first" : "tally.votes")}</th>
             <th scope="col">{t("tally.seats")}</th>
             <th scope="col">{t("tally.share")}</th>
             {changed > 0 && <th scope="col">{t("tally.swings")}</th>}

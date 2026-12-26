@@ -1,5 +1,6 @@
 /** Election night's strip along the bottom of the page: the score, always in sight, and every place's result
  *  going by. The same results are on the page itself, so screen readers skip the strip. */
+import { leadIn } from "../engine/ballots.ts";
 import { toPageTop } from "./pageScroll.ts";
 import { useContext, useMemo, useState, type CSSProperties } from "react";
 import { fmt, num, t } from "../i18n/core.ts";
@@ -37,10 +38,10 @@ export default function Crawl() {
     return [...kept]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((e) => {
-        const by = e.shares.map((_, j) => j).sort((a, b) => e.shares[b] - e.shares[a]);
+        const { winner, margin } = leadIn(e);
         const seats = e.seats.map((_, j) => j).filter((j) => e.seats[j] > 0).sort((a, b) => e.seats[b] - e.seats[a]).slice(0, 3);
         const marks = president || !seats.length
-          ? by.length > 1 ? [{ j: by[0], text: `${run.parties[by[0]].short} +${num(e.shares[by[0]] - e.shares[by[1]])}` }] : []
+          ? winner >= 0 ? [{ j: winner, text: `${run.parties[winner].short} +${num(margin * 100)}` }] : []
           : seats.map((j) => ({ j, text: `${run.parties[j].short} ${fmt(e.seats[j])}` }));
         return { id: e.id, name: e.name, n: president ? fmt(e.total) : "", marks };
       });

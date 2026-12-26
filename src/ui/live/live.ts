@@ -184,7 +184,7 @@ export function liveRun(run: RunResult, now: NightNow): RunResult {
         })
       : null;
     const state: EntityResult["live"] = called === list.length ? "called" : counting || called ? "counting" : "open";
-    return { ...e, seats, shares, districts, plurality: pl, tiedParties: [], live: state, liveIn: whole.r };
+    return { ...e, race: undefined, seats, shares, districts, plurality: pl, tiedParties: [], live: state, liveIn: whole.r };
   });
   const counted = now.popular.reduce((a, b) => a + b, 0);
   return {

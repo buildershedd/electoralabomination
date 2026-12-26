@@ -57,10 +57,10 @@ import { select } from "../state/store.ts";
 import { canSeeThrough, fadeColor, fadeTo, inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
-import { entityFill, districtShade } from "./GeoMap.tsx";
+import { entityFill, areaSeats, districtShade } from "./GeoMap.tsx";
 import type { EntityResult } from "../engine/types.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
-import { colorOf, fmt, pct } from "./util.ts";
+import { colorOf, fmt, num, pct } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
 import { drawOverlay, textureTile } from "./MapView.tsx";
 import { useMapRef } from "./mapref.tsx";
@@ -1471,6 +1471,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         <>
           <b>{seatName(of, seat[1]) ?? t("sp.districtOf", { n: seat[1] + 1, m: of.districts!.length })}</b>
           <span className="tip-sub">{placeName(of.id, of.name)}</span>
+          {d.area ? <span>{t("rb.elects", { list: areaSeats(d.area, run.parties) })}</span> : settings.ballot && d.winner >= 0 && <span>{t("gm.by", { party: run.parties[d.winner].short, m: num(d.margin * 100) })}</span>}
           {topThree(d.shares, d.votes)}
           {own !== null && comps && <Makeup comp={comps.subarray(own * NCAT, own * NCAT + NCAT)} />}
           {!selected && <span className="tip-hint">{t("gm.clickOpen")}</span>}
@@ -1506,7 +1507,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       return (
         <div className="dtip">
           <b className="dtip-head">{e.id === id ? name : placeName(e.id, e.name)} · {total}</b>
-          <ResultTable shares={e.shares} seats={e.seats} votes={e.counted} parties={run.parties} settings={settings} winner={e.plurality} />
+          <ResultTable shares={e.shares} seats={e.seats} votes={e.counted} parties={run.parties} settings={settings} winner={e.plurality} margin={e.race?.margin} />
         </div>
       );
     const st = settings.expanded ? statusOf(e.id, decadeOf(settings.decade).id) : null;

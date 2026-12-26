@@ -49,8 +49,10 @@ export function sharePosts(seats: number[], posts = POSTS): number[] {
   return out;
 }
 
+/** Sinn Féin has never taken its seats at Westminster */
+const ABSENT = new Set(["uk-sf"]);
 /** "Others" are many small lists, so they never govern */
-const able = (p: PartyDef) => !p.lump;
+export const able = (p: PartyDef) => !p.lump && !ABSENT.has(p.id);
 
 export function formGovernment(parties: PartyDef[], totals: number[], majority: number): Government {
   const none = (failed: number[] = []): Government => ({ kind: "none", lead: -1, members: [], seats: 0, support: [], failed, posts: [] });

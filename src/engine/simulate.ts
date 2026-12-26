@@ -1,4 +1,4 @@
-import type { DistrictResult, EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
+import type { Area, DistrictResult, EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
 import { customPlaces, hasUS, inRegion, isoOf, regionOf as mapRegion } from "../data/regions.ts";
 import { nationBorders } from "./govMap.ts";
 import { huntingtonHill } from "./apportion.ts";
@@ -7,6 +7,7 @@ import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./distr
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
 import { barredIn } from "./ballot.ts";
+import { countRace, countStv, STV_SEATS, viewsOf } from "./ballots.ts";
 import { REDISTRICTING_2021 } from "../data/redistricting.ts";
 import { MAP_LEAN, planGroup } from "./defaults.ts";
 import { countyUnits, type GeoData, type Units } from "./geo.ts";
@@ -320,6 +321,62 @@ interface World {
 type Tier = "list" | "local";
 /** voters mostly choose a list here, rather than a local candidate */
 const listSystem = (s: Settings) => s.system === "pr" || s.system === "mmp" || s.system === "parallel";
+
+/** a map's districts gathered into areas of about `size` neighbours, by splitting it across its longer side again and again */
+const areasOf = new WeakMap<Plan, Map<number, number[][]>>();
+export function areaGroups(n: number, size: number, plan?: Plan): number[][] {
+  const groups = Math.max(1, Math.round(n / size));
+  const all = Array.from({ length: n }, (_, i) => i);
+  if (!plan || plan.n !== n) return Array.from({ length: groups }, (_, g) => all.slice(Math.round((g * n) / groups), Math.round(((g + 1) * n) / groups)));
+  const memo = areasOf.get(plan) ?? areasOf.set(plan, new Map()).get(plan)!;
+  const got = memo.get(size);
+  if (got) return got;
+  const x = new Float64Array(n);
+  const y = new Float64Array(n);
+  const w = new Float64Array(n);
+  for (let k = 0; k < plan.district.length; k++) {
+    const d = plan.district[k];
+    const p = Math.max(1, plan.pop[k]);
+    x[d] += plan.x[k] * p;
+    y[d] += plan.y[k] * p;
+    w[d] += p;
+  }
+  for (let d = 0; d < n; d++) {
+    x[d] /= w[d] || 1;
+    y[d] /= w[d] || 1;
+  }
+  const out: number[][] = [];
+  const cut = (ids: number[], parts: number) => {
+    if (parts <= 1) return void out.push(ids.sort((a, b) => a - b));
+    const span = (v: Float64Array) => Math.max(...ids.map((i) => v[i])) - Math.min(...ids.map((i) => v[i]));
+    const by = span(x) >= span(y) ? x : y;
+    ids.sort((a, b) => by[a] - by[b]);
+    const half = parts >> 1;
+    const at = Math.round((ids.length * half) / parts);
+    cut(ids.slice(0, at), half);
+    cut(ids.slice(at), parts - half);
+  };
+  cut(all, groups);
+  memo.set(size, out);
+  return out;
+}
+/** An area's seats among its districts, for the map: each to the member who did best there against the area. */
+export function seatAreas(list: DistrictResult[], areas: Area[]): DistrictResult[] {
+  const out = list.slice();
+  for (const a of areas) {
+    const free = new Set(a.members);
+    const want = a.seats.slice();
+    const pairs = a.seats.flatMap((n, j) => (n > 0 ? a.members.map((d) => ({ d, j, lead: (list[d].shares[j] ?? 0) / (a.shares[j] || 1) })) : []));
+    pairs.sort((p, q) => q.lead - p.lead || p.d - q.d || p.j - q.j);
+    for (const { d, j } of pairs) {
+      if (!free.has(d) || want[j] <= 0) continue;
+      free.delete(d);
+      want[j]--;
+      out[d] = { ...list[d], winner: j, margin: a.margin, area: a };
+    }
+  }
+  return out;
+}
 
 export class Simulator {
   model: VoteModel;
@@ -1982,7 +2039,7 @@ export class Simulator {
     return this.plans.get(e.id, n, real, group);
   }
 
-  private districts(e: EntityDef, n: number, shares: number[], s: Settings, drawer: "R" | "D" | null, keep: boolean): { list: DistrictResult[]; drawn: boolean; key: string | null; pending: boolean } {
+  private districts(e: EntityDef, n: number, shares: number[], s: Settings, drawer: "R" | "D" | null, keep: boolean): { list: DistrictResult[]; drawn: boolean; key: string | null; pending: boolean; plan?: Plan } {
     const { a, b, sign } = this.axis(shares, s, drawer);
     if (a === b) return { list: Array.from({ length: n }, () => ({ shares: [], winner: a, margin: 1 })), drawn: true, key: null, pending: false };
     // Expanded mode: the automatic map, never a premade bundle. Waiting on those files is what
@@ -2000,12 +2057,12 @@ export class Simulator {
         const counted = raw ? this.countFor(e, raw, shares) : null;
         if (counted && raw) {
           const list = got.units === raw ? this.districtsFromCount(got.plan, counted, ideo, keep) : this.districtsFromRegions(got.plan, got.units, counted, raw, ideo, keep);
-          if (list) return { list: this.stampDistricts(e, shares, s, list), drawn: true, key: got.plan.key, pending: false };
+          if (list) return { list: this.stampDistricts(e, shares, s, list), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
         }
         const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
-        return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
+        return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
       }
-      if (got) return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted, e.id)]), drawn: true, key: got.plan.key, pending: false };
+      if (got) return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted, e.id)]), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
       return modelled();
     }
     const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
@@ -2023,12 +2080,12 @@ export class Simulator {
         if (got.plan.n > 1) {
           const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
           const counted = this.countFor(e, got.units, shares);
-          if (counted) return { list: this.districtsFromCount(got.plan, counted, ideo, keep), drawn: true, key: got.plan.key, pending: false };
+          if (counted) return { list: this.districtsFromCount(got.plan, counted, ideo, keep), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
           const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
-          return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false };
+          return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
         }
         // one district for the whole place: its vote is the statewide vote
-        return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted, e.id)]), drawn: true, key: got.plan.key, pending: false };
+        return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted, e.id)]), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
       }
       return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep, e.id)), drawn: false, key: null, pending: true };
     }
@@ -2197,6 +2254,9 @@ export class Simulator {
     let popSum = 0;
     let pending = 0;
     const threshold = s.threshold;
+    /** how a race with one winner is decided, when it isn't by most votes */
+    const rule = s.ballot ?? null;
+    const views = rule || s.system === "stv" ? viewsOf(s.parties) : null;
 
     // Rough district count to decide whether to keep per-district shares.
     const sizeOf = (e: EntityDef) => (s.chamber === "senate" ? 2 : e.kind === "district" ? 3 : (house[e.id] ?? 0) + (s.chamber === "president" ? 2 : 0));
@@ -2213,7 +2273,7 @@ export class Simulator {
     const athome = !!home && entities.every((e) => home.has(e.id) || (this.edited(e) && this.donorsOf(e.id).every((id) => home.has(id))));
     const countrywide = s.gov === "de" || (!!tplSys?.countrywide && athome);
     /** the list seats of the whole country are shared out together, then each party's go to the places by its votes there */
-    const together = s.chamber === "house" && s.system !== "fptp" && s.system !== "wta" && (s.gov === "de" ? mapRegion(s) === "de" : countrywide && s.system !== "mmp");
+    const together = s.chamber === "house" && s.system !== "fptp" && s.system !== "wta" && s.system !== "stv" && (s.gov === "de" ? mapRegion(s) === "de" : countrywide && s.system !== "mmp");
     const directShare = athome && tplSys?.direct ? tplSys.direct / tplSys.seats : 0.5;
     const listed = countrywide ? national.map((v) => v >= threshold) : null;
     // "Others" are many small parties: none of them reaches a threshold on its own
@@ -2270,8 +2330,11 @@ export class Simulator {
         uncovered = seats.reduce((a, d, j) => a + Math.max(0, d - target[j]), 0);
         seats = target;
       };
+      let race: EntityResult["race"];
+      let gathered: Area[] | null = null;
       const winnerAll = (n: number) => {
-        const w = pluralityIndex(shares, seed);
+        if (rule) race = countRace(rule, shares, views!);
+        const w = race ? race.winner : pluralityIndex(shares, seed);
         if (w >= 0) seats[w] += n;
       };
       const fromDistricts = (n0: number) => {
@@ -2283,22 +2346,52 @@ export class Simulator {
         if (n <= 0) {
           // the whole delegation elected statewide: shown as one statewide district (its seats are counted above)
           const one = this.geo && (this.edited(e) ? this.editedPlan(e, 1) : this.plans?.get(e.id, 1, false, null));
-          districts = [atLarge(shares, keep, count?.counted, e.id)];
+          const whole = atLarge(shares, keep, count?.counted, e.id);
+          districts = [rule ? { ...whole, ...decided(shares) } : whole];
           drawn = !!one;
           pKey = one ? one.plan.key : null;
           return;
         }
-        const r = twoVotes && !this.edited(e) ? this.byLocalVote(e, n, s, drawer, keep) : this.districts(e, n, shares, s, drawer, keep);
-        districts = r.list;
+        const r = twoVotes && !this.edited(e) ? this.byLocalVote(e, n, s, drawer, keep || !!rule) : this.districts(e, n, shares, s, drawer, keep || !!rule);
+        // (a ballot with more on it than one name is counted again from each district's first choices)
+        districts = rule ? r.list.map((d) => (d.shares.length ? { ...d, ...decided(d.shares), shares: keep ? d.shares : [] } : d)) : r.list;
         drawn = r.drawn;
         pKey = r.key;
         if (r.pending) pending++;
-        for (const d of r.list) if (d.winner >= 0) seats[d.winner]++;
+        for (const d of districts) if (d.winner >= 0) seats[d.winner]++;
+      };
+      const decided = (sh: ArrayLike<number>) => {
+        const { winner, margin } = countRace(rule!, sh, views!);
+        return { winner, margin };
+      };
+      /** the place's seats by single transferable vote, in areas of a few seats made of neighbouring districts */
+      const transferable = (n: number) => {
+        if (n <= 0) return;
+        const r = this.districts(e, n, shares, s, drawer, true);
+        drawn = r.drawn;
+        pKey = r.key;
+        if (r.pending) pending++;
+        const area = (members: number[]): Area => {
+          const sum = new Array<number>(P).fill(0);
+          for (const d of members) {
+            const v = r.list[d].votes;
+            const sh = r.list[d].shares.length ? r.list[d].shares : shares;
+            for (let j = 0; j < P; j++) sum[j] += v ? v[j] : sh[j];
+          }
+          const all = sum.reduce((a, b) => a + b, 0) || 1;
+          const c = countStv(sum, members.length, views!);
+          return { members, shares: sum.map((v) => v / all), seats: c.seats, last: c.last, margin: c.margin };
+        };
+        const areas = areaGroups(n, s.stvSeats ?? STV_SEATS, r.plan).map(area);
+        for (const a of areas) a.seats.forEach((v, j) => (seats[j] += v));
+        gathered = areas;
+        districts = seatAreas(r.list, areas).map((d) => (keep ? d : { ...d, shares: [] }));
       };
 
       if (s.chamber === "senate") {
         const n = 2;
         if (s.system === "pr") seats = proportional(lists(shares), n, s.prFormula, bar);
+        else if (s.system === "stv") seats = countStv(shares, n, views!).seats;
         else if (s.system === "parallel") {
           winnerAll(1);
           const l = proportional(lists(shares), 1, s.prFormula, bar);
@@ -2326,6 +2419,7 @@ export class Simulator {
         if (s.system === "pr") seats = proportional(lists(shares), n, s.prFormula, bar);
         else if (s.system === "wta") winnerAll(n);
         else if (s.system === "fptp") fromDistricts(n);
+        else if (s.system === "stv") transferable(n);
         else {
           const nd = (this.deReal(s) && !this.bcur && this.realDistricts!.count(e.id)) || (directShare === 0.5 ? Math.ceil(n / 2) : Math.round(n * directShare));
           fromDistricts(nd);
@@ -2360,6 +2454,8 @@ export class Simulator {
         districts,
         listSeats,
         overhang,
+        ...(gathered ? { areas: gathered } : {}),
+        ...(race ? { race: { winner: race.winner, margin: race.margin } } : {}),
         ...(uncovered ? { uncovered } : {}),
         plurality: tied.length === 1 ? tied[0] : -1,
         tiedParties: tied,

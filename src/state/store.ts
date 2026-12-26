@@ -1,3 +1,4 @@
+import { BALLOT_RULES, STV_SEATS, type BallotRule } from "../engine/ballots.ts";
 import { climateOf, startsFrom } from "./slate.ts";
 import { useSyncExternalStore } from "react";
 import { LEGACY_PLACES, regionOf, setCustomPlaces } from "../data/regions.ts";
@@ -296,6 +297,10 @@ export function sanitize(raw: unknown): Settings | null {
     merged.districtPref = prefPlaces(merged.districtPref);
   }
   if (!Number.isFinite(merged.majorEffect)) merged.majorEffect = 1;
+  if (!BALLOT_RULES.includes(merged.ballot as BallotRule)) delete merged.ballot;
+  const areas = Math.round(Number(merged.stvSeats));
+  if (areas >= 3 && areas <= 9 && areas !== STV_SEATS) merged.stvSeats = areas;
+  else delete merged.stvSeats;
   if (!Number.isFinite(merged.houseSize)) merged.houseSize = 435;
   if (typeof merged.decade !== "string" || !DECADE_IDS.includes(merged.decade as DecadeId) || merged.decade === "2020") merged.decade = undefined;
   merged.advanced = merged.advanced === true ? true : undefined;

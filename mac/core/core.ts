@@ -19,7 +19,7 @@ import { withTickets, emptyTicket, IDENTITY_OPTIONS, HOME_PRES, HOME_VP, MAX_DIV
 import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
 import { LANGS, setLang, setScript as applyScript, lang, textLang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
-import { finding, coalition, ideologicalOrder, chamberName } from "../../src/ui/util.ts";
+import { finding, ideologicalOrder, chamberName } from "../../src/ui/util.ts";
 import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/night.ts";
 import { liveRun, liveClock } from "../../src/ui/live/live.ts";
 import { countyComposition, stateComposition } from "../../src/data/demography.ts";
@@ -30,6 +30,8 @@ import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
 import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces } from "./data.ts";
+import { governmentOf } from "../../src/state/government.ts";
+import { BALLOT_RULES, leadIn, oneWinner, STV_SEATS } from "../../src/engine/ballots.ts";
 import { realSeats, seatCountry } from "../../src/engine/realSeats.ts";
 import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
@@ -76,8 +78,8 @@ const seatName = (e: { id: string; planKey?: string | null } | undefined, i: num
 
 // ── settings actions (the web ballot's, without React) ─────────────────────────
 export const SYSTEMS: Record<Chamber, Settings["system"][]> = {
-  house: ["fptp", "pr", "mmp", "parallel", "wta"],
-  senate: ["fptp", "pr", "mmp", "parallel"],
+  house: ["fptp", "pr", "mmp", "parallel", "stv", "wta"],
+  senate: ["fptp", "pr", "mmp", "parallel", "stv"],
   president: ["wta", "fptp", "pr"],
 };
 function chooseChamber(c: Chamber) {
@@ -226,6 +228,8 @@ function act(a: Act): void {
     case "election": return chooseElection(v === null || v === "" ? null : Number(v));
     case "size": return update({ houseSize: Number(v) });
     case "system": return update({ system: v as Settings["system"] });
+    case "voting": return update({ ballot: v === "one" ? undefined : (v as Settings["ballot"]) });
+    case "stvSeats": return update({ stvSeats: Number(v) });
     case "mene": return update({ splitMeNe: !!v });
     case "formula": return update({ prFormula: v as Settings["prFormula"] });
     case "threshold": return update({ threshold: Number(v) });
@@ -298,9 +302,11 @@ function ballot(): Section[] {
     ], s.chamber === "president" ? tr(dc ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (dc ? 3 : 0) }) : tr("size.note"));
   }
   const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
-  const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
+  const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel" || s.system === "stv")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
   const sys: Control[] = [{ kind: "choice", action: "system", value: s.system, options: SYSTEMS[s.chamber].map((x) => ({ value: x, label: tr(`sys.${s.chamber}.${x}`), desc: tr(`sys.${s.chamber}.${x}.d`) })) }];
   if (s.chamber === "president" && s.system === "wta") sys.push({ kind: "toggle", action: "mene", value: s.splitMeNe, label: tr("sys.mene"), desc: tr("sys.mene.d") });
+  if (s.system === "stv" && s.chamber === "house") sys.push({ kind: "slider", action: "stvSeats", label: tr("rb.seats"), value: s.stvSeats ?? STV_SEATS, min: 3, max: 9, step: 1, display: fmt(s.stvSeats ?? STV_SEATS) });
+  if (oneWinner(s)) sys.push({ kind: "menu", action: "voting", label: tr("rb.q"), value: s.ballot ?? "one", options: ["one", ...BALLOT_RULES].map((x) => ({ value: x, label: tr(`rb.${x}`) })) });
   if (usesList) {
     sys.push({ kind: "segmented", action: "formula", label: tr("sys.formula"), value: s.prFormula, options: [{ value: "dhondt", label: tr("sys.dhondt") }, { value: "sainte-lague", label: tr("sys.sl") }, { value: "hare", label: tr("sys.hare") }] });
     sys.push({ kind: "slider", action: "threshold", label: tr("sys.threshold"), value: s.threshold, min: 0, max: 10, step: 0.5, display: s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : tr("sys.none") });
@@ -366,14 +372,16 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
       });
     } else if (e.plurality >= 0) {
       const order = e.shares.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]);
-      close.push({ place: e.id, name: e.name, label: "", district: null, winner: order[0][1], second: order[1]?.[1] ?? -1, margin: (order[0][0] - (order[1]?.[0] ?? 0)) / 100, votes: lead(e.counted, order[0][1], order[1]?.[1] ?? -1) });
+      const won = leadIn(e);
+      const second = order.find((x) => x[1] !== won.winner)?.[1] ?? -1;
+      close.push({ place: e.id, name: e.name, label: "", district: null, winner: won.winner, second, margin: won.margin, votes: e.race ? null : lead(e.counted, won.winner, second) });
     }
   }
   close.sort((a, b) => a.margin - b.margin);
   return {
     headline: f.title, sub: f.sub, chamber: chamberName(s), chamberId: s.chamber,
     totalSeats: run.totalSeats, majority: run.majority, pending: run.pending,
-    parties, order: ideologicalOrder(run.parties), coalition: coalition(run),
+    parties, order: ideologicalOrder(run.parties), coalition: governmentOf(run).members,
     entities: run.entities.map((e) => ({
       id: e.id, name: e.name, seats: e.seats, total: e.total, shares: e.shares, plurality: e.plurality, tied: e.tiedParties,
       districts: e.districts?.length ?? 0, drawn: e.drawn, live: e.live ?? null, liveIn: e.liveIn ?? null,
@@ -941,9 +949,7 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
     const split = !!ds && ds.length > 1 && ds.some((d) => d.winner !== ds[0].winner);
     let statewide = e.plurality;
     if (split) {
-      let top = -1, tie = false;
-      e.shares.forEach((v, i) => { if (v > top) { top = v; statewide = i; tie = false; } else if (v === top) tie = true; });
-      if (tie) statewide = -1;
+      statewide = leadIn(e).winner;
     }
     if (statewide === j && (e.seats[j] ?? 0) > 0) { if (e.id === "DC") extra.push("DC"); else states++; }
     if (!split || !ds) continue;

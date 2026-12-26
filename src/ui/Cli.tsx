@@ -2,6 +2,7 @@
 // `show` to see every setting, `set <setting> <value>` to change one; parties and tickets have their
 // own commands. Tab completes, the up and down arrows walk back through what was typed. Command words
 // are the same in every language, as on a real command line; what the terminal answers is translated.
+import { BALLOT_RULES, oneWinner, STV_SEATS, type BallotRule } from "../engine/ballots.ts";
 import { useContext, useEffect, useRef, useState } from "react";
 import type { Chamber, PrFormula, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
@@ -41,7 +42,7 @@ interface Row {
 }
 
 const onOff = (v: boolean) => (v ? "on" : "off");
-const SETTINGS = ["decade", "chamber", "size", "system", "mene", "formula", "threshold", "squeeze", "power", "running", "mood", "expanded"] as const;
+const SETTINGS = ["decade", "chamber", "size", "system", "ballot", "areas", "mene", "formula", "threshold", "squeeze", "power", "running", "mood", "expanded"] as const;
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
@@ -57,7 +58,7 @@ const CHAMBERS: Chamber[] = ["house", "senate", "president"];
 
 /** what each setting is called on the ballot (reusing the ballot's own questions) */
 const LABEL: Record<SettingKey, Key> = {
-  decade: "dec.q", chamber: "chamber.q", size: "size.q", system: "sys.q", mene: "sys.mene", formula: "sys.formula", threshold: "sys.threshold",
+  decade: "dec.q", chamber: "chamber.q", size: "size.q", system: "sys.q", ballot: "rb.q", areas: "rb.seats", mene: "sys.mene", formula: "sys.formula", threshold: "sys.threshold",
   squeeze: "base.squeeze", power: "mood.power", running: "mood.run", mood: "tab.mood", expanded: "places.expanded",
 };
 
@@ -68,6 +69,7 @@ function choices(k: SettingKey, s: Settings): string[] {
     case "chamber": return CHAMBERS;
     case "size": return sizePresets(regionOf(s), s.decade, null, s.template).map((p) => String(p.n));
     case "system": return SYSTEMS[s.chamber];
+    case "ballot": return ["one", ...BALLOT_RULES];
     case "formula": return FORMULAS;
     case "power": return ["none", ...s.parties.filter((p) => !s.removed.includes(p.id) && !p.lump).map((p) => p.id.toLowerCase())];
     case "mene":
@@ -87,6 +89,8 @@ function value(k: SettingKey, s: Settings): [string, string] {
     case "chamber": return [s.chamber, t(`chamber.${s.chamber}` as Key)];
     case "size": return [String(s.houseSize), fmt(s.houseSize)];
     case "system": return [s.system, t(`sys.${s.chamber}.${s.system}` as Key)];
+    case "ballot": return [s.ballot ?? "one", t(`rb.${s.ballot ?? "one"}` as Key)];
+    case "areas": return [String(s.stvSeats ?? STV_SEATS), ""];
     case "mene": return [onOff(s.splitMeNe), ""];
     case "formula": return [s.prFormula, t(s.prFormula === "dhondt" ? "sys.dhondt" : s.prFormula === "sainte-lague" ? "sys.sl" : "sys.hare")];
     case "threshold": return [String(s.threshold), s.threshold ? pct(s.threshold, s.threshold % 1 ? 1 : 0) : t("sys.none")];
@@ -241,6 +245,11 @@ export default function Cli({ app = false }: { app?: boolean }) {
           case "chamber": chooseChamber(v as Chamber); break;
           case "size": update({ houseSize: Number(v) }); break;
           case "system": update({ system: v as System }); break;
+          case "ballot": update({ ballot: v === "one" ? undefined : (v as BallotRule) }); break;
+          case "areas":
+            if (!Number.isInteger(num) || num < 3 || num > 9) return [err(t("cli.range", { name: k, lo: 3, hi: 9 }))];
+            update({ stvSeats: num });
+            break;
           case "mene": update({ splitMeNe: v === "on" }); break;
           case "formula": update({ prFormula: v as PrFormula }); break;
           case "expanded": {
@@ -684,6 +693,8 @@ export default function Cli({ app = false }: { app?: boolean }) {
 function applies(k: SettingKey, s: Settings): boolean {
   const list = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
   if (k === "size") return s.chamber !== "senate";
+  if (k === "ballot") return oneWinner(s);
+  if (k === "areas") return s.chamber === "house" && s.system === "stv";
   if (k === "mene") return s.chamber === "president" && s.system === "wta";
   if (k === "formula" || k === "threshold") return list;
   if (k === "running" || k === "mood") return !!s.incumbent;
