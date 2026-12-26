@@ -20,7 +20,7 @@ const landOf = (p: Place) => {
 };
 
 test("every real constituency has its land, in the order the results have them", () => {
-  const counts: Record<string, number> = { uk: 650, de: 299, ca: 343, fr: 558, jp: 289, kr: 254 };
+  const counts: Record<string, number> = { uk: 650, de: 299, ca: 343, fr: 558, au: 150, jp: 289, kr: 254 };
   for (const [c, total] of Object.entries(counts)) {
     const seats = J(`seats-${c}.json`) as Record<string, Place>;
     const table = J(`${c}wk.json`) as { assign: Record<string, number[]> };

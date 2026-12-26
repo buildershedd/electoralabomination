@@ -6,7 +6,7 @@
  * setting (mb/<group>.json, plan key → the plan's bytes as base64; see planGroup).
  * Nothing is drawn in the browser: every map was drawn ahead of time.
  */
-import { CA_PLACES, FR_PLACES, deSeats, ukSeats, type RealSeats, type SeatFile } from "../engine/realSeats.ts";
+import { deSeats, homeOf, ukSeats, type Home, type RealSeats, type SeatFile } from "../engine/realSeats.ts";
 import { readLean, type DistrictLean, type RawLean } from "../engine/pastUnits.ts";
 import { worldBundleOf } from "../data/world.ts";
 import { useSyncExternalStore } from "react";
@@ -791,42 +791,20 @@ export function getRealDE(): typeof dewk {
     });
   return null;
 }
-// ── 4.0 Canada's 343 ridings (public/w/cawk.json) ──
-let cawk: RealSeats | null = null;
-let cawkState: "" | "loading" | "failed" = "";
-/** Canada's ridings by province, loading them the first time they're asked for. */
-export function getRealCA(): typeof cawk {
-  if (cawk || cawkState) return cawk;
-  cawkState = "loading";
-  dataFetch("w/cawk.json")
+// ── 4.0 Canada's ridings, France's constituencies and Australia's divisions (public/w/cawk.json, frwk, auwk) ──
+const homes = new Map<Home, RealSeats | "loading" | "failed">();
+/** One of those countries' constituencies by place, loading them the first time they're asked for. */
+export function getRealHome(c: Home): RealSeats | null {
+  const hit = homes.get(c);
+  if (hit) return typeof hit === "string" ? null : hit;
+  homes.set(c, "loading");
+  dataFetch(`w/${c}wk.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((t: Parameters<typeof deSeats>[0]) => {
-      cawk = deSeats(t);
-      cawkState = "";
+      homes.set(c, deSeats(t));
       emit({ version: snap.version + 1 });
     })
-    .catch(() => {
-      cawkState = "failed";
-    });
-  return null;
-}
-// ── 4.0 France's constituencies (public/w/frwk.json) ──
-let frwk: RealSeats | null = null;
-let frwkState: "" | "loading" | "failed" = "";
-/** France's constituencies by region, loading them the first time they're asked for. */
-export function getRealFR(): typeof frwk {
-  if (frwk || frwkState) return frwk;
-  frwkState = "loading";
-  dataFetch("w/frwk.json")
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((t: Parameters<typeof deSeats>[0]) => {
-      frwk = deSeats(t);
-      frwkState = "";
-      emit({ version: snap.version + 1 });
-    })
-    .catch(() => {
-      frwkState = "failed";
-    });
+    .catch(() => homes.set(c, "failed"));
   return null;
 }
 // ── 3.7.1 Japan's and South Korea's real constituencies (public/w/jpwk.json, krwk.json); each is one place ──
@@ -863,7 +841,7 @@ const UK_PLACES = new Set(["EN", "CW", "SL", "WL", "NI"]);
 // ── 3.8 the real constituencies' outlines (public/w/seats-uk.json, -de, -jp, -kr), for the maps of a whole
 // country (ui/seatLand.ts) ──
 const seatFiles = new Map<string, SeatFile | "loading" | "failed">();
-/** One country's constituency outlines ("uk", "de", "ca", "fr", "jp", "kr"), loading them the first time they're asked for. */
+/** One country's constituency outlines ("uk", "de", "ca", "fr", "au", "jp", "kr"), loading them the first time they're asked for. */
 export function getSeatFile(country: string): SeatFile | null {
   const hit = seatFiles.get(country);
   if (hit) return typeof hit === "string" ? null : hit;
@@ -877,7 +855,7 @@ export function getSeatFile(country: string): SeatFile | null {
     .catch(() => seatFiles.set(country, "failed"));
   return null;
 }
-const realOf = (id: string) => (id.startsWith("DE") ? getRealDE() : UK_PLACES.has(id) ? getRealUK() : CA_PLACES.has(id) ? getRealCA() : FR_PLACES.has(id) ? getRealFR() : null);
+const realOf = (id: string) => (id.startsWith("DE") ? getRealDE() : UK_PLACES.has(id) ? getRealUK() : homeOf(id) ? getRealHome(homeOf(id)!) : null);
 /** the real constituencies of the countries that have them, as the simulator asks for them */
 export const constituencies = {
   count: (id: string) => (single[id] ? (getRealSingle(id)?.count ?? 0) : (realOf(id)?.count.get(id) ?? 0)),

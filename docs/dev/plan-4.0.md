@@ -55,10 +55,10 @@ winner, and the single transferable vote. The count is shown round by round in t
   the proposed order: Canada, France (two rounds), Australia (ranked ballots), India. The last three wait for stage 1.
 - **Canada** (done on the work branch): the 2025 election on all 343 ridings (`tools/gen-ca`).
 - **France** (done on the work branch): 2024 on the 558 constituencies at home and overseas, both rounds
-  (`tools/gen-fr`); the 19 seats abroad and in the collectivities aren't places on the map. Still open: in a real
-  constituency's second round, the "closest races" bars show the first round while the margin is the second's.
-- **Australia** and **India**: waiting for their electoral commissions' sites (`www.aec.gov.au`, `www.eci.gov.in`
-  and the open data portals) to be allowed in the cloud environment.
+  (`tools/gen-fr`); the 19 seats abroad and in the collectivities aren't places on the map.
+- **Australia** (done on the work branch): 2025 on all 150 divisions, ranked ballots, each with the count's final two
+  (`tools/gen-au`).
+- **India**: next.
 
 ## Stage 5: native apps
 

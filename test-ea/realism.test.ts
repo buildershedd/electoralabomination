@@ -184,7 +184,7 @@ test("a preset's candidates come with their sliders, survive a link, and old lin
   assert.ok(Math.abs(two(run(old)) - two(run(past(1932)))) < 1e-6);
 });
 
-test("Britain's, Germany's, Canada's, France's, Japan's and South Korea's constituencies elect who they really did", { skip: !existsSync(pub("w/ukwk.json")) }, async () => {
+test("Britain's, Germany's, Canada's, France's, Australia's, Japan's and South Korea's constituencies elect who they really did", { skip: !existsSync(pub("w/ukwk.json")) }, async () => {
   // the page's own loader, reading the data files from disk
   const g = globalThis as Record<string, unknown>;
   const kept = { fetch: g.fetch, document: g.document, location: g.location };
@@ -211,6 +211,7 @@ test("Britain's, Germany's, Canada's, France's, Japan's and South Korea's consti
         gs.constituencies.count("DE-BY");
         gs.constituencies.count("ON");
         gs.constituencies.count("FRIF");
+        gs.constituencies.count("AUNS");
         for (const id of ["JP", "KR"]) if (places.includes(id)) gs.constituencies.count(id);
         if (!left.length && k > 5) break;
         await wait();
@@ -239,6 +240,10 @@ test("Britain's, Germany's, Canada's, France's, Japan's and South Korea's consti
     const fr = await settle(abroad("fr"));
     assert.equal(fr.totalSeats, 558);
     for (const [p, n] of Object.entries({ "fr-nfp": 176, "fr-ens": 146, "fr-rn": 142, "fr-lr": 65, "fr-oth": 29 })) assert.equal(seats(fr, p), n, p);
+    // Australia's divisions, each one's count to its final two
+    const au = await settle(abroad("au"));
+    assert.equal(au.totalSeats, 150);
+    for (const [p, n] of Object.entries({ "au-alp": 94, "au-coa": 43, "au-grn": 1, "au-oth": 12 })) assert.equal(seats(au, p), n, p);
     // Japan: 289 constituencies, and the lists of eleven blocks (one party's lists ran out of names in 2024, so others got three of its seats)
     const jp = await settle(abroad("jp"));
     assert.equal(jp.totalSeats, 465);

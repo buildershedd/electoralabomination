@@ -4,6 +4,7 @@
 // precinct number is moved onto the precincts that sat inside it. Counties keep their numbers, so
 // county moves and county divergences need nothing. Japan and South Korea follow the same way (toFour).
 import legacy from "../data/biLegacy.ts";
+import australia from "../data/auLegacy.ts";
 import france from "../data/frLegacy.ts";
 import asia from "../data/jpkrLegacy.ts";
 import { decodeAssign, encodeAssign, type Borders } from "./borders.ts";
@@ -189,10 +190,10 @@ export function migrateMap(s: Partial<Settings>): void {
   if (v < 5) toFive(s);
 }
 
-/** Numbering 4 to 5: France's units cut along its constituencies, the pieces added after those there were. */
+/** Numbering 4 to 5: France's and Australia's units cut along their constituencies, the pieces added after those there were. */
 function toFive(s: Partial<Settings>): void {
   let b = s.borders as Borders | undefined;
-  for (const [place, { units, parent }] of Object.entries(france)) {
+  for (const [place, { units, parent }] of Object.entries({ ...france, ...australia })) {
     if (!parent.length) continue;
     const pieces = <T>(rows: Record<string, T>): Record<string, T> => {
       const out = { ...rows };

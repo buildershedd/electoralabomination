@@ -244,6 +244,7 @@ export const CLIMATE: Record<string, Climate> = {
   il: { mood: -15, incumbent: "il-ya", running: true },
   ru: { mood: 5, incumbent: "ru-ur" },
   ca: { mood: -15, incumbent: "ca-lpc", running: true },
+  au: { mood: 5, incumbent: "au-alp", running: true },
   fr: { mood: -45, incumbent: "fr-ens", running: true },
   es26: { mood: -30, incumbent: "es-psoe", running: true },
   weimar: { mood: -90 },

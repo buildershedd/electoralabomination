@@ -1,5 +1,5 @@
 // A country's real constituencies, as their files hold them: which precinct is in which, their names
-// (public/w/ukwk.json, dewk.json, cawk.json, frwk.json, jpwk.json, krwk.json) and their outlines (seats-*.json, tools/gen-seats).
+// (public/w/ukwk.json, dewk.json, cawk.json, frwk.json, auwk.json, jpwk.json, krwk.json) and their outlines (seats-*.json, tools/gen-seats).
 // No loading here: the web's store and the Mac app's both read them.
 
 /** A place's districts are its country's real constituencies. */
@@ -11,8 +11,15 @@ export function realSeats(e: { id: string; planKey?: string | null } | null | un
 export const CA_PLACES: ReadonlySet<string> = new Set(["AB", "BC", "MB", "NB", "NL", "NS", "NT", "ON", "PE", "QC", "SK"]);
 /** France's places, its regions at home and overseas */
 export const FR_PLACES: ReadonlySet<string> = new Set("IF CV BF NO HF GE PL BR NA OC AR PA CO GF MQ GP RE YT".split(" ").map((r) => `FR${r}`));
+/** Australia's states and territories */
+export const AU_PLACES: ReadonlySet<string> = new Set(["AUNS", "AUVI", "AUQL", "AUSA", "AUWA", "AUTS", "AUNT", "AUAC"]);
+/** the countries whose real constituencies divide them up place by place: their places and how many there are on the map */
+export const HOMES = { ca: { places: CA_PLACES, seats: 343 }, fr: { places: FR_PLACES, seats: 558 }, au: { places: AU_PLACES, seats: 150 } } as const;
+export type Home = keyof typeof HOMES;
+/** the one of those a place is in */
+export const homeOf = (id: string): Home | null => (CA_PLACES.has(id) ? "ca" : FR_PLACES.has(id) ? "fr" : AU_PLACES.has(id) ? "au" : null);
 /** which country's files a place is in */
-export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : CA_PLACES.has(id) ? "ca" : FR_PLACES.has(id) ? "fr" : "uk");
+export const seatCountry = (id: string) => (id === "JP" ? "jp" : id === "KR" ? "kr" : id.startsWith("DE") ? "de" : (homeOf(id) ?? "uk"));
 
 // `nation`: numbered across the nation (England with Cornwall, Scotland, Wales, Northern Ireland; Germany);
 // `assign`: numbered 0… within the place; `count`: how many a place (England: with Cornwall) holds
@@ -42,7 +49,7 @@ export function ukSeats(t: { names: Record<string, string[]>; assign: Record<str
   count.set("EN", new Set([...(t.assign.EN ?? []), ...(t.assign.CW ?? [])]).size);
   return { count, assign, nation, names };
 }
-/** Germany's constituencies by state, or Canada's ridings or France's constituencies by province or region */
+/** Germany's constituencies by state, or Canada's ridings, France's constituencies or Australia's divisions by province, region or state */
 export function deSeats(t: { names: string[]; assign: Record<string, number[]> }): RealSeats {
   const count = new Map<string, number>();
   const assign = new Map<string, number[]>();

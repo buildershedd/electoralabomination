@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: Australia (2025) done
+
+- All 150 divisions with first preferences and the final two, from the AEC's preference reports (`tools/gen-au`, `tools/results/australia.py`; the site's "current-data" CSVs are pre-election estimates, don't use them). ALP 94, Coalition 43, Greens 1, others 12, as in 2025.
+- `tools/gen-cut` now does the unit cutting for France and Australia; `HOMES` in `engine/realSeats.ts` lists the countries whose places hold their own constituencies (Canada, France, Australia).
+- A real constituency's final count is `DistrictResult.final`; the closest races show it.
+- Australia's and Canada's and France's data aren't published yet (`tools/publish-data.mjs`). India is next.
+
 ## 2026-12-26 — Claude: France done; Australia and India next
 
 - The owner asked Claude to carry on through the plan **up to the native apps and stop there**, and not to merge into `main` until they say so.

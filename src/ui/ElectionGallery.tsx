@@ -31,6 +31,7 @@ const FOREIGN: Record<string, { year: number; iso: string; region?: Region; winn
   kr: { year: 2024, iso: "KOR", winner: "kr-dpk" },
   il: { year: 2022, iso: "ISR", winner: "il-likud" },
   ru: { year: 2021, iso: "RUS", winner: "ru-ur" },
+  au: { year: 2025, iso: "AUS", winner: "au-alp" },
   fr: { year: 2024, iso: "FRA", winner: "fr-nfp" },
   ca: { year: 2025, iso: "CAN", winner: "ca-lpc" },
   es26: { year: 2026, iso: "ESP", winner: "es-pp" },

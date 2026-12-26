@@ -165,7 +165,7 @@ export function closestRaces(run: RunResult, settings: Settings): Race[] {
       e.areas.forEach((a, i) => a.last >= 0 && races.push({ id: e.id, name: e.name, label: e.areas!.length > 1 ? t("rb.area", { n: i + 1, m: e.areas!.length }) : t("sp.statewide"), m: a.margin, w: a.last, v: null, n: a.members.length, shares: a.shares }));
     } else if (e.districts) {
       const n = e.districts.length;
-      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: ranked(settings) ? null : lead(d.votes, d.shares, d.winner), n: 1, shares: d.shares.length ? d.shares : e.shares.map((x) => x / 100) }));
+      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: ranked(settings) ? null : lead(d.votes, d.shares, d.winner), n: 1, shares: d.final ?? (d.shares.length ? d.shares : e.shares.map((x) => x / 100)) }));
     } else if (e.total > 0) {
       const { winner, margin } = leadIn(e);
       if (winner >= 0) races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: margin, w: winner, v: e.race ? null : lead(e.counted, e.shares, winner), n: e.total, shares: e.shares.map((x) => x / 100) });
@@ -338,6 +338,8 @@ export default function StatePanel() {
   const made =
     stats?.real === "uk" || stats?.real === "de"
       ? `${t(stats.real === "uk" ? "gov.ukReal" : "gov.deReal")}.`
+      : stats?.real === "au"
+        ? `${t("sp.auReal")}.`
       : stats?.real === "fr"
         ? `${t("sp.frReal")}.`
       : stats?.real === "ca"

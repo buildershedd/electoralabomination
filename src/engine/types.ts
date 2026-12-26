@@ -201,6 +201,8 @@ export interface DistrictResult {
   winner: number;
   /** winner minus runner-up, fraction */
   margin: number;
+  /** a real constituency's second round or final count, by party, where `shares` is the first */
+  final?: number[];
   /** the district's own ideology position [economic, diplomatic, cultural] */
   pos?: Vec3;
   /** in the average of many runs (odds.ts): how many of them its winner won, 0 to 1 */

@@ -30,7 +30,7 @@ export interface PartyTemplate {
     prFormula?: PrFormula;
     seats: number;
     /** how the ballot is marked, where it isn't one vote */
-    ballot?: "tworound";
+    ballot?: "tworound" | "rank";
     /** how many of the seats are constituencies', where there are lists too */
     direct?: number;
     /** lists share out the whole country's vote, not each place's */
@@ -180,6 +180,20 @@ export const TEMPLATES: PartyTemplate[] = [
       P("fr-lr", "The Republicans and the right", "LR", "#1f7ae0", [1.75, 0.25, 1.5], [3, 2, 2], { plural: "the Republicans" }),
       P("fr-rec", "Reconquête", "REC", "#4a3020", [1.5, 2.9, 3], [2, 3, 3], { colorDark: "#b8957a" }),
       others("fr"),
+    ],
+  },
+  {
+    id: "au",
+    heirs: { D: "au-alp", R: "au-coa" },
+    iso: "AUS",
+    // the House's 150 divisions, on ranked ballots counted until one candidate has most
+    sys: { system: "fptp", seats: 150, threshold: 0, ballot: "rank" },
+    parties: [
+      P("au-alp", "Labor", "ALP", "#e13940", [-1, -0.75, -0.75], [3, 2, 2], { plural: "Labor" }),
+      P("au-coa", "Liberal–National Coalition", "L/NP", "#1c4f9c", [1.5, 0.75, 1], [3, 2.5, 2], { colorDark: "#5b8ad6", plural: "the Coalition" }),
+      P("au-grn", "Greens", "GRN", "#10a14b", [-1.75, -2, -2.75], [2, 2.5, 3], { plural: "the Greens" }),
+      P("au-on", "One Nation", "ON", "#f36c21", [0, 2.75, 2.75], [2, 3, 3]),
+      others("au"),
     ],
   },
   {
@@ -334,6 +348,13 @@ export const TEMPLATE_LEADERS: Record<string, Record<string, string>> = {
     "fr-rn": "Jordan Bardella",
     "fr-lr": "Laurent Wauquiez",
     "fr-rec": "Éric Zemmour",
+  },
+  // 3 May 2025
+  au: {
+    "au-alp": "Anthony Albanese",
+    "au-coa": "Peter Dutton",
+    "au-grn": "Adam Bandt",
+    "au-on": "Pauline Hanson",
   },
   // July 1932. The DDP had become the German State Party; Hermann Dietrich chaired it.
   weimar: {
