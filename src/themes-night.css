@@ -1,6 +1,7 @@
-/* Election Night, drawn from the app's logo: its deep violet ground, its arch from blue through violet to red, and its
-   white bold italic. The page itself is Neo (ui/Neo.tsx, layouts.css); here is what the parts look like, in
-   Neo or in any other layout. Party colours come from tvColor and the shading from archShade (theme/themes.ts,
+/* Election Night: a news channel's election coverage in the colours of the app's logo, its deep violet, its sweep from blue
+   through violet to red, and its white bold italic. The page itself is Neo (ui/Neo.tsx, layouts.css); here is what the
+   parts look like, in Neo or in any other layout, and then the show: the lights, the call, the wall and the ticker.
+   What moves for ever is a transform or an opacity; "Lighter effects" (.calm) and reduced motion stop it. Party colours come from tvColor and the shading from archShade (theme/themes.ts,
    ui/GeoMap.tsx). */
 :root[data-theme="night"] { --head-weight: 700; --cond: 100%; --n-raised: #2d0f55; --n-edge: #45266f; --k-card-r: 10px; background: #170033; }
 :root[data-theme="night"] body { background: #170033; }
@@ -83,6 +84,93 @@
 :root[data-theme="night"] .ea-chrome button:hover { background: #40207a; }
 :root[data-theme="night"] .ea-chrome .ea-close:hover { background: #e10600; }
 :root[data-theme="night"] .pf-group { border-color: var(--n-edge); }
+
+/* ---------- the show ---------- */
+:root[data-theme="night"] { --n-sweep: linear-gradient(90deg, #2f46ff, #9a2ad4 48%, #e10600); }
+/* the studio: beams of the logo's colours crossing behind the page */
+:root[data-theme="night"] .neo { position: relative; isolation: isolate; overflow-x: clip; }
+:root[data-theme="night"] .neo::before, :root[data-theme="night"] .neo::after { content: ""; position: fixed; z-index: -1; top: -30vh; width: 70vw; height: 170vh; pointer-events: none; will-change: transform; }
+:root[data-theme="night"] .neo::before { left: -12vw; background: linear-gradient(100deg, transparent 12%, rgba(47, 70, 255, 0.5) 34%, rgba(47, 70, 255, 0.08) 35%, transparent 52%, rgba(122, 61, 242, 0.32) 66%, transparent 67%); animation: n-beam-l 17s ease-in-out infinite alternate; }
+:root[data-theme="night"] .neo::after { right: -12vw; background: linear-gradient(80deg, transparent 32%, rgba(208, 32, 126, 0.3) 33%, transparent 48%, rgba(225, 6, 0, 0.08) 65%, rgba(225, 6, 0, 0.42) 66%, transparent 88%); animation: n-beam-r 21s ease-in-out infinite alternate; }
+@keyframes n-beam-l { from { transform: translateX(-9%) skewX(-5deg); } to { transform: translateX(13%) skewX(5deg); } }
+@keyframes n-beam-r { from { transform: translateX(9%) skewX(5deg); } to { transform: translateX(-13%) skewX(-5deg); } }
+
+/* head to head: slabs cut on the slant, in from the wings */
+:root[data-theme="night"] .neo-board { gap: 0 !important; }
+:root[data-theme="night"] .neo .neo-side { min-height: 138px; border-radius: 0 !important; background: linear-gradient(100deg, color-mix(in srgb, var(--party) 74%, #0b0020), var(--party) 50%, color-mix(in srgb, var(--party) 80%, #fff)) !important; animation: n-in-l 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+:root[data-theme="night"] .neo .neo-side.r { background: linear-gradient(260deg, color-mix(in srgb, var(--party) 74%, #0b0020), var(--party) 50%, color-mix(in srgb, var(--party) 80%, #fff)) !important; animation-name: n-in-r; }
+:root[data-theme="night"] .lay-neo:not(.small) .neo-side.l { padding-right: 58px !important; clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%); }
+:root[data-theme="night"] .lay-neo:not(.small) .neo-side.r { padding-left: 58px !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 42px 100%); }
+:root[data-theme="night"] .neo-side strong { text-shadow: 0 4px 0 rgba(11, 0, 32, 0.32); }
+/* the winner's slab: a light runs across it now and then */
+:root[data-theme="night"] .neo-side.won::after { content: ""; position: absolute; inset: 0 auto 0 -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent); animation: n-shine 5.5s ease-in-out 1s infinite; pointer-events: none; }
+:root[data-theme="night"] .neo-who em { background: #fff; color: #170033; animation: n-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+@keyframes n-in-l { from { transform: translateX(-60%); opacity: 0; } }
+@keyframes n-in-r { from { transform: translateX(60%); opacity: 0; } }
+@keyframes n-pop { from { transform: scale(0.6); opacity: 0; } }
+@keyframes n-shine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(520%) skewX(-18deg); } }
+
+/* the call: a white plate that snaps open over the slabs, with the sweep along its foot */
+:root[data-theme="night"] .neo .neo-call { position: relative; z-index: 2; overflow: hidden; margin: -4px -26px; padding: 12px 52px 18px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: 0 16px 40px -14px rgba(5, 0, 20, 0.9); clip-path: polygon(42px 0, calc(100% - 42px) 0, 100% 100%, 0 100%); animation: n-call 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+:root[data-theme="night"] .neo-call h2, :root[data-theme="night"] .neo .neo-call p b { color: #170033 !important; }
+:root[data-theme="night"] .neo .neo-call p { color: #4a2f70 !important; }
+:root[data-theme="night"] .neo-call::before { content: ""; position: absolute; inset: auto 0 0; height: 8px; background: var(--n-sweep); }
+:root[data-theme="night"] .neo-call::after { content: ""; position: absolute; inset: auto auto 0 0; width: 26%; height: 8px; background: linear-gradient(90deg, transparent, #fff, transparent); animation: n-run 3.2s linear infinite; }
+@keyframes n-call { from { clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%); } }
+@keyframes n-run { from { transform: translateX(-100%); } to { transform: translateX(480%); } }
+
+/* the bar opens from the line to both ends */
+:root[data-theme="night"] .neo .neo-bar { height: 58px; border-radius: 0; background: #2d0f55; box-shadow: 0 0 0 3px #fff, 0 16px 44px -10px rgba(122, 61, 242, 0.9); animation: n-fill 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+:root[data-theme="night"] .neo-bar span { background-image: linear-gradient(rgba(255, 255, 255, 0.24), transparent 46%, rgba(11, 0, 32, 0.2)) !important; }
+:root[data-theme="night"] .neo-line { background: #fff; box-shadow: 0 0 0 2px #170033, 0 0 22px 4px #fff; }
+:root[data-theme="night"] .neo-line b { background: #fff; color: #170033; }
+@keyframes n-fill { from { clip-path: inset(-60px 50%); } to { clip-path: inset(-60px); } }
+
+/* the wall: a screen in a lit frame */
+:root[data-theme="night"] .neo .mapview:not(.wv-full) { border: 3px solid transparent; border-radius: 0; background: linear-gradient(#1c0a3d, #1c0a3d) padding-box, linear-gradient(120deg, #2f46ff, #9a2ad4 50%, #e10600) border-box; box-shadow: 0 26px 70px -24px rgba(122, 61, 242, 0.95); }
+:root[data-theme="night"] .neo .night-btn { min-height: 54px; border-radius: 4px; background: var(--n-sweep) !important; color: #fff !important; font-size: 18px; }
+:root[data-theme="night"] .neo .night-btn:hover { filter: brightness(1.2); }
+:root[data-theme="night"] .neo .night-dot { background: #fff; }
+/* key race cards, one after another */
+:root[data-theme="night"] .neo-races li { animation: n-in-r 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.35s + var(--i) * 0.07s) both; }
+:root[data-theme="night"] .neo .neo-races button { border: 0; border-radius: 4px; background: linear-gradient(100deg, rgba(64, 32, 122, 0.94), rgba(33, 10, 69, 0.94)); }
+:root[data-theme="night"] .neo .neo-races button:hover { background: #40207a; }
+:root[data-theme="night"] .neo .nr-by { top: 0 !important; inset-inline-end: 0 !important; padding: 5px 12px 6px 20px; border-radius: 0 4px 0 0; background: var(--party); color: var(--on); clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%); }
+:root[data-theme="night"] .neo .nr-bar { background: rgba(255, 255, 255, 0.14); }
+
+/* the ticker */
+.crawl { display: none; }
+@media (min-width: 860px) {
+  :root[data-theme="night"] body:has(.crawl) { padding-bottom: 50px; }
+  :root[data-theme="night"] .crawl { position: fixed; z-index: 15; inset: auto 0 0; display: flex; align-items: stretch; height: 50px; box-sizing: border-box; border-top: 4px solid; border-image: var(--n-sweep) 1; background: #0f0024; color: #fff; font: 600 16px/1 var(--font); white-space: nowrap; }
+}
+.cr-score { position: relative; z-index: 1; display: flex; flex: none; box-shadow: 16px 0 18px -6px #0f0024; }
+.cr-score > span { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+.cr-score .cr-name { padding-inline: 18px; background: #fff; color: #170033; font: italic 700 18px/1 var(--font-head); }
+.cr-score .cr-side { background: color-mix(in srgb, var(--party) 74%, #0f0024); }
+.cr-score .cr-side.won { background: var(--party); }
+.cr-score .cr-side b { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cr-score .cr-goal { background: #2d0f55; }
+.cr-window { flex: 1; min-width: 0; overflow: hidden; }
+.cr-belt { display: flex; width: max-content; height: 100%; animation: cr-run var(--dur) linear infinite; }
+.cr-window:is(:hover, :focus-within) .cr-belt { animation-play-state: paused; }
+.crawl.still .cr-window { overflow-x: auto; scrollbar-width: none; }
+.crawl.still .cr-belt { animation: none; }
+@keyframes cr-run { to { transform: translateX(-50%); } }
+.cr-row { display: flex; align-items: stretch; }
+.cr-row button { display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cr-row button:hover { background: #40207a; }
+.cr-row i { color: #c6b3de; font-style: normal; }
+.cr-row em { padding: 5px 9px 6px; border-radius: 3px; background: color-mix(in srgb, var(--party) 80%, #0f0024); font-style: normal; }
+.cr-stop { flex: none; padding: 0 16px; border: 0; background: #2d0f55; color: #fff; font: 600 14px/1 var(--font); cursor: pointer; }
+.cr-stop:hover { background: #40207a; }
+
+:root[data-theme="night"] .neo.calm :is(.neo-side.won, .neo-call)::after, :root[data-theme="night"] .neo.calm::before, :root[data-theme="night"] .neo.calm::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="night"] :is(.neo, .neo-side, .neo-call)::before, :root[data-theme="night"] :is(.neo, .neo-side, .neo-call)::after, :root[data-theme="night"] .neo :is(.neo-side, .neo-call, .neo-bar, .neo-who em, .neo-races li) { animation: none !important; }
+  .cr-belt { animation: none; }
+  .cr-window { overflow-x: auto; }
+}
 
 /* the main menu: the logo as large as the screen, the chosen map where its word is */
 .main-menu.mm-l-show { padding: 0; background: #170033; overflow-x: hidden; }

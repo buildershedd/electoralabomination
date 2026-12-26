@@ -146,10 +146,10 @@
   }
 }
 
-/* Neo (ui/Neo.tsx): the result as the logo's arch, the headline and the map under it. --w is the arch's width; the
-   map's box is the half-disc inside it, and --map-top and --map-side tell the map which part of that to frame in. */
+/* Neo (ui/Neo.tsx): a news channel's results screen. The two leading sides head to head with the call between them, the
+   bar of places under them, then the wall: the map, with the closest races beside it. */
 :root[data-layout="neo"][data-theme][data-mode][data-family] .lay-neo {
-  overflow-x: clip;
+  & .neo { min-height: 100dvh; }
   & .neo-head { position: relative; z-index: 20; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 22px; padding: 12px var(--pad) 8px; }
   & .neo-head h1 { font-size: 19px; white-space: nowrap; }
   & .neo-acts { display: flex; gap: 8px; }
@@ -165,51 +165,69 @@
   & .ballot.only .contest { margin: 0; padding: 0 0 8px; border: 0; background: none; box-shadow: none; }
   & .ballot.only .contest-head { float: none; display: block; width: auto; margin: 0; padding: 10px 14px 4px; border: 0; background: none; color: var(--ink); }
 
-  /* as wide as the page, or as the screen is tall: the whole arch is in sight */
-  & .neo-stage { --neo-in: calc(var(--w) * 0.885); position: relative; box-sizing: border-box; width: min(100% - 2 * var(--pad), max(720px, (100dvh - 150px) * 1.93)); margin: 4px auto 0; }
-  & .neo-arch { display: block; }
-  & .neo-arch .go { cursor: pointer; }
-  & .neo-arch .go:hover > path { opacity: 0.82; }
-  & .neo-arch text { font-family: var(--font); pointer-events: none; }
-  & .neo-id { font-size: 15px; font-weight: 700; }
-  & .neo-n { font-size: 13px; font-weight: 500; }
-  & .neo-maj { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
-  & .neo-score { position: absolute; top: calc(var(--w) * 0.012); max-width: calc(var(--w) * 0.26); display: grid; gap: calc(var(--w) * 0.008); }
-  & .neo-score { direction: ltr; }
-  & .neo-score.l { left: 0; text-align: left; }
-  & .neo-score.r { right: 0; text-align: right; justify-items: end; }
-  & .neo-score span { font: 650 clamp(15px, calc(var(--w) * 0.0145), 24px)/1.2 var(--font); text-wrap: balance; }
-  & .neo-score b { font-family: var(--font-head); font-size: calc(var(--w) * 0.1 * var(--fit, 1)); font-stretch: var(--cond); font-weight: var(--head-weight); line-height: 0.92; letter-spacing: -0.035em; font-variant-numeric: lining-nums; }
-  & .neo-score small { color: var(--ink-2); font-size: clamp(13px, calc(var(--w) * 0.0115), 18px); }
-  & .neo-say { position: absolute; z-index: 3; top: calc(var(--w) * 0.0575 + 38px); left: 50%; width: calc(var(--w) * 0.35); transform: translateX(-50%); text-align: center; pointer-events: none; }
-  & .neo-say h2 { margin: 0; font-size: clamp(20px, calc(var(--w) * 0.0272), 52px); font-weight: var(--head-weight); line-height: 1.08; text-wrap: balance; font-variant-numeric: lining-nums; }
-  & .neo-say p { margin: 8px 0 0; color: var(--ink-2); font-size: clamp(14px, calc(var(--w) * 0.0108), 18px); line-height: 1.35; text-wrap: balance; }
-  & .neo-say p b { color: var(--ink); }
-  & .neo-do { position: relative; z-index: 4; }
-  & .neo-stage .extras-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 12px; margin: 14px 0 0; padding: 0; border: 0; background: none; box-shadow: none; }
-  & .neo-stage .extras-row > * { flex: none; }
+  & .neo-stage { position: relative; margin: 6px var(--pad) 0; }
+  & .neo-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr) minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  & .neo-side { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; min-height: 118px; box-sizing: border-box; padding: 12px 20px; border-radius: min(var(--k-card-r, 4px), 14px); background: color-mix(in srgb, var(--party) 90%, #000); color: var(--on); }
+  & .neo-side.r { grid-template-columns: auto minmax(0, 1fr) auto; direction: rtl; }
+  & .neo-side.r > * { direction: ltr; }
+  & .neo-side.r .neo-who { text-align: right; justify-items: end; }
+  & .neo-face { display: grid; place-items: center; }
+  & .neo-face .avatar { border: 3px solid #fff; border-radius: 50%; box-sizing: border-box; font-weight: 700; }
+  /* a party's symbol in its own colour would vanish into its slab: it stands on white */
+  & .neo-face:not(:has(.avatar)) { width: 78px; height: 78px; border-radius: 50%; background: #fff; }
+  & .neo-face > :not(.avatar) { width: 52px; height: 52px; margin: 0; font-size: 52px; }
+  & .neo-who { display: grid; justify-items: start; gap: 3px; min-width: 0; }
+  & .neo-who b { font: 700 clamp(17px, 1.35vw, 26px)/1.12 var(--font); text-wrap: balance; }
+  & .neo-who small { font-size: clamp(13px, 1vw, 16px); color: inherit; }
+  & .neo-who em { padding: 3px 9px 4px; border-radius: 4px; background: #fff; color: #000; font: 700 14px/1.2 var(--font); }
+  & .neo-side strong { font-family: var(--font-head); font-size: calc(clamp(52px, 5.8vw, 116px) * var(--fit, 1)); font-stretch: var(--cond); font-weight: var(--head-weight); line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
+  & .neo-call { display: grid; align-content: center; gap: 6px; padding: 10px 18px; border: 1px solid var(--line); border-radius: min(var(--k-card-r, 4px), 14px); background: var(--panel); text-align: center; }
+  & .neo-call h2 { margin: 0; color: var(--ink); font-size: clamp(20px, 2vw, 38px); font-weight: var(--head-weight); line-height: 1.08; text-wrap: balance; font-variant-numeric: lining-nums; }
+  & .neo-call p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.35; text-wrap: balance; }
+  & .neo-call p b { color: var(--ink); }
 
-  /* the map: in the half-disc, fading out under the headline */
-  & :is(.mapsec, .map-col) { display: contents; }
-  & .neo-stage .mapview:not(.wv-full) { position: absolute; z-index: 1; left: calc((var(--w) - var(--neo-in)) / 2 + 2px); top: calc(14px + var(--w) / 2 - var(--neo-in) / 2 + 2px); width: calc(var(--neo-in) - 4px); height: calc(var(--neo-in) / 2 - 2px); min-height: 0 !important; max-height: none; margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; aspect-ratio: auto; --map-top: 0.3; --map-side: 0.11; pointer-events: none; clip-path: none; filter: none; }
-  & .neo-stage.open .mapview:not(.wv-full) { --map-end: 0.34; }
-  & .neo-stage .mapview:not(.wv-full) > canvas { border-radius: calc(var(--neo-in) / 2) calc(var(--neo-in) / 2) 0 0; -webkit-mask-image: linear-gradient(transparent 21%, #000 34%); mask-image: linear-gradient(transparent 21%, #000 34%); pointer-events: auto; }
-  & .neo-stage .mapview:not(.wv-full) > canvas + canvas { pointer-events: none !important; }
-  & .neo-stage .mapview:not(.wv-full)::before, & .neo-stage .mapview:not(.wv-full)::after { content: none; }
-  & .neo-stage .map-ctl { position: absolute; right: 5%; bottom: 14px; left: auto; top: auto; pointer-events: auto; }
-  & .neo-stage .map-note { left: 50%; right: auto; bottom: 12px; top: auto; transform: translateX(-50%); }
-  & .neo-stage .map-tools { position: relative; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: 12px 0 0; }
-  & .neo-stage .map-key { margin: 8px 0 0; text-align: center; }
-  & .neo-stage .mystery-veil { position: absolute; z-index: 3; left: 22%; right: 22%; top: 38%; }
-  /* the closest races run along under it; an open place's panel stands at the side, over the page */
-  & .neo-stage .statepanel { margin-top: 26px; max-height: none; }
-  & .neo-stage:not(.open) .closest ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
-  & .neo-stage.open .statepanel { position: fixed; z-index: 40; inset: calc(12px + var(--ea-chrome-h, 0px)) 12px 12px auto; box-sizing: border-box; width: min(440px, calc(100vw - 24px)); margin: 0; padding: 16px 18px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: min(var(--k-card-r, 10px), 16px); background: var(--panel); box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.6); animation: neo-in 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
-  & .lay-main { width: min(100%, max(720px + 2 * var(--pad), (100dvh - 176px) * 1.93 + 2 * var(--pad))); box-sizing: border-box; }
-  &:not(.small) .lay-main { padding-top: 34px; }
-  &:not(.small) .chamber { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; gap: 24px 48px; }
+  & .neo-race { position: relative; margin: 34px 0 0; }
+  & .neo-bar { display: flex; gap: 2px; height: 50px; overflow: hidden; border-radius: min(var(--k-card-r, 3px), 8px); background: var(--tile-empty); }
+  & .neo-bar.fine { gap: 0; }
+  & .neo-bar span { display: grid; place-content: center; justify-items: center; flex: 0 1 0; min-width: 0; overflow: hidden; }
+  & .neo-bar .go { cursor: pointer; }
+  & .neo-bar .go:hover { filter: brightness(1.18); }
+  & .neo-bar b { font: 700 14px/1.1 var(--font); }
+  & .neo-bar i { font: 500 12px/1.15 var(--font); }
+  & .neo-line { position: absolute; z-index: 2; top: -8px; bottom: -6px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
+  & .neo-line b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 2px 9px 3px; border-radius: 4px; background: var(--ink); color: var(--bg); font: 700 14px/1.2 var(--font); white-space: nowrap; }
+  & .neo-rest { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+  & .neo-rest span { padding: 4px 10px; border-radius: 4px; background: color-mix(in srgb, var(--party) 90%, #000); color: var(--on); font: 600 14px/1.3 var(--font); }
 
-  /* a phone: the score and the headline in the arch, the map a map again under it */
+  & .neo-wall { display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 420px); grid-template-rows: auto minmax(0, 1fr); gap: 14px 16px; align-items: start; margin-top: 16px; }
+  & .neo-wall > .mapsec { display: contents; }
+  & .neo-wall .map-col { grid-column: 1; grid-row: 1 / span 2; display: flex; flex-direction: column; min-width: 0; }
+  & .neo-wall .mapview { order: -1; margin: 0; }
+  & .neo-wall .map-tools { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 10px 0 0; }
+  & .neo-wall > .mystery-veil { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  & .neo-aside { grid-column: 2; grid-row: 1; display: grid; gap: 14px; }
+  & .neo-stage:not(.open) .statepanel { display: none; }
+  & .neo-stage.open .statepanel { grid-column: 2; grid-row: 2; box-sizing: border-box; max-height: max(420px, calc(100dvh - 120px)); margin: 0; padding: 14px 16px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: min(var(--k-card-r, 4px), 14px); background: var(--panel); }
+  & .neo-do .extras-row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  & .neo-stage.open .neo-do { display: none; }
+  & .neo-do .night-entry { grid-column: 1 / -1; }
+  & .neo-do :is(.night-btn, .live-btn, .ib-btn) { width: 100%; justify-content: center; text-align: center; }
+  & .neo-races h3 { margin: 0 0 8px; font-size: 20px; }
+  & .neo-races ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin: 0; padding: 0; list-style: none; }
+  & .neo-races button { position: relative; display: grid; gap: 3px; width: 100%; padding: 8px 12px 9px; border: 1px solid var(--line); border-radius: min(var(--k-card-r, 4px), 12px); background: var(--panel); color: var(--ink); font: 400 14px/1.3 var(--font); text-align: start; }
+  & .neo-races button:hover { background: var(--hover); }
+  & .nr-top { display: flex; min-height: 24px; padding-inline-end: 92px; }
+  & .nr-top b { font-size: 15.5px; }
+  & .nr-top i { display: none; }
+  & .nr-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 50px; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  & .nr-row > :last-child { text-align: end; }
+  & .nr-bar { height: 9px; background: var(--tile-empty); }
+  & .nr-bar i { display: block; height: 100%; background: var(--party); }
+  & .nr-by { position: absolute; top: 8px; inset-inline-end: 12px; font-weight: 700; }
+  & .nr-by small { display: none; }
+  & .lay-main { padding-top: 34px; }
+  &:not(.small) .lay-main { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+
   &.small {
     & .neo-head { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 14px 6px; }
     & .neo-head h1 { font-size: 17px; }
@@ -219,40 +237,31 @@
     & .neo-chips button { flex: none; min-height: 42px; }
     & .neo-pop, & .neo-pop.wide { position: fixed; inset: auto 0 0; top: auto; width: auto; max-height: 78dvh; padding-bottom: env(safe-area-inset-bottom); border-width: 1px 0 0; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5); }
     & .neo-shut { position: sticky; z-index: 2; top: 10px; float: inline-end; margin: 10px 12px 0; }
-    & .neo-stage { display: flex; flex-direction: column; width: calc(100% - 20px); margin-top: 2px; }
-    & .neo-do { order: 2; }
-    & .neo-stage .map-tools { order: 3; }
-    & .neo-stage .map-key { order: 4; }
-    & .neo-stage .statepanel { order: 5; }
-    & .neo-id { font-size: 12px; }
-    & .neo-maj { stroke-width: 4; }
-    & .neo-score { top: calc(14px + var(--w) * 0.352); width: calc(var(--w) * 0.36); max-width: none; gap: 14px; grid-template-columns: minmax(0, 1fr); }
-    & .neo-score.l { left: calc(var(--w) * 0.135); justify-items: start; }
-    & .neo-score.r { right: calc(var(--w) * 0.135); }
-    & .neo-score b { order: -1; font-size: calc(var(--w) * 0.155 * var(--fit, 1)); }
-    & .neo-score span { width: calc(var(--w) * 0.47); font-size: 15px; line-height: 1.15; }
-    & .neo-score small { margin-top: -11px; font-size: 14px; }
-    & .neo-score.l :is(span, small) { transform: translateX(calc(var(--w) * -0.13)); }
-    & .neo-score.r :is(span, small) { transform: translateX(calc(var(--w) * 0.13)); }
-    & .neo-say { position: static; width: auto; transform: none; margin: 62px 0 0; }
-    & .neo-say h2 { position: absolute; top: calc(14px + var(--w) * 0.165); left: 23%; width: 54%; font-size: clamp(15px, calc(var(--w) * 0.05), 30px); }
-    & .neo-say p { font-size: 15px; }
-    & .neo-stage .mapview:not(.wv-full) { order: 1; flex: none; position: relative; left: auto; top: auto; width: 100%; height: auto; min-height: calc(var(--w) * 0.68) !important; margin: 12px 0 0; --map-top: 0.0001; --map-side: 0; }
-    & .neo-stage.open .mapview:not(.wv-full) { --map-end: 0; }
-    & .neo-stage .mapview:not(.wv-full) > canvas { border-radius: 0; -webkit-mask-image: none; mask-image: none; }
-    & .neo-stage .map-ctl { right: 0; bottom: 8px; }
-    & .neo-stage .mystery-veil { position: static; margin-top: 16px; }
-    & .neo-stage:not(.open) .closest ol { grid-template-columns: minmax(0, 1fr); }
-    & .neo-stage.open .statepanel { position: static; width: auto; margin-top: 18px; box-shadow: none; animation: none; }
+    & .neo-stage { margin: 4px 12px 0; }
+    & .neo-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    & .neo-call { grid-column: 1 / -1; grid-row: 1; padding: 12px; }
+    & .neo-call h2 { font-size: 23px; }
+    & .neo-side, & .neo-side.r { grid-template-columns: auto minmax(0, 1fr); align-content: start; min-height: 0; padding: 10px 12px; gap: 4px 10px; }
+    & .neo-face .avatar { width: 46px !important; height: 46px !important; font-size: 16px !important; border-width: 2px; }
+    & .neo-face:not(:has(.avatar)) { width: 44px; height: 44px; }
+    & .neo-face > :not(.avatar) { width: 30px; height: 30px; font-size: 30px; }
+    & .neo-side strong { font-size: calc(clamp(44px, 15vw, 64px) * var(--fit, 1)); }
+    & .neo-who { grid-column: 1 / -1; grid-row: 2; }
+    & .neo-who b { font-size: 16px; }
+    & .neo-who small { font-size: 13px; }
+    & .neo-bar { height: 42px; gap: 1px; }
+    & .neo-wall { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 14px; }
+    & .neo-wall :is(.map-col, .neo-aside), & .neo-wall > .mystery-veil, & .neo-stage.open .statepanel { grid-column: 1; grid-row: auto; }
+    & .neo-stage.open .statepanel { max-height: none; }
+    /* the cards in a row that slides */
+    & .neo-races ol { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; margin-inline: -12px; padding-inline: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 12px; scrollbar-width: none; }
+    & .neo-races li { scroll-snap-align: start; }
   }
 }
 @media (max-width: 1500px) {
   :root[data-layout="neo"][data-theme][data-mode][data-family] .lay-neo:not(.small) .neo-head { grid-template-columns: minmax(0, 1fr) auto; }
   :root[data-layout="neo"][data-theme][data-mode][data-family] .lay-neo:not(.small) .neo-set { grid-column: 1 / -1; grid-row: 2; }
-  :root[data-layout="neo"][data-theme][data-mode][data-family] .lay-neo:not(.small) .neo-stage { width: min(100% - 2 * var(--pad), max(720px, (100dvh - 176px) * 1.93)); }
 }
-@keyframes neo-in { from { opacity: 0; transform: translateX(24px); } }
-@media (prefers-reduced-motion: reduce) { .neo-stage .statepanel { animation: none !important; } }
 
 /* Windows 8 has its settings black on white, wherever they are */
 :root[data-layout][data-theme="metro"][data-mode][data-family] .lay :is(.lay-side, .lay-cards) { background: #fff !important; color: #000; }

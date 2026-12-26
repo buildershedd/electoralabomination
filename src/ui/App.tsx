@@ -336,7 +336,8 @@ function MainPage() {
     <>
           <section className="chamber">
             <Tally />
-            <Hemicycle />
+            {/* Neo has its bar of places instead */}
+            {th.layout !== "neo" && <Hemicycle />}
           </section>
           <GovernmentPanel />
           {settings.chamber === "house" && <Coalition />}

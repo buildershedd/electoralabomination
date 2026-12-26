@@ -37,9 +37,10 @@ which arranges them with classes of its own (`.lay-*`, `src/layouts.css`), so ru
 don't reach them. A theme's rules for the parts themselves (`.contest`, `.tcard`, `.ib-btn`) do. If one of those moves or
 sizes a part, undo it in `layouts.css`, whose long selector outranks a theme's.
 
-- **Neo** (`src/ui/Neo.tsx`) is Election night's own, so for that theme "Theme's custom" is Neo. `archBlocks` orders the
-  places; the map and the arch share one shading (`byMargin`, `sureShade` in `GeoMap.tsx`). The map keeps its box and learns
-  which part of it to use from `--map-top`, `--map-side` and `--map-end`. `<Ballot only={[…]}>` draws single sections.
+- **Neo** (`src/ui/Neo.tsx`) is Election night's own, so for that theme "Theme's custom" is Neo. `raceBlocks` orders the places
+  in its bar; the bar and the map share one shading (`byMargin`, `sureShade` in `GeoMap.tsx`). The owner wants no arch or half
+  circle of results in it, so it leaves the hemicycle out. `<Ballot only={[…]}>` draws single sections. The show itself (lights,
+  slants, entrances, ticker) is Election night's alone, in `themes-night.css`; "Lighter effects" and reduced motion still it.
 - `withLayout` gives components a theme with the layout's own `ballot` mode, no `moved` sections and places opened on the map.
 - A theme whose own page already is that layout (Aero and Ribbon, Version 1 and Classic, Ballot) keeps its own.
 - Every layout has a phone version under 860 pixels: check both, in light and dark themes, when you add a part.

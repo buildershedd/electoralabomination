@@ -1,6 +1,6 @@
-// Neo: Election night's own layout, and any theme can have it. It is the app's logo at work: the result is an arch of
-// places, each as wide as its seats, the safest at its feet and the majority at its top, with the headline and the
-// map under it where the logo has its word. The settings are a row of buttons, each saying what is set now.
+// Neo: Election night's own layout, and any theme can have it. It is set out as a news channel's results screen: the two
+// leading sides head to head with the call between them, a bar of places filling toward the line, the map as the big
+// wall and the closest races beside it. The settings are a row of buttons, each saying what is set now.
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { leadIn, oneWinner } from "../engine/ballots.ts";
@@ -12,16 +12,21 @@ import { useTheme } from "../state/prefs.ts";
 import type { Theme } from "../theme/themes.ts";
 import { RunCtx } from "./context.ts";
 import Ballot from "./Ballot.tsx";
+import Crawl from "./Crawl.tsx";
 import { sureShade } from "./GeoMap.tsx";
 import { Ico } from "./Ico.tsx";
 import type { Parts } from "./Layouts.tsx";
 import { Logo } from "./Logo.tsx";
 import { PrefsButton } from "./Preferences.tsx";
 import { within } from "./selectPopup.ts";
-import { chamberName, fmt, ideologicalOrder, num, pct } from "./util.ts";
+import { closestRaces } from "./StatePanel.tsx";
+import { Symbol } from "./Symbol.tsx";
+import { Avatar } from "./Tickets.tsx";
+import { useLighter } from "./night/Night.tsx";
+import { chamberName, colorOf, cssColor, fmt, ideologicalOrder, num, pct } from "./util.ts";
 import { openWizard } from "./Wizard.tsx";
 
-// ── the arch ──
+// ── the bar of places ──
 interface Block {
   /** the place it opens, and its name */
   id: string;
@@ -38,7 +43,7 @@ interface Block {
 const MOST = 720;
 
 /** The result as blocks from one foot to the other: parties from left to right, each one's safest seats outermost. */
-export function archBlocks(run: RunResult): Block[] {
+export function raceBlocks(run: RunResult): Block[] {
   const live = run.entities.filter((e) => e.total > 0);
   // a country of a few places (England alone has most of Britain's seats) goes by its districts
   const few = live.length < 14 && live.some((e) => (e.districts?.length ?? 0) > 20);
@@ -97,78 +102,64 @@ export function archBlocks(run: RunResult): Block[] {
 }
 
 /** black or white, whichever reads better on a colour */
-function inkOn(c: string): string {
+function inkOn(c: string, pale = 0.21): string {
   const m = c.startsWith("#") ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : (c.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
   const [r, g, b] = m.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.21 ? "#000" : "#fff";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > pale ? "#000" : "#fff";
 }
+/** a party's colour as a ground, with writing that shows on it */
+const ground = (p: PartyDef, dark: boolean) => ({ "--party": cssColor(p), "--on": inkOn(colorOf(p, dark), 0.32) }) as CSSProperties;
+const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Arch({ run, th, w, small, hidden }: { run: RunResult; th: Theme; w: number; small: boolean; hidden: boolean }) {
-  const blocks = useMemo(() => archBlocks(run), [run]);
-  const [tip, setTip] = useState<{ b: Block; x: number; y: number } | null>(null);
+/** The bar: every place a block as wide as its seats, the line to cross marked over it. */
+function RaceBar({ run, th, w, hidden }: { run: RunResult; th: Theme; w: number; hidden: boolean }) {
+  const blocks = useMemo(() => raceBlocks(run), [run]);
+  const [tip, setTip] = useState<{ b: Block; x: number } | null>(null);
   const total = run.totalSeats || 1;
-  const top = 14;
-  const R = w / 2 - 1;
-  const r = R * (small ? 0.77 : 0.885);
-  const [cx, cy] = [w / 2, R + top];
-  const at = (a: number, q: number) => `${(cx - q * Math.cos(a)).toFixed(1)} ${(cy - q * Math.sin(a)).toFixed(1)}`;
-  const mid = (R + r) / 2;
-  const space = blocks.length > 260 ? 0 : small ? 1.4 : 2.6;
-  let a = 0;
-  const parts = hidden ? [] : blocks.map((b, i) => {
-    const d = (b.seats / total) * Math.PI;
-    const g = Math.min(space / mid / 2, d * 0.2);
-    const [a0, a1] = [a + g, a + d - g];
-    a += d;
-    const fill = b.j < 0 ? th.c.tile : (sureShade(run.parties[b.j] as PartyDef, b.sure, th) as string);
-    const arc = mid * d;
-    const big = !small && arc >= 46;
-    const m = (a0 + a1) / 2;
-    const path = <path d={`M${at(a0, R)}A${R} ${R} 0 0 1 ${at(a1, R)}L${at(a1, r)}A${r} ${r} 0 0 0 ${at(a0, r)}z`} fill={fill} stroke={space ? undefined : fill} strokeWidth={space ? undefined : 0.6} />;
-    return (
-      <g key={i} data-i={i} className={b.id ? "go" : undefined}>
-        {path}
-        {b.label && arc >= Math.max(small ? 21 : 27, b.label.length * (small ? 8 : 10)) && (
-          <g transform={`translate(${at(m, mid)}) rotate(${((m * 180) / Math.PI - 90).toFixed(1)})`} fill={inkOn(fill)} textAnchor="middle">
-            <text className="neo-id" y={big ? -2 : 5}>{b.label}</text>
-            {big && <text className="neo-n" y={16}>{fmt(b.seats)}</text>}
-          </g>
-        )}
-      </g>
-    );
-  });
-  const maj = (run.majority / total) * Math.PI;
   const under = (e: { target: EventTarget }): Block | null => {
     const i = (e.target as Element).closest?.("[data-i]")?.getAttribute("data-i");
     return i != null ? (blocks[Number(i)] ?? null) : null;
   };
-  const over = (e: { target: EventTarget; clientX: number; clientY: number; currentTarget: Element }) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const b = under(e);
-    setTip(b && b.j >= 0 && b.name ? { b, x: e.clientX - box.left, y: e.clientY - box.top } : null);
-  };
   const list = run.parties.map((p, j) => (run.totals[j] ? `${p.name} ${fmt(run.totals[j])}` : "")).filter(Boolean).join(", ");
   return (
-    <>
-      <svg className="neo-arch" width={w} height={cy + 2} viewBox={`0 0 ${w} ${cy + 2}`} role="img" aria-label={hidden ? t("mys.hiddenTitle") : t("seat.aria", { list, n: run.majority })} onPointerMove={over} onPointerLeave={() => setTip(null)} onClick={(e) => {
-        const id = under(e)?.id;
-        if (id) (setTip(null), select(id));
-      }}>
-        {hidden && <path d={`M${at(0, R)}A${R} ${R} 0 0 1 ${at(Math.PI, R)}L${at(Math.PI, r)}A${r} ${r} 0 0 0 ${at(0, r)}z`} fill={th.c.tile} />}
-        {parts}
-        {!hidden && <path className="neo-maj" d={`M${at(maj, R + top - 3)}L${at(maj, r - 12)}`} />}
-      </svg>
+    <div className="neo-race" dir="ltr">
+      <div
+        className={`neo-bar${blocks.length > 260 ? " fine" : ""}`}
+        role="img"
+        aria-label={hidden ? t("mys.hiddenTitle") : t("seat.aria", { list, n: run.majority })}
+        onPointerMove={(e) => {
+          const b = under(e);
+          setTip(b && b.j >= 0 && b.name ? { b, x: e.clientX - e.currentTarget.getBoundingClientRect().left } : null);
+        }}
+        onPointerLeave={() => setTip(null)}
+        onClick={(e) => {
+          const id = under(e)?.id;
+          if (id) (setTip(null), select(id));
+        }}
+      >
+        {!hidden && blocks.map((b, i) => {
+          const px = (b.seats / total) * w;
+          const fill = b.j < 0 ? th.c.tile : (sureShade(run.parties[b.j] as PartyDef, b.sure, th) as string);
+          return (
+            <span key={i} data-i={i} className={b.id ? "go" : undefined} style={{ flexGrow: b.seats, background: fill, color: inkOn(fill) }}>
+              {b.label && px >= b.label.length * 10 + 4 && <b>{b.label}</b>}
+              {b.label && px >= 40 && <i>{fmt(b.seats)}</i>}
+            </span>
+          );
+        })}
+      </div>
+      <span className="neo-line" style={{ left: `${((run.majority - 0.5) / total) * 100}%` }} aria-hidden="true"><b>{t("seat.toWin", { n: run.majority })}</b></span>
       {tip && (
-        <div className="tip" style={{ left: Math.max(4, Math.min(tip.x + 14, w - 200)), top: tip.y + 18 }}>
+        <div className="tip" style={{ left: Math.max(4, Math.min(tip.x + 14, w - 200)), top: "100%" }}>
           <b>{tip.b.name}</b>
           <span>{run.parties[tip.b.j].short} {fmt(tip.b.seats)}{tip.b.says && <em>{tip.b.says}</em>}</span>
         </div>
       )}
-    </>
+    </div>
   );
 }
 
-// ── the score ──
+// ── the board ──
 /** the two biggest parties, left and right */
 function sides(run: RunResult): number[] {
   return run.parties
@@ -177,16 +168,44 @@ function sides(run: RunResult): number[] {
     .slice(0, 2)
     .sort((a, b) => run.parties[a].pos[0] - run.parties[b].pos[0]);
 }
-function Score({ j, side, run, s }: { j: number; side: "l" | "r"; run: RunResult; s: Settings }) {
+/** a figure that runs up (or down) to its new value, as on television */
+function Count({ n }: { n: number }) {
+  const [at, setAt] = useState(n);
+  const shown = useRef(n);
+  useEffect(() => {
+    const from = shown.current;
+    if (from === n) return;
+    let id = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const k = still() ? 1 : Math.min(1, (now - start) / 700);
+      shown.current = k >= 1 ? n : Math.round(from + (n - from) * (1 - (1 - k) ** 4));
+      setAt(shown.current);
+      if (k < 1) id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(id);
+  }, [n]);
+  return <>{fmt(at)}</>;
+}
+function Side({ j, side, run, s, hidden }: { j: number; side: "l" | "r"; run: RunResult; s: Settings; hidden: boolean }) {
   const p = run.parties[j];
-  const who = s.chamber === "president" ? shownName(s.tickets[p.id]?.pres.name.trim() ?? "") : "";
-  // a House of thousands has longer figures: smaller, so that they keep clear of the arch
+  const { dark } = useTheme();
+  const pres = s.chamber === "president";
+  const name = (pres ? s.tickets[p.id] : s.leaders?.[p.id])?.pres.name.trim() ?? "";
+  const won = !hidden && run.totals[j] >= run.majority;
+  // a House of thousands has longer figures
   const digits = fmt(Math.max(...run.totals)).replace(/\D/g, "").length;
   return (
-    <div className={`neo-score ${side}`} aria-hidden="true" style={digits > 3 ? ({ "--fit": digits > 4 ? 0.54 : 0.68 } as CSSProperties) : undefined}>
-      <span dir="auto">{who || p.name}</span>
-      <b>{fmt(run.totals[j])}</b>
-      <small>{t("neo.vote", { p: pct(run.votes[j]) })}</small>
+    <div className={`neo-side ${side}${won ? " won" : ""}`} aria-hidden="true" style={{ ...ground(p, dark), ["--fit" as string]: digits > 4 ? 0.6 : digits > 3 ? 0.76 : 1 }}>
+      <span className="neo-face">{name ? <Avatar party={p} role={pres ? "pres" : "lead"} name={name} size={92} /> : <Symbol party={p} />}</span>
+      <span className="neo-who">
+        <b dir="auto">{name && pres ? shownName(name) : p.name}</b>
+        {name && pres && <small>{p.name}</small>}
+        {!hidden && <small dir="auto">{t("neo.vote", { p: pct(run.votes[j]) })}</small>}
+        {won && <em>✓ {t("tk.winner")}</em>}
+      </span>
+      <strong>{hidden ? "?" : <Count n={run.totals[j]} />}</strong>
     </div>
   );
 }
@@ -201,6 +220,42 @@ function decider(run: RunResult, s: Settings): string | null {
     if (n >= run.majority) return e.name;
   }
   return null;
+}
+
+/** the closest races, as the cards beside a channel's wall */
+function KeyRaces({ run, settings }: { run: RunResult; settings: Settings }) {
+  const { dark } = useTheme();
+  const races = useMemo(() => closestRaces(run, settings).slice(0, 6), [run, settings]);
+  const pres = settings.chamber === "president";
+  // an evening before its first votes
+  if (!races.length) return null;
+  return (
+    <div className="neo-races">
+      <h3>{t("sp.closest")}</h3>
+      <ol>
+        {races.map((r, k) => {
+          const two = r.shares.map((v, j) => ({ v, j })).filter((x) => x.j !== r.w).sort((a, b) => b.v - a.v).slice(0, 1);
+          const rows = [{ v: r.shares[r.w] ?? 0, j: r.w }, ...two];
+          const most = Math.max(...rows.map((x) => x.v), 0.01);
+          return (
+            <li key={`${r.id}${r.label}`} style={{ ...ground(run.parties[r.w], dark), ["--i" as string]: k }}>
+              <button type="button" onClick={() => select(r.id)}>
+                <span className="nr-top"><b>{pres ? r.name : r.label === t("sp.statewide") ? r.name : `${r.name} · ${r.label}`}</b>{pres && <i>{fmt(r.n)}</i>}</span>
+                {rows.map(({ v, j }) => (
+                  <span key={j} className="nr-row" style={{ "--party": cssColor(run.parties[j]) } as CSSProperties}>
+                    <span>{run.parties[j].short}</span>
+                    <span className="nr-bar"><i style={{ width: `${(v / most) * 100}%` }} /></span>
+                    <span>{pct(v * 100)}</span>
+                  </span>
+                ))}
+                <span className="nr-by">{run.parties[r.w].short} +{num(r.m * 100)}{r.v !== null && <small>{t("sp.byVotes", { n: fmt(r.v) })}</small>}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
 }
 
 // ── the settings, as a row of buttons ──
@@ -269,6 +324,7 @@ function Chips({ small }: { small: boolean }) {
 export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
   const { run, settings } = useContext(RunCtx);
   const th = useTheme();
+  const lighter = useLighter();
   const stage = useRef<HTMLElement>(null);
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
@@ -281,21 +337,17 @@ export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
     return () => ro.disconnect();
   }, []);
   const [l, r] = sides(run);
+  const hidden = !p.say;
   const by = p.say && decider(run, settings);
   const picked = useApp((s) => s.selected);
   // a place opened from further down the page: its map comes back into sight
   useEffect(() => {
-    const el = stage.current;
-    if (picked && el && el.getBoundingClientRect().top < -40) el.scrollIntoView({ block: small ? "start" : "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const el = stage.current?.querySelector(".mapsec");
+    if (picked && el && el.getBoundingClientRect().top < -40) el.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" });
   }, [picked]);
-  const say: ReactNode = p.say && (
-    <div className="neo-say" aria-live="polite">
-      <h2>{p.say.title}</h2>
-      <p>{by ? <><b>{t("seat.toWin", { n: run.majority })}.</b> {t("neo.by", { place: by })}</> : p.say.sub}</p>
-    </div>
-  );
+  const rest = hidden ? [] : ideologicalOrder(run.parties).filter((j) => j !== l && j !== r && run.totals[j] > 0);
   return (
-    <>
+    <div className={`neo${lighter ? " calm" : ""}`}>
       <header className="neo-head">
         <div className="lay-title"><Logo size={small ? 34 : 38} /><h1>{t("app.title")}</h1></div>
         <Chips small={small} />
@@ -305,18 +357,36 @@ export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
         </div>
       </header>
       {p.live}
-      <section className={`neo-stage${picked ? " open" : ""}${p.say ? "" : " veiled"}`} ref={stage} style={{ "--w": `${w}px` } as CSSProperties}>
-        {w > 0 && <Arch run={run} th={th} w={w} small={small} hidden={!p.say} />}
-        {p.say && l !== undefined && <Score j={l} side="l" run={run} s={settings} />}
-        {p.say && r !== undefined && <Score j={r} side="r" run={run} s={settings} />}
-        {say}
-        <div className="neo-do">{p.extras}</div>
-        {p.map}
+      <section className={`neo-stage${picked && !hidden ? " open" : ""}`} ref={stage}>
+        {/* left and right are the parties' own, as on the bar, whichever way the language runs */}
+        <div className="neo-board" dir="ltr">
+          {l !== undefined && <Side j={l} side="l" run={run} s={settings} hidden={hidden} />}
+          {/* a new call comes in with its own entrance */}
+          <div className="neo-call" key={p.say?.title ?? ""} aria-live="polite" dir={document.documentElement.dir || "ltr"}>
+            <h2>{p.say ? p.say.title : t("mys.hiddenTitle")}</h2>
+            {p.say && <p>{by ? <><b>{t("seat.toWin", { n: run.majority })}.</b> {t("neo.by", { place: by })}</> : p.say.sub}</p>}
+          </div>
+          {r !== undefined && <Side j={r} side="r" run={run} s={settings} hidden={hidden} />}
+        </div>
+        {w > 0 && <RaceBar run={run} th={th} w={w} hidden={hidden} />}
+        {rest.length > 0 && (
+          <div className="neo-rest">
+            {rest.map((j) => <span key={j} style={ground(run.parties[j], th.dark)}>{run.parties[j].short} <b>{fmt(run.totals[j])}</b></span>)}
+          </div>
+        )}
+        <div className="neo-wall">
+          {p.map}
+          <div className="neo-aside">
+            <div className="neo-do">{p.extras}</div>
+            {!hidden && !picked && <KeyRaces run={run} settings={settings} />}
+          </div>
+        </div>
       </section>
       <main className="lay-main">
-        <div className="lay-a">{p.tickets}{p.chamber}</div>
+        <div className="lay-a">{p.chamber}</div>
         <div className="lay-b">{p.about}{p.tools}</div>
       </main>
-    </>
+      {th.id === "night" && !hidden && <Crawl />}
+    </div>
   );
 }

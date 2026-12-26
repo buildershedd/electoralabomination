@@ -2,7 +2,7 @@ import { ExitPoll } from "./Issues.tsx";
 import { statusOf } from "../data/expandedDecades.ts";
 import { decadeOf } from "../data/decades.ts";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import type { DistrictResult, EntityResult, PartyDef } from "../engine/types.ts";
+import type { DistrictResult, EntityResult, PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
@@ -147,9 +147,10 @@ function Ladder({ districts, parties, drawn, seat }: { districts: DistrictResult
   );
 }
 
-function Closest() {
-  const { run, settings } = useContext(RunCtx);
-  const races: { id: string; name: string; label: string; m: number; w: number; v: number | null }[] = [];
+export interface Race { id: string; name: string; label: string; m: number; w: number; v: number | null; /** seats or electors it settles */ n: number; /** the vote there, as fractions */ shares: number[] }
+/** every race, the closest first */
+export function closestRaces(run: RunResult, settings: Settings): Race[] {
+  const races: Race[] = [];
   /** the winning margin in votes, where the precincts are counted */
   const lead = (votes: number[] | undefined, shares: number[], w: number) => {
     if (!votes || w < 0) return null;
@@ -161,16 +162,21 @@ function Closest() {
     if (e.live && !e.liveIn) continue;
     if (e.areas) {
       // several seats elected together: how near the best loser came to the last of them
-      e.areas.forEach((a, i) => a.last >= 0 && races.push({ id: e.id, name: e.name, label: e.areas!.length > 1 ? t("rb.area", { n: i + 1, m: e.areas!.length }) : t("sp.statewide"), m: a.margin, w: a.last, v: null }));
+      e.areas.forEach((a, i) => a.last >= 0 && races.push({ id: e.id, name: e.name, label: e.areas!.length > 1 ? t("rb.area", { n: i + 1, m: e.areas!.length }) : t("sp.statewide"), m: a.margin, w: a.last, v: null, n: a.members.length, shares: a.shares }));
     } else if (e.districts) {
       const n = e.districts.length;
-      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: ranked(settings) ? null : lead(d.votes, d.shares, d.winner) }));
+      e.districts.forEach((d, i) => d.winner >= 0 && races.push({ id: e.id, name: e.name, label: seatName(e, i) ?? t("sp.districtOf", { n: e.drawn ? i + 1 : n - i, m: n }), m: d.margin, w: d.winner, v: ranked(settings) ? null : lead(d.votes, d.shares, d.winner), n: 1, shares: d.shares.length ? d.shares : e.shares.map((x) => x / 100) }));
     } else if (e.total > 0) {
       const { winner, margin } = leadIn(e);
-      if (winner >= 0) races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: margin, w: winner, v: e.race ? null : lead(e.counted, e.shares, winner) });
+      if (winner >= 0) races.push({ id: e.id, name: e.name, label: t("sp.statewide"), m: margin, w: winner, v: e.race ? null : lead(e.counted, e.shares, winner), n: e.total, shares: e.shares.map((x) => x / 100) });
     }
   }
-  races.sort((a, b) => a.m - b.m);
+  return races.sort((a, b) => a.m - b.m);
+}
+
+function Closest() {
+  const { run, settings } = useContext(RunCtx);
+  const races = closestRaces(run, settings);
   return (
     <div className="closest">
       <h3><Tip text={t("sp.closestNote")}>{t("sp.closest")}</Tip></h3>
