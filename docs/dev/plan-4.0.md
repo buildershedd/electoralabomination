@@ -49,7 +49,7 @@ winner, and the single transferable vote. The count is shown round by round in t
 - Still open: results are never corrected (a projection is never wrong), Central and Neon keep their own
   small talk, and the flat studio could be deleted if every device we care about runs the 3D one.
 
-## Stage 4: more countries
+## Stage 4: more countries (done on the work branch, less India)
 
 - As for Britain, Germany, Japan and South Korea (`data/abroad.ts`, `public/w/`, `tools/gen-jpkr`). The owner's countries, in
   the proposed order: Canada, France (two rounds), Australia (ranked ballots), India. The last three wait for stage 1.
@@ -58,9 +58,9 @@ winner, and the single transferable vote. The count is shown round by round in t
   (`tools/gen-fr`); the 19 seats abroad and in the collectivities aren't places on the map.
 - **Australia** (done on the work branch): 2025 on all 150 divisions, ranked ballots, each with the count's final two
   (`tools/gen-au`).
-- **India**: not built; it needs the owner's choice of source. The Election Commission's 2024 statistical report
-  downloads only after agreeing that it is for academic and research use (not accepted), and no 2024 constituency
-  results were found on data.gov.in. Boundaries are available from DataMeet (CC BY 2.5 IN).
+- **India**: skipped for now, by the owner's choice (26 December 2026). The Election Commission's 2024 statistical
+  report downloads only after agreeing that it is for academic and research use (not accepted), and no 2024
+  constituency results were found on data.gov.in. Boundaries are available from DataMeet (CC BY 2.5 IN).
 
 ## Stage 5: native apps
 

@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: India skipped for now; stage 4 is done
+
+- The owner: skip India for now. Stage 4 is otherwise done on the work branch. Stage 5 (native apps) waits for them.
+
 ## 2026-12-26 — Claude: stopped before the native apps; India is the owner's call
 
 - India isn't built: ECI's 2024 statistical report sits behind an "I agree, for academic and research purposes" box, and data.gov.in turned up no 2024 constituency results. The owner chooses: get the report and accept its terms themselves, use a named unofficial source, or leave India out.
