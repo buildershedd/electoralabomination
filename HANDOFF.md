@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-25 — Claude: KDE's blur for the see-through window
+
+- The owner's window on KDE was see-through but sharp. The app asked for the blur with an X11 property, which KDE's own effect reads and added ones (he has Aero Glass Blur) don't; those go by the Wayland request, which Electron can't make. Now the app makes it: `desktop/native/ea-blur.so` (source `ea-blur.c`, `build.sh`; the built file is in git, so **packaging needs no compiler**), started from `graphics.cjs`. The X11 way is still there for X11 sessions and as the fallback, also after graphics crashes. docs/dev/apps.md, "Graphics on Linux".
+- So on KDE under Wayland the window is a Wayland one now, not an XWayland one. Dragging, resizing, maximizing and lists were tried there.
+- The page tells KDE which part to blur (`src/ui/blurShape.ts`), and Aero's round corners are clear outside the title bar.
+- Tried in KWin 6.8.4 with KDE's blur and with Aero Glass Blur built from its source, from the AppImage too; the request for Plasma up to 6.6 only against a small pretend compositor. Not tried on a real graphics card.
+- If you package: `resources/ea-blur.so` must be in the Linux app. **No version bump**, and no build asked for yet. 252 tests pass.
+
 ## 2026-12-25 — Claude: the owner's corrections to Aero, Metro and Decision Maker, and redrawn borders
 
 - **Aero**: every button that had an icon before Aero became a Windows 7 window has that one back (Farm-Fresh mostly); buttons that never had one keep the new ones. The winner's cards are the glass ones again. Watch election night, Real-time election night and Mystery are on the ribbon's Home tab (`RibbonNight`), not on the page.
