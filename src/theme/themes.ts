@@ -4,6 +4,7 @@
 import type { Key } from "../i18n/core.ts";
 import { BUILTIN } from "./builtin.ts";
 import { styleToTheme } from "./stylemap.ts";
+import { BUILTIN_PARTIES } from "../data/base.ts";
 
 export type ThemeId = "ballot" | "ballot-dark" | "night" | "nyt" | "ddhq" | "broadsheet" | "blueprint" | "terminal" | "charter" | "civics" | "encyclopedia" | "glass" | "glass-dark" | "material" | "material-dark" | "holo" | "marshmallow" | "marshmallow-dark" | "adwaita" | "adwaita-dark" | "breeze" | "breeze-dark" | "newgen" | "aero" | "view" | "metro" | "redmond" | "aqua" | "fluent" | "fluent-dark" | "carbon" | "carbon-dark" | "contrast" | "v1" | "v1-dark";
 /** "auto", a built-in theme, or a loaded theme file's theme ("style:" and its id) */
@@ -254,7 +255,7 @@ export function inkA(th: Theme, a: number): string {
 
 /** seas of their own: where the accent is no colour for water (a pink, a yellow, a green phosphor) */
 const SEAS: Partial<Record<ThemeId, string>> = {
-  night: "#0c1a58", civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
+  night: "#1c0a3d", civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
   marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3",
 };
 /** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */
@@ -275,14 +276,18 @@ export const canSeeThrough = (th: Theme) => SEE_THROUGH.has(th.id);
 export const fadeTo = (c: string, a: number) => `rgba(${rgbOf(c).join(",")},${a})`;
 
 // ---------- Election night's party colours: as strong as on television ----------
+/** the logo's arch, blue to violet to red: the big two are its ends, and a close place turns to its middle */
+export const ARCH = { blue: "#2f46ff", violet: "#9a2ad4", red: "#e10600" };
 let tvOn = false;
 export const isTv = () => tvOn;
+const LOGO: Record<string, string> = Object.fromEntries(BUILTIN_PARTIES.filter((p) => p.id === "D" || p.id === "R").map((p) => [p.color.toLowerCase(), p.id === "D" ? ARCH.blue : ARCH.red]));
 const tvMemo = new Map<string, string>();
 /** A party's colour lifted off the navy by lightness and saturation alone (the dark themes' own versions are pastel). */
 export function tvColor(hex: string, grey = hex): string {
   const hit = tvMemo.get(hex);
   if (hit) return hit;
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  if (LOGO[hex.toLowerCase()]) return LOGO[hex.toLowerCase()];
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);

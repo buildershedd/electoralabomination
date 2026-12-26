@@ -13,7 +13,7 @@ wizard. Fonts load when the theme is picked (the apps carry them offline).
 | Version 1 | The app as it was first handed over: cards on warm paper, serif questions, segmented choices (with a dark version) |
 | Ballot | A paper ballot: ovals to fill, stacked contests |
 | Ballot at night | Ballot in dark colours |
-| Election night | A broadcast graphics package |
+| Election night | The app's own logo: its violet, its arch from blue to red, its italic. What the app opens in |
 | New York | A newspaper's election results page |
 | Decision Maker | A data desk's results page, with race pills at the top and results tables on hover |
 | Broadsheet | An old printed broadsheet; state pages turn like pages |
@@ -48,6 +48,7 @@ A **layout** is where things stand on the page, and any theme can use any of the
 | Layout | How it is arranged |
 |---|---|
 | Theme's custom | The way the theme was designed |
+| Neo | Election night's own: the result as the logo's arch, the safest seats at its feet and the majority at its top, with the map inside it and the settings as a row of buttons |
 | Ribbon | Tabs of commands across the top; on a phone, at the foot of the screen |
 | Classic | Version 1's: the settings as cards above the results |
 | Mac | A sidebar with the settings, the map, and the results beside it; on a phone, three tabs |

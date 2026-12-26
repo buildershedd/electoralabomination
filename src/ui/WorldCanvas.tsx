@@ -54,10 +54,11 @@ import { Makeup } from "./Issues.tsx";
 import { NCAT } from "../data/issues.ts";
 import type { Key } from "../i18n/core.ts";
 import { select } from "../state/store.ts";
+import { leadIn } from "../engine/ballots.ts";
 import { canSeeThrough, fadeColor, fadeTo, inkA, seaColor } from "../theme/themes.ts";
 import { RunCtx, sim } from "./context.ts";
 import { geo as geoData } from "../state/geostore.ts";
-import { entityFill, areaSeats, districtShade } from "./GeoMap.tsx";
+import { entityFill, areaSeats, byMargin, districtShade } from "./GeoMap.tsx";
 import type { EntityResult } from "../engine/types.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
@@ -293,7 +294,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const box = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const pick = useRef<HTMLCanvasElement | null>(null);
-  const [size, setSize] = useState({ W: 800, H: 500 });
+  const [size, setSize] = useState({ W: 800, H: 500, top: 0, side: 0, end: 0 });
   const [tip, setTip] = useState<{ id: string; x: number; y: number } | null>(null);
   const view = useRef<{ k: number; rot: [number, number]; dx: number; dy: number } | null>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean; rot: [number, number]; dx: number; dy: number } | null>(null);
@@ -319,14 +320,19 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       // canvas lies over the box, so its own size never feeds back into the box's
       const base = Math.round(Math.max(320, Math.min(window.innerHeight * 0.7, W * (mode === "globe" ? 0.78 : 0.56))));
       el.style.minHeight = `${base}px`;
-      const H = Math.max(base, el.clientHeight);
-      setSize((s) => (s.W === W && s.H === H ? s : { W, H }));
+      // a layout that gives the map a shape of its own (Neo's, under its arch) says which part of the box to frame it in
+      const css = getComputedStyle(el);
+      const part = (k: string) => Number.parseFloat(css.getPropertyValue(k)) || 0;
+      const [top, side, end] = el.classList.contains("wv-full") ? [0, 0, 0] : [part("--map-top"), part("--map-side"), part("--map-end")];
+      const H = top ? el.clientHeight : Math.max(base, el.clientHeight);
+      setSize((s) => (s.W === W && s.H === H && s.top === top && s.side === side && s.end === end ? s : { W, H, top, side, end }));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [mode]);
+    // (a place opened or closed can change the part without changing the box)
+  }, [mode, !!selected]);
 
   // an edited map (or the UK template) moves land between places: each place is shown in the colour
   // of the place that holds most of it now, so merged and renamed states don't go grey
@@ -438,7 +444,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
 
   /** the projection for the current view (made once per draw) */
   const projection = (): GeoProjection => {
-    const { W, H } = size;
+    const { W, H, top, side, end } = size;
     // a view framed by the map itself is framed again when the map's size changes (full screen, a
     // resized window): going full screen framed it before the new size was in, small in a corner.
     // Once the map has been dragged or zoomed it stays where it was put
@@ -493,14 +499,14 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         view.current = { k: Math.max(1, Math.min(zoomFeat ? 60 : 8, 140 / span)), rot: [-c[0], -c[1]], dx: 0, dy: 0 };
       }
       const v = view.current;
-      return geoOrthographic().rotate([v.rot[0], v.rot[1]]).translate([W / 2, H / 2]).scale((Math.min(W, H) / 2 - 8) * v.k).clipAngle(90);
+      return geoOrthographic().rotate([v.rot[0], v.rot[1]]).translate([W / 2, (H * (1 + top)) / 2]).scale((Math.min(W, H * (1 - top)) / 2 - 8) * v.k).clipAngle(90);
     }
     const p = geoMercator();
     if (!view.current) {
       // (a box in longitude and latitude is its own box on this map: no need to project every point)
       const fr = framing();
       const [[x0, y0], [x1, y1]] = fr.box;
-      p.fitExtent([[12, 12], [W - 12, H - 12]], x1 >= x0 ? { type: "MultiPoint", coordinates: [[x0, y0], [x1, y1]] } : fr.fc);
+      p.fitExtent([[12 + W * side, 12 + H * top], [W - 12 - W * (end || side), H - 12]], x1 >= x0 ? { type: "MultiPoint", coordinates: [[x0, y0], [x1, y1]] } : fr.fc);
       view.current = { k: p.scale(), rot: [0, 0], dx: p.translate()[0], dy: p.translate()[1] };
     }
     const v = view.current;
@@ -519,8 +525,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   // what the results give the map to draw: a run that changes no colour (precincts coming in, a
   // world being counted a few places at a time) leaves the picture as it is
   const colours = useMemo(
-    () => JSON.stringify([run.parties.map((p) => [p.color, p.colorDark]), run.entities.map((e) => [e.id, e.live, e.total, e.plurality, e.plurality < 0 ? e.tiedParties : e.seats[e.plurality]])]),
-    [run],
+    () => JSON.stringify([run.parties.map((p) => [p.color, p.colorDark]), run.entities.map((e) => [e.id, e.live, e.total, e.plurality, e.plurality < 0 ? e.tiedParties : e.seats[e.plurality], byMargin(th) ? Math.round(leadIn(e).margin * 100) : 0])]),
+    [run, th],
   );
 
   const ids = useMemo(() => (pickMode ? null : mine.map((f) => String(f.properties?.abbr))), [mine, pickMode]);
@@ -655,7 +661,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   // a new object whenever anything drawn changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // see-through: the page shows through the sea and the globe (not in the editor or a picker)
-  const clear = usePrefs().clearMap === true && canSeeThrough(th) && !pickMode && !editMap;
+  // (under Neo's arch it always does: the arch is its frame)
+  const seeThrough = usePrefs().clearMap === true && canSeeThrough(th);
+  const clear = (seeThrough || size.top > 0) && !pickMode && !editMap;
   const content = useMemo(() => ({}), [clear, colours, th, settings, eff, otherLand, otherList, shown, land, open?.feats, partFills, districts, districtFills, seats, seatFills, pickMode?.chosen, fill, editMap, holderFill, refs, places, roads, lang, pinyin, inscription]);
   const paths = useRef<{ key: string; proj: GeoProjection; map: Map<object, Path2D> } | null>(null);
   const base = useRef<{ key: string; content: object | null }>({ key: "", content: null });
@@ -808,7 +816,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         // no sea on the flat map; the globe is a clear ball, tinted toward its rim, with the far
         // side of the world showing faintly through it
         if (!flat) {
-          const cx = W / 2, cy = H / 2;
+          const cx = W / 2, cy = (H * (1 + size.top)) / 2;
           if (!moving) {
             const far = geoOrthographic().rotate([v.rot[0] + 180, -v.rot[1]]).reflectX(true).scale(scale).translate([cx, cy]).clipAngle(90);
             const t = new Thin();

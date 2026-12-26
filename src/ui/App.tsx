@@ -19,11 +19,10 @@ import Tally, { Headline, SeatBar } from "./Summary.tsx";
 import StatePanel from "./StatePanel.tsx";
 import Hemicycle from "./Hemicycle.tsx";
 import Canvass from "./Canvass.tsx";
-import { chamberName, colorOf } from "./util.ts";
+import { finding, chamberName, colorOf } from "./util.ts";
 import { withTickets } from "../engine/tickets.ts";
 import TicketCards from "./Tickets.tsx";
 import Coalition from "./Coalition.tsx";
-import Crawl from "./Crawl.tsx";
 import StatePage from "./StatePage.tsx";
 import RacePicker from "./RacePicker.tsx";
 import TtyBar from "./TtyBar.tsx";
@@ -358,7 +357,8 @@ function MainPage() {
             </div>
           </details>
   );
-  const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : averageHeadline(info)} />;
+  const told = info.live ? liveHeadline(info.live.night, info.live.now, settings) : averageHeadline(info);
+  const headJsx = !hidden && <Headline live={told} />;
 
   // Redmond: a management console window (console tree, results pane, actions pane)
   if (th.id === "redmond" && !th.layout)
@@ -403,6 +403,7 @@ function MainPage() {
           parts={{
             head: headJsx, tickets: !hidden && pres ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? null : chamberJsx,
             tools: <div className="extras-row ib-row"><InfoboxButton /><BordersButton /></div>, about: about(false), live: info.live ? <LiveBar /> : null,
+            say: hidden ? null : (told ?? finding(info.run, settings)),
             seats: <div className="sticky-bar" aria-hidden="true"><span>{chamberName(settings)}</span>{!hidden && <SeatBar compact />}<span>{t("app.needed", { n: info.run.majority })}</span></div>,
           }}
         />
@@ -476,9 +477,7 @@ function MainPage() {
         </div>
         )}
         {!top && panel && (
-          // Election Night's settings follow the page beside the map and stop where it ends: that takes a
-          // box of its own (browsers let a grid item that follows the page run on over the rows below it)
-          th.id === "night" ? <div className="ballot-slot"><Ballot /></div> : <Ballot />
+          <Ballot />
         )}
         {!paged && !hidden && (
         <div className="results bottom">
@@ -498,7 +497,6 @@ function MainPage() {
         <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
       </footer>
       {th.vga && <TtyBar />}
-      {th.id === "night" && !hidden && <Crawl />}
       <WizardHost />
       <RunCtx.Provider value={base}>
         <NightLayer />

@@ -7,6 +7,7 @@ import { hasUS, regionPlaces, type Region } from "../data/regions.ts";
 import { t } from "../i18n/core.ts";
 import type { ElectionEntry } from "./ElectionGallery.tsx";
 import { Ico } from "./Ico.tsx";
+import { ARCH } from "../theme/themes.ts";
 import { Logo } from "./Logo.tsx";
 import type { MiniMap } from "./MiniMap.tsx";
 import { Noted } from "./Tip.tsx";
@@ -45,52 +46,41 @@ const onEnter = (f: () => void) => (e: KeyboardEvent) => {
   f();
 };
 
-/** Election Night: the studio's arch with the chosen map under it, the others on a wall of screens. */
-export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, prefs, links, note }: MenuParts<C>) {
-  const lit = leanFill("#2a76dc", "#e2101f");
-  const at = choices.indexOf(sel);
+/** Election Night: the logo as large as the screen, with the chosen map where its word is and the others under it. */
+export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, prefs, links, note }: MenuParts<C>) {
+  const lit = leanFill(ARCH.blue, ARCH.red);
   return (
     <div className="mm-show">
       <header className="mm-show-bar">
-        <Logo size={56} />
+        <Logo size={48} />
         <div className="mm-show-titles">
           <h1>{t("menu.title")}</h1>
-          <p className="mm-lead">{t("menu.choose")}</p>
         </div>
         {prefs}
       </header>
       <section className="mm-show-stage" aria-live="polite">
-        <svg className="mm-show-arch" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <svg className="mm-show-arch" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
           <defs>
-            <linearGradient id="mmArch" x1="60" x2="1140" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#2f46ff" /><stop offset="0.48" stopColor="#9a2ad4" /><stop offset="1" stopColor="#e10600" /></linearGradient>
-            <radialGradient id="mmGlow" cx="600" cy="560" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#3850d8" stopOpacity="0.42" /><stop offset="0.7" stopColor="#1a2360" stopOpacity="0.22" /><stop offset="1" stopColor="#0b1433" stopOpacity="0" /></radialGradient>
-            <filter id="mmBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22" /></filter>
+            <linearGradient id="mmArch" x1="0" x2="1200" gradientUnits="userSpaceOnUse"><stop stopColor={ARCH.blue} /><stop offset="0.48" stopColor={ARCH.violet} /><stop offset="1" stopColor={ARCH.red} /></linearGradient>
           </defs>
-          <path d="M60 560a540 540 0 0 1 1080 0z" fill="url(#mmGlow)" />
-          <path className="halo" d="M82 560a518 518 0 0 1 1036 0" fill="none" stroke="url(#mmArch)" strokeWidth="46" filter="url(#mmBlur)" opacity="0.65" />
-          <path d="M82 560a518 518 0 0 1 1036 0" fill="none" stroke="url(#mmArch)" strokeWidth="44" />
-          <path d="M106 560a494 494 0 0 1 988 0M58.500 560a541.500 541.5 0 0 1 1083 0" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" />
+          <path d="M0 600a600 600 0 0 1 1200 0h-104a496 496 0 0 0-992 0z" fill="url(#mmArch)" />
         </svg>
-        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "rgba(8,14,40,0.85)" })}</div>
+        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "#170033" })}</div>
         <div className="mm-show-cap">
-          <b className="mm-show-no" aria-hidden="true">{two(at + 1)}</b>
-          <div>
-            <h2>{nameOf(sel)}</h2>
-            <p>{descOf(sel)}</p>
-          </div>
+          <h2>{nameOf(sel)}</h2>
+          <p>{descOf(sel)}</p>
           <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
         </div>
       </section>
       <div className="mm-show-wall" role="listbox" aria-label={t("menu.choose")}>
         {choices.map((c) => (
           <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
-            {pic(c, { w: 168, h: 92, ink: "#b7c6ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
-            <span className="mm-show-name">{nameOf(c)}{c !== choices[choices.length - 1] && <i aria-hidden="true">{sizeOf(regionOf(c))}</i>}</span>
+            {pic(c, { w: 168, h: 92, ink: sel === c ? "#170033" : "#b48af0", sea: "transparent", land: sel === c ? "rgba(23,0,51,0.12)" : "rgba(180,138,240,0.2)" })}
+            <span className="mm-show-name">{nameOf(c)}</span>
           </button>
         ))}
       </div>
       <footer className="mm-show-foot">
-        <span className="mm-show-live" aria-hidden="true" />
         {links}
         {note}
       </footer>

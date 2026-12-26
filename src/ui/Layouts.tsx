@@ -10,6 +10,7 @@ import { t } from "../i18n/core.ts";
 import Ballot from "./Ballot.tsx";
 import { Ico } from "./Ico.tsx";
 import { Logo } from "./Logo.tsx";
+import { NeoLayout } from "./Neo.tsx";
 import { PrefsButton } from "./Preferences.tsx";
 import { saveScenarioFile } from "./scenarioFile.ts";
 import { openWizard } from "./Wizard.tsx";
@@ -23,6 +24,8 @@ export interface Parts {
   tools: ReactNode;
   about: ReactNode;
   live: ReactNode;
+  /** the headline alone, for a layout that sets it its own way; null while the result is hidden */
+  say: { title: string; sub: string } | null;
   /** the seats in a thin bar */
   seats: ReactNode;
 }
@@ -156,7 +159,7 @@ function MacLayout({ p, small }: { p: Parts; small: boolean }) {
   );
 }
 
-const DRAW: Partial<Record<LayoutId, (x: { p: Parts; small: boolean }) => ReactNode>> = { ballot: BallotLayout, classic: ClassicLayout, ribbon: RibbonLayout, mac: MacLayout };
+const DRAW: Partial<Record<LayoutId, (x: { p: Parts; small: boolean }) => ReactNode>> = { neo: NeoLayout, ballot: BallotLayout, classic: ClassicLayout, ribbon: RibbonLayout, mac: MacLayout };
 
 export function LayoutPage({ layout, parts }: { layout: LayoutId; parts: Parts }) {
   const small = usePhone();

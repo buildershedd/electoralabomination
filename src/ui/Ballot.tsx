@@ -211,7 +211,8 @@ function SeatSize({ s }: { s: Settings }) {
 }
 
 /** `mode`: laid out this way, whatever the theme says (a layout's phone version) */
-export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}) {
+/** `only`: just these sections, without the tabs and the foot ("foot" is a section here) */
+export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"]; only?: string[] } = {}) {
   const s = useApp((st) => st.settings);
   const theme = useTheme();
   const mode = forced ?? theme.ballot;
@@ -286,9 +287,9 @@ export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}
   if (mode === "cli") return <Cli />;
 
   return (
-    <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
-      <BallotCtx.Provider value={{ mode, active, captions, shows: mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : together[active] ? new Set(together[active]) : undefined }}>
-      <div className="ballot-top">
+    <form id="ballot" className={`ballot mode-${mode}${mode === "ribbon" && !panelOpen ? " collapsed" : ""}${only ? " only" : ""}`} aria-label={t("ballot.label")} onSubmit={(e) => e.preventDefault()}>
+      <BallotCtx.Provider value={{ mode, active, captions, shows: only ? new Set(only) : mode === "ribbon" ? new Set(ribbonTabs.find((x) => x.id === active)?.shows ?? []) : together[active] ? new Set(together[active]) : undefined }}>
+      {!only && <div className="ballot-top">
         {/* Windows 8's settings: the ringed arrow puts them away; an iPhone's sheet has its ✕ */}
         {(theme.id === "metro" || theme.id.startsWith("glass")) && (
           <button type="button" className="bt-back" aria-label={t("view.hide")} title={t("view.hide")} onClick={closeSettings}><Ico n={theme.id === "metro" ? "back" : "close"} /></button>
@@ -296,7 +297,7 @@ export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}
         <span>{t("ballot.top")}</span>
         {/* the paper themes are ballots; anywhere else there is no oval to fill in */}
         {theme.id.startsWith("ballot") && <span className="ballot-hint">{t("ballot.hint")}</span>}
-      </div>
+      </div>}
       {mode === "ribbon" && (
         <RibbonAppMenu
           items={[
@@ -308,7 +309,7 @@ export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}
           ]}
         />
       )}
-      {(mode === "tabs" || mode === "ribbon") && (
+      {!only && (mode === "tabs" || mode === "ribbon") && (
         <div
           className="ballot-tabs"
           role="tablist"
@@ -445,7 +446,7 @@ export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}
       {mode === "ribbon" && active === "home" && s.chamber === "president" && <RibbonNight />}
       </div>
       {mode === "ribbon" && panelOpen && <RibbonScroll tab={`${active} ${s.chamber}`} />}
-      <div className="ribbon-tools">
+      {(!only || only.includes("foot")) && <div className="ribbon-tools">
       <div className="ballot-foot">
         <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>
         <button type="button" onClick={resetAll}>{t("foot.reset")}</button>
@@ -456,7 +457,7 @@ export default function Ballot({ mode: forced }: { mode?: Theme["ballot"] } = {}
         <button type="button" title={t("file.drop")} onClick={() => void pickScenarioFile().then(showFile)}>{t("file.open")}</button>
         <span className={`file-msg${fileMsg && !fileMsg.ok ? " bad" : ""}`} role="status" aria-live="polite">{fileMsg?.msg ?? ""}</span>
       </div>
-      </div>
+      </div>}
       <div className="timing" aria-hidden="true" />
       </BallotCtx.Provider>
     </form>

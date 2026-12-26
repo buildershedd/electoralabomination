@@ -32,13 +32,6 @@
 :root:is([data-theme="ballot"], [data-theme="ballot-dark"]) .bd-panel { border: 2px solid var(--rule); }
 :root:is([data-theme="ballot"], [data-theme="ballot-dark"]) .bd-head { border-bottom: 2px solid var(--rule); }
 :root:is([data-theme="ballot"], [data-theme="ballot-dark"]) .bd-head h2 { font-size: 22px; }
-:root[data-theme="night"] .bd-panel { border: 1px solid #2a3a68; border-radius: 14px; background: linear-gradient(180deg, #13225a, #0b1433 30%); box-shadow: 0 0 40px rgba(70, 140, 255, 0.3); }
-:root[data-theme="night"] .bd-head { border-bottom-color: #2a3a68; background: linear-gradient(90deg, rgba(200, 16, 46, 0.35), rgba(29, 79, 209, 0.35)); }
-:root[data-theme="night"] .bd-head h2 { font: 700 20px/1 var(--font-head); letter-spacing: 0.04em; text-transform: uppercase; }
-:root[data-theme="night"] .bd-side { background: rgba(18, 30, 71, 0.55); border-color: #2a3a68; }
-:root[data-theme="night"] .bd-foot { border-color: #2a3a68; background: rgba(7, 14, 40, 0.6); }
-:root[data-theme="night"] .bd-row.on { border-color: #7dd3fc; border-radius: 8px; background: #1e2f6c; }
-:root[data-theme="night"] .bd-find input, :root[data-theme="night"] .px-find, :root[data-theme="night"] .bd-rename input, :root[data-theme="night"] :is(.bd-merge, .bd-auto) select { border-color: #2a3a68; border-radius: 8px; background-color: #121e47; }
 :root[data-family="v1"] .bd-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 20px 50px rgba(21, 28, 40, 0.18); }
 :root[data-family="v1"] .bd-head h2 { font: 600 20px/1.2 var(--font-head); }
 :root[data-family="v1"] .bd-row { border-radius: 8px; }

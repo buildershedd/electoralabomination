@@ -12,7 +12,7 @@
 | `src/theme/elabstyle.ts`, `src/theme/stylemap.ts` | The `.elabstyle` file format: parse, validate, export; mapping between a style and a `Theme` |
 | `src/theme/fx.ts` | Effects run in script: Liquid Glass refraction and light, Material ripples, Metro press tilt, Material You's seed palette |
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
-| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `aero` (Aero alone, loaded last; see below), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
+| `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night, its main menu included), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `aero` (Aero alone, loaded last; see below), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
 | `src/layouts.css` | The layouts any theme can have, and the Preferences page; loaded last |
 
@@ -37,6 +37,9 @@ which arranges them with classes of its own (`.lay-*`, `src/layouts.css`), so ru
 don't reach them. A theme's rules for the parts themselves (`.contest`, `.tcard`, `.ib-btn`) do. If one of those moves or
 sizes a part, undo it in `layouts.css`, whose long selector outranks a theme's.
 
+- **Neo** (`src/ui/Neo.tsx`) is Election night's own, so for that theme "Theme's custom" is Neo. `archBlocks` orders the
+  places; the map and the arch share one shading (`byMargin`, `sureShade` in `GeoMap.tsx`). The map keeps its box and learns
+  which part of it to use from `--map-top`, `--map-side` and `--map-end`. `<Ballot only={[…]}>` draws single sections.
 - `withLayout` gives components a theme with the layout's own `ballot` mode, no `moved` sections and places opened on the map.
 - A theme whose own page already is that layout (Aero and Ribbon, Version 1 and Classic, Ballot) keeps its own.
 - Every layout has a phone version under 860 pixels: check both, in light and dark themes, when you add a part.

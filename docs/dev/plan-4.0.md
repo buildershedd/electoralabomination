@@ -36,15 +36,7 @@ winner, and the single transferable vote. The count is shown round by round in t
 
 - **Preferences** and four layouts (Ribbon, Classic, Mac, Ballot) are built; see `docs/dev/themes.md`.
 - **Neo** is the sixth layout: Election night's own, and any theme can use it. Election night can use the others too.
-- **Election night theme and Neo**: the owner wants the theme based on the logo, and Neo as its own layout. **Proposed**, waiting
-  for a yes:
-  - The logo's arch is the result. Every place is a block in it, as wide as its seats, from the safest on one side to the safest
-    on the other, with the majority at the very top. The headline and the map stand inside it, where the logo has "elab".
-  - The theme has the logo's colours: the violet ground, blue to violet to red (a close place is violet, on its winner's side),
-    and white bold italic Georgia (Gelasio) for the headline and figures.
-  - The scenario is a row of buttons at the top (President, 435 House seats, Winner take all…); each opens its settings.
-  - On another theme, Neo has the arch in that theme's colours and type. On a phone the arch comes first and the map under it.
-  - It replaces Ballot as the first look.
+- **Election night** is redrawn from the logo and is what the app opens in; **Neo** is its layout, and any theme can use it.
 
 ## Stage 3: election night mode
 

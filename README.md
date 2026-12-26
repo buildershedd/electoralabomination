@@ -45,11 +45,11 @@ charts are in `src/theme/themes.ts`; layout, backgrounds and details per theme a
 ## Opening a state, party symbols, the Terminal theme
 
 Each theme decides what clicking a state or district does (`open` in `src/theme/themes.ts`):
-Ballot, Ballot at night and Blueprint zoom the map in place; the others open the place's own
+Election night, Ballot, Ballot at night and Blueprint zoom the map in place; the others open the place's own
 page (`src/ui/StatePage.tsx`: results table, balance of power, the zoomed map, districts and a
 county table) with their own entrance: a plain page (New York, Decision Maker, High contrast),
 a page turn (Broadsheet), an unrolling scroll (Charter), a flipped notebook page (Civics
-class), a loading gauge (Terminal) or a colour wipe (Election night). Decision Maker also
+class) or a loading gauge (Terminal). Decision Maker also
 shows a results table when you hover a state, and moves the chamber choice to race pills at
 the top (`moved` in the theme).
 

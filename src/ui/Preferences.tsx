@@ -69,6 +69,7 @@ function Diagram({ id }: { id: LayoutId }) {
   const box = (x: number, y: number, w: number, h: number, on = false, k = "") => <rect key={`${x},${y}${k}`} x={x} y={y} width={w} height={h} className={on ? "on" : undefined} />;
   const draw: Record<LayoutId, ReactNode> = {
     theme: <path d="M34 42 46 16h4l12 26M39 33h18" fill="none" className="ln" />,
+    neo: [<path key="a" d="M8 54a40 40 0 0 1 80 0h-13a27 27 0 0 0-54 0z" className="on" />, box(34, 36, 28, 18)],
     ribbon: [box(4, 4, 88, 16, true), box(4, 24, 56, 32), box(64, 24, 28, 32)],
     classic: [box(4, 4, 42, 10, true), box(50, 4, 42, 10, true), box(4, 17, 42, 10, true, "b"), box(50, 17, 42, 10, true, "b"), box(4, 31, 88, 25)],
     mac: [box(4, 4, 22, 52, true), box(30, 4, 38, 52), box(72, 4, 20, 52)],

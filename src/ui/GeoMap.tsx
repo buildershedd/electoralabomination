@@ -10,16 +10,21 @@ import { mix, stripes } from "./mapdraw.ts";
 import { colorOf, fmt, num, pct } from "./util.ts";
 import { t } from "../i18n/core.ts";
 import { useTheme } from "../state/prefs.ts";
-import { vgaPair, type Theme } from "../theme/themes.ts";
+import { leadIn } from "../engine/ballots.ts";
+import { ARCH, vgaPair, type Theme } from "../theme/themes.ts";
 /** Canada's provinces and territories: their units carry real poll results (2021) */
 export const FRAME: Rect = [0, 0, 975, 610];
 const ID_TO_FIPS = new Map(ENTITIES.filter((e) => e.fips).map((e) => [e.id, e.fips!])); // the open state's districts or precincts
 
 export const bgTile = (th: Theme) => th.c.tile;
 
+/** Election night: a close win goes to the logo's violet, on its winner's side of it; other colours to the ground */
+const archShade = (c: string, sure: number, th: Theme) => (c === ARCH.blue || c === ARCH.red ? mix(c, ARCH.violet, 0.45 + 0.55 * sure) : mix(c, bgTile(th), 0.7 + 0.3 * sure));
+
 export function marginShade(p: PartyDef, margin: number, th: Theme) {
   // the console palette has two shades per colour: bright for a clear lead, dim for a close one
   if (th.vga) return vgaPair(p.color)[margin >= 0.12 ? 0 : 1];
+  if (th.id === "night") return archShade(colorOf(p, th.dark), Math.min(1, margin / 0.2), th);
   return mix(colorOf(p, th.dark), bgTile(th), 0.3 + 0.7 * Math.min(1, margin / 0.35));
 }
 
@@ -89,6 +94,11 @@ export function kindLabel(k: "r" | "s" | "u"): string {
   return t(k === "u" ? "gm.urban" : k === "s" ? "gm.suburban" : "gm.rural");
 }
 
+export const byMargin = (th: Theme) => th.id === "night" || th.layout === "neo";
+/** a colour by how sure the win is, 0 to 1 */
+export const sureShade = (p: PartyDef, sure: number, th: Theme) =>
+  th.vga ? vgaPair(p.color)[sure > 0.5 ? 0 : 1] : th.id === "night" ? archShade(colorOf(p, th.dark), sure, th) : mix(colorOf(p, th.dark), bgTile(th), 0.38 + 0.62 * sure);
+
 export function entityFill(r: EntityResult | undefined, parties: PartyDef[], th: Theme) {
   if (!r || r.total === 0 || r.live === "open") return bgTile(th);
   if (r.plurality < 0) {
@@ -97,6 +107,8 @@ export function entityFill(r: EntityResult | undefined, parties: PartyDef[], th:
   }
   const share = r.seats[r.plurality] / r.total;
   if (th.vga) return vgaPair(parties[r.plurality].color)[share >= 0.75 ? 0 : 1];
+  // Neo sets its places in an arch by how safe they are, and its map says the same: a whole win by its margin
+  if (byMargin(th)) return sureShade(parties[r.plurality], share < 0.999 ? Math.max(0, (share - 0.5) / 0.5) : Math.min(1, leadIn(r).margin / 0.2), th);
   return mix(colorOf(parties[r.plurality], th.dark), bgTile(th), 0.38 + 0.62 * Math.min(1, Math.max(0, (share - 0.5) / 0.5)));
 }
 

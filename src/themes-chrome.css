@@ -202,10 +202,6 @@
 :root[data-theme="terminal"] .ea-chrome button:hover, :root[data-theme="terminal"] .ea-chrome .ea-close:hover { background: #aaaaaa; color: #000; }
 
 /* ---------- the editorial themes: their own bar in the page's type and colours ---------- */
-:root[data-theme="night"] .ea-chrome { background: linear-gradient(90deg, #c8102e, #7a1f6b 50%, #1d4fd1); color: #fff; border: 0; font: 600 13px/1 var(--font-head); letter-spacing: 0.08em; text-transform: uppercase; }
-:root[data-theme="night"] .ea-chrome button { width: 40px; }
-:root[data-theme="night"] .ea-chrome button:hover { background: rgba(255, 255, 255, 0.2); }
-:root[data-theme="night"] .ea-chrome .ea-close:hover { background: #fff; color: #0b1433; }
 :root[data-theme="newgen"] .ea-chrome { background: #000; color: var(--ng-amber, #ff8a00); border-bottom: 1px solid var(--ng-amber, #ff8a00); font: 600 12px/1 var(--font); letter-spacing: 0.14em; text-transform: uppercase; }
 :root[data-theme="newgen"] .ea-chrome button { width: 30px; height: calc(100% - 8px); margin: 4px 2px; border: 1px solid var(--ng-amber, #ff8a00); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 :root[data-theme="newgen"] .ea-chrome .ea-close:hover { background: #ff2a2a; color: #000; }

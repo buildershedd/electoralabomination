@@ -96,7 +96,7 @@ components:
 
 # Design System: Electoral Abomination
 
-The app has many themes. This file describes the default one, **Ballot**, with its night version, and what every theme
+The app has many themes. The app opens in Election night (`src/themes-night.css`). This file describes the base one, **Ballot**, with its night version, and what every theme
 shares. The rest is written down elsewhere, and wins there:
 
 - `docs/dev/ui.md`: the owner's rules for the interface, in every theme.

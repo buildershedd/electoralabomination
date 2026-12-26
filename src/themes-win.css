@@ -859,12 +859,6 @@
 .wiz select:dir(rtl),
 [data-kit] .wiz select:dir(rtl) { background-position: left 10px center; }
 
-:root[data-theme="night"] .wiz input[type="radio"],
-:root[data-theme="night"] .wiz input[type="checkbox"] { border-color: #8ea0d4; background: #0b1433; }
-:root[data-theme="night"] .wiz input[type="radio"]:checked { border-color: #7dd3fc; box-shadow: inset 0 0 0 4px #7dd3fc; background: #0b1433; }
-:root[data-theme="night"] .wiz input[type="checkbox"]:checked { border-color: #7dd3fc; background-color: #7dd3fc; }
-:root[data-theme="night"] .wiz select { border-radius: 8px; border-color: #2a3a68; background-color: #121e47; }
-
 :root[data-theme="ddhq"] .wiz input[type="radio"],
 :root[data-theme="ddhq"] .wiz input[type="checkbox"] { width: 16px; height: 16px; border: 1.5px solid #585b63; background: #18191e; }
 :root[data-theme="ddhq"] .wiz input[type="radio"]:checked { border-color: var(--dm-yellow); background: #18191e; box-shadow: inset 0 0 0 4px var(--dm-yellow); }

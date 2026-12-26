@@ -3,12 +3,19 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: Election night and Neo (4.0, stage 2 done)
+
+- **Election night** is new from nothing, from the app's logo: `src/themes-night.css` (the old one, its strip along the foot and its rules in seven other stylesheets are gone), `builtin.ts`, `archShade` in `GeoMap.tsx`. Its main menu is redrawn too.
+- **Neo** (`src/ui/Neo.tsx`, `layouts.css`): the sixth layout, Election night's own and open to every theme. The result is an arch of places. Read `docs/dev/themes.md`.
+- A browser with nothing saved now opens in Election night everywhere, a local copy included; the apps still open in their system's look.
+- `WorldCanvas` can be told which part of its box to frame the map in (`--map-top`, `--map-side`, `--map-end`).
+- `DESIGN.md` is about Ballot, which is no longer the first look; what it says of every theme still holds.
+
 ## 2026-12-26 — Claude: Preferences, layouts and Search Google (4.0, stage 2, first part)
 
 - **Preferences** (`src/ui/Preferences.tsx`), a page of its own laid out as a settings panel, has everything that isn't about the election: theme, layout, dark mode, language, sounds, lighter effects, theme files. Every bar, menu and ribbon opens it; the pickers that stood in them are gone. The main menu keeps the language too, for people who can't read the word.
 - **Layouts** (`src/theme/layouts.ts`, `src/ui/Layouts.tsx`, `src/layouts.css`): Ribbon, Classic, Mac and Ballot for any theme, each with a phone version. "Theme's custom" is the old code, untouched. The new pages use classes of their own (`.lay-*`), so a theme's arrangement rules don't reach them. Read `docs/dev/themes.md` before styling a theme's layout.
 - **Search Google** beside every Paste image opens Google Images for that candidate, party or flag.
-- Still to come in stage 2: the new Election night theme with its own layout, **Neo**, which any theme can use. The owner agrees the direction first.
 
 ## 2026-12-26 — Claude: real ballots (4.0, stage 1 done)
 

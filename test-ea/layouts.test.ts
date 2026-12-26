@@ -9,6 +9,7 @@ test("every theme takes every layout, and its own one changes nothing", () => {
   for (const th of THEMES)
     for (const id of LAYOUTS) {
       const got = withLayout(th, id);
+      if (th.id === "night" && id === "theme") continue; // Neo, below
       if (layoutFor(id, th) === "theme") {
         assert.equal(got, th);
         continue;
@@ -28,4 +29,12 @@ test("every theme takes every layout, and its own one changes nothing", () => {
 
 test("a theme file doesn't carry a layout picked in Preferences", () => {
   assert.ok(!JSON.stringify(styleFileFor(THEMES[0])).includes('"mac"'));
+});
+
+test("Election night's own layout is Neo, and it can still have the others", () => {
+  const night = THEMES.find((x) => x.id === "night")!;
+  assert.equal(withLayout(night, "theme").layout, "neo");
+  assert.equal(withLayout(night, "neo").layout, "neo");
+  assert.equal(withLayout(night, "mac").layout, "mac");
+  assert.equal(withLayout(THEMES[0], "neo").layout, "neo");
 });

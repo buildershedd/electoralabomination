@@ -27,10 +27,10 @@ export const BUILTIN: BuiltinStyle[] = [
   },
   {
     id: "night", label: "theme.night", dark: true,
-    colors: { background: "#0b1433", text: "#f3f6ff", textMuted: "#a9b8dd", rule: "#f3f6ff", line: "#2a3a68", panel: "#121e47", ballot: "#0f1a40", emptyTile: "#25335f", tieTile: "#4c5a88", focus: "#7dd3fc", hover: "#172659", selected: "#1e2f6c", danger: "#ff9b9b" },
-    type: { googleFonts: ["Oswald:wght@500;600;700", "Rubik:wght@400;500;600;700"], body: "Rubik, \"Segoe UI\", system-ui, sans-serif", headings: "Oswald, Rubik, \"Arial Narrow\", sans-serif", figures: "Oswald, Rubik, \"Arial Narrow\", sans-serif", size: 16 },
-    layout: { settings: "tabs", open: "wipe" },
-    map: { gap: "#0b1433", softLine: "rgba(243,246,255,0.32)", grid: "rgba(243,246,255,0.16)", halo: "#0b1433", fadeTo: "#0b1433", fade: 0.62, fadedTile: "#18244c", look: { shadow: { color: "rgba(70,140,255,0.55)", blur: 22 }, gloss: [[0, "rgba(255,255,255,0.09)"], [0.45, "rgba(255,255,255,0)"], [1, "rgba(0,0,30,0.24)"]], coast: { color: "rgba(180,210,255,0.8)", width: 1 } } },
+    colors: { background: "#170033", text: "#ffffff", textMuted: "#c6b3de", rule: "#ffffff", line: "#45266f", panel: "#210a45", ballot: "#210a45", emptyTile: "#33165c", tieTile: "#7a5ca3", focus: "#c9a6ff", hover: "#30125a", selected: "#40207a", danger: "#ff9b9b" },
+    type: { googleFonts: ["Figtree:wght@400..800", "Gelasio:ital,wght@1,700"], body: "Figtree, \"Segoe UI\", system-ui, sans-serif", headings: "Gelasio, Georgia, \"Times New Roman\", serif", figures: "Figtree, \"Segoe UI\", system-ui, sans-serif", size: 16 },
+    layout: { settings: "tabs", open: "zoom" },
+    map: { gap: "#170033", softLine: "rgba(255,255,255,0.32)", grid: "rgba(255,255,255,0.14)", halo: "#170033", fadeTo: "#170033", fade: 0.62, fadedTile: "#2a1050" },
   },
   // the app as it was first handed over (Grok, November 2026): cards on warm paper, serif questions, segmented choices
   {
