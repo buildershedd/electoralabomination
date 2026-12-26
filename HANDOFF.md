@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the map draws under `npm run dev`
+
+- `WorldCanvas.tsx`: the clean-up now clears `frame.current` as well as cancelling the frame. React's development mode mounts everything twice, so the cancelled frame's number stopped every later drawing. Built versions never had this.
+- **Seen, not changed**: the server's first render fails with `location is not defined` (`App.tsx`, the `menu` state) and the page is then drawn in the browser. It shows as an error in the dev console.
+- Typecheck and 253 tests pass.
+
 ## 2026-12-26 — Claude: a keyboard list for "Make your own", and the main menu against the editor
 
 - **New `src/ui/PlaceList.tsx`**: a searchable list of every country, with its states and provinces, beside the globe. One tab stop: arrows move, right and left open and close a country, Space chooses. Search ignores accents and also knows the English names. Both stay in step with clicks on the globe.

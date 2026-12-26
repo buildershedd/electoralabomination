@@ -1241,6 +1241,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   useEffect(
     () => () => {
       cancelAnimationFrame(frame.current);
+      // (React's development mode cleans up and mounts again: a cancelled frame left here would stop every later one)
+      frame.current = 0;
       clearTimeout(settleTimer.current);
     },
     [],
