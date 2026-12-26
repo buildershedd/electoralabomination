@@ -58,7 +58,9 @@ blur (`ELECTORAL_NO_TRANSPARENCY=1` turns it off); Windows and the other Linux d
 switched afterwards (switching on a live window left stale, patchy paint). The page marks `<html>`
 `ea-see`, every theme paints its own opaque page, and Aero, View and Liquid Glass ask
 `eaWindow.material` and get `desk-blur`: they swap their backdrop
-for a tint and drop backdrop filters, which can't see the desktop (`themes-chrome.css`). The web app
+for a tint and drop backdrop filters, which can't see the desktop (`themes-chrome.css`). So nothing there can frost the
+page under it either: whatever opens over the page (dialogs, menus, lists) needs a nearly solid colour of its own
+(Liquid Glass: the end of `themes-liquid.css`). `desk-kde` is on as well where KDE does the blur. The web app
 never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
 `npm run pack:win` makes the Windows installer and zip.
 
@@ -77,11 +79,15 @@ never gets these classes. `npm run pack` makes a Linux AppImage and a macOS zip;
   by `xprop`. Setting `ozone-platform` in `main.cjs` is too late: only the graphics process hears of it, looks for an
   X11 window that doesn't exist and crashes three times (`exit_code=139`, then `XGetWindowAttributes failed for
   window 1`) with no window at all. 3.3.3 to 3.8 did that.
-- Both only on KDE, and without `ELECTORAL_NO_TRANSPARENCY=1`. A typed `--ozone-platform` is kept. Otherwise the
-  window is a Wayland one, opaque.
+- Both only on KDE, and without `ELECTORAL_NO_TRANSPARENCY=1`; otherwise the window is a Wayland one, opaque. A typed
+  `--ozone-platform=x11` no longer decides: 3.8 needed it, so it is still in people's menu entries, and added effects
+  can't blur behind an X11 window. `ELECTORAL_GRAPHICS=x11` asks for that window.
+- Each run says in the terminal which way it took: `graphics step 0; blur behind the window: wayland (KDE says ext)`.
+- To tell from a picture which kind of window it is: KWin squeezes an X11 window below its smallest size when it is
+  tiled, a Wayland one never (so the smallest size is 480 × 320, for a quarter of a small screen).
 - If the graphics process still dies twice in the first 30 seconds, the app starts again a step down and
-  remembers the step until the next version: from the Wayland blur first to the X11 one, then 1 is an opaque
-  window with Chromium's own choices, 2 is no graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
+  remembers the step until the next version: from the Wayland blur first to the same without the speed switches, then
+  to the X11 one; then 1 is an opaque window with Chromium's own choices, 2 is no graphics card. `ELECTORAL_GRAPHICS=0`, `1` or `2` picks a step for one run.
 
 To try it without a KDE machine: `kwin_wayland --virtual --xwayland --socket wayland-9` with `blurEnabled=true` under
 `[Plugins]` in `kwinrc`, then the packaged app as an ordinary user with `XDG_CURRENT_DESKTOP=KDE` and that session's

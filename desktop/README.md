@@ -23,7 +23,7 @@ The Windows zip also holds `Windows 7 icon.ico`, for a shortcut (its Properties 
 ## If the window stays empty on Linux
 
 3.3.3 to 3.8 open no window on KDE under Wayland (`exit_code=139` in the terminal). Start those with
-`--ozone-platform=x11` after the file's name; later versions do it by themselves.
+`--ozone-platform=x11` after the file's name; later versions don't need it, and take no notice of it.
 
 The app also starts again by itself with plainer graphics when the graphics process crashes (see "Graphics on
 Linux" in [docs/dev/apps.md](../docs/dev/apps.md)). `ELECTORAL_GRAPHICS=1` or `2` picks that by hand.

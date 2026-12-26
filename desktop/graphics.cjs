@@ -15,10 +15,11 @@
 //
 // If the graphics process still dies as the app starts, the app starts again one step down, and remembers the
 // step until the next version:
-//   0  everything: the KDE blur and the speed switches (if that was the Wayland blur, the X11 one is tried first)
+//   0  everything: the KDE blur and the speed switches (with the Wayland blur there are two more tries on this step:
+//      without the switches, then the X11 blur)
 //   1  plain: an opaque window on the desktop's own display system, Chromium's own choices
 //   2  no graphics card at all
-// ELECTORAL_GRAPHICS=0, 1 or 2 picks a step for one run.
+// ELECTORAL_GRAPHICS=0, 1 or 2 picks a step for one run, and ELECTORAL_GRAPHICS=x11 the X11 window.
 const { app } = require("electron");
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -36,7 +37,7 @@ for (const k of ["ELECTORAL_BLUR", "EA_BLUR", "EA_BLUR_FD"]) delete process.env[
 function remembered() {
   try {
     const v = JSON.parse(fs.readFileSync(FILE(), "utf8"));
-    if (v.version === app.getVersion() && [0, 1, 2].includes(v.step)) return v;
+    if (v.version === app.getVersion() && [0, 1, 2].includes(v.step)) return { step: v.step, plain: !!v.plain, onlyX11: !!v.x11 };
   } catch {
     /* none yet */
   }
@@ -45,7 +46,13 @@ function remembered() {
 
 const asked = process.env.ELECTORAL_GRAPHICS;
 /** the step this run uses (always 0 outside Linux) */
-const { step, x11: onlyX11 = false } = !linux ? { step: 0 } : /^[012]$/.test(asked ?? "") ? { step: Number(asked) } : remembered();
+const { step, plain = false, onlyX11 = false } = !linux
+  ? { step: 0 }
+  : /^[012]$/.test(asked ?? "")
+    ? { step: Number(asked) }
+    : asked === "x11"
+      ? { step: 0, onlyX11: true }
+      : remembered();
 let way = ""; // how KDE blurs behind this run's window
 if (step === 2) app.disableHardwareAcceleration();
 
@@ -79,7 +86,8 @@ function library() {
 /** Goes on as a new run of the app: the same process, so an AppImage's files stay where they are. */
 function become(way, args, env) {
   try {
-    process.execve(process.execPath, [process.execPath, ...args, ...process.argv.slice(1)], { ...process.env, ...env, ELECTORAL_BLUR: way });
+    const typed = process.argv.slice(1).filter((a) => a !== X11);
+    process.execve(process.execPath, [process.execPath, ...args, ...typed], { ...process.env, ...env, ELECTORAL_BLUR: way });
   } catch {
     /* it couldn't: this run goes on as it is */
   }
@@ -87,7 +95,9 @@ function become(way, args, env) {
 
 /** How KDE blurs behind this run's window: "wayland", "x11", or "" for not at all. It may replace the process (see above). */
 function kdeBlur() {
-  return (way = findWay());
+  way = findWay();
+  if (linux) console.log(`Electoral Abomination: graphics step ${step}${plain ? ", plain" : ""}${onlyX11 ? ", X11 asked for" : ""}; blur behind the window: ${way || "none"}${granted ? ` (KDE says ${granted})` : ""}.`);
+  return way;
 }
 function findWay() {
   if (!linux || step !== 0 || process.env.ELECTORAL_NO_TRANSPARENCY === "1") return "";
@@ -95,9 +105,11 @@ function findWay() {
   // Electron has written its own choice there by now
   const x11 = app.commandLine.getSwitchValue("ozone-platform") === "x11" || !process.env.WAYLAND_DISPLAY;
   const can = typeof process.execve === "function";
-  if (!x11 && !onlyX11) {
+  // 3.8 opened only with --ozone-platform=x11 typed after its name, and many a menu entry still says so. That window
+  // can't have the blur of added effects, so the switch no longer decides; ELECTORAL_GRAPHICS=x11 does
+  if (process.env.WAYLAND_DISPLAY && !onlyX11) {
     // ("no": nothing that blurs is on, or it doesn't say so; then the X11 way is as good as any)
-    if (granted === "ext" || granted === "kde") return "wayland";
+    if (!x11 && (granted === "ext" || granted === "kde")) return "wayland";
     const lib = library();
     if (!tookOver && can && lib) {
       const before = process.env.LD_PRELOAD;
@@ -106,7 +118,7 @@ function findWay() {
   }
   if (!xprop || !process.env.DISPLAY) return "";
   if (x11) return "x11";
-  // (a typed --ozone-platform is the person's own choice)
+  // (another typed --ozone-platform is the person's own choice)
   if (tookOver === "x11" || process.argv.some((a) => a.startsWith("--ozone-platform="))) return "";
   if (can && x11Answers()) become("x11", [X11], {});
   return "";
@@ -154,14 +166,14 @@ function watch(before) {
     done = true;
     try {
       fs.mkdirSync(app.getPath("userData"), { recursive: true });
-      const next = way === "wayland" ? { step: 0, x11: true } : { step: step + 1 };
+      const next = way !== "wayland" ? { step: step + 1 } : plain ? { step: 0, x11: true } : { step: 0, plain: true };
       fs.writeFileSync(FILE(), JSON.stringify({ version: app.getVersion(), ...next }));
     } catch {
       return; // it couldn't be remembered: starting again would only crash the same way
     }
-    console.error(`Electoral Abomination: the graphics process crashed; starting again with ${way === "wayland" ? "an X11 window" : step === 0 ? "plain graphics" : "the graphics card off"}.`);
+    console.error(`Electoral Abomination: the graphics process crashed; starting again with ${way === "wayland" ? (plain ? "an X11 window" : "Chromium's own choices") : step === 0 ? "plain graphics" : "the graphics card off"}.`);
     startAgain(before);
   });
 }
 
-module.exports = { step, xprop, kdeBlur, blurBehind, watch };
+module.exports = { step, plain, xprop, kdeBlur, blurBehind, watch };

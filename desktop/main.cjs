@@ -115,10 +115,11 @@ const seeThrough = process.env.ELECTORAL_NO_TRANSPARENCY !== "1" && (process.pla
 // speed: draw the page and its canvases on the GPU even where Chromium's list of graphics chips
 // would leave it to the CPU (most of the maps' time goes on filling shapes), and copy tiles to the
 // screen without an extra pass. ELECTORAL_SAFE_GPU=1 leaves Chromium's own choices.
-if (process.env.ELECTORAL_SAFE_GPU !== "1" && graphics.step === 0) {
+if (process.env.ELECTORAL_SAFE_GPU !== "1" && graphics.step === 0 && !graphics.plain) {
   app.commandLine.appendSwitch("ignore-gpu-blocklist");
   app.commandLine.appendSwitch("enable-gpu-rasterization");
-  app.commandLine.appendSwitch("enable-zero-copy");
+  // (not for a Wayland window: there it wants buffers that not every driver gives)
+  if (kdeBlur !== "wayland") app.commandLine.appendSwitch("enable-zero-copy");
   app.commandLine.appendSwitch("canvas-oop-rasterization");
 }
 /** ask KWin to blur what is behind an X11 window (all of it) */
@@ -254,8 +255,9 @@ async function open() {
   win = new BrowserWindow({
     width: 1280,
     height: 840,
-    minWidth: 800,
-    minHeight: 600,
+    // small enough for a quarter of a small screen: under Wayland a tiled window is never made smaller than this
+    minWidth: 480,
+    minHeight: 320,
     title: "Electoral Abomination",
     icon: windowIcon(),
     frame: false,
