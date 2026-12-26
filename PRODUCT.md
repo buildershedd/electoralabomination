@@ -35,7 +35,7 @@ Four things together set it apart, and design work must protect all of them:
 
 - Used in a browser, on a phone, or as an offline app for Windows, macOS, Linux and Android.
 - The main loop: choose a map, set the rules and parties, read the result, open a state, change something, look again.
-- Scenarios travel as share links and `.elabs` files, themes as `.elabstyle` files. Uploaded pictures aren't part of a share link's settings.
+- Scenarios travel as share links and `.elabs` files, themes as `.elabstyle` files. Uploaded pictures are stored on the server under an id that the link carries.
 - Claude, Grok and Replit all work on the repository, under `AGENTS.project.md`.
 
 ## Capabilities and Constraints
