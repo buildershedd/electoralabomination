@@ -1809,6 +1809,8 @@ export const tl: Catalog = {
   "nd.ba.25": "Baka marinig ako ng lamang.",
   "nd.bq.26": "{h2}, isang salita para ngayong gabi?",
   "nd.ba.26": "Bitin.",
+  "nb.coffee": "Kape: {n}",
+  "nb.alertBanner": "Agarang balita sa halalan",
   "nb.sRecount": "Muling pagbilang!",
   "nb.sVotes": "Bagong boto!",
 };

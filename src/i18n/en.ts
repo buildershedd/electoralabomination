@@ -1848,6 +1848,8 @@ export const en = {
   "nd.ba.25": "I don't want the lead to hear me.",
   "nd.bq.26": "{h2}, one word for tonight?",
   "nd.ba.26": "Unfinished.",
+  "nb.coffee": "Coffees: {n}",
+  "nb.alertBanner": "Election alert",
   "nb.sRecount": "Recount!",
   "nb.sVotes": "New votes!",
 } as const;

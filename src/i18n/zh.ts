@@ -1840,6 +1840,8 @@ export const zh: Catalog = {
   "nd.ba.25": "我不想让领先优势听见。",
   "nd.bq.26": "{h2}，用一个词形容今晚？",
   "nd.ba.26": "未完。",
+  "nb.coffee": "咖啡：{n}",
+  "nb.alertBanner": "选举警报",
   "nb.sRecount": "重新计票！",
   "nb.sVotes": "新票来了！",
 };

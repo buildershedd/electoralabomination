@@ -64,6 +64,8 @@ test("nobody talks over anybody: an answer comes straight after its moment, in a
   assert.ok(answers > 5);
   // the state announcer is alone, and the streamers have their own small talk
   for (const look of ["central", "neon"]) assert.ok(buildScript(nights[0].night, name(look)).moments.every((m) => !m.reply), look);
+  // and the stream keeps its own running order: none of the newer happenings
+  for (const look of ["central", "neon"]) assert.ok(nights.every(({ night }) => buildScript(night, name(look)).moments.every((m) => !["hold", "close", "dump", "rival", "mile", "recount"].includes(m.kind))), look);
 });
 
 test("a night's events are the same every time", () => {

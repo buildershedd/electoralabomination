@@ -24,7 +24,6 @@ export function specOf(look: LookId, accent: string, wall: string): SetSpec {
   if (look === "alert") return { pal: { key: "#ff2430", second: "#ffffff", dark: "#0d2a78", deep: "#050f33", ink: "#ffffff", light: false }, desk: "wing", fins: "slant", floor: "#0a1433", rough: 0.14, sun: "#ffeedd", rim: ["#ff4a4a", "#5a8cff"], ambient: 0.5 };
   if (look === "public") return { pal: { key: "#e1001a", second: "#ffffff", dark: "#303238", deep: "#0f1013", ink: "#ffffff", light: false }, desk: "round", fins: "columns", floor: "#1a1b1f", rough: 0.22, sun: "#fff8f0", rim: ["#ffffff", "#ff4a55"], ambient: 0.6 };
   if (look === "central") return { pal: { key: "#f2c14e", second: "#c8102e", dark: "#7a0a0e", deep: "#3a0406", ink: "#ffe9b0", light: false }, desk: "arc", fins: "none", floor: "#5a0b0b", rough: 0.4, sun: "#ffe8c6", rim: ["#ffd08a", "#ff9a70"], ambient: 0.75 };
-  if (look === "neon") return { pal: { key: "#ff3d9a", second: "#35e0ff", dark: "#2a0a4e", deep: "#0c0220", ink: "#ffffff", light: false }, desk: "arc", fins: "none", floor: "#08020f", rough: 0.3, sun: "#ffffff", rim: ["#ff3d9a", "#35e0ff"], ambient: 0.5 };
   const c = new THREE.Color(wall === "#0b0b0e" ? "#1a1420" : wall);
   const hsl = { h: 0, s: 0, l: 0 };
   c.getHSL(hsl);
@@ -226,15 +225,24 @@ export function buildSet(look: LookId, spec: SetSpec, lite: boolean): Built {
   const R = 8.6, HALF = 0.86, BH = 4.1;
   const wallGeo = new THREE.CylinderGeometry(R, R, BH, 96, 1, true, Math.PI - HALF, HALF * 2);
   const wallMat = keep(new THREE.ShaderMaterial({
-    uniforms: { map: { value: back.tex }, time: uniforms.time, pulse: uniforms.pulse, hue: uniforms.hue, a: { value: new THREE.Color(pal.key) }, b: { value: new THREE.Color(pal.second) }, d: { value: new THREE.Color(pal.dark) }, e: { value: new THREE.Color(pal.deep) }, light: { value: pal.light ? 1 : 0 }, slant: { value: look === "alert" ? 0.55 : look === "public" ? 0 : 0.28 } },
+    uniforms: { map: { value: back.tex }, time: uniforms.time, pulse: uniforms.pulse, hue: uniforms.hue, a: { value: new THREE.Color(pal.key) }, b: { value: new THREE.Color(pal.second) }, d: { value: new THREE.Color(pal.dark) }, e: { value: new THREE.Color(pal.deep) }, light: { value: pal.light ? 1 : 0 }, flag: { value: look === "alert" ? 1 : 0 }, slant: { value: look === "alert" ? 0.55 : look === "public" ? 0 : 0.28 } },
     side: THREE.BackSide,
     vertexShader: "varying vec2 vUv; void main(){ vUv = vec2(1.-uv.x, uv.y); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `uniform sampler2D map; uniform float time, pulse, light, slant; uniform vec3 a, b, d, e, hue; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D map; uniform float time, pulse, light, flag, slant; uniform vec3 a, b, d, e, hue; varying vec2 vUv;
       float hash(float n){ return fract(sin(n*91.7)*4373.1); }
       void main(){ vec2 u = vUv; vec3 c = mix(e, d, smoothstep(0., 1., u.y) * .7 + .2 * sin(u.x * 5. + time * .15));
         // blades of light sliding across
         for (int i = 0; i < 7; i++) { float n = float(i); float w = .012 + .05 * hash(n + 3.); float x = fract(hash(n) + time * (.012 + .02 * hash(n + 9.)) * (mod(n, 2.) < 1. ? 1. : -1.)) * 1.3 - .15;
           float k = abs(u.x + (u.y - .5) * slant * .25 - x) / w; float s = max(0., 1. - k); vec3 t = mod(n, 3.) < 1. ? b : a; c = mix(c, mix(c, t, .75), s * s * (light > .5 ? .22 : .5)); }
+        if (flag > .5) {
+          // the flag, rippling the width of the wall
+          float wv = sin(u.x * 9. - time * .9) * .035 + sin(u.x * 21. - time * 1.6 + u.y * 3.) * .012;
+          float y = u.y + wv; float lit = .62 + .5 * cos(u.x * 9. - time * .9 + .9) * .5 + .12 * sin(u.x * 21. - time * 1.6);
+          vec3 fl = mix(vec3(.86, .88, .95), vec3(.62, .015, .035), step(.5, fract(y * 5.5)));
+          vec2 sg = vec2(u.x * 34., y * 11.); sg.x += .5 * mod(floor(sg.y), 2.); vec2 q = fract(sg) - .5; float an = atan(q.x, q.y); float rr = length(q);
+          float star = smoothstep(.03, .0, rr - .2 * (.62 + .38 * cos(5. * an)));
+          vec3 cn = mix(vec3(.012, .045, .24), vec3(.95), star);
+          fl = mix(fl, cn, step(u.x, .36) * step(.36, y)); c = mix(c, fl * lit, .82); }
         c = mix(c, hue, pulse * .55 * (.5 + .5 * sin(u.x * 40. - time * 14.)));
         // the panels the wall is made of
         vec2 g = abs(fract(u * vec2(20., 5.)) - .5); float seam = smoothstep(.488, .499, max(g.x, g.y)); c *= 1. - seam * .22;

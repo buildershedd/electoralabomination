@@ -1809,6 +1809,8 @@ export const py: Catalog = {
   "nd.ba.25": "Wǒ bù xiǎng ràng lǐng xiān yōu shì tīng jiàn.",
   "nd.bq.26": "{h2}, yòng yí gè cí xíng róng jīn wǎn?",
   "nd.ba.26": "Wèi wán.",
+  "nb.coffee": "Kā fēi:{n}",
+  "nb.alertBanner": "Xuǎn jǔ jǐng bào",
   "nb.sRecount": "Chóng xīn jì piào!",
   "nb.sVotes": "Xīn piào lái le!",
 };

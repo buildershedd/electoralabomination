@@ -1809,6 +1809,8 @@ export const ja: Catalog = {
   "nd.ba.25": "リードに聞かれたくないんです。",
   "nd.bq.26": "{h2}、今夜をひとことで？",
   "nd.ba.26": "未完。",
+  "nb.coffee": "コーヒー：{n}杯",
+  "nb.alertBanner": "選挙速報",
   "nb.sRecount": "再集計！",
   "nb.sVotes": "新しい票！",
 };

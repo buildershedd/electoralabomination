@@ -1821,6 +1821,8 @@ export const de: Catalog = {
   "nd.ba.25": "Die Führung soll mich nicht hören.",
   "nd.bq.26": "{h2}, ein Wort für heute Abend?",
   "nd.ba.26": "Unvollendet.",
+  "nb.coffee": "Kaffees: {n}",
+  "nb.alertBanner": "Wahl-Eilmeldung",
   "nb.sRecount": "Nachzählung!",
   "nb.sVotes": "Neue Stimmen!",
 };

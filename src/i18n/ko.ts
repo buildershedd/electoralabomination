@@ -1809,6 +1809,8 @@ export const ko: Catalog = {
   "nd.ba.25": "우세가 제 말을 들을까 봐요.",
   "nd.bq.26": "{h2}, 오늘 밤을 한마디로?",
   "nd.ba.26": "미완성.",
+  "nb.coffee": "커피: {n}잔",
+  "nb.alertBanner": "선거 속보",
   "nb.sRecount": "재검표!",
   "nb.sVotes": "새 표!",
 };

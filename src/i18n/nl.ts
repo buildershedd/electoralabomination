@@ -1824,6 +1824,8 @@ export const nl: Catalog = {
   "nd.ba.25": "De voorsprong mag me niet horen.",
   "nd.bq.26": "{h2}, één woord voor vanavond?",
   "nd.ba.26": "Onaf.",
+  "nb.coffee": "Koffie: {n}",
+  "nb.alertBanner": "Verkiezingsalarm",
   "nb.sRecount": "Hertelling!",
   "nb.sVotes": "Nieuwe stemmen!",
 };

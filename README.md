@@ -109,11 +109,12 @@ The picture is a studio in 3D (`src/ui/night/gl/`, Three.js, loaded only when a 
 broadcast graphics drawn over it (`cv/gfx.ts`). Nothing is downloaded as a model: `sculpt.ts` turns shapes
 described in code into meshes, `head.ts` and `body.ts` model each host from their entry in `cast.ts`, and
 `actor.ts` poses them (gesturing, pointing, blinking, talking, fainting). `sets.ts` and `worlds.ts` build each
-network's studio, `screens.ts` draws what its screens show, `relief.ts` stands the results up as a raised
+network's studio, `screens.ts` draws what its screens show, `cv/packages.ts` has the graphics only Studio (tilted panels, the Theo Cam) and Alert Desk (tote board,
+chrome alerts) have, `relief.ts` stands the results up as a raised
 map (the US, any other region, or with **Expanded America** the 57 extra places), and `stage.ts` runs the
 cameras and lights. What is on screen at each minute is a pure function of the minute (`plan.ts`), and the
 animations run on the picture's own clock, so the live picture and a pre-rendered video are drawn by the
-same code. A device that can't draw it gets the flat drawn studio (`cv/studio.ts` and friends).
+same code. Neon Stream is a shared page, drawn flat (`cv/neon.ts`). A device that can't draw the 3D gets the flat drawn studio (`cv/studio.ts` and friends).
 
 **Customize** (in the broadcast controls) takes a network logo, which replaces the network's name
 on screen (the corner bug, the anchor desk and the strip under the projection graphics), and a

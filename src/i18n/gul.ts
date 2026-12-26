@@ -1809,6 +1809,8 @@ export const gul: Catalog = {
   "nd.ba.25": "A ain wan de lead fuh yeddy me.",
   "nd.bq.26": "{h2}, one wud fuh tonight?",
   "nd.ba.26": "Ain done.",
+  "nb.coffee": "Coffee: {n}",
+  "nb.alertBanner": "Lection alert",
   "nb.sRecount": "Count um gin!",
   "nb.sVotes": "New vote!",
 };

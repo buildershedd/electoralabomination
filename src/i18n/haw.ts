@@ -1809,6 +1809,8 @@ export const haw: Catalog = {
   "nd.ba.25": "ʻAʻole au makemake e lohe mai ke alakaʻi iaʻu.",
   "nd.bq.26": "{h2}, hoʻokahi huaʻōlelo no kēia pō?",
   "nd.ba.26": "ʻAʻole i pau.",
+  "nb.coffee": "Kope: {n}",
+  "nb.alertBanner": "Nūhou koke o ke koho",
   "nb.sRecount": "Helu hou!",
   "nb.sVotes": "Pāloka hou!",
 };

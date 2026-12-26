@@ -43,6 +43,8 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
   playingRef.current = playing;
   const sizeRef = useRef(size);
   sizeRef.current = size;
+  /** the show has been on this canvas: its last picture stays up while a studio is rebuilt */
+  const aired = useRef(false);
   useEffect(() => {
     const c = cv.current;
     if (!c) return;
@@ -60,7 +62,7 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
       }
       return pw;
     };
-    const pw0 = fit();
+    const pw0 = aired.current ? c.width : fit();
     const opts: PainterOpts = { ...painter, detail: Math.min(1, pw0 / 1920), live: true };
     let p: Painter | null = null;
     let raf = 0;
@@ -87,6 +89,7 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       pic += dt;
+      if (!p && aired.current) return;
       const pw = fit();
       g.setTransform(pw / 1920, 0, 0, pw / 1920, 0, 0);
       if (!p) {
@@ -101,6 +104,7 @@ export function LivePicture({ scene, painter, clock, playing, onFps }: LiveProps
         planPlaying = playingRef.current;
         lastMinute = m;
       }
+      aired.current = true;
       p.frame(g, plan, pic, playingRef.current ? dt : 0, playingRef.current);
       frames++;
       if (now - since > 2000) {

@@ -1823,6 +1823,8 @@ export const oe: Catalog = {
   "nd.ba.25": "Ic nelle þæt se forgang mē gehīere.",
   "nd.bq.26": "{h2}, ān word for þisse nihte?",
   "nd.ba.26": "Ungeendod.",
+  "nb.coffee": "Cāfeding: {n}",
+  "nb.alertBanner": "Cēosunge hrædspell",
   "nb.sRecount": "Nīwe telling!",
   "nb.sVotes": "Nīwe stefna!",
 };

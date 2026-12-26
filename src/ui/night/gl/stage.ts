@@ -17,7 +17,7 @@ import { Actor, materials, type Act, type Mats, type V3 } from "./actor.ts";
 import { ReliefMap } from "./relief.ts";
 import { buildSet, MAP, onWall, specOf, type Built, type SetSpec } from "./sets.ts";
 import { Screens } from "./screens.ts";
-import { centralWorld, neonWorld, type World } from "./worlds.ts";
+import { centralWorld, type World } from "./worlds.ts";
 
 export interface StageOpts {
   fonts: Fonts;
@@ -128,9 +128,7 @@ export class Stage {
     this.light();
     const look = sc.look.id;
     if (look === "central") scene.add((this.world = centralWorld(o.lite)).group);
-    else if (look === "neon") scene.add((this.world = neonWorld(o.lite)).group);
     else scene.add((this.set = buildSet(look, spec, o.lite)).group);
-    if (look === "neon") scene.fog = null;
     await pause();
     if (dead()) return;
     this.map = new ReliefMap(MAP.w, MAP.h, o.lite, { ...DARK_MAP, grey: spec.pal.light ? "#8d95a3" : "#5f6985", open: spec.pal.light ? "#b9bfca" : "#39425f", line: spec.pal.light ? "rgba(255,255,255,.75)" : "rgba(6,8,20,.75)", line2: "rgba(0,0,0,0)" }, spec.pal.key);
@@ -153,11 +151,6 @@ export class Stage {
       lamp.position.set(FRAME.x - 2, FRAME.y + 4, FRAME.z + 6);
       lamp.target.position.copy(FRAME);
       scene.add(lamp, lamp.target);
-    } else if (look === "neon") {
-      this.map.mesh.position.set(0, 1.35, 0);
-      this.map.mesh.rotation.x = 0.42;
-      this.map.mesh.scale.set(MAP.w * 1.14, MAP.w * 0.036, MAP.h * 1.14);
-      return;
     }
     this.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.17, 3, 28, 1, true).translate(0, 1.5, 0), new THREE.ShaderMaterial({
       uniforms: { c: { value: new THREE.Color("#ffffff") }, k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
@@ -168,7 +161,7 @@ export class Stage {
     this.beam.position.set(0, 0.25, MAP.z);
     scene.add(this.beam);
     this.mats = materials(o.lite);
-    const q = o.lite ? 1.5 : 1;
+    const q = o.lite ? 1.25 : 1;
     for (const who of this.world ? [0] : [0, 2, 1]) {
       const ph = o.pics.person(who);
       const im = ph ? picture(ph.src) : null;
@@ -267,14 +260,11 @@ export class Stage {
       if (shot === "wide") return { id: "hall", cam: { at: [0, 1.5, 7.4], to: [0, 1.62, -1], fov: 36, drift: [0, 0.1, -1.2] } };
       return { id: "read", cam: { at: [0.12, 1.4, 3.7], to: [0.12, 1.08, -0.3], fov: 22, drift: [0, 0, -0.35] } };
     }
-    if (look === "neon") {
-      if (p.minute < 60) return { id: "sun", cam: { at: [0, 2.6, 15], to: [0, 4.6, -20], fov: 46, drift: [0, 0.3, -2.4] } };
-      if (shot === "wall" && p.race) return { id: "pane", cam: { at: [-0.4, 3.1, 7.6], to: [0.75, 2.75, 0], fov: 38, drift: [0.8, 0, -0.4] } };
-      return { id: "hover", cam: { at: [shot === "wide" ? -4 : -1.8, 6.4, 9.4], to: [0.9, 0.9, -0.2], fov: 42, drift: [3.2, -0.6, -0.4] } };
-    }
     if (shot === "wall") {
       const w = onWall(0.62, 0.55, 0);
-      return pickN(3) === 0
+      // (where the host has a camera of their own in the corner, this one keeps back)
+      const cam = look === "studio" || look === "board";
+      return !cam && pickN(3) === 0
         ? { id: "wall2", cam: { at: [-1.75, 1.58, 3.1], to: [-3.05, 1.24, -0.1], fov: 27, drift: [-0.16, 0, -0.2] } }
         : { id: "wall1", cam: { at: [-2.15, 1.72, 5.15], to: [w.x + 0.35, 1.52, w.z], fov: 38, drift: [-0.3, 0.03, -0.35] } };
     }
@@ -306,32 +296,13 @@ export class Stage {
     if (this.size[0] !== sw || this.size[1] !== sh) this.resize(sw, sh);
 
     // ── the screens
-    if (world) {
-      world.time.value = now;
-      const pane = world.panel;
-      if (pane) {
-        const on = p.shot === "wall" && p.minute >= 60 && !!p.race;
-        const m = pane.mesh.material as THREE.MeshBasicMaterial;
-        m.opacity += ((on ? 0.94 : 0) - m.opacity) * (1 - Math.exp(-7 * dt));
-        pane.mesh.visible = m.opacity > 0.02;
-        pane.mesh.position.set(0.2, 2.95 + Math.sin(now * 0.7) * 0.05, 1.1);
-        pane.mesh.rotation.set(-0.06, 0.1 * Math.sin(now * 0.3), 0);
-        const k = `${p.race?.c.id}|${p.race?.r.toFixed(3)}|${p.race?.status}`;
-        if (on && k !== this.painted.wall) {
-          this.painted.wall = k;
-          this.screens.wall(pane.canvas.getContext("2d")!, pane.canvas.width, pane.canvas.height, p, p.race);
-          pane.tex.needsUpdate = true;
-        }
-        // the map rises out of the grid when the polls close
-        const y = p.minute < 60 ? -3.5 : 1.35 + Math.sin(now * 0.5) * 0.06;
-        this.map.mesh.position.y += (y - this.map.mesh.position.y) * (this.last === 0 ? 1 : 1 - Math.exp(-2.4 * dt));
-        this.map.mesh.visible = this.map.mesh.position.y > -2;
-      }
-    }
+    if (world) world.time.value = now;
     const wk = `${p.race ? "" : p.minute}${p.race?.c.id}|${p.race?.r.toFixed(3)}|${p.race?.status}`;
-    if (set && wk !== this.painted.wall) {
-      this.painted.wall = wk;
-      this.screens.wall(set.wall.canvas.getContext("2d")!, set.wall.canvas.width, set.wall.canvas.height, p, p.race);
+    // the host's pen: a ring and an arrow drawn while they talk about it
+    const pen = p.shot === "wall" && p.speaker === 1 && (sc.look.id === "studio" || sc.look.id === "board") ? Math.min(14, Math.floor(Math.max(0, now - this.shot.start - 0.9) * 10)) : 0;
+    if (set && `${wk}|${pen}` !== this.painted.wall) {
+      this.painted.wall = `${wk}|${pen}`;
+      this.screens.wall(set.wall.canvas.getContext("2d")!, set.wall.canvas.width, set.wall.canvas.height, p, p.race, pen / 14);
       set.wall.tex.needsUpdate = true;
     }
     const bk = p.now.ev.join() + p.now.won;
@@ -377,6 +348,10 @@ export class Stage {
     this.cam.position.set(c.at[0] + d[0] * e + Math.sin(now * 0.61) * hand, c.at[1] + d[1] * e + Math.sin(now * 0.83 + 1) * hand, c.at[2] + d[2] * e);
     this.cam.fov = c.fov;
     this.cam.lookAt(c.to[0] + Math.sin(now * 0.47) * hand, c.to[1] + Math.sin(now * 0.71 + 2) * hand, c.to[2]);
+    // the alert desk's tote board covers the left, so its pictures sit to the right of the middle
+    if (sc.look.id === "alert") this.cam.setViewOffset(sw, sh, -sw * 0.085, 0, sw, sh);
+    else if (p.shot === "wall" && set && (sc.look.id === "studio" || sc.look.id === "board")) this.cam.setViewOffset(sw, sh, sw * 0.055, 0, sw, sh);
+    else this.cam.clearViewOffset();
     this.cam.updateProjectionMatrix();
 
     // ── the hosts
@@ -384,6 +359,32 @@ export class Stage {
     if (this.composer) this.composer.render(dt);
     else this.r.render(this.scene, this.cam);
     return this.r.domElement;
+  }
+
+  private close = new THREE.PerspectiveCamera(17, 372 / 290, 0.1, 40);
+  /** a second camera on the host at the wall: draws them close up and returns where on the canvas they are */
+  hostCam(now: number, lens: { shake: number }): { canvas: HTMLCanvasElement; w: number; h: number } | null {
+    const a = this.actors[1];
+    if (!a || !this.set) return null;
+    const [W, H] = this.size;
+    const w = Math.min(W, 744), h = Math.min(H, Math.round((w * 290) / 372));
+    const c = this.close, r = a.root;
+    const turn = r.rotation.y + 0.12 + 0.02 * Math.sin(now * 0.9);
+    const sway = 0.012 + lens.shake * 0.03;
+    c.position.set(r.position.x + Math.sin(turn) * 1.75 + Math.sin(now * 1.9) * sway, 1.68 + Math.sin(now * 2.7) * sway, r.position.z + Math.cos(turn) * 1.75);
+    c.lookAt(r.position.x + Math.sin(now * 1.3) * sway, 1.6, r.position.z);
+    c.rotation.z += Math.sin(now * 1.1) * 0.012;
+    c.updateProjectionMatrix();
+    if (this.set.mirror) this.set.mirror.visible = false;
+    this.r.setRenderTarget(null);
+    this.r.setViewport(0, 0, w, h);
+    this.r.setScissor(0, 0, w, h);
+    this.r.setScissorTest(true);
+    this.r.render(this.scene, c);
+    this.r.setScissorTest(false);
+    this.r.setViewport(0, 0, W, H);
+    if (this.set.mirror) this.set.mirror.visible = true;
+    return { canvas: this.r.domElement, w, h };
   }
 
   private direct(p: Plan, now: number, dt: number) {

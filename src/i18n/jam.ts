@@ -1826,6 +1826,8 @@ export const jam: Catalog = {
   "nd.ba.25": "Mi no waahn di liid ier mi.",
   "nd.bq.26": "{h2}, wan wod fi tunait?",
   "nd.ba.26": "Anfinish.",
+  "nb.coffee": "Kaafi: {n}",
+  "nb.alertBanner": "Ilekshan alaat",
   "nb.sRecount": "Riikount!",
   "nb.sVotes": "Nyuu vuot!",
 };

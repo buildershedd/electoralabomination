@@ -50,7 +50,7 @@ export interface Member {
 
 export const CAST: Member[] = [
   { name: "Marion Vale", role: "nd.role0" as Key, gender: "f", neural: "af_heart", skin: "#e8bd9a", hair: "#4a2a1c", suit: "#1f3056", accent: "#c8102e", style: 0, cut: "bob", shell: "#f5efe9", years: 1, eyes: "#4f7a5a", shape: { w: 0.98, jaw: 1.02, chin: -1, nose: 1.02, lip: 0.95, eye: 1 }, voice: 0 },
-  { name: "Theo Okafor", role: "nd.role1" as Key, gender: "m", neural: "am_michael", skin: "#8d5a3a", hair: "#17120f", suit: "#2f4a7a", accent: "#2f7de1", style: 1, cut: "fade", beard: 0.5, glasses: true, outfit: "shirt", shape: { w: 1.04, jaw: 1.06, chin: 0, nose: 1.2, lip: 1.35, eye: 1.02, brow: 1.1 }, voice: 1 },
+  { name: "Theo Okafor", role: "nd.role1" as Key, gender: "m", neural: "am_michael", skin: "#8d5a3a", hair: "#17120f", suit: "#2f4a7a", accent: "#2f7de1", style: 1, cut: "fade", beard: 0.5, glasses: true, outfit: "shirt", legs: "#b39b6d", shape: { w: 1.04, jaw: 1.06, chin: 0, nose: 1.2, lip: 1.35, eye: 1.02, brow: 1.1 }, voice: 1 },
   { name: "Rosa Lindqvist", role: "nd.role2" as Key, gender: "f", neural: "af_bella", skin: "#f1cba9", hair: "#d8b163", suit: "#6b2239", accent: "#f2c94c", style: 2, cut: "straight", shell: "#1b1418", eyes: "#5b84a8", shape: { w: 1.02, jaw: 1.06, chin: -2, nose: 0.92, lip: 1.05, eye: 1.04 }, voice: 2 },
 ];
 

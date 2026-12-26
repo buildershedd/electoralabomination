@@ -42,7 +42,8 @@ winner, and the single transferable vote. The count is shown round by round in t
 
 - The broadcast is real 3D (`src/ui/night/gl/`, Three.js, loaded when a broadcast opens): hosts, sets, map,
   lights and cameras are all modelled in code, so there are no model files. The graphics over it are new
-  (`cv/gfx.ts`). The old flat studio stays for devices without WebGL 2 or too slow for it.
+  (`cv/gfx.ts`, and `cv/packages.ts` for Studio, after a US network's decision night, and Alert Desk, after a cable
+  channel's). Neon Stream is as it was, by the owner's choice. The old flat studio stays for devices without WebGL 2 or too slow for it.
 - New on air: calls held back, batches of votes, another network's early call, milestones, recounts, late-night
   lines, what the trailing side needs, answers from the other hosts, and more small talk, in every language.
 - Still open: results are never corrected (a projection is never wrong), Central and Neon keep their own

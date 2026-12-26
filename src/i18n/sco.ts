@@ -1825,6 +1825,8 @@ export const sco: Catalog = {
   "nd.ba.25": "A dinna want the lead tae hear me.",
   "nd.bq.26": "{h2}, ae wird for the nicht?",
   "nd.ba.26": "Unfeenished.",
+  "nb.coffee": "Coffees: {n}",
+  "nb.alertBanner": "Walin alert",
   "nb.sRecount": "Recoont!",
   "nb.sVotes": "New votes!",
 };

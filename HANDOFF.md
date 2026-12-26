@@ -5,8 +5,9 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 ## 2026-12-26 — Claude: the broadcast rebuilt in 3D (4.0, stage 3)
 
-- **`src/ui/night/gl/`** (Three.js, its own chunk): every host, set, map, light and camera is new and made in code; no model files. **`cv/gfx.ts`** replaces `hud.ts` and `cards.ts` (the Theo Cam, heart monitor, swingometer box and alert banner are gone). `cast.tsx` is now `cast.ts`.
-- The old flat studio (`cv/studio.ts`, `sets.ts`, `people.ts`, `central.ts`, `neon.ts`) is now only the fallback for no WebGL 2 or a device too slow for 3D.
+- **`src/ui/night/gl/`** (Three.js, its own chunk): every host, set, map, light and camera is new and made in code; no model files. **`cv/gfx.ts`** replaces `hud.ts` and `cards.ts` (the heart monitor and swingometer box are gone). `cast.tsx` is now `cast.ts`.
+- The owner on the looks: **Studio** is inspired by NBC's Decision coverage and the Kornacki Cam, **Alert Desk** by Fox's Democracy coverage (`cv/packages.ts`; names stay fictional), and **Neon Stream** is to stay exactly as it was before the 3D (`cv/neon.ts`, no new events either).
+- The old flat studio (`cv/studio.ts`, `sets.ts`, `people.ts`, `central.ts`) is now only the fallback for no WebGL 2 or a device too slow for 3D.
 - **More on air:** holds, vote batches, another network's early call, milestones, recounts, answers between hosts, more small talk, in all 22 catalogs. Checked by `test-ea/night-events.test.ts`. The small-language lines need fluent readers.
 - **Not checked:** speed on a real graphics card (only software rendering here), so also how long a 3D pre-render takes. Android and desktop wrappers were not run.
 - `three` is in both `package.json` and `mobile/package.json`.

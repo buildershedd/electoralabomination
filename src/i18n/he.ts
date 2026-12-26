@@ -1821,6 +1821,8 @@ export const he: Catalog = {
   "nd.ba.25": "שהיתרון לא ישמע אותי.",
   "nd.bq.26": "{h2}, מילה אחת להערב?",
   "nd.ba.26": "לא גמור.",
+  "nb.coffee": "קפה: {n}",
+  "nb.alertBanner": "מבזק בחירות",
   "nb.sRecount": "ספירה חוזרת!",
   "nb.sVotes": "קולות חדשים!",
 };

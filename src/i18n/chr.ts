@@ -1810,6 +1810,8 @@ export const chr: Catalog = {
   "nd.ba.25": "Ꮭ ᏯᏆᏚᎵ ᎢᎬᏱ ᎬᏆᏛᎪᏗ.",
   "nd.bq.26": "{h2}, ᏌᏊ ᎧᏁᏨ ᎯᎠ ᏒᏃᏱ?",
   "nd.ba.26": "ᏝᏍᏊ ᎤᏍᏆᏛ.",
+  "nb.coffee": "ᎧᏫ: {n}",
+  "nb.alertBanner": "ᏓᎾᏓᏑᏰᏍᎬ ᎠᎵᏍᏕᎵᏍᎩ",
   "nb.sRecount": "ᏏᏊ ᎠᏎᏍᏗ!",
   "nb.sVotes": "ᎢᏤ ᎪᏪᎵ ᏧᏍᏗ!",
 };

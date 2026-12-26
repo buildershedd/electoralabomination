@@ -1821,6 +1821,8 @@ export const it: Catalog = {
   "nd.ba.25": "Non voglio che il vantaggio mi senta.",
   "nd.bq.26": "{h2}, una parola per stanotte?",
   "nd.ba.26": "Incompiuta.",
+  "nb.coffee": "Caffè: {n}",
+  "nb.alertBanner": "Allerta elezioni",
   "nb.sRecount": "Riconteggio!",
   "nb.sVotes": "Nuovi voti!",
 };

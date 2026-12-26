@@ -132,7 +132,7 @@ export class Painter {
       g.restore();
     }
     if (!this.o.lite && !neon && !this.central) this.vignette(g);
-    this.hud.draw(g, p, now, playing, !!this.neon);
+    this.hud.draw(g, p, now, playing, this.stage);
     // particles
     if (!this.o.reduced && !neon) {
       if (p.fresh) {
@@ -290,7 +290,8 @@ function putStage(stage: Stage) {
 let blocked = false;
 /** Build (or take up again) the 3D studio for a scene; null if this device can't draw it. */
 export async function openStage(sc: Scene, o: PainterOpts, dead: () => boolean = () => false): Promise<Stage | null> {
-  if (blocked) return null;
+  // (the stream is a shared page, not a studio)
+  if (blocked || sc.look.id === "neon") return null;
   const key = JSON.stringify([sc.look.id, sc.accent, sc.wall, o.lite, crew(sc.look.id), [0, 1, 2].map((w) => { const p = o.pics.person(w); return p ? p.mode + p.src.length + p.src.slice(-32) : ""; })]);
   if (spare?.key === key && o.live) {
     const { stage } = spare;
@@ -300,6 +301,9 @@ export async function openStage(sc: Scene, o: PainterOpts, dead: () => boolean =
     return stage;
   }
   try {
+    // the opening titles get onto the screen before any of this holds the page up
+    if (o.live) for (let i = 0; i < 2; i++) await new Promise<void>((r) => { const t = setTimeout(r, 150); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
+    if (dead()) return null;
     const { Stage, canStage } = await import("../gl/stage.ts");
     if (dead()) return null;
     if (!canStage()) {

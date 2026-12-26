@@ -1,9 +1,8 @@
-// The two broadcasts that aren't in a newsroom: Central Broadcast's desk before a painted lake, and Neon Stream's
-// synthwave landscape with the map floating over it.
+// Central Broadcast isn't in a newsroom: its desk stands before a painted lake, between velvet curtains.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { noise } from "./sculpt.ts";
-import { glow, screen, type Built } from "./sets.ts";
+import { screen, type Built } from "./sets.ts";
 
 type Own = Built["own"];
 export interface World {
@@ -11,8 +10,6 @@ export interface World {
   own: Own;
   time: { value: number };
   pulse: { value: number };
-  /** the screen that shows one race, if it has one */
-  panel?: { mesh: THREE.Mesh; canvas: HTMLCanvasElement; tex: THREE.CanvasTexture };
 }
 
 const fbm = (x: number, y: number, o = 5) => {
@@ -290,77 +287,4 @@ export function centralWorld(lite: boolean): World {
   vase.position.set(base.x, 0.77, base.z);
   add(new THREE.PlaneGeometry(12, 8).rotateX(-Math.PI / 2), keep(new THREE.MeshStandardMaterial({ color: "#6d0f12", roughness: 0.9 })));
   return { group, own, time, pulse };
-}
-
-export function neonWorld(lite: boolean): World {
-  const group = new THREE.Group();
-  const own: Own = [];
-  const keep = <T extends { dispose(): void }>(x: T): T => (own.push(x), x);
-  const time = { value: 0 }, pulse = { value: 0 };
-  const add = (g: THREE.BufferGeometry, m: THREE.Material) => {
-    const x = new THREE.Mesh(keep(g), keep(m));
-    group.add(x);
-    return x;
-  };
-  const head = "varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }";
-  const tail = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n";
-  // the sky: dusk, stars, a banded sun
-  const sky = add(new THREE.PlaneGeometry(150, 70), new THREE.ShaderMaterial({
-    uniforms: { time, pulse }, depthWrite: false, vertexShader: head,
-    fragmentShader: `uniform float time, pulse; varying vec2 vUv; varying vec3 vW;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5); }
-      void main(){ float y = vW.y; vec3 c = mix(vec3(.42,.03,.30), vec3(.02,.005,.07), smoothstep(-2., 24., y)); c += vec3(.95,.18,.32) * exp(-max(y,0.)*.22) * .55;
-        vec2 g = vW.xy * 1.6; vec2 id = floor(g); float r = h(id); float tw = .6 + .4 * sin(time * (1. + r * 4.) + r * 60.);
-        c += step(.965, r) * smoothstep(.16, .0, length(fract(g) - .5 - .25 * (vec2(h(id+3.), h(id+7.)) - .5))) * tw * smoothstep(3., 14., y);
-        vec2 s = (vW.xy - vec2(0., 8.2)) / 7.6; float d = length(s);
-        float band = step(.0, sin((s.y + .02 * time) * 44.) + s.y * 2.1 + .55);
-        vec3 sun = mix(vec3(1.6,.12,.62), vec3(1.7,1.05,.18), smoothstep(-.8, .9, s.y));
-        c = mix(c, sun * (1. + pulse * .5), smoothstep(1., .985, d) * band); c += vec3(1.,.2,.5) * exp(-max(0., d - 1.) * 3.2) * (.34 + pulse * .3);
-        gl_FragColor = vec4(c, 1.); ${tail} }`,
-  }));
-  sky.position.set(0, 14, -44);
-  // the grid, rolling towards us
-  const floor = add(new THREE.PlaneGeometry(120, 70).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: { time, pulse }, vertexShader: head,
-    fragmentShader: `uniform float time, pulse; varying vec3 vW;
-      void main(){ vec2 g = vec2(vW.x, vW.z - time * 1.1) / 1.5; vec2 w = fwidth(g) * 1.3; vec2 a = abs(fract(g - .5) - .5) / w; float l = 1. - min(min(a.x, a.y), 1.);
-        float fog = exp(-max(0., 8. - vW.z) * .042); float soft = exp(-min(a.x*w.x, a.y*w.y) * 26.) * .35;
-        vec3 c = mix(vec3(.95,.12,.6), vec3(.1,.85,1.), smoothstep(-34., 2., vW.z)) * (l * 1.5 + soft) * fog * (1. + pulse); c += mix(vec3(.30,.02,.22), vec3(.015,.0,.05), smoothstep(-40., -4., vW.z));
-        gl_FragColor = vec4(c, 1.); ${tail} }`,
-  }));
-  floor.position.set(0, 0, -10);
-  // mountains either side, dark with lit edges
-  for (const s of [-1, 1]) {
-    const n = 44, m = 24;
-    const g = new THREE.PlaneGeometry(26, 34, n, m).rotateX(-Math.PI / 2);
-    const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i);
-      const d = Math.max(0, x * s + 12.4) / 12;
-      p.setY(i, d * (2.2 + 5.2 * Math.abs(noise(x * 0.24 + 9 * s, z * 0.2, 1)) + 1.6 * Math.abs(noise(x * 0.7, z * 0.6, 4))) - 0.05);
-    }
-    const flat = g.toNonIndexed();
-    const bary = new Float32Array(flat.attributes.position.count * 3);
-    for (let i = 0; i < bary.length / 3; i++) bary[i * 3 + (i % 3)] = 1;
-    flat.setAttribute("b", new THREE.BufferAttribute(bary, 3));
-    flat.computeVertexNormals();
-    const x = add(flat, new THREE.ShaderMaterial({
-      uniforms: { pulse }, vertexShader: "attribute vec3 b; varying vec3 vB, vW, vN; void main(){ vB = b; vN = normal; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }",
-      fragmentShader: `uniform float pulse; varying vec3 vB, vW, vN; void main(){ vec3 w = fwidth(vB) * 1.2; vec3 a = smoothstep(vec3(0.), w, vB); float l = 1. - min(a.x, a.z);
-        vec3 c = mix(vec3(.05,.01,.12), vec3(.22,.03,.24), vN.y * .5 + clamp(vW.y * .06, 0., .5)); c = mix(c, mix(vec3(.75,.1,.9), vec3(.1,.8,1.), clamp(vW.y * .11, 0., 1.)) * (1.1 + pulse), l * exp(-max(0., 4. - vW.z) * .03) * .85); gl_FragColor = vec4(c, 1.); ${tail} }`,
-    }));
-    x.position.set(s * 21, 0, -20);
-  }
-  // the ring the map floats over
-  const ring = add(mergeGeometries([new THREE.TorusGeometry(4.7, 0.03, 8, 120).rotateX(Math.PI / 2), new THREE.TorusGeometry(5.05, 0.012, 8, 120).rotateX(Math.PI / 2)])!, glow("#35e0ff", 1.8));
-  ring.scale.set(1.12, 1, 0.68);
-  ring.position.set(0, 0.35, 0);
-  void lite;
-  // one race on a pane of glass
-  const s = screen(1600, 900);
-  keep(s.tex);
-  const mesh = add(new THREE.PlaneGeometry(4.6, 2.5875), new THREE.MeshBasicMaterial({ map: s.tex, transparent: true, opacity: 0, toneMapped: false }));
-  const edge = new THREE.LineSegments(keep(new THREE.EdgesGeometry(mesh.geometry)), keep(new THREE.LineBasicMaterial({ color: new THREE.Color("#ff3d9a").multiplyScalar(2) })));
-  mesh.add(edge);
-  return { group, own, time, pulse, panel: { mesh, canvas: s.canvas, tex: s.tex } };
 }

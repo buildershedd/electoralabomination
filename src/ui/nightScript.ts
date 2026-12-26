@@ -440,7 +440,7 @@ function moments(night: Night, cards: Card[], name: Namer, A: number, B: number,
     const lead = nightAt({ ...night, contests: [c] }, f).contests[0].lead;
     out.push({ start: f, end: f + 3, kind: "leadflip", ids: [c.id], party: lead, who: 1, line: { who: 1, key: "nr.leadflip", vars: { state: name.place(c), who: lead >= 0 ? name.who(lead) : "" } } });
   }
-  if (name.look !== "central") happenings(night, cards, name, out, desks);
+  if (talks(name.look)) happenings(night, cards, name, out, desks);
   return out.sort((a, b) => a.start - b.start);
 }
 

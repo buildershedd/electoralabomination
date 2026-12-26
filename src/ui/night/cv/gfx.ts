@@ -9,6 +9,9 @@ import { silhouette } from "../maps.ts";
 import { BIG, type Plan, type Scene } from "../plan.ts";
 import { alpha, avatar, lin, measure, mix, pc, picture, rad, rgba, rr, text, wrap, type Fonts, type TextOpt } from "./draw.ts";
 import { Streamers } from "./streamers.ts";
+import { holding } from "./neon.ts";
+import { alertBanner, alertCard, decisionCard, hostCam, tote, type Kit } from "./packages.ts";
+import type { Stage } from "../gl/stage.ts";
 import type { Pictures } from "./studio.ts";
 
 const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -31,7 +34,7 @@ export class Graphics {
   private X0 = 48;
   private X1 = 1872;
   private lean: number;
-  /** the middle of the picture, and how wide a card can be (the stream's chat keeps the right) */
+  /** the middle of the picture, and how wide a card can be (the alert desk's tote board keeps the left) */
   private mid: number;
   private room: number;
   private round: number;
@@ -41,14 +44,14 @@ export class Graphics {
   constructor(private sc: Scene, private f: Fonts, private pics: Pictures, private lite: boolean, private reduced: boolean) {
     const id = sc.look.id;
     if (id === "central") [this.X0, this.X1] = [272, 1648];
-    this.mid = id === "neon" ? 809 : 960;
-    this.room = id === "neon" ? 1522 : this.X1 - this.X0;
+    if (id === "alert") this.X0 = 372;
+    this.room = this.X1 - this.X0;
+    this.mid = this.X0 + this.room / 2;
     this.lean = id === "studio" ? 0.24 : id === "alert" ? 0.36 : 0;
-    this.round = id === "board" ? 16 : id === "neon" ? 10 : 0;
+    this.round = id === "board" ? 16 : 0;
     this.ink = id === "public" ? "#111111" : "#ffffff";
-    this.panel = id === "public" ? ["#ffffff", "#eef0f3"] : id === "central" ? ["#8a0d12", "#5a0709"] : id === "board" ? ["#0f2a72", "#081a4c"] : id === "alert" ? ["#0c2468", "#061238"] : id === "neon" ? ["rgba(24,6,48,.9)", "rgba(10,2,26,.92)"] : [mix(sc.wall, "#ffffff", 0.05), mix(sc.wall, "#000000", 0.45)];
+    this.panel = id === "public" ? ["#ffffff", "#eef0f3"] : id === "central" ? ["#8a0d12", "#5a0709"] : id === "board" ? ["#0f2a72", "#081a4c"] : id === "alert" ? ["#0c2468", "#061238"] : [mix(sc.wall, "#ffffff", 0.05), mix(sc.wall, "#000000", 0.45)];
     this.accent = id === "board" ? "#4d86ff" : sc.accent;
-    if (id === "neon") this.crew = new Streamers(sc, f);
   }
   reset() {
     this.seen.clear();
@@ -101,17 +104,6 @@ export class Graphics {
       g.strokeStyle = "#f2c14e";
       g.lineWidth = 3;
       g.strokeRect(x + 5, y + 5, w - 10, h - 10);
-    } else if (this.sc.look.id === "neon") {
-      g.save();
-      this.shape(g, b, o.lean, o.r);
-      g.strokeStyle = o.edge ?? this.accent;
-      g.lineWidth = 2.5;
-      if (!this.lite) {
-        g.shadowColor = o.edge ?? this.accent;
-        g.shadowBlur = 16;
-      }
-      g.stroke();
-      g.restore();
     } else if (this.sc.look.id !== "public") {
       // light along the top edge
       g.save();
@@ -151,13 +143,24 @@ export class Graphics {
     return isLatin() || w.length < 2 ? n : (w.pop() ?? n);
   }
 
+  private get kit(): Kit {
+    return {
+      sc: this.sc, f: this.f, pics: this.pics, lite: this.lite, reduced: this.reduced, X0: this.X0, room: this.room, mid: this.mid,
+      age: (k, now) => this.age(k, now),
+      roll: (k, v, now) => this.roll(k, v, now),
+      line: (g, s, x, y, o) => this.line(g, s, x, y, o),
+      face: (g, j, x, y, s, square) => this.face(g, j, x, y, s, square),
+      check: (g, x, y, r, u) => this.check(g, x, y, r, u),
+      solid: (g, place, c, x, y, size, u) => this.solid(g, place, c, x, y, size, u),
+      stamp: (k) => STAMP[k] ?? null,
+    };
+  }
+
   // ── the frame ──────────────────────────────────────────────────────────────
-  draw(g: G, p: Plan, now: number, playing: boolean, bare = false) {
+  draw(g: G, p: Plan, now: number, playing: boolean, stage: Stage | null = null) {
     const id = this.sc.look.id;
-    if (bare) {
-      // over the flat stream, whose page already has the results on it
-      this.crew?.draw(g, p);
-      if (p.cap) this.caption(g, p, now);
+    if (id === "neon") {
+      this.stream(g, p, playing);
       return;
     }
     const { X0, X1 } = this;
@@ -171,19 +174,23 @@ export class Graphics {
     g.fillRect(0, 0, 1920, 200);
     g.fillStyle = lin(g, 0, 780, 0, 1080, [[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,.6)"]]);
     g.fillRect(0, 780, 1920, 300);
-    const hold = id === "neon" && p.minute < 60;
-    if (hold && p.moment?.kind !== "countdown") this.title(g, p, now);
     const full = p.card && p.minute - p.card.start < 99;
+    const kit = this.kit;
+    if (id === "studio" || id === "board") {
+      if (p.showCam && !p.card) hostCam(g, kit, p, now, stage);
+      else this.seen.delete("camOn");
+    }
     if (p.card) this.card(g, p.card, p, now);
-    if (!hold) this.score(g, p, now);
+    if (id === "alert") tote(g, kit, p, now);
+    else this.score(g, p, now);
     this.bug(g, p);
-    if (!full && !hold && p.moment?.kind !== "countdown" && p.shot !== "wall" && p.minute > 62 && id !== "central" && id !== "neon") this.rail(g, p, now);
-    if (this.crew) this.crew.draw(g, p);
+    if (!full && p.moment?.kind !== "countdown" && p.shot !== "wall" && p.minute > 62 && id !== "central") this.rail(g, p, now);
     if (p.moment?.kind === "countdown") this.countdown(g, p.moment, p.minute, now);
     if (p.cap) this.caption(g, p, now);
-    else if (p.race && !full && !hold) this.lower(g, p.race, now);
-    if (!hold) this.crawl(g, p, now);
-    if (p.moment && !p.card) this.stamp(g, p.moment, p.momentColor, now);
+    else if (p.race && !full) this.lower(g, p.race, now);
+    this.crawl(g, p, now);
+    if (id === "alert" && p.moment && !p.card && BIG.has(p.moment.kind)) alertBanner(g, kit, p, now);
+    else if (p.moment && !p.card) this.stamp(g, p.moment, p.momentColor, now);
     if (p.fresh && BIG.has(p.fresh.kind) && !this.reduced && !this.lite) {
       const a = this.age(`flash${p.fresh.start}`, now);
       if (a < 0.45) {
@@ -204,12 +211,14 @@ export class Graphics {
     const { X0, X1 } = this;
     const id = this.sc.look.id;
     const logo = this.pics.logo ? picture(this.pics.logo) : null;
-    if (logo) {
+    if (id === "alert") {
+      // (the tote board carries the name)
+    } else if (logo) {
       const k = Math.min(250 / logo.naturalWidth, 84 / logo.naturalHeight);
       g.drawImage(logo, X0, 30 + (84 - logo.naturalHeight * k) / 2, logo.naturalWidth * k, logo.naturalHeight * k);
     } else {
       this.line(g, t("nb.network"), X0, 72, { size: 40, weight: 700, head: true, upper: true, italic: this.sc.look.italic, max: 262, color: "#fff", shadow: { c: "rgba(0,0,0,.6)", blur: 10 } });
-      this.line(g, t("nb.show"), X0, 102, { size: 23, weight: 600, head: true, upper: true, track: 0.08, max: 262, color: this.sc.look.id === "central" ? "#f2c14e" : id === "public" || id === "alert" ? "#ff8089" : mix(this.accent, "#ffffff", 0.35) });
+      this.line(g, t("nb.show"), X0, 102, { size: 23, weight: 600, head: true, upper: true, track: 0.08, max: 262, color: this.sc.look.id === "central" ? "#f2c14e" : id === "public" ? "#ff8089" : mix(this.accent, "#ffffff", 0.35) });
     }
     const live = t("nb.live");
     const w = measure(g, this.f, live, { size: 24, weight: 700, head: true, upper: true, track: 0.05 }) + 44;
@@ -299,7 +308,7 @@ export class Graphics {
     const who = member(this.sc.look.id, line.who);
     const { X0, X1 } = this;
     const id = this.sc.look.id;
-    const right = id === "neon" ? 1570 : X1;
+    const right = X1;
     const a = out(this.age(`who${line.who}`, now) / 0.4);
     const s = lineString(line);
     const o: TextOpt = { size: 43, weight: 500, color: this.ink };
@@ -350,7 +359,7 @@ export class Graphics {
   private lower(g: G, x: ContestNow, now: number) {
     if (x.status === "open") return;
     const { X0 } = this;
-    const right = this.sc.look.id === "neon" ? 1570 : this.X1;
+    const right = this.X1;
     const { night, names, placeName } = this.sc;
     const u = out(this.age(`low${x.c.id}`, now) / 0.5);
     const h = 128, y = this.low - h;
@@ -550,6 +559,10 @@ export class Graphics {
     const j = none ? -1 : card.kind === "win" ? night.winner : list[0]?.winner ?? -1;
     const col = j >= 0 ? pc(night.parties[j]) : "#3a4256";
     const lead = card.kind === "calls" && new Set(list.map((c) => c.winner)).size > 1 ? this.accent : col;
+    if (this.sc.look.id === "alert") {
+      alertCard(g, this.kit, p, card, list, j, a);
+      return;
+    }
     // blades of colour cross the picture; the card is there when they have passed
     const T = this.reduced ? 1 : a / 0.62;
     const showCard = T > 0.42;
@@ -557,7 +570,8 @@ export class Graphics {
       g.fillStyle = `rgba(2,3,10,${0.5 * clamp((T - 0.42) * 3)})`;
       g.fillRect(0, 0, 1920, 1080);
       const u = this.reduced ? 1 : (a - 0.26) / 0.9;
-      if (card.kind === "calls" && list.length > 1) this.many(g, list, card, u, p);
+      if (this.sc.look.id === "studio") decisionCard(g, this.kit, p, card, list, j, u);
+      else if (card.kind === "calls" && list.length > 1) this.many(g, list, card, u, p);
       else if (card.kind === "calls" && list[0]) this.single(g, list[0], p, u, now);
       else this.final(g, j, p, u, none);
     }
@@ -915,24 +929,42 @@ export class Graphics {
     g.restore();
   }
 
-  /** Neon Stream before the count: the name over the sunset */
-  private title(g: G, p: Plan, now: number) {
-    const u = out(this.age("title", now) / 1.2);
-    g.save();
-    g.globalAlpha = u;
-    const o: TextOpt & { max: number } = { size: 190, weight: 700, head: true, upper: true, italic: true, align: "center", max: 1420 };
-    const s = t("nb.network");
-    if (!this.lite) {
-      g.save();
-      g.globalAlpha = u * 0.8;
-      this.line(g, s, 838, 548, { ...o, color: "#35e0ff" });
-      this.line(g, s, 826, 540, { ...o, color: "#ff2f92" });
-      g.restore();
+  /** Neon Stream: no graphics of its own over the page it shares, only the chat, a badge and subtitles */
+  private stream(g: G, p: Plan, playing: boolean) {
+    const f = this.f;
+    const hold = holding(p.minute);
+    (this.crew ??= new Streamers(this.sc, f)).draw(g, p);
+    // live badge and the channel's corner mark
+    const lw = measure(g, f, t("nb.live"), { size: 18, weight: 800, upper: true, track: 0.06 }) + 34;
+    rr(g, 36, 1010, lw, 30, 4);
+    g.fillStyle = this.sc.look.live;
+    g.fill();
+    g.beginPath();
+    g.arc(52, 1025, 5, 0, Math.PI * 2);
+    g.fillStyle = "#fff";
+    g.fill();
+    text(g, f, t("nb.live"), 64, 1032, { size: 18, weight: 800, upper: true, track: 0.06 });
+    if (!hold) text(g, f, t("nb.network"), 1584, 1040, { size: 24, weight: 800, head: true, upper: true, align: "right", color: "rgba(0,0,0,0.35)", max: 500 });
+    // subtitles
+    if (p.cap) {
+      const line = p.cap.line;
+      const s = `${shownName(member(this.sc.look.id, line.who).name)}: ${lineString(line)}`;
+      const lines = wrap(g, f, s, 1180, { size: 34 });
+      const shown = lines.slice(-2);
+      const lh = 46;
+      const top = (hold ? 1050 : 930) - shown.length * lh;
+      shown.forEach((l, i) => {
+        const w = measure(g, f, l, { size: 34 });
+        g.fillStyle = "rgba(8,8,8,0.75)";
+        g.fillRect(960 - w / 2 - 12, top + i * lh, w + 24, lh);
+        text(g, f, l, 960, top + i * lh + 34, { size: 34, align: "center", color: "#fff" });
+      });
     }
-    this.line(g, s, 832, 544, { ...o, color: "#ffffff", shadow: this.lite ? undefined : { c: "#ff2f92", blur: 46 } });
-    this.line(g, t("nb.show"), 832, 636, { size: 70, weight: 600, head: true, upper: true, track: 0.34, align: "center", max: 1300, color: "#35e0ff", shadow: this.lite ? undefined : { c: "#35e0ff", blur: 26 } });
-    void p;
-    g.restore();
+    if (p.minute < 1 && !playing) {
+      g.fillStyle = "rgba(0,0,0,0.5)";
+      g.fillRect(0, 0, 1920, 1080);
+      text(g, f, t("nb.standby"), 960, 562, { size: 64, weight: 800, head: true, align: "center", upper: true, track: 0.06 });
+    }
   }
 }
 

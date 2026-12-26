@@ -1824,6 +1824,8 @@ export const la: Catalog = {
   "nd.ba.25": "Ne principatus me audiat.",
   "nd.bq.26": "{h2}, unum verbum de hac nocte?",
   "nd.ba.26": "Imperfecta.",
+  "nb.coffee": "Pocula cafaei: {n}",
+  "nb.alertBanner": "Nuntius comitiorum subitus",
   "nb.sRecount": "Nova numeratio!",
   "nb.sVotes": "Nova suffragia!",
 };

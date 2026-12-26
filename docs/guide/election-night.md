@@ -12,8 +12,11 @@ A 16:9 picture (laid out at 1920×1080, scaled to fit) of a studio in 3D. The ho
 blink, talk, gesture, look at each other and react: the anchor at the desk, the data analyst at a touch
 wall, the analyst beside the anchor. Round them are a video wall with the two leaders and their electoral
 votes, a raised map on the floor (states stand up as they report and as they are projected, under a beam
-of light), rigged lights and several cameras. Each look has its own people and set; Central Broadcast has a
-painted lake and velvet curtains, Neon Stream a synthwave landscape with the map floating over it.
+of light), rigged lights and several cameras. Each look has its own people and set. **Studio** is a US network's
+decision night: tilted "projected winner" panels, and the Theo Cam, a camera of his own on the man at the wall
+(Big Board has one too). **Alert Desk** is a cable channel's: a tote board down the side, a flag wall and flashing
+alerts in chrome. **Central Broadcast** has a painted lake and velvet curtains. **Neon Stream** isn't a studio but a
+shared screen: a synthwave holding picture, then a results page, with the chat beside it.
 
 The night runs from 6 PM to 2 AM Eastern: polls close state by state at their real times, each state's
 count climbs in batches, and early votes, election-day votes and late mail lean the way they really do

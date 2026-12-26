@@ -142,7 +142,7 @@ export function sculptBody(m: Member, cell: number, stands: boolean): Piece[] {
       jacket(suit, -0.265, 0.07, 0.06);
     }
   } else if (outfit === "shirt") {
-    const shirt = linear(m.name && m.legs ? "#cfe0f6" : "#eef1f6");
+    const shirt = linear(m.glasses && m.beard === undefined ? "#cfe0f6" : "#eef1f6");
     add("cotton", mesh((x, y, z) => {
       let d = both(t(x, y, z) - 0.011 - creases(x, y, z, 0.0055), Math.max(low + 0.09 - y, y - 0.022), 0.008);
       d = join(d, limb(Math.abs(x), y, z, 0.05, -0.012, -0.018, 0.17, -0.055, -0.014, 0.03, 0.045), 0.03);
@@ -251,7 +251,7 @@ export function sculptArm(m: Member, cell: number): Arm {
   const outfit = m.outfit ?? "suit";
   const tone = linear(m.skin);
   const cloth: Cloth = outfit === "suit" ? "wool" : outfit === "shirt" ? "cotton" : outfit === "dress" ? "crepe" : "silk";
-  const c = linear(outfit === "shirt" ? (m.legs ? "#cfe0f6" : "#eef1f6") : m.suit);
+  const c = linear(outfit === "shirt" ? (m.glasses && m.beard === undefined ? "#cfe0f6" : "#eef1f6") : m.suit);
   const wide = outfit === "hanbok" ? 0.016 : outfit === "suit" ? 0.004 : outfit === "dress" ? 0.003 : 0;
   const k = man ? 1 : 0.86;
   const R = [0.0555 * k + wide, 0.0445 * k + wide, 0.0425 * k + wide, 0.0345 * k + wide];
