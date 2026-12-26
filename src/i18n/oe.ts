@@ -1721,7 +1721,6 @@ export const oe: Catalog = {
   "lay.theme": "Þæs hīwes āgen",
   "lay.neo": "Neo",
   "neo.vote": "{p} þāra stefna",
-  "neo.by": "{place} gedēmeþ.",
   "lay.ribbon": "Bænd",
   "lay.classic": "Eald",
   "lay.mac": "Mac",

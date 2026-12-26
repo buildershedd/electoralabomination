@@ -1722,7 +1722,6 @@ export const la: Catalog = {
   "lay.theme": "Speciei propria",
   "lay.neo": "Neo",
   "neo.vote": "{p} suffragiorum",
-  "neo.by": "{place} decernit.",
   "lay.ribbon": "Taenia",
   "lay.classic": "Classica",
   "lay.mac": "Mac",

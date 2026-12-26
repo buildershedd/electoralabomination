@@ -1707,7 +1707,6 @@ export const ja: Catalog = {
   "lay.theme": "テーマ独自",
   "lay.neo": "Neo",
   "neo.vote": "得票率{p}",
-  "neo.by": "決め手は{place}。",
   "lay.ribbon": "リボン",
   "lay.classic": "クラシック",
   "lay.mac": "Mac",

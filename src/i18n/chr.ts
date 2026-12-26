@@ -1708,7 +1708,6 @@ export const chr: Catalog = {
   "lay.theme": "ᎤᏤᎵᎦᏯ",
   "lay.neo": "Neo",
   "neo.vote": "{p} ᎠᏑᏰᏍᏗ",
-  "neo.by": "{place} ᎤᎪᏓᏁᎸ.",
   "lay.ribbon": "ᏪᏙᎾ",
   "lay.classic": "ᎤᏪᏘ",
   "lay.mac": "Mac",

@@ -1707,7 +1707,6 @@ export const py: Catalog = {
   "lay.theme": "Zhǔ tí zì dài",
   "lay.neo": "Neo",
   "neo.vote": "Dé piào lǜ {p}",
-  "neo.by": "{place} jué dìng shèng fù.",
   "lay.ribbon": "Gōng néng qū",
   "lay.classic": "Jīng diǎn",
   "lay.mac": "Mac",

@@ -1719,7 +1719,6 @@ export const it: Catalog = {
   "lay.theme": "Quella del tema",
   "lay.neo": "Neo",
   "neo.vote": "{p} dei voti",
-  "neo.by": "Decide {place}.",
   "lay.ribbon": "Barra multifunzione",
   "lay.classic": "Classica",
   "lay.mac": "Mac",

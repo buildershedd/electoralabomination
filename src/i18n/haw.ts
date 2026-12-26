@@ -1707,7 +1707,6 @@ export const haw: Catalog = {
   "lay.theme": "Ko ke kumuhana",
   "lay.neo": "Neo",
   "neo.vote": "{p} o nā pāloka",
-  "neo.by": "Na {place} i hoʻoholo.",
   "lay.ribbon": "Lipine",
   "lay.classic": "Kuʻuna",
   "lay.mac": "Mac",

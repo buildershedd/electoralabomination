@@ -166,7 +166,7 @@
   & .ballot.only .contest-head { float: none; display: block; width: auto; margin: 0; padding: 10px 14px 4px; border: 0; background: none; color: var(--ink); }
 
   & .neo-stage { position: relative; margin: 6px var(--pad) 0; }
-  & .neo-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr) minmax(0, 1fr); gap: 10px; align-items: stretch; }
+  & .neo-board { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.92fr) minmax(0, 1.12fr); gap: 10px; align-items: stretch; }
   & .neo-side { position: relative; overflow: hidden; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px; min-height: 118px; box-sizing: border-box; padding: 12px 20px; border-radius: min(var(--k-card-r, 4px), 14px); background: color-mix(in srgb, var(--party) 90%, #000); color: var(--on); }
   & .neo-side.r { grid-template-columns: auto minmax(0, 1fr) auto; direction: rtl; }
   & .neo-side.r > * { direction: ltr; }
@@ -179,6 +179,7 @@
   & .neo-who { display: grid; justify-items: start; gap: 3px; min-width: 0; }
   & .neo-who b { font: 700 clamp(17px, 1.35vw, 26px)/1.12 var(--font); text-wrap: balance; }
   & .neo-who small { font-size: clamp(13px, 1vw, 16px); color: inherit; }
+  & .neo-who :is(small:last-of-type, em) { white-space: nowrap; }
   & .neo-who em { padding: 3px 9px 4px; border-radius: 4px; background: #fff; color: #000; font: 700 14px/1.2 var(--font); }
   & .neo-side strong { font-family: var(--font-head); font-size: calc(clamp(52px, 5.8vw, 116px) * var(--fit, 1)); font-stretch: var(--cond); font-weight: var(--head-weight); line-height: 0.95; letter-spacing: -0.03em; font-variant-numeric: lining-nums tabular-nums; }
   & .neo-call { display: grid; align-content: center; gap: 6px; padding: 10px 18px; border: 1px solid var(--line); border-radius: min(var(--k-card-r, 4px), 14px); background: var(--panel); text-align: center; }
@@ -256,6 +257,18 @@
     /* the cards in a row that slides */
     & .neo-races ol { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; margin-inline: -12px; padding-inline: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 12px; scrollbar-width: none; }
     & .neo-races li { scroll-snap-align: start; }
+  }
+}
+@media (max-width: 1320px) {
+  :root[data-layout="neo"][data-theme][data-mode][data-family] .lay-neo:not(.small) {
+    & .neo-side { gap: 6px 10px; padding-inline: 12px; }
+    & .neo-face .avatar { width: 58px !important; height: 58px !important; }
+    & .neo-face:not(:has(.avatar)) { width: 54px; height: 54px; }
+    & .neo-face > :not(.avatar) { width: 36px; height: 36px; font-size: 36px; }
+    & .neo-side strong { font-size: calc(4.7vw * var(--fit, 1)) !important; }
+    & .neo-who b { font-size: max(15px, 1.5vw) !important; }
+    & .neo-who small { font-size: 12.5px; }
+    & .neo-who em { font-size: 14px !important; }
   }
 }
 @media (max-width: 1500px) {

@@ -1719,7 +1719,6 @@ export const de: Catalog = {
   "lay.theme": "Eigenes des Designs",
   "lay.neo": "Neo",
   "neo.vote": "{p} der Stimmen",
-  "neo.by": "{place} gibt den Ausschlag.",
   "lay.ribbon": "Menüband",
   "lay.classic": "Klassisch",
   "lay.mac": "Mac",

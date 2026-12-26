@@ -1719,7 +1719,6 @@ export const he: Catalog = {
   "lay.theme": "של ערכת העיצוב",
   "lay.neo": "Neo",
   "neo.vote": "{p} מהקולות",
-  "neo.by": "{place} מכריעה.",
   "lay.ribbon": "סרט כלים",
   "lay.classic": "קלאסית",
   "lay.mac": "Mac",

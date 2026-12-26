@@ -1738,7 +1738,6 @@ export const zh: Catalog = {
   "lay.theme": "主题自带",
   "lay.neo": "Neo",
   "neo.vote": "得票率{p}",
-  "neo.by": "{place}决定胜负。",
   "lay.ribbon": "功能区",
   "lay.classic": "经典",
   "lay.mac": "Mac",

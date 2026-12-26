@@ -1724,7 +1724,6 @@ export const jam: Catalog = {
   "lay.theme": "Fi di tiim",
   "lay.neo": "Neo",
   "neo.vote": "{p} a di vuot",
-  "neo.by": "{place} disaid it.",
   "lay.ribbon": "Ribin",
   "lay.classic": "Klasik",
   "lay.mac": "Mac",

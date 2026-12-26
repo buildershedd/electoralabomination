@@ -1723,7 +1723,6 @@ export const sco: Catalog = {
   "lay.theme": "Theme's ain",
   "lay.neo": "Neo",
   "neo.vote": "{p} o the vote",
-  "neo.by": "{place} decides it.",
   "lay.ribbon": "Ribbon",
   "lay.classic": "Classic",
   "lay.mac": "Mac",

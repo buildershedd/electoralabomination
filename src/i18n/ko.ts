@@ -1707,7 +1707,6 @@ export const ko: Catalog = {
   "lay.theme": "테마 고유",
   "lay.neo": "Neo",
   "neo.vote": "득표율 {p}",
-  "neo.by": "승부처: {place}.",
   "lay.ribbon": "리본",
   "lay.classic": "클래식",
   "lay.mac": "Mac",

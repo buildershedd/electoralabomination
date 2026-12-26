@@ -1707,7 +1707,6 @@ export const tl: Catalog = {
   "lay.theme": "Sarili ng tema",
   "lay.neo": "Neo",
   "neo.vote": "{p} ng boto",
-  "neo.by": "Ang {place} ang nagpasya.",
   "lay.ribbon": "Ribbon",
   "lay.classic": "Klasiko",
   "lay.mac": "Mac",

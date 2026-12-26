@@ -1745,7 +1745,6 @@ export const en = {
   "lay.theme": "Theme's custom",
   "lay.neo": "Neo",
   "neo.vote": "{p} of the vote",
-  "neo.by": "{place} decides it.",
   "lay.ribbon": "Ribbon",
   "lay.classic": "Classic",
   "lay.mac": "Mac",

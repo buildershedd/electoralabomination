@@ -1719,7 +1719,6 @@ export const ru: Catalog = {
   "lay.theme": "Своё у те́мы",
   "lay.neo": "Neo",
   "neo.vote": "{p} голосо́в",
-  "neo.by": "Реша́ет {place}.",
   "lay.ribbon": "Ле́нта",
   "lay.classic": "Класси́ческое",
   "lay.mac": "Mac",

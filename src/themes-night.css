@@ -1,5 +1,5 @@
-/* Election Night: a news channel's election coverage in the colours of the app's logo, its deep violet, its sweep from blue
-   through violet to red, and its white bold italic. The page itself is Neo (ui/Neo.tsx, layouts.css); here is what the
+/* Election Night: a news channel's election coverage in the colours of the app's logo, its deep violet and its sweep from blue
+   through violet to red, in heavy, tight capitals. The page itself is Neo (ui/Neo.tsx, layouts.css); here is what the
    parts look like, in Neo or in any other layout, and then the show: the lights, the call, the wall and the ticker.
    What moves for ever is a transform or an opacity; "Lighter effects" (.calm) and reduced motion stop it. Party colours come from tvColor and the shading from archShade (theme/themes.ts,
    ui/GeoMap.tsx). */
@@ -8,11 +8,9 @@
 :root[data-theme="night"] ::selection { background: #7a3df2; color: #fff; }
 :root[data-theme="night"] { scrollbar-color: #5b3a8a transparent; }
 
-/* the logo's voice: headings and the score. Scripts without an italic of their own stay upright */
-:root[data-theme="night"] :is(h1, h2, h3, .sp-head h3, .neo-score b, .bignum) { font-family: var(--font-head); font-style: italic; font-weight: 700; letter-spacing: -0.012em; font-variant-numeric: lining-nums; }
-:root[data-theme="night"]:is(:lang(he), :lang(ko), :lang(ja), :lang(zh), :lang(chr)) :is(h1, h2, h3, .neo-score b) { font-style: normal; }
+/* the voice, Oswald's boldest: tall capitals for whatever matters, no serifs anywhere (the logo keeps its own lettering) */
+:root[data-theme="night"] :is(h1, h2, h3, .sp-head h3, .bignum) { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.005em; text-transform: uppercase; }
 :root[data-theme="night"] h4 { font-family: var(--font); font-weight: 700; letter-spacing: 0; }
-:root[data-theme="night"] .neo-score b { letter-spacing: -0.045em; }
 :root[data-theme="night"] .lay .lay-title h1 { font-size: 21px; }
 
 /* buttons: the violet raised one step; the one thing to press is white, as the logo's word */
@@ -31,7 +29,7 @@
 
 /* the settings: rows, the chosen one white */
 :root[data-theme="night"] .ballot { border: 0; border-radius: 12px; padding: 4px 0; background: var(--ballot); }
-:root[data-theme="night"] .ballot-top { padding: 12px 16px 4px; border: 0; font: italic 700 20px/1.2 var(--font-head); }
+:root[data-theme="night"] .ballot-top { padding: 12px 16px 4px; border: 0; text-transform: uppercase; font: 700 20px/1.2 var(--font-head); }
 :root[data-theme="night"] :is(.ballot-hint, .timing) { display: none; }
 :root[data-theme="night"] .contest { border-bottom: 1px solid var(--n-edge); }
 :root[data-theme="night"] .contest-head { padding: 12px 16px 4px; background: none; color: #fff; font: 700 16px/1.3 var(--font); }
@@ -56,7 +54,7 @@
 /* the results */
 :root[data-theme="night"] :is(.statepanel, .tallysec, .hemi, .coalition, .page-card, .exitpoll, .model, .canvass) { border: 0; border-radius: 0; background: none; box-shadow: none; }
 :root[data-theme="night"] :is(.coalition, .canvass, .model, .exitpoll) { padding-top: 14px; border-top: 1px solid var(--n-edge); }
-:root[data-theme="night"] :is(.canvass, .model, .exitpoll) > summary { border: 0; font: italic 700 21px/1.25 var(--font-head); }
+:root[data-theme="night"] :is(.canvass, .model, .exitpoll) > summary { border: 0; text-transform: uppercase; font: 700 21px/1.25 var(--font-head); }
 :root[data-theme="night"] .closest h3 { font-size: 24px; }
 :root[data-theme="night"] :is(.closest li, .tally :is(th, td), .sp-table :is(th, td), .canvass :is(th, td)) { border-color: var(--n-edge); }
 :root[data-theme="night"] .seatbar .seg:first-child { border-radius: 6px 0 0 6px; }
@@ -68,10 +66,14 @@
 :root[data-theme="night"] .mapview:not(.see-through) { border: 0; border-radius: 12px; }
 :root[data-theme="night"] .zoom-btns button { background: #2d0f55; }
 
+/* figures and names that carry the result */
+:root[data-theme="night"] :is(.tally .strong, .nr-by, .nr-top b, .cr-row b, .cr-row em, .cr-side, .cr-goal, .night-btn, .bignum, .fig dd) { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; }
+
+
 /* its windows */
 :root[data-theme="night"] :is(.ib-panel, .bd-panel, .wk-paper.wiz, .popwin) { border: 1px solid var(--n-edge); border-radius: 14px; background: #210a45; color: #fff; box-shadow: 0 30px 80px -24px rgba(5, 0, 20, 0.95); }
 :root[data-theme="night"] :is(.bd-head, .bd-side, .bd-foot, .wiz-head, .wiz-cmd, .wk-paper .wiz-titlebar) { border-color: var(--n-edge); background: transparent; color: #fff; }
-:root[data-theme="night"] .wk-paper #wiz-title { font: italic 700 18px/1.2 var(--font-head); }
+:root[data-theme="night"] .wk-paper #wiz-title { text-transform: uppercase; font: 700 18px/1.2 var(--font-head); }
 :root[data-theme="night"] .wk-paper .wiz-choices { border-color: var(--n-edge); border-radius: 10px; background: #2a0e50; }
 :root[data-theme="night"] .wk-paper .wiz-btn { border: 0; border-radius: 8px; background: var(--n-raised); color: #fff; font: 650 15px/1 var(--font); }
 :root[data-theme="night"] .wk-paper .wiz-btn.default { background: #fff; color: #170033; }
@@ -79,7 +81,7 @@
 :root[data-theme="night"] .wiz input[type="radio"]:checked { border-color: #fff; background: #170033; box-shadow: inset 0 0 0 4px #fff; }
 :root[data-theme="night"] .wiz input[type="checkbox"]:checked { border-color: #fff; background-color: #7a3df2; }
 :root[data-theme="night"] .bd-row.on { border-color: #fff; background: #40207a; }
-:root[data-theme="night"] .ea-chrome { border: 0; background: #170033; color: #fff; font: italic 700 14px/1 var(--font-head); }
+:root[data-theme="night"] .ea-chrome { border: 0; background: #170033; color: #fff; text-transform: uppercase; font: 700 14px/1 var(--font-head); }
 :root[data-theme="night"] .ea-chrome button { width: 42px; }
 :root[data-theme="night"] .ea-chrome button:hover { background: #40207a; }
 :root[data-theme="night"] .ea-chrome .ea-close:hover { background: #e10600; }
@@ -102,6 +104,23 @@
 :root[data-theme="night"] .lay-neo:not(.small) .neo-side.l { padding-right: 58px !important; clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%); }
 :root[data-theme="night"] .lay-neo:not(.small) .neo-side.r { padding-left: 58px !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 42px 100%); }
 :root[data-theme="night"] .neo-side strong { text-shadow: 0 4px 0 rgba(11, 0, 32, 0.32); }
+:root[data-theme="night"] .neo .neo-side strong { font-size: calc(clamp(62px, 7vw, 146px) * var(--fit, 1)) !important; line-height: 1.12 !important; letter-spacing: -0.02em !important; }
+:root[data-theme="night"] .neo .neo-who b { font: 700 clamp(19px, 1.65vw, 32px)/1.16 var(--font-head) !important; letter-spacing: 0.012em; text-transform: uppercase; }
+:root[data-theme="night"] .neo :is(.neo-line b, .neo-rest span) { font: 700 17px/1.3 var(--font-head) !important; letter-spacing: 0.02em; text-transform: uppercase; }
+:root[data-theme="night"] .neo .neo-bar b { font: 700 16px/1.15 var(--font-head) !important; letter-spacing: 0.02em; }
+:root[data-theme="night"] .neo .neo-bar i { font-weight: 600 !important; }
+:root[data-theme="night"] .neo .neo-who small { font-size: clamp(12.5px, 0.92vw, 16px); font-weight: 600; }
+:root[data-theme="night"] .neo .neo-who em { font: 700 17px/1.25 var(--font-head) !important; letter-spacing: 0.02em; text-transform: uppercase; }
+:root[data-theme="night"] .neo .neo-call h2 { font-size: clamp(23px, 2.35vw, 46px); line-height: 1.12; }
+:root[data-theme="night"] .neo .neo-call p { font-size: 15px; font-weight: 600; }
+:root[data-theme="night"] .neo .neo-races h3 { font-size: 24px; }
+:root[data-theme="night"] .neo .nr-top b { font-size: 18px; line-height: 1.2; }
+:root[data-theme="night"] .neo .nr-row { font-size: 14.5px; font-weight: 600; }
+:root[data-theme="night"] .neo .neo-chips button { font-weight: 600; font-size: 14px; }
+:root[data-theme="night"] .lay-neo.small .neo-side strong { font-size: calc(clamp(50px, 17vw, 74px) * var(--fit, 1)) !important; }
+:root[data-theme="night"] .lay-neo.small .neo-who b { font-size: 20px !important; }
+:root[data-theme="night"] .lay-neo.small .neo-call h2 { font-size: 27px; }
+@media (max-width: 1320px) { :root[data-theme="night"] .lay-neo:not(.small) .neo-side.l { padding-right: 48px !important; } :root[data-theme="night"] .lay-neo:not(.small) .neo-side.r { padding-left: 48px !important; } }
 /* the winner's slab: a light runs across it now and then */
 :root[data-theme="night"] .neo-side.won::after { content: ""; position: absolute; inset: 0 auto 0 -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent); animation: n-shine 5.5s ease-in-out 1s infinite; pointer-events: none; }
 :root[data-theme="night"] .neo-who em { background: #fff; color: #170033; animation: n-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
@@ -146,7 +165,7 @@
 }
 .cr-score { position: relative; z-index: 1; display: flex; flex: none; box-shadow: 16px 0 18px -6px #0f0024; }
 .cr-score > span { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
-.cr-score .cr-name { padding-inline: 18px; background: #fff; color: #170033; font: italic 700 18px/1 var(--font-head); }
+.cr-score .cr-name { padding-inline: 18px; background: #fff; color: #170033; text-transform: uppercase; font: 700 18px/1 var(--font-head); }
 .cr-score .cr-side { background: color-mix(in srgb, var(--party) 74%, #0f0024); }
 .cr-score .cr-side.won { background: var(--party); }
 .cr-score .cr-side b { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }

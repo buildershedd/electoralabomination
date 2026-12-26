@@ -209,19 +209,6 @@ function Side({ j, side, run, s, hidden }: { j: number; side: "l" | "r"; run: Ru
     </div>
   );
 }
-/** the place that carried the winner over the line, counting from the safest */
-function decider(run: RunResult, s: Settings): string | null {
-  if (s.chamber !== "president") return null;
-  const w = run.totals.findIndex((v) => v >= run.majority);
-  if (w < 0) return null;
-  let n = 0;
-  for (const e of run.entities.filter((x) => x.seats[w] > 0).sort((a, b) => leadIn(b).margin - leadIn(a).margin)) {
-    n += e.seats[w];
-    if (n >= run.majority) return e.name;
-  }
-  return null;
-}
-
 /** the closest races, as the cards beside a channel's wall */
 function KeyRaces({ run, settings }: { run: RunResult; settings: Settings }) {
   const { dark } = useTheme();
@@ -322,7 +309,7 @@ function Chips({ small }: { small: boolean }) {
 }
 
 export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
-  const { run, settings } = useContext(RunCtx);
+  const { run, settings, live, sim } = useContext(RunCtx);
   const th = useTheme();
   const lighter = useLighter();
   const stage = useRef<HTMLElement>(null);
@@ -338,7 +325,8 @@ export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
   }, []);
   const [l, r] = sides(run);
   const hidden = !p.say;
-  const by = p.say && decider(run, settings);
+  // a presidency won needs no more words: the bar has the line and the slabs the figures
+  const plain = settings.chamber === "president" && !live && !sim && run.totals.some((v) => v >= run.majority);
   const picked = useApp((s) => s.selected);
   // a place opened from further down the page: its map comes back into sight
   useEffect(() => {
@@ -364,7 +352,7 @@ export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
           {/* a new call comes in with its own entrance */}
           <div className="neo-call" key={p.say?.title ?? ""} aria-live="polite" dir={document.documentElement.dir || "ltr"}>
             <h2>{p.say ? p.say.title : t("mys.hiddenTitle")}</h2>
-            {p.say && <p>{by ? <><b>{t("seat.toWin", { n: run.majority })}.</b> {t("neo.by", { place: by })}</> : p.say.sub}</p>}
+            {p.say && !plain && <p>{p.say.sub}</p>}
           </div>
           {r !== undefined && <Side j={r} side="r" run={run} s={settings} hidden={hidden} />}
         </div>

@@ -1707,7 +1707,6 @@ export const gul: Catalog = {
   "lay.theme": "De look own",
   "lay.neo": "Neo",
   "neo.vote": "{p} ob de vote",
-  "neo.by": "{place} decide um.",
   "lay.ribbon": "Ribbon",
   "lay.classic": "Ole time",
   "lay.mac": "Mac",

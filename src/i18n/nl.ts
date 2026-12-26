@@ -1722,7 +1722,6 @@ export const nl: Catalog = {
   "lay.theme": "Die van het thema",
   "lay.neo": "Neo",
   "neo.vote": "{p} van de stemmen",
-  "neo.by": "{place} geeft de doorslag.",
   "lay.ribbon": "Lint",
   "lay.classic": "Klassiek",
   "lay.mac": "Mac",

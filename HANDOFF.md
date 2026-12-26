@@ -6,6 +6,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 ## 2026-12-26 — Claude: Election night and Neo (4.0, stage 2 done)
 
 - **Election night** is new from nothing, a news channel's coverage in the logo's colours: `src/themes-night.css` (the old one and its rules in seven other stylesheets are gone), `builtin.ts`, `archShade` in `GeoMap.tsx`. Its main menu is redrawn too.
+- Its lettering is Oswald and Rubik, the old theme's pair, by the owner's choice: no serifs, headings in capitals.
 - **Neo** (`src/ui/Neo.tsx`, `layouts.css`): the sixth layout, Election night's own and open to every theme. The owner wants no arch of results in it (a first version had one). Read `docs/dev/themes.md`.
 - A browser with nothing saved now opens in Election night everywhere, a local copy included; the apps still open in their system's look.
 - `DESIGN.md` is about Ballot, which is no longer the first look; what it says of every theme still holds.
