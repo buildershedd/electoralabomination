@@ -12,7 +12,7 @@ interfaces of their own, which this file's platform doesn't cover.
 ## Users
 
 Election hobbyists: people into maps, voting systems and alternate history who build scenarios, change parties and
-borders, and share what comes out, mostly at a computer. They know the subject, so real terms (D'Hondt, overhang
+borders, and share what comes out, on a computer or a phone. They know the subject, so real terms (D'Hondt, overhang
 seats, Huntington–Hill) can be used as they are.
 
 ## Product Purpose
@@ -33,7 +33,8 @@ Four things together set it apart, and design work must protect all of them:
 
 ## Operating Context
 
-- Used in a browser, on a phone, or as an offline app for Windows, macOS, Linux and Android.
+- Phones and computers count equally: every screen has to be as good on one as on the other.
+- Used in a browser or as an offline app for Windows, macOS, Linux and Android.
 - The main loop: choose a map, set the rules and parties, read the result, open a state, change something, look again.
 - Scenarios travel as share links and `.elabs` files, themes as `.elabstyle` files. Uploaded pictures are stored on the server under an id that the link carries.
 - Claude, Grok and Replit all work on the repository, under `AGENTS.project.md`.

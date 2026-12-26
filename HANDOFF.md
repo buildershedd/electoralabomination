@@ -5,7 +5,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 ## 2026-12-26 — Claude: PRODUCT.md
 
-- New `PRODUCT.md`: who the app is for (election hobbyists), what design work must protect, and the accessibility target (WCAG AA in Ballot and High contrast; themes that copy a system are exempt). The owner answered those three; the rest is from the docs. It is for the owner's design tool, Impeccable, and useful to read before interface work.
+- New `PRODUCT.md`: who the app is for (election hobbyists), what design work must protect, and the accessibility target (WCAG AA in Ballot and High contrast; themes that copy a system are exempt). The owner answered those three, confirmed the five principles, and said phones and computers count equally; the rest is from the docs. It is for the owner's design tool, Impeccable, and useful to read before interface work.
 - `DESIGN.md` is out of date (it still rejects a theme switcher) and wasn't changed. No app code changed, so the tests weren't run.
 
 ## 2026-12-25 — Grok: 3.8.1_3 packaged
