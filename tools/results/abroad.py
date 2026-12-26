@@ -138,6 +138,8 @@ IS = {"ITPM": S(52, 8.5, 9, 7, 4.8, 11, .8, .2, 6.7), "ITVD": S(52, 12, 6, 5, 3,
       "ITPU": S(80, 2.5, 2.5, 2.5, 4, 4.5, .8, .5, 2.7), "ITBA": S(74, 3, 3, 1.5, 1, 1, .3, 6, 10.2), "ITCL": S(76, 5, 3, 2.5, 3, .8, .4, 3.6, 5.7), "ITSC": S(68, 5.5, 3, 2.5, 2.5, 3, .8, 9.5, 5.2), "ITSD": S(60, 9, 3, 2.5, 2, 2, .8, .5, 20.2)}
 IV = {"ITPM": 780e3, "ITVD": 17e3, "ITLG": 260e3, "ITLM": 1.05e6, "ITTN": 105e3, "ITVN": 700e3, "ITFV": 165e3, "ITER": 610e3, "ITTC": 560e3, "ITUM": 130e3, "ITMR": 210e3, "ITLZ": 290e3, "ITAB": 220e3, "ITML": 65e3, "ITCP": 560e3, "ITPU": 390e3, "ITBA": 80e3, "ITCL": 230e3, "ITSC": 590e3, "ITSD": 155e3}
 out["it24"] = {"home": "pr", "threshold": 0, "votes": 7165502, "national": IN, "places": fitted(IS, IV, IN)}
+# Canada has its own script (canada.py): taken in as it left it
+out["ca"] = json.load(open(f"{ROOT}/tools/results/ca.json"))
 for k, v in out.items():
     s = sum(v["national"].values()); assert abs(s - 100) < 0.12, (k, s)
 j = lambda x: json.dumps(x, separators=(",", ":"), ensure_ascii=False)

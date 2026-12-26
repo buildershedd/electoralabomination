@@ -1009,6 +1009,7 @@ export const haw: Catalog = {
   "tpl.il": "ʻIseraʻela",
   "tpl.weimar": "Kelemānia Weimar (1928–1932)",
   "tpl.es26": "Kepania (2026)",
+  "tpl.ca": "Kanakā (2025)",
   "tpl.it24": "ʻĪkālia (1924)",
   "tpl.blank": "Papa Hakahaka",
   "ib.button": "Hana i pahu ʻike",

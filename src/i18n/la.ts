@@ -1023,6 +1023,7 @@ export const la: Catalog = {
   "tpl.il": "Israel",
   "tpl.weimar": "Germania Vimariensis (MCMXXVIII–MCMXXXII)",
   "tpl.es26": "Hispania (MMXXVI)",
+  "tpl.ca": "Canada (2025)",
   "tpl.it24": "Italia (MCMXXIV)",
   "tpl.blank": "Tabula Rasa",
   "ib.button": "Capsam facere",

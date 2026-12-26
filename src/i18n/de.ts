@@ -1021,6 +1021,7 @@ export const de: Catalog = {
   "tpl.il": "Israel",
   "tpl.weimar": "Weimarer Republik (1928–1932)",
   "tpl.es26": "Spanien (2026)",
+  "tpl.ca": "Kanada (2025)",
   "tpl.it24": "Italien (1924)",
   "tpl.blank": "Leere Liste",
   "ib.button": "Infobox erstellen",

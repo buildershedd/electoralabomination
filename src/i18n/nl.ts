@@ -1024,6 +1024,7 @@ export const nl: Catalog = {
   "tpl.il": "Israël",
   "tpl.weimar": "Weimar-Duitsland (1928–1932)",
   "tpl.es26": "Spanje (2026)",
+  "tpl.ca": "Canada (2025)",
   "tpl.it24": "Italië (1924)",
   "tpl.blank": "Leeg blad",
   "ib.button": "Infobox maken",

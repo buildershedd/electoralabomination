@@ -150,6 +150,21 @@ export const TEMPLATES: PartyTemplate[] = [
     ],
   },
   {
+    id: "ca",
+    heirs: { D: "ca-lpc", R: "ca-cpc" },
+    iso: "CAN",
+    sys: { system: "fptp", seats: 343, threshold: 0 },
+    parties: [
+      P("ca-lpc", "Liberal Party", "Liberal", "#d71920", [-0.25, -1.25, -1], [3, 2, 2], { plural: "the Liberals" }),
+      P("ca-cpc", "Conservative Party", "Con", "#1a4782", [1.5, 1, 1.25], [3, 2.5, 2], { colorDark: "#5b8ed6", plural: "the Conservatives" }),
+      P("ca-bq", "Bloc Québécois", "Bloc", "#33b2cc", [-0.75, 1, -0.5], [2, 3, 2], { plural: "the Bloc" }),
+      P("ca-ndp", "New Democratic Party", "NDP", "#f37021", [-1.75, -1.25, -2], [3, 2, 2.5], { plural: "the New Democrats" }),
+      P("ca-gpc", "Green Party", "Green", "#3d9b35", [-1, -2, -2.5], [2, 2, 3], { plural: "the Greens" }),
+      P("ca-ppc", "People's Party", "PPC", "#4e2a84", [2.25, 2.75, 2.5], [2, 3, 3], { colorDark: "#9a7bd0" }),
+      others("ca"),
+    ],
+  },
+  {
     id: "weimar",
     heirs: { D: "wm-spd", R: "wm-dnvp" },
     iso: "DEU",
@@ -285,6 +300,15 @@ export const TEMPLATE_LEADERS: Record<string, Record<string, string>> = {
     "es-junts": "Carles Puigdemont",
     "es-pnv": "Aitor Esteban",
   },
+  // 28 April 2025
+  ca: {
+    "ca-lpc": "Mark Carney",
+    "ca-cpc": "Pierre Poilievre",
+    "ca-bq": "Yves-François Blanchet",
+    "ca-ndp": "Jagmeet Singh",
+    "ca-gpc": "Elizabeth May",
+    "ca-ppc": "Maxime Bernier",
+  },
   // July 1932. The DDP had become the German State Party; Hermann Dietrich chaired it.
   weimar: {
     "wm-spd": "Otto Wels",
@@ -366,6 +390,13 @@ export const NATIVE: Record<string, { lang: string; names: Record<string, [name:
       "es-salf": ["Se Acabó La Fiesta", "SALF"],
       "es-fa": ["Frente Amplio", "FA"], "es-erc": ["Esquerra Republicana de Catalunya", "ERC"], "es-bildu": ["EH Bildu", "Bildu"],
       "es-junts": ["Junts per Catalunya", "Junts"], "es-pnv": ["Partido Nacionalista Vasco", "PNV"],
+    },
+  },
+  ca: {
+    lang: "fr",
+    names: {
+      "ca-lpc": ["Parti libéral", "PLC"], "ca-cpc": ["Parti conservateur", "PCC"], "ca-bq": ["Bloc Québécois", "Bloc"],
+      "ca-ndp": ["Nouveau Parti démocratique", "NPD"], "ca-gpc": ["Parti Vert", "Vert"], "ca-ppc": ["Parti populaire", "PPC"],
     },
   },
   it24: {

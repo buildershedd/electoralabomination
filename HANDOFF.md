@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: stage 4 starts, Canada
+
+- Canada (2025) is a template and a past election: the official result by province (`tools/results/canada.py`, `ca.json`; `abroad.py` takes it in). Totals check: LPC 169, CPC 144, BQ 22, NDP 7, Green 1.
+- **Not yet:** the 343 real ridings (outlines: `FederalElectoralDistricts_2025_SHP.zip` from elections.ca; needs Canada's precincts cut along them, as `tools/gen-uk-leans/split.py` did). Districts are generated, so modelled seats differ from the real ones. Yukon and Nunavut aren't on the map.
+- France (data.gouv.fr is allowed), Australia (results.aec.gov.au redirects to www.aec.gov.au, not allowed yet) and India are next.
+
 ## 2026-12-26 — Claude: Election night's buttons
 
 - Every button in the theme is restyled (end of `themes-night.css`, and `.mm-show-*` for the menu): a lit slab with the logo's colours along the foot, white when chosen, the primary ones a slanted three-colour slab. Add new button classes to those lists.

@@ -1009,6 +1009,7 @@ export const py: Catalog = {
   "tpl.il": "Yǐ sè liè",
   "tpl.weimar": "Wèi mǎ dé guó (1928–1932)",
   "tpl.es26": "Xī bān yá (2026)",
+  "tpl.ca": "Jiā ná dà (2025)",
   "tpl.it24": "Yì dà lì (1924)",
   "tpl.blank": "Bái bǎn",
   "ib.button": "Zhì zuò xìn xī kuàng",

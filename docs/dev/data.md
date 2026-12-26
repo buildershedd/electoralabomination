@@ -43,6 +43,7 @@ changes.
   Greenland, Mexico's states, the Dominican Republic, Haiti, Jamaica, the Bahamas), Kontur Population 2023.
 - Cities, towns and roads: Natural Earth (public domain).
 - Party logos: Wikimedia Commons, credited in the app.
+- Canada's 2025 result: Elections Canada, Official Voting Results (`tools/results/canada.py`). Contains information licensed under the Open Government Licence – Canada.
 
 ## The tools
 

@@ -1009,6 +1009,7 @@ export const aave: Catalog = {
   "tpl.il": "Israel",
   "tpl.weimar": "Weimar Germany (1928–1932)",
   "tpl.es26": "Spain (2026)",
+  "tpl.ca": "Canada (2025)",
   "tpl.it24": "Italy (1924)",
   "tpl.blank": "Blank Slate",
   "ib.button": "Create infobox",

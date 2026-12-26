@@ -1024,6 +1024,7 @@ export const pt: Catalog = {
   "tpl.il": "Israel",
   "tpl.weimar": "Alemanha de Weimar (1928–1932)",
   "tpl.es26": "Espanha (2026)",
+  "tpl.ca": "Canadá (2025)",
   "tpl.it24": "Itália (1924)",
   "tpl.blank": "Lista em branco",
   "ib.button": "Criar infocaixa",

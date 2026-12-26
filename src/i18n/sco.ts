@@ -1025,6 +1025,7 @@ export const sco: Catalog = {
   "tpl.il": "Israel",
   "tpl.weimar": "Weimar Duitsland (1928–1932)",
   "tpl.es26": "Spain (2026)",
+  "tpl.ca": "Canadae (2025)",
   "tpl.it24": "Italy (1924)",
   "tpl.blank": "Toom Sclate",
   "ib.button": "Mak infobox",
