@@ -1649,4 +1649,7 @@ export const nl: Catalog = {
   "bd.dBucketShort": "Klik op een stuk om het aan het gekozen district te geven.",
   "bd.countryShort": "Klik ergens in een land om het helemaal aan de gekozen staat te geven.",
   "aqua.toolbar": "Werkbalk",
+  "ms.save": "Opslaan",
+  "ms.help": "Help",
+  "ms.exit": "Afsluiten",
 };

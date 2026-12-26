@@ -1634,4 +1634,7 @@ export const tl: Catalog = {
   "bd.dBucketShort": "I-click ang isang bahagi para ibigay ito sa napiling distrito.",
   "bd.countryShort": "Mag-click kahit saan sa isang bansa para ibigay ang buo nito sa napiling estado.",
   "aqua.toolbar": "Toolbar",
+  "ms.save": "I-save",
+  "ms.help": "Tulong",
+  "ms.exit": "Lumabas",
 };

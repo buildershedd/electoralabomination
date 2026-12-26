@@ -1646,4 +1646,7 @@ export const es: Catalog = {
   "bd.dBucketShort": "Haz clic en una zona para dársela al distrito elegido.",
   "bd.countryShort": "Haz clic en cualquier parte de un país para dárselo entero al estado elegido.",
   "aqua.toolbar": "Barra de herramientas",
+  "ms.save": "Guardar",
+  "ms.help": "Ayuda",
+  "ms.exit": "Salir",
 };

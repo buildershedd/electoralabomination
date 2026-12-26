@@ -1634,4 +1634,7 @@ export const ko: Catalog = {
   "bd.dBucketShort": "구역을 클릭하면 고른 선거구에 들어갑니다.",
   "bd.countryShort": "나라의 아무 곳이나 클릭하면 그 나라 전체가 고른 주에 들어갑니다.",
   "aqua.toolbar": "도구 막대",
+  "ms.save": "저장",
+  "ms.help": "도움말",
+  "ms.exit": "끝내기",
 };

@@ -1648,4 +1648,7 @@ export const oe: Catalog = {
   "bd.dBucketShort": "Hrīn sum land tō syllanne hit þǣm gecorenan gemǣre.",
   "bd.countryShort": "Hrīn āhwǣr on lande tō syllanne hit eall þǣm gecorenan rīce.",
   "aqua.toolbar": "Tōlbord",
+  "ms.save": "Healdan",
+  "ms.help": "Help",
+  "ms.exit": "Ūtgān",
 };

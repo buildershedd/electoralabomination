@@ -1665,4 +1665,7 @@ export const zh: Catalog = {
   "bd.dBucketShort": "点击一片区域，把它交给所选的选区。",
   "bd.countryShort": "点击一个国家的任意位置，把整个国家交给所选的州。",
   "aqua.toolbar": "工具栏",
+  "ms.save": "保存",
+  "ms.help": "帮助",
+  "ms.exit": "退出",
 };

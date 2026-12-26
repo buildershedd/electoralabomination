@@ -1634,4 +1634,7 @@ export const gul: Catalog = {
   "bd.dBucketShort": "Click uh patch fuh gib um tuh de district oona pick.",
   "bd.countryShort": "Click anywhere een a country fuh gib all ob um tuh de state oona pick.",
   "aqua.toolbar": "Toolbar",
+  "ms.save": "Keep",
+  "ms.help": "Hep",
+  "ms.exit": "Leabe",
 };

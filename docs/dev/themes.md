@@ -18,7 +18,11 @@
 The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own
 icon, and a theme without a drawing gets that one). Its word is outlines, made by `tools/logo-glyphs.py`.
 The main menu's page for each theme is chosen by `layoutOf` in `src/ui/MainMenu.tsx`; the most elaborate ones
-are in `src/ui/menus.tsx`.
+are in `src/ui/menus.tsx`, and Aero's, Office 2010's File page, in `src/ui/Backstage.tsx`. The owner wants that one's icons
+(Open, Options, Create, Home, Import) as they came with the Windows 7 look, unlike the ribbon's, which are Aero's first ones.
+
+In the desktop app Aero's window stays put and what is between the ribbon and the pane at the foot scrolls (`main.layout`,
+themes-aero.css). Whatever sends the page to its top goes through `toPageTop` (`src/ui/pageScroll.ts`), which knows both.
 
 Every stylesheet must be linked in `src/routes/__root.tsx` **and** listed in `mobile/build-web.mjs`
 (and in any other static build), or the apps will miss it.

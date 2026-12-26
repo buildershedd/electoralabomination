@@ -1669,4 +1669,7 @@ export const en = {
   "bd.dBucketShort": "Click a patch to give it to the chosen district.",
   "bd.countryShort": "Click anywhere in a country to give all of it to the chosen state.",
   "aqua.toolbar": "Toolbar",
+  "ms.save": "Save",
+  "ms.help": "Help",
+  "ms.exit": "Exit",
 } as const;

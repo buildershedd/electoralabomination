@@ -1634,4 +1634,7 @@ export const ja: Catalog = {
   "bd.dBucketShort": "区域をクリックすると、選んだ選挙区のものになります。",
   "bd.countryShort": "国のどこかをクリックすると、その国全体が選んだ州のものになります。",
   "aqua.toolbar": "ツールバー",
+  "ms.save": "保存",
+  "ms.help": "ヘルプ",
+  "ms.exit": "終了",
 };

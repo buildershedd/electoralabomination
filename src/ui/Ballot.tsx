@@ -36,6 +36,8 @@ const BallotCtx = createContext<{ mode: BallotMode; active: string; captions?: R
 // open tab and folded sections survive re-renders and language changes
 const ui = { tab: "chamber", open: new Set(["chamber", "system"]), v: 0 };
 const uiSubs = new Set<() => void>();
+/** The settings open on this tab (or section) the next time they are drawn: the main menu's ribbon tabs. */
+export const openTab = (id: string) => void (ui.tab = id);
 const bump = () => {
   ui.v++;
   uiSubs.forEach((f) => f());

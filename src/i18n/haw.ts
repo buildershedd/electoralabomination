@@ -1634,4 +1634,7 @@ export const haw: Catalog = {
   "bd.dBucketShort": "E kaomi i kekahi wahi e hāʻawi iā ia i ka ʻāpana i koho ʻia.",
   "bd.countryShort": "E kaomi ma nā wahi a pau o kekahi ʻāina e hāʻawi i ka holoʻokoʻa i ka mokuʻāina i koho ʻia.",
   "aqua.toolbar": "Pahu hana",
+  "ms.save": "Mālama",
+  "ms.help": "Kōkua",
+  "ms.exit": "Puka",
 };

@@ -1649,4 +1649,7 @@ export const la: Catalog = {
   "bd.dBucketShort": "Partem preme ut circumscriptioni electae des.",
   "bd.countryShort": "Preme ubicumque in terra ut totam civitati electae des.",
   "aqua.toolbar": "Instrumenta",
+  "ms.save": "Serva",
+  "ms.help": "Auxilium",
+  "ms.exit": "Exi",
 };

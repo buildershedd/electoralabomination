@@ -25,6 +25,7 @@ import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } from "./menus.tsx";
+import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
 import { DarkToggle, hasBar, LangPick, MoreMenu, ThemePickSelect } from "./Display.tsx";
@@ -86,7 +87,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const [pane, setPane] = useState<"home" | "new" | "options">("home");
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"maps" | "elections">("maps");
-  const [eq, setEq] = useState("");
 
   const go = (c: Choice) => {
     if (c === "custom") return setPicking(true);
@@ -345,87 +345,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </div>,
       );
 
-    // ── Aero: the 2010 office suite's File view, in an Aero window: the File tab, a pane of commands
-    // (Open, New, Options), a path bar, the maps as templates under a section bar, a preview with a
-    // Create tile ──
+    // ── Aero: the 2010 office suite's File view, in an Aero window (Backstage.tsx) ──
     case "backstage":
-      return shell(
-        <div className="mm-bs-win">
-          <div className="mm-bs-title"><Logo size={18} />{t("menu.title")}</div>
-          <div className="mm-bs-tabs" aria-hidden="true">
-            <span className="mm-bs-file">{t("ms.file")}</span>
-            <span>{t("ms.home")}</span>
-          </div>
-          <div className="mm-bs-body">
-            <nav className="mm-bs-nav" aria-label={t("menu.title")}>
-              <button type="button" className="mm-bs-cmd" onClick={importFile}>{ICON.open}{t("ms.open")}</button>
-              <button type="button" className={pane !== "options" ? "on" : ""} aria-current={pane !== "options"} onClick={() => setPane("new")}>{t("ms.new")}</button>
-              <button type="button" className={`mm-bs-cmd${pane === "options" ? " on" : ""}`} aria-current={pane === "options"} onClick={() => setPane("options")}>{ICON.gear}{t("ms.options")}</button>
-              <div className="mm-bs-links">{online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}<a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a></div>
-            </nav>
-            {pane === "options" ? (
-              <section className="mm-bs-main mm-bs-options">
-                <h2 className="mm-bs-head">{t("ms.options")}</h2>
-                {prefs}
-              </section>
-            ) : (
-              <>
-                <section className="mm-bs-main">
-                  <h2 className="mm-bs-head">{t("ms.available")}</h2>
-                  <div className="mm-bs-path" aria-hidden="true">
-                    <span className="mm-bs-arrows">‹ ›</span>
-                    {ICON.home}
-                    <span>{t("ms.home")}</span>
-                  </div>
-                  <div className="mm-bs-grid" role="listbox" aria-label={t("menu.choose")}>
-                    {CHOICES.filter((c) => c !== "custom").map((c) => (
-                      <button key={c} type="button" role="option" aria-selected={sel === c} className={`mm-bs-tpl${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
-                        {pic(c, { w: 104, h: 68 })}
-                        <span>{nameOf(c)}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mm-bs-section">
-                    <span>{t("ms.yourOwn")}</span>
-                  </div>
-                  <div className="mm-bs-grid" role="listbox" aria-label={t("ms.yourOwn")}>
-                    <button type="button" role="option" aria-selected={sel === "custom"} className={`mm-bs-tpl${sel === "custom" ? " on" : ""}`} onClick={choose("custom")} onDoubleClick={() => go("custom")}>
-                      {pic("custom", { w: 104, h: 68 })}
-                      <span>{nameOf("custom")}</span>
-                    </button>
-                    <button type="button" className="mm-bs-tpl" onClick={importFile}>
-                      <span className="mm-bs-folder">{ICON.folder}</span>
-                      <span>{t("menu.import")}</span>
-                    </button>
-                  </div>
-                  <div className="mm-bs-section mm-bs-search">
-                    <span>{t("eg.button")}</span>
-                    <input type="search" value={eq} placeholder={t("ms.searchShort")} aria-label={t("eg.button")} onChange={(e) => setEq(e.target.value)} />
-                  </div>
-                  <div className="mm-bs-grid mm-bs-elections">
-                    {elections.filter((e) => match(e, eq)).map((e) => (
-                      <Noted tip={e.sub} key={e.key} className="mm-bs-tpl" onClick={() => startElection(e)}>
-                        {epic(e, 104, 68)}
-                        <span>{e.title}</span>
-                      </Noted>
-                    ))}
-                  </div>
-                </section>
-                <aside className="mm-bs-preview">
-                  <h2>{nameOf(sel)}</h2>
-                  <div className="mm-bs-page">{pic(sel, { w: 250, h: 170 })}</div>
-                  <p>{descOf(sel)}</p>
-                  <button type="button" className="mm-bs-create" onClick={() => go(sel)}>
-                    {ICON.page}
-                    <span>{t("ms.create")}</span>
-                  </button>
-                </aside>
-              </>
-            )}
-          </div>
-          {note}
-        </div>,
-      );
+      return shell(<Backstage {...parts} importFile={importFile} onClose={onClose} links={links} />);
 
     // ── Metro: the 2016 office suite's start screen: a coloured pane with the title and every map as a
     // recent file; on the right a search, suggested searches, the maps as templates ──

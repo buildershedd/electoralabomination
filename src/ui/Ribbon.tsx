@@ -55,6 +55,13 @@ export const RIB_ICON = {
   credits: ico("credits", "credits16"),
   infobox: ico("infobox"),
   borders: ico("mapedit"),
+  // the main menu's (Backstage.tsx)
+  menuOpen: ico("folder", "open16"),
+  page: ico("doc", "doc16"),
+  gear: ico("gear16"),
+  home: ico("home16"),
+  exit: ico("exit16"),
+  help: ico("help16"),
 };
 
 export interface AppMenuItem {
@@ -111,7 +118,7 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
           <div className="rib-app-side" aria-hidden="true">
             <p>{t("app.title")}</p>
             <span>{t("file.drop")}</span>
-            <span className="rib-app-credit">Icons: Microsoft (MIT), Farm-Fresh Web Icons by FatCow (CC BY 3.0)</span>
+            <span className="rib-app-credit">Icons: Microsoft (MIT), Farm-Fresh Web Icons by FatCow (CC BY 3.0), Oxygen by KDE (LGPL 3)</span>
           </div>
         </div>
       )}

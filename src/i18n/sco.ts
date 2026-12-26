@@ -1650,4 +1650,7 @@ export const sco: Catalog = {
   "bd.dBucketShort": "Click a patch tae gie it tae the chosen district.",
   "bd.countryShort": "Click onywhaur in a kintra tae gie the hale o it tae the chosen state.",
   "aqua.toolbar": "Toolbar",
+  "ms.save": "Hain",
+  "ms.help": "Help",
+  "ms.exit": "Leave",
 };
