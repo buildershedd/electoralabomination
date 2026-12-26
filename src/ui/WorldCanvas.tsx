@@ -15,6 +15,7 @@ import { getShapePolys, getShapes, getUnits, getWorldGeo, getWorldPlaces, getWor
 import { update, useApp } from "../state/store.ts";
 import type { GeoData } from "../engine/geo.ts";
 import { holderLandFrom, type HolderLand } from "./holderLand.ts";
+import { gapAt, paintHolders, solidLand } from "./holderPaint.ts";
 
 // an edited US map's land (holderLand.ts), with the precincts from the web's store
 export type { HolderLand } from "./holderLand.ts";
@@ -90,7 +91,7 @@ const LEVEL = (() => {
 /** The lines between shapes as drawn by a projection on a w×h picture: each shape drawn in its own
  *  colour at `r` pixels a point, a line traced where two shapes' pixels meet (smoothed). Polylines in
  *  points. */
-export function borderLines(feats: readonly Feature<Geometry>[], proj: GeoProjection, w: number, h: number, r = 2): number[][] {
+export function borderLines(of: readonly Feature<Geometry>[] | HolderLand, proj: GeoProjection, w: number, h: number, r = 2): number[][] {
   const W = Math.round(w * r), H = Math.round(h * r);
   const oc = document.createElement("canvas");
   oc.width = W;
@@ -98,16 +99,29 @@ export function borderLines(feats: readonly Feature<Geometry>[], proj: GeoProjec
   const o = oc.getContext("2d", { willReadFrequently: true });
   if (!o) return [];
   o.setTransform(r, 0, 0, r, 0, 0);
-  const op = geoPath(proj, openRings(o));
-  o.lineWidth = 1.5 / r;
-  o.lineJoin = "round";
-  feats.forEach((f, i) => {
-    o.beginPath();
-    op(f);
-    o.fillStyle = o.strokeStyle = rasterColor(i);
-    o.fill();
-    o.stroke();
-  });
+  if ("ids" in of) {
+    const kept = new Map<object, Path2D>();
+    const path = (f: Feature<Geometry>) => {
+      let p = kept.get(f);
+      if (!p) {
+        geoPath(proj, openRings((p = new Path2D())))(f);
+        kept.set(f, p);
+      }
+      return p;
+    };
+    paintHolders(o, of, path, rasterColor, { gap: gapAt((proj.scale() * Math.PI) / 180), edge: 1.5 / r });
+  } else {
+    const op = geoPath(proj, openRings(o));
+    o.lineWidth = 1.5 / r;
+    o.lineJoin = "round";
+    of.forEach((f, i) => {
+      o.beginPath();
+      op(f);
+      o.fillStyle = o.strokeStyle = rasterColor(i);
+      o.fill();
+      o.stroke();
+    });
+  }
   const d = o.getImageData(0, 0, W, H).data;
   const ids = new Int32Array(W * H);
   for (let p = 0, q = 0; p < ids.length; p++, q += 4) {
@@ -378,7 +392,14 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     if (editMap) return mine.map((f) => ({ id: String(f.properties?.abbr), f }));
     const out: PickItem[] = mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))).map((f) => ({ id: String(f.properties?.abbr), f }));
     for (const x of seats) x.land.feats.forEach((f, i) => out.push({ id: `${SEAT}${x.e.id}:${i}`, f, within: x.within }));
-    if (land) land.ids.forEach((id, i) => out.push({ id, f: land.feats[i] }));
+    if (land) {
+      land.ids.forEach((id, i) => out.push({ id, f: (land.whole ?? land.feats)[i] }));
+      for (const s of land.splits ?? []) {
+        const within = s.under >= 0 ? [s.county] : undefined;
+        if (within) out.push({ id: land.ids[s.under], f: s.county });
+        for (const p of s.parts) out.push({ id: land.ids[p.i], f: p.f, within });
+      }
+    }
     // an open place's districts, counties or precincts, over it
     if (open) open.feats.forEach((f, i) => out.push({ id: `${PART}${i}`, f }));
     if (districts) districts.ids.forEach((id, i) => out.push({ id: `${DISTRICT}${id}`, f: districts.feats[i] }));
@@ -530,9 +551,9 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     }
     return { type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: coords } };
   };
-  const traceHolders = (lnd: HolderLand, proj: GeoProjection, pathOf: (f: Feature<Geometry>) => Path2D, ox: number, oy: number, key: string, dpr: number, bridge = 0): Traced | null => {
-    // a pixel and a half per screen pixel at most: the lines are smoothed after
-    const rr = Math.min(dpr, 1.5);
+  const traceHolders = (lnd: HolderLand, proj: GeoProjection, pathOf: (f: Feature<Geometry>) => Path2D, ox: number, oy: number, key: string, dpr: number, ppd: number, bridge = 0): Traced | null => {
+    // a pixel and a half per screen pixel: the lines are smoothed after
+    const rr = PHONE ? Math.min(dpr, 1.5) : 1.5;
     const w = Math.round(size.W * rr);
     const h = Math.round(size.H * rr);
     const oc = document.createElement("canvas");
@@ -544,14 +565,18 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
     o.setTransform(rr, 0, 0, rr, rr * ox, rr * oy);
     // each state is drawn a little fat (filled, then edged in its own colour), so a pixel on the line
     // between two states is covered by one of them, not left half-empty by the smoothing
-    o.lineWidth = 1.5 / rr;
-    o.lineJoin = "round";
-    lnd.feats.forEach((f, i) => {
-      const p = pathOf(f);
-      o.fillStyle = o.strokeStyle = rasterColor(i);
-      o.fill(p);
-      o.stroke(p);
-    });
+    // (an edited map's states as the map paints them, so the lines run along the colours' edges)
+    if (lnd.whole) paintHolders(o, lnd, pathOf, rasterColor, { gap: gapAt(ppd), edge: 1.5 / rr });
+    else {
+      o.lineWidth = 1.5 / rr;
+      o.lineJoin = "round";
+      lnd.feats.forEach((f, i) => {
+        const p = pathOf(f);
+        o.fillStyle = o.strokeStyle = rasterColor(i);
+        o.fill(p);
+        o.stroke(p);
+      });
+    }
     const d = o.getImageData(0, 0, w, h).data;
     const ids = new Int32Array(w * h);
     // -1: no state here; a blend of two states' colours (a pixel on the line between them) goes to
@@ -583,10 +608,11 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
             last = j;
           }
     const inv = (x: number, y: number) => (proj.invert?.([x / rr, y / rr]) as [number, number] | null) ?? null;
+    // (a precinct's far-off scrap, four points across, is smaller than the line round it would be)
     const chains = gridChains(w, h, (p, q) => {
       const a = ids[p], b = ids[q];
       return a !== b && a >= 0 && b >= 0;
-    });
+    }, 0.7, lnd.whole ? 26 : 13);
     return { key, land: lnd, ids, w, h, inv, lines: toFeature(chains, inv), hover: new Map() };
   };
   const holderOutline = (id: string, H = hl.current, of = land): Feature<Geometry> | null => {
@@ -624,7 +650,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
   const shown = useMemo(() => ({ list: mine.filter((f) => !(land && STATE_IDS.has(String(f.properties?.abbr)))) }), [mine, land]);
   // the land, for the coasts: what is drawn (an edited map's states as their counties and precincts
   // lie, so the coast follows them wherever land was taken away)
-  const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...shown.list, ...(land?.feats ?? [])] }), [otherLand, otherList, land, shown]);
+  const solid = useMemo(() => (land ? solidLand(land) : []), [land]);
+  const landList = useMemo(() => ({ list: [...(otherLand ? otherList.list : []), ...shown.list, ...solid] }), [otherLand, otherList, solid, shown]);
   // a new object whenever anything drawn changes
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // see-through: the page shows through the sea and the globe (not in the editor or a picker)
@@ -722,8 +749,8 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       return p;
     };
     const vkey = `${mode}|${v.k}|${v.rot[0]}|${v.rot[1]}|${v.dx}|${v.dy}|${W}x${H}`;
-    if (land && !moving && (hl.current?.key !== vkey || hl.current.land !== land)) hl.current = traceHolders(land, proj, P, ox, oy, vkey, full);
-    if (districts && !moving && (dl.current?.key !== vkey || dl.current.land !== districts)) dl.current = traceHolders(districts, proj, P, ox, oy, vkey, full, 6);
+    if (land && !moving && (hl.current?.key !== vkey || hl.current.land !== land)) hl.current = traceHolders(land, proj, P, ox, oy, vkey, full, ppd);
+    if (districts && !moving && (dl.current?.key !== vkey || dl.current.land !== districts)) dl.current = traceHolders(districts, proj, P, ox, oy, vkey, full, ppd, 6);
     const dlines = districts && dl.current?.land === districts ? dl.current.lines : null;
     const lines = hl.current && hl.current.land === land ? hl.current.lines : null;
 
@@ -918,7 +945,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         gx.fill(nearPath);
         // the edited map's own land in the sea's colour, as on the map, so the grown coast doesn't
         // run over it
-        const landAll = all(land.feats);
+        const landAll = all(solid);
         gx.fillStyle = sea;
         gx.fill(landAll);
         // what's kept: the edited land spread out by the grown width and the coast. It is spread by
@@ -950,11 +977,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
       }
       // an edited US map: each state's land, filled once
       if (land)
-        land.ids.forEach((id, i) => {
-          if (!seen(land.feats[i])) return;
-          b.fillStyle = paint(holderFill ? (holderFill(id) ?? th.map.fadedTile) : (entityFill(byId.get(id), run.parties, th) as Fill), b);
-          b.fill(P(land.feats[i]));
-        });
+        paintHolders(b, land, P, (i) => paint(holderFill ? (holderFill(land.ids[i]) ?? th.map.fadedTile) : (entityFill(byId.get(land.ids[i]), run.parties, th) as Fill), b), { seen, gap: gapAt(ppd), quick: moving });
       // the editor: every county's line, faint, as the classic editor shows them
       if (land && editMap) {
         b.strokeStyle = "rgba(255,255,255,0.55)";

@@ -59,7 +59,10 @@ server/, scripts/, public/__grok/  Grok platform pieces: never change these
    canvas (`ui/WorldCanvas.tsx`, flat or a globe, everything in longitude and latitude) with id-raster
    picking for hover and click. What an open place shows comes from `ui/openPlace.ts` (its districts,
    counties or precincts), `ui/joinedLand.ts` (a place joined from others) and `ui/seatLand.ts` (real
-   constituencies); `ui/GeoMap.tsx` and `ui/mapdraw.ts` hold the colouring and shapes the maps share.
+   constituencies); an edited US map's states come from `ui/holderLand.ts` and are painted by
+   `ui/holderPaint.ts` (a county split between states inside its own outline, because precincts'
+   outlines miss it by a little), and the lines between them are traced from that same painting;
+   `ui/GeoMap.tsx` and `ui/mapdraw.ts` hold the colouring and shapes the maps share.
 5. **Themes** (`theme/themes.ts`) set CSS variables and attributes on `<html>` (`data-theme`,
    `data-family`, `data-mode`, `data-kit`, `data-kin`), and the stylesheets do the rest.
 

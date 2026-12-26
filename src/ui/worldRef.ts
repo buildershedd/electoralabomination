@@ -97,7 +97,7 @@ export interface Cull {
 // pixels differ, traced as polylines through the middles of the pixel edges (so a stair of pixels
 // becomes a slope) and straightened (Douglas-Peucker); a corner stays a corner ──
 /** Polylines, in pixels, along the edges between pixels p and q (p left of or above q) where diff says so. */
-export function gridChains(w: number, h: number, diff: (p: number, q: number) => boolean, tol = 0.7): number[][] {
+export function gridChains(w: number, h: number, diff: (p: number, q: number) => boolean, tol = 0.7, speck = 13): number[][] {
   const W1 = w + 1;
   const n = W1 * (h + 1);
   // eR[c]: an edge from corner c to the corner right of it; eD[c]: to the corner below
@@ -150,7 +150,7 @@ export function gridChains(w: number, h: number, diff: (p: number, q: number) =>
     }
     const closed = cs.length > 2 && cs[0] === cs[cs.length - 1];
     // a speck (a pixel or two of a stray colour) is no line
-    if (closed && cs.length < 13) return;
+    if (closed && cs.length < speck) return;
     if (cs.length < 2) return;
     const pts: number[] = [];
     const at = (i: number) => [cs[i] % W1, Math.floor(cs[i] / W1)];

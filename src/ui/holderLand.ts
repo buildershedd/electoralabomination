@@ -54,21 +54,36 @@ export function precinctPolys(home: string, gi: number, all: readonly (readonly 
   m.set(gi, out);
   return out;
 }
+/** a county whose precincts are in more than one state */
+export interface SplitCounty {
+  /** the county's own outline, which meets its neighbours' (its precincts' outlines nearly do) */
+  county: Feature<Geometry>;
+  /** the state that has whatever its precincts' shapes leave open; -1 when some of it is in no state */
+  under: number;
+  /** each state's precincts in it */
+  parts: { i: number; f: Feature<Geometry> }[];
+}
 export interface HolderLand {
   /** the states on the map, and each one's land (one feature, so it fills without seams) */
   ids: string[];
   feats: Feature<Geometry>[];
   byId: Map<string, Feature<Geometry>>;
+  /** an edited US map's land for painting (holderPaint.ts): each state's whole counties, and the split ones */
+  whole?: Feature<Geometry>[];
+  splits?: SplitCounty[];
   /** some precincts' shapes are still loading (their counties go whole to the county's state) */
   pending: boolean;
 }
 export function holderLandFrom(geo: GeoData, bm: BorderMap, src: PrecinctSource): HolderLand {
   const cp = countyPolys(geo);
   const land = new Map<string, number[][][][]>();
-  const add = (id: string, ps: number[][][][]) => {
-    const l = land.get(id) ?? land.set(id, []).get(id)!;
+  const whole = new Map<string, number[][][][]>();
+  const put = (to: Map<string, number[][][][]>, id: string, ps: number[][][][]) => {
+    const l = to.get(id) ?? to.set(id, []).get(id)!;
     for (const p of ps) l.push(p);
   };
+  const add = (id: string, ps: number[][][][]) => put(land, id, ps);
+  const pieces: { ci: number; under: string | null; parts: Map<string, number[][][][]> }[] = [];
   const split = new Set<number>();
   let pending = false;
   for (const [home, moved] of bm.pmoves) {
@@ -86,16 +101,37 @@ export function holderLandFrom(geo: GeoData, bm: BorderMap, src: PrecinctSource)
       const owners = new Set(ks.map((k) => unitOwner(bm, home, k, ci) ?? ""));
       if (owners.size === 1 && owners.has(bm.stateOf[ci] ?? "")) continue;
       split.add(ci);
+      const parts = new Map<string, number[][][][]>();
+      // what no precinct's shape covers goes to the owner of the precincts without one, or of the most land
+      const has = new Map<string, number>();
       for (const k of ks) {
         const own = unitOwner(bm, home, k, ci);
-        if (own && u.geom[k] >= 0) add(own, precinctPolys(home, u.geom[k], all));
+        if (!own) continue;
+        const drawn = u.geom[k] >= 0;
+        has.set(own, (has.get(own) ?? 0) + (drawn ? u.area[k] : 1e9));
+        if (!drawn) continue;
+        const ps = precinctPolys(home, u.geom[k], all);
+        add(own, ps);
+        put(parts, own, ps);
       }
+      pieces.push({ ci, under: owners.has("") ? null : [...has].reduce((a, b) => (b[1] > a[1] ? b : a))[0], parts });
     }
   }
   bm.stateOf.forEach((own, ci) => {
-    if (own && !split.has(ci)) add(own, cp[ci]);
+    if (!own || split.has(ci)) return;
+    add(own, cp[ci]);
+    put(whole, own, cp[ci]);
   });
-  const ids = [...land.keys()];
-  const feats = ids.map((id) => ({ type: "Feature", properties: { abbr: id }, geometry: { type: "MultiPolygon", coordinates: land.get(id)! } }) as Feature<Geometry>);
-  return { ids, feats, byId: new Map(ids.map((id, i) => [id, feats[i]])), pending };
+  const ids = [...new Set([...land.keys(), ...pieces.flatMap((p) => (p.under ? [p.under] : []))])];
+  const at = new Map(ids.map((id, i) => [id, i]));
+  const feature = (id: string, coordinates: number[][][][] | undefined) => ({ type: "Feature", properties: { abbr: id }, geometry: { type: "MultiPolygon", coordinates: coordinates ?? [] } }) as Feature<Geometry>;
+  const feats = ids.map((id) => feature(id, land.get(id)));
+  return {
+    ids,
+    feats,
+    byId: new Map(ids.map((id, i) => [id, feats[i]])),
+    whole: ids.map((id) => feature(id, whole.get(id))),
+    splits: pieces.map((p) => ({ county: feature("", cp[p.ci]), under: p.under ? at.get(p.under)! : -1, parts: [...p.parts].map(([id, ps]) => ({ i: at.get(id)!, f: feature(id, ps) })) })),
+    pending,
+  };
 }

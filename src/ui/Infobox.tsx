@@ -10,7 +10,9 @@ import { ENTITIES } from "../data/base.ts";
 import { geo, useGeo, getPlan, useWorldGeo } from "../state/geostore.ts";
 import { MiniMap, tallness, type Split } from "./MiniMap.tsx";
 import { seatLand } from "./seatLand.ts";
+import type { Feature, Geometry } from "geojson";
 import { borderLines, holderLand } from "./WorldCanvas.tsx";
+import { gapAt, paintHolders } from "./holderPaint.ts";
 import { geoAlbersUsa, geoPath } from "d3-geo";
 import { expandedOwner } from "../engine/borders.ts";
 import { withTickets } from "../engine/tickets.ts";
@@ -572,13 +574,20 @@ function EditedInfoMap({ run, s, themed: inTheme }: { run: RunResult; s: Setting
     const byId = new Map(run.entities.map((e) => [e.id, e]));
     const figures: Figure[] = [];
     const lines: { path: Path2D; within?: Path2D }[] = [];
+    const kept = new Map<object, Path2D>();
+    const pathOf = (f: Feature<Geometry>) => {
+      let p = kept.get(f);
+      if (!p) {
+        geoPath(proj, openRings((p = new Path2D())))(f);
+        kept.set(f, p);
+      }
+      return p;
+    };
+    paintHolders(x, land, pathOf, (i) => winColour(run, byId.get(land.ids[i])?.plurality), { gap: gapAt((proj.scale() * Math.PI) / 180) });
     land.ids.forEach((id, i) => {
       const e = byId.get(id);
-      const shape = new Path2D();
-      geoPath(proj, openRings(shape))(land.feats[i]);
+      const shape = pathOf(land.feats[i]);
       let fill = winColour(run, e?.plurality);
-      x.fillStyle = fill;
-      x.fill(shape);
       const plan = e && planOf(e);
       const split = plan ? splitPlace(data, plan, (d) => winColour(run, e!.districts![d]?.winner)) : null;
       // a county shared with another state is in the plan whole: only this state's part of it is painted
@@ -614,7 +623,7 @@ function EditedInfoMap({ run, s, themed: inTheme }: { run: RunResult; s: Setting
     // the lines between states, traced where their colours meet
     x.lineWidth = thick;
     x.beginPath();
-    for (const line of borderLines(land.feats, proj, W, H, 2)) {
+    for (const line of borderLines(land, proj, W, H, 2)) {
       for (let j = 0; j < line.length; j += 2) (j ? x.lineTo(line[j], line[j + 1]) : x.moveTo(line[j], line[j + 1]));
     }
     x.stroke();
