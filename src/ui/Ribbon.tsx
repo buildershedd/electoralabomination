@@ -9,6 +9,10 @@ import { t } from "../i18n/core.ts";
 import { Logo } from "./Logo.tsx";
 import { DarkToggle, LangPick, ScriptToggles, SoundToggle, ThemePickSelect } from "./Display.tsx";
 import { openWizard } from "./Wizard.tsx";
+import { MysteryToggle } from "./Mystery.tsx";
+import { openNight } from "./night/Night.tsx";
+import { useLive } from "./live/live.ts";
+import { toggleLive } from "./live/LiveBar.tsx";
 import { openInfobox } from "./Infobox.tsx";
 import { openBorders } from "./Borders.tsx";
 import { useGeo } from "../state/geostore.ts";
@@ -36,24 +40,21 @@ export const RIB_ICON = {
       s,
     ),
   save: ico("save", "save16"),
-  open: ico("open", "open16"),
-  page: ico("doc", "doc16"),
-  gear: ico("gear", "gear16"),
-  home: ico("home", "home16"),
+  open: ico("open"),
   link: ico("link"),
-  reset: ico("reset", "clear16"),
+  reset: ico("reset"),
   undo: ico("undo", "undo16"),
   dice: ico("seal"),
   elections: ico("ballotbox"),
-  map: ico("map", "map16"),
+  map: ico("map"),
+  clock: ico("clock"),
   plus: ico("plus"),
   sliders: ico("sliders", "sliders16"),
-  scales: ico("scales", "scales16"),
+  scales: ico("scales"),
   people: ico("stances"),
   credits: ico("credits", "credits16"),
-  infobox: ico("infobox", "info16"),
-  borders: ico("mapedit", "mapedit16"),
-  wizard: ico("setup", "setup16"),
+  infobox: ico("infobox"),
+  borders: ico("mapedit"),
 };
 
 export interface AppMenuItem {
@@ -110,7 +111,7 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
           <div className="rib-app-side" aria-hidden="true">
             <p>{t("app.title")}</p>
             <span>{t("file.drop")}</span>
-            <span className="rib-app-credit">Icons: Microsoft (MIT), Farm-Fresh Web Icons by FatCow (CC BY 3.0), Oxygen by KDE (LGPL 3)</span>
+            <span className="rib-app-credit">Icons: Microsoft (MIT), Farm-Fresh Web Icons by FatCow (CC BY 3.0)</span>
           </div>
         </div>
       )}
@@ -131,7 +132,7 @@ export function Qat() {
         {RIB_ICON.undo(16)}
       </button>
       <button type="button" className="qat-wiz" title={t("wiz.open")} onClick={openWizard}>
-        {RIB_ICON.wizard(16)}
+        {RIB_ICON.sliders(16)}
         <span>{t("wiz.open")}</span>
       </button>
     </div>
@@ -220,6 +221,26 @@ function RibbonTools() {
         <span>{t("bd.button")}</span>
       </button>
     </Group>
+  );
+}
+
+/** The Home tab's last group, for the presidency: the two election nights, and Mystery */
+export function RibbonNight() {
+  const { on } = useLive();
+  return (
+    <div className="contest rib-night">
+      <Group caption={t("nb.show")}>
+        <button type="button" className="rib-large" title={t("nb.watchNote")} onClick={openNight}>
+          <span className="rib-go" aria-hidden="true">➜</span>
+          <span>{t("nb.watch")}</span>
+        </button>
+        <button type="button" className="rib-large" title={t("live.openNote")} aria-pressed={on} onClick={() => toggleLive(on)}>
+          {RIB_ICON.clock(32)}
+          <span>{t(on ? "live.leave" : "live.open")}</span>
+        </button>
+        <MysteryToggle />
+      </Group>
+    </div>
   );
 }
 

@@ -3,7 +3,8 @@
 [Documentation home](../README.md)
 
 In President mode, **Watch election night** opens a simulated broadcast of the count; **Real-time
-election night** shows the same count on the normal page, at the speed of the clock.
+election night** shows the same count on the normal page, at the speed of the clock. They are under the
+headline; in Aero on the ribbon's Home tab, in Decision Maker under the map.
 
 ## The broadcast
 

@@ -136,9 +136,8 @@ files on Wikimedia Commons with their licences (credits under the template picke
 are imported with `node tools/import-logos.mjs <logos.json>` into `public/logos/<id>.webp`; a party
 with a logo shows it in full colour where its symbol goes, unless a symbol has been uploaded.
 
-**Aero's icons** are Microsoft's own from its published samples (MIT), Farm-Fresh Web Icons by FatCow
-(<https://www.fatcow.com/free-icons>, CC BY 3.0) and Oxygen icons, copyright KDE
-(<https://develop.kde.org/frameworks/oxygen-icons>, LGPL 3 or later), with a few of our own.
+**Aero's icons** are Microsoft's own from its published samples (MIT) and Farm-Fresh Web Icons by FatCow
+(<https://www.fatcow.com/free-icons>, CC BY 3.0), and a ballot box of our own.
 `tools/icons/aero/SOURCES.md` lists each one.
 
 **The other system themes' icons** (`tools/icons/sets/SOURCES.md` lists each one): Material Symbols and Material

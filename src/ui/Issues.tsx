@@ -66,7 +66,7 @@ export function IssuesContest() {
       </div>
       {s.advanced && (
         <>
-          <WinSection label={t("iss.weightQ")} icon={RIB_ICON.scales(32)} winIcon="scales16">
+          <WinSection label={t("iss.weightQ")} icon={RIB_ICON.scales(32)}>
           <h4 className="iss-sub"><Tip text={t("iss.weightNote")}>{t("iss.weightQ")}</Tip></h4>
           <ul className="iss-list">
             {ISSUES.map((iss) => {
@@ -134,7 +134,7 @@ export function IssuesContest() {
           </WinSection>
           {party && (
             <>
-              <WinSection label={t("iss.stanceQ")} icon={RIB_ICON.people(32)} winIcon="people16">
+              <WinSection label={t("iss.stanceQ")} icon={RIB_ICON.people(32)}>
               <h4 className="iss-sub">{t("iss.stanceQ")}</h4>
               <div className="tpl-row">
                 <label htmlFor="iss-party">{t("iss.party")}</label>

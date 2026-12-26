@@ -217,6 +217,12 @@ export default function StatePage() {
       select(null);
     }
   };
+  const tools = (
+    <div className="map-tools">
+      <PlaceTools back={false} />
+      <MapRefToggles />
+    </div>
+  );
   if (loading) return <Loader label={t("page.loading", { name: district ? `${e.name} ${fmt(zoomed! + 1)}` : e.name })} />;
   const pc = e.plurality >= 0 ? colorOf(run.parties[e.plurality], th.dark) : th.c.tile;
   return (
@@ -261,11 +267,9 @@ export default function StatePage() {
           </section>
         </div>
         <div className="page-map">
-          <div className="map-tools">
-            <PlaceTools back={false} />
-            <MapRefToggles />
-          </div>
+          {th.id !== "ddhq" && tools}
           <WorldCanvas mode={prefs.mapView === "globe" ? "globe" : "flat"} />
+          {th.id === "ddhq" && tools}
         </div>
       </div>
       <StatePanel />

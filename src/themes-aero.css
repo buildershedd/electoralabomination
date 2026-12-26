@@ -10,7 +10,6 @@
      section headings       Explorer's group headings: dark blue, a line running off to the right
      a place's page         Explorer's round Back button and address bar
      bottom strip           the taskbar (in the desktop app, which has a real one under it, the details pane)
-     big choices            command links
    The icons are in public/icons/aero.css. [data-kit] in each selector is only weight, to stand over the
    rules it replaces. */
 
@@ -103,6 +102,23 @@
 :root[data-theme="aero"][data-kit] .ballot.mode-ribbon .region-row .rib-large { min-height: 52px; }
 :root[data-theme="aero"][data-kit] .ballot.mode-ribbon .add-party.rib-large { align-self: flex-start; min-width: 60px; border: 1px solid transparent; }
 :root[data-theme="aero"][data-kit] .ballot.mode-ribbon .add-party.rib-large:hover { border-color: #e3c06b; }
+/* the two election nights and Mystery: three short rows where large buttons wouldn't fit */
+:root[data-theme="aero"][data-kit] .ballot.mode-ribbon .rib-night .rib-group-body { flex-wrap: nowrap; gap: 2px; }
+:root[data-theme="aero"][data-kit] .rib-night .rib-large { max-width: 98px; }
+:root[data-theme="aero"][data-kit] .rib-night .rib-large[aria-pressed="true"] { border-color: #c28a30; background: linear-gradient(#fde7b0, #fbd582 50%, #f9c55a 51%, #fbdc94); }
+:root[data-theme="aero"][data-kit] .rib-go { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: 2px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #9ae27a, #2f9a1d 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(0, 0, 0, 0.35); color: #fff; font-size: 17px; line-height: 1; }
+:root[dir="rtl"][data-theme="aero"] .rib-go { transform: scaleX(-1); }
+:root[data-theme="aero"][data-kit] .rib-night .mystery-toggle { align-self: center; align-items: center; gap: 5px; margin: 0; padding: 0 6px; color: #1a1a1a; font: 400 12px/16px var(--font); white-space: nowrap; }
+:root[data-theme="aero"][data-kit] .rib-night .mystery-toggle b { font-weight: 400; }
+:root[data-theme="aero"][data-kit] .rib-night .mystery-toggle input { margin: 0; transform: none; }
+@media (max-width: 1420px) {
+  :root[data-theme="aero"][data-kit] .ballot.mode-ribbon .rib-night .rib-group-body { display: grid; align-content: start; justify-content: start; gap: 1px; }
+  :root[data-theme="aero"][data-kit] .rib-night :is(.rib-large, .mystery-toggle) { flex-direction: row; align-items: center; justify-content: flex-start; align-self: auto; gap: 6px; min-width: 0; max-width: none; min-height: 23px; height: 23px; padding: 0 6px 0 4px; }
+  :root[data-theme="aero"][data-kit] .rib-night .rib-large > span:last-child { max-width: none; white-space: nowrap; }
+  :root[data-theme="aero"][data-kit] .rib-night .rib-ico { width: 16px !important; height: 16px !important; background-image: var(--ico-clock16) !important; }
+  :root[data-theme="aero"][data-kit] .rib-night .rib-go { width: 16px; height: 16px; margin: 0; font-size: 10px; }
+  :root[data-theme="aero"][data-kit] .rib-night .mystery-toggle input { width: 13px; height: 13px; margin: 0 2px 0 1px; }
+}
 /* more of the ribbon that way */
 :root[data-theme="aero"][data-kit] .rib-more { position: absolute; bottom: 1px; inset-inline-end: 0; z-index: 4; width: 17px; min-width: 0; height: 96px; min-height: 0; padding: 0; border: 1px solid #8ba0bc; border-block: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 9'%3E%3Cpath d='M0 0v9l5-4.5z' fill='%231e395b'/%3E%3C/svg%3E") center / 5px 9px no-repeat, linear-gradient(#fff, #eaf1fa 45%, #d6e2f1 50%, #e3ecf8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), -3px 0 5px rgba(30, 57, 91, 0.18); }
 :root[data-theme="aero"][data-kit] .rib-more.back { inset-inline: 0 auto; transform: scaleX(-1); }
@@ -118,6 +134,7 @@
   :root[data-theme="aero"][data-kit] .ballot.mode-ribbon :is(#c-size, #c-gov) .opts { display: grid; grid-template-rows: repeat(3, 23px); grid-auto-flow: column; grid-auto-columns: max-content; gap: 1px 2px; }
   :root[data-theme="aero"][data-kit] .ballot.mode-ribbon :is(#c-size, #c-gov) .opts > .opt { flex-direction: row; align-items: center; gap: 5px; max-width: none; min-width: 0; min-height: 0; height: 23px; padding: 0 5px 0 3px; }
   :root[data-theme="aero"][data-kit] .ballot.mode-ribbon :is(#c-size, #c-gov) .opts > .opt::before { width: 18px; height: 18px; }
+  :root[data-theme="aero"][data-kit] .ballot.mode-ribbon #c-size .opts > .opt::before { width: 16px; height: 16px; background-image: var(--ico-seats16); }
   :root[data-theme="aero"][data-kit] .ballot.mode-ribbon :is(#c-size, #c-gov) .opt-text { display: flex; gap: 6px; white-space: nowrap; }
   :root[data-theme="aero"][data-kit] .ballot.mode-ribbon #c-size .opt-text { align-items: center; }
   :root[data-theme="aero"][data-kit] .ballot.mode-ribbon #c-size .opt-desc { max-width: 88px; color: #4d5d72; font-size: 11px; line-height: 11px; text-align: start; text-wrap: balance; white-space: normal; }
@@ -170,39 +187,8 @@
 :root[data-theme="aero"][data-kit] .canvass[open] > summary::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Cpath d='M7.5 1.5v6h-6z' fill='%23595959' stroke='%23262626'/%3E%3C/svg%3E"); }
 :root[data-theme="aero"][data-kit] .canvass { margin-top: 16px; }
 
-/* ---------- the tickets: tiles with a user picture ---------- */
-:root[data-theme="aero"][data-kit] .tcards { gap: 6px; margin: 14px 0 0; }
-:root[data-theme="aero"][data-kit] :is(.tcard, .tcard.won) {
-  padding: 9px 12px; border: 1px solid transparent; border-radius: 3px; background: none; box-shadow: none; outline: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
-}
-:root[data-theme="aero"][data-kit] .tcard { border-color: #e6eef8; background: linear-gradient(#fdfeff, #f6fafe); }
-:root[data-theme="aero"][data-kit] .tcard.won { border-color: var(--a-sel-line); background: var(--a-sel); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
-:root[data-theme="aero"][data-kit] .tcard .avatar { border-radius: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 0 4px rgba(176, 208, 238, 0.95), 0 0 0 5px rgba(40, 70, 110, 0.75), 0 2px 7px 4px rgba(0, 20, 60, 0.18); }
-:root[data-theme="aero"][data-kit] .tcard .avatar::after { border-radius: 4px; background: linear-gradient(168deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.16) 46%, transparent 47%); }
-:root[data-theme="aero"][data-kit] .tcard .avatar img { border-radius: 4px; }
-:root[data-theme="aero"][data-kit] .tcard-faces { margin: 5px 6px 5px 5px; }
-:root[data-theme="aero"][data-kit] .tcard-who b { color: #000; font: 400 15px/1.25 var(--font); }
-:root[data-theme="aero"][data-kit] :is(.tcard-who span, .tcard-num span) { color: #5c6b7d; font-size: 12px; }
-:root[data-theme="aero"][data-kit] .tcard.won :is(.tcard-who span, .tcard-num span) { color: #3f5672; }
-:root[data-theme="aero"][data-kit] .tcard-num b { color: var(--a-group); font: 300 34px/1 var(--font); }
-:root[data-theme="aero"][data-kit] .tcard-in { align-items: flex-start; }
-:root[data-theme="aero"][data-kit] .tcard-who { padding-top: 4px; }
-:root[data-theme="aero"][data-kit] .tcard-win { position: absolute; inset: auto auto 11px; inset-inline-start: 104px; display: flex; align-items: center; gap: 5px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: #1f6b12; font: 600 12px/16px var(--font); text-shadow: none; }
-:root[data-theme="aero"][data-kit] .tcard-win i { width: 16px; height: 16px; background: var(--ico-check16) center / 16px no-repeat; font-size: 0; }
-
-/* ---------- the big choices: command links ---------- */
-:root[data-theme="aero"][data-kit] .extras-row { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 14px 0 0; }
-:root[data-theme="aero"][data-kit] .extras-row > * { flex: none; margin: 0; padding: 0; }
-:root[data-theme="aero"][data-kit] :is(.night-entry .night-btn, .live-entry .live-btn) {
-  display: inline-flex; align-items: center; gap: 9px; min-height: 42px; padding: 4px 14px 4px 7px; border: 1px solid transparent; border-radius: 3px; background: none; box-shadow: none; color: #151c55; font: 400 15px/1.2 var(--font); text-align: start; animation: none;
-}
-:root[data-theme="aero"][data-kit] :is(.night-btn, .live-btn)::before { content: ""; position: static; flex: none; width: 32px; height: 32px; border-radius: 0; opacity: 1; background: var(--ico-tv) center / 32px no-repeat; box-shadow: none; font-size: 0; }
-:root[data-theme="aero"][data-kit] .live-btn::before { background-image: var(--ico-clock); }
-:root[data-theme="aero"][data-kit] :is(.night-btn, .live-btn):hover { border-color: #c6d9ee; background: linear-gradient(#fff, #f3f8fd); box-shadow: inset 0 0 0 1px #fff; color: #074ae5; }
-:root[data-theme="aero"][data-kit] :is(.night-btn, .live-btn):active { background: linear-gradient(#f3f8fd, #e6f0fa); }
-:root[data-theme="aero"][data-kit] .mystery-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-inline-start: auto; color: #000; font-size: 12px; }
-:root[data-theme="aero"][data-kit] .mystery-toggle b { font-weight: 400; }
-:root[data-theme="aero"][data-kit] .mystery-toggle input { margin: 0; }
+/* the winner's cards are the glass ones of themes-retro.css, with room for their glow */
+:root[data-theme="aero"][data-kit] .tcards { margin: 22px 2px 10px; }
 
 /* the live count's controls: a command bar under the ribbon, inside the frame */
 :root[data-theme="aero"][data-kit] .live-bar { gap: 4px 12px; padding: 4px 12px; border: 0 solid transparent; border-width: 0 7px; background: linear-gradient(#a0afc3, #a0afc3) bottom / 100% 1px no-repeat padding-box, var(--a-bar) padding-box, var(--a-glass) border-box; box-shadow: -1px 0 rgba(0, 0, 0, 0.72), 1px 0 rgba(0, 0, 0, 0.72); color: #1e395b; font: 400 12px/1.3 var(--font); }
@@ -232,7 +218,7 @@
 :root[data-theme="aero"][data-kit] .map-tools :is(.chip, button):disabled { color: #8a97a8; }
 :root[data-theme="aero"][data-kit] :disabled > .ic { filter: grayscale(1); opacity: 0.5; }
 /* only the map's and the editor's commands have a small icon here */
-:root[data-theme="aero"][data-kit] :is(.zoom-btns, .night-btn, .live-btn, .page-back, .hemi-tools, .view-btns, .ib-btn) .ic { display: none; }
+:root[data-theme="aero"][data-kit] :is(.zoom-btns, .page-back, .hemi-tools, .view-btns, .ib-btn) .ic { display: none; }
 :root[data-theme="aero"][data-kit] [data-ico="flat"], :root[data-theme="aero"][data-kit] [data-ico="districts"], :root[data-theme="aero"][data-kit] [data-ico="seats"] { --ico: var(--ico-map16); }
 :root[data-theme="aero"][data-kit] [data-ico="globe"] { --ico: var(--ico-globe16); }
 :root[data-theme="aero"][data-kit] [data-ico="add"] { --ico: var(--ico-land16); }
@@ -334,7 +320,6 @@
 /* ---------- the floating windows ---------- */
 :root[data-theme="aero"][data-kit] .popwin { background: var(--a-glass); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.72), 0 4px 24px rgba(0, 10, 40, 0.5); }
 :root[data-theme="aero"][data-kit] .popwin .ed-row label { font-weight: 400; }
-:root[data-theme="aero"][data-kit] .pw-icon { border-radius: 0; background: center / 16px no-repeat; box-shadow: none; }
 
 /* ---------- the border editor's tools ---------- */
 :root[data-theme="aero"][data-kit] .bd-tools .chip { display: inline-flex; align-items: center; gap: 5px; }
@@ -366,6 +351,8 @@
 
 /* ---------- a phone ---------- */
 @media (max-width: 760px) {
+  /* first on the ribbon there, where it shows without scrolling */
+  :root[data-theme="aero"][data-kit] .ballot.mode-ribbon .rib-night { order: -1; }
   :root[data-theme="aero"][data-kit] body { padding: 4px 4px 54px; }
   :root[data-theme="aero"][data-kit] .masthead { gap: 4px; padding-inline: 6px 5px; }
   :root[data-theme="aero"][data-kit] .layout { border-width: 0 4px 4px; }
@@ -385,7 +372,4 @@
   /* the tools wrap there: a divider would start a line */
   :root[data-theme="aero"][data-kit] .map-tools > :is(.seg, .map-mode, .px-select) + *, :root[data-theme="aero"][data-kit] .map-tools .map-mode > .seg + * { margin-inline-start: 0 !important; }
   :root[data-theme="aero"][data-kit] .map-tools > :is(.seg, .map-mode, .px-select) + *::after, :root[data-theme="aero"][data-kit] .map-tools .map-mode > .seg + *::after { display: none; }
-  /* the figures go under the name there, so the word goes to the corner */
-  :root[data-theme="aero"][data-kit] .tcard-win { inset: 13px auto auto; inset-inline: auto 12px; }
-  :root[data-theme="aero"][data-kit] .mystery-toggle { margin-inline-start: 0; padding-inline-start: 8px; }
 }

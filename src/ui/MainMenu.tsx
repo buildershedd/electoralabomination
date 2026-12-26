@@ -24,7 +24,6 @@ import { chooseGov } from "./gov.ts";
 import { pickScenarioFile } from "./scenarioFile.ts";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
-import { RIB_ICON } from "./Ribbon.tsx";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } from "./menus.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
@@ -359,9 +358,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           </div>
           <div className="mm-bs-body">
             <nav className="mm-bs-nav" aria-label={t("menu.title")}>
-              <button type="button" className="mm-bs-cmd" onClick={importFile}>{RIB_ICON.open(16)}{t("ms.open")}</button>
+              <button type="button" className="mm-bs-cmd" onClick={importFile}>{ICON.open}{t("ms.open")}</button>
               <button type="button" className={pane !== "options" ? "on" : ""} aria-current={pane !== "options"} onClick={() => setPane("new")}>{t("ms.new")}</button>
-              <button type="button" className={`mm-bs-cmd${pane === "options" ? " on" : ""}`} aria-current={pane === "options"} onClick={() => setPane("options")}>{RIB_ICON.gear(16)}{t("ms.options")}</button>
+              <button type="button" className={`mm-bs-cmd${pane === "options" ? " on" : ""}`} aria-current={pane === "options"} onClick={() => setPane("options")}>{ICON.gear}{t("ms.options")}</button>
               <div className="mm-bs-links">{online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}<a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a></div>
             </nav>
             {pane === "options" ? (
@@ -375,7 +374,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                   <h2 className="mm-bs-head">{t("ms.available")}</h2>
                   <div className="mm-bs-path" aria-hidden="true">
                     <span className="mm-bs-arrows">‹ ›</span>
-                    {RIB_ICON.home(16)}
+                    {ICON.home}
                     <span>{t("ms.home")}</span>
                   </div>
                   <div className="mm-bs-grid" role="listbox" aria-label={t("menu.choose")}>
@@ -395,7 +394,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                       <span>{nameOf("custom")}</span>
                     </button>
                     <button type="button" className="mm-bs-tpl" onClick={importFile}>
-                      <span className="mm-bs-folder">{RIB_ICON.open(48)}</span>
+                      <span className="mm-bs-folder">{ICON.folder}</span>
                       <span>{t("menu.import")}</span>
                     </button>
                   </div>
@@ -417,7 +416,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                   <div className="mm-bs-page">{pic(sel, { w: 250, h: 170 })}</div>
                   <p>{descOf(sel)}</p>
                   <button type="button" className="mm-bs-create" onClick={() => go(sel)}>
-                    {RIB_ICON.page(32)}
+                    {ICON.page}
                     <span>{t("ms.create")}</span>
                   </button>
                 </aside>

@@ -46,24 +46,14 @@ import { CaptionButtons, Qat } from "./Ribbon.tsx";
 import { WizardHost } from "./Wizard.tsx";
 import { WindowChrome } from "./WindowChrome.tsx";
 import { MapRefToggles } from "./mapref.tsx";
-import { Noted, useTip } from "./Tip.tsx";
+import { MysteryToggle } from "./Mystery.tsx";
+import { useTip } from "./Tip.tsx";
 import { Ico } from "./Ico.tsx";
 export { togglePanel };
 
 /** Text with *italic* spans. */
 function rich(s: string) {
   return s.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <i key={i}>{part}</i> : part));
-}
-
-/** Mystery: keep the results hidden until election night is over */
-function MysteryToggle() {
-  const m = useMystery();
-  return (
-    <Noted as="label" className="mystery-toggle" tip={t("mys.note")}>
-      <input type="checkbox" checked={m.on} onChange={(e) => setMystery(e.target.checked)} />
-      <b>{t("mys.label")}</b>
-    </Noted>
-  );
 }
 
 /** what stands where the results would be while they're a mystery */
@@ -244,49 +234,62 @@ function MainPage() {
   /** the line under the map says what its colours mean; how to move about is its note */
   const keyed = !!selected || (hasSeats && prefs.seats !== false);
   const howTo = useTip(t(!selected ? "key.world" : stateView === "districts" ? "key.navDistricts" : "key.nav"));
+  // Aero has these on its ribbon's Home tab
+  const extrasJsx = settings.chamber === "president" && !ribbon && (
+    <div className="extras-row">
+      <NightButton />
+      <LiveButton />
+      <MysteryToggle />
+    </div>
+  );
+  // Decision Maker: the map comes straight after the tickets, and these stand under it
+  const below = th.id === "ddhq";
+  const toolsJsx = (
+    <div className="map-tools">
+      {selected && geoOk && <PlaceTools />}
+      {/* the tools stand there while the map loads, so nothing moves when it comes in */}
+      {!selected && (
+        <div className="seg map-views" role="radiogroup" aria-label={t("view.label")} {...(keyed ? {} : howTo.props)}>
+          {!keyed && howTo.note}
+          {(["flat", "globe"] as const).map((v) => (
+            <button key={v} type="button" role="radio" aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}><Ico n={v} />{t(`view.${v}`)}</button>
+          ))}
+        </div>
+      )}
+      {(geoOk || !selected) && (
+        <>
+        <button type="button" className="chip" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
+          <Ico n="add" />{t("view.addLand")}
+        </button>
+        <div className="seg" role="group" aria-label={t("view.otherLandD")}>
+          <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
+            <Ico n="land" />{t("view.otherLand")}
+          </button>
+          {hasSeats && !selected && (
+            <button type="button" className="chip" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
+              <Ico n="seats" />{t("map.districts")}
+            </button>
+          )}
+          {canSeeThrough(th) && (
+            <button type="button" className="chip" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
+              <Ico n="clear" />{t("view.clear")}
+            </button>
+          )}
+        </div>
+        </>
+      )}
+      {!selected && (
+        <button type="button" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
+          <Ico n="select" />{t("px.select")}
+        </button>
+      )}
+      {(geoOk || !selected) && <MapRefToggles />}
+    </div>
+  );
   const mapJsx = (
           <section className="mapsec" aria-label={t("map.region")}>
             <div className="map-col">
-              <div className="map-tools">
-                {selected && geoOk && <PlaceTools />}
-                {/* the tools stand there while the map loads, so nothing moves when it comes in */}
-                {!selected && (
-                  <div className="seg map-views" role="radiogroup" aria-label={t("view.label")} {...(keyed ? {} : howTo.props)}>
-                    {!keyed && howTo.note}
-                    {(["flat", "globe"] as const).map((v) => (
-                      <button key={v} type="button" role="radio" aria-checked={mapView === v} onClick={() => setPrefs({ mapView: v })}><Ico n={v} />{t(`view.${v}`)}</button>
-                    ))}
-                  </div>
-                )}
-                {(geoOk || !selected) && (
-                  <>
-                  <button type="button" className="chip" disabled={!geoOk} aria-pressed={adding} title={t("view.addLandD")} onClick={() => setAdding((v) => !v)}>
-                    <Ico n="add" />{t("view.addLand")}
-                  </button>
-                  <div className="seg" role="group" aria-label={t("view.otherLandD")}>
-                    <button type="button" className="chip" aria-pressed={prefs.otherLand !== false} title={t("view.otherLandD")} onClick={() => setPrefs({ otherLand: prefs.otherLand === false })}>
-                      <Ico n="land" />{t("view.otherLand")}
-                    </button>
-                    {hasSeats && !selected && (
-                      <button type="button" className="chip" aria-pressed={prefs.seats !== false} title={t("key.districts")} onClick={() => setPrefs({ seats: prefs.seats === false })}>
-                        <Ico n="seats" />{t("map.districts")}
-                      </button>
-                    )}
-                    {canSeeThrough(th) && (
-                      <button type="button" className="chip" aria-pressed={prefs.clearMap === true} title={t("view.clearD")} onClick={() => setPrefs({ clearMap: !prefs.clearMap })}>
-                        <Ico n="clear" />{t("view.clear")}
-                      </button>
-                    )}
-                  </div>
-                  </>
-                )}
-                {!selected && (
-                  <button type="button" disabled={!geoOk} className={selecting === "state" ? "chip px-select on" : "chip px-select"} aria-pressed={selecting === "state"} onClick={() => setUi({ selecting: selecting === "state" ? null : "state" })}>
-                    <Ico n="select" />{t("px.select")}
-                  </button>
-                )}
-                {(geoOk || !selected) && <MapRefToggles />}
-              </div>
+              {!below && toolsJsx}
               {geoOk ? (
                 <WorldCanvas mode={mapView} adding={adding} note={loadingNote} />
               ) : g.status === "failed" ? (
@@ -306,6 +309,8 @@ function MainPage() {
                   {howTo.note}
                 </p>
               )}
+              {below && toolsJsx}
+              {below && extrasJsx}
             </div>
             <StatePanel />
           </section>
@@ -335,13 +340,6 @@ function MainPage() {
           </details>
   );
   const headJsx = !hidden && <Headline live={info.live ? liveHeadline(info.live.night, info.live.now, settings) : undefined} />;
-  const extrasJsx = settings.chamber === "president" && (
-    <div className="extras-row">
-      <NightButton />
-      <LiveButton />
-      <MysteryToggle />
-    </div>
-  );
 
   // Redmond: a management console window (console tree, results pane, actions pane)
   if (th.id === "redmond")
@@ -428,19 +426,16 @@ function MainPage() {
           {racePills && <RacePicker />}
           {headJsx}
           {!hidden && settings.chamber === "president" && <TicketCards />}
-          {extrasJsx}
+          {!below && extrasJsx}
           {hidden ? <Veil /> : mapJsx}
+          {hidden && below && extrasJsx}
         </div>
         )}
-        {!top && drawer === null && (panel ? (
+        {!top && panel && (
           // Election Night's settings follow the page beside the map and stop where it ends: that takes a
           // box of its own (browsers let a grid item that follows the page run on over the rows below it)
           th.id === "night" ? <div className="ballot-slot"><Ballot /></div> : <Ballot />
-        ) : (
-          <button type="button" className="ballot-reopen" aria-controls="ballot" aria-expanded={false} onClick={togglePanel}>
-            <span>{t("view.show")}</span>
-          </button>
-        ))}
+        )}
         {!paged && !hidden && (
         <div className="results bottom">
           {chamberJsx}

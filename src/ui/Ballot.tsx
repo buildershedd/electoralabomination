@@ -18,7 +18,7 @@ import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { closeSettings } from "../state/drawer.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
-import { RIB_ICON, RibbonAppMenu, RibbonScroll, RibbonView } from "./Ribbon.tsx";
+import { RIB_ICON, RibbonAppMenu, RibbonNight, RibbonScroll, RibbonView } from "./Ribbon.tsx";
 import { Ico } from "./Ico.tsx";
 import { WinSection } from "./PopWindow.tsx";
 import { Noted, Tip } from "./Tip.tsx";
@@ -184,7 +184,7 @@ function DecadePick({ s }: { s: Settings }) {
         {DECADE_IDS.map((d) => {
           const x = DECADES[d];
           return (
-            <Oval key={d} name="decade" ico={`d${d}`} checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : undefined} tip={x.projected ? undefined : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
+            <Oval key={d} name="decade" ico="calendar" checked={cur === d} onChange={() => chooseDecade(d)} label={t("dec.label", { y: d })} desc={x.projected ? t("dec.projected", { year: String(x.year) }) : undefined} tip={x.projected ? undefined : t("dec.desc", { census: String(x.census), year: String(x.year) })} />
           );
         })}
       </div>
@@ -198,8 +198,8 @@ function SeatSize({ s }: { s: Settings }) {
   return (
     <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : undefined} tip={t("size.note")}>
       <div className="opts two">
-        {presets.map((p, i) => (
-          <Oval key={p.desc} name="size" ico={`seats${Math.round((i * 9) / Math.max(1, presets.length - 1))}`} checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
+        {presets.map((p) => (
+          <Oval key={p.desc} name="size" ico="seats" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />
         ))}
       </div>
     </Contest>
@@ -347,7 +347,7 @@ export default function Ballot() {
       <Contest id="system" title={t("sys.q")} tip={usesDistricts ? t(s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? "sys.noteReal" : "sys.noteMaps") : undefined}>
         <div className="opts">
           {systems.map((x) => (
-            <Oval key={x} name="system" ico={s.chamber === "president" && x === "fptp" ? "districts" : x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
+            <Oval key={x} name="system" ico={x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
           ))}
         </div>
         {s.chamber === "president" && s.system === "wta" && (
@@ -415,8 +415,9 @@ export default function Ballot() {
       {s.chamber === "president" ? <TicketEditor /> : <TicketEditor leaders />}
       <MoodContest />
 
+      {mode === "ribbon" && active === "home" && s.chamber === "president" && <RibbonNight />}
       </div>
-      {mode === "ribbon" && panelOpen && <RibbonScroll tab={active} />}
+      {mode === "ribbon" && panelOpen && <RibbonScroll tab={`${active} ${s.chamber}`} />}
       <div className="ribbon-tools">
       <div className="ballot-foot">
         <button type="button" onClick={undo} disabled={!canUndo}>{t("foot.undo")}</button>

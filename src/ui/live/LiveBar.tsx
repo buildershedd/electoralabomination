@@ -17,12 +17,15 @@ const toTheCount = () => {
   if (top && top.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
 };
 
+/** starts the count on this page, or leaves it */
+export const toggleLive = (on: boolean) => (on ? stopLive() : (startLive(), toTheCount()));
+
 /** the button beside Watch election night */
 export function LiveButton() {
   const c = useLive();
   return (
     <div className="live-entry">
-      <button type="button" className="ib-btn live-btn" aria-pressed={c.on} onClick={() => (c.on ? stopLive() : (startLive(), toTheCount()))}>
+      <button type="button" className="ib-btn live-btn" aria-pressed={c.on} onClick={() => toggleLive(c.on)}>
         <Ico n="clock" />
         <Tip text={t("live.openNote")}>{t(c.on ? "live.leave" : "live.open")}</Tip>
       </button>

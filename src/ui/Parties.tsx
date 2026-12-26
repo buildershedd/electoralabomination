@@ -278,7 +278,7 @@ export default function Parties() {
                   </span>
                 </button>
                 {editing === p.id && (
-                  <PopWindow title={t("win.party", { name: p.name })} icon="party16" onClose={() => setEditing(null)}>
+                  <PopWindow title={t("win.party", { name: p.name })} onClose={() => setEditing(null)}>
                     <div className="win-party-top">
                       <label className="win-check">
                         <input type="checkbox" checked={on} onChange={() => toggleBallot(p.id)} />
@@ -369,7 +369,7 @@ function LogoCredits({ ids }: { ids: string[] }) {
   );
   // Aero: a button that opens the credits in their own window
   return (
-    <WinSection label={t("tpl.credits")} icon={RIB_ICON.credits(16)} winIcon="credits16" small fallback={
+    <WinSection label={t("tpl.credits")} icon={RIB_ICON.credits(16)} small fallback={
       <details className="logo-credits">
         <summary>{t("tpl.credits")}</summary>
         {list}
