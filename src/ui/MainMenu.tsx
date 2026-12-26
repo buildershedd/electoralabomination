@@ -30,7 +30,7 @@ import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } f
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
-import { hasBar, hasMenu, LangPick, MoreMenu } from "./Display.tsx";
+import { hasBar, hasMenu, MoreMenu } from "./Display.tsx";
 import { PrefsButton } from "./Preferences.tsx";
 import { Noted } from "./Tip.tsx";
 
@@ -182,10 +182,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener("keydown", key);
   });
 
-  // the language stays in reach here, for anyone who can't read the word Preferences
-  const prefs = (hasBar(th.id) || hasMenu(th.id)) && th.id !== "aqua" ? <MoreMenu lang /> : (
+  const prefs = (hasBar(th.id) || hasMenu(th.id)) && th.id !== "aqua" ? <MoreMenu /> : (
     <div className="mm-prefs">
-      <LangPick />
       <PrefsButton className="chip prefs-btn" />
     </div>
   );

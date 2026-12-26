@@ -359,7 +359,8 @@ static void screens(void) {
   int got = pick(title, a, 0);
   if (got >= 0) {
     int ref = g_array_index(a, Line, got).ref;
-    screen(ref < 0 ? "command" : str(at(entries, (guint)ref), "id"));
+    const char *id = ref < 0 ? "command" : str(at(entries, (guint)ref), "id");
+    screen(strcmp(id, "settings") ? id : "settings:plain");
   }
   g_free(title);
   g_array_unref(a);

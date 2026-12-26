@@ -25,7 +25,14 @@ export type Item =
 /** tick: act({type:"ui.tick", page}) every so many ms while the page is open; paint: the map takes the pointer */
 export interface Page { id: string; title: string; back?: string; items: Item[]; tick?: number; paint?: boolean }
 
+/** the app's own settings, kept by the native fronts: the language (with its script switches) and the layout */
+export interface Prefs { lang: string; layout: string; pinyin?: boolean; zhNumerals?: boolean; inscription?: boolean; roman?: boolean }
+export const LAYOUT_IDS = ["mac", "ribbon", "classic", "ballot", "neo", "command"];
+
 export interface Deps {
+  prefs: () => Prefs;
+  setPrefs: (p: Partial<Prefs>) => void;
+  langs: { id: string; name: string }[];
   tr: (k: string, v?: Vars) => string;
   S: () => Settings;
   run: () => RunResult;
@@ -575,6 +582,19 @@ export function makePages(d: Deps) {
     return { id: "command", title: tr("cli.prompt"), items };
   }
 
+  // ── settings ─────────────────────────────────────────────────────────────────
+  /** layouts: false where the front has only one (the terminal) */
+  function settings(layouts: boolean): Page {
+    const p = d.prefs();
+    const flag = (key: "pinyin" | "zhNumerals" | "inscription" | "roman", label: string): Item =>
+      ({ kind: "toggle", label: tr(label), value: !!p[key], action: "ui.pref", args: { key } });
+    const items: Item[] = [{ kind: "menu", label: tr("disp.language"), value: p.lang, options: d.langs.map((l) => ({ value: l.id, label: l.name })), action: "ui.pref", args: { key: "lang" } }];
+    if (p.lang === "zh") items.push(flag("pinyin", "disp.pinyin"), flag("zhNumerals", "disp.zhNum"));
+    if (p.lang === "la") items.push(flag("inscription", "disp.latinSpell"), flag("roman", "disp.romanNum"));
+    if (layouts) items.push({ kind: "menu", label: tr("prefs.layout"), value: p.layout, options: LAYOUT_IDS.map((id) => ({ value: id, label: tr(`lay.${id}`) })), action: "ui.pref", args: { key: "layout" } });
+    return { id: "settings", title: tr("prefs.title"), items };
+  }
+
   // ── which page, and what its controls do ─────────────────────────────────────
   function menu(): { id: string; label: string }[] {
     const s = d.S();
@@ -587,6 +607,7 @@ export function makePages(d: Deps) {
       { id: "infobox", label: tr("ib.dialog") },
       ...(s.chamber === "president" ? [{ id: "night", label: tr("nb.show") }] : []),
       { id: "borders", label: tr("bd.button") },
+      { id: "settings", label: tr("prefs.title") },
     ];
   }
   /** the page `id` as it stands; "" closes whatever was open */
@@ -599,6 +620,7 @@ export function makePages(d: Deps) {
     const make: Record<string, () => Page | null> = {
       parties, party: () => party(arg), tickets, ticket: () => ticket(arg), issues, stances: () => stances(arg),
       coalition, talks: talksPage, simulate, infobox, night: nightPage, borders: bordersPage, command: commandPage,
+      settings: () => settings(arg !== "plain"),
     };
     return make[kind]?.() ?? null;
   }
@@ -607,6 +629,7 @@ export function makePages(d: Deps) {
     const v = a.value;
     const run = () => d.run();
     switch (a.type) {
+      case "ui.pref": d.setPrefs({ [String(a.key)]: v }); return {};
       case "ui.addParty": return { open: `party:${(d.act({ type: "addParty" }) as { id: string }).id}` };
       case "ui.deleteParty": d.act({ type: "deleteParty", party: a.party }); return { open: "parties" };
       case "ui.party": {

@@ -28,6 +28,8 @@ typedef struct {
   gboolean paint;       /* the borders editor: the pointer paints the map */
   double zoom, panx, pany, fromx, fromy;
   int last[3];          /* the shape last painted */
+  char *prefs;          /* EA.prefs() as last read */
+  GtkWidget *entry;     /* the command line */
 } App;
 typedef struct { char *json; GtkWidget *w; } Slot;
 
@@ -43,15 +45,49 @@ static JsonArray *arr(JsonObject *o, const char *k) { return json_object_get_arr
 static JsonObject *at(JsonArray *a, guint i) { return json_array_get_object_element(a, i); }
 static double element(JsonArray *a, guint i) { return i < json_array_get_length(a) ? json_array_get_double_element(a, i) : 0; }
 
-/* the engine's translation of a key; the few are kept */
+/* the engine's translation of a key; the few are kept until the language changes */
+static GHashTable *kept;
 static const char *tr(App *app, const char *key) {
-  static GHashTable *kept;
-  if (!kept) kept = g_hash_table_new(g_str_hash, g_str_equal);
+  if (!kept) kept = g_hash_table_new_full(g_str_hash, g_str_equal, NULL, g_free);
   char *v = g_hash_table_lookup(kept, key);
   if (!v) g_hash_table_insert(kept, (gpointer)key, v = engine_call(app->ea, "t", key, NULL));
   return v;
 }
 static void refresh(App *app);
+typedef enum { NAMED_LABEL, NAMED_TIP, NAMED_PLACEHOLDER, NAMED_SPOKEN } Naming;
+static struct { GtkWidget *w; const char *key; Naming how; } named[24];
+static int nameds;
+static void name_one(App *app, int i) {
+  const char *text = tr(app, named[i].key);
+  GtkWidget *w = named[i].w;
+  if (named[i].how == NAMED_LABEL) gtk_button_set_label(GTK_BUTTON(w), text);
+  if (named[i].how == NAMED_PLACEHOLDER) gtk_entry_set_placeholder_text(GTK_ENTRY(w), text);
+  if (named[i].how == NAMED_TIP) gtk_widget_set_tooltip_text(w, text);
+  if (named[i].how != NAMED_LABEL) gtk_accessible_update_property(GTK_ACCESSIBLE(w), GTK_ACCESSIBLE_PROPERTY_LABEL, text, -1);
+}
+static void name_by(App *app, GtkWidget *w, const char *key, Naming how) {
+  g_assert(nameds < (int)G_N_ELEMENTS(named));
+  named[nameds].w = w, named[nameds].key = key, named[nameds].how = how;
+  name_one(app, nameds++);
+}
+static void arrange(App *app);
+/* the language and layout chosen in Preferences; true if anything changed */
+static gboolean read_prefs(App *app) {
+  JsonNode *root = engine_json(app->ea, "prefs", NULL);
+  if (!root) return FALSE;
+  char *now = json_to_string(root, FALSE);
+  gboolean changed = !app->prefs || strcmp(now, app->prefs);
+  if (changed) {
+    JsonObject *p = json_node_get_object(root);
+    for (int i = 0; i < LAYS; i++)
+      if (!strcmp(str(p, "layout"), LAY_ID[i])) app->layout = (Layout)i;
+    gtk_widget_set_default_direction(json_object_get_boolean_member(p, "rtl") ? GTK_TEXT_DIR_RTL : GTK_TEXT_DIR_LTR);
+  }
+  g_free(app->prefs);
+  app->prefs = now;
+  json_node_unref(root);
+  return changed;
+}
 static void remap(App *app);
 static gboolean later(gpointer p) {
   App *app = p;
@@ -757,7 +793,6 @@ static void fill_page(App *app) {
   if (root) json_node_unref(root);
 }
 
-static void arrange(App *app);
 static void open_page(App *app, const char *id) {
   char *now = id && *id ? g_strdup(id) : NULL;
   g_free(app->page);
@@ -861,6 +896,11 @@ static void remap(App *app) {
 }
 
 static void refresh(App *app) {
+  if (read_prefs(app)) {
+    if (kept) g_hash_table_remove_all(kept);
+    for (int i = 0; i < nameds; i++) name_one(app, i);
+    arrange(app);
+  }
   GtkWidget *stack = g_object_get_data(G_OBJECT(app->settings), "stack");
   if (stack) g_object_set_data(G_OBJECT(app->settings), "tab", GINT_TO_POINTER(atoi(gtk_stack_get_visible_child_name(GTK_STACK(stack)))));
   if (app->page) {
@@ -980,16 +1020,6 @@ static void arrange(App *app) {
   if (app->layout == LAY_COMMAND) gtk_box_append(GTK_BOX(app->body), prompt);
 }
 
-static char *prefs_file(void) { return g_build_filename(g_get_user_config_dir(), "electoral-abomination-native", "layout", NULL); }
-static void on_layout(GtkDropDown *d, GParamSpec *p, App *app) {
-  app->layout = (Layout)MIN(gtk_drop_down_get_selected(d), LAYS - 1);
-  char *f = prefs_file();
-  g_file_set_contents(f, LAY_ID[app->layout], -1, NULL);
-  g_free(f);
-  arrange(app);
-  changed(app);
-}
-
 /* ── the window ── */
 static void act_again(GtkButton *b, App *app) { engine_act(app->ea, "mac.resimulate", NULL); changed(app); }
 static void act_undo(GtkButton *b, App *app) { engine_act(app->ea, "undo", NULL); changed(app); }
@@ -1016,7 +1046,8 @@ static void pasted(GObject *clip, GAsyncResult *res, gpointer p) {
 static void act_paste(GtkButton *b, App *app) { gdk_clipboard_read_text_async(gtk_widget_get_clipboard(GTK_WIDGET(b)), NULL, pasted, app); }
 
 static GtkWidget *command(App *app, const char *key, GCallback f) {
-  GtkWidget *b = gtk_button_new_with_label(tr(app, key));
+  GtkWidget *b = gtk_button_new();
+  name_by(app, b, key, NAMED_LABEL);
   g_signal_connect(b, "clicked", f, app);
   return b;
 }
@@ -1041,19 +1072,11 @@ static void activate(GtkApplication *gapp, App *app) {
   app->undo = command(app, "foot.undo", G_CALLBACK(act_undo));
   gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), app->undo);
   gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), command(app, "tty.reset", G_CALLBACK(act_reset)));
-  const char *names[LAYS + 1] = { tr(app, "lay.mac"), tr(app, "lay.ribbon"), tr(app, "lay.classic"), tr(app, "lay.ballot"), tr(app, "lay.neo"), tr(app, "lay.command"), NULL };
-  GtkWidget *lay = gtk_drop_down_new_from_strings(names);
-  gtk_drop_down_set_selected(GTK_DROP_DOWN(lay), app->layout);
-  gtk_widget_set_tooltip_text(lay, tr(app, "prefs.layout"));
-  gtk_accessible_update_property(GTK_ACCESSIBLE(lay), GTK_ACCESSIBLE_PROPERTY_LABEL, tr(app, "prefs.layout"), -1);
-  g_signal_connect(lay, "notify::selected", G_CALLBACK(on_layout), app);
-  gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), lay);
   gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), command(app, "mac.pasteCode", G_CALLBACK(act_paste)));
   gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), command(app, "mac.copyCode", G_CALLBACK(act_copy)));
   app->menu = gtk_menu_button_new();
   gtk_menu_button_set_icon_name(GTK_MENU_BUTTON(app->menu), "open-menu-symbolic");
-  gtk_widget_set_tooltip_text(app->menu, tr(app, "menu.title"));
-  gtk_accessible_update_property(GTK_ACCESSIBLE(app->menu), GTK_ACCESSIBLE_PROPERTY_LABEL, tr(app, "menu.title"), -1);
+  name_by(app, app->menu, "menu.title", NAMED_TIP);
   gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), app->menu);
   gtk_window_set_titlebar(app->window, bar);
 
@@ -1064,7 +1087,7 @@ static void activate(GtkApplication *gapp, App *app) {
   app->drawing = gtk_drawing_area_new();
   gtk_widget_set_vexpand(app->drawing, TRUE);
   gtk_widget_set_size_request(app->drawing, 320, 220);
-  gtk_accessible_update_property(GTK_ACCESSIBLE(app->drawing), GTK_ACCESSIBLE_PROPERTY_LABEL, tr(app, "map.region"), -1);
+  name_by(app, app->drawing, "map.region", NAMED_SPOKEN);
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(app->drawing), draw_map, app, NULL);
   GtkGesture *click = gtk_gesture_click_new();
   g_signal_connect(click, "released", G_CALLBACK(on_click), app);
@@ -1102,8 +1125,7 @@ static void activate(GtkApplication *gapp, App *app) {
   const struct { const char *icon, *key; GCallback f; } z[] = { { "zoom-in-symbolic", "bd.zoomIn", G_CALLBACK(zoom_in) }, { "zoom-out-symbolic", "bd.zoomOut", G_CALLBACK(zoom_out) }, { "zoom-fit-best-symbolic", "bd.fit", G_CALLBACK(zoom_fit) } };
   for (int i = 0; i < 3; i++) {
     GtkWidget *b = gtk_button_new_from_icon_name(z[i].icon);
-    gtk_widget_set_tooltip_text(b, tr(app, z[i].key));
-    gtk_accessible_update_property(GTK_ACCESSIBLE(b), GTK_ACCESSIBLE_PROPERTY_LABEL, tr(app, z[i].key), -1);
+    name_by(app, b, z[i].key, NAMED_TIP);
     g_signal_connect(b, "clicked", z[i].f, app);
     gtk_box_append(GTK_BOX(app->zooms), b);
   }
@@ -1129,8 +1151,7 @@ static void activate(GtkApplication *gapp, App *app) {
   GtkWidget *logs = scrolled(app->log, 0, 0);
   gtk_widget_set_size_request(logs, -1, 150);
   gtk_widget_add_css_class(logs, "card");
-  gtk_entry_set_placeholder_text(GTK_ENTRY(entry), tr(app, "cli.prompt"));
-  gtk_accessible_update_property(GTK_ACCESSIBLE(entry), GTK_ACCESSIBLE_PROPERTY_LABEL, tr(app, "cli.prompt"), -1);
+  name_by(app, entry, "cli.prompt", NAMED_PLACEHOLDER);
   g_signal_connect(entry, "activate", G_CALLBACK(on_command), app);
   GtkEventController *keys = gtk_event_controller_key_new();
   gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
@@ -1147,8 +1168,7 @@ static void activate(GtkApplication *gapp, App *app) {
   gtk_window_set_child(app->window, app->body);
   /* $EA_PAGE: a screen to open at once (parties, simulate, borders…) */
   app->page = g_strdup(g_getenv("EA_PAGE"));
-  arrange(app);
-  refresh(app);
+  refresh(app); /* arranges too: nothing has been read yet */
   gtk_window_present(app->window);
 }
 
@@ -1160,12 +1180,6 @@ int main(int argc, char **argv) {
   g_free(data);
   if (!app.ea) return 1;
   app.cache = map_cache_new(app.ea);
-  char *f = prefs_file(), *saved = NULL;
-  if (g_file_get_contents(f, &saved, NULL, NULL))
-    for (int i = 0; i < LAYS; i++)
-      if (!strcmp(g_strstrip(saved), LAY_ID[i])) app.layout = (Layout)i;
-  g_free(saved);
-  g_free(f);
   GtkApplication *gapp = gtk_application_new("com.buildershedd.electoralabomination", G_APPLICATION_DEFAULT_FLAGS);
   g_signal_connect(gapp, "activate", G_CALLBACK(activate), &app);
   int status = g_application_run(G_APPLICATION(gapp), argc, argv);

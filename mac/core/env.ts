@@ -13,6 +13,9 @@ g.console ??= { log: (...a: unknown[]) => __native.log(a.join(" ")), warn: (...a
 g.setTimeout ??= () => 0;
 g.clearTimeout ??= () => {};
 g.queueMicrotask ??= (f: () => void) => Promise.resolve().then(f);
+// (Node 13, which the Windows app runs, lacks this)
+if (!(Array.prototype as { at?: unknown }).at)
+  Object.defineProperty(Array.prototype, "at", { value(this: unknown[], i: number) { return this[i < 0 ? this.length + i : i]; }, configurable: true, writable: true });
 g.performance ??= { now: () => Date.now() };
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 g.btoa ??= (bin: string) => {

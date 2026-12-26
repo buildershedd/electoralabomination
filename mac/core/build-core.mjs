@@ -9,7 +9,7 @@ await build({
   entryPoints: [path.join(here, "core.ts")],
   bundle: true,
   format: "iife",
-  target: "safari17",
+  target: process.argv[3] ?? "safari17",
   outfile: out,
   alias: { react: path.join(here, "react-shim.ts") },
   loader: { ".json": "json" },

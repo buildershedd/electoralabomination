@@ -40,5 +40,6 @@ screen chamber=president ticket:D "Running mate"
 screen chamber=president night "[ Play ]"
 screen chamber=president borders "New state"
 screen chamber=president command "Type help"
+screen chamber=house settings:plain "English"
 [ $fails = 0 ] && echo "native/linux: ok"
 exit $fails

@@ -121,7 +121,7 @@ Engine *engine_new(const char *data, const char *lang) {
     return NULL;
   }
 
-  g_free(engine_call(e, "init", lang, NULL));
+  g_free(engine_call(e, "initNative", lang, NULL));
   /* the scenario as it was left */
   char *saved = g_build_filename(e->store, "scenario.json", NULL), *json = NULL;
   if (g_file_get_contents(saved, &json, NULL, NULL)) g_free(engine_call(e, "loadScenario", json, NULL));

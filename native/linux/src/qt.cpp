@@ -190,7 +190,19 @@ class Window : public QMainWindow {
 
   QString tr_(const char *key) const { return take(engine_call(ea, "t", key, NULL)); }
   QString fmt(const char *how, double v, int digits) const { return take(engine_format(ea, how, v, digits)); }
-  static QString prefsFile() { return QString::fromUtf8(g_get_user_config_dir()) + "/electoral-abomination-native/layout"; }
+  QByteArray prefs; // EA.prefs() as last read
+  std::vector<std::function<void()>> relabel;
+  // the language and layout chosen in Preferences; true if anything changed
+  bool readPrefs() {
+    const QByteArray now = take(engine_call(ea, "prefs", NULL)).toUtf8();
+    if (now == prefs) return false;
+    prefs = now;
+    const QJsonObject p = QJsonDocument::fromJson(now).object();
+    for (int i = 0; i < LAYS; i++)
+      if (p["layout"].toString() == LAY_ID[i]) layout_ = Layout(i);
+    QGuiApplication::setLayoutDirection(p["rtl"].toBool() ? Qt::RightToLeft : Qt::LeftToRight);
+    return true;
+  }
 
   // after the signal that asked has finished with its widget
   void changed() {
@@ -647,8 +659,7 @@ class Window : public QMainWindow {
     const struct { const char *sign, *key; double f; } marks[] = { { "+", "bd.zoomIn", 1.6 }, { "−", "bd.zoomOut", 1 / 1.6 }, { "⊡", "bd.fit", 1.0 / 40 } };
     for (const auto &m : marks) {
       auto *b = new QPushButton(m.sign);
-      b->setToolTip(tr_(m.key));
-      b->setAccessibleName(tr_(m.key));
+      relabel.push_back([this, b, key = m.key] { b->setToolTip(tr_(key)); b->setAccessibleName(tr_(key)); });
       b->setFixedWidth(40);
       const double by = m.f;
       connect(b, &QPushButton::clicked, this, [this, by] { view->zoomBy(by, QPointF(view->width() / 2.0, view->height() / 2.0)); });
@@ -678,8 +689,7 @@ class Window : public QMainWindow {
     logs->setFrameShape(QFrame::StyledPanel);
     connect(logs->verticalScrollBar(), &QScrollBar::rangeChanged, logs, [logs](int, int most) { logs->verticalScrollBar()->setValue(most); });
     p->addWidget(logs);
-    entry->setPlaceholderText(tr_("cli.prompt"));
-    entry->setAccessibleName(tr_("cli.prompt"));
+    relabel.push_back([this] { entry->setPlaceholderText(tr_("cli.prompt")); entry->setAccessibleName(tr_("cli.prompt")); });
     entry->installEventFilter(this);
     connect(entry, &QLineEdit::returnPressed, this, [this] {
       const QString line = entry->text();
@@ -715,6 +725,10 @@ class Window : public QMainWindow {
   }
 
   void refresh() {
+    if (readPrefs()) {
+      for (auto &name : relabel) name();
+      arrange();
+    }
     if (tabs) tab = tabs->currentIndex();
     fillPage(); // first: a page may show a result of its own
     if (page.isEmpty() && layout_ == LAY_COMMAND) fillLog();
@@ -817,12 +831,6 @@ public:
   Window(Engine *e) : ea(e), cache(map_cache_new(e)) {
     setWindowTitle("Electoral Abomination");
     resize(1280, 800);
-    QFile f(prefsFile());
-    if (f.open(QIODevice::ReadOnly)) {
-      const QByteArray saved = f.readAll().trimmed();
-      for (int i = 0; i < LAYS; i++)
-        if (saved == LAY_ID[i]) layout_ = Layout(i);
-    }
     QFont big = headline->font();
     big.setPointSizeF(big.pointSizeF() * 1.5);
     big.setBold(true);
@@ -832,7 +840,7 @@ public:
     sub->setForegroundRole(QPalette::PlaceholderText);
     view->setMinimumSize(320, 220);
     view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    view->setAccessibleName(tr_("map.region"));
+    relabel.push_back([this] { view->setAccessibleName(tr_("map.region")); });
     view->picked = [this](const QString &place) {
       open = place;
       changed();
@@ -841,14 +849,14 @@ public:
     QToolBar *bar = addToolBar("Electoral Abomination");
     bar->setMovable(false);
     bar->toggleViewAction()->setEnabled(false);
-    bar->addAction(tr_("mac.resimulate"), QKeySequence("Ctrl+R"), this, [this] { act("resimulate"); });
-    undo = bar->addAction(tr_("foot.undo"), QKeySequence::Undo, this, [this] { act("undo"); });
-    bar->addAction(tr_("tty.reset"), this, [this] { act("reset"); });
+    auto named = [this](QAction *a, const char *key) { relabel.push_back([this, a, key] { a->setText(tr_(key)); }); return a; };
+    named(bar->addAction("", QKeySequence("Ctrl+R"), this, [this] { act("resimulate"); }), "mac.resimulate");
+    undo = named(bar->addAction("", QKeySequence::Undo, this, [this] { act("undo"); }), "foot.undo");
+    named(bar->addAction("", this, [this] { act("reset"); }), "tty.reset");
     // the other screens (tickets and the night need the presidency, so the list is made as it opens)
     auto *screens = new QToolButton;
     screens->setText("☰");
-    screens->setToolTip(tr_("menu.title"));
-    screens->setAccessibleName(tr_("menu.title"));
+    relabel.push_back([this, screens] { screens->setToolTip(tr_("menu.title")); screens->setAccessibleName(tr_("menu.title")); });
     screens->setPopupMode(QToolButton::InstantPopup);
     auto *menu = new QMenu(screens);
     connect(menu, &QMenu::aboutToShow, this, [this, menu] {
@@ -866,30 +874,13 @@ public:
     auto *space = new QWidget;
     space->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     bar->addWidget(space);
-    bar->addAction(tr_("mac.copyCode"), this, [this] { QGuiApplication::clipboard()->setText(take(engine_call(ea, "shareCode", NULL))); });
-    bar->addAction(tr_("mac.pasteCode"), this, [this] {
+    named(bar->addAction("", this, [this] { QGuiApplication::clipboard()->setText(take(engine_call(ea, "shareCode", NULL))); }), "mac.copyCode");
+    named(bar->addAction("", this, [this] {
       const QByteArray code = QGuiApplication::clipboard()->text().toUtf8();
       if (take(engine_call(ea, "loadCode", code.constData(), NULL)) != "true") QMessageBox::warning(this, windowTitle(), tr_("mac.badCode"));
       changed();
-    });
-    auto *lay = new QComboBox;
-    for (const char *id : LAY_ID) lay->addItem(tr_((std::string("lay.") + id).c_str()));
-    lay->setCurrentIndex(layout_);
-    lay->setAccessibleName(tr_("prefs.layout"));
-    lay->setToolTip(tr_("prefs.layout"));
-    connect(lay, &QComboBox::activated, this, [this](int i) {
-      layout_ = Layout(i);
-      QSaveFile out(prefsFile());
-      if (out.open(QIODevice::WriteOnly)) {
-        out.write(LAY_ID[i]);
-        out.commit();
-      }
-      arrange();
-      refresh();
-    });
-    bar->addWidget(lay);
-    arrange();
-    refresh();
+    }), "mac.pasteCode");
+    refresh(); // arranges too: nothing has been read yet
   }
   ~Window() override {
     view->set(nullptr);

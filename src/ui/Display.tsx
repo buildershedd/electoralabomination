@@ -21,7 +21,7 @@ export const hasBar = (themeId: string) => BAR.has(themeId.replace(/-(dark|light
 export const hasMenu = (themeId: string) => /^(adwaita|breeze)(-|$)/.test(themeId);
 
 /** the bar's last button: Preferences, and what the bar has no room for, in a menu of the system's own */
-export function MoreMenu({ setup = false, lang = false }: { setup?: boolean; lang?: boolean }) {
+export function MoreMenu({ setup = false }: { setup?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -55,7 +55,6 @@ export function MoreMenu({ setup = false, lang = false }: { setup?: boolean; lan
               <Ico n="setup" /><span>{t("wiz.open")}</span>
             </button>
           )}
-          {lang && <LangPick />}
           <button type="button" className="omenu-act" onClick={() => (setOpen(false), openPreferences())}>
             <Ico n="more" /><span>{t("prefs.title")}</span>
           </button>

@@ -38,7 +38,8 @@ import { roadStrokes, cityTier } from "../../src/ui/maproads.ts";
 import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
-import { makePages } from "./pages.ts";
+import { mapShapes } from "./map-shapes.ts";
+import { makePages, type Prefs } from "./pages.ts";
 import { holderLandFrom } from "../../src/ui/holderLand.ts";
 import { districtLines } from "../../src/ui/districtLines.ts";
 import { REGIONS, countryFlag, customPlaces, hasUS, isoOf, isRegion, regionOf, regionPlaces, setCustomPlaces, type Region } from "../../src/data/regions.ts";
@@ -1087,7 +1088,24 @@ function loadCode(code: string): boolean {
 
 // ── the API ────────────────────────────────────────────────────────────────────
 const BD = bordersEditor(sim, () => geo, () => void current());
+/** the native fronts' settings (the Mac app keeps its own) */
+function nativePrefs(): Partial<Prefs> {
+  try { return JSON.parse(localStorage.getItem("ea-native-prefs") ?? "{}"); } catch { return {}; }
+}
+let chosen: Prefs = { lang: "en", layout: "mac" };
+function applyPrefs(p: Prefs) {
+  applyScript({ pinyin: !!p.pinyin, zhNumerals: !!p.zhNumerals, inscription: !!p.inscription, roman: !!p.roman });
+  setLang(p.lang as Lang);
+  last = null;
+}
 const PAGES = makePages({
+  prefs: () => chosen,
+  setPrefs: (p) => {
+    chosen = { ...chosen, ...p };
+    localStorage.setItem("ea-native-prefs", JSON.stringify(chosen));
+    applyPrefs(chosen);
+  },
+  langs: LANGS,
   tr, S, run: () => current().run, parties: partiesModel, tickets: ticketsModel, issues: issuesModel, ballot, infobox,
   act: (a) => (a.type === "addParty" ? { id: addParty() } : act(a)),
   night: { build: nightBuild, at: nightNow },
@@ -1116,8 +1134,19 @@ function worldMap() {
   }
   return out;
 }
+const MAP = {
+  results,
+  state: () => S(),
+  seatResults: () => seatResults(),
+  seatLand,
+  worldMap,
+  geometry,
+  countyColors,
+  mapPlaces,
+};
 const EA = {
   ...BD,
+  mapShapes: (have: string) => J(mapShapes(MAP, have)),
   init(langId: string, scriptJson?: string) {
     if (typeof scriptJson === "string" && scriptJson.startsWith("{")) {
       try { applyScript(JSON.parse(scriptJson)); } catch { /* keep the defaults */ }
@@ -1127,6 +1156,16 @@ const EA = {
     loadInitial();
     return J({ geo: loadGeo() });
   },
+  /** init for the fronts with a settings page: the system's language until one is chosen there */
+  initNative(systemLang: string) {
+    const kept = nativePrefs();
+    const lang = kept.lang ?? (LANGS.some((l) => l.id === systemLang) ? systemLang : "en");
+    chosen = { layout: "mac", ...kept, lang };
+    applyPrefs(chosen);
+    loadInitial();
+    return J({ geo: loadGeo() });
+  },
+  prefs: () => J({ ...chosen, rtl: !!lang().rtl }),
   langs: () => J(LANGS.map((l) => ({ id: l.id, name: l.name, rtl: !!l.rtl }))),
   setLang(id: string) {
     setLang(id as Lang);

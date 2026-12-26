@@ -32,7 +32,8 @@ reset and share codes; the scenario kept between runs; and the screens for parti
 (with the talks you lead yourself), Simulate, the infobox, election night and the command line. The GTK and Qt
 fronts add the map (US counties, the Expanded map, real constituencies, or each country's border elsewhere), the
 borders editor's painting, and the Mac, Ribbon, Classic, Ballot, Neo and Command layouts. In the terminal the
-screens are under `m`; painting borders needs a pointer, so it isn't there.
+screens are under `m`; painting borders needs a pointer, so it isn't there. Language and layout are in Preferences,
+at the end of the screens' menu; themes are the toolkit's own.
 
 Plainer than the web app:
 
