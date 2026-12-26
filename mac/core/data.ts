@@ -195,6 +195,11 @@ export function placeLand(id: string): number[][] | null {
   }
   return borders.get(id) ?? null;
 }
+/** every place with a border */
+export function landIds(): string[] {
+  placeLand("");
+  return [...(borders?.keys() ?? [])];
+}
 
 const pastVotes = new Map<number, Map<string, [number, number, number]> | null>();
 const leans = new Map<number, Record<string, RawLean> | null>();

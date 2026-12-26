@@ -198,6 +198,7 @@ class Window : public QMainWindow {
     if (now == prefs) return false;
     prefs = now;
     const QJsonObject p = QJsonDocument::fromJson(now).object();
+    layout_ = LAY_MAC; // ("theme", the default, is GTK's; here it's this)
     for (int i = 0; i < LAYS; i++)
       if (p["layout"].toString() == LAY_ID[i]) layout_ = Layout(i);
     QGuiApplication::setLayoutDirection(p["rtl"].toBool() ? Qt::RightToLeft : Qt::LeftToRight);

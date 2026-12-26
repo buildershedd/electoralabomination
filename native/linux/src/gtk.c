@@ -1,35 +1,51 @@
-/* The GTK 4 front: settings, map and results, in one of the app's layouts, and the other screens (parties,
- * tickets, issues, coalitions, Simulate, infobox, election night, borders) from the engine's lists of controls. */
+/* The GTK front, on libadwaita, arranged as the web app is in its Adwaita look: a welcome window with one map at a
+ * time, then a header bar over a ballot sidebar and a page of results. Preferences is a page of its own; the
+ * editors are dialogs, except the ones that work on the map, which take the sidebar's place. Everything shown
+ * comes from the engine (mac/core); nothing is computed here. */
 #include "map.h"
-#include <gtk/gtk.h>
+#include <adwaita.h>
+#include <math.h>
 #include <string.h>
 
-typedef enum { LAY_MAC, LAY_RIBBON, LAY_CLASSIC, LAY_BALLOT, LAY_NEO, LAY_COMMAND, LAYS } Layout;
-static const char *LAY_ID[LAYS] = { "mac", "ribbon", "classic", "ballot", "neo", "command" };
+typedef enum { LAY_THEME, LAY_MAC, LAY_RIBBON, LAY_CLASSIC, LAY_BALLOT, LAY_NEO, LAY_COMMAND, LAYS } Layout;
+static const char *LAY_ID[LAYS] = { "theme", "mac", "ribbon", "classic", "ballot", "neo", "command" };
 
 typedef struct {
   Engine *ea;
   MapCache *cache;
   Map *map;
   GtkWindow *window;
-  GtkWidget *body;      /* what the layout arranges */
-  GtkWidget *settings, *results, *drawing, *headline, *sub, *undo;
+  AdwHeaderBar *bar;
+  GtkWidget *stack;     /* "start", "editor", "prefs" */
+  GtkWidget *start, *prefs_page, *editor;
+  GtkWidget *side, *settings, *parties, *main, *tiles, *log, *entry, *prompt;
+  GtkWidget *finding, *headline, *sub, *seatbar, *buttons, *mapsec, *mapcol, *maptools, *mapcard, *drawing, *zooms, *aside, *lower;
+  GtkWidget *menu, *undo, *hide;
+  GtkWidget *headed[8]; /* what's in the header bar now */
+  int nheaded;
   Layout layout;
-  char *open;           /* the place shown in the results panel, or null */
+  gboolean hidden;      /* the sidebar */
+  gboolean canvass_open, model_open;
+  char *open;           /* the place shown beside the map, or null */
   guint pending;        /* a rebuild waiting for the loop */
   GString *css;
   GtkCssProvider *provider;
   double scale, ox, oy; /* map frame → widget, as last drawn */
   char *page;           /* the screen that's open, or null */
   char *back;           /* where its Back button goes ("" closes it) */
-  GtkWidget *panel, *panel_title, *panel_back, *items, *zooms, *menu, *tiles, *log;
+  GtkWidget *panel, *panel_title, *panel_back, *items;
+  AdwDialog *dialog;    /* holds the panel, for the screens that don't work on the map */
   GPtrArray *slots;     /* Slot: the open page's widgets */
   guint tick, tick_ms, redraw;
   gboolean paint;       /* the borders editor: the pointer paints the map */
   double zoom, panx, pany, fromx, fromy;
   int last[3];          /* the shape last painted */
   char *prefs;          /* EA.prefs() as last read */
-  GtkWidget *entry;     /* the command line */
+  JsonNode *screen;     /* EA.screen() for this refresh */
+  JsonNode *results;    /* EA.results() for this refresh */
+  JsonNode *overlay;    /* roads, cities and towns, once asked for */
+  gboolean roads, cities, towns;
+  guint choice;         /* the start screen's map */
 } App;
 typedef struct { char *json; GtkWidget *w; } Slot;
 
@@ -54,41 +70,16 @@ static const char *tr(App *app, const char *key) {
   return v;
 }
 static void refresh(App *app);
-typedef enum { NAMED_LABEL, NAMED_TIP, NAMED_PLACEHOLDER, NAMED_SPOKEN } Naming;
-static struct { GtkWidget *w; const char *key; Naming how; } named[24];
-static int nameds;
-static void name_one(App *app, int i) {
-  const char *text = tr(app, named[i].key);
-  GtkWidget *w = named[i].w;
-  if (named[i].how == NAMED_LABEL) gtk_button_set_label(GTK_BUTTON(w), text);
-  if (named[i].how == NAMED_PLACEHOLDER) gtk_entry_set_placeholder_text(GTK_ENTRY(w), text);
-  if (named[i].how == NAMED_TIP) gtk_widget_set_tooltip_text(w, text);
-  if (named[i].how != NAMED_LABEL) gtk_accessible_update_property(GTK_ACCESSIBLE(w), GTK_ACCESSIBLE_PROPERTY_LABEL, text, -1);
-}
-static void name_by(App *app, GtkWidget *w, const char *key, Naming how) {
-  g_assert(nameds < (int)G_N_ELEMENTS(named));
-  named[nameds].w = w, named[nameds].key = key, named[nameds].how = how;
-  name_one(app, nameds++);
-}
-static void arrange(App *app);
-/* the language and layout chosen in Preferences; true if anything changed */
-static gboolean read_prefs(App *app) {
-  JsonNode *root = engine_json(app->ea, "prefs", NULL);
-  if (!root) return FALSE;
-  char *now = json_to_string(root, FALSE);
-  gboolean changed = !app->prefs || strcmp(now, app->prefs);
-  if (changed) {
-    JsonObject *p = json_node_get_object(root);
-    for (int i = 0; i < LAYS; i++)
-      if (!strcmp(str(p, "layout"), LAY_ID[i])) app->layout = (Layout)i;
-    gtk_widget_set_default_direction(json_object_get_boolean_member(p, "rtl") ? GTK_TEXT_DIR_RTL : GTK_TEXT_DIR_LTR);
-  }
-  g_free(app->prefs);
-  app->prefs = now;
-  json_node_unref(root);
-  return changed;
-}
 static void remap(App *app);
+static void arrange(App *app);
+static void open_page(App *app, const char *id);
+static void slot_free(gpointer p) {
+  Slot *s = p;
+  g_free(s->json);
+  g_free(s);
+}
+static void fill_header(App *app);
+static void show_view(App *app, const char *name);
 static gboolean later(gpointer p) {
   App *app = p;
   app->pending = 0;
@@ -100,6 +91,7 @@ static void changed(App *app) {
   if (!app->pending) app->pending = g_idle_add(later, app);
 }
 
+/* ── small widgets ── */
 static GtkWidget *label(const char *text, const char *class) {
   GtkWidget *l = gtk_label_new(text);
   gtk_label_set_xalign(GTK_LABEL(l), 0);
@@ -123,8 +115,81 @@ static GtkWidget *figure(const char *text) {
 static void empty(GtkWidget *box) {
   for (GtkWidget *c; (c = gtk_widget_get_first_child(box));) gtk_box_remove(GTK_BOX(box), c);
 }
-
-/* ── the settings, from EA.ballot() ── */
+static GtkWidget *row(void) { return gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8); }
+static GtkWidget *column(int spacing) { return gtk_box_new(GTK_ORIENTATION_VERTICAL, spacing); }
+static GtkWidget *card(int spacing) {
+  GtkWidget *c = column(spacing);
+  gtk_widget_add_css_class(c, "card");
+  gtk_widget_add_css_class(c, "pad");
+  return c;
+}
+/* a party's colour: one CSS class a colour */
+static GtkWidget *swatch(App *app, const char *hex) {
+  double r, g, b;
+  map_colour(hex, &r, &g, &b);
+  char class[16];
+  g_snprintf(class, sizeof class, "c%02x%02x%02x", (int)(r * 255), (int)(g * 255), (int)(b * 255));
+  if (!strstr(app->css->str, class)) {
+    g_string_append_printf(app->css, ".swatch.%s{background:#%s;}", class, class + 1);
+    gtk_css_provider_load_from_string(app->provider, app->css->str);
+  }
+  GtkWidget *w = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_widget_set_size_request(w, 10, 10);
+  gtk_widget_set_valign(w, GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class(w, "swatch");
+  gtk_widget_add_css_class(w, class);
+  return w;
+}
+static void spoken(GtkWidget *w, const char *name) {
+  gtk_accessible_update_property(GTK_ACCESSIBLE(w), GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
+}
+/* a button that does one of the engine's actions: {type, value?, party?} */
+static void on_action(GtkButton *b, App *app) {
+  g_free(engine_call(app->ea, "act", g_object_get_data(G_OBJECT(b), "json"), NULL));
+  changed(app);
+}
+static char *action_json(const char *type, const char *party, JsonNode *value) {
+  JsonObject *o = json_object_new();
+  json_object_set_string_member(o, "type", type);
+  if (party) json_object_set_string_member(o, "party", party);
+  if (value) json_object_set_member(o, "value", value);
+  JsonNode *n = json_node_init_object(json_node_alloc(), o);
+  char *json = json_to_string(n, FALSE);
+  json_node_unref(n);
+  json_object_unref(o);
+  return json;
+}
+static void send_action(App *app, const char *type, const char *party, JsonNode *value) {
+  char *json = action_json(type, party, value);
+  g_free(engine_call(app->ea, "act", json, NULL));
+  g_free(json);
+  changed(app);
+}
+static void on_page(GtkButton *b, App *app) { open_page(app, g_object_get_data(G_OBJECT(b), "page")); }
+static GtkWidget *page_link(App *app, const char *text, const char *page) {
+  GtkWidget *b = gtk_button_new_with_label(text);
+  g_object_set_data_full(G_OBJECT(b), "page", g_strdup(page), g_free);
+  g_signal_connect(b, "clicked", G_CALLBACK(on_page), app);
+  return b;
+}
+static void drop_timer(gpointer p) { g_source_remove(GPOINTER_TO_UINT(p)); }
+/* the language and layout chosen in Preferences; true if anything changed */
+static gboolean read_prefs(App *app) {
+  JsonNode *root = engine_json(app->ea, "prefs", NULL);
+  if (!root) return FALSE;
+  char *now = json_to_string(root, FALSE);
+  gboolean changed_ = !app->prefs || strcmp(now, app->prefs);
+  if (changed_) {
+    JsonObject *p = json_node_get_object(root);
+    for (int i = 0; i < LAYS; i++)
+      if (!strcmp(str(p, "layout"), LAY_ID[i])) app->layout = (Layout)i;
+    gtk_widget_set_default_direction(json_object_get_boolean_member(p, "rtl") ? GTK_TEXT_DIR_RTL : GTK_TEXT_DIR_LTR);
+  }
+  g_free(app->prefs);
+  app->prefs = now;
+  json_node_unref(root);
+  return changed_;
+}
 /* what's chosen is cut to the column's width; the open list shows it whole */
 static void chosen_setup(GtkSignalListItemFactory *f, GtkListItem *item, gpointer p) {
   GtkWidget *l = gtk_label_new(NULL);
@@ -146,6 +211,40 @@ static void ellipsize(GtkDropDown *d) {
   g_object_unref(f);
   g_object_unref(whole);
 }
+/* ── the ballot sidebar, from EA.ballot() ── */
+static void on_radio(GtkCheckButton *b, App *app) {
+  if (!gtk_check_button_get_active(b)) return;
+  engine_act(app->ea, g_object_get_data(G_OBJECT(b), "action"), g_object_get_data(G_OBJECT(b), "value"));
+  changed(app);
+}
+/* a question's answers, in a card: two abreast where they're short */
+static GtkWidget *radios(App *app, JsonObject *ctl) {
+  JsonArray *options = arr(ctl, "options");
+  guint n = json_array_get_length(options);
+  int across = n > 3 ? 2 : 1;
+  for (guint i = 0; i < n; i++)
+    if (g_utf8_strlen(str(at(options, i), "label"), -1) > 12) across = 1;
+  GtkWidget *grid = gtk_grid_new(), *group = NULL;
+  gtk_grid_set_column_homogeneous(GTK_GRID(grid), TRUE);
+  gtk_grid_set_column_spacing(GTK_GRID(grid), 8);
+  gtk_widget_add_css_class(grid, "card");
+  gtk_widget_add_css_class(grid, "answers");
+  for (guint i = 0; i < n; i++) {
+    JsonObject *o = at(options, i);
+    GtkWidget *b = gtk_check_button_new(), *text = label(str(o, "label"), NULL);
+    gtk_check_button_set_child(GTK_CHECK_BUTTON(b), text);
+    spoken(b, str(o, "label"));
+    if (*str(o, "desc")) gtk_widget_set_tooltip_text(b, str(o, "desc"));
+    if (group) gtk_check_button_set_group(GTK_CHECK_BUTTON(b), GTK_CHECK_BUTTON(group));
+    else group = b;
+    gtk_check_button_set_active(GTK_CHECK_BUTTON(b), !strcmp(str(o, "value"), str(ctl, "value")));
+    g_object_set_data_full(G_OBJECT(b), "action", g_strdup(str(ctl, "action")), g_free);
+    g_object_set_data_full(G_OBJECT(b), "value", g_strdup(str(o, "value")), g_free);
+    g_signal_connect(b, "toggled", G_CALLBACK(on_radio), app);
+    gtk_grid_attach(GTK_GRID(grid), b, i % across, i / across, 1, 1);
+  }
+  return grid;
+}
 static void on_drop(GtkDropDown *d, GParamSpec *p, App *app) {
   char **values = g_object_get_data(G_OBJECT(d), "values");
   guint i = gtk_drop_down_get_selected(d);
@@ -153,59 +252,13 @@ static void on_drop(GtkDropDown *d, GParamSpec *p, App *app) {
   engine_act(app->ea, g_object_get_data(G_OBJECT(d), "action"), values[i]);
   changed(app);
 }
-static void on_toggle(GtkCheckButton *b, App *app) {
-  engine_act_bool(app->ea, g_object_get_data(G_OBJECT(b), "action"), gtk_check_button_get_active(b));
-  changed(app);
-}
-/* sliders report every pixel: act once the hand rests */
-static gboolean slid(gpointer p) {
-  GtkRange *s = p;
-  App *app = g_object_get_data(G_OBJECT(s), "app");
-  g_object_set_data(G_OBJECT(s), "timer", NULL);
-  engine_act_number(app->ea, g_object_get_data(G_OBJECT(s), "action"), gtk_range_get_value(s));
-  changed(app);
-  return G_SOURCE_REMOVE;
-}
-static void drop_timer(gpointer p) { g_source_remove(GPOINTER_TO_UINT(p)); }
-static void on_slide(GtkRange *s, App *app) {
-  g_object_set_data_full(G_OBJECT(s), "timer", NULL, NULL);
-  g_object_set_data_full(G_OBJECT(s), "timer", GUINT_TO_POINTER(g_timeout_add(250, slid, s)), drop_timer);
-}
-
-static GtkWidget *control(App *app, JsonObject *ctl, const char *caption) {
-  const char *kind = str(ctl, "kind"), *text = str(ctl, "label");
-  if (!strcmp(kind, "note")) return NULL;
-  if (!strcmp(kind, "toggle")) {
-    GtkWidget *b = gtk_check_button_new_with_label(text);
-    gtk_check_button_set_active(GTK_CHECK_BUTTON(b), json_object_get_boolean_member(ctl, "value"));
-    g_object_set_data_full(G_OBJECT(b), "action", g_strdup(str(ctl, "action")), g_free);
-    g_signal_connect(b, "toggled", G_CALLBACK(on_toggle), app);
-    return b;
-  }
-  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-  if (*text) gtk_box_append(GTK_BOX(box), label(text, "dim-label"));
-  if (!strcmp(kind, "slider")) {
-    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    GtkWidget *s = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, num(ctl, "min"), num(ctl, "max"), num(ctl, "step"));
-    gtk_range_set_value(GTK_RANGE(s), num(ctl, "value"));
-    gtk_widget_set_hexpand(s, TRUE);
-    gtk_widget_set_size_request(s, 130, -1);
-    gtk_accessible_update_property(GTK_ACCESSIBLE(s), GTK_ACCESSIBLE_PROPERTY_LABEL, *text ? text : caption, -1);
-    g_object_set_data_full(G_OBJECT(s), "action", g_strdup(str(ctl, "action")), g_free);
-    g_object_set_data(G_OBJECT(s), "app", app);
-    g_signal_connect(s, "value-changed", G_CALLBACK(on_slide), app);
-    gtk_box_append(GTK_BOX(row), s);
-    gtk_box_append(GTK_BOX(row), figure(str(ctl, "display")));
-    gtk_box_append(GTK_BOX(box), row);
-    return box;
-  }
-  JsonArray *options = arr(ctl, "options");
+static GtkWidget *dropdown(App *app, JsonArray *options, const char *value, const char *action, const char *name, const char *id_key) {
   guint n = json_array_get_length(options), now = 0;
   char **labels = g_new0(char *, n + 1), **values = g_new0(char *, n + 1);
   for (guint i = 0; i < n; i++) {
     labels[i] = g_strdup(str(at(options, i), "label"));
-    values[i] = g_strdup(str(at(options, i), "value"));
-    if (!strcmp(values[i], str(ctl, "value"))) now = i;
+    values[i] = g_strdup(str(at(options, i), id_key));
+    if (!strcmp(values[i], value)) now = i;
   }
   GtkWidget *d = gtk_drop_down_new_from_strings((const char *const *)labels);
   g_strfreev(labels);
@@ -215,42 +268,228 @@ static GtkWidget *control(App *app, JsonObject *ctl, const char *caption) {
     gtk_drop_down_set_expression(GTK_DROP_DOWN(d), gtk_property_expression_new(GTK_TYPE_STRING_OBJECT, NULL, "string"));
     gtk_drop_down_set_enable_search(GTK_DROP_DOWN(d), TRUE);
   }
-  gtk_accessible_update_property(GTK_ACCESSIBLE(d), GTK_ACCESSIBLE_PROPERTY_LABEL, *text ? text : caption, -1);
-  g_object_set_data_full(G_OBJECT(d), "action", g_strdup(str(ctl, "action")), g_free);
+  spoken(d, name);
+  g_object_set_data_full(G_OBJECT(d), "action", g_strdup(action), g_free);
   g_object_set_data_full(G_OBJECT(d), "values", values, (GDestroyNotify)g_strfreev);
   g_signal_connect(d, "notify::selected", G_CALLBACK(on_drop), app);
-  gtk_box_append(GTK_BOX(box), d);
+  return d;
+}
+static void on_switch(GtkSwitch *s, GParamSpec *p, App *app) {
+  const char *party = g_object_get_data(G_OBJECT(s), "party");
+  if (party) send_action(app, g_object_get_data(G_OBJECT(s), "action"), party, NULL);
+  else {
+    engine_act_bool(app->ea, g_object_get_data(G_OBJECT(s), "action"), gtk_switch_get_active(s));
+    changed(app);
+  }
+}
+static GtkWidget *switch_of(App *app, gboolean on, const char *action, const char *party, const char *name) {
+  GtkWidget *s = gtk_switch_new();
+  gtk_switch_set_active(GTK_SWITCH(s), on);
+  gtk_widget_set_valign(s, GTK_ALIGN_CENTER);
+  spoken(s, name);
+  g_object_set_data_full(G_OBJECT(s), "action", g_strdup(action), g_free);
+  if (party) g_object_set_data_full(G_OBJECT(s), "party", g_strdup(party), g_free);
+  g_signal_connect(s, "notify::active", G_CALLBACK(on_switch), app);
+  return s;
+}
+/* sliders report every pixel: act once the hand rests */
+static gboolean slid(gpointer p) {
+  GtkRange *s = p;
+  App *app = g_object_get_data(G_OBJECT(s), "app");
+  g_object_steal_data(G_OBJECT(s), "timer");
+  const char *party = g_object_get_data(G_OBJECT(s), "party");
+  if (party) send_action(app, g_object_get_data(G_OBJECT(s), "action"), party, json_node_init_double(json_node_alloc(), gtk_range_get_value(s)));
+  else {
+    engine_act_number(app->ea, g_object_get_data(G_OBJECT(s), "action"), gtk_range_get_value(s));
+    changed(app);
+  }
+  return G_SOURCE_REMOVE;
+}
+static void on_slide(GtkRange *s, App *app) {
+  g_object_set_data_full(G_OBJECT(s), "timer", NULL, NULL);
+  g_object_set_data_full(G_OBJECT(s), "timer", GUINT_TO_POINTER(g_timeout_add(250, slid, s)), drop_timer);
+}
+static GtkWidget *scale_of(App *app, double min, double max, double step, double value, const char *action, const char *party, const char *name) {
+  GtkWidget *s = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, min, max, step);
+  gtk_range_set_value(GTK_RANGE(s), value);
+  gtk_widget_set_hexpand(s, TRUE);
+  spoken(s, name);
+  g_object_set_data_full(G_OBJECT(s), "action", g_strdup(action), g_free);
+  if (party) g_object_set_data_full(G_OBJECT(s), "party", g_strdup(party), g_free);
+  g_object_set_data(G_OBJECT(s), "app", app);
+  g_signal_connect(s, "value-changed", G_CALLBACK(on_slide), app);
+  return s;
+}
+static void on_start_screen(GtkButton *b, App *app) { show_view(app, "start"); }
+
+static GtkWidget *control(App *app, JsonObject *ctl, JsonObject *sec) {
+  const char *kind = str(ctl, "kind"), *text = str(ctl, "label");
+  if (!strcmp(kind, "note")) return NULL;
+  if (!strcmp(kind, "toggle")) {
+    GtkWidget *line = row();
+    gtk_widget_add_css_class(line, "card");
+    gtk_widget_add_css_class(line, "pad");
+    GtkWidget *l = label(text, NULL);
+    gtk_widget_set_hexpand(l, TRUE);
+    gtk_box_append(GTK_BOX(line), l);
+    gtk_box_append(GTK_BOX(line), switch_of(app, json_object_get_boolean_member(ctl, "value"), str(ctl, "action"), NULL, text));
+    return line;
+  }
+  /* which places vote: the map's name, and the start screen's maps */
+  if (!strcmp(str(ctl, "action"), "map")) {
+    JsonArray *options = arr(ctl, "options");
+    const char *now = "";
+    for (guint i = 0; i < json_array_get_length(options); i++)
+      if (!strcmp(str(at(options, i), "value"), str(ctl, "value"))) now = str(at(options, i), "label");
+    GtkWidget *line = row(), *b = gtk_button_new_with_label(tr(app, "menu.choose"));
+    gtk_box_append(GTK_BOX(line), label(now, "heading"));
+    g_signal_connect(b, "clicked", G_CALLBACK(on_start_screen), app);
+    gtk_box_append(GTK_BOX(line), b);
+    return line;
+  }
+  if (!strcmp(kind, "choice") || !strcmp(str(ctl, "action"), "voting")) {
+    GtkWidget *box = column(4);
+    if (*text) gtk_box_append(GTK_BOX(box), label(text, "dim-label"));
+    gtk_box_append(GTK_BOX(box), radios(app, ctl));
+    return box;
+  }
+  GtkWidget *box = column(4);
+  if (*text && strcmp(kind, "slider")) gtk_box_append(GTK_BOX(box), label(text, "dim-label"));
+  if (!strcmp(kind, "slider")) {
+    GtkWidget *in = card(0), *line = row();
+    if (*text && strcmp(text, str(sec, "title"))) gtk_box_append(GTK_BOX(in), label(text, "dim-label"));
+    gtk_box_append(GTK_BOX(line), scale_of(app, num(ctl, "min"), num(ctl, "max"), num(ctl, "step"), num(ctl, "value"), str(ctl, "action"), NULL, *text ? text : str(sec, "title")));
+    gtk_box_append(GTK_BOX(line), figure(str(ctl, "display")));
+    gtk_box_append(GTK_BOX(in), line);
+    return in;
+  }
+  if (!strcmp(kind, "segmented")) {
+    GtkWidget *line = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0), *group = NULL;
+    gtk_widget_add_css_class(line, "linked");
+    JsonArray *options = arr(ctl, "options");
+    for (guint i = 0; i < json_array_get_length(options); i++) {
+      JsonObject *o = at(options, i);
+      GtkWidget *b = gtk_toggle_button_new_with_label(str(o, "label"));
+      if (group) gtk_toggle_button_set_group(GTK_TOGGLE_BUTTON(b), GTK_TOGGLE_BUTTON(group));
+      else group = b;
+      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(b), !strcmp(str(o, "value"), str(ctl, "value")));
+      gtk_widget_set_hexpand(b, TRUE);
+      char *json = action_json(str(ctl, "action"), NULL, json_node_init_string(json_node_alloc(), str(o, "value")));
+      g_object_set_data_full(G_OBJECT(b), "json", json, g_free);
+      g_signal_connect(b, "clicked", G_CALLBACK(on_action), app);
+      gtk_box_append(GTK_BOX(line), b);
+    }
+    gtk_box_append(GTK_BOX(box), line);
+    return box;
+  }
+  gtk_box_append(GTK_BOX(box), dropdown(app, arr(ctl, "options"), str(ctl, "value"), str(ctl, "action"), *text ? text : str(sec, "title"), "value"));
   return box;
 }
 
-/* the sections: down a column, side by side across the top, or as tabs (the ribbon) */
+/* Parties on the ballot: the slate, then each party with its switch, seats and swing */
+static void fill_parties(App *app) {
+  GtkWidget *host = app->parties;
+  empty(host);
+  JsonNode *root = engine_json(app->ea, "parties", NULL);
+  if (!root) return;
+  JsonObject *m = json_node_get_object(root);
+  JsonObject *r = app->results ? json_node_get_object(app->results) : NULL;
+  gtk_box_append(GTK_BOX(host), label(tr(app, "parties.q"), "heading"));
+  gtk_box_append(GTK_BOX(host), dropdown(app, arr(m, "templates"), str(m, "template"), "template", tr(app, "tab.parties"), "id"));
+  JsonArray *ps = arr(m, "parties");
+  GtkWidget *list = column(0);
+  gtk_widget_add_css_class(list, "card");
+  for (guint i = 0; i < json_array_get_length(ps); i++) {
+    JsonObject *p = at(ps, i);
+    gboolean on = json_object_get_boolean_member(p, "onBallot");
+    const char *id = str(p, "id");
+    GtkWidget *item = column(2), *top = row(), *names = column(0);
+    gtk_widget_add_css_class(item, "party");
+    gtk_box_append(GTK_BOX(top), switch_of(app, on, "ballot", id, str(p, "name")));
+    gtk_box_append(GTK_BOX(top), swatch(app, str(p, "color")));
+    gtk_widget_set_hexpand(names, TRUE);
+    gtk_box_append(GTK_BOX(names), cut(str(p, "name")));
+    for (guint j = 0; r && on && j < json_array_get_length(arr(r, "parties")); j++) {
+      JsonObject *q = at(arr(r, "parties"), j);
+      if (strcmp(str(q, "id"), id)) continue;
+      char *share = engine_format(app->ea, "pct", num(q, "vote"), 1), *votes = engine_format(app->ea, "fmt", num(q, "votes"), 0);
+      char *line = num(q, "votes") > 0 ? g_strdup_printf("%s · %s", votes, share) : g_strdup(share);
+      GtkWidget *l = cut(line);
+      gtk_widget_add_css_class(l, "caption");
+      gtk_widget_add_css_class(l, "dim-label");
+      gtk_box_append(GTK_BOX(names), l);
+      g_free(line);
+      g_free(share);
+      g_free(votes);
+    }
+    gtk_box_append(GTK_BOX(top), names);
+    char *seats = engine_format(app->ea, "fmt", num(p, "seats"), 0), *page = g_strconcat("party:", id, NULL);
+    if (on) gtk_box_append(GTK_BOX(top), figure(seats));
+    GtkWidget *more = gtk_button_new_from_icon_name("go-next-symbolic");
+    gtk_widget_add_css_class(more, "flat");
+    spoken(more, str(p, "name"));
+    g_object_set_data_full(G_OBJECT(more), "page", page, g_free);
+    g_signal_connect(more, "clicked", G_CALLBACK(on_page), app);
+    gtk_box_append(GTK_BOX(top), more);
+    gtk_box_append(GTK_BOX(item), top);
+    if (on) {
+      GtkWidget *swing = row();
+      for (int step = -1; step <= 1; step += 2) {
+        GtkWidget *b = gtk_button_new_with_label(step < 0 ? "−" : "+");
+        char *json = action_json("swing", id, json_node_init_double(json_node_alloc(), num(p, "swing") + step * 0.5));
+        g_object_set_data_full(G_OBJECT(b), "json", json, g_free);
+        g_signal_connect(b, "clicked", G_CALLBACK(on_action), app);
+        spoken(b, str(p, "name"));
+        gtk_box_append(GTK_BOX(swing), b);
+        if (step < 0) gtk_box_append(GTK_BOX(swing), scale_of(app, -20, 20, 0.5, num(p, "swing"), "swing", id, str(p, "name")));
+      }
+      char *s = engine_format(app->ea, "signed", num(p, "swing"), 1);
+      GtkWidget *f = figure(s);
+      gtk_label_set_width_chars(GTK_LABEL(f), 5);
+      gtk_box_append(GTK_BOX(swing), f);
+      gtk_box_append(GTK_BOX(item), swing);
+      g_free(s);
+    }
+    gtk_box_append(GTK_BOX(list), item);
+    g_free(seats);
+  }
+  gtk_box_append(GTK_BOX(host), list);
+  gtk_box_append(GTK_BOX(host), page_link(app, tr(app, "parties.add"), "parties"));
+  json_node_unref(root);
+}
+
+/* the sections: down the sidebar, side by side across the top, or as tabs (the ribbon) */
 static void fill_settings(App *app) {
   GtkWidget *host = app->settings;
+  GtkWidget *old = g_object_get_data(G_OBJECT(host), "stack");
+  if (old) g_object_set_data(G_OBJECT(host), "tab", GINT_TO_POINTER(atoi(gtk_stack_get_visible_child_name(GTK_STACK(old)))));
   int tab = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(host), "tab"));
   empty(host);
+  g_object_set_data(G_OBJECT(host), "stack", NULL);
   JsonNode *root = engine_json(app->ea, "ballot", NULL);
   if (!root) return;
   JsonArray *sections = json_node_get_array(root);
+  gboolean ribbon = app->layout == LAY_RIBBON, classic = app->layout == LAY_CLASSIC;
   GtkWidget *stack = NULL;
-  if (app->layout == LAY_RIBBON) {
+  if (ribbon) {
     stack = gtk_stack_new();
-    gtk_stack_set_vhomogeneous(GTK_STACK(stack), TRUE);
     GtkWidget *switcher = gtk_stack_switcher_new();
     gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(switcher), GTK_STACK(stack));
     gtk_widget_set_halign(switcher, GTK_ALIGN_START);
     gtk_box_append(GTK_BOX(host), switcher);
     gtk_box_append(GTK_BOX(host), stack);
+  } else if (!classic) {
+    gtk_box_append(GTK_BOX(host), label(tr(app, "ballot.top"), "title-4"));
   }
   for (guint i = 0; i < json_array_get_length(sections); i++) {
     JsonObject *sec = at(sections, i);
-    GtkWidget *box = gtk_box_new(app->layout == LAY_RIBBON ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, app->layout == LAY_RIBBON ? 16 : 6);
-    gtk_widget_add_css_class(box, "section");
-    if (app->layout != LAY_RIBBON) gtk_box_append(GTK_BOX(box), label(str(sec, "caption"), "heading"));
+    GtkWidget *box = gtk_box_new(ribbon ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, ribbon ? 16 : 6);
+    if (!ribbon) gtk_box_append(GTK_BOX(box), label(str(sec, "title"), "heading"));
     JsonArray *cs = arr(sec, "controls");
     for (guint c = 0; c < json_array_get_length(cs); c++) {
-      GtkWidget *w = control(app, at(cs, c), str(sec, "caption"));
+      GtkWidget *w = control(app, at(cs, c), sec);
       if (!w) continue;
-      if (app->layout == LAY_RIBBON) gtk_widget_set_valign(w, GTK_ALIGN_START);
+      if (ribbon) gtk_widget_set_valign(w, GTK_ALIGN_START);
       gtk_box_append(GTK_BOX(box), w);
     }
     if (stack) {
@@ -258,7 +497,7 @@ static void fill_settings(App *app) {
       g_snprintf(name, sizeof name, "%u", i);
       gtk_stack_add_titled(GTK_STACK(stack), box, name, str(sec, "caption"));
     } else {
-      if (app->layout == LAY_CLASSIC) gtk_widget_set_size_request(box, 210, -1);
+      if (classic) gtk_widget_set_size_request(box, 230, -1);
       gtk_box_append(GTK_BOX(host), box);
     }
   }
@@ -267,13 +506,119 @@ static void fill_settings(App *app) {
     g_snprintf(name, sizeof name, "%d", CLAMP(tab, 0, (int)json_array_get_length(sections) - 1));
     gtk_stack_set_visible_child_name(GTK_STACK(stack), name);
     g_object_set_data(G_OBJECT(host), "stack", stack);
-  } else {
-    g_object_set_data(G_OBJECT(host), "stack", NULL);
   }
   json_node_unref(root);
 }
 
-/* ── the results ── */
+/* ── the seat bar and the hemicycle ── */
+static void rounded(cairo_t *cr, double x, double y, double w, double h, double r) {
+  cairo_new_sub_path(cr);
+  cairo_arc(cr, x + w - r, y + r, r, -G_PI / 2, 0);
+  cairo_arc(cr, x + w - r, y + h - r, r, 0, G_PI / 2);
+  cairo_arc(cr, x + r, y + h - r, r, G_PI / 2, G_PI);
+  cairo_arc(cr, x + r, y + r, r, G_PI, 3 * G_PI / 2);
+  cairo_close_path(cr);
+}
+static void ink(GtkWidget *w, cairo_t *cr, double alpha) {
+  GdkRGBA c;
+  gtk_widget_get_color(w, &c);
+  cairo_set_source_rgba(cr, c.red, c.green, c.blue, c.alpha * alpha);
+}
+/* text at x (its left, middle or right: at = 0, 0.5, 1), its top at y, kept within the width */
+static void words(GtkWidget *w, cairo_t *cr, const char *text, double x, double y, double at, int size, int weight, int width) {
+  PangoLayout *l = gtk_widget_create_pango_layout(w, text);
+  PangoFontDescription *f = pango_font_description_copy(pango_context_get_font_description(gtk_widget_get_pango_context(w)));
+  pango_font_description_set_absolute_size(f, size * PANGO_SCALE);
+  pango_font_description_set_weight(f, weight);
+  pango_layout_set_font_description(l, f);
+  int tw, th;
+  pango_layout_get_pixel_size(l, &tw, &th);
+  cairo_move_to(cr, CLAMP(x - tw * at, 0, MAX(0, width - tw)), y);
+  pango_cairo_show_layout(cr, l);
+  pango_font_description_free(f);
+  g_object_unref(l);
+}
+static void colour(cairo_t *cr, const char *hex) {
+  double r, g, b;
+  map_colour(hex, &r, &g, &b);
+  cairo_set_source_rgb(cr, r, g, b);
+}
+/* data: {segments: [{color, seats, label?}], total, majority, text?} */
+static void draw_bar(GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer data) {
+  JsonObject *o = data;
+  GtkWidget *w = GTK_WIDGET(area);
+  JsonArray *seg = arr(o, "segments");
+  double total = MAX(1, num(o, "total")), majority = num(o, "majority"), x = 0;
+  gboolean labelled = json_object_has_member(o, "text");
+  double top = labelled ? 20 : 4, h = labelled ? 30 : 22;
+  if (labelled)
+    for (guint i = 0; i < json_array_get_length(seg); i++) {
+      double sw = num(at(seg, i), "seats") / total * width;
+      ink(w, cr, 1);
+      if (sw > width * 0.09) words(w, cr, str(at(seg, i), "label"), x, 0, 0, 13, 700, width);
+      x += sw;
+    }
+  cairo_save(cr);
+  rounded(cr, 0, top, width, h, h / 2);
+  cairo_clip(cr);
+  ink(w, cr, 0.1);
+  cairo_paint(cr);
+  x = 0;
+  for (guint i = 0; i < json_array_get_length(seg); i++) {
+    double sw = num(at(seg, i), "seats") / total * width;
+    colour(cr, str(at(seg, i), "color"));
+    cairo_rectangle(cr, x, top, MAX(0, sw - 2), h);
+    cairo_fill(cr);
+    x += sw;
+  }
+  cairo_restore(cr);
+  double mx = majority / total * width;
+  ink(w, cr, 1);
+  cairo_rectangle(cr, mx - 1, top - 4, 2, h + 8);
+  cairo_fill(cr);
+  if (labelled) {
+    ink(w, cr, 0.65);
+    words(w, cr, str(o, "text"), mx, top + h + 6, 0, 13, 400, width);
+  }
+}
+static GtkWidget *bar_of(JsonObject *segments_from, const char *segments, double total, double majority, const char *text, const char *name) {
+  JsonObject *o = json_object_new();
+  json_object_set_array_member(o, "segments", json_array_ref(arr(segments_from, segments)));
+  json_object_set_double_member(o, "total", total);
+  json_object_set_double_member(o, "majority", majority);
+  if (text) json_object_set_string_member(o, "text", text);
+  GtkWidget *d = gtk_drawing_area_new();
+  gtk_widget_set_size_request(d, -1, text ? 76 : 30);
+  gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(d), draw_bar, o, (GDestroyNotify)json_object_unref);
+  spoken(d, name);
+  return d;
+}
+static void draw_hemicycle(GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer data) {
+  JsonObject *o = data;
+  GtkWidget *w = GTK_WIDGET(area);
+  JsonArray *dots = arr(o, "dots"), *colors = arr(o, "colors");
+  double top = 24, R = MIN(width / 2.0 - 8, height - top - 8), cx = width / 2.0, cy = top + R, r = MAX(1, num(o, "dot") * R);
+  for (guint i = 0; i < json_array_get_length(dots); i++) {
+    JsonArray *d = json_array_get_array_element(dots, i);
+    int k = (int)element(d, 2);
+    if (k >= 0) colour(cr, json_array_get_string_element(colors, k));
+    else ink(w, cr, 0.15);
+    cairo_arc(cr, cx + element(d, 0) * R, cy - element(d, 1) * R, r, 0, 2 * G_PI);
+    cairo_fill(cr);
+  }
+  double a = G_PI * (1 - num(o, "majority"));
+  double dash[] = { 4, 3 };
+  ink(w, cr, 0.8);
+  cairo_set_dash(cr, dash, 2, 0);
+  cairo_set_line_width(cr, 1.5);
+  cairo_move_to(cr, cx + cos(a) * R * 0.34, cy - sin(a) * R * 0.34);
+  cairo_line_to(cr, cx + cos(a) * R * 1.05, cy - sin(a) * R * 1.05);
+  cairo_stroke(cr);
+  ink(w, cr, 1);
+  words(w, cr, str(o, "label"), cx + cos(a) * R, 2, 0.5, 12, 700, width);
+  words(w, cr, str(o, "total"), cx, cy - 30, 0.5, 26, 800, width);
+}
+/* ── the page of results ── */
 static void on_open(GtkButton *b, App *app) {
   g_free(app->open);
   app->open = g_strdup(g_object_get_data(G_OBJECT(b), "place"));
@@ -283,48 +628,70 @@ static void on_close(GtkButton *b, App *app) {
   g_clear_pointer(&app->open, g_free);
   changed(app);
 }
-/* a party's colour as a bar beside its figures: one CSS class a colour */
-static GtkWidget *swatch(App *app, const char *hex) {
-  double r, g, b;
-  map_colour(hex, &r, &g, &b);
-  char class[16];
-  g_snprintf(class, sizeof class, "c%02x%02x%02x", (int)(r * 255), (int)(g * 255), (int)(b * 255));
-  if (!strstr(app->css->str, class)) {
-    g_string_append_printf(app->css, ".swatch.%s{background:#%s;}", class, class + 1);
-    gtk_css_provider_load_from_string(app->provider, app->css->str);
-  }
-  GtkWidget *w = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_size_request(w, 10, 10);
-  gtk_widget_set_valign(w, GTK_ALIGN_CENTER);
-  gtk_widget_add_css_class(w, "swatch");
-  gtk_widget_add_css_class(w, class);
-  return w;
-}
-static GtkWidget *row(void) { return gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8); }
+/* one line of a list in a card, clicking through to a place */
 static GtkWidget *place_button(App *app, const char *id, GtkWidget *inside) {
   GtkWidget *b = gtk_button_new();
   gtk_button_set_child(GTK_BUTTON(b), inside);
   gtk_widget_add_css_class(b, "flat");
+  gtk_widget_add_css_class(b, "line");
   g_object_set_data_full(G_OBJECT(b), "place", g_strdup(id), g_free);
   g_signal_connect(b, "clicked", G_CALLBACK(on_open), app);
   return b;
 }
-
-static void fill_place(App *app, JsonArray *parties) {
+static GtkWidget *two_lines(const char *first, const char *second, gboolean right) {
+  GtkWidget *c = column(0), *a = gtk_label_new(first), *b = gtk_label_new(second);
+  gtk_label_set_xalign(GTK_LABEL(a), right);
+  gtk_label_set_xalign(GTK_LABEL(b), right);
+  gtk_widget_add_css_class(a, right ? "lead" : "name");
+  gtk_widget_add_css_class(b, "caption");
+  gtk_widget_add_css_class(b, "dim-label");
+  if (!right) {
+    gtk_label_set_ellipsize(GTK_LABEL(a), PANGO_ELLIPSIZE_END);
+    gtk_label_set_ellipsize(GTK_LABEL(b), PANGO_ELLIPSIZE_END);
+    gtk_widget_set_hexpand(c, TRUE);
+  }
+  gtk_box_append(GTK_BOX(c), a);
+  if (*second) gtk_box_append(GTK_BOX(c), b);
+  gtk_widget_set_valign(c, GTK_ALIGN_CENTER);
+  return c;
+}
+static void fill_closest(App *app, JsonObject *s) {
+  GtkWidget *c = card(2);
+  gtk_box_append(GTK_BOX(c), label(str(s, "closestTitle"), "title-4"));
+  JsonArray *close = arr(s, "closest");
+  for (guint i = 0; i < json_array_get_length(close); i++) {
+    JsonObject *x = at(close, i);
+    GtkWidget *line = row();
+    GtkWidget *mark = swatch(app, str(x, "color"));
+    gtk_widget_set_valign(mark, GTK_ALIGN_START);
+    gtk_widget_set_margin_top(mark, 5);
+    gtk_box_append(GTK_BOX(line), mark);
+    gtk_box_append(GTK_BOX(line), two_lines(str(x, "name"), str(x, "line"), FALSE));
+    gtk_box_append(GTK_BOX(line), two_lines(str(x, "lead"), str(x, "votes"), TRUE));
+    gtk_box_append(GTK_BOX(line), gtk_image_new_from_icon_name("go-next-symbolic"));
+    gtk_box_append(GTK_BOX(c), place_button(app, str(x, "place"), line));
+  }
+  gtk_box_append(GTK_BOX(app->aside), c);
+}
+static gboolean fill_place(App *app) {
   JsonNode *root = engine_json(app->ea, "place", app->open);
   if (!root || !JSON_NODE_HOLDS_OBJECT(root)) {
     g_clear_pointer(&app->open, g_free);
     if (root) json_node_unref(root);
-    return;
+    return FALSE;
   }
-  JsonObject *p = json_node_get_object(root);
-  GtkWidget *head = row(), *back = gtk_button_new_with_label(tr(app, "mac.close"));
+  JsonObject *p = json_node_get_object(root), *r = json_node_get_object(app->results);
+  JsonArray *parties = arr(r, "parties");
+  GtkWidget *c = card(6), *head = row(), *back = gtk_button_new_from_icon_name("window-close-symbolic");
   GtkWidget *name = cut(str(p, "name"));
-  gtk_widget_add_css_class(name, "title-3");
+  gtk_widget_add_css_class(name, "title-4");
+  gtk_widget_add_css_class(back, "flat");
+  spoken(back, tr(app, "mac.close"));
+  gtk_widget_set_tooltip_text(back, tr(app, "mac.close"));
   g_signal_connect(back, "clicked", G_CALLBACK(on_close), app);
   gtk_box_append(GTK_BOX(head), name);
   gtk_box_append(GTK_BOX(head), back);
-  gtk_box_append(GTK_BOX(app->results), head);
+  gtk_box_append(GTK_BOX(c), head);
   JsonArray *shares = arr(p, "shares"), *seats = arr(p, "seats"), *ds = arr(p, "districts");
   for (guint j = 0; j < json_array_get_length(parties); j++) {
     if (element(shares, j) <= 0.05) continue;
@@ -334,7 +701,7 @@ static void fill_place(App *app, JsonArray *parties) {
     gtk_box_append(GTK_BOX(line), cut(str(at(parties, j), "name")));
     gtk_box_append(GTK_BOX(line), figure(share));
     if (element(seats, j) > 0) gtk_box_append(GTK_BOX(line), figure(n));
-    gtk_box_append(GTK_BOX(app->results), line);
+    gtk_box_append(GTK_BOX(c), line);
     g_free(share);
     g_free(n);
   }
@@ -350,60 +717,284 @@ static void fill_place(App *app, JsonArray *parties) {
     gtk_box_append(GTK_BOX(line), swatch(app, str(at(parties, (guint)w), "color")));
     gtk_box_append(GTK_BOX(line), cut(number));
     gtk_box_append(GTK_BOX(line), figure(lead));
-    gtk_box_append(GTK_BOX(app->results), line);
+    gtk_box_append(GTK_BOX(c), line);
     g_free(number);
     g_free(m);
     g_free(lead);
   }
+  gtk_box_append(GTK_BOX(app->aside), c);
   json_node_unref(root);
+  return TRUE;
+}
+static void on_co_chip(GtkButton *b, App *app) {
+  g_free(engine_call(app->ea, "coalition", g_object_get_data(G_OBJECT(b), "json"), NULL));
+  changed(app);
+}
+static GtkWidget *co_button(App *app, GtkWidget *b, char *json) {
+  g_object_set_data_full(G_OBJECT(b), "json", json, g_free);
+  g_signal_connect(b, "clicked", G_CALLBACK(on_co_chip), app);
+  return b;
+}
+static GtkWidget *grid_cell(GtkWidget *grid, const char *text, int col, int line, const char *class) {
+  GtkWidget *l = gtk_label_new(text);
+  gtk_label_set_xalign(GTK_LABEL(l), col ? 1 : 0);
+  if (!col) gtk_widget_set_hexpand(l, TRUE);
+  if (class) gtk_widget_add_css_class(l, class);
+  gtk_grid_attach(GTK_GRID(grid), l, col, line, 1, 1);
+  return l;
+}
+static GtkWidget *table(void) {
+  GtkWidget *g = gtk_grid_new();
+  gtk_grid_set_column_spacing(GTK_GRID(g), 16);
+  gtk_grid_set_row_spacing(GTK_GRID(g), 8);
+  gtk_widget_add_css_class(g, "numeric");
+  return g;
+}
+static void on_expanded(GtkExpander *e, GParamSpec *p, gboolean *kept_open) { *kept_open = gtk_expander_get_expanded(e); }
+static GtkWidget *fold(const char *title, GtkWidget *child, gboolean *kept_open) {
+  GtkWidget *e = gtk_expander_new(title), *c = card(0);
+  gtk_expander_set_child(GTK_EXPANDER(e), child);
+  gtk_widget_set_margin_top(child, 10);
+  gtk_expander_set_expanded(GTK_EXPANDER(e), *kept_open);
+  g_signal_connect(e, "notify::expanded", G_CALLBACK(on_expanded), kept_open);
+  gtk_box_append(GTK_BOX(c), e);
+  return c;
+}
+
+/* below the map: the tally and the chamber, who governs, coalitions, the canvass and the model's notes */
+static void fill_lower(App *app, JsonObject *s) {
+  GtkWidget *host = app->lower;
+  empty(host);
+  GtkWidget *pair = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 18);
+  gtk_box_set_homogeneous(GTK_BOX(pair), TRUE);
+  JsonObject *t = json_object_get_object_member(s, "tally");
+  GtkWidget *tally = card(14), *g = table();
+  JsonArray *head = arr(t, "head"), *rows = arr(t, "rows"), *figures = arr(t, "figures");
+  for (guint i = 0; i < json_array_get_length(head); i++) grid_cell(g, json_array_get_string_element(head, i), i, 0, "dim-label");
+  for (guint i = 0; i < json_array_get_length(rows); i++) {
+    JsonObject *x = at(rows, i);
+    GtkWidget *name = row();
+    gtk_box_append(GTK_BOX(name), swatch(app, str(x, "color")));
+    GtkWidget *who = cut(str(x, "name"));
+    gtk_label_set_width_chars(GTK_LABEL(who), 11);
+    gtk_box_append(GTK_BOX(name), who);
+    gtk_grid_attach(GTK_GRID(g), name, 0, i + 1, 1, 1);
+    JsonArray *cells = arr(x, "cells");
+    for (guint c = 0; c < json_array_get_length(cells); c++) grid_cell(g, json_array_get_string_element(cells, c), c + 1, i + 1, c == 1 ? "heading" : NULL);
+  }
+  GtkWidget *wide = gtk_scrolled_window_new();
+  gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(wide), GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER);
+  gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(wide), TRUE);
+  gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(wide), g);
+  gtk_box_append(GTK_BOX(tally), wide);
+  GtkWidget *figs = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 28);
+  for (guint i = 0; i < json_array_get_length(figures); i++) {
+    JsonObject *f = at(figures, i);
+    GtkWidget *one = column(0);
+    gtk_box_append(GTK_BOX(one), label(str(f, "label"), "dim-label"));
+    gtk_box_append(GTK_BOX(one), label(str(f, "value"), "title-2"));
+    gtk_widget_set_tooltip_text(one, str(f, "note"));
+    gtk_box_append(GTK_BOX(figs), one);
+  }
+  gtk_box_append(GTK_BOX(tally), figs);
+  gtk_box_append(GTK_BOX(pair), tally);
+  JsonObject *h = json_object_get_object_member(s, "hemicycle");
+  GtkWidget *chamber = card(0), *seats = gtk_drawing_area_new();
+  gtk_widget_set_size_request(seats, 320, 240);
+  gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(seats), draw_hemicycle, json_object_ref(h), (GDestroyNotify)json_object_unref);
+  spoken(seats, str(h, "label"));
+  gtk_box_append(GTK_BOX(chamber), seats);
+  gtk_box_append(GTK_BOX(pair), chamber);
+  gtk_box_append(GTK_BOX(host), pair);
+
+  if (!json_object_get_null_member(s, "government")) {
+    JsonObject *gov = json_object_get_object_member(s, "government");
+    GtkWidget *c = card(6);
+    gtk_box_append(GTK_BOX(c), label(str(gov, "title"), "title-4"));
+    gtk_box_append(GTK_BOX(c), label(str(gov, "text"), NULL));
+    JsonArray *posts = arr(gov, "posts");
+    for (guint i = 0; i < json_array_get_length(posts); i++) {
+      JsonObject *x = at(posts, i);
+      GtkWidget *line = row();
+      gtk_box_append(GTK_BOX(line), swatch(app, str(x, "color")));
+      gtk_box_append(GTK_BOX(line), label(str(x, "name"), NULL));
+      gtk_box_append(GTK_BOX(line), label(str(x, "posts"), "heading"));
+      gtk_box_append(GTK_BOX(c), line);
+    }
+    if (*str(gov, "talks")) {
+      GtkWidget *b = page_link(app, str(gov, "talks"), "talks");
+      gtk_widget_set_halign(b, GTK_ALIGN_START);
+      gtk_box_append(GTK_BOX(c), b);
+    }
+    gtk_box_append(GTK_BOX(host), c);
+  }
+  if (!json_object_get_null_member(s, "coalition")) {
+    JsonObject *co = json_object_get_object_member(s, "coalition");
+    GtkWidget *c = card(8), *chips = gtk_flow_box_new();
+    gtk_box_append(GTK_BOX(c), label(str(co, "title"), "title-4"));
+    gtk_widget_set_tooltip_text(c, str(co, "note"));
+    gtk_flow_box_set_selection_mode(GTK_FLOW_BOX(chips), GTK_SELECTION_NONE);
+    gtk_flow_box_set_max_children_per_line(GTK_FLOW_BOX(chips), 20);
+    gtk_widget_set_halign(chips, GTK_ALIGN_START);
+    JsonArray *cs = arr(co, "chips");
+    gtk_flow_box_set_min_children_per_line(GTK_FLOW_BOX(chips), MIN(json_array_get_length(cs), 6));
+    for (guint i = 0; i < json_array_get_length(cs); i++) {
+      JsonObject *x = at(cs, i);
+      GtkWidget *b = gtk_toggle_button_new(), *line = row();
+      gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(b), json_object_get_boolean_member(x, "on"));
+      gtk_box_append(GTK_BOX(line), swatch(app, str(x, "color")));
+      gtk_box_append(GTK_BOX(line), gtk_label_new(str(x, "short")));
+      gtk_box_append(GTK_BOX(line), figure(str(x, "seats")));
+      gtk_button_set_child(GTK_BUTTON(b), line);
+      char *json = g_strdup_printf("{\"toggle\":\"%s\"}", str(x, "id")); /* ids are letters and digits */
+      gtk_flow_box_append(GTK_FLOW_BOX(chips), co_button(app, b, json));
+    }
+    gtk_box_append(GTK_BOX(c), chips);
+    gtk_box_append(GTK_BOX(c), bar_of(co, "bar", num(s, "total"), num(s, "majority"), NULL, str(co, "verdict")));
+    gtk_box_append(GTK_BOX(c), label(str(co, "verdict"), NULL));
+    if (*str(co, "spread")) gtk_box_append(GTK_BOX(c), label(str(co, "spread"), "dim-label"));
+    if (*str(co, "clear")) {
+      GtkWidget *b = gtk_button_new_with_label(str(co, "clear"));
+      gtk_widget_set_halign(b, GTK_ALIGN_START);
+      gtk_box_append(GTK_BOX(c), co_button(app, b, g_strdup("{\"pick\":[]}")));
+    }
+    JsonArray *suggest = arr(co, "suggest");
+    if (json_array_get_length(suggest)) gtk_box_append(GTK_BOX(c), label(str(co, "suggestTitle"), "heading"));
+    for (guint i = 0; i < json_array_get_length(suggest); i++) {
+      JsonObject *x = at(suggest, i);
+      JsonObject *pick = json_object_new();
+      json_object_set_array_member(pick, "pick", json_array_ref(arr(x, "ids")));
+      JsonNode *n = json_node_init_object(json_node_alloc(), pick);
+      GtkWidget *b = gtk_button_new_with_label(str(x, "label"));
+      gtk_widget_set_halign(b, GTK_ALIGN_START);
+      gtk_widget_add_css_class(b, "flat");
+      gtk_box_append(GTK_BOX(c), co_button(app, b, json_to_string(n, FALSE)));
+      json_node_unref(n);
+      json_object_unref(pick);
+    }
+    gtk_box_append(GTK_BOX(host), c);
+  }
+
+  JsonObject *canvass = json_object_get_object_member(s, "canvass");
+  GtkWidget *cg = table();
+  head = arr(canvass, "head"), rows = arr(canvass, "rows");
+  guint cols = json_array_get_length(head);
+  for (guint i = 0; i < cols; i++) grid_cell(cg, json_array_get_string_element(head, i), i, 0, "dim-label");
+  /* (a world of places would be thousands of widgets: the first few hundred) */
+  for (guint i = 0; app->canvass_open && i < json_array_get_length(rows) && i < 300; i++) {
+    JsonObject *x = at(rows, i);
+    JsonArray *cells = arr(x, "cells");
+    GtkWidget *b = place_button(app, str(x, "place"), cut(json_array_get_string_element(cells, 0)));
+    gtk_grid_attach(GTK_GRID(cg), b, 0, i + 1, 1, 1);
+    for (guint c = 1; c < json_array_get_length(cells); c++) grid_cell(cg, json_array_get_string_element(cells, c), c, i + 1, NULL);
+  }
+  GtkWidget *folded = fold(str(canvass, "title"), cg, &app->canvass_open);
+  g_signal_connect_swapped(gtk_widget_get_first_child(folded), "notify::expanded", G_CALLBACK(changed), app);
+  gtk_box_append(GTK_BOX(host), folded);
+
+  GtkWidget *tools = row();
+  gtk_box_append(GTK_BOX(tools), page_link(app, tr(app, "ib.button"), "infobox"));
+  gtk_box_append(GTK_BOX(tools), page_link(app, tr(app, "bd.button"), "borders"));
+  gtk_box_append(GTK_BOX(host), tools);
+
+  JsonObject *model = json_object_get_object_member(s, "model");
+  JsonArray *ps = arr(model, "paragraphs");
+  GtkWidget *notes = column(10);
+  for (guint i = 0; i < json_array_get_length(ps); i++) {
+    JsonObject *x = at(ps, i);
+    char *text = g_strdup_printf("%s %s", str(x, "head"), str(x, "text"));
+    gtk_box_append(GTK_BOX(notes), label(text, NULL));
+    g_free(text);
+  }
+  gtk_box_append(GTK_BOX(host), fold(str(model, "title"), notes, &app->model_open));
 }
 
 static void fill_results(App *app) {
-  empty(app->results);
-  JsonNode *root = engine_json(app->ea, "results", NULL);
-  if (!root) return;
-  JsonObject *r = json_node_get_object(root);
-  JsonArray *parties = arr(r, "parties"), *closest = arr(r, "closest");
+  if (!app->results || !app->screen) return;
+  JsonObject *r = json_node_get_object(app->results), *s = json_node_get_object(app->screen);
   gtk_label_set_text(GTK_LABEL(app->headline), str(r, "headline"));
   gtk_label_set_text(GTK_LABEL(app->sub), str(r, "sub"));
-  if (app->open) fill_place(app, parties);
-  if (!app->open) {
-    for (guint j = 0; j < json_array_get_length(parties); j++) {
-      JsonObject *p = at(parties, j);
-      if (!json_object_get_boolean_member(p, "onBallot") || (num(p, "seats") == 0 && num(p, "vote") < 0.5)) continue;
-      GtkWidget *line = row();
-      char *seats = engine_format(app->ea, "num", num(p, "seats"), 0), *vote = engine_format(app->ea, "pct", num(p, "vote"), 1);
-      GtkWidget *n = figure(seats);
-      gtk_widget_add_css_class(n, "title-3");
-      gtk_box_append(GTK_BOX(line), swatch(app, str(p, "color")));
-      gtk_box_append(GTK_BOX(line), cut(str(p, "name")));
-      gtk_box_append(GTK_BOX(line), figure(vote));
-      gtk_box_append(GTK_BOX(line), n);
-      gtk_box_append(GTK_BOX(app->results), line);
-      g_free(seats);
-      g_free(vote);
-    }
-    gtk_box_append(GTK_BOX(app->results), label(tr(app, "sp.closest"), "heading"));
-    for (guint i = 0; i < json_array_get_length(closest) && i < 8; i++) {
-      JsonObject *c = at(closest, i);
-      const char *d = str(c, "label");
-      JsonObject *w = at(parties, (guint)num(c, "winner"));
-      GtkWidget *line = row();
-      char *name = *d ? g_strdup_printf("%s · %s", str(c, "name"), d) : g_strdup(str(c, "name"));
-      char *m = engine_format(app->ea, "pct", num(c, "margin") * 100, 1);
-      char *lead = g_strdup_printf("%s +%s", str(w, "short"), m);
-      gtk_box_append(GTK_BOX(line), swatch(app, str(w, "color")));
-      gtk_box_append(GTK_BOX(line), cut(name));
-      gtk_box_append(GTK_BOX(line), figure(lead));
-      gtk_box_append(GTK_BOX(app->results), place_button(app, str(c, "place"), line));
-      g_free(name);
-      g_free(m);
-      g_free(lead);
-    }
+  empty(app->seatbar);
+  gtk_box_append(GTK_BOX(app->seatbar), bar_of(s, "bar", num(s, "total"), num(s, "majority"), str(s, "majorityText"), str(r, "headline")));
+  empty(app->buttons);
+  GtkWidget *sim = page_link(app, tr(app, "sim.button"), "simulate");
+  gtk_box_append(GTK_BOX(app->buttons), sim);
+  if (!strcmp(str(r, "chamberId"), "president")) {
+    gtk_box_append(GTK_BOX(app->buttons), page_link(app, tr(app, "tk.q"), "tickets"));
+    gtk_box_append(GTK_BOX(app->buttons), page_link(app, tr(app, "nb.show"), "night"));
   }
-  json_node_unref(root);
+  empty(app->aside);
+  if (!app->open || !fill_place(app)) fill_closest(app, s);
+  fill_lower(app, s);
 }
 
+/* Neo: a tile a party across the top */
+static void fill_tiles(App *app) {
+  empty(app->tiles);
+  if (app->layout != LAY_NEO || !app->results) return;
+  JsonArray *parties = arr(json_node_get_object(app->results), "parties");
+  int n = 0;
+  for (guint j = 0; j < json_array_get_length(parties) && n < 8; j++) {
+    JsonObject *p = at(parties, j);
+    if (!json_object_get_boolean_member(p, "onBallot") || num(p, "seats") == 0) continue;
+    GtkWidget *tile = card(2), *name = row();
+    gtk_widget_set_hexpand(tile, TRUE);
+    char *seats = engine_format(app->ea, "num", num(p, "seats"), 0), *vote = engine_format(app->ea, "pct", num(p, "vote"), 1);
+    gtk_box_append(GTK_BOX(name), swatch(app, str(p, "color")));
+    gtk_box_append(GTK_BOX(name), cut(str(p, "short")));
+    gtk_box_append(GTK_BOX(name), figure(vote));
+    gtk_box_append(GTK_BOX(tile), name);
+    gtk_box_append(GTK_BOX(tile), label(seats, "title-1"));
+    gtk_box_append(GTK_BOX(app->tiles), tile);
+    g_free(seats);
+    g_free(vote);
+    n++;
+  }
+}
+/* ── roads, cities and towns over the county map ── */
+static void draw_overlay(App *app, cairo_t *cr) {
+  if (!app->overlay || !JSON_NODE_HOLDS_OBJECT(app->overlay) || app->paint) return;
+  JsonObject *o = json_node_get_object(app->overlay);
+  if (app->roads) {
+    JsonArray *classes = arr(o, "roads");
+    for (guint k = 0; k < json_array_get_length(classes) && (k < 2 || app->zoom > 3); k++) {
+      JsonArray *lines = json_array_get_array_element(classes, k);
+      for (guint i = 0; i < json_array_get_length(lines); i++) {
+        JsonArray *p = json_array_get_array_element(lines, i);
+        guint n = json_array_get_length(p);
+        cairo_move_to(cr, element(p, 0) * app->scale + app->ox, element(p, 1) * app->scale + app->oy);
+        for (guint j = 2; j + 1 < n; j += 2) cairo_line_to(cr, element(p, j) * app->scale + app->ox, element(p, j + 1) * app->scale + app->oy);
+      }
+      cairo_set_source_rgba(cr, 0.1, 0.1, 0.1, k ? 0.3 : 0.5);
+      cairo_set_line_width(cr, k ? 0.7 : 1.1);
+      cairo_stroke(cr);
+    }
+  }
+  cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+  cairo_set_font_size(cr, 10);
+  for (int towns = 0; towns < 2; towns++) {
+    if (!(towns ? app->towns : app->cities)) continue;
+    JsonArray *marks = arr(o, towns ? "towns" : "cities");
+    for (guint i = 0; i < json_array_get_length(marks); i++) {
+      JsonObject *m = at(marks, i);
+      int tier = (int)num(m, "tier");
+      /* the bigger first; the rest as the map is zoomed */
+      if (towns ? app->zoom < 4 || (app->zoom < 8 && num(m, "rank") > 2) : tier > (app->zoom < 2 ? 0 : app->zoom < 4 ? 1 : 2)) continue;
+      double x = num(m, "x") * app->scale + app->ox, y = num(m, "y") * app->scale + app->oy;
+      cairo_new_sub_path(cr);
+      cairo_arc(cr, x, y, towns ? 1.5 : 2.5, 0, 2 * G_PI);
+      cairo_set_source_rgb(cr, 0.07, 0.07, 0.07);
+      cairo_fill(cr);
+      cairo_move_to(cr, x + 5, y + 3);
+      cairo_text_path(cr, str(m, "name"));
+      cairo_set_source_rgba(cr, 1, 1, 1, 0.85);
+      cairo_set_line_width(cr, 3);
+      cairo_stroke_preserve(cr);
+      cairo_set_source_rgb(cr, 0.07, 0.07, 0.07);
+      cairo_fill(cr);
+    }
+  }
+}
 /* ── the map ── */
 static void trace(cairo_t *cr, const Ring *r) {
   cairo_move_to(cr, r->xy[0], r->xy[1]);
@@ -453,6 +1044,7 @@ static void draw_map(GtkDrawingArea *area, cairo_t *cr, int width, int height, g
   for (guint i = 0; i < m->lines->len; i++) trace(cr, &g_array_index(m->lines, Ring, i));
   cairo_stroke(cr);
   cairo_restore(cr);
+  draw_overlay(app, cr);
   cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
   cairo_set_font_size(cr, 11);
   for (guint i = 0; i < m->labels->len; i++) {
@@ -539,14 +1131,6 @@ static void on_click(GtkGestureClick *g, int n, double x, double y, App *app) {
   app->open = g_strdup(place);
   changed(app);
 }
-
-/* ── the other screens ── */
-static void slot_free(gpointer p) {
-  Slot *s = p;
-  g_free(s->json);
-  g_free(s);
-}
-static void open_page(App *app, const char *id);
 
 /* a control's action, with its value if it has one; takes the value */
 static void page_send(App *app, JsonObject *item, JsonNode *value) {
@@ -758,6 +1342,10 @@ static void clear_items(App *app) {
   g_ptr_array_set_size(app->slots, 0);
 }
 
+/* ── the screens: a dialog, or the sidebar's place when they work on the map ── */
+static gboolean beside(const char *page) {
+  return page && (g_str_has_prefix(page, "borders") || g_str_has_prefix(page, "night") || g_str_has_prefix(page, "simulate"));
+}
 static gboolean on_tick(gpointer p) {
   App *app = p;
   JsonNode *out = engine_page_do(app->ea, "ui.tick", NULL);
@@ -773,26 +1361,60 @@ static void set_tick(App *app, guint ms) {
 }
 /* the open page's controls; the engine shows its result (the night's count, Simulate's average) as a side effect */
 static void fill_page(App *app) {
-  char *text = engine_call(app->ea, "page", app->page ? app->page : "", NULL);
+  gboolean panelled = app->page && strcmp(app->page, "settings");
+  char *text = engine_call(app->ea, "page", panelled ? app->page : "", NULL);
   JsonNode *root = *text ? json_from_string(text, NULL) : NULL;
   g_free(text);
   app->paint = FALSE;
-  if (app->page && root && JSON_NODE_HOLDS_OBJECT(root)) {
+  if (panelled && root && JSON_NODE_HOLDS_OBJECT(root)) {
     JsonObject *o = json_node_get_object(root);
     gtk_label_set_text(GTK_LABEL(app->panel_title), str(o, "title"));
     g_free(app->back);
     app->back = g_strdup(str(o, "back"));
     gtk_button_set_label(GTK_BUTTON(app->panel_back), tr(app, *app->back ? "menu.back" : "ib.close"));
+    /* a dialog has its own close button */
+    gtk_widget_set_visible(app->panel_back, *app->back || beside(app->page));
+    if (app->dialog) adw_dialog_set_title(app->dialog, str(o, "title"));
     app->paint = json_object_has_member(o, "paint");
     set_tick(app, json_object_has_member(o, "tick") ? (guint)num(o, "tick") : 0);
     sync_items(app, arr(o, "items"));
   } else {
     set_tick(app, 0);
   }
-  gtk_widget_set_visible(app->zooms, app->paint);
   if (root) json_node_unref(root);
 }
-
+static void on_dialog_closed(AdwDialog *d, App *app) {
+  if (app->dialog != d) return;
+  app->dialog = NULL;
+  open_page(app, NULL);
+}
+static void close_dialog(App *app) {
+  AdwDialog *d = app->dialog;
+  if (!d) return;
+  app->dialog = NULL;
+  adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(adw_dialog_get_child(d)), NULL);
+  adw_dialog_force_close(d);
+}
+/* puts the panel where the open page belongs */
+static void house_panel(App *app) {
+  gboolean dialog = app->page && strcmp(app->page, "settings") && !beside(app->page);
+  GtkWidget *parent = gtk_widget_get_parent(app->panel);
+  if (dialog && !app->dialog) {
+    if (parent) gtk_box_remove(GTK_BOX(parent), app->panel);
+    GtkWidget *view = adw_toolbar_view_new();
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), adw_header_bar_new());
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), app->panel);
+    app->dialog = adw_dialog_new();
+    adw_dialog_set_child(app->dialog, view);
+    adw_dialog_set_content_width(app->dialog, 520);
+    adw_dialog_set_content_height(app->dialog, 620);
+    g_signal_connect(app->dialog, "closed", G_CALLBACK(on_dialog_closed), app);
+    adw_dialog_present(app->dialog, GTK_WIDGET(app->window));
+  } else if (!dialog) {
+    close_dialog(app);
+  }
+  gtk_widget_set_visible(app->panel_title, !dialog);
+}
 static void open_page(App *app, const char *id) {
   char *now = id && *id ? g_strdup(id) : NULL;
   g_free(app->page);
@@ -800,63 +1422,17 @@ static void open_page(App *app, const char *id) {
   clear_items(app);
   app->zoom = 1, app->panx = app->pany = 0;
   set_tick(app, 0);
+  if (now && !strcmp(now, "settings")) show_view(app, "prefs");
+  else if (now) show_view(app, "editor");
+  house_panel(app);
   arrange(app);
   changed(app);
 }
 static void on_back(GtkButton *b, App *app) { open_page(app, app->back); }
-static void on_menu_pick(GtkButton *b, App *app) {
-  gtk_menu_button_popdown(GTK_MENU_BUTTON(app->menu));
-  open_page(app, g_object_get_data(G_OBJECT(b), "page"));
-}
-/* the screens there are now (tickets and the night need the presidency) */
-static void fill_menu(App *app) {
-  GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-  JsonNode *root = engine_json(app->ea, "menu", NULL);
-  JsonArray *entries = root && JSON_NODE_HOLDS_ARRAY(root) ? json_node_get_array(root) : NULL;
-  for (guint i = 0; entries && i < json_array_get_length(entries); i++) {
-    GtkWidget *b = gtk_button_new_with_label(str(at(entries, i), "label"));
-    gtk_widget_add_css_class(b, "flat");
-    g_object_set_data_full(G_OBJECT(b), "page", g_strdup(str(at(entries, i), "id")), g_free);
-    g_signal_connect(b, "clicked", G_CALLBACK(on_menu_pick), app);
-    gtk_box_append(GTK_BOX(box), b);
-  }
-  GtkWidget *pop = gtk_popover_new();
-  gtk_popover_set_child(GTK_POPOVER(pop), box);
-  gtk_menu_button_set_popover(GTK_MENU_BUTTON(app->menu), pop);
-  if (root) json_node_unref(root);
-}
 
-/* Neo: a tile a party across the top */
-static void fill_tiles(App *app) {
-  empty(app->tiles);
-  if (app->layout != LAY_NEO) return;
-  JsonNode *root = engine_json(app->ea, "results", NULL);
-  if (!root) return;
-  JsonArray *parties = arr(json_node_get_object(root), "parties");
-  int n = 0;
-  for (guint j = 0; j < json_array_get_length(parties) && n < 8; j++) {
-    JsonObject *p = at(parties, j);
-    if (!json_object_get_boolean_member(p, "onBallot") || num(p, "seats") == 0) continue;
-    GtkWidget *tile = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2), *name = row();
-    gtk_widget_add_css_class(tile, "card");
-    gtk_widget_add_css_class(tile, "tile");
-    gtk_widget_set_hexpand(tile, TRUE);
-    char *seats = engine_format(app->ea, "num", num(p, "seats"), 0), *vote = engine_format(app->ea, "pct", num(p, "vote"), 1);
-    gtk_box_append(GTK_BOX(name), swatch(app, str(p, "color")));
-    gtk_box_append(GTK_BOX(name), cut(str(p, "short")));
-    gtk_box_append(GTK_BOX(name), figure(vote));
-    gtk_box_append(GTK_BOX(tile), name);
-    gtk_box_append(GTK_BOX(tile), label(seats, "huge"));
-    gtk_box_append(GTK_BOX(app->tiles), tile);
-    g_free(seats);
-    g_free(vote);
-    n++;
-  }
-  json_node_unref(root);
-}
 /* Command: what's been typed and answered, over the prompt */
 static void fill_log(App *app) {
-  if (app->layout != LAY_COMMAND) return;
+  if (app->layout != LAY_COMMAND || app->page) return;
   JsonNode *root = engine_json(app->ea, "page", "command");
   if (root && JSON_NODE_HOLDS_OBJECT(root)) {
     JsonArray *items = arr(json_node_get_object(root), "items");
@@ -887,207 +1463,559 @@ static void on_command(GtkEntry *e, App *app) {
   json_object_unref(item);
 }
 
-/* the map alone, after a stroke of the brush */
-static void remap(App *app) {
-  map_free(app->map);
-  app->map = app->paint ? map_borders(app->cache) : map_build(app->cache);
-  gtk_widget_set_visible(app->drawing, app->map->shapes->len > 0);
-  gtk_widget_queue_draw(app->drawing);
-}
-
-static void refresh(App *app) {
-  if (read_prefs(app)) {
-    if (kept) g_hash_table_remove_all(kept);
-    for (int i = 0; i < nameds; i++) name_one(app, i);
-    arrange(app);
-  }
-  GtkWidget *stack = g_object_get_data(G_OBJECT(app->settings), "stack");
-  if (stack) g_object_set_data(G_OBJECT(app->settings), "tab", GINT_TO_POINTER(atoi(gtk_stack_get_visible_child_name(GTK_STACK(stack)))));
-  if (app->page) {
-    fill_page(app);
-  } else {
-    fill_page(app); /* closes whatever was open */
-    fill_log(app);
-  }
-  remap(app);
-  gtk_widget_set_visible(app->headline, !app->paint);
-  gtk_widget_set_visible(app->sub, !app->paint);
-  if (!app->page) {
-    fill_settings(app);
-    fill_tiles(app);
-  }
-  fill_results(app);
-  fill_menu(app);
-  JsonNode *state = engine_json(app->ea, "state", NULL);
-  if (state) {
-    gtk_widget_set_sensitive(app->undo, json_object_get_boolean_member(json_node_get_object(state), "canUndo"));
-    json_node_unref(state);
-  }
-}
-
-/* ── layouts ── */
-static GtkWidget *scrolled(GtkWidget *child, int width, int height) {
-  GtkWidget *s = gtk_scrolled_window_new();
-  gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(s), child);
-  if (width) gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(s), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  if (height) gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(s), GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER);
-  gtk_widget_set_size_request(s, width ? width : -1, height ? height : -1);
-  if (height) gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(s), TRUE);
-  return s;
-}
-/* the settings, map and results outlive the arrangement holding them */
-static void unparent(GtkWidget *w) {
-  GtkWidget *p = gtk_widget_get_parent(w);
-  if (!p) return;
-  if (GTK_IS_VIEWPORT(p)) gtk_viewport_set_child(GTK_VIEWPORT(p), NULL);
-  else gtk_box_remove(GTK_BOX(p), w);
-}
-
-static void arrange(App *app) {
-  GtkWidget *middle = gtk_widget_get_parent(app->drawing) ? gtk_widget_get_parent(app->drawing) : NULL;
-  if (middle) {
-    gtk_box_remove(GTK_BOX(middle), app->headline);
-    gtk_box_remove(GTK_BOX(middle), app->sub);
-    gtk_box_remove(GTK_BOX(middle), app->drawing);
-  }
-  unparent(app->settings);
-  unparent(app->results);
-  unparent(app->panel);
-  unparent(app->tiles);
-  GtkWidget *prompt = g_object_get_data(G_OBJECT(app->body), "prompt");
-  if (prompt) unparent(prompt);
-  empty(app->body);
-
-  gtk_orientable_set_orientation(GTK_ORIENTABLE(app->settings), app->layout == LAY_CLASSIC ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL);
-  gtk_box_set_spacing(GTK_BOX(app->settings), app->layout == LAY_RIBBON ? 8 : 16);
-  middle = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-  gtk_widget_set_hexpand(middle, TRUE);
-  gtk_widget_set_vexpand(middle, TRUE);
-  gtk_box_append(GTK_BOX(middle), app->headline);
-  gtk_box_append(GTK_BOX(middle), app->sub);
-  gtk_box_append(GTK_BOX(middle), app->drawing);
-
-  GtkWidget *across = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
-  gtk_widget_set_vexpand(across, TRUE);
-  if (app->page) { /* a screen of its own: its controls beside the map */
-    gtk_box_append(GTK_BOX(across), app->panel);
-    gtk_box_append(GTK_BOX(across), middle);
-    gtk_box_append(GTK_BOX(app->body), across);
-    return;
-  }
-  switch (app->layout) {
-  case LAY_NEO: /* the parties across the top, then settings, map and the closest races */
-    gtk_box_append(GTK_BOX(app->body), app->tiles);
-    gtk_box_append(GTK_BOX(across), scrolled(app->settings, 270, 0));
-    gtk_box_append(GTK_BOX(across), middle);
-    gtk_box_append(GTK_BOX(across), scrolled(app->results, 300, 0));
-    break;
-  case LAY_COMMAND: /* map and results over the command line */
-    gtk_box_append(GTK_BOX(across), middle);
-    gtk_box_append(GTK_BOX(across), scrolled(app->results, 330, 0));
-    break;
-  case LAY_MAC: /* settings, map, results */
-    gtk_box_append(GTK_BOX(across), scrolled(app->settings, 270, 0));
-    gtk_box_append(GTK_BOX(across), middle);
-    gtk_box_append(GTK_BOX(across), scrolled(app->results, 330, 0));
-    break;
-  case LAY_BALLOT: /* map with the results under it, the ballot at the right */
-  {
-    GtkWidget *left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-    gtk_widget_set_hexpand(left, TRUE);
-    gtk_box_append(GTK_BOX(left), middle);
-    GtkWidget *under = scrolled(app->results, 0, 0);
-    gtk_widget_set_size_request(under, -1, 260);
-    gtk_box_append(GTK_BOX(left), under);
-    gtk_box_append(GTK_BOX(across), left);
-    gtk_box_append(GTK_BOX(across), scrolled(app->settings, 320, 0));
-    break;
-  }
-  default: /* Ribbon and Classic: the settings across the top */
-  {
-    GtkWidget *top = scrolled(app->settings, 0, 0);
-    gtk_widget_set_vexpand(top, FALSE);
-    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(top), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
-    gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(top), TRUE);
-    gtk_scrolled_window_set_max_content_height(GTK_SCROLLED_WINDOW(top), 230);
-    gtk_box_append(GTK_BOX(app->body), top);
-    gtk_box_append(GTK_BOX(app->body), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
-    gtk_box_append(GTK_BOX(across), middle);
-    gtk_box_append(GTK_BOX(across), scrolled(app->results, 330, 0));
-  }
-  }
-  gtk_box_append(GTK_BOX(app->body), across);
-  if (app->layout == LAY_COMMAND) gtk_box_append(GTK_BOX(app->body), prompt);
-}
-
-/* ── the window ── */
-static void act_again(GtkButton *b, App *app) { engine_act(app->ea, "mac.resimulate", NULL); changed(app); }
-static void act_undo(GtkButton *b, App *app) { engine_act(app->ea, "undo", NULL); changed(app); }
-static void act_reset(GtkButton *b, App *app) { engine_act(app->ea, "reset", NULL); changed(app); }
-static void act_copy(GtkButton *b, App *app) {
+/* ── the menu, and what it does ── */
+static void act_again(App *app) { engine_act(app->ea, "resimulate", NULL); changed(app); }
+static void act_undo(App *app) { engine_act(app->ea, "undo", NULL); changed(app); }
+static void act_reset(App *app) { engine_act(app->ea, "reset", NULL); changed(app); }
+static void act_copy(App *app) {
   char *code = engine_call(app->ea, "shareCode", NULL);
-  gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(b)), code);
+  gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(app->window)), code);
   g_free(code);
+}
+static void complain(App *app, const char *what) {
+  AdwDialog *d = adw_alert_dialog_new(what, NULL);
+  adw_alert_dialog_add_response(ADW_ALERT_DIALOG(d), "close", tr(app, "ib.close"));
+  adw_dialog_present(d, GTK_WIDGET(app->window));
 }
 static void pasted(GObject *clip, GAsyncResult *res, gpointer p) {
   App *app = p;
   char *code = gdk_clipboard_read_text_finish(GDK_CLIPBOARD(clip), res, NULL);
   if (!code) return;
   char *ok = engine_call(app->ea, "loadCode", code, NULL);
-  if (strcmp(ok, "true")) {
-    GtkAlertDialog *d = gtk_alert_dialog_new("%s", tr(app, "mac.badCode"));
-    gtk_alert_dialog_show(d, app->window);
-    g_object_unref(d);
-  }
+  if (strcmp(ok, "true")) complain(app, tr(app, "mac.badCode"));
+  else show_view(app, "editor");
   changed(app);
   g_free(ok);
   g_free(code);
 }
-static void act_paste(GtkButton *b, App *app) { gdk_clipboard_read_text_async(gtk_widget_get_clipboard(GTK_WIDGET(b)), NULL, pasted, app); }
-
-static GtkWidget *command(App *app, const char *key, GCallback f) {
-  GtkWidget *b = gtk_button_new();
-  name_by(app, b, key, NAMED_LABEL);
-  g_signal_connect(b, "clicked", f, app);
+static void act_paste(App *app) { gdk_clipboard_read_text_async(gtk_widget_get_clipboard(GTK_WIDGET(app->window)), NULL, pasted, app); }
+static void on_menu_pick(GtkButton *b, App *app) {
+  gtk_menu_button_popdown(GTK_MENU_BUTTON(app->menu));
+  const char *page = g_object_get_data(G_OBJECT(b), "page");
+  void (*what)(App *) = (void (*)(App *))g_object_get_data(G_OBJECT(b), "what");
+  if (what) what(app);
+  else open_page(app, page);
+}
+static GtkWidget *menu_entry(App *app, GtkWidget *box, const char *text, const char *page, void (*what)(App *)) {
+  GtkWidget *b = gtk_button_new(), *l = gtk_label_new(text);
+  gtk_label_set_xalign(GTK_LABEL(l), 0);
+  gtk_button_set_child(GTK_BUTTON(b), l);
+  gtk_widget_add_css_class(b, "flat");
+  g_object_set_data_full(G_OBJECT(b), "page", g_strdup(page), g_free);
+  g_object_set_data(G_OBJECT(b), "what", (gpointer)what);
+  g_signal_connect(b, "clicked", G_CALLBACK(on_menu_pick), app);
+  gtk_box_append(GTK_BOX(box), b);
   return b;
+}
+static void to_start(App *app) {
+  open_page(app, NULL);
+  show_view(app, "start");
+}
+/* the screens there are now (tickets and the night need the presidency), and the rest of the commands */
+static void fill_menu(App *app) {
+  if (!app->menu) return;
+  GtkWidget *box = column(2);
+  const char *view = adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack));
+  app->undo = NULL;
+  if (!strcmp(view, "editor")) {
+    JsonNode *root = engine_json(app->ea, "menu", NULL);
+    JsonArray *entries = root && JSON_NODE_HOLDS_ARRAY(root) ? json_node_get_array(root) : NULL;
+    for (guint i = 0; entries && i < json_array_get_length(entries); i++)
+      if (strcmp(str(at(entries, i), "id"), "settings")) menu_entry(app, box, str(at(entries, i), "label"), str(at(entries, i), "id"), NULL);
+    if (root) json_node_unref(root);
+    gtk_box_append(GTK_BOX(box), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
+    menu_entry(app, box, tr(app, "menu.choose"), "", to_start);
+    app->undo = menu_entry(app, box, tr(app, "foot.undo"), "", act_undo);
+    menu_entry(app, box, tr(app, "tty.reset"), "", act_reset);
+    menu_entry(app, box, tr(app, "mac.copyCode"), "", act_copy);
+  } else {
+    menu_entry(app, box, tr(app, "prefs.title"), "settings", NULL);
+  }
+  menu_entry(app, box, tr(app, "mac.pasteCode"), "", act_paste);
+  if (app->undo) {
+    JsonNode *state = engine_json(app->ea, "state", NULL);
+    if (state) {
+      gtk_widget_set_sensitive(app->undo, json_object_get_boolean_member(json_node_get_object(state), "canUndo"));
+      json_node_unref(state);
+    }
+  }
+  GtkWidget *pop = gtk_popover_new();
+  gtk_popover_set_child(GTK_POPOVER(pop), box);
+  gtk_menu_button_set_popover(GTK_MENU_BUTTON(app->menu), pop);
+}
+
+/* ── the header bar ── */
+static GtkWidget *tool(App *app, const char *icon, const char *text, GtkWidget *b) {
+  AdwButtonContent *c = ADW_BUTTON_CONTENT(adw_button_content_new());
+  adw_button_content_set_icon_name(c, icon);
+  adw_button_content_set_label(c, text);
+  gtk_button_set_child(GTK_BUTTON(b), GTK_WIDGET(c));
+  gtk_widget_add_css_class(b, "flat");
+  adw_header_bar_pack_start(app->bar, b);
+  return app->headed[app->nheaded++] = b;
+}
+static void on_hide(GtkToggleButton *b, App *app) {
+  app->hidden = gtk_toggle_button_get_active(b);
+  adw_button_content_set_label(ADW_BUTTON_CONTENT(gtk_button_get_child(GTK_BUTTON(b))), tr(app, app->hidden ? "view.show" : "view.hide"));
+  arrange(app);
+}
+static void on_again(GtkButton *b, App *app) { act_again(app); }
+static void on_setup(GtkButton *b, App *app) { open_page(app, "setup:0"); }
+static void on_prefs(GtkButton *b, App *app) { open_page(app, "settings"); }
+static void on_prefs_back(GtkButton *b, App *app) {
+  open_page(app, NULL);
+  show_view(app, g_object_get_data(G_OBJECT(app->stack), "from"));
+}
+static void fill_header(App *app) {
+  for (int i = 0; i < app->nheaded; i++) adw_header_bar_remove(app->bar, app->headed[i]);
+  app->nheaded = 0;
+  app->menu = app->hide = NULL;
+  const char *view = adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack));
+  if (!strcmp(view, "editor")) {
+    app->hide = gtk_toggle_button_new();
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(app->hide), app->hidden);
+    tool(app, "sidebar-show-symbolic", tr(app, app->hidden ? "view.show" : "view.hide"), app->hide);
+    g_signal_connect(app->hide, "toggled", G_CALLBACK(on_hide), app);
+    g_signal_connect(tool(app, "view-refresh-symbolic", tr(app, "mac.resimulate"), gtk_button_new()), "clicked", G_CALLBACK(on_again), app);
+    g_signal_connect(tool(app, "emblem-system-symbolic", tr(app, "wiz.open"), gtk_button_new()), "clicked", G_CALLBACK(on_setup), app);
+    g_signal_connect(tool(app, "preferences-other-symbolic", tr(app, "prefs.title"), gtk_button_new()), "clicked", G_CALLBACK(on_prefs), app);
+  }
+  if (!strcmp(view, "prefs")) {
+    g_signal_connect(tool(app, "go-previous-symbolic", tr(app, "menu.back"), gtk_button_new()), "clicked", G_CALLBACK(on_prefs_back), app);
+  } else {
+    app->menu = gtk_menu_button_new();
+    gtk_menu_button_set_icon_name(GTK_MENU_BUTTON(app->menu), "open-menu-symbolic");
+    gtk_menu_button_set_primary(GTK_MENU_BUTTON(app->menu), TRUE);
+    spoken(app->menu, tr(app, "menu.title"));
+    adw_header_bar_pack_end(app->bar, app->menu);
+    app->headed[app->nheaded++] = app->menu;
+  }
+  GtkWidget *title = row();
+  if (!strcmp(view, "prefs")) gtk_box_append(GTK_BOX(title), label(tr(app, "prefs.title"), "heading"));
+  else {
+    if (gtk_icon_theme_has_icon(gtk_icon_theme_get_for_display(gdk_display_get_default()), "electoral-abomination"))
+      gtk_box_append(GTK_BOX(title), gtk_image_new_from_icon_name("electoral-abomination"));
+    gtk_box_append(GTK_BOX(title), label("Electoral Abomination", "heading"));
+  }
+  adw_header_bar_set_title_widget(app->bar, title);
+  fill_menu(app);
+}
+static void show_view(App *app, const char *name) {
+  const char *now = adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack));
+  if (!strcmp(now, name)) return;
+  if (strcmp(now, "prefs")) g_object_set_data_full(G_OBJECT(app->stack), "from", g_strdup(now), g_free);
+  adw_view_stack_set_visible_child_name(ADW_VIEW_STACK(app->stack), name);
+  fill_header(app);
+}
+
+/* ── Preferences: a page of its own, from the engine's controls ── */
+static void on_pref(AdwComboRow *r, GParamSpec *p, App *app) {
+  char **values = g_object_get_data(G_OBJECT(r), "values");
+  guint i = adw_combo_row_get_selected(r);
+  if (i == GTK_INVALID_LIST_POSITION) return;
+  JsonNode *out = engine_page_act(app->ea, item_of(GTK_WIDGET(r)), json_node_init_string(json_node_alloc(), values[i]));
+  if (out) json_node_unref(out);
+  changed(app);
+}
+static void fill_prefs(App *app) {
+  GtkWidget *page = adw_preferences_page_new();
+  AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+  JsonNode *root = engine_json(app->ea, "page", "settings");
+  JsonArray *items = root && JSON_NODE_HOLDS_OBJECT(root) ? arr(json_node_get_object(root), "items") : NULL;
+  for (guint i = 0; items && i < json_array_get_length(items); i++) {
+    JsonObject *item = at(items, i);
+    if (strcmp(str(item, "kind"), "menu")) continue;
+    JsonArray *options = arr(item, "options");
+    guint n = json_array_get_length(options), now = 0;
+    char **labels = g_new0(char *, n + 1), **values = g_new0(char *, n + 1);
+    for (guint j = 0; j < n; j++) {
+      labels[j] = g_strdup(str(at(options, j), "label"));
+      values[j] = g_strdup(str(at(options, j), "value"));
+      if (!strcmp(values[j], str(item, "value"))) now = j;
+    }
+    GtkWidget *combo = adw_combo_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(combo), str(item, "label"));
+    GtkStringList *model = gtk_string_list_new((const char *const *)labels);
+    adw_combo_row_set_model(ADW_COMBO_ROW(combo), G_LIST_MODEL(model));
+    g_object_unref(model);
+    g_strfreev(labels);
+    adw_combo_row_set_selected(ADW_COMBO_ROW(combo), now);
+    keep_item(combo, item);
+    g_object_set_data_full(G_OBJECT(combo), "values", values, (GDestroyNotify)g_strfreev);
+    g_signal_connect(combo, "notify::selected", G_CALLBACK(on_pref), app);
+    adw_preferences_group_add(group, combo);
+  }
+  if (root) json_node_unref(root);
+  adw_preferences_page_add(ADW_PREFERENCES_PAGE(page), group);
+  adw_bin_set_child(ADW_BIN(app->prefs_page), page);
+}
+
+/* ── the start screen: one map at a time ── */
+static JsonNode *engine_json_picture(App *app, const char *choice) {
+  char *text = engine_call(app->ea, "startPicture", choice, "520", "290", NULL);
+  JsonNode *n = *text ? json_from_string(text, NULL) : NULL;
+  g_free(text);
+  return n;
+}
+
+static JsonArray *choices(App *app, JsonNode **keep) {
+  *keep = engine_json(app->ea, "startChoices", NULL);
+  return *keep ? json_node_get_array(*keep) : NULL;
+}
+static void draw_choice(GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer data) {
+  JsonObject *o = data;
+  gboolean dark = adw_style_manager_get_dark(adw_style_manager_get_default());
+  cairo_set_source_rgb(cr, dark ? 0.16 : 0.91, dark ? 0.17 : 0.94, dark ? 0.2 : 0.97);
+  cairo_paint(cr);
+  const char *which[2] = { "rest", "places" };
+  for (int k = 0; k < 2; k++) {
+    JsonArray *rings = arr(o, which[k]);
+    for (guint i = 0; i < json_array_get_length(rings); i++) {
+      JsonArray *p = json_array_get_array_element(rings, i);
+      guint n = json_array_get_length(p);
+      cairo_move_to(cr, element(p, 0), element(p, 1));
+      for (guint j = 2; j + 1 < n; j += 2) cairo_line_to(cr, element(p, j), element(p, j + 1));
+      cairo_close_path(cr);
+    }
+    if (k) cairo_set_source_rgb(cr, 0.21, 0.52, 0.89);
+    else cairo_set_source_rgb(cr, dark ? 0.26 : 0.94, dark ? 0.27 : 0.94, dark ? 0.29 : 0.93);
+    cairo_fill(cr);
+  }
+}
+static void fill_start(App *app);
+static void pick_choice(App *app, int to) {
+  JsonNode *keep;
+  JsonArray *all = choices(app, &keep);
+  int n = all ? (int)json_array_get_length(all) : 1;
+  app->choice = (guint)((to % n + n) % n);
+  json_node_unref(keep);
+  fill_start(app);
+}
+static void on_prev(GtkButton *b, App *app) { pick_choice(app, (int)app->choice - 1); }
+static void on_next(GtkButton *b, App *app) { pick_choice(app, (int)app->choice + 1); }
+static void on_dot(GtkButton *b, App *app) { pick_choice(app, GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "at"))); }
+static void on_go(GtkButton *b, App *app) {
+  engine_act(app->ea, "map", g_object_get_data(G_OBJECT(b), "map"));
+  g_clear_pointer(&app->open, g_free);
+  show_view(app, "editor");
+  changed(app);
+}
+static void opened(GObject *dialog, GAsyncResult *res, gpointer p) {
+  App *app = p;
+  GFile *f = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(dialog), res, NULL);
+  if (!f) return;
+  char *text = NULL;
+  if (g_file_load_contents(f, NULL, &text, NULL, NULL, NULL)) {
+    char *ok = engine_call(app->ea, "loadScenario", text, NULL);
+    if (strcmp(ok, "true")) complain(app, tr(app, "mac.badCode"));
+    else show_view(app, "editor");
+    g_free(ok);
+    changed(app);
+  }
+  g_free(text);
+  g_object_unref(f);
+}
+static void on_import(GtkButton *b, App *app) {
+  GtkFileDialog *d = gtk_file_dialog_new();
+  gtk_file_dialog_open(d, app->window, NULL, opened, app);
+  g_object_unref(d);
+}
+static void fill_start(App *app) {
+  GtkWidget *host = app->start;
+  empty(host);
+  JsonNode *keep;
+  JsonArray *all = choices(app, &keep);
+  if (!all) return;
+  guint n = json_array_get_length(all);
+  if (app->choice >= n) app->choice = 0;
+  JsonObject *c = at(all, app->choice);
+  JsonNode *args = engine_json_picture(app, str(c, "id"));
+
+  GtkWidget *carousel = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0), *back = gtk_button_new_from_icon_name("go-previous-symbolic"), *on = gtk_button_new_from_icon_name("go-next-symbolic");
+  GtkWidget *middle = column(10), *picture = gtk_drawing_area_new(), *frame = column(0);
+  gtk_widget_set_vexpand(carousel, TRUE);
+  for (int i = 0; i < 2; i++) {
+    GtkWidget *b = i ? on : back;
+    gtk_widget_set_valign(b, GTK_ALIGN_CENTER);
+    g_signal_connect(b, "clicked", i ? G_CALLBACK(on_next) : G_CALLBACK(on_prev), app);
+  }
+  spoken(back, tr(app, "menu.back"));
+  spoken(on, tr(app, "wiz.next"));
+  gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(picture), 520);
+  gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(picture), 290);
+  if (args) gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(picture), draw_choice, json_object_ref(json_node_get_object(args)), (GDestroyNotify)json_object_unref);
+  spoken(picture, str(c, "name"));
+  gtk_widget_add_css_class(frame, "card");
+  gtk_widget_set_overflow(frame, GTK_OVERFLOW_HIDDEN);
+  gtk_widget_set_halign(frame, GTK_ALIGN_CENTER);
+  gtk_box_append(GTK_BOX(frame), picture);
+  gtk_widget_set_hexpand(middle, TRUE);
+  gtk_widget_set_valign(middle, GTK_ALIGN_CENTER);
+  gtk_box_append(GTK_BOX(middle), frame);
+  GtkWidget *name = label(str(c, "name"), "title-1"), *desc = label(str(c, "desc"), "dim-label"), *go = gtk_button_new_with_label(tr(app, "menu.start"));
+  gtk_label_set_xalign(GTK_LABEL(name), 0.5);
+  gtk_label_set_xalign(GTK_LABEL(desc), 0.5);
+  gtk_widget_add_css_class(go, "suggested-action");
+  gtk_widget_add_css_class(go, "pill");
+  gtk_widget_set_halign(go, GTK_ALIGN_CENTER);
+  g_object_set_data_full(G_OBJECT(go), "map", g_strdup(str(c, "id")), g_free);
+  g_signal_connect(go, "clicked", G_CALLBACK(on_go), app);
+  gtk_box_append(GTK_BOX(middle), name);
+  gtk_box_append(GTK_BOX(middle), desc);
+  gtk_box_append(GTK_BOX(middle), go);
+  gtk_box_append(GTK_BOX(carousel), back);
+  gtk_box_append(GTK_BOX(carousel), middle);
+  gtk_box_append(GTK_BOX(carousel), on);
+  gtk_box_append(GTK_BOX(host), carousel);
+
+  GtkWidget *dots = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+  gtk_widget_set_halign(dots, GTK_ALIGN_CENTER);
+  for (guint i = 0; i < n; i++) {
+    GtkWidget *b = gtk_button_new(), *dot = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_widget_add_css_class(dot, "dot");
+    if (i == app->choice) gtk_widget_add_css_class(dot, "on");
+    gtk_widget_set_valign(dot, GTK_ALIGN_CENTER);
+    gtk_widget_set_halign(dot, GTK_ALIGN_CENTER);
+    gtk_button_set_child(GTK_BUTTON(b), dot);
+    gtk_widget_add_css_class(b, "flat");
+    gtk_widget_add_css_class(b, "circular");
+    spoken(b, str(at(all, i), "name"));
+    g_object_set_data(G_OBJECT(b), "at", GINT_TO_POINTER(i));
+    g_signal_connect(b, "clicked", G_CALLBACK(on_dot), app);
+    gtk_box_append(GTK_BOX(dots), b);
+  }
+  gtk_box_append(GTK_BOX(host), dots);
+
+  GtkWidget *foot = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12), *import = gtk_button_new_with_label(tr(app, "menu.import"));
+  gtk_widget_set_halign(foot, GTK_ALIGN_CENTER);
+  g_signal_connect(import, "clicked", G_CALLBACK(on_import), app);
+  gtk_box_append(GTK_BOX(foot), import);
+  gtk_box_append(GTK_BOX(foot), gtk_link_button_new_with_label("https://github.com/buildershedd/electoralabomination/releases", tr(app, "dl.releases")));
+  gtk_box_append(GTK_BOX(foot), gtk_link_button_new_with_label("https://discord.gg/9rtue9q8xJ", tr(app, "menu.discord")));
+  gtk_box_append(GTK_BOX(host), foot);
+  if (args) json_node_unref(args);
+  json_node_unref(keep);
+}
+static gboolean on_window_key(GtkEventControllerKey *c, guint key, guint code, GdkModifierType mods, App *app) {
+  if (mods & (GDK_CONTROL_MASK | GDK_ALT_MASK) || strcmp(adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack)), "start")) return FALSE;
+  if (key != GDK_KEY_Left && key != GDK_KEY_Right) return FALSE;
+  pick_choice(app, (int)app->choice + (key == GDK_KEY_Left ? -1 : 1));
+  return TRUE;
+}
+/* ── putting it together ── */
+/* the map alone, after a stroke of the brush */
+static void remap(App *app) {
+  map_free(app->map);
+  app->map = app->paint ? map_borders(app->cache) : map_build(app->cache);
+  gtk_widget_set_visible(app->mapcard, app->map->shapes->len > 0);
+  gtk_widget_queue_draw(app->drawing);
+}
+static void on_tool(GtkToggleButton *b, App *app) {
+  gboolean *which = g_object_get_data(G_OBJECT(b), "which");
+  *which = gtk_toggle_button_get_active(b);
+  if (!app->overlay) app->overlay = engine_json(app->ea, "overlay", "");
+  gtk_widget_queue_draw(app->drawing);
+}
+/* over the map: what to draw on the county map; over the borders editor: nothing (its tools are beside it) */
+static void fill_maptools(App *app) {
+  empty(app->maptools);
+  JsonNode *geo = engine_json(app->ea, "state", NULL);
+  if (geo) json_node_unref(geo);
+  JsonNode *world = engine_json(app->ea, "worldMap", NULL);
+  gboolean counties = !app->paint && (!world || JSON_NODE_HOLDS_NULL(world));
+  if (world) json_node_unref(world);
+  const struct { const char *key; gboolean *on; } tools[] = { { "map.cities", &app->cities }, { "map.towns", &app->towns }, { "map.roads", &app->roads } };
+  for (int i = 0; counties && i < 3; i++) {
+    GtkWidget *b = gtk_toggle_button_new_with_label(tr(app, tools[i].key));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(b), *tools[i].on);
+    g_object_set_data(G_OBJECT(b), "which", tools[i].on);
+    g_signal_connect(b, "toggled", G_CALLBACK(on_tool), app);
+    gtk_box_append(GTK_BOX(app->maptools), b);
+  }
+}
+static void replace_json(JsonNode **slot, JsonNode *now) {
+  if (*slot) json_node_unref(*slot);
+  *slot = now;
+}
+
+static void refresh(App *app) {
+  if (read_prefs(app)) {
+    if (kept) g_hash_table_remove_all(kept);
+    fill_header(app);
+    fill_start(app);
+    fill_prefs(app);
+    arrange(app);
+  }
+  fill_page(app); /* first: a page may show a result of its own */
+  fill_log(app);
+  replace_json(&app->results, engine_json(app->ea, "results", NULL));
+  replace_json(&app->screen, engine_json(app->ea, "screen", NULL));
+  remap(app);
+  gtk_widget_set_visible(app->finding, !app->paint);
+  gtk_widget_set_visible(app->aside, !app->paint);
+  gtk_widget_set_visible(app->lower, !app->paint);
+  gtk_widget_set_visible(app->zooms, TRUE);
+  gtk_widget_set_vexpand(app->mapsec, app->paint);
+  /* a long list beside the map mustn't stretch it */
+  gtk_widget_set_valign(app->mapcol, app->paint ? GTK_ALIGN_FILL : GTK_ALIGN_START);
+  if (app->tick_ms) { /* a count or a simulation in motion: only what moves */
+    if (app->results && app->screen) {
+      JsonObject *r = json_node_get_object(app->results), *s = json_node_get_object(app->screen);
+      gtk_label_set_text(GTK_LABEL(app->headline), str(r, "headline"));
+      gtk_label_set_text(GTK_LABEL(app->sub), str(r, "sub"));
+      empty(app->seatbar);
+      gtk_box_append(GTK_BOX(app->seatbar), bar_of(s, "bar", num(s, "total"), num(s, "majority"), str(s, "majorityText"), str(r, "headline")));
+    }
+    return;
+  }
+  fill_maptools(app);
+  if (!beside(app->page)) {
+    fill_settings(app);
+    fill_parties(app);
+  }
+  fill_tiles(app);
+  fill_results(app);
+  fill_menu(app);
+}
+
+static GtkWidget *scrolled(GtkWidget *child, int width, int height) {
+  GtkWidget *s = gtk_scrolled_window_new();
+  gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(s), child);
+  if (width) gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(s), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_widget_set_size_request(s, width ? width : -1, height ? height : -1);
+  return s;
+}
+/* these outlive the arrangement holding them */
+static void unparent(GtkWidget *w) {
+  GtkWidget *p = gtk_widget_get_parent(w);
+  if (!p) return;
+  if (GTK_IS_VIEWPORT(p)) gtk_viewport_set_child(GTK_VIEWPORT(p), NULL);
+  else gtk_box_remove(GTK_BOX(p), w);
+}
+/* where the sidebar, the settings and the prompt go, by layout */
+static void arrange(App *app) {
+  gboolean panelled = app->page && !strcmp(app->page, "settings") ? FALSE : beside(app->page);
+  gboolean across = !panelled && (app->layout == LAY_RIBBON || app->layout == LAY_CLASSIC);
+  unparent(app->settings);
+  unparent(app->parties);
+  unparent(app->side);
+  unparent(app->main);
+  unparent(app->tiles);
+  unparent(app->prompt);
+  if (beside(app->page) && !app->dialog) unparent(app->panel);
+  empty(app->editor);
+  empty(app->side);
+  gtk_orientable_set_orientation(GTK_ORIENTABLE(app->settings), app->layout == LAY_CLASSIC && across ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL);
+  gtk_box_append(GTK_BOX(app->editor), app->tiles);
+  gtk_widget_set_visible(app->tiles, app->layout == LAY_NEO && !panelled);
+  if (across) {
+    GtkWidget *top = gtk_scrolled_window_new();
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(top), app->settings);
+    gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(top), TRUE);
+    gtk_scrolled_window_set_max_content_height(GTK_SCROLLED_WINDOW(top), 240);
+    gtk_box_append(GTK_BOX(app->editor), top);
+    gtk_box_append(GTK_BOX(app->editor), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
+  }
+  GtkWidget *both = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  gtk_widget_set_vexpand(both, TRUE);
+  GtkWidget *side = NULL;
+  if (panelled) {
+    gtk_box_append(GTK_BOX(app->side), app->panel);
+    side = app->side;
+  } else if (!across && app->layout != LAY_COMMAND && !app->hidden) {
+    GtkWidget *inside = column(18);
+    gtk_box_append(GTK_BOX(inside), app->settings);
+    gtk_box_append(GTK_BOX(inside), app->parties);
+    gtk_widget_add_css_class(inside, "inside");
+    GtkWidget *s = scrolled(inside, 320, 0);
+    gtk_widget_set_vexpand(s, TRUE);
+    gtk_box_append(GTK_BOX(app->side), s);
+    side = app->side;
+  }
+  if (side && app->layout != LAY_BALLOT) gtk_box_append(GTK_BOX(both), side);
+  gtk_box_append(GTK_BOX(both), app->main);
+  if (side && app->layout == LAY_BALLOT) gtk_box_append(GTK_BOX(both), side);
+  gtk_box_append(GTK_BOX(app->editor), both);
+  if (app->layout == LAY_COMMAND && !app->page) gtk_box_append(GTK_BOX(app->editor), app->prompt);
 }
 
 static const char *STYLE =
-  ".section{padding:2px 0;} .swatch{border-radius:2px;} .numeric{font-feature-settings:'tnum';}"
-  ".headline{font-size:1.5em;font-weight:800;} .tile{padding:8px 12px;} .huge{font-size:2.2em;font-weight:800;font-feature-settings:'tnum';}"
+  ".swatch{border-radius:2px;} .numeric{font-feature-settings:'tnum';} .pad{padding:14px;}"
+  ".inside{padding:14px 14px 24px;} .side{background:@sidebar_bg_color;}"
+  ".answers{padding:6px 10px;} .answers checkbutton{padding:7px 0;}"
+  ".party{padding:8px 10px;border-bottom:1px solid alpha(currentColor,0.1);} .party button{min-width:30px;}"
+  ".finding{font-size:2.3em;font-weight:800;} .lead{font-weight:700;} button.line{padding:6px 4px;font-weight:400;}"
+  ".dot{min-width:7px;min-height:7px;border-radius:4px;background:alpha(currentColor,0.25);} .dot.on{background:currentColor;}"
   ".log{font-family:monospace;padding:8px;}";
 
+static void on_again_action(GSimpleAction *a, GVariant *v, gpointer app) { act_again(app); }
+static void on_undo_action(GSimpleAction *a, GVariant *v, gpointer app) { act_undo(app); }
+
+static GtkWidget *keep(GtkWidget *w) { return g_object_ref_sink(w); }
+
 static void activate(GtkApplication *gapp, App *app) {
-  app->window = GTK_WINDOW(gtk_application_window_new(gapp));
+  app->css = g_string_new(STYLE);
+  app->provider = gtk_css_provider_new();
+  gtk_css_provider_load_from_string(app->provider, app->css->str);
+  gtk_style_context_add_provider_for_display(gdk_display_get_default(), GTK_STYLE_PROVIDER(app->provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  app->window = GTK_WINDOW(adw_application_window_new(gapp));
   gtk_window_set_title(app->window, "Electoral Abomination");
   gtk_window_set_default_size(app->window, 1280, 800);
 
-  app->provider = gtk_css_provider_new();
-  app->css = g_string_new(STYLE);
-  gtk_css_provider_load_from_string(app->provider, app->css->str);
-  gtk_style_context_add_provider_for_display(gdk_display_get_default(), GTK_STYLE_PROVIDER(app->provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+  app->bar = ADW_HEADER_BAR(adw_header_bar_new());
+  app->stack = adw_view_stack_new();
+  app->start = keep(column(8));
+  gtk_widget_set_margin_start(app->start, 24);
+  gtk_widget_set_margin_end(app->start, 24);
+  gtk_widget_set_margin_bottom(app->start, 24);
+  app->prefs_page = adw_bin_new();
+  app->editor = column(0);
+  adw_view_stack_add_named(ADW_VIEW_STACK(app->stack), app->start, "start");
+  adw_view_stack_add_named(ADW_VIEW_STACK(app->stack), app->editor, "editor");
+  adw_view_stack_add_named(ADW_VIEW_STACK(app->stack), app->prefs_page, "prefs");
+  GtkWidget *view = adw_toolbar_view_new();
+  adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), GTK_WIDGET(app->bar));
+  adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), app->stack);
+  adw_toolbar_view_set_top_bar_style(ADW_TOOLBAR_VIEW(view), ADW_TOOLBAR_RAISED);
+  adw_application_window_set_content(ADW_APPLICATION_WINDOW(app->window), view);
+  GtkEventController *arrows = gtk_event_controller_key_new();
+  g_signal_connect(arrows, "key-pressed", G_CALLBACK(on_window_key), app);
+  gtk_widget_add_controller(GTK_WIDGET(app->window), arrows);
 
-  GtkWidget *bar = gtk_header_bar_new();
-  gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), command(app, "mac.resimulate", G_CALLBACK(act_again)));
-  app->undo = command(app, "foot.undo", G_CALLBACK(act_undo));
-  gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), app->undo);
-  gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), command(app, "tty.reset", G_CALLBACK(act_reset)));
-  gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), command(app, "mac.pasteCode", G_CALLBACK(act_paste)));
-  gtk_header_bar_pack_end(GTK_HEADER_BAR(bar), command(app, "mac.copyCode", G_CALLBACK(act_copy)));
-  app->menu = gtk_menu_button_new();
-  gtk_menu_button_set_icon_name(GTK_MENU_BUTTON(app->menu), "open-menu-symbolic");
-  name_by(app, app->menu, "menu.title", NAMED_TIP);
-  gtk_header_bar_pack_start(GTK_HEADER_BAR(bar), app->menu);
-  gtk_window_set_titlebar(app->window, bar);
+  /* the sidebar */
+  app->side = keep(column(0));
+  gtk_widget_set_hexpand(app->side, FALSE); /* whatever its controls ask */
+  gtk_widget_add_css_class(app->side, "side");
+  app->settings = keep(column(18));
+  app->parties = keep(column(8));
+  app->tiles = keep(row());
+  gtk_widget_set_margin_start(app->tiles, 14);
+  gtk_widget_set_margin_end(app->tiles, 14);
+  gtk_widget_set_margin_top(app->tiles, 10);
 
-  app->settings = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
-  app->results = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
-  app->headline = label("", "headline");
+  /* the page of results */
+  GtkWidget *page = column(18);
+  gtk_widget_set_margin_start(page, 24);
+  gtk_widget_set_margin_end(page, 24);
+  gtk_widget_set_margin_top(page, 18);
+  gtk_widget_set_margin_bottom(page, 24);
+  app->finding = column(8);
+  app->headline = label("", "finding");
   app->sub = label("", "dim-label");
+  app->seatbar = column(0);
+  app->buttons = row();
+  gtk_box_append(GTK_BOX(app->finding), app->headline);
+  gtk_box_append(GTK_BOX(app->finding), app->sub);
+  gtk_box_append(GTK_BOX(app->finding), app->seatbar);
+  gtk_box_append(GTK_BOX(app->finding), app->buttons);
+  app->mapsec = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 18);
+  app->mapcol = column(10);
+  gtk_widget_set_hexpand(app->mapcol, TRUE);
+  app->maptools = row();
   app->drawing = gtk_drawing_area_new();
   gtk_widget_set_vexpand(app->drawing, TRUE);
-  gtk_widget_set_size_request(app->drawing, 320, 220);
-  name_by(app, app->drawing, "map.region", NAMED_SPOKEN);
+  gtk_widget_set_size_request(app->drawing, 360, 380);
+  spoken(app->drawing, tr(app, "map.region"));
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(app->drawing), draw_map, app, NULL);
   GtkGesture *click = gtk_gesture_click_new();
   g_signal_connect(click, "released", G_CALLBACK(on_click), app);
@@ -1106,69 +2034,95 @@ static void activate(GtkApplication *gapp, App *app) {
   gtk_widget_add_controller(app->drawing, GTK_EVENT_CONTROLLER(pan));
   gtk_widget_add_controller(app->drawing, motion);
   gtk_widget_add_controller(app->drawing, scroll);
+  app->mapcard = gtk_overlay_new();
+  gtk_widget_add_css_class(app->mapcard, "card");
+  gtk_widget_set_overflow(app->mapcard, GTK_OVERFLOW_HIDDEN);
+  gtk_widget_set_vexpand(app->mapcard, TRUE);
+  gtk_overlay_set_child(GTK_OVERLAY(app->mapcard), app->drawing);
+  app->zooms = column(6);
+  gtk_widget_set_halign(app->zooms, GTK_ALIGN_END);
+  gtk_widget_set_valign(app->zooms, GTK_ALIGN_START);
+  gtk_widget_set_margin_top(app->zooms, 8);
+  gtk_widget_set_margin_end(app->zooms, 8);
+  const struct { const char *icon, *key; GCallback f; } z[] = { { "zoom-in-symbolic", "bd.zoomIn", G_CALLBACK(zoom_in) }, { "zoom-out-symbolic", "bd.zoomOut", G_CALLBACK(zoom_out) }, { "zoom-fit-best-symbolic", "bd.fit", G_CALLBACK(zoom_fit) } };
+  for (int i = 0; i < 3; i++) {
+    GtkWidget *b = gtk_button_new_from_icon_name(z[i].icon);
+    gtk_widget_add_css_class(b, "osd");
+    gtk_widget_add_css_class(b, "circular");
+    gtk_widget_set_tooltip_text(b, tr(app, z[i].key));
+    spoken(b, tr(app, z[i].key));
+    g_signal_connect(b, "clicked", z[i].f, app);
+    gtk_box_append(GTK_BOX(app->zooms), b);
+  }
+  gtk_overlay_add_overlay(GTK_OVERLAY(app->mapcard), app->zooms);
+  gtk_box_append(GTK_BOX(app->mapcol), app->maptools);
+  gtk_box_append(GTK_BOX(app->mapcol), app->mapcard);
+  app->aside = column(12);
+  gtk_widget_set_size_request(app->aside, 327, -1);
+  gtk_widget_set_hexpand(app->aside, FALSE);
+  gtk_widget_set_valign(app->aside, GTK_ALIGN_START);
+  gtk_box_append(GTK_BOX(app->mapsec), app->mapcol);
+  gtk_box_append(GTK_BOX(app->mapsec), app->aside);
+  app->lower = column(18);
+  gtk_box_append(GTK_BOX(page), app->finding);
+  gtk_box_append(GTK_BOX(page), app->mapsec);
+  gtk_box_append(GTK_BOX(page), app->lower);
+  app->main = keep(scrolled(page, 0, 0));
+  gtk_widget_set_hexpand(app->main, TRUE);
+  gtk_widget_set_vexpand(app->main, TRUE);
 
   /* the open screen: its title and Back, then its controls */
   app->slots = g_ptr_array_new_with_free_func(slot_free);
   app->zoom = 1;
-  app->items = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
-  gtk_widget_set_margin_end(app->items, 8);
-  app->panel = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
+  app->items = column(6);
+  gtk_widget_set_margin_end(app->items, 4);
+  app->panel = keep(column(8));
+  gtk_widget_set_margin_start(app->panel, 14);
+  gtk_widget_set_margin_end(app->panel, 14);
+  gtk_widget_set_margin_top(app->panel, 10);
+  gtk_widget_set_margin_bottom(app->panel, 10);
   GtkWidget *head = row();
   app->panel_back = gtk_button_new_with_label("");
   g_signal_connect(app->panel_back, "clicked", G_CALLBACK(on_back), app);
   app->panel_title = label("", "title-4");
   gtk_widget_set_hexpand(app->panel_title, TRUE);
-  gtk_box_append(GTK_BOX(head), app->panel_title);
   gtk_box_append(GTK_BOX(head), app->panel_back);
+  gtk_box_append(GTK_BOX(head), app->panel_title);
   gtk_box_append(GTK_BOX(app->panel), head);
-  app->zooms = row();
-  const struct { const char *icon, *key; GCallback f; } z[] = { { "zoom-in-symbolic", "bd.zoomIn", G_CALLBACK(zoom_in) }, { "zoom-out-symbolic", "bd.zoomOut", G_CALLBACK(zoom_out) }, { "zoom-fit-best-symbolic", "bd.fit", G_CALLBACK(zoom_fit) } };
-  for (int i = 0; i < 3; i++) {
-    GtkWidget *b = gtk_button_new_from_icon_name(z[i].icon);
-    name_by(app, b, z[i].key, NAMED_TIP);
-    g_signal_connect(b, "clicked", z[i].f, app);
-    gtk_box_append(GTK_BOX(app->zooms), b);
-  }
-  gtk_box_append(GTK_BOX(app->panel), app->zooms);
-  GtkWidget *list = scrolled(app->items, 380, 0);
+  GtkWidget *list = scrolled(app->items, 360, 0);
   gtk_widget_set_vexpand(list, TRUE);
   gtk_box_append(GTK_BOX(app->panel), list);
-  gtk_widget_set_hexpand(app->panel, FALSE);
-  app->tiles = row();
-  /* ours, whichever box holds them */
-  g_object_ref_sink(app->panel);
-  g_object_ref_sink(app->tiles);
-  g_object_ref_sink(app->settings);
-  g_object_ref_sink(app->results);
-  g_object_ref_sink(app->drawing);
-  g_object_ref_sink(app->headline);
-  g_object_ref_sink(app->sub);
 
-  app->body = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-  GtkWidget *prompt = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4), *entry = gtk_entry_new();
+  /* Command's prompt */
+  app->prompt = keep(column(4));
+  gtk_widget_set_margin_start(app->prompt, 14);
+  gtk_widget_set_margin_end(app->prompt, 14);
+  gtk_widget_set_margin_bottom(app->prompt, 10);
+  app->entry = gtk_entry_new();
   app->log = label("", "log");
   gtk_label_set_yalign(GTK_LABEL(app->log), 1);
-  GtkWidget *logs = scrolled(app->log, 0, 0);
-  gtk_widget_set_size_request(logs, -1, 150);
+  GtkWidget *logs = scrolled(app->log, 0, 150);
   gtk_widget_add_css_class(logs, "card");
-  name_by(app, entry, "cli.prompt", NAMED_PLACEHOLDER);
-  g_signal_connect(entry, "activate", G_CALLBACK(on_command), app);
+  gtk_entry_set_placeholder_text(GTK_ENTRY(app->entry), tr(app, "cli.prompt"));
+  spoken(app->entry, tr(app, "cli.prompt"));
+  g_signal_connect(app->entry, "activate", G_CALLBACK(on_command), app);
   GtkEventController *keys = gtk_event_controller_key_new();
   gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
   g_signal_connect(keys, "key-pressed", G_CALLBACK(on_command_key), app);
-  gtk_widget_add_controller(entry, keys);
-  gtk_box_append(GTK_BOX(prompt), logs);
-  gtk_box_append(GTK_BOX(prompt), entry);
-  g_object_ref_sink(prompt);
-  g_object_set_data(G_OBJECT(app->body), "prompt", prompt);
-  gtk_widget_set_margin_start(app->body, 12);
-  gtk_widget_set_margin_end(app->body, 12);
-  gtk_widget_set_margin_top(app->body, 10);
-  gtk_widget_set_margin_bottom(app->body, 10);
-  gtk_window_set_child(app->window, app->body);
-  /* $EA_PAGE: a screen to open at once (parties, simulate, borders…) */
-  app->page = g_strdup(g_getenv("EA_PAGE"));
-  refresh(app); /* arranges too: nothing has been read yet */
+  gtk_widget_add_controller(app->entry, keys);
+  gtk_box_append(GTK_BOX(app->prompt), logs);
+  gtk_box_append(GTK_BOX(app->prompt), app->entry);
+
+  const GActionEntry actions[] = { { "again", on_again_action, NULL, NULL, NULL, { 0 } }, { "undo", on_undo_action, NULL, NULL, NULL, { 0 } } };
+  g_action_map_add_action_entries(G_ACTION_MAP(gapp), actions, G_N_ELEMENTS(actions), app);
+  gtk_application_set_accels_for_action(gapp, "app.again", (const char *[]){ "<Control>r", NULL });
+  gtk_application_set_accels_for_action(gapp, "app.undo", (const char *[]){ "<Control>z", NULL });
+
+  /* $EA_PAGE: a screen to open at once (parties, simulate, borders…); $EA_VIEW=editor skips the start screen */
+  const char *page_env = g_getenv("EA_PAGE"), *view_env = g_getenv("EA_VIEW");
+  refresh(app); /* fills and arranges: nothing has been read yet */
+  if (page_env && *page_env) open_page(app, page_env);
+  else if (view_env) show_view(app, view_env);
   gtk_window_present(app->window);
 }
 
@@ -1180,7 +2134,7 @@ int main(int argc, char **argv) {
   g_free(data);
   if (!app.ea) return 1;
   app.cache = map_cache_new(app.ea);
-  GtkApplication *gapp = gtk_application_new("com.buildershedd.electoralabomination", G_APPLICATION_DEFAULT_FLAGS);
+  AdwApplication *gapp = adw_application_new("com.buildershedd.electoralabomination", G_APPLICATION_DEFAULT_FLAGS);
   g_signal_connect(gapp, "activate", G_CALLBACK(activate), &app);
   int status = g_application_run(G_APPLICATION(gapp), argc, argv);
   g_object_unref(gapp);

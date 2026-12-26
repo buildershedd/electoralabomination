@@ -27,7 +27,7 @@ export interface Page { id: string; title: string; back?: string; items: Item[];
 
 /** the app's own settings, kept by the native fronts: the language (with its script switches) and the layout */
 export interface Prefs { lang: string; layout: string; pinyin?: boolean; zhNumerals?: boolean; inscription?: boolean; roman?: boolean }
-export const LAYOUT_IDS = ["mac", "ribbon", "classic", "ballot", "neo", "command"];
+export const LAYOUT_IDS = ["theme", "mac", "ribbon", "classic", "ballot", "neo", "command"];
 
 export interface Deps {
   prefs: () => Prefs;
@@ -596,6 +596,23 @@ export function makePages(d: Deps) {
   }
 
   // ── which page, and what its controls do ─────────────────────────────────────
+  // ── set up: the ballot's questions one at a time, as the web app's wizard asks them ──
+  function setup(at: string): Page | null {
+    const sections = d.ballot() as any[];
+    const n = Math.max(0, Math.min(sections.length - 1, Number(at) || 0));
+    const s = sections[n];
+    if (!s) return null;
+    const items: Item[] = [{ kind: "head", text: s.title }];
+    for (const c of s.controls) {
+      if (c.kind === "note") items.push({ kind: "note", text: c.text });
+      else if (c.kind === "toggle") items.push({ kind: "toggle", label: c.label, value: c.value, action: c.action });
+      else if (c.kind === "slider") items.push({ kind: "slider", label: c.label, value: c.value, min: c.min, max: c.max, step: c.step, display: c.display, action: c.action });
+      else items.push({ kind: "menu", label: c.label ?? s.caption, value: c.value, options: c.options, action: c.action });
+    }
+    if (n < sections.length - 1) items.push({ kind: "button", label: tr("wiz.next"), open: `setup:${n + 1}` });
+    return { id: `setup:${n}`, title: tr("wiz.title"), back: n ? `setup:${n - 1}` : undefined, items };
+  }
+
   function menu(): { id: string; label: string }[] {
     const s = d.S();
     return [
@@ -621,6 +638,7 @@ export function makePages(d: Deps) {
       parties, party: () => party(arg), tickets, ticket: () => ticket(arg), issues, stances: () => stances(arg),
       coalition, talks: talksPage, simulate, infobox, night: nightPage, borders: bordersPage, command: commandPage,
       settings: () => settings(arg !== "plain"),
+      setup: () => setup(arg),
     };
     return make[kind]?.() ?? null;
   }

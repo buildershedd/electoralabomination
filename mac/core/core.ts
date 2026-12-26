@@ -29,7 +29,8 @@ import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
-import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces, placeLand } from "./data.ts";
+import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces, placeLand, landIds } from "./data.ts";
+import { makeScreen } from "./screen.ts";
 import { governmentOf } from "../../src/state/government.ts";
 import { BALLOT_RULES, leadIn, oneWinner, STV_SEATS } from "../../src/engine/ballots.ts";
 import { homeOf, HOMES, realSeats, seatCountry, type Home } from "../../src/engine/realSeats.ts";
@@ -1092,7 +1093,11 @@ const BD = bordersEditor(sim, () => geo, () => void current());
 function nativePrefs(): Partial<Prefs> {
   try { return JSON.parse(localStorage.getItem("ea-native-prefs") ?? "{}"); } catch { return {}; }
 }
-let chosen: Prefs = { lang: "en", layout: "mac" };
+let chosen: Prefs = { lang: "en", layout: "theme" };
+const SCREEN = makeScreen({
+  tr, run: () => shown ?? current().run, base: () => (shown ? current().run : current().base), settings: () => current().settings,
+  placeLand, allLand: landIds, seatName, states: () => ENTITIES.filter((e) => e.kind === "state").map((e) => e.id),
+});
 function applyPrefs(p: Prefs) {
   applyScript({ pinyin: !!p.pinyin, zhNumerals: !!p.zhNumerals, inscription: !!p.inscription, roman: !!p.roman });
   setLang(p.lang as Lang);
@@ -1160,7 +1165,7 @@ const EA = {
   initNative(systemLang: string) {
     const kept = nativePrefs();
     const lang = kept.lang ?? (LANGS.some((l) => l.id === systemLang) ? systemLang : "en");
-    chosen = { layout: "mac", ...kept, lang };
+    chosen = { layout: "theme", ...kept, lang };
     applyPrefs(chosen);
     loadInitial();
     return J({ geo: loadGeo() });
@@ -1202,6 +1207,15 @@ const EA = {
     return J({ ok: true });
   },
   ballot: () => J(ballot()),
+  /** the web look's lower sections, its start screen's maps, and its coalition builder */
+  screen: () => J(SCREEN.results()),
+  coalition: (json: string) => {
+    const a = JSON.parse(json) as { toggle?: string; pick?: string[] };
+    if (a.toggle) SCREEN.toggle(a.toggle);
+    else SCREEN.pick(a.pick ?? []);
+  },
+  startChoices: () => J(SCREEN.choices()),
+  startPicture: (choice: string, w: number, h: number) => J(SCREEN.picture(choice, w, h)),
   results: () => J(results()),
   place: (id: string) => J(place(id)),
   geometry: () => J(geometry()),

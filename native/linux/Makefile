@@ -15,7 +15,7 @@ $(B)/electoral-abomination-tty: src/tty.c src/engine.c src/engine.h | $(B)
 	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) ncursesw) src/tty.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) ncursesw)
 
 $(B)/electoral-abomination-gtk: src/gtk.c src/map.c src/map.h src/engine.c src/engine.h | $(B)
-	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) gtk4) src/gtk.c src/map.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) gtk4) -lm
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) libadwaita-1) src/gtk.c src/map.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) libadwaita-1) -lm
 
 $(B)/engine.o: src/engine.c src/engine.h | $(B)
 	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE)) -c src/engine.c -o $@

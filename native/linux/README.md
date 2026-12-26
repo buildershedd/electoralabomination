@@ -5,7 +5,7 @@ No Electron and no browser: the web app's own engine runs in JavaScriptCoreGTK, 
 
 | Program | Front |
 |---|---|
-| `electoral-abomination-gtk` | GTK 4 |
+| `electoral-abomination-gtk` | GTK 4 and libadwaita (1.5 or later) |
 | `electoral-abomination-qt` | Qt 6 |
 | `electoral-abomination-tty` | the terminal (ncurses) |
 
@@ -14,7 +14,7 @@ No Electron and no browser: the web app's own engine runs in JavaScriptCoreGTK, 
 Ubuntu or Debian (other distributions have the same libraries under their own names):
 
 ```
-sudo apt install build-essential pkg-config libjavascriptcoregtk-6.0-dev libjson-glib-dev libgtk-4-dev qt6-base-dev libncurses-dev
+sudo apt install build-essential pkg-config libjavascriptcoregtk-6.0-dev libjson-glib-dev libadwaita-1-dev qt6-base-dev libncurses-dev
 (cd ../../mobile && npm install)   # for esbuild, unless the repository's root already has it
 ./build-resources.sh               # bundles the engine and links the map data (needs Node)
 make
@@ -24,6 +24,14 @@ sudo make install                  # optional: PREFIX=/usr/local
 
 The programs look for `resources/` beside themselves, then `../share/electoral-abomination`, or wherever
 `EA_DATA` points.
+
+## The GTK window
+
+It is laid out as the web app is in its Adwaita look: a start screen with one map at a time, then the header bar,
+the ballot sidebar, and the headline, seat bar, map, closest races, tally, chamber, government, coalitions,
+canvass and model notes. Differences from the web app: no flat/globe switch, Add land, See-through or Select
+over the map, no party symbols, no "Make your own" map on the start screen, and Set up shows one question's
+control at a time in a small window. The Qt window doesn't yet follow the Breeze look.
 
 ## What's here and what isn't
 
@@ -39,7 +47,7 @@ Plainer than the web app:
 
 - Election night is the count on the map and in figures, with no broadcast graphics, presenters or voices.
 - The infobox is shown as figures (copy it as wikitext); it isn't drawn as an article box and has no map.
-- No themes, no "Theme's custom" layout (there's no theme to take one from), no candidate pictures or party symbols.
+- No themes, no candidate pictures or party symbols.
 - The borders editor has no county search.
 
 The Electron app is still the released Linux one. `tty/`, the older state-level terminal program, is left as it
