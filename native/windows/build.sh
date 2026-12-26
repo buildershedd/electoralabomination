@@ -22,8 +22,8 @@ cp src/app.manifest src/app.rc "$B/obj/"
 (cd "$B/obj" && x86_64-w64-mingw32-windres app.rc app.o)
 x86_64-w64-mingw32-g++ -O2 -std=c++17 -Wall -Wno-unknown-pragmas -I"$B/obj" -municode -mwindows -static \
   -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUNICODE -D_UNICODE \
-  src/main.cpp src/map.cpp src/panel.cpp src/engine.cpp "$B/obj/app.o" -o "$app/Electoral Abomination.exe" \
-  -ld2d1 -ldwrite -lcomctl32 -luxtheme -lgdi32 -lole32 -luuid -lshell32
+  src/main.cpp src/ribbon.cpp src/icons.cpp src/map.cpp src/panel.cpp src/engine.cpp "$B/obj/app.o" -o "$app/Electoral Abomination.exe" \
+  -ld2d1 -ldwrite -lcomctl32 -luxtheme -lgdi32 -lole32 -luuid -lshell32 -ldwmapi
 x86_64-w64-mingw32-strip "$app/Electoral Abomination.exe"
 node "$repo/mac/core/build-core.mjs" "$app/core.js" node13
 cp host.js "$B/tools/node.exe" "$app/"

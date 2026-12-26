@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: an Office-style ribbon on Windows 11, and toolbar icons on 7 to 11
+
+- The owner: the ribbon didn't look like Fluent's. On Windows 11 the Ribbon layout now draws one (`native/windows/src/ribbon.cpp`;
+  Windows has no such control), with the web ribbon's tabs and groups. 7, 8 and 10 keep the tab strip.
+- Toolbar icons come from what each version ships (`icons.cpp`). The Fluent, MDL2 and UI Symbol glyphs **haven't been
+  seen**: Wine lacks those fonts, so only Windows 7's system icons and a stand-in font were looked at.
+
 ## 2026-12-26 — Claude: the web map's tools in the native Windows and Linux apps
 
 - Flat/Globe, Add land, Other land, See-through, Select, Cities, Towns and Roads on the Windows, GTK and Qt maps.

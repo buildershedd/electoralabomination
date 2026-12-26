@@ -3,8 +3,10 @@
 No Electron and no browser: a Win32 window over the web app's own engine, which runs in Node beside it
 (`host.js`, one JSON line each way). For 64-bit Windows 7 and later.
 
-The controls are Windows' own, so the look follows the system: Aero on 7, the flat look on 8 and later. Only the
-map is drawn by the app, with Direct2D. Win32's controls go only part of the way to Windows 11's Fluent.
+The controls are Windows' own, so the look follows the system: Aero on 7, the flat look on 8 and later. The app
+draws the map (Direct2D) and, for the Ribbon layout on Windows 11, an Office-style ribbon (`src/ribbon.cpp`), as
+Windows has no control like it. Toolbar icons come from each version's own set (`src/icons.cpp`). Win32's other
+controls go only part of the way to Windows 11's Fluent.
 
 ## Build
 

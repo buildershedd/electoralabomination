@@ -1,8 +1,11 @@
 // The Windows window. Its controls are Windows' own (common controls), so it looks as the system it's on does:
 // Aero on Windows 7, the flat look on 8, 10 and 11. Only the map is drawn here (map.cpp). Everything shown comes
 // from the engine (engine.h); nothing is computed here.
+#include "icons.h"
 #include "map.h"
 #include "panel.h"
+#include "ribbon.h"
+#include <dwmapi.h>
 #include "util.h"
 #include <commctrl.h>
 #include <uxtheme.h>
@@ -31,6 +34,8 @@ static struct App {
   HWND zoomIn = nullptr, zoomOut = nullptr, zoomFit = nullptr;
   HWND tools[TOOLS] = {};
   Panel settings, page, strip, head, over;
+  Ribbon ribbon;
+  int windows = 7; // 7, 8, 10 or 11
   HIMAGELIST swatches = nullptr;
   std::map<std::string, int> swatch;
   std::map<std::string, std::string> words;
@@ -309,6 +314,104 @@ static std::vector<Spec> tile_specs(int w) {
   return out;
 }
 
+// Windows 11's ribbon, with the tabs and groups of the web's: each setting's section a named group
+static bool fluent() { return app.windows >= 11 && app.layout == LAY_RIBBON; }
+static void arrange();
+static void screens_menu(const RECT &at);
+static void command(int id);
+static const json *section_of(const char *id) {
+  for (auto &s : app.ballot)
+    if (str(s, "id") == id) return &s;
+  return nullptr;
+}
+static RibItem rib_button(RibItem::Kind kind, const std::string &text, wchar_t glyph, std::function<void()> press) {
+  RibItem i;
+  i.kind = kind, i.text = wide(text), i.glyph = glyph, i.press = press;
+  return i;
+}
+static void rib_section(RibSpec &spec, const char *id) {
+  const json *s = section_of(id);
+  if (!s) return;
+  RibGroup group;
+  group.caption = wide(str(*s, "caption"));
+  for (auto &c : list(*s, "controls")) {
+    std::string kind = str(c, "kind"), label = str(c, "label"), action = str(c, "action"), value = str(c, "value");
+    if (kind == "note") continue;
+    std::string name = label.empty() ? str(*s, "caption") : label;
+    json options = list(c, "options");
+    if (kind == "toggle") {
+      bool on = yes(c, "value");
+      RibItem i = rib_button(RibItem::TOGGLE, label, 0, [action, on] { act(action, !on); });
+      i.on = on;
+      group.items.push_back(i);
+    } else if (kind == "slider") {
+      RibItem i;
+      double min = num(c, "min"), max = num(c, "max"), step = num(c, "step");
+      i.kind = RibItem::SLIDER, i.name = wide(name), i.value = wide(str(c, "display"));
+      i.steps = step > 0 ? (int)std::lround((max - min) / step) : 0;
+      i.at = step > 0 ? (int)std::lround((num(c, "value") - min) / step) : 0;
+      i.pick = [action, min, step](int at) { act(action, min + at * step); };
+      group.items.push_back(i);
+    } else if (kind != "menu" && options.size() <= 3) { // a few choices: each its own button, the chosen one lit
+      for (auto &o : options) {
+        std::string v = str(o, "value");
+        RibItem i = rib_button(RibItem::TOGGLE, str(o, "label"), 0, [action, v] { act(action, v); });
+        i.on = v == value;
+        group.items.push_back(i);
+      }
+    } else {
+      RibItem i;
+      std::vector<std::string> values;
+      for (auto &o : options) {
+        if (str(o, "value") == value) i.chosen = (int)values.size();
+        values.push_back(str(o, "value"));
+        i.items.push_back(wide(str(o, "label")));
+      }
+      i.kind = RibItem::DROP, i.name = wide(name), i.text = wide(name);
+      i.pick = [action, values](int k) {
+        if (k >= 0 && k < (int)values.size()) act(action, values[k]);
+      };
+      group.items.push_back(i);
+    }
+  }
+  if (!group.items.empty()) spec.groups.push_back(group);
+}
+static RibSpec fluent_spec() {
+  RibSpec spec;
+  spec.file = wtr("rib.file");
+  spec.menu = [](RECT at) { screens_menu(at); };
+  spec.tabs = { wtr("rib.home"), wtr("rib.rules"), wtr("rib.voters"), wtr("rib.tools") };
+  spec.tab = std::max(0, std::min(app.tab, (int)spec.tabs.size() - 1));
+  spec.choose = [](int t) { app.tab = t; };
+  spec.share = rib_button(RibItem::SMALL, tr("mac.copyCode"), 0xE72D, [] { command(ID_COPY); });
+  spec.open = rib_button(RibItem::SMALL, tr("mac.pasteCode"), 0xE77F, [] { command(ID_PASTE); });
+  if (spec.tab == 0) {
+    RibGroup scenario;
+    scenario.caption = wtr("rd.scenario");
+    scenario.items = { rib_button(RibItem::BIG, tr("mac.resimulate"), 0xE72C, [] { command(ID_AGAIN); }),
+                       rib_button(RibItem::SMALL, tr("foot.undo"), 0xE7A7, [] { command(ID_UNDO); }),
+                       rib_button(RibItem::SMALL, tr("tty.reset"), 0xE777, [] { command(ID_RESET); }) };
+    spec.groups.push_back(scenario);
+    for (const char *id : { "decade", "chamber", "places" }) rib_section(spec, id);
+  } else if (spec.tab == 1) {
+    for (const char *id : { "size", "system" }) rib_section(spec, id);
+  } else if (spec.tab == 2) {
+    for (const char *id : { "baseline", "mood", "issues" }) rib_section(spec, id);
+  } else { // the other screens
+    RibGroup screens;
+    screens.caption = wtr("rib.tools");
+    for (auto &e : app.ea.get("menu")) {
+      std::string id = str(e, "id");
+      wchar_t glyph = id == "parties" ? 0xE716 : id == "tickets" ? 0xE77B : id == "issues" ? 0xE8FD : id == "coalition" ? 0xE902
+                    : id == "simulate" ? 0xE9D2 : id == "night" ? 0xE708 : id == "borders" ? 0xE70F : id == "infobox" ? 0xE946
+                    : id == "settings" ? 0xE713 : 0xE8A5;
+      screens.items.push_back(rib_button(RibItem::BIG, str(e, "label"), glyph, [id] { open_page(id); }));
+    }
+    spec.groups.push_back(screens);
+  }
+  return spec;
+}
+
 // ── the results ──
 static int swatch_index(const std::string &color) {
   auto i = app.swatch.find(color);
@@ -480,9 +583,20 @@ static void arrange() {
   SendMessageW(app.bar, TB_AUTOSIZE, 0, 0);
   GetWindowRect(app.bar, &b);
   int m = px(8), left = m, top = (b.bottom - b.top) + m, right = c.right - m, bottom = c.bottom - m;
+  const bool office = fluent(); // Windows 11's ribbon takes the toolbar's place, on every screen
+  show(app.bar, !office);
+  show(app.ribbon.window, office);
+  // and the title bar takes its colour (older Windows ignore this)
+  COLORREF caption = office ? RGB(243, 243, 243) : 0xFFFFFFFF;
+  DwmSetWindowAttribute(app.window, 35 /* DWMWA_CAPTION_COLOR */, &caption, sizeof caption);
+  if (office) {
+    place(app.ribbon.window, 0, 0, c.right, app.ribbon.height());
+    app.ribbon.show(fluent_spec());
+    top = app.ribbon.height() + (app.ribbon.collapsed ? m : 0);
+  }
   bool paged = !app.pageId.empty(), command = !paged && app.layout == LAY_COMMAND;
-  bool across = !paged && (app.layout == LAY_RIBBON || app.layout == LAY_CLASSIC), neo = !paged && app.layout == LAY_NEO;
-  show(app.tabs, !paged && app.layout == LAY_RIBBON);
+  bool across = !paged && !office && (app.layout == LAY_RIBBON || app.layout == LAY_CLASSIC), neo = !paged && app.layout == LAY_NEO;
+  show(app.tabs, !paged && app.layout == LAY_RIBBON && !office);
   if (!across && !neo) app.strip.place(0, 0, 0, 0), app.strip.show({});
   if (!paged) app.page.place(0, 0, 0, 0), app.page.show({});
   place(app.log, left, bottom - px(130), right - left, command ? px(98) : 0);
@@ -547,7 +661,7 @@ static void name_things() {
   for (auto &d : buttons) {
     std::wstring text = wtr(d.key);
     TBBUTTON b = {};
-    b.iBitmap = I_IMAGENONE;
+    b.iBitmap = d.id - ID_SCREENS; // the icons are in the buttons' order
     b.idCommand = d.id;
     b.fsState = TBSTATE_ENABLED;
     b.fsStyle = BTNS_AUTOSIZE | BTNS_SHOWTEXT | (d.id == ID_SCREENS ? BTNS_WHOLEDROPDOWN : BTNS_BUTTON);
@@ -642,7 +756,7 @@ static void tool(int i) {
   later();
 }
 
-static void screens_menu() {
+static void screens_menu(const RECT &at) {
   json menu = app.ea.get("menu");
   HMENU m = CreatePopupMenu();
   std::vector<std::string> ids;
@@ -651,17 +765,20 @@ static void screens_menu() {
     AppendMenuW(m, MF_STRING, ID_SCREEN + ids.size(), wide(str(e, "label")).c_str());
     ids.push_back(str(e, "id"));
   }
-  RECT r;
-  SendMessageW(app.bar, TB_GETRECT, ID_SCREENS, (LPARAM)&r);
-  MapWindowPoints(app.bar, nullptr, (POINT *)&r, 2);
-  int got = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY, r.left, r.bottom, 0, app.window, nullptr);
+  int got = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY, at.left, at.bottom, 0, app.window, nullptr);
   DestroyMenu(m);
   if (got >= ID_SCREEN && got - ID_SCREEN < (int)ids.size()) open_page(ids[got - ID_SCREEN]);
 }
 
+static void toolbar_menu() {
+  RECT r;
+  SendMessageW(app.bar, TB_GETRECT, ID_SCREENS, (LPARAM)&r);
+  MapWindowPoints(app.bar, nullptr, (POINT *)&r, 2);
+  screens_menu(r);
+}
 static void command(int id) {
   switch (id) {
-  case ID_SCREENS: screens_menu(); break;
+  case ID_SCREENS: toolbar_menu(); break;
   case ID_AGAIN: act("resimulate"); break;
   case ID_UNDO: act("undo"); break;
   case ID_RESET: act("reset"); break;
@@ -691,7 +808,7 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
   case WM_NOTIFY: {
     auto *n = (NMHDR *)l;
     if (n->hwndFrom == app.bar && n->code == TBN_DROPDOWN) {
-      screens_menu();
+      toolbar_menu();
       return TBDDRET_DEFAULT;
     }
     if (n->hwndFrom == app.tabs && n->code == TCN_SELCHANGE) {
@@ -758,6 +875,7 @@ static HWND child(const wchar_t *type, DWORD style, DWORD ex = 0, HWND parent = 
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   SetProcessDPIAware();
+  app.windows = windows_version();
   CoInitialize(nullptr);
   INITCOMMONCONTROLSEX classes = { sizeof classes, ICC_STANDARD_CLASSES | ICC_BAR_CLASSES | ICC_LISTVIEW_CLASSES | ICC_TAB_CLASSES };
   InitCommonControlsEx(&classes);
@@ -796,8 +914,14 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   app.bar = child(TOOLBARCLASSNAMEW, WS_VISIBLE | TBSTYLE_FLAT | TBSTYLE_LIST | TBSTYLE_TOOLTIPS);
   SendMessageW(app.bar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
   SendMessageW(app.bar, TB_SETEXTENDEDSTYLE, 0, TBSTYLE_EX_MIXEDBUTTONS);
+  SendMessageW(app.bar, TB_SETIMAGELIST, 0, (LPARAM)toolbar_icons(app.windows, px(16), instance));
   app.tabs = child(WC_TABCONTROLW, WS_TABSTOP);
   for (Panel *p : { &app.settings, &app.page, &app.strip, &app.head, &app.over }) p->create(app.window);
+  app.ribbon.create(app.window);
+  app.ribbon.resized = [] { // what it uncovers, or covers, is painted afresh
+    later();
+    RedrawWindow(app.window, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+  };
   app.list = child(WC_LISTVIEWW, WS_TABSTOP | LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_SINGLESEL | LVS_SHAREIMAGELISTS);
   ListView_SetExtendedListViewStyle(app.list, LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
   SetWindowTheme(app.list, L"Explorer", nullptr);
