@@ -33,6 +33,7 @@ election-night broadcast. It runs in the browser, and as a Mac, Android and desk
 | [File formats](dev/formats.md) | Share links and the `.elabs` binary format |
 | [The native apps](dev/apps.md) | How the Mac, Android and Electron apps wrap the web app |
 | [Tests and checks](dev/testing.md) | The test suites, type checking, screenshot checks |
+| [The plan for 4.0](dev/plan-4.0.md) | What 4.0 will have, in what order, and what is still open |
 | [Working on the repository](dev/workflow.md) | How Claude and Grok share the repository, commits, the handoff log |
 
 The theme file format has its own reference: [elabstyle.md](elabstyle.md).

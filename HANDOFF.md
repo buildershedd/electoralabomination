@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the plan for 4.0
+
+- The owner set out 4.0. It is written up in stages in `docs/dev/plan-4.0.md`, with what was measured and what is still open. Nothing is built yet.
+- **Don't rename the app to elabs yet**: that is the last stage, and the app ids, storage keys, links and file formats must not change with it.
+- Before looping `buildNight` for Simulate, read stage 1: its polling miss always leans one way.
+
 ## 2026-12-26 — Claude: the 17 failing platform tests are expected
 
 - None is a fault in the app: the tests in `scripts/` expect the blank starter project, and `.grok` isn't in the repository. `docs/dev/testing.md` lists all 17 and why, so any other failure is new. The tests are unchanged.
