@@ -58,7 +58,9 @@ winner, and the single transferable vote. The count is shown round by round in t
   (`tools/gen-fr`); the 19 seats abroad and in the collectivities aren't places on the map.
 - **Australia** (done on the work branch): 2025 on all 150 divisions, ranked ballots, each with the count's final two
   (`tools/gen-au`).
-- **India**: next.
+- **India**: not built; it needs the owner's choice of source. The Election Commission's 2024 statistical report
+  downloads only after agreeing that it is for academic and research use (not accepted), and no 2024 constituency
+  results were found on data.gov.in. Boundaries are available from DataMeet (CC BY 2.5 IN).
 
 ## Stage 5: native apps
 
