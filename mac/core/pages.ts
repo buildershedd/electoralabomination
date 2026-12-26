@@ -26,7 +26,7 @@ export type Item =
 export interface Page { id: string; title: string; back?: string; items: Item[]; tick?: number; paint?: boolean }
 
 /** the app's own settings, kept by the native fronts: the language (with its script switches) and the layout */
-export interface Prefs { lang: string; layout: string; pinyin?: boolean; zhNumerals?: boolean; inscription?: boolean; roman?: boolean }
+export interface Prefs { lang: string; layout: string; pinyin?: boolean; zhNumerals?: boolean; inscription?: boolean; roman?: boolean; mapView?: string; otherLand?: boolean; clearMap?: boolean }
 export const LAYOUT_IDS = ["theme", "mac", "ribbon", "classic", "ballot", "neo", "command"];
 
 export interface Deps {

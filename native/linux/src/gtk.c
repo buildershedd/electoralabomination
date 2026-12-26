@@ -3,6 +3,7 @@
  * editors are dialogs, except the ones that work on the map, which take the sidebar's place. Everything shown
  * comes from the engine (mac/core); nothing is computed here. */
 #include "map.h"
+#include "world.h"
 #include <adwaita.h>
 #include <math.h>
 #include <string.h>
@@ -43,8 +44,7 @@ typedef struct {
   char *prefs;          /* EA.prefs() as last read */
   JsonNode *screen;     /* EA.screen() for this refresh */
   JsonNode *results;    /* EA.results() for this refresh */
-  JsonNode *overlay;    /* roads, cities and towns, once asked for */
-  gboolean roads, cities, towns;
+  World *world;         /* the results map (world.c); `map` is the borders editor's */
   guint choice;         /* the start screen's map */
 } App;
 typedef struct { char *json; GtkWidget *w; } Slot;
@@ -183,6 +183,7 @@ static gboolean read_prefs(App *app) {
     JsonObject *p = json_node_get_object(root);
     for (int i = 0; i < LAYS; i++)
       if (!strcmp(str(p, "layout"), LAY_ID[i])) app->layout = (Layout)i;
+    world_read_prefs(app->world, now);
     gtk_widget_set_default_direction(json_object_get_boolean_member(p, "rtl") ? GTK_TEXT_DIR_RTL : GTK_TEXT_DIR_LTR);
   }
   g_free(app->prefs);
@@ -953,50 +954,59 @@ static void fill_tiles(App *app) {
     n++;
   }
 }
-/* ── roads, cities and towns over the county map ── */
-static void draw_overlay(App *app, cairo_t *cr) {
-  if (!app->overlay || !JSON_NODE_HOLDS_OBJECT(app->overlay) || app->paint) return;
-  JsonObject *o = json_node_get_object(app->overlay);
-  if (app->roads) {
-    JsonArray *classes = arr(o, "roads");
-    for (guint k = 0; k < json_array_get_length(classes) && (k < 2 || app->zoom > 3); k++) {
-      JsonArray *lines = json_array_get_array_element(classes, k);
-      for (guint i = 0; i < json_array_get_length(lines); i++) {
-        JsonArray *p = json_array_get_array_element(lines, i);
-        guint n = json_array_get_length(p);
-        cairo_move_to(cr, element(p, 0) * app->scale + app->ox, element(p, 1) * app->scale + app->oy);
-        for (guint j = 2; j + 1 < n; j += 2) cairo_line_to(cr, element(p, j) * app->scale + app->ox, element(p, j + 1) * app->scale + app->oy);
-      }
-      cairo_set_source_rgba(cr, 0.1, 0.1, 0.1, k ? 0.3 : 0.5);
-      cairo_set_line_width(cr, k ? 0.7 : 1.1);
-      cairo_stroke(cr);
-    }
-  }
-  cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
-  cairo_set_font_size(cr, 10);
-  for (int towns = 0; towns < 2; towns++) {
-    if (!(towns ? app->towns : app->cities)) continue;
-    JsonArray *marks = arr(o, towns ? "towns" : "cities");
-    for (guint i = 0; i < json_array_get_length(marks); i++) {
-      JsonObject *m = at(marks, i);
-      int tier = (int)num(m, "tier");
-      /* the bigger first; the rest as the map is zoomed */
-      if (towns ? app->zoom < 4 || (app->zoom < 8 && num(m, "rank") > 2) : tier > (app->zoom < 2 ? 0 : app->zoom < 4 ? 1 : 2)) continue;
-      double x = num(m, "x") * app->scale + app->ox, y = num(m, "y") * app->scale + app->oy;
-      cairo_new_sub_path(cr);
-      cairo_arc(cr, x, y, towns ? 1.5 : 2.5, 0, 2 * G_PI);
-      cairo_set_source_rgb(cr, 0.07, 0.07, 0.07);
-      cairo_fill(cr);
-      cairo_move_to(cr, x + 5, y + 3);
-      cairo_text_path(cr, str(m, "name"));
-      cairo_set_source_rgba(cr, 1, 1, 1, 0.85);
-      cairo_set_line_width(cr, 3);
-      cairo_stroke_preserve(cr);
-      cairo_set_source_rgb(cr, 0.07, 0.07, 0.07);
-      cairo_fill(cr);
-    }
+/* ── the results map, as cairo draws it (world.c) ── */
+static void cairo_rings(cairo_t *cr, const double *xy, const int *counts, int rings, int closed) {
+  cairo_new_path(cr);
+  for (int k = 0; k < rings; xy += 2 * counts[k], k++) {
+    cairo_move_to(cr, xy[0], xy[1]);
+    for (int i = 1; i < counts[k]; i++) cairo_line_to(cr, xy[2 * i], xy[2 * i + 1]);
+    if (closed) cairo_close_path(cr);
   }
 }
+static void rgba(cairo_t *cr, const double *c) { cairo_set_source_rgba(cr, c[0], c[1], c[2], c[3]); }
+static void finish(cairo_t *cr, const double *fill, const double *stroke, double width) {
+  if (fill) {
+    rgba(cr, fill);
+    cairo_fill_preserve(cr);
+  }
+  if (stroke) {
+    rgba(cr, stroke);
+    cairo_set_line_width(cr, width);
+    cairo_stroke_preserve(cr);
+  }
+  cairo_new_path(cr);
+}
+static void paint_path(void *cr, const double *xy, const int *counts, int rings, int closed, const double *fill, const double *stroke, double width) {
+  cairo_rings(cr, xy, counts, rings, closed);
+  finish(cr, fill, stroke, width);
+}
+static void paint_clip(void *cr, const double *xy, const int *counts, int rings) {
+  cairo_save(cr);
+  cairo_rings(cr, xy, counts, rings, 1);
+  cairo_clip(cr);
+}
+static void paint_unclip(void *cr) { cairo_restore(cr); }
+static void paint_circle(void *cr, double x, double y, double r, const double *fill, const double *stroke, double width) {
+  cairo_new_path(cr);
+  cairo_arc(cr, x, y, r, 0, 2 * G_PI);
+  finish(cr, fill, stroke, width);
+}
+static void paint_text(void *cr, const char *text, double x, double y, int centred, const double *fill, const double *edge) {
+  cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
+  cairo_set_font_size(cr, 11);
+  cairo_text_extents_t t;
+  cairo_text_extents(cr, text, &t);
+  cairo_new_path(cr);
+  cairo_move_to(cr, centred ? x - t.width / 2 : x, y + 4);
+  cairo_text_path(cr, text);
+  rgba(cr, edge);
+  cairo_set_line_width(cr, 3);
+  cairo_stroke_preserve(cr);
+  rgba(cr, fill);
+  cairo_fill(cr);
+}
+static const Painter CAIRO = { paint_path, paint_clip, paint_unclip, paint_circle, paint_text };
+
 /* ── the map ── */
 static void trace(cairo_t *cr, const Ring *r) {
   cairo_move_to(cr, r->xy[0], r->xy[1]);
@@ -1005,6 +1015,12 @@ static void trace(cairo_t *cr, const Ring *r) {
 static void draw_map(GtkDrawingArea *area, cairo_t *cr, int width, int height, gpointer p) {
   App *app = p;
   Map *m = app->map;
+  if (!app->paint) {
+    cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
+    cairo_set_line_join(cr, CAIRO_LINE_JOIN_ROUND);
+    world_draw(app->world, &CAIRO, cr, width, height, adw_style_manager_get_dark(adw_style_manager_get_default()));
+    return;
+  }
   if (!m || m->width <= 0) return;
   double fit = MIN((width - 8) / m->width, (height - 8) / m->height);
   app->scale = fit * app->zoom;
@@ -1046,7 +1062,6 @@ static void draw_map(GtkDrawingArea *area, cairo_t *cr, int width, int height, g
   for (guint i = 0; i < m->lines->len; i++) trace(cr, &g_array_index(m->lines, Ring, i));
   cairo_stroke(cr);
   cairo_restore(cr);
-  draw_overlay(app, cr);
   cairo_select_font_face(cr, "sans-serif", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_BOLD);
   cairo_set_font_size(cr, 11);
   for (guint i = 0; i < m->labels->len; i++) {
@@ -1063,6 +1078,11 @@ static void draw_map(GtkDrawingArea *area, cairo_t *cr, int width, int height, g
   }
 }
 static void zoom_by(App *app, double f, double x, double y) {
+  if (!app->paint) {
+    world_zoom(app->world, f < 0.1 ? 0 : f, x, y);
+    gtk_widget_queue_draw(app->drawing);
+    return;
+  }
   double z = CLAMP(app->zoom * f, 1, 40), k = z / app->zoom;
   /* keep the point under the pointer where it is */
   double cx = gtk_widget_get_width(app->drawing) / 2.0, cy = gtk_widget_get_height(app->drawing) / 2.0;
@@ -1074,7 +1094,6 @@ static void zoom_by(App *app, double f, double x, double y) {
 }
 static void on_motion(GtkEventControllerMotion *c, double x, double y, App *app) { app->fromx = x, app->fromy = y; }
 static gboolean on_scroll(GtkEventControllerScroll *c, double dx, double dy, App *app) {
-  if (!app->paint) return FALSE;
   zoom_by(app, dy < 0 ? 1.25 : 0.8, app->fromx, app->fromy);
   return TRUE;
 }
@@ -1103,35 +1122,76 @@ static gboolean repaint(gpointer p) {
   return G_SOURCE_REMOVE;
 }
 static void on_drag(GtkGestureDrag *g, double x, double y, App *app) {
-  if (!app->paint) return;
   app->fromx = x, app->fromy = y;
+  if (!app->paint) {
+    app->panx = app->pany = 0; /* how far this drag has gone */
+    gtk_widget_grab_focus(app->drawing);
+    return;
+  }
   point(app, "down", x, y);
   remap(app);
 }
 static void on_drag_move(GtkGestureDrag *g, double dx, double dy, App *app) {
   double x, y;
-  if (!app->paint || !gtk_gesture_drag_get_start_point(g, &x, &y)) return;
+  if (!app->paint) {
+    if (fabs(dx) + fabs(dy) < 4 && !app->panx && !app->pany) return;
+    world_drag(app->world, dx - app->panx, dy - app->pany);
+    app->panx = dx, app->pany = dy;
+    gtk_widget_queue_draw(app->drawing);
+    return;
+  }
+  if (!gtk_gesture_drag_get_start_point(g, &x, &y)) return;
   point(app, "move", x + dx, y + dy);
   if (!app->redraw) app->redraw = g_timeout_add(60, repaint, app);
 }
-static void on_drag_end(GtkGestureDrag *g, double dx, double dy, App *app) {
-  if (!app->paint) return;
-  point(app, "up", 0, 0);
+static void open_place(App *app, const char *place) {
+  g_free(app->open);
+  app->open = g_strdup(place);
   changed(app);
+}
+static void on_drag_end(GtkGestureDrag *g, double dx, double dy, App *app) {
+  if (app->paint) {
+    point(app, "up", 0, 0);
+    changed(app);
+    return;
+  }
+  gboolean dragged = app->panx || app->pany, add;
+  double x, y;
+  app->panx = app->pany = 0;
+  if (dragged || !gtk_gesture_drag_get_start_point(g, &x, &y)) return;
+  const char *place = world_click(app->world, x, y, &add);
+  if (!place) return;
+  if (!add) {
+    open_place(app, place);
+    return;
+  }
+  GdkModifierType held = gtk_event_controller_get_current_event_state(GTK_EVENT_CONTROLLER(g));
+  char *json = g_strdup_printf("{\"type\":\"addLand\",\"value\":\"%s\",\"whole\":%s}", place, held & GDK_SHIFT_MASK ? "true" : "false");
+  g_free(engine_call(app->ea, "act", json, NULL));
+  g_free(json);
+  changed(app);
+}
+static gboolean on_map_key(GtkEventControllerKey *c, guint key, guint code, GdkModifierType mods, App *app) {
+  Tools *t = world_tools(app->world);
+  if (app->paint || !t->selecting || mods & (GDK_CONTROL_MASK | GDK_ALT_MASK)) return FALSE;
+  if (key == GDK_KEY_Left) world_step(app->world, -1, 0);
+  else if (key == GDK_KEY_Right) world_step(app->world, 1, 0);
+  else if (key == GDK_KEY_Up) world_step(app->world, 0, -1);
+  else if (key == GDK_KEY_Down) world_step(app->world, 0, 1);
+  else if (key == GDK_KEY_Return || key == GDK_KEY_space) {
+    if (world_cursor(app->world)) open_place(app, world_cursor(app->world));
+  } else if (key == GDK_KEY_Escape) {
+    t->selecting = FALSE;
+    changed(app);
+  } else return FALSE;
+  gtk_widget_queue_draw(app->drawing);
+  return TRUE;
 }
 static void on_pan_begin(GtkGestureDrag *g, double x, double y, App *app) { app->fromx = app->panx, app->fromy = app->pany; }
 static void on_pan(GtkGestureDrag *g, double dx, double dy, App *app) {
   if (!app->paint) return;
   app->panx = app->fromx + dx, app->pany = app->fromy + dy;
   gtk_widget_queue_draw(app->drawing);
-}
-static void on_click(GtkGestureClick *g, int n, double x, double y, App *app) {
-  if (app->paint || !app->map || app->scale <= 0) return;
-  const char *place = map_place_at(app->map, (x - app->ox) / app->scale, (y - app->oy) / app->scale);
-  if (!place) return;
-  g_free(app->open);
-  app->open = g_strdup(place);
-  changed(app);
 }
 
 /* a control's action, with its value if it has one; takes the value */
@@ -1423,6 +1483,7 @@ static void open_page(App *app, const char *id) {
   app->page = now;
   clear_items(app);
   app->zoom = 1, app->panx = app->pany = 0;
+  world_tools(app->world)->selecting = world_tools(app->world)->adding = FALSE;
   set_tick(app, 0);
   if (now && !strcmp(now, "settings")) show_view(app, "prefs");
   else if (now) show_view(app, "editor");
@@ -1808,32 +1869,76 @@ static gboolean on_window_key(GtkEventControllerKey *c, guint key, guint code, G
 /* the map alone, after a stroke of the brush */
 static void remap(App *app) {
   map_free(app->map);
-  app->map = app->paint ? map_borders(app->cache) : map_build(app->cache);
-  gtk_widget_set_visible(app->mapcard, app->map->shapes->len > 0);
+  app->map = app->paint ? map_borders(app->cache) : NULL;
+  if (!app->paint) world_load(app->world);
+  gtk_widget_set_visible(app->mapcard, app->paint ? app->map->shapes->len > 0 : !world_empty(app->world));
   gtk_widget_queue_draw(app->drawing);
+}
+typedef enum { T_FLAT, T_GLOBE, T_ADD, T_OTHER, T_CLEAR, T_SELECT, T_CITIES, T_TOWNS, T_ROADS, TOOL_COUNT } Tool;
+static void save_pref(App *app, const char *key, JsonNode *value) {
+  JsonObject *item = json_object_new(), *args = json_object_new();
+  json_object_set_string_member(args, "key", key);
+  json_object_set_string_member(item, "action", "ui.pref");
+  json_object_set_object_member(item, "args", args);
+  JsonNode *out = engine_page_act(app->ea, item, value);
+  if (out) json_node_unref(out);
+  json_object_unref(item);
 }
 static void on_tool(GtkToggleButton *b, App *app) {
-  gboolean *which = g_object_get_data(G_OBJECT(b), "which");
-  *which = gtk_toggle_button_get_active(b);
-  if (!app->overlay) app->overlay = engine_json(app->ea, "overlay", "");
-  gtk_widget_queue_draw(app->drawing);
-}
-/* over the map: what to draw on the county map; over the borders editor: nothing (its tools are beside it) */
-static void fill_maptools(App *app) {
-  empty(app->maptools);
-  JsonNode *geo = engine_json(app->ea, "state", NULL);
-  if (geo) json_node_unref(geo);
-  JsonNode *world = engine_json(app->ea, "worldMap", NULL);
-  gboolean counties = !app->paint && (!world || JSON_NODE_HOLDS_NULL(world));
-  if (world) json_node_unref(world);
-  const struct { const char *key; gboolean *on; } tools[] = { { "map.cities", &app->cities }, { "map.towns", &app->towns }, { "map.roads", &app->roads } };
-  for (int i = 0; counties && i < 3; i++) {
-    GtkWidget *b = gtk_toggle_button_new_with_label(tr(app, tools[i].key));
-    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(b), *tools[i].on);
-    g_object_set_data(G_OBJECT(b), "which", tools[i].on);
-    g_signal_connect(b, "toggled", G_CALLBACK(on_tool), app);
-    gtk_box_append(GTK_BOX(app->maptools), b);
+  Tools *t = world_tools(app->world);
+  Tool which = (Tool)GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "which"));
+  gboolean on = gtk_toggle_button_get_active(b);
+  if ((which == T_FLAT || which == T_GLOBE) && !on) return;
+  switch (which) {
+  case T_FLAT: case T_GLOBE: save_pref(app, "mapView", json_node_init_string(json_node_alloc(), which == T_GLOBE ? "globe" : "flat")); break;
+  case T_OTHER: save_pref(app, "otherLand", json_node_init_boolean(json_node_alloc(), on)); break;
+  case T_CLEAR: save_pref(app, "clearMap", json_node_init_boolean(json_node_alloc(), on)); break;
+  case T_ADD: t->adding = on; break;
+  case T_SELECT:
+    t->selecting = on;
+    if (on) gtk_widget_grab_focus(app->drawing);
+    break;
+  case T_CITIES: t->cities = on; break;
+  case T_TOWNS: t->towns = on; break;
+  default: t->roads = on; break;
   }
+  changed(app);
+}
+/* under the map: its tools. See-through is the globe's. The borders editor has its own, beside it. */
+static void fill_maptools(App *app) {
+  GtkWidget *focused = gtk_window_get_focus(GTK_WINDOW(gtk_widget_get_root(app->maptools)));
+  int had = focused && gtk_widget_is_ancestor(focused, app->maptools) ? GPOINTER_TO_INT(g_object_get_data(G_OBJECT(focused), "which")) : -1;
+  empty(app->maptools);
+  if (app->paint) return;
+  Tools *t = world_tools(app->world);
+  static const char *KEY[TOOL_COUNT] = { "view.flat", "view.globe", "view.addLand", "view.otherLand", "view.clear", "px.select", "map.cities", "map.towns", "map.roads" };
+  const gboolean on[TOOL_COUNT] = { !t->globe, t->globe, t->adding, t->other_land, t->see_through, t->selecting, t->cities, t->towns, t->roads };
+  /* two rows: how the map is shown, and what's marked on it */
+  GtkWidget *rows = column(6), *line = NULL, *group = NULL, *refocus = NULL;
+  for (int i = 0; i < TOOL_COUNT; i++) {
+    if (i == T_CLEAR && !t->globe) continue;
+    if (i == T_FLAT || i == T_CITIES) {
+      line = row();
+      gtk_box_set_spacing(GTK_BOX(line), 6);
+      gtk_box_append(GTK_BOX(rows), line);
+    }
+    /* Flat/Globe and Cities/Towns/Roads are each one linked group */
+    if (i != T_GLOBE && i != T_TOWNS && i != T_ROADS) {
+      group = row();
+      gtk_box_set_spacing(GTK_BOX(group), 0);
+      gtk_widget_add_css_class(group, "linked");
+      gtk_widget_set_halign(group, GTK_ALIGN_START);
+      gtk_box_append(GTK_BOX(line), group);
+    }
+    GtkWidget *b = gtk_toggle_button_new_with_label(tr(app, KEY[i]));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(b), on[i]);
+    g_object_set_data(G_OBJECT(b), "which", GINT_TO_POINTER(i));
+    g_signal_connect(b, "toggled", G_CALLBACK(on_tool), app);
+    gtk_box_append(GTK_BOX(group), b);
+    if (i == had) refocus = b;
+  }
+  gtk_box_append(GTK_BOX(app->maptools), rows);
+  if (refocus && !t->selecting) gtk_widget_grab_focus(refocus);
 }
 static void replace_json(JsonNode **slot, JsonNode *now) {
   if (*slot) json_node_unref(*slot);
@@ -2019,9 +2124,10 @@ static void activate(GtkApplication *gapp, App *app) {
   gtk_widget_set_size_request(app->drawing, 360, 380);
   spoken(app->drawing, tr(app, "map.region"));
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(app->drawing), draw_map, app, NULL);
-  GtkGesture *click = gtk_gesture_click_new();
-  g_signal_connect(click, "released", G_CALLBACK(on_click), app);
-  gtk_widget_add_controller(app->drawing, GTK_EVENT_CONTROLLER(click));
+  gtk_widget_set_focusable(app->drawing, TRUE);
+  GtkEventController *steer = gtk_event_controller_key_new();
+  g_signal_connect(steer, "key-pressed", G_CALLBACK(on_map_key), app);
+  gtk_widget_add_controller(app->drawing, steer);
   GtkGesture *drag = gtk_gesture_drag_new(), *pan = gtk_gesture_drag_new();
   gtk_gesture_single_set_button(GTK_GESTURE_SINGLE(pan), GDK_BUTTON_SECONDARY);
   g_signal_connect(drag, "drag-begin", G_CALLBACK(on_drag), app);
@@ -2057,8 +2163,8 @@ static void activate(GtkApplication *gapp, App *app) {
     gtk_box_append(GTK_BOX(app->zooms), b);
   }
   gtk_overlay_add_overlay(GTK_OVERLAY(app->mapcard), app->zooms);
-  gtk_box_append(GTK_BOX(app->mapcol), app->maptools);
   gtk_box_append(GTK_BOX(app->mapcol), app->mapcard);
+  gtk_box_append(GTK_BOX(app->mapcol), app->maptools);
   app->aside = column(12);
   gtk_widget_set_size_request(app->aside, 327, -1);
   gtk_widget_set_hexpand(app->aside, FALSE);
@@ -2136,6 +2242,7 @@ int main(int argc, char **argv) {
   g_free(data);
   if (!app.ea) return 1;
   app.cache = map_cache_new(app.ea);
+  app.world = world_new(app.ea);
   AdwApplication *gapp = adw_application_new("com.buildershedd.electoralabomination", G_APPLICATION_DEFAULT_FLAGS);
   g_signal_connect(gapp, "activate", G_CALLBACK(activate), &app);
   int status = g_application_run(G_APPLICATION(gapp), argc, argv);
@@ -2143,6 +2250,7 @@ int main(int argc, char **argv) {
   if (app.pending) g_source_remove(app.pending);
   map_free(app.map);
   map_cache_free(app.cache);
+  world_free(app.world);
   engine_free(app.ea);
   return status;
 }

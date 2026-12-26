@@ -195,6 +195,9 @@ export function placeLand(id: string): number[][] | null {
   }
   return borders.get(id) ?? null;
 }
+/** Natural Earth's cities and towns, and its roads, in longitude and latitude (tools/gen-world/reference.py) */
+export const worldPlaces = () => readJSON<{ c?: [number, number, string, number, number, number][] }>("w/places.json")?.c ?? [];
+export const worldRoads = () => readJSON<{ r?: number[][] }>("w/roads.json")?.r ?? [];
 /** every place with a border */
 export function landIds(): string[] {
   placeLand("");

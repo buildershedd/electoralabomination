@@ -1,6 +1,7 @@
 // The Qt 6 front: the GTK front's twin (settings, map and results in the app's layouts, and the other screens from
 // the engine's lists of controls), a thin C++ layer over the same C engine host and map.
 #include "map.h"
+#include "world.h"
 #include <QtWidgets>
 #include <functional>
 
@@ -44,14 +45,19 @@ public:
   bool paint = false;
   double zoom = 1;
   QPointF pan;
-  JsonNode *overlay = nullptr; // roads, cities and towns, once asked for
-  bool roads = false, cities = false, towns = false;
+  World *world = nullptr; // the results map (world.c); `map` is the borders editor's
+  std::function<void(const QString &, bool)> add; // land clicked while adding it; true: its whole country
+  std::function<void()> stopped;                  // Esc while picking with the keys
   QWidget *corner = nullptr; // the zoom buttons
   ~MapView() override {
     map_free(map);
-    if (overlay) json_node_unref(overlay);
   }
   void zoomBy(double f, QPointF at) {
+    if (!paint) {
+      world_zoom(world, f < 0.1 ? 0 : f, at.x(), at.y());
+      update();
+      return;
+    }
     const double z = qBound(1.0, zoom * f, 40.0), k = z / zoom;
     const QPointF middle(width() / 2.0, height() / 2.0); // the point under the pointer stays put
     pan = z == 1 ? QPointF() : (at - middle) - (at - middle - pan) * k;
@@ -72,44 +78,54 @@ protected:
   void resizeEvent(QResizeEvent *) override {
     if (corner) corner->move(layoutDirection() == Qt::RightToLeft ? 8 : width() - corner->width() - 8, 8);
   }
-  void drawOverlay(QPainter &cr, const QTransform &t) {
-    if (paint || !overlay || !JSON_NODE_HOLDS_OBJECT(overlay)) return;
-    JsonObject *o = json_node_get_object(overlay);
-    cr.setTransform(QTransform());
-    if (roads) {
-      JsonArray *classes = arr(o, "roads");
-      for (guint k = 0; k < len(classes) && (k < 2 || zoom > 3); k++) {
-        JsonArray *lines = json_array_get_array_element(classes, k);
-        QPainterPath path;
-        for (guint i = 0; i < len(lines); i++) {
-          JsonArray *p = json_array_get_array_element(lines, i);
-          path.moveTo(t.map(QPointF(element(p, 0), element(p, 1))));
-          for (guint j = 2; j + 1 < len(p); j += 2) path.lineTo(t.map(QPointF(element(p, j), element(p, j + 1))));
-        }
-        cr.strokePath(path, QPen(QColor(26, 26, 26, k ? 76 : 128), k ? 0.7 : 1.1));
-      }
+  // ── the results map, as QPainter draws it (world.c) ──
+  static QPainterPath rings(const double *xy, const int *counts, int n, bool closed) {
+    QPainterPath p; // (even-odd is QPainterPath's own rule)
+    for (int k = 0; k < n; xy += 2 * counts[k], k++) {
+      p.moveTo(xy[0], xy[1]);
+      for (int i = 1; i < counts[k]; i++) p.lineTo(xy[2 * i], xy[2 * i + 1]);
+      if (closed) p.closeSubpath();
     }
-    QFont f = font();
+    return p;
+  }
+  static QColor colour(const double *c) { return QColor::fromRgbF(float(c[0]), float(c[1]), float(c[2]), float(c[3])); }
+  static void finish(QPainter *cr, const QPainterPath &p, const double *fill, const double *stroke, double width) {
+    if (fill) cr->fillPath(p, colour(fill));
+    if (stroke) cr->strokePath(p, QPen(colour(stroke), width, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  }
+  static void paintPath(void *ctx, const double *xy, const int *counts, int n, int closed, const double *fill, const double *stroke, double width) {
+    finish(static_cast<QPainter *>(ctx), rings(xy, counts, n, closed), fill, stroke, width);
+  }
+  static void paintClip(void *ctx, const double *xy, const int *counts, int n) {
+    auto *cr = static_cast<QPainter *>(ctx);
+    cr->save();
+    cr->setClipPath(rings(xy, counts, n, true));
+  }
+  static void paintUnclip(void *ctx) { static_cast<QPainter *>(ctx)->restore(); }
+  static void paintCircle(void *ctx, double x, double y, double r, const double *fill, const double *stroke, double width) {
+    QPainterPath p;
+    p.addEllipse(QPointF(x, y), r, r);
+    finish(static_cast<QPainter *>(ctx), p, fill, stroke, width);
+  }
+  static void paintText(void *ctx, const char *text, double x, double y, int centred, const double *ink, const double *edge) {
+    auto *cr = static_cast<QPainter *>(ctx);
+    const QString s = QString::fromUtf8(text);
+    QFont f = cr->font();
     f.setBold(true);
-    f.setPointSizeF(f.pointSizeF() * 0.8);
-    for (int small = 0; small < 2; small++) {
-      if (!(small ? towns : cities)) continue;
-      JsonArray *marks = arr(o, small ? "towns" : "cities");
-      for (guint i = 0; i < len(marks); i++) {
-        JsonObject *m = at(marks, i);
-        const int tier = int(num(m, "tier"));
-        // the bigger first; the rest as the map is zoomed
-        if (small ? zoom < 4 || (zoom < 8 && num(m, "rank") > 2) : tier > (zoom < 2 ? 0 : zoom < 4 ? 1 : 2)) continue;
-        const QPointF at_ = t.map(QPointF(num(m, "x"), num(m, "y")));
-        cr.setPen(Qt::NoPen);
-        cr.setBrush(QColor(18, 18, 18));
-        cr.drawEllipse(at_, small ? 1.5 : 2.5, small ? 1.5 : 2.5);
-        QPainterPath path;
-        path.addText(at_ + QPointF(5, 3), f, str(m, "name"));
-        cr.strokePath(path, QPen(QColor(255, 255, 255, 220), 3));
-        cr.fillPath(path, QColor(18, 18, 18));
-      }
-    }
+    const QFontMetricsF m(f);
+    QPainterPath p;
+    p.addText(centred ? x - m.horizontalAdvance(s) / 2 : x, y + m.capHeight() / 2, f, s);
+    cr->strokePath(p, QPen(colour(edge), 3));
+    cr->fillPath(p, colour(ink));
+  }
+  void paintWorld() {
+    static const Painter painter = { paintPath, paintClip, paintUnclip, paintCircle, paintText };
+    QPainter cr(this);
+    cr.setRenderHint(QPainter::Antialiasing);
+    QFont f = font();
+    f.setPointSizeF(f.pointSizeF() * 0.85);
+    cr.setFont(f);
+    world_draw(world, &painter, &cr, width(), height(), palette().color(QPalette::Window).lightness() < 128);
   }
   int last[3] = { -2, -2, -2 };
   QPointF from;
@@ -120,12 +136,26 @@ protected:
     for (int i = 0; i < 3; i++) last[i] = s ? s->id[i] : -1;
     if (pointed) pointed(phase, s, w);
   }
+  bool dragged = false;
+  QPointF down;
   void mousePressEvent(QMouseEvent *e) override {
     from = e->position() - pan;
-    if (paint && map && map->width > 0 && e->button() == Qt::LeftButton) point("down", e->position());
+    down = e->position();
+    dragged = false;
+    if (paint) {
+      if (map && map->width > 0 && e->button() == Qt::LeftButton) point("down", e->position());
+    } else setFocus(Qt::MouseFocusReason);
   }
   void mouseMoveEvent(QMouseEvent *e) override {
-    if (!paint || !map || map->width <= 0) return;
+    if (!paint) {
+      if (!(e->buttons() & Qt::LeftButton) || (!dragged && (e->position() - down).manhattanLength() < 4)) return;
+      dragged = true;
+      world_drag(world, e->position().x() - down.x(), e->position().y() - down.y());
+      down = e->position();
+      update();
+      return;
+    }
+    if (!map || map->width <= 0) return;
     if (e->buttons() & Qt::RightButton) {
       pan = e->position() - from;
       update();
@@ -134,8 +164,26 @@ protected:
     }
   }
   void wheelEvent(QWheelEvent *e) override {
-    if (paint && map && e->angleDelta().y()) zoomBy(e->angleDelta().y() > 0 ? 1.25 : 0.8, e->position());
+    if (e->angleDelta().y() && (!paint || map)) zoomBy(e->angleDelta().y() > 0 ? 1.25 : 0.8, e->position());
     else e->ignore();
+  }
+  void keyPressEvent(QKeyEvent *e) override {
+    Tools *t = world_tools(world);
+    if (paint || !t->selecting) return QWidget::keyPressEvent(e);
+    switch (e->key()) {
+    case Qt::Key_Left: world_step(world, -1, 0); break;
+    case Qt::Key_Right: world_step(world, 1, 0); break;
+    case Qt::Key_Up: world_step(world, 0, -1); break;
+    case Qt::Key_Down: world_step(world, 0, 1); break;
+    case Qt::Key_Return: case Qt::Key_Enter: case Qt::Key_Space:
+      if (world_cursor(world) && picked) picked(QString::fromUtf8(world_cursor(world)));
+      break;
+    case Qt::Key_Escape:
+      if (stopped) stopped();
+      break;
+    default: return QWidget::keyPressEvent(e);
+    }
+    update();
   }
   static void trace(QPainterPath &p, const GArray *rings, bool closed) {
     for (guint k = 0; k < rings->len; k++) {
@@ -146,6 +194,7 @@ protected:
     }
   }
   void paintEvent(QPaintEvent *) override {
+    if (!paint) return paintWorld();
     if (!map || map->width <= 0) return;
     QPainter cr(this);
     cr.setRenderHint(QPainter::Antialiasing);
@@ -182,7 +231,6 @@ protected:
     cr.setBrush(Qt::NoBrush);
     cr.drawPath(lines);
     const QTransform t = fit();
-    drawOverlay(cr, t);
     if (!map->labels->len) return;
     cr.resetTransform();
     QFont f = font();
@@ -200,14 +248,66 @@ protected:
     }
   }
   void mouseReleaseEvent(QMouseEvent *e) override {
-    if (!map || map->width <= 0 || e->button() != Qt::LeftButton) return;
+    if (e->button() != Qt::LeftButton) return;
     if (paint) {
-      if (pointed) pointed("up", nullptr, QPointF());
+      if (map && map->width > 0 && pointed) pointed("up", nullptr, QPointF());
       return;
     }
-    const QPointF at = fit().inverted().map(e->position());
-    const char *place = map_place_at(map, at.x(), at.y());
-    if (place && picked) picked(QString::fromUtf8(place));
+    if (dragged) return;
+    gboolean land = FALSE;
+    const char *place = world_click(world, e->position().x(), e->position().y(), &land);
+    if (!place) return;
+    if (!land) {
+      if (picked) picked(QString::fromUtf8(place));
+    } else if (add) add(QString::fromUtf8(place), e->modifiers() & Qt::ShiftModifier);
+  }
+};
+
+/* the map's tools in rows, wrapped to its width; widgets added with `joined` sit against the one before */
+class Flow : public QLayout {
+  QList<QLayoutItem *> items;
+  QSet<QWidget *> linked;
+  int place(const QRect &r, bool move) const {
+    const bool rtl = parentWidget() && parentWidget()->layoutDirection() == Qt::RightToLeft;
+    int x = 0, y = 0, row = 0;
+    for (int i = 0; i < items.size(); i++) {
+      const QSize size = items[i]->sizeHint();
+      int gap = i && !linked.contains(items[i]->widget()) ? 8 : 0;
+      // a linked group wraps as one
+      int group = size.width();
+      for (int j = i + 1; j < items.size() && linked.contains(items[j]->widget()); j++) group += items[j]->sizeHint().width();
+      if (x && !linked.contains(items[i]->widget()) && x + gap + group > r.width()) x = 0, y += row + 6, gap = 0;
+      x += gap;
+      if (move) items[i]->setGeometry(QRect(QPoint(rtl ? r.right() + 1 - x - size.width() : r.x() + x, r.y() + y), size));
+      x += size.width();
+      row = qMax(row, size.height());
+    }
+    return y + row;
+  }
+
+public:
+  ~Flow() override {
+    while (auto *i = takeAt(0)) delete i;
+  }
+  void add(QWidget *w, bool joined) {
+    if (joined) linked.insert(w);
+    addWidget(w);
+  }
+  void addItem(QLayoutItem *i) override { items.append(i); }
+  int count() const override { return items.size(); }
+  QLayoutItem *itemAt(int i) const override { return items.value(i); }
+  QLayoutItem *takeAt(int i) override { return i >= 0 && i < items.size() ? items.takeAt(i) : nullptr; }
+  bool hasHeightForWidth() const override { return true; }
+  int heightForWidth(int w) const override { return place(QRect(0, 0, w, 0), false); }
+  QSize minimumSize() const override {
+    QSize s;
+    for (auto *i : items) s = s.expandedTo(i->minimumSize());
+    return s;
+  }
+  QSize sizeHint() const override { return minimumSize(); }
+  void setGeometry(const QRect &r) override {
+    QLayout::setGeometry(r);
+    place(r, true);
   }
 };
 
@@ -344,6 +444,7 @@ class Window : public QMainWindow {
   NoWheel noWheel;
   Engine *ea;
   MapCache *cache;
+  World *world = nullptr;
   MapView *view = new MapView;
   QStackedWidget *stack = new QStackedWidget;
   QToolBar *bar = nullptr;
@@ -366,7 +467,6 @@ class Window : public QMainWindow {
 
   Layout layout_ = LAY_MAC;
   bool themed = true, hidden_ = false, pending = false, canvassOpen = false, modelOpen = false;
-  bool roads = false, cities = false, towns = false;
   QString open, page, back, from = "editor";
   int tab = 0;
   QPointer<QTabWidget> tabs;
@@ -390,6 +490,7 @@ class Window : public QMainWindow {
     if (now == prefs) return false;
     prefs = now;
     const QJsonObject p = QJsonDocument::fromJson(now).object();
+    world_read_prefs(world, now.constData());
     layout_ = LAY_MAC; // ("theme", the default, is the window's own: the sidebar and the page)
     themed = p["layout"].toString() == "theme";
     for (int i = 0; i < LAYS; i++)
@@ -1003,32 +1104,61 @@ class Window : public QMainWindow {
     fillLower(s);
   }
 
-  // over the map: what to draw on the county map
-  void fillMapTools() {
-    clear(maptools);
-    Json world(ea, "worldMap");
-    if (view->paint || (world.node && !JSON_NODE_HOLDS_NULL(world.node))) return;
-    auto *line = new QHBoxLayout;
-    const struct { const char *key; bool *on; } tools[] = { { "map.cities", &cities }, { "map.towns", &towns }, { "map.roads", &roads } };
-    for (const auto &t : tools) {
-      bool *which = t.on;
-      auto *b = new QPushButton(tr_(t.key));
-      b->setCheckable(true);
-      b->setChecked(*which);
-      connect(b, &QPushButton::toggled, this, [this, which](bool on) {
-        *which = on;
-        overlayNow();
-      });
-      line->addWidget(b);
-    }
-    line->addStretch(1);
-    maptools->addLayout(line);
-    overlayNow();
+  void savePref(const char *key, JsonNode *value) {
+    JsonObject *item = json_object_new(), *args = json_object_new();
+    json_object_set_string_member(args, "key", key);
+    json_object_set_string_member(item, "action", "ui.pref");
+    json_object_set_object_member(item, "args", args);
+    JsonNode *out = engine_page_act(ea, item, value);
+    if (out) json_node_unref(out);
+    json_object_unref(item);
   }
-  void overlayNow() {
-    view->roads = roads, view->cities = cities, view->towns = towns;
-    if ((roads || cities || towns) && !view->overlay) view->overlay = engine_json(ea, "overlay", "");
-    view->update();
+  // under the map: its tools. See-through is the globe's. The borders editor has its own, beside it.
+  void fillMapTools() {
+    QWidget *focused = QApplication::focusWidget();
+    const QString had = focused && mapcard->parentWidget()->isAncestorOf(focused) ? focused->objectName() : QString();
+    clear(maptools);
+    if (view->paint) return;
+    Tools *t = world_tools(world);
+    struct Tool { const char *key; bool on, joined; std::function<void(bool)> set; };
+    const std::vector<Tool> tools = {
+      { "view.flat", !t->globe, false, [this](bool) { savePref("mapView", json_node_init_string(json_node_alloc(), "flat")); } },
+      { "view.globe", !!t->globe, true, [this](bool) { savePref("mapView", json_node_init_string(json_node_alloc(), "globe")); } },
+      { "view.addLand", !!t->adding, false, [t](bool on) { t->adding = on; } },
+      { "view.otherLand", !!t->other_land, false, [this](bool on) { savePref("otherLand", json_node_init_boolean(json_node_alloc(), on)); } },
+      { "view.clear", !!t->see_through, false, [this](bool on) { savePref("clearMap", json_node_init_boolean(json_node_alloc(), on)); } },
+      { "px.select", !!t->selecting, false, [this, t](bool on) {
+          t->selecting = on;
+          if (on) view->setFocus(Qt::OtherFocusReason);
+        } },
+      { "map.cities", !!t->cities, false, [t](bool on) { t->cities = on; } },
+      { "map.towns", !!t->towns, true, [t](bool on) { t->towns = on; } },
+      { "map.roads", !!t->roads, true, [t](bool on) { t->roads = on; } },
+    };
+    auto *host = new QWidget;
+    auto *flow = new Flow;
+    flow->setContentsMargins(0, 0, 0, 0);
+    host->setLayout(flow);
+    QPushButton *refocus = nullptr;
+    for (const Tool &tool : tools) {
+      const bool view_ = !strcmp(tool.key, "view.flat") || !strcmp(tool.key, "view.globe");
+      if (!strcmp(tool.key, "view.clear") && !t->globe) continue;
+      auto *b = new QPushButton(tr_(tool.key));
+      b->setObjectName(tool.key);
+      b->setCheckable(true);
+      b->setChecked(tool.on);
+      b->setAutoDefault(false);
+      auto set = tool.set;
+      connect(b, &QPushButton::clicked, this, [this, b, set, view_](bool on) {
+        if (view_ && !on) return b->setChecked(true);
+        set(on);
+        changed();
+      });
+      flow->add(b, tool.joined);
+      if (tool.key == had) refocus = b;
+    }
+    maptools->addWidget(host);
+    if (refocus && !t->selecting) refocus->setFocus(Qt::OtherFocusReason);
   }
   // Neo: a tile a party across the top
   void fillTiles(JsonObject *r) {
@@ -1213,6 +1343,7 @@ class Window : public QMainWindow {
     else if (!tick->isActive() || tick->interval() != every) tick->start(every);
   }
   void openPage(const QString &id) {
+    world_tools(world)->selecting = world_tools(world)->adding = FALSE;
     // after the signal that asked has finished with its widget
     QTimer::singleShot(0, this, [this, id] {
       page = id;
@@ -1269,8 +1400,9 @@ class Window : public QMainWindow {
   }
   // the map alone, after a stroke of the brush
   void remap() {
-    view->set(view->paint ? map_borders(cache) : map_build(cache));
-    mapcard->setVisible(view->map && view->map->shapes->len);
+    view->set(view->paint ? map_borders(cache) : nullptr);
+    if (!view->paint) world_load(world);
+    mapcard->setVisible(view->paint ? view->map && view->map->shapes->len : !world_empty(world));
   }
   void point(const char *phase, const Shape *s, QPointF w) {
     const QByteArray json = QString("{\"phase\":\"%1\",\"ci\":%2,\"k\":%3,\"unit\":%4,\"x\":%5,\"y\":%6}")
@@ -1356,12 +1488,12 @@ class Window : public QMainWindow {
     middle->setContentsMargins(0, 0, 0, 0);
     middle->setSpacing(16);
     auto *mapcol = new QVBoxLayout;
-    mapcol->addLayout(maptools);
     mapcard->setObjectName("card");
     auto *in = bare(mapcard);
     in->setContentsMargins(1, 1, 1, 1);
     in->addWidget(view);
     mapcol->addWidget(mapcard, 1);
+    mapcol->addLayout(maptools);
     mapcol->addStretch(0);
     middle->addLayout(mapcol, 1);
     asideBox = bare(aside);
@@ -1893,6 +2025,17 @@ class Window : public QMainWindow {
 
 public:
   Window(Engine *e) : ea(e), cache(map_cache_new(e)) {
+    world = view->world = world_new(e);
+    view->setFocusPolicy(Qt::StrongFocus);
+    view->add = [this](const QString &id, bool whole) {
+      const QByteArray json = QString("{\"type\":\"addLand\",\"value\":\"%1\",\"whole\":%2}").arg(id, whole ? "true" : "false").toUtf8();
+      g_free(engine_call(ea, "act", json.constData(), NULL));
+      changed();
+    };
+    view->stopped = [this] {
+      world_tools(world)->selecting = FALSE;
+      changed();
+    };
     setWindowTitle("Electoral Abomination");
     resize(1280, 800);
     view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -1926,6 +2069,8 @@ public:
     closeDialog();
     view->set(nullptr);
     map_cache_free(cache);
+    view->world = nullptr;
+    world_free(world);
   }
 };
 

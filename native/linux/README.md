@@ -36,7 +36,11 @@ model notes; Preferences is a page of its own.
   each map and each past election. Under KDE the Breeze style draws the widgets; elsewhere it's Fusion in Breeze's
   colours.
 
-Differences from the web app: no flat/globe switch, Add land, See-through or Select over the map, no party symbols,
+Under the map, as on the web: Flat or Globe, Add land, Other land, See-through, Select (pick a place with the arrow
+keys), Cities, Towns and Roads. Whole places are filled by their result, or each real constituency where there are
+any; a tied place takes its parties' colours mixed, where the web app stripes them.
+
+Differences from the web app: no party symbols,
 no "Make your own" map on the start screen, the past elections' pictures aren't coloured by their result (and only
 the Qt window has that gallery, as on the web), and Set up shows one question's control at a time in a small window.
 
@@ -45,7 +49,7 @@ the Qt window has that gallery, as on the web), and Set up shows one question's 
 All three: the results, closest races and each place's figures; every setting; past and foreign elections; undo,
 reset and share codes; the scenario kept between runs; and the screens for parties, tickets, issues, coalitions
 (with the talks you lead yourself), Simulate, the infobox, election night and the command line. The GTK and Qt
-fronts add the map (US counties, the Expanded map, real constituencies, or each country's border elsewhere), the
+fronts add the map (flat or a globe, with real constituencies), the
 borders editor's painting, and the Mac, Ribbon, Classic, Ballot, Neo and Command layouts. In the terminal the
 screens are under `m`; painting borders needs a pointer, so it isn't there. Language and layout are in Preferences,
 at the end of the screens' menu; themes are the toolkit's own.
@@ -79,6 +83,7 @@ system's own, as usual for AppImages. No Flatpak.
   log. Settings live in `~/.config/electoral-abomination-native`.
 - `mac/core/pages.ts` describes each screen as a list of controls; the fronts draw them and send back what was
   used. A new control or screen goes there, not in the fronts.
-- `src/map.c` turns what the engine says into coloured shapes, for both windowed fronts.
+- `src/world.c` is the results map both windowed fronts draw, over the projection in `../common/geo.h` (the Windows
+  app's too). `src/map.c` is the borders editor's.
 - `src/gtk.c`, `src/qt.cpp`, `src/tty.c` draw. `EA_PAGE=simulate` (or `parties`, `borders`…) opens the GTK or Qt
   front on that screen; `electoral-abomination-tty --page simulate` prints it.

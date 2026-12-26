@@ -1,5 +1,5 @@
-/* The map both windowed fronts paint: coloured shapes and lines in one frame, built from what the engine
- * says (the county map, the Expanded map, or a country's real constituencies). */
+/* The borders editor's map, which both windowed fronts paint: coloured shapes and lines in one frame. (The results
+ * map is world.h.) */
 #ifndef EA_MAP_H
 #define EA_MAP_H
 #include "engine.h"
@@ -28,11 +28,8 @@ void map_cache_free(MapCache *c);
 /* the borders editor's map: one shape per county, precinct or district unit, with their names over it.
  * Shape.id says which was hit: county, precinct (-1: the whole county), district unit (-1: none). */
 Map *map_borders(MapCache *c);
-/* the current run's map (empty where this app can't draw the region yet). Free with map_free. */
-Map *map_build(MapCache *c);
+/* Free with map_free. */
 void map_free(Map *m);
-/* the place at a point of the map's frame, or null */
-const char *map_place_at(const Map *m, double x, double y);
 /* the shape there, or null */
 const Shape *map_shape_at(const Map *m, double x, double y);
 /* "#rrggbb" to 0…1; grey if it isn't one */

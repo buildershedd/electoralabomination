@@ -75,8 +75,8 @@ winner, and the single transferable vote. The count is shown round by round in t
   plainer than the web (no broadcast graphics or themes; the README lists it). **Open:** whether `tty/` goes.
 - **Windows**: the owner's call: the look follows the Windows version (Aero, Metro, Fluent) using Windows' own
   controls, not drawn imitations. **Started** (`native/windows`): Win32 controls, the engine in Node 13 (the last that
-  runs on 7); it cross-compiles and hasn't been run in this form. Win32's controls only go part of the way to
-  Windows 11's Fluent.
+  runs on 7), with the web map's tools (flat or globe, Add land, Select, cities and roads). Run under Wine, not yet
+  on Windows. Win32's controls only go part of the way to Windows 11's Fluent.
 - **Android**: Kotlin and Compose, with the themes read from the same definitions as the web.
 - **Mac**: the scenarios move to the menu bar's menus; the layouts are added.
 - Until each is ready, the Electron and Capacitor apps stay the released ones.

@@ -13,6 +13,8 @@
 
 enum { LAY_MAC, LAY_RIBBON, LAY_CLASSIC, LAY_BALLOT, LAY_NEO, LAY_COMMAND, LAYS };
 static const char *LAY_ID[] = { "mac", "ribbon", "classic", "ballot", "neo", "command" };
+enum { TOOL_FLAT, TOOL_GLOBE, TOOL_ADD, TOOL_OTHER, TOOL_CLEAR, TOOL_SELECT, TOOL_CITIES, TOOL_TOWNS, TOOL_ROADS, TOOLS };
+static const char *TOOL_KEY[] = { "view.flat", "view.globe", "view.addLand", "view.otherLand", "view.clear", "px.select", "map.cities", "map.towns", "map.roads" };
 enum { ID_SCREENS = 1, ID_AGAIN, ID_UNDO, ID_RESET, ID_COPY, ID_PASTE, ID_SCREEN = 100 };
 #define WM_REFRESH (WM_APP + 1)
 
@@ -27,6 +29,7 @@ static struct App {
   MapView map;
   HWND window = nullptr, bar = nullptr, tabs = nullptr, list = nullptr, log = nullptr, entry = nullptr;
   HWND zoomIn = nullptr, zoomOut = nullptr, zoomFit = nullptr;
+  HWND tools[TOOLS] = {};
   Panel settings, page, strip, head, over;
   HIMAGELIST swatches = nullptr;
   std::map<std::string, int> swatch;
@@ -422,15 +425,32 @@ static void middle(int x, int y, int w, int h) {
     Column col{ head, 0, 0, w };
     col.text(str(app.results, "headline"), FONT_BIG);
     col.text(str(app.results, "sub"), FONT_PLAIN, true, 0);
-    y += col.y + px(6);
+    y += col.y + px(10); // the panel adds its own margin: no scroll bar for it
   }
   app.head.place(x, top, w, y - top);
   app.head.show(head);
-  place(app.map.window, x, y, w, top + h - y);
+  // the map's tools, under it, wrapped to its width; See-through is the globe's
+  int rows = 0, tx = 0, row = px(30);
+  std::vector<RECT> at(TOOLS, RECT{ 0, 0, 0, 0 });
+  if (!app.painting)
+    for (int i = 0; i < TOOLS; i++) {
+      if (i == TOOL_CLEAR && !app.map.globe) continue;
+      int bw = text_width(wtr(TOOL_KEY[i]), FONT_PLAIN) + px(22);
+      if (tx && tx + bw > w) rows++, tx = 0;
+      at[i] = { tx, rows * row, bw, px(26) };
+      tx += bw + (i == TOOL_FLAT || i == TOOL_CITIES || i == TOOL_TOWNS ? 0 : px(8));
+    }
+  int under = app.painting ? 0 : (rows + 1) * row;
+  place(app.map.window, x, y, w, top + h - y - under);
+  for (int i = 0; i < TOOLS; i++) {
+    place(app.tools[i], x + at[i].left, top + h - under + px(4) + at[i].top, at[i].right, at[i].bottom);
+    const bool on[TOOLS] = { !app.map.globe, app.map.globe, app.map.adding, app.map.otherLand, app.map.seeThrough, app.map.selecting, app.map.cities, app.map.towns, app.map.roads };
+    SendMessageW(app.tools[i], BM_SETCHECK, on[i] ? BST_CHECKED : BST_UNCHECKED, 0);
+  }
   RECT c;
   GetClientRect(app.map.window, &c);
   HWND zooms[] = { app.zoomIn, app.zoomOut, app.zoomFit };
-  for (int i = 0; i < 3; i++) place(zooms[i], c.right - px(34), px(4) + i * px(32), app.painting ? px(30) : 0, px(28));
+  for (int i = 0; i < 3; i++) place(zooms[i], c.right - px(34), px(4) + i * px(32), px(30), px(28));
 }
 static void results_at(int x, int y, int w, int h) {
   if (!app.open.empty()) {
@@ -543,6 +563,7 @@ static void name_things() {
     t.pszText = &caption[0];
     SendMessageW(app.tabs, TCM_INSERTITEMW, i, (LPARAM)&t);
   }
+  for (int i = 0; i < TOOLS; i++) SetWindowTextW(app.tools[i], wtr(TOOL_KEY[i]).c_str());
   SetWindowTextW(app.zoomIn, L"+");
   SetWindowTextW(app.zoomOut, L"−");
   SetWindowTextW(app.zoomFit, L"⤢");
@@ -552,8 +573,12 @@ static bool read_prefs() {
   if (now == app.prefs) return false;
   app.prefs = now;
   json p = json::parse(now, nullptr, false);
+  app.layout = LAY_MAC;
   for (int i = 0; i < LAYS; i++)
     if (str(p, "layout") == LAY_ID[i]) app.layout = i;
+  app.map.globe = str(p, "mapView") == "globe";
+  app.map.otherLand = !p.contains("otherLand") || yes(p, "otherLand");
+  app.map.seeThrough = yes(p, "clearMap");
   return true;
 }
 
@@ -592,6 +617,29 @@ static void refresh() {
   }
   arrange();
   app.map.load(app.painting); // once its window has its size
+}
+
+static void pref(const char *key, const json &value) {
+  app.ea.call("pageAct", { json({ { "type", "ui.pref" }, { "key", key }, { "value", value } }).dump() });
+  later();
+}
+static void tool(int i) {
+  MapView &m = app.map;
+  switch (i) {
+  case TOOL_FLAT: pref("mapView", "flat"); return;
+  case TOOL_GLOBE: pref("mapView", "globe"); return;
+  case TOOL_OTHER: pref("otherLand", !m.otherLand); return;
+  case TOOL_CLEAR: pref("clearMap", !m.seeThrough); return;
+  case TOOL_ADD: m.adding = !m.adding; break;
+  case TOOL_SELECT:
+    m.selecting = !m.selecting;
+    if (m.selecting) SetFocus(m.window);
+    break;
+  case TOOL_CITIES: m.cities = !m.cities; break;
+  case TOOL_TOWNS: m.towns = !m.towns; break;
+  case TOOL_ROADS: m.roads = !m.roads; break;
+  }
+  later();
 }
 
 static void screens_menu() {
@@ -636,7 +684,9 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
     if ((HWND)l == app.zoomIn) app.map.zoom(1.6f);
     else if ((HWND)l == app.zoomOut) app.map.zoom(1 / 1.6f);
     else if ((HWND)l == app.zoomFit) app.map.zoom(0);
-    else command(LOWORD(w));
+    else if (l && std::find(app.tools, app.tools + TOOLS, (HWND)l) != app.tools + TOOLS) {
+      if (HIWORD(w) == BN_CLICKED) tool((int)(std::find(app.tools, app.tools + TOOLS, (HWND)l) - app.tools));
+    } else command(LOWORD(w));
     return 0;
   case WM_NOTIFY: {
     auto *n = (NMHDR *)l;
@@ -766,6 +816,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
     later();
   };
   app.map.painted = [] { later(); };
+  app.map.add = [](const std::string &id, bool whole) {
+    app.ea.call("act", { json({ { "type", "addLand" }, { "value", id }, { "whole", whole } }).dump() });
+    later();
+  };
+  app.map.stopped = [] {
+    app.map.selecting = false;
+    later();
+  };
+  for (int i = 0; i < TOOLS; i++) app.tools[i] = child(L"BUTTON", WS_TABSTOP | BS_AUTOCHECKBOX | BS_PUSHLIKE);
   app.zoomIn = child(L"BUTTON", BS_PUSHBUTTON, 0, app.map.window);
   app.zoomOut = child(L"BUTTON", BS_PUSHBUTTON, 0, app.map.window);
   app.zoomFit = child(L"BUTTON", BS_PUSHBUTTON, 0, app.map.window);

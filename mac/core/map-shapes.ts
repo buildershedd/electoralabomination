@@ -19,7 +19,7 @@ const TILE = [0.86, 0.85, 0.83];
 /** the places far from their country's mainland, drawn in a row under it (France's overseas regions) */
 const AWAY = ["FRGP", "FRMQ", "FRGF", "FRRE", "FRYT"];
 
-function shade(parties: any[], winner: number, margin: number): string {
+export function shade(parties: any[], winner: number, margin: number): string {
   let c = TILE;
   if (winner >= 0 && winner < parties.length) {
     const v = parseInt(String(parties[winner].color).slice(1), 16);

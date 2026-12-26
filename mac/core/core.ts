@@ -29,7 +29,7 @@ import { splitStateLines } from "../../src/engine/splitlines.ts";
 import type { Polygon, Ring } from "../../src/engine/geo.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
-import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces, placeLand, landIds } from "./data.ts";
+import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces, placeLand, landIds, worldPlaces, worldRoads } from "./data.ts";
 import { makeScreen } from "./screen.ts";
 import { governmentOf } from "../../src/state/government.ts";
 import { BALLOT_RULES, leadIn, oneWinner, STV_SEATS } from "../../src/engine/ballots.ts";
@@ -40,6 +40,8 @@ import { featureName } from "../../src/i18n/gazetteer.ts";
 import { macString } from "./strings.ts";
 import { bordersEditor } from "./borders-editor.ts";
 import { mapShapes } from "./map-shapes.ts";
+import { mapWorld, mapWorldRefs } from "./map-world.ts";
+import { WORLD_BY_ID, WORLD_PLACES } from "../../src/data/world.ts";
 import { makePages, type Prefs } from "./pages.ts";
 import { holderLandFrom } from "../../src/ui/holderLand.ts";
 import { districtLines } from "../../src/ui/districtLines.ts";
@@ -150,6 +152,19 @@ function chooseMap(v: string) {
     const houseSize = carryPreset(s.houseSize, from, r, s.decade, s.decade, mapPops(s), mapPops(s, r));
     const gov = v === "wgu" ? "wu" : v === "wgc" ? "wc" : s.gov === "wu" || s.gov === "wc" ? undefined : s.gov;
     return { region: r, expanded: r !== "usa", houseSize, gov, ...(v === "wgu" || v === "wgc" ? { chamber: "house" as Chamber } : {}) };
+  });
+}
+/** Put a place (or, `whole`, every place of its country) on the map: the map becomes a custom one with what
+ *  it had plus the new land (web: WorldCanvas addLand). */
+function addLand(id: string, whole: boolean) {
+  const iso = WORLD_BY_ID.get(id)?.iso;
+  const add = whole && iso ? WORLD_PLACES.filter((p) => p.iso === iso).map((p) => p.id) : [id];
+  update((s) => {
+    const r = regionOf(s);
+    const had = r === "custom" ? (s.customPlaces ?? []) : [...(hasUS(r) ? ENTITIES.filter((e) => e.kind === "state").map((e) => e.id) : []), ...regionPlaces(r)];
+    const next = [...new Set([...had, ...add])];
+    setCustomPlaces(next);
+    return { region: "custom", expanded: true, customPlaces: next, houseSize: carryPreset(s.houseSize, r, "custom", s.decade, s.decade) };
   });
 }
 /** which map the settings are on, as the places menu names it */
@@ -293,6 +308,7 @@ function act(a: Act): void {
     case "reset": return resetAll();
     case "resimulate": return resimulate();
     case "select": return select((v as string) || null);
+    case "addLand": return addLand(String(v), !!a.whole);
   }
 }
 
@@ -1149,8 +1165,11 @@ const MAP = {
   countyColors,
   mapPlaces,
 };
+const WORLD = { ...MAP, mapPlaces, placeLand, allLand: landIds, refPlaces: worldPlaces, refRoads: worldRoads };
 const EA = {
   ...BD,
+  mapWorld: (have: string) => J(mapWorld(WORLD, have)),
+  mapWorldRefs: () => J(mapWorldRefs(WORLD, featureName)),
   mapShapes: (have: string) => J(mapShapes(MAP, have)),
   init(langId: string, scriptJson?: string) {
     if (typeof scriptJson === "string" && scriptJson.startsWith("{")) {

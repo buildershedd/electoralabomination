@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the web map's tools in the native Windows and Linux apps
+
+- Flat/Globe, Add land, Other land, See-through, Select, Cities, Towns and Roads on the Windows, GTK and Qt maps.
+- Their results map is now the web's: whole places filled by result (constituencies where real), the surrounding
+  land, the world's countries. It's `mac/core/map-world.ts` plus `native/common/geo.h`; the county map is gone from
+  these three (the borders editor still paints counties). A tie is the tied colours mixed, not striped.
+- Checked: Linux `make test` and screenshots of GTK and Qt; the Windows app under Wine only, **never on real
+  Windows** (see `native/windows/README.md`). The Mac app uses none of this yet and is still unbuilt.
+
 ## 2026-12-26 — Claude: the native Linux windows follow the web's Adwaita and Breeze layouts; Windows started
 
 - Owner: language, theme and layout belong in settings everywhere (done); the native Linux app has the exact layouts of the web's Adwaita and Breeze looks; GTK is libadwaita. Both are done; what still differs is listed in `native/linux/README.md`. The AppImage was rebuilt and both windows run from it.
