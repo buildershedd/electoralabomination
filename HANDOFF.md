@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: V4's "What's new"
+
+- `rel.*` in all 22 catalogs is V4's, the line reads "elabs Version 4 (400.0)", and `RELEASE_VERSION` is 400.0. The "4" is
+  written into `rel.version`: change it with the next notes. Nothing is released, and no package or build version was
+  bumped (the owner's Mac build already says 400.0; the repository's Info.plist says 3.8.1). Translations unchecked;
+  the Cherokee is mostly left in English.
+
 ## 2026-12-27 — Claude: new version numbers
 
 - The owner's numbering from now: 400 (called V4), 401, 410, 411.1. The updaters read a bare number now. No version
