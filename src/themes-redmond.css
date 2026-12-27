@@ -48,7 +48,7 @@
 /* ---------- the map fills its pane ---------- */
 @media (min-width: 761px) {
   :root[data-theme="redmond"] .mmc-pane.node-map { display: grid; grid-template-rows: minmax(0, 1fr); }
-  :root[data-theme="redmond"] .mmc-pane.node-map .mapsec { grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; gap: 8px 10px; }
+  :root[data-theme="redmond"] .mmc-pane.node-map .mapsec { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(220px, 30%, 540px); align-items: stretch; min-height: 0; gap: 8px 10px; }
   :root[data-theme="redmond"] .mmc-pane.node-map .map-col { display: flex; flex-direction: column; min-height: 0; }
   :root[data-theme="redmond"] .mmc-pane.node-map .mapview { flex: 1 1 auto; min-height: 260px; box-sizing: border-box; }
   :root[data-theme="redmond"] .mmc-pane.node-map .statepanel { position: static; overflow: auto; align-self: start; max-height: 100%; box-sizing: border-box; }

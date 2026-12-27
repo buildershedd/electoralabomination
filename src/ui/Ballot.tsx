@@ -108,12 +108,13 @@ export function Contest({ id, title, note, tip, children }: { id: string; title:
   );
 }
 
-/** `ico`: the picture on its ribbon button in Aero, a name in public/icons/aero.css */
-export function Oval({ name, checked, onChange, label, desc, tip, ico, type = "radio" }: { name: string; ico?: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: string; tip?: string; type?: "radio" | "checkbox" }) {
+/** `ico`: the picture on its ribbon button in Aero, a name in public/icons/aero.css; `rb`: the one on the other themes'
+ *  ribbon (public/icons/ribbon), where it goes by another name */
+export function Oval({ name, checked, onChange, label, desc, tip, ico, rb, type = "radio" }: { name: string; ico?: string; rb?: string; checked: boolean; onChange: () => void; label: ReactNode; desc?: string; tip?: string; type?: "radio" | "checkbox" }) {
   // what the option means is its note; Aero's ribbon has it as the button's tooltip, and under a House size
   const ribbon = useContext(BallotCtx).mode === "ribbon";
   return (
-    <Noted as="label" className="opt" style={ribbon && ico ? { ["--ico" as string]: `var(--ico-${ico})` } : undefined} title={ribbon ? (desc ?? tip) : undefined} tip={ribbon ? undefined : (desc ?? tip)}>
+    <Noted as="label" className="opt" style={ribbon && ico ? { ["--ico" as string]: `var(--ico-${ico})`, ["--rb" as string]: `var(--rb-${rb ?? ico})` } : undefined} title={ribbon ? (desc ?? tip) : undefined} tip={ribbon ? undefined : (desc ?? tip)}>
       <input type={type} name={name} checked={checked} onChange={onChange} />
       <span className="oval" aria-hidden="true" />
       <span className="opt-text">
@@ -353,7 +354,7 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
       <Contest id="system" title={t("sys.q")} tip={usesDistricts ? t(s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? "sys.noteReal" : "sys.noteMaps") : undefined}>
         <div className="opts">
           {systems.map((x) => (
-            <Oval key={x} name="system" ico={x === "stv" ? "people" : x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
+            <Oval key={x} name="system" ico={x === "stv" ? "people" : x} rb={x} checked={s.system === x} onChange={() => update({ system: x })} label={t(`sys.${s.chamber}.${x}` as Key)} desc={t(`sys.${s.chamber}.${x}.d` as Key)} />
           ))}
         </div>
         {s.chamber === "president" && s.system === "wta" && (
@@ -398,9 +399,9 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
       {oneWinner(s) && (
         <Contest id="ballot" title={t("rb.q")} tip={t("rb.note")}>
           <div className="opts">
-            <Oval name="ballot" ico="ballotbox" checked={!s.ballot} onChange={() => update({ ballot: undefined })} label={t("rb.one")} desc={t("rb.one.d")} />
+            <Oval name="ballot" ico="ballotbox" rb="one" checked={!s.ballot} onChange={() => update({ ballot: undefined })} label={t("rb.one")} desc={t("rb.one.d")} />
             {BALLOT_RULES.map((x) => (
-              <Oval key={x} name="ballot" ico="ballotbox" checked={s.ballot === x} onChange={() => update({ ballot: x })} label={t(`rb.${x}` as Key)} desc={t(`rb.${x}.d` as Key)} />
+              <Oval key={x} name="ballot" ico="ballotbox" rb={x} checked={s.ballot === x} onChange={() => update({ ballot: x })} label={t(`rb.${x}` as Key)} desc={t(`rb.${x}.d` as Key)} />
             ))}
           </div>
         </Contest>

@@ -384,7 +384,7 @@ function MainPage() {
   if (th.id === "terminal" && !th.layout)
     return (
       <RunCtx.Provider value={info}>
-        <TerminalApp />
+        <TerminalApp parts={{ live: info.live ? <LiveBar /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, seats: hidden ? <Veil /> : <>{chamberJsx}{about(false)}</> }} />
         <RunCtx.Provider value={base}>
           <NightLayer />
         </RunCtx.Provider>

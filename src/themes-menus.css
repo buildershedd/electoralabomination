@@ -245,3 +245,53 @@
 :root[data-theme="glass-dark"] .map-tools :is(.chip, .px-select):not([aria-pressed="true"], .on) { color: color-mix(in srgb, var(--accent, var(--focus)) 70%, #fff); }
 .wiz-mark.ea-logo { border-radius: 0; background: none; box-shadow: none; }
 /* Election Night's menu: its selects as keys, blue light from one side and red from the other */
+
+/* ── the switch between the maps and the template elections (`swap` in MainMenu.tsx): each theme's own segments ── */
+.main-menu .mm-swap { flex: none; width: max-content; max-width: 100%; }
+.main-menu .mm-swap button { white-space: nowrap; }
+.main-menu .mm-titles-logo .mm-swap, .main-menu .mm-air-titles .mm-swap, .main-menu .mm-cl-head .mm-swap { margin-top: 10px; }
+.main-menu :is(.mm-masthead, .mm-ch-head) .mm-swap { margin: 10px auto 4px; }
+.main-menu.mm-l-ballot > .mm-swap { margin: 0 auto 16px; }
+.main-menu.mm-l-contrast .mm-swap { margin-top: 12px; }
+.main-menu.mm-l-material > .mm-swap { margin: 0 16px 12px; }
+:root[data-family="marshmallow"] .main-menu.mm-l-material > .mm-swap { width: 100%; margin: 0 0 16px; padding-inline-start: 4px; box-sizing: border-box; border-radius: 0; background: var(--mm-bar); box-shadow: var(--md-e2); }
+.main-menu.mm-l-aero .mm-gs-body > .mm-swap { margin-bottom: 14px; }
+.main-menu.mm-l-wizard .mm-wiz-main > .mm-swap { margin-bottom: 10px; }
+.main-menu.mm-l-terminal > .mm-swap { display: flex; gap: 2ch; margin: 0 0 1lh; }
+/* the toolbar's segments stand clear of its button */
+.main-menu.mm-l-aqua .mm-aqua-tools { align-items: center; gap: 14px; }
+.main-menu.mm-l-aqua .mm-aqua-tools > .mm-swap { margin-inline-end: auto; }
+.main-menu .mm-cr-sub { grid-template-columns: auto auto; align-items: center; gap: 10px 22px; }
+.main-menu .mm-show-bar > .mm-swap { margin-inline-end: 6px; }
+.main-menu .mm-show-bar > .mm-swap button { font: inherit; text-transform: uppercase; }
+/* a list longer than its window scrolls in it */
+.main-menu.mm-l-aqua .mm-icons { max-height: max(300px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; }
+@media (min-width: 760.02px) {
+  .main-menu.mm-l-glass .mm-window { height: max(560px, calc(100dvh - 96px)); min-height: 0; flex: none; grid-template-rows: minmax(0, 1fr); }
+  .main-menu.mm-l-glass .mm-side { min-height: 0; }
+  .main-menu.mm-l-glass .mm-nav { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .main-menu.mm-l-glass .mm-toolbar { align-items: center; gap: 12px; }
+  .main-menu.mm-l-glass .mm-toolbar > .mm-swap { margin-inline: auto; }
+  /* the scope and the picture stay in sight beside a list that runs down the page */
+  .main-menu :is(.mm-cr-body, .mm-cl-body, .mm-ch-body) { align-items: start; }
+  .main-menu :is(.mm-cr-scope, .mm-cr-side, .mm-cl-wall, .mm-ch-plate) { position: sticky; top: calc(var(--ea-chrome-h, 0px) + 20px); }
+}
+@media (max-width: 760px) {
+  .main-menu .mm-cr-sub { grid-template-columns: minmax(0, 1fr); }
+  .main-menu .mm-swap { flex-wrap: nowrap; }
+  .main-menu .mm-swap button { padding-inline: 10px; }
+  .main-menu .mm-air-titles .mm-swap button { padding-inline: 6px; }
+  .main-menu.mm-l-adwaita .mm-dots { gap: 6px; padding-inline: 12px; }
+  .main-menu.mm-l-adwaita .mm-dots button { flex: 0 1 8px; height: auto; aspect-ratio: 1; }
+  /* the bar has the name and the menu, its tabs under them */
+  .main-menu.mm-l-holo .mm-actionbar { padding-inline-end: 4px; }
+  .main-menu.mm-l-holo .mm-actionbar > .mm-swap { order: 3; display: flex; flex: 1 1 100%; margin-inline: -16px -4px; width: auto; max-width: none; }
+  .main-menu.mm-l-holo .mm-actionbar > .mm-swap button { flex: 1; }
+  :root[data-family="glass"][data-theme][data-kit] .main-menu.mm-l-glass .mm-toolbar { position: static; padding: 12px 14px 0; }
+  .main-menu.mm-l-glass .mm-detail { order: -1; }
+  .main-menu.mm-l-glass .mm-detail > :not(.mm-toolbar) { display: none; }
+  /* the maps stand as cards right under; the list of them is for a window wide enough for a side bar */
+  .main-menu.mm-l-kde .mm-kde-side > :is(.mm-kde-sidehead, button:has(.mm-pic), .mm-kde-sep) { display: none; }
+  .main-menu.mm-l-kde .mm-kde-side { align-items: center; }
+}
+.mm-wk-box.b ul { max-height: 340px; overflow-y: auto; }

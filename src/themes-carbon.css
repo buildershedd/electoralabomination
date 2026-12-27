@@ -257,7 +257,7 @@
 :root[data-family="carbon"][data-theme][data-kit] .bd-side { border-inline-end: 1px solid var(--cb-line-2); background: var(--cb-layer); }
 :root[data-family="carbon"][data-theme][data-kit] .bd-row { border: 0; border-radius: 0; }
 :root[data-family="carbon"][data-theme][data-kit] .bd-row:not(.on):hover { background: var(--cb-layer-hover); }
-:root[data-family="carbon"][data-theme][data-kit] .bd-row.on { background: var(--cb-layer-on); box-shadow: inset 3px 0 var(--cb-act); }
+:root[data-family="carbon"][data-theme][data-kit] .bd-row.on { background: var(--cb-layer-on); }
 :root[data-family="carbon"][data-theme][data-kit] .bd-foot { gap: 1px; padding: 0; border: 0; }
 :root[data-family="carbon"][data-theme][data-kit] .bd-foot button { min-width: min(176px, 30vw); min-height: 48px; }
 
@@ -439,3 +439,4 @@
 :root[data-family="carbon"][data-theme][data-kit].ea-desk :is(.masthead, .mm-cb-head) :is(button, select, input, a, label, .omenu-pop) { -webkit-app-region: no-drag; }
 :root[data-family="carbon"][data-theme][data-kit].ea-desk .omenu::after { content: ""; align-self: center; width: 1px; height: 16px; background: #525252; }
 @media (prefers-reduced-motion: reduce) { :root[data-family="carbon"][data-theme][data-kit] .omenu-pop, .wk-carbon .wiz-page { animation: none; } }
+:root[data-family="carbon"][data-theme][data-kit] .lay .contest-head { background: var(--hover); color: var(--ink); font-weight: 600; }

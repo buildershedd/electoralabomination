@@ -779,19 +779,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
 }
 
 export function WizardHost() {
-  const theme = useTheme();
   const shown = useWizardOpen();
-  const armed = useRef<string | null>(null);
-  useEffect(() => {
-    const id = theme.id;
-    if (id !== "aero" && id !== "view") {
-      armed.current = null;
-      return;
-    }
-    if (armed.current === id) return;
-    armed.current = id;
-    openWizard();
-  }, [theme.id]);
   if (!shown) return null;
   return <Wizard onClose={closeWizard} />;
 }

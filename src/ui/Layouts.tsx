@@ -107,8 +107,8 @@ function RibbonLayout({ p, small }: { p: Parts; small: boolean }) {
       <header className="lay-head">
         <Title />
         <div className="lay-cmds">
-          <button type="button" className="ib-btn" onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile)}>{t("ms.save")}</button>
-          <button type="button" className="ib-btn" disabled={!canUndo} onClick={undo}>{t("foot.undo")}</button>
+          <button type="button" className="ib-btn" onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile)}><Ico n="save" />{t("ms.save")}</button>
+          <button type="button" className="ib-btn" disabled={!canUndo} onClick={undo}><Ico n="undo" />{t("foot.undo")}</button>
           <button type="button" className="ib-btn" title={t("view.resimTitle")} onClick={resimulate}><Ico n="resim" />{t("view.resim")}</button>
           <button type="button" className="ib-btn" onClick={openWizard}><Ico n="setup" />{t("wiz.open")}</button>
           <PrefsButton className="ib-btn" />
@@ -142,7 +142,7 @@ function MacLayout({ p, small }: { p: Parts; small: boolean }) {
       <header className="lay-head">
         <Title />
         <Commands panel={!small} />
-        {!small && <button type="button" className="ib-btn lay-insp" aria-expanded={inspector} onClick={() => setInspector(!inspector)}><Ico n="overview" />{t("page.results")}</button>}
+        {!small && <button type="button" className="ib-btn lay-insp" aria-expanded={inspector} onClick={() => setInspector(!inspector)}><Ico n="seats" />{t("page.results")}</button>}
       </header>
       {p.live}
       <main className={`lay-main${side ? "" : " no-side"}${results ? "" : " no-insp"}`}>
@@ -154,7 +154,7 @@ function MacLayout({ p, small }: { p: Parts; small: boolean }) {
         <nav className="lay-tabs" role="tablist" aria-label={t("prefs.layout")}>
           {tab("map", t("map.region"), "flat")}
           {tab("settings", t("lay.settings"), "panel")}
-          {tab("results", t("page.results"), "overview")}
+          {tab("results", t("page.results"), "seats")}
         </nav>
       )}
     </>

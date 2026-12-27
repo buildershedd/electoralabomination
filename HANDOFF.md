@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: theme check
+
+- Every theme now has its own materials in the layouts it borrows (new `src/themes-layouts.css`), and in Preferences
+  (`src/themes-prefs.css`). Read "Layouts" in `docs/dev/themes.md` before adding a theme or a layout part.
+- The Ribbon layout has large icons in every theme, one set to a system (`public/icons/ribbon`, sources in
+  `tools/icons/sets/SOURCES.md`). The elabs arch is drawn in each theme's own way (`Logo.tsx`).
+- Fonts: Aero and View no longer name "Segoe UI Light" ahead of the bundled Selawik; each theme's console has its own
+  letters; Liquid Glass uses Inter anywhere but on Apple's systems.
+- Not built: the Android and desktop apps. The infobox keeps Wikipedia's fonts on purpose.
+
 ## 2026-12-27 — Claude: the app is now called elabs (stage 6)
 
 - The "e" is larger in the default icon only (owner: the themes' and platforms' own icons keep the smaller one).

@@ -78,6 +78,10 @@ export interface MapLook {
 
 /** The built-in themes, from their .elabstyle fields (builtin.ts). */
 export const THEMES: Theme[] = BUILTIN.map((b) => styleToTheme(b));
+// "-apple-system" means whatever the computer uses everywhere but on Apple's, where it is San Francisco: elsewhere
+// the theme's own bundled face stands in for it
+if (typeof document !== "undefined" && !/Mac|iP(hone|ad|od)/.test(navigator.platform))
+  for (const t of THEMES) for (const k of ["font", "head", "fig"] as const) t[k] = t[k].replace(/^(?:(?:-apple-system|"SF Pro[^"]*"), )+/, "");
 export const THEME_BY_ID = new Map(THEMES.map((x) => [x.id, x]));
 // Holo lost its light half in 3.6: a saved theme file built on it gets Holo
 THEME_BY_ID.set("holo-light" as ThemeId, THEME_BY_ID.get("holo")!);
@@ -197,6 +201,20 @@ export function applyTheme(th: Theme) {
     link.href = new URL(icons, document.baseURI).href;
     document.head.appendChild(link);
   }
+  // and the Ribbon layout's, only with that layout
+  const rib = th.layout === "ribbon" && fam !== "aero" ? RIBBON_ICONS[th.id.replace(/-dark$/, "")] ?? "regular" : "";
+  const old = document.getElementById("ico-ribbon") as HTMLLinkElement | null;
+  if (old?.dataset.set !== rib && (old || rib)) {
+    old?.remove();
+    if (rib) {
+      const link = document.createElement("link");
+      link.id = "ico-ribbon";
+      link.dataset.set = rib;
+      link.rel = "stylesheet";
+      link.href = new URL(`icons/ribbon/${rib}.css`, document.baseURI).href;
+      document.head.appendChild(link);
+    }
+  }
   const key = th.fonts.join("|");
   if (th.fonts.length && !loadedFonts.has(key)) {
     loadedFonts.add(key);
@@ -228,6 +246,14 @@ const ICON_SHEETS: Record<string, string> = {
   redmond: "icons/redmond.css",
   carbon: "icons/carbon.css",
 };
+/** the icons each theme's ribbon has in the Ribbon layout (public/icons/ribbon, made by tools/icons/ribbon.py): its own
+ *  system's, or for a theme with no system the weight that suits its type */
+const RIBBON_ICONS: Record<string, string> = {
+  view: "view", aqua: "aqua", redmond: "redmond", metro: "metro", fluent: "fluent", glass: "glass", material: "material", marshmallow: "marshmallow",
+  holo: "holo", carbon: "carbon", adwaita: "adwaita", breeze: "breeze", terminal: "terminal", encyclopedia: "encyclopedia",
+  night: "fill", altnet: "fill", ddhq: "fill", newgen: "fill", ballot: "bold", contrast: "bold", civics: "bold",
+  blueprint: "light", broadsheet: "light", charter: "duotone", v1: "duotone", nyt: "regular",
+};
 /** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
  *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */
 const SEGOE: Record<string, string> = { "300": "Segoe UI Light", "400": "Segoe UI", "600": "Segoe UI Semibold", "700": "Segoe UI Bold" };
@@ -258,7 +284,7 @@ export function inkA(th: Theme, a: number): string {
 /** seas of their own: where the accent is no colour for water (a pink, a yellow, a green phosphor) */
 const SEAS: Partial<Record<ThemeId, string>> = {
   night: "#1c0a3d", altnet: "#0c1a58", civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
-  marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3",
+  marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3", terminal: "#000055",
 };
 /** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */
 export function seaColor(th: Theme): string {

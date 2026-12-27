@@ -4,6 +4,8 @@ import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 import ballotCss from "../ballot.css?url";
 import layoutsCss from "../layouts.css?url";
+import themesPrefsCss from "../themes-prefs.css?url";
+import themesLayoutsCss from "../themes-layouts.css?url";
 import themesCss from "../themes.css?url";
 import themesPlatformCss from "../themes-platform.css?url";
 import themesRetroCss from "../themes-retro.css?url";
@@ -84,6 +86,8 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesLiquidCss },
       { rel: "stylesheet", href: themesCarbonCss },
       { rel: "stylesheet", href: layoutsCss },
+      { rel: "stylesheet", href: themesPrefsCss },
+      { rel: "stylesheet", href: themesLayoutsCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],

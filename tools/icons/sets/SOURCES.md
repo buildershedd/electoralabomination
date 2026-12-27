@@ -124,3 +124,24 @@ cut from their strips with the grey, green or magenta ground taken out. Drawn at
 
 Carbon icons, IBM's own (npm @carbon/icons 11.94.0, Apache 2.0, the 32 px drawings).
 panel menu; resim renew; setup magic-wand; more settings--adjust; language translate; theme color-palette; dark asleep; sound volume--up; flat map; globe earth--americas; add location--save; land mountain; seats list--boxes; clear opacity; select select--01; cities enterprise; towns home; roads road; districts map-boundary; counties data-vis--1; precincts task; zin add; zout subtract; fit center-to-fit; full maximize; back arrow--left; close close; check checkmark; chevron chevron--down; search search; tv screen; clock time; elections list--checked; infobox document; borders edit; plus add; share share; save save; open folder--open; reset reset; undo undo; redo redo; paint paint-brush; precinct pen; fill area--custom; country flag; bucket rain-drop; pick eyedropper; pan move; house building; senate finance; president user; home home; gear settings; page document--blank; info information; arrow arrow--right; upload upload.
+
+## ribbon
+
+The large icons of the Ribbon layout, one set to a system (`tools/icons/ribbon/<set>/`, packed by
+`tools/icons/ribbon.py` into `public/icons/ribbon/<set>.css`; which theme takes which is `RIBBON_ICONS` in
+`src/theme/themes.ts`).
+
+- regular, bold, fill, light, duotone: Phosphor Icons 2.1.1 (npm @phosphor-icons/core, MIT). They also fill the gaps in
+  adwaita, breeze and encyclopedia.
+- material: Material Symbols, rounded (npm @material-symbols/svg-400 0.51.0, Apache 2.0).
+- marshmallow: Material Icons, filled (npm @material-design-icons/svg 0.14.15, Apache 2.0). holo: from the Holo icons above
+  and the same set.
+- fluent: Fluent UI System Icons, in colour (npm @fluentui/svg-icons 1.1.348, MIT). metro: the Symbols font of WinJS (MIT),
+  its gaps from Fluent UI System Icons, filled.
+- carbon: Carbon icons (npm @carbon/icons 11.94.0, Apache 2.0).
+- glass: Framework7 Icons (npm framework7-icons 5.0.5, MIT).
+- terminal: Pixelarticons (npm pixelarticons 2.4.2, MIT).
+- encyclopedia: Codex icons (npm @wikimedia/codex-icons 2.6.0, MIT).
+- adwaita: adwaita-icon-theme 46.0 (CC BY-SA 3.0 or LGPL 3). breeze: breeze-icon-theme 5.115 (LGPL 3).
+- aqua: Oxygen icons 5.115 (LGPL 3), its flags Aero's own. view: Aero's own pictures (above) and Oxygen.
+- redmond: Aero's own pictures, brought down to 32 x 32 and the 16 colours.

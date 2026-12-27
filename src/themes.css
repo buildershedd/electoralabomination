@@ -519,6 +519,8 @@
 :root[data-theme="ddhq"] .sub { margin-inline: 16px; }
 :root[data-theme="ddhq"] .parties, :root[data-theme="ddhq"] .tickets { padding-inline: 12px; }
 :root[data-theme="ddhq"] .party-name { font-size: 13.5px; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt input[type="checkbox"] + .oval { border-radius: 4px; }
+:root[data-theme="ddhq"] :is(.opts, .sub) .opt input[type="checkbox"]:checked + .oval { background: var(--dm-yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111' stroke-width='2.4'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 100% no-repeat; box-shadow: none; }
 :root[data-theme="ddhq"] .party .oval, :root[data-theme="ddhq"] .ticket .oval { border-color: #585b63; }
 :root[data-theme="ddhq"] .party-on input:checked + .oval { background: var(--dm-yellow); border-color: var(--dm-yellow); }
 :root[data-theme="ddhq"] .add-party { border: 1px dashed #3d4048; border-radius: 6px; color: #c9d1dd; }
@@ -561,6 +563,8 @@
 :root[data-theme="civics"] .opts { counter-reset: choice; }
 :root[data-theme="civics"] .opts .opt .oval { counter-increment: choice; width: 30px; height: 30px; margin-top: -3px; display: grid; place-items: center; border: 2px solid var(--ink); }
 :root[data-theme="civics"] .opts .opt .oval::before { content: counter(choice, upper-alpha); font: 400 17px/1 var(--font-head); }
+:root[data-theme="civics"] .opt input[type="checkbox"] + .oval { width: 22px; height: 22px; border: 2px solid var(--ink); border-radius: 3px 5px 2px 6px; background: none; }
+:root[data-theme="civics"] .opt input[type="checkbox"]:checked + .oval { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23c2255c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 11.5l5 6L19 3'/%3E%3C/svg%3E") center / 120% no-repeat; box-shadow: none; }
 :root[data-theme="civics"] .opts .opt input:checked + .oval { background: rgba(255, 128, 170, 0.55); border-color: #c2255c; box-shadow: 0 0 0 3px rgba(255, 128, 170, 0.35); }
 
 /* ---------- High contrast: big bordered rows ---------- */
@@ -750,7 +754,11 @@
 :root[data-theme="encyclopedia"] .contest { border-bottom: 0; }
 :root[data-theme="encyclopedia"] .contest-head { float: none; display: block; box-sizing: border-box; width: calc(100% - 12px); margin: 6px 6px 0; padding: 3px 8px; background: #eaecf0; color: #202122; text-align: center; font: 700 14.5px/1.35 var(--font); }
 :root[data-theme="encyclopedia"] .oval { border-width: 1px; border-color: #72777d; width: 16px; height: 16px; border-radius: 2px; background: #fff; }
-:root[data-theme="encyclopedia"] .opt input:checked + .oval { background: #3366cc; border-color: #3366cc; box-shadow: inset 0 0 0 3px #fff; }
+:root[data-theme="encyclopedia"] .opt input:checked + .oval { background: #3366cc; border-color: #3366cc; }
+/* Codex: a round button for one of several, a box with a tick for on and off */
+:root[data-theme="encyclopedia"] .opt input[type="radio"] + .oval { border-radius: 50%; }
+:root[data-theme="encyclopedia"] .opt input[type="radio"]:checked + .oval { background: #fff; box-shadow: inset 0 0 0 4px #3366cc; }
+:root[data-theme="encyclopedia"] input[type="checkbox"]:checked + .oval { background: #3366cc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.2'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / 100% no-repeat; }
 :root[data-theme="encyclopedia"] :is(.sub-note, .contest-note) { color: #54595d; }
 /* candidate cards like an infobox's columns */
 :root[data-theme="encyclopedia"] .tcard { border: 1px solid #a2a9b1; border-radius: 0; background: #f8f9fa; }
@@ -931,3 +939,25 @@
 :root[data-family="v1"] .btn, :root[data-family="v1"] .layout :is(.hemi-tools button, .btn, .ib-btn, .map-tools .tool, .back, .live-btn, .night-btn) { min-height: 32px; padding: 4px 12px; border: 1px solid var(--v1-border); border-radius: 6px; background: var(--v1-card); color: var(--ink); box-shadow: 0 1px 0 rgba(21,28,40,.06); font: 500 13px/1.2 var(--font); }
 :root[data-family="v1"] .layout .canvass summary { padding: 0; border: 0; }
 :root[data-family="v1"] .ballot .opts > .opt { flex: 1 1 auto; }
+
+/* ── the terminal's consoles: 1:tty1 2:Settings 3:Map 4:Seats, and the page's own forms and map in text mode ── */
+:root[data-theme="terminal"] body .tty-app { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+:root[data-theme="terminal"] body .tty-app .tty-tabs { display: flex; flex-wrap: wrap; gap: 0 1ch; padding: 0 1ch; }
+:root[data-theme="terminal"] body .tty-app .tty-tabs button { min-height: 0; padding: 0 1ch; border: 0; background: none; color: var(--tty-gray); cursor: pointer; }
+:root[data-theme="terminal"] body .tty-app .tty-tabs button[aria-current] { background: var(--tty-gray); color: #000; }
+:root[data-theme="terminal"] body .tty-app .tty-panes[hidden] { display: none; }
+:root[data-theme="terminal"] body .tty-app .tty-page { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 18px 1ch; }
+:root[data-theme="terminal"] body .tty-app .tty-page > .ballot { width: 100%; max-width: 100ch; margin: 0 auto; }
+@media (max-width: 760px) { :root[data-theme="terminal"] body .tty-app .tty-tabs button { min-height: 44px; } }
+:root[data-theme="terminal"] .closest button { grid-template-areas: "sw name name" "sw where m"; }
+:root[data-theme="terminal"] .closest .cl-m { text-align: end; }
+:root[data-theme="terminal"] .tty-page .tally :is(th, td) { white-space: normal; }
+:root[data-theme="terminal"] body .tty-app .tty-keys .tty-scan b { white-space: pre; }
+@media (max-width: 760px) {
+  :root[data-theme="terminal"] body .tty-app .tty-tabs { flex-wrap: nowrap; gap: 0; padding: 0; overflow-x: auto; }
+  :root[data-theme="terminal"] body .tty-app .tty-tabs button { flex: 1 0 auto; padding: 0 0.5ch; }
+}
+/* folded settings: the plus or minus at the end, where these two have a rule across the heading */
+:root:is([data-theme="charter"], [data-theme^="breeze"])[data-family] .contest.acc > summary::after { content: "+"; flex: none; height: auto; border: 0; background: none; }
+:root:is([data-theme="charter"], [data-theme^="breeze"])[data-family] .contest.acc[open] > summary::after { content: "−"; }
+:root[data-theme="charter"][data-family] .contest.acc > summary::before { content: none; }

@@ -71,3 +71,6 @@
   :root[data-family="material"][data-theme][data-kit] .rtable tbody :is(td, th) { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { :root[data-family="material"][data-theme][data-kit] .omenu-pop { animation: none; } }
+
+/* the page's own names for its colours, from the same palette as the --md ones: they were purple whatever the seed was */
+:root[data-family="material"][data-theme][data-theme][data-kit] { --bg: var(--md-surface); --panel: var(--md-s-low); --ballot: var(--md-s-low); --ink: var(--md-on-surface); --ink-2: var(--md-on-variant); --line: var(--md-outline-variant); --focus: var(--md-primary); --selected: var(--md-secondary-container); }

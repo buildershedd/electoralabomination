@@ -520,7 +520,64 @@ const thirds = (a: string, b: string, c: string, gap = 0): Draw => () => (
 );
 const ARCHES: Record<string, Draw> = {
   night: sweep(),
-  altnet: sweep(),
+  /** the channel's bug: the sweep with a lit upper edge and a hard shade under it */
+  altnet: (id) => (
+    <>
+      <defs><Sweep id={`${id}a`} c={["#1f5bff", "#a12be0", "#f5161f"]} /></defs>
+      <path fill={url(`${id}a`)} d={arch()} />
+      <path d={arch(33, 26)} fill="#000" fillOpacity="0.35" />
+      <path d={arch(44, 41.5)} fill="#fff" fillOpacity="0.85" />
+    </>
+  ),
+  /** Aero: coloured glass, its upper half glossed, a light line inside a dark edge */
+  aero: (id) => (
+    <>
+      <defs>
+        <Sweep id={`${id}a`} c={["#1f6bea", "#8d43d6", "#df2320"]} />
+        <Down id={`${id}s`} y1={20} y2={64} stops={[[0, "#ffffff", 0.85], [0.44, "#ffffff", 0.3], [0.45, "#ffffff", 0], [0.75, "#ffffff", 0], [1, "#ffffff", 0.5]]} />
+      </defs>
+      <path d={arch(43, 27, 63)} fill={url(`${id}a`)} stroke="#16325c" strokeWidth="2" strokeLinejoin="round" />
+      <path d={arch(41.2, 28.8, 62)} fill={url(`${id}s`)} stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.4" />
+    </>
+  ),
+  /** View: the pearl's deep glass, an aurora lighting it from below */
+  view: (id) => (
+    <>
+      <defs>
+        <Sweep id={`${id}a`} c={["#1b7fd6", "#2a3f9e", "#c3263f"]} />
+        <radialGradient id={`${id}g`} cx="54" cy="72" r="50" gradientUnits="userSpaceOnUse"><stop offset="0.45" stopColor="#7dffe0" stopOpacity="0.95" /><stop offset="0.75" stopColor="#5ad8d0" stopOpacity="0.35" /><stop offset="1" stopColor="#5ad8d0" stopOpacity="0" /></radialGradient>
+        <Down id={`${id}s`} y1={20} y2={44} stops={[[0, "#ffffff", 0.9], [1, "#ffffff", 0.05]]} />
+      </defs>
+      <path d={arch(43, 27, 63)} fill={url(`${id}a`)} stroke="#06131f" strokeWidth="2" strokeLinejoin="round" />
+      <path d={arch(43, 27, 63)} fill={url(`${id}g`)} />
+      <path d={arch(41, 34, 62)} fill={url(`${id}s`)} />
+    </>
+  ),
+  /** Aqua: gel. Deep at its edges, light pooling at the bottom, a sharp highlight along the top */
+  aqua: (id) => (
+    <>
+      <defs>
+        <Sweep id={`${id}a`} c={["#1550e8", "#9a35dc", "#ec1c18"]} />
+        <Down id={`${id}s`} y1={20} y2={58} stops={[[0, "#ffffff", 0.98], [0.55, "#ffffff", 0.35], [1, "#ffffff", 0.05]]} />
+        <Down id={`${id}b`} y1={40} y2={64} stops={[[0, "#ffffff", 0], [1, "#ffffff", 0.65]]} />
+      </defs>
+      <path d={arch(43.4, 26.6, 63.4)} fill={url(`${id}a`)} stroke="#0b1c55" strokeOpacity="0.7" strokeWidth="1.2" />
+      <path d={arch(42, 28, 63)} fill={url(`${id}b`)} />
+      <path d="M17 54C20 37 35 24.500 54 24.500S88 37 91 54C84 41 71 33.500 54 33.500S24 41 17 54z" fill={url(`${id}s`)} />
+    </>
+  ),
+  /** Liquid Glass: clear, tinted by what is under it, a bright rim where the light catches */
+  glass: (id) => (
+    <>
+      <defs>
+        <Sweep id={`${id}a`} c={["#0a84ff", "#af52de", "#ff375f"]} />
+        <linearGradient id={`${id}r`} x1="20" y1="20" x2="88" y2="66" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#fff" /><stop offset="0.4" stopColor="#fff" stopOpacity="0.25" /><stop offset="0.6" stopColor="#fff" stopOpacity="0.25" /><stop offset="1" stopColor="#fff" stopOpacity="0.95" /></linearGradient>
+      </defs>
+      <path d="M19 57.500a35 35 0 0 1 70 0" fill="none" stroke={url(`${id}a`)} strokeOpacity="0.82" strokeWidth="17" strokeLinecap="round" />
+      <path d="M12.500 56.500a41.500 41.500 0 0 1 83 0" fill="none" stroke={url(`${id}r`)} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M26 58a28 28 0 0 1 56 0" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.6" strokeLinecap="round" />
+    </>
+  ),
   ballot: () => (
     <>
       {Array.from({ length: 9 }, (_, i) => {
@@ -531,12 +588,48 @@ const ARCHES: Record<string, Draw> = {
     </>
   ),
   v1: halves("#2f6fc4", "#cf2a30"),
-  nyt: halves("#1f6fb2", "#c83c33"),
-  ddhq: flat("#f5c400"),
-  broadsheet: flat("currentColor"),
-  blueprint: () => <path d={arch()} fill="none" stroke="currentColor" strokeWidth="3" />,
+  /** rows of seats, a tick at the majority */
+  nyt: () => (
+    <>
+      {[41.500, 34.500, 27.500].map((R) => (
+        <g key={R} fill="none" strokeWidth="5" strokeDasharray="5 1.6">
+          <path d={`M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX} ${CY - R}`} stroke="#1f6fb2" />
+          <path d={`M${CX + R} ${CY}A${R} ${R} 0 0 0 ${CX} ${CY - R}`} stroke="#c83c33" />
+        </g>
+      ))}
+      <path d="M54 17v27" stroke="currentColor" strokeWidth="2.4" />
+    </>
+  ),
+  /** the desk's call: the arch over a tick */
+  ddhq: () => (
+    <>
+      <path fill="#f5c400" d={arch(44, 29)} />
+      <path d="M42 53l9 9 16-19" fill="none" stroke="#f5c400" strokeWidth="6.5" strokeLinecap="square" />
+    </>
+  ),
+  /** engraved for the press: lines, not colour */
+  broadsheet: () => (
+    <g fill="none" stroke="currentColor">
+      {[43, 38.6, 34.6, 31, 27.8].map((R, i) => <path key={R} d={`M${CX - R} ${CY}a${R} ${R} 0 0 1 ${2 * R} 0`} strokeWidth={3.4 - i * 0.5} />)}
+      <path d="M8 64.800h21M79 64.800h21" strokeWidth="1.8" />
+    </g>
+  ),
+  blueprint: () => (
+    <>
+      <path d={arch(43, 26)} fill="currentColor" fillOpacity="0.12" stroke="currentColor" strokeWidth="2.4" />
+      <path d="M54 17v48M54 63.500L84.400 33.600" stroke="#ffe58a" strokeWidth="1.5" strokeDasharray="7 2 2 2" />
+    </>
+  ),
   terminal: () => <>{pixelArch(18, ["#5555ff", "#5555ff", "#ff55ff", "#ff5555", "#ff5555"], false)}</>,
-  charter: flat("#a5201a"),
+  /** pressed in wax */
+  charter: (id) => (
+    <>
+      <defs><radialGradient id={`${id}w`} cx="0.3" cy="0.1" r="1"><stop offset="0" stopColor="#d4493a" /><stop offset="0.55" stopColor="#a5201a" /><stop offset="1" stopColor="#6c0f0e" /></radialGradient></defs>
+      <path d="M9.500 63c-1-14 5-28 16-37 9-7 18-9.500 29-9 12 0 23 4 31.500 13 9 9 13 21 12.500 33-.5 3-15 3.500-16.500 0-1.500-17-12-27-27-27.500S28 45 26.500 63c-1.500 3-16 3-17 0z" fill={url(`${id}w`)} />
+      <path d="M17.500 59.500C18.500 39 34 25.500 54 25.500S90 39 90.700 59.500" fill="none" stroke="#5e0c0b" strokeWidth="2.6" strokeOpacity="0.75" />
+      <path d="M15.500 58.500C17 37 33 23 54 23s37 14 38.500 35" fill="none" stroke="#f3a795" strokeWidth="1.800" strokeOpacity="0.9" />
+    </>
+  ),
   civics: () => (
     <g fill="none" strokeLinecap="round" strokeWidth="14">
       <path d="M17 60C17 36 33 26 53 26" stroke="#1c7ed6" />
@@ -547,12 +640,45 @@ const ARCHES: Record<string, Draw> = {
   material: flat("var(--md-primary, var(--focus, #6750a4))"),
   marshmallow: halves("currentColor", "#ff4081"),
   holo: () => <path d={arch(42, 28)} fill="#33b5e5" fillOpacity="0.35" stroke="#33b5e5" strokeWidth="2.6" />,
-  adwaita: thirds("#3584e4", "#9141ac", "#e01b24"),
-  breeze: flat("#1d99f3"),
+  /** GNOME's app icons: flat colours with a darker lip below, seen from the front */
+  adwaita: () => (
+    <>
+      <path d={wedge(0, 60, 44, 27, 65)} fill="#1a5fb4" />
+      <path d={wedge(60, 120, 44, 27, 65)} fill="#613583" />
+      <path d={wedge(120, 180, 44, 27, 65)} fill="#a51d2d" />
+      <path d={wedge(0, 60, 44, 27, 60.5)} fill="#3584e4" />
+      <path d={wedge(60, 120, 44, 27, 60.5)} fill="#9141ac" />
+      <path d={wedge(120, 180, 44, 27, 60.5)} fill="#e01b24" />
+    </>
+  ),
+  /** KDE's: one blue, lit from above, folded where the light turns */
+  breeze: (id) => (
+    <>
+      <defs><Down id={`${id}b`} y1={20} y2={64} stops={[[0, "#54c1f5"], [1, "#1d80c4"]]} /></defs>
+      <path fill={url(`${id}b`)} d={arch()} />
+      <path d={wedge(90, 180)} fill="#0b3a5c" fillOpacity="0.32" />
+      <path d="M10 63h18M80 63h18" stroke="#0b3a5c" strokeOpacity="0.55" strokeWidth="2.400" />
+    </>
+  ),
   newgen: () => <>{Array.from({ length: 7 }, (_, i) => <path key={i} d={wedge(i * 25.7 + 1.6, i * 25.7 + 24.1)} fill={i === 6 ? "#ff2d2d" : i === 5 ? "#ff5a1f" : "#ff8a00"} />)}</>,
-  metro: flat("#1ba1e2"),
+  /** panes of one flat colour, as the 8's own window */
+  metro: () => <>{Array.from({ length: 4 }, (_, i) => <path key={i} d={wedge(i * 45 + (i ? 1.8 : 0), i * 45 + (i < 3 ? 43.2 : 45))} fill="#1ba1e2" />)}</>,
   redmond: () => <>{pixelArch(32, ["#0000ff", "#0000ff", "#ff00ff", "#ff0000", "#ff0000"], true, "#000000")}</>,
-  fluent: thirds("#2b7de9", "#8a55e0", "#e0344a"),
+  /** three ribbons, each lying over the last */
+  fluent: (id) => (
+    <>
+      <defs>
+        <linearGradient id={`${id}1`} x1="10" y1="64" x2="44" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#0f4fd6" /><stop offset="1" stopColor="#35b1ff" /></linearGradient>
+        <linearGradient id={`${id}2`} x1="26" y1="30" x2="82" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#4e3fd8" /><stop offset="1" stopColor="#c86bf0" /></linearGradient>
+        <linearGradient id={`${id}3`} x1="70" y1="24" x2="98" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#ff7aa8" /><stop offset="1" stopColor="#d3121f" /></linearGradient>
+      </defs>
+      <path d={wedge(0, 76)} fill={url(`${id}1`)} />
+      <path d={wedge(48, 62)} fill="#000" fillOpacity="0.22" />
+      <path d={wedge(54, 128)} fill={url(`${id}2`)} />
+      <path d={wedge(102, 116)} fill="#000" fillOpacity="0.22" />
+      <path d={wedge(108, 180)} fill={url(`${id}3`)} />
+    </>
+  ),
   carbon: thirds("#0f62fe", "#a56eff", "#fa4d56", 2),
   contrast: flat("currentColor"),
 };

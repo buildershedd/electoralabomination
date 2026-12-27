@@ -8,7 +8,14 @@
 :root.native-app { -webkit-tap-highlight-color: transparent; }
 :root.native-app .mmc { height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 
+/* a phone: the page's commands share a line, and one that has to go under fills its own */
+@media (max-width: 480px) {
+  .display:not(.bar, .commands) .view-btns { gap: 6px; }
+  .display:not(.bar, .commands) .view-btns .sr-only { position: absolute; }
+  :root[data-theme][data-theme] .display:not(.bar, .commands) .view-btns button { flex: 1 1 auto; min-width: 0; padding-inline: 5px; font-size: 13px; white-space: nowrap; }
+}
 @media (pointer: coarse) {
+  .logo-credits summary { padding-block: 6px; }
   .zoom-btns button, .map-mode .back { min-width: 40px; min-height: 40px; }
   :is(.ballot-tabs, .view-btns, .seg[role="radiogroup"], .exit-dims) button { min-height: 40px; }
   :is(.chip, .ballot-foot button, .ed-actions button, .close, .more, .night-btn, .live-btn) { min-height: 40px; }

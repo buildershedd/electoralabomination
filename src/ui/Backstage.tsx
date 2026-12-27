@@ -12,6 +12,7 @@ import { setPrefs } from "../state/prefs.ts";
 import { openTab } from "./Ballot.tsx";
 import type { ElectionEntry } from "./ElectionGallery.tsx";
 import { Logo } from "./Logo.tsx";
+import { ReleaseList } from "./ReleaseNotes.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
 
 interface Props<C extends string> {
@@ -86,12 +87,7 @@ export function Backstage<C extends string>(p: Props<C>) {
             <div className="mm-bs-links">{p.links}</div>
             <h2 className="mm-bs-head">{t("rel.title")}</h2>
             <p>{t("rel.version", { version: RELEASE_VERSION })}</p>
-            {(["rel.notes", "rel.fixed"] as const).map((k) => (
-              <div key={k}>
-                <h3>{t(k === "rel.notes" ? "rel.themes" : "rel.fixes")}</h3>
-                <ul>{t(k).split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
-              </div>
-            ))}
+            <ReleaseList />
           </section>
         ) : (
           <>

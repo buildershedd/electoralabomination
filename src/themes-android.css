@@ -400,3 +400,6 @@
 :root[data-kin][data-family="marshmallow"] .masthead select:focus { border-bottom: 2px solid #ffffff !important; }
 :root[data-kin][data-family="marshmallow"] .masthead select option { color: rgba(0, 0, 0, 0.87); -webkit-text-fill-color: rgba(0, 0, 0, 0.87); background-color: #ffffff; }
 :root[data-kin][data-family="holo"] .masthead select { color: var(--md-on-surface) !important; }
+/* a raised button that can't be pressed is grey, not a paler primary */
+:root[data-kin][data-family="marshmallow"][data-theme][data-kit] .ib-btn:disabled { background: rgba(0, 0, 0, 0.12) !important; box-shadow: none; opacity: 1; }
+:root[data-kin][data-family="marshmallow"][data-theme][data-kit][data-mode="dark"] .ib-btn:disabled { background: rgba(255, 255, 255, 0.12) !important; }

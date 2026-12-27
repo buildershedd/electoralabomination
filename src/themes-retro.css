@@ -291,7 +291,7 @@
 }
 :root:is([data-theme="aero"], [data-theme="view"]) .tcard-who b { font: 400 19px/1.2 var(--font-head); color: #1e395b; }
 :root:is([data-theme="aero"], [data-theme="view"]) .tcard-who span, :root:is([data-theme="aero"], [data-theme="view"]) .tcard-num span { color: #5a6270; }
-:root:is([data-theme="aero"], [data-theme="view"]) .tcard-num b { font: 300 38px/1 "Segoe UI Light", "Segoe UI", Selawik, var(--font); color: #1e3287; }
+:root:is([data-theme="aero"], [data-theme="view"]) .tcard-num b { font: 300 38px/1 var(--font-head); color: #1e3287; }
 :root:is([data-theme="aero"], [data-theme="view"]) .tcard .avatar { position: relative; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, 0.28), 0 2px 5px rgba(0, 0, 0, 0.3); }
 :root:is([data-theme="aero"], [data-theme="view"]) .tcard .avatar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.12) 48%, transparent 50%, rgba(255, 255, 255, 0.12)); }
 :root:is([data-theme="aero"], [data-theme="view"]) .tcard-faces .avatar.vp { box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, 0.28); }

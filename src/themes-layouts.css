@@ -1,0 +1,520 @@
+/* What each theme makes of the layouts it borrows (layouts.css has where things stand; this has what they are made
+   of): the page, the bar along the top, its buttons, the panes, and the ribbon. The first block draws every part
+   from the --x variables; after it each theme fills them in with its own system's materials. Loaded last. */
+
+:root[data-layout][data-theme][data-mode][data-family] .lay {
+  --x-btn: var(--panel); --x-btn-line: var(--line); --x-btn-w: 1px; --x-btn-ink: var(--ink); --x-btn-sh: none; --x-btn-r: min(var(--k-card-r, 6px), 10px);
+  --x-hov: var(--hover); --x-hov-line: var(--x-btn-line); --x-hov-sh: var(--x-btn-sh); --x-hov-ink: var(--x-btn-ink);
+  --x-on: var(--ink); --x-on-line: var(--x-on); --x-on-ink: var(--bg); --x-on-sh: none;
+  --x-btn-font: 550 14px/1.2 var(--font); --x-btn-h: 36px; --x-btn-pad: 6px 12px;
+  --x-card: var(--panel); --x-card-line: var(--line); --x-card-w: 1px; --x-card-r: min(var(--k-card-r, 4px), 14px); --x-card-sh: none;
+  --x-head: var(--panel); --x-head-ink: var(--ink); --x-head-line: var(--line); --x-gloss: none;
+  /* the ribbon: its band, its tabs, and a button under the pointer (rh) or down (rd) */
+  --x-rib: var(--ballot); --x-rib-line: var(--line); --x-rib-ink: var(--ink); --x-rib-ink2: var(--ink-2); --x-tabs: var(--x-rib); --x-tab-on: none; --x-tab-ink: var(--x-rib-ink); --x-tab-on-ink: var(--x-tab-ink);
+  --x-tab-sh: inset 0 -3px 0 var(--focus); --x-tab-r: 0; --x-ico: var(--x-rib-ink); --x-rr: min(var(--k-card-r, 4px), 8px);
+  --x-rh: var(--hover); --x-rh-line: transparent; --x-rh-sh: none; --x-rd: var(--selected); --x-rd-line: var(--focus); --x-rd-sh: none; --x-rd-ink: var(--x-rib-ink); --x-gal: var(--panel); --x-rib-size: 13px;
+
+  & :is(.lay-head, .neo-head) { background: var(--x-head); color: var(--x-head-ink); border-bottom: 1px solid var(--x-head-line); }
+  & :is(.lay-title h1, .neo-head h1) { color: inherit; }
+  & .neo-chips button, & .lay-head .ib-btn, & .neo-acts .ib-btn, & .cmd-keys button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: var(--x-btn-h); margin: 0; padding: var(--x-btn-pad); border: var(--x-btn-w) solid var(--x-btn-line); border-radius: var(--x-btn-r);
+    background: var(--x-btn); color: var(--x-btn-ink); box-shadow: var(--x-btn-sh); font: var(--x-btn-font); letter-spacing: var(--x-btn-ls, 0); text-transform: var(--x-btn-case, none); text-shadow: var(--x-btn-ts, none); white-space: nowrap;
+  }
+  & .neo-chips button:hover, & .lay-head .ib-btn:hover:not(:disabled), & .neo-acts .ib-btn:hover, & .cmd-keys button:hover { background: var(--x-hov); border-color: var(--x-hov-line); color: var(--x-hov-ink); box-shadow: var(--x-hov-sh); }
+  & .neo-chips button:active, & .lay-head .ib-btn:active:not(:disabled), & .neo-acts .ib-btn:active, & .cmd-keys button:active, & .neo-chips button[aria-expanded="true"] { background: var(--x-on); border-color: var(--x-on-line); color: var(--x-on-ink); box-shadow: var(--x-on-sh); }
+  & :is(.lay-head, .neo-acts) .ib-btn:disabled { background: var(--x-btn) !important; color: var(--x-btn-ink) !important; opacity: 0.45 !important; }
+  & .neo-call, & .neo-races button, & .neo-stage.open .statepanel { border: var(--x-card-w) solid var(--x-card-line); border-radius: var(--x-card-r); background: var(--x-card); box-shadow: var(--x-card-sh); }
+  & .neo-races button:hover { background: var(--x-card-hov, var(--hover)); }
+  & :is(.neo-side, .neo-bar) { border-radius: var(--x-card-r); }
+  & .neo-side { background-image: var(--x-gloss); }
+  & .neo-bar { position: relative; }
+  & .neo-bar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--x-gloss); pointer-events: none; }
+  &.small :is(.neo-chips button, .lay-head .ib-btn, .neo-acts .ib-btn) { min-height: 40px; }
+
+  /* ---- the ribbon: tabs, groups with their names under them, large buttons with a picture over the words ---- */
+  &.lay-ribbon {
+    & .ballot.mode-ribbon { background: var(--x-rib); color: var(--x-rib-ink); border-color: var(--x-rib-line); font-size: var(--x-rib-size); }
+    & .ballot-tabs { gap: var(--x-tab-gap, 0); background: var(--x-tabs); border-color: var(--x-rib-line); }
+    & .ballot-tabs button { border-radius: var(--x-tab-r); color: var(--x-tab-ink); font: var(--x-tab-font, 600 14px/1.2 var(--font)); }
+    & .ballot-tabs button:hover { background: var(--x-rh); }
+    & .ballot-tabs button[aria-selected="true"] { background: var(--x-tab-on); color: var(--x-tab-on-ink); box-shadow: var(--x-tab-sh); }
+    & .rib-band { height: 118px; padding: 0 calc(var(--pad) - 8px); background: var(--x-band, var(--x-rib)); }
+    & .rib-band .contest { border-inline-end: 1px solid var(--x-rib-line); }
+    & .rib-band .contest:last-of-type { border-inline-end: 0; }
+    & .rib-view .rib-group:not(:last-child) { border-inline-end-color: var(--x-rib-line); }
+    & .rib-group { padding: 5px 5px 2px; }
+    & .rib-group-body { gap: 2px; }
+    & .rib-caption { color: var(--x-rib-ink2); font: 400 12px/18px var(--font); letter-spacing: 0; text-transform: none; }
+    & .rib-band :is(.sub-label, .sub-row, .region-row b, output) { color: inherit; font-size: var(--x-rib-size); }
+    & .rib-ico, & .rib-go { display: block; flex: none; }
+    & .rib-ico { background: var(--x-ico) !important; -webkit-mask: var(--rb) center / contain no-repeat; mask: var(--rb) center / contain no-repeat; }
+    & .rib-go { width: 32px; height: 32px; font-size: 0; background: var(--x-ico); -webkit-mask: var(--rb-go) center / contain no-repeat; mask: var(--rb-go) center / contain no-repeat; }
+    & :is(.rib-large, .rib-band .opts:not(.two) > .opt) {
+      position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; align-self: stretch; flex: none; width: max-content; min-width: 62px; max-width: 122px; min-height: 0; height: auto; margin: 0; padding: 6px 5px 3px;
+      border: 1px solid transparent; border-radius: var(--x-rr); background: none; box-shadow: none; clip-path: none; color: inherit; font: 400 var(--x-rib-size)/1.2 var(--font); letter-spacing: 0; text-align: center; text-transform: none; text-shadow: none; white-space: normal; cursor: pointer;
+    }
+    & .rib-band .opts:not(.two) { display: flex; flex-wrap: nowrap; gap: 2px; align-items: stretch; }
+    & .rib-band .opts:not(.two) > .opt::before { content: ""; display: block; flex: none; position: static; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 0; background: var(--x-ico); -webkit-mask: var(--rb) center / contain no-repeat; mask: var(--rb) center / contain no-repeat; }
+    & .rib-band .opts > .opt .oval { display: none; }
+    & .rib-band .opts > .opt::after { content: none; }
+    & .rib-band .opts > .opt :is(.opt-label, .opt-text) { color: inherit; font: inherit; text-transform: none; }
+    & .rib-band .opts > .opt .opt-label { text-decoration: none; }
+    & .rib-large > span:not(.rib-ico, .rib-go), & .rib-band .opt-text { text-wrap: balance; }
+    /* the decades and the sizes: a gallery, three rows to the box */
+    & .rib-band .opts.two { grid-template-rows: repeat(3, 1fr); gap: 0; height: auto; align-self: stretch; margin: 3px 0; border: 1px solid var(--x-rib-line); border-radius: var(--x-rr); background: var(--x-gal); overflow: clip; }
+    & .rib-band .opts.two > .opt { justify-content: center; min-width: 58px; padding: 0 10px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; clip-path: none; color: inherit; font: 400 var(--x-rib-size)/1.2 var(--font); text-align: center; cursor: pointer; }
+    & :is(.rib-large, .rib-band .opts > .opt):hover:not(:disabled) { background: var(--x-rh); border-color: var(--x-rh-line); box-shadow: var(--x-rh-sh); color: var(--x-rh-ink, inherit); }
+    & :is(.rib-large[aria-pressed="true"], .rib-large[aria-expanded="true"], .rib-large:active, .rib-band .opts > .opt:has(input:checked)) { background: var(--x-rd); border-color: var(--x-rd-line); box-shadow: var(--x-rd-sh); color: var(--x-rd-ink); --x-ico: var(--x-rd-ico, var(--x-rd-ink)); }
+    & .rib-band .opts > .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+    & .rib-large:disabled { opacity: 0.45; }
+    & .eg-btn { flex-flow: column; }
+    & .eg-btn::after { content: none; }
+    & .eg-btn > b { display: none; }
+    & .eg-btn > span:last-child { margin-top: -6px; line-height: 1; }
+    & .rib-band .region-row { align-self: stretch; }
+    & .rib-band .region-row b { max-width: 90px; white-space: normal; text-align: center; font-weight: 400; }
+    & .rib-more { height: 118px; background: var(--x-more, var(--x-gal)); color: inherit; border-color: var(--x-rib-line); }
+    & .lay-cmds .ic { display: inline-block !important; flex: none; width: 16px; height: 16px; background: currentColor; --i: none; -webkit-mask: var(--rbi) center / contain no-repeat; mask: var(--rbi) center / contain no-repeat; }
+    & .lay-cmds .ic::before { content: none; }
+    & .lay-cmds .ic[data-ico="save"] { --rbi: var(--rb-save); }
+    & .lay-cmds .ic[data-ico="undo"] { --rbi: var(--rb-undo); }
+    & .lay-cmds .ic[data-ico="resim"] { --rbi: var(--rb-resim); }
+    & .lay-cmds .ic[data-ico="setup"] { --rbi: var(--rb-setup); }
+    & .lay-cmds .ic[data-ico="more"] { --rbi: var(--rb-prefs); }
+  }
+}
+/* the console's letters: the ones each system's own command window has */
+:root { --console: ui-monospace, "Cascadia Mono", Menlo, "DejaVu Sans Mono", Consolas, monospace; }
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="metro"]) { --console: Consolas, Inconsolata, monospace; }
+:root[data-family="fluent"] { --console: "Cascadia Mono", Consolas, monospace; }
+:root[data-theme="redmond"] { --console: "Lucida Console", "EA Pixel Sans", monospace; }
+:root:is([data-theme="aqua"], [data-family="glass"]) { --console: "SF Mono", Menlo, Monaco, "DejaVu Sans Mono", monospace; }
+:root:is([data-family="material"], [data-family="marshmallow"], [data-family="holo"]) { --console: "Roboto Mono", "Droid Sans Mono", monospace; }
+:root[data-theme^="adwaita"] { --console: "Adwaita Mono", "Source Code Pro", monospace; }
+:root[data-theme^="breeze"] { --console: Hack, "DejaVu Sans Mono", monospace; }
+:root:is([data-family="carbon"], [data-theme="blueprint"]) { --console: "IBM Plex Mono", monospace; }
+:root:is([data-family="ballot"], [data-theme="broadsheet"], [data-theme="charter"]) { --console: "Courier Prime", "Courier New", monospace; }
+:root:is([data-theme="night"], [data-theme="altnet"], [data-theme="ddhq"]) { --console: "JetBrains Mono", monospace; }
+:root[data-theme="newgen"] { --console: "Share Tech Mono", monospace; }
+:root[data-theme="civics"] { --console: var(--font); }
+:root[data-theme="contrast"] { --console: "Atkinson Hyperlegible Mono", monospace; }
+:root[data-theme="terminal"] { --console: var(--fig); }
+
+/* ---- the command screen: its two panes have a strip along the top like any tabbed pane of the theme's own ---- */
+:root[data-layout="command"][data-theme][data-mode][data-family][data-layout] .lay.lay-command {
+  & .cmd-status { background: var(--x-head); color: var(--x-head-ink); border-bottom: 1px solid var(--x-head-line); font: 400 14px/1.5 var(--font); }
+  & .cmd-status h1 { color: inherit; font: 700 16px/1.4 var(--font-head, var(--font)); text-transform: none; }
+  & .cmd-box { overflow: clip; border: var(--x-card-w) solid var(--x-card-line); border-radius: var(--x-card-r); box-shadow: var(--x-card-sh); }
+  & .cmd-tabs, & .cmd-box > h2 { position: static; flex: none; box-sizing: border-box; min-height: 38px; margin: 0; padding: 4px 8px 0; border-bottom: 1px solid var(--x-rib-line); background: var(--x-tabs); color: var(--x-tab-ink); }
+  & .cmd-tabs { gap: var(--x-tab-gap, 0); }
+  & .cmd-box > h2 { display: flex; align-items: center; padding: 4px 14px; font: var(--x-tab-font, 600 14px/1.2 var(--font)); text-transform: none; }
+  & .cmd-tabs button { padding: 4px 14px; border-radius: var(--x-tab-r); background: none; color: inherit; font: var(--x-tab-font, 600 14px/1.2 var(--font)); text-transform: none; }
+  & .cmd-tabs button:hover { background: var(--x-rh); }
+  & .cmd-tabs button[aria-current] { background: var(--x-tab-on); color: var(--x-tab-on-ink); box-shadow: var(--x-tab-sh); }
+  & .cmd-keys { padding: 8px var(--pad); background: var(--x-head); border-top: 1px solid var(--x-head-line); }
+  & .cmd-keys button { min-height: 28px; padding: 3px 9px; border: var(--x-btn-w) solid var(--x-btn-line); border-radius: min(var(--x-btn-r), 14px); background: var(--x-btn); color: var(--x-btn-ink); box-shadow: var(--x-btn-sh); font: var(--x-btn-font); font-size: 13px; }
+  & .cmd-keys button:hover { background: var(--x-hov); border-color: var(--x-hov-line); color: var(--x-hov-ink); box-shadow: var(--x-hov-sh); }
+  & .cmd-keys button:active { background: var(--x-on); border-color: var(--x-on-line); color: var(--x-on-ink); box-shadow: var(--x-on-sh); }
+  & .cmd-keys b { font-weight: inherit; opacity: 0.75; }
+  & .cmd-keys a { padding: 0; background: none; color: var(--x-head-ink); font-family: var(--font); }
+}
+/* the results beside the map in a narrow pane: headings on two lines, so no column is cut off */
+:root[data-layout="mac"][data-theme][data-mode][data-family] .lay-mac .lay-b .tally-scroll th { white-space: normal; letter-spacing: 0; }
+:root[data-layout="mac"][data-theme][data-mode][data-family] .lay-mac .lay-b .tally-scroll td { overflow-wrap: anywhere; }
+/* on a phone the ribbon is at the foot, its tabs under it, and the commands are one row that slides */
+:root[data-layout="ribbon"][data-theme][data-mode][data-family][data-layout] .lay.lay-ribbon.small {
+  padding-bottom: 176px;
+  & .lay-cmds { box-sizing: border-box; flex: none; flex-wrap: nowrap; width: calc(100% + var(--pad) * 2); max-width: none; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); overflow-x: auto; scrollbar-width: none; }
+  & .lay-cmds .ib-btn { flex: none; }
+  & .ballot.mode-ribbon { padding: 0 0 env(safe-area-inset-bottom); background: var(--x-more, var(--bg)); clip-path: none; }
+  & .ballot-tabs { padding: 0 6px; }
+  & .ballot-tabs button[aria-selected="true"] { box-shadow: var(--x-tab-sh); }
+  & .rib-band { border-radius: 0; box-shadow: none; }
+  & .rib-more { top: 0; bottom: auto; inset-inline-end: 0; border-radius: 0; }
+}
+:root[data-layout="ribbon"][data-theme="redmond"][data-mode][data-family][data-layout] .lay.lay-ribbon.small .lay-cmds { width: 100%; margin-inline: 0; padding-inline: 4px; }
+/* the sets that are pictures, not shapes */
+:root[data-layout="ribbon"]:is([data-family="fluent"], [data-theme="aqua"], [data-theme="redmond"], [data-theme="view"])[data-mode][data-family][data-theme] .lay.lay-ribbon {
+  & .rib-ico { background: var(--rb) center / contain no-repeat !important; -webkit-mask: none; mask: none; }
+  & .rib-go { background: var(--rb-go) center / contain no-repeat; -webkit-mask: none; mask: none; }
+  & .rib-band .opts:not(.two) > .opt::before { background: var(--rb) center / contain no-repeat; -webkit-mask: none; mask: none; }
+  & .lay-cmds .ic { background: var(--rbi) center / contain no-repeat; -webkit-mask: none; mask: none; }
+}
+
+/* Fluent's Save and Undo are line drawings, so they take the ink */
+:root[data-layout="ribbon"][data-family="fluent"][data-mode][data-theme][data-layout] .lay.lay-ribbon .lay-cmds .ic:is([data-ico="save"], [data-ico="undo"]) { background: currentColor; -webkit-mask: var(--rbi) center / contain no-repeat; mask: var(--rbi) center / contain no-repeat; }
+
+/* ================= Windows ================= */
+/* 7: a glass window on the wallpaper; command buttons with a hard change of light half way down, that light up blue */
+:root[data-layout][data-theme="aero"][data-mode][data-family] body {
+  padding: 0;
+  background:
+    radial-gradient(46% 52% at 46% 58%, rgba(168, 230, 255, 0.95), rgba(74, 176, 235, 0.72) 45%, transparent 100%),
+    radial-gradient(120% 110% at 46% 60%, #2f9be0 0%, #1a6fc6 38%, #0d4596 68%, #082a66 100%);
+  background-attachment: fixed;
+}
+:root[data-layout][data-theme="aero"][data-mode][data-family] .lay {
+  --size: 13px; font-size: 13px;
+  --x-btn: linear-gradient(#f3f3f3, #ebebeb 49%, #dddddd 51%, #cfcfcf); --x-btn-line: #707070; --x-btn-ink: #000; --x-btn-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.85); --x-btn-r: 3px;
+  --x-hov: linear-gradient(#eaf6fd, #d9f0fc 49%, #bee6fd 51%, #a7d9f5); --x-hov-line: #3c7fb1; --x-hov-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.85), 0 0 5px 1px rgba(90, 200, 255, 0.75);
+  --x-on: linear-gradient(#e5f4fc, #c4e5f6 49%, #98d1ef 51%, #68b3db); --x-on-line: #2c628b; --x-on-ink: #000; --x-on-sh: inset 1px 1px 2px rgba(0, 40, 80, 0.45), 0 0 6px 1px rgba(90, 200, 255, 0.8);
+  --x-btn-font: 400 12px/1.2 var(--font); --x-btn-h: 26px; --x-btn-pad: 3px 13px;
+  --x-card: linear-gradient(#ffffff, #f4f9fe 60%, #e6f0fa); --x-card-line: #a9bfd6; --x-card-r: 4px; --x-card-sh: inset 0 0 0 1px #fff, 0 1px 3px rgba(20, 60, 110, 0.25); --x-card-hov: linear-gradient(#fafdff, #e8f3fc 48%, #d5e8f8 52%, #e2effb);
+  --x-head: linear-gradient(112deg, transparent 0 9%, rgba(255, 255, 255, 0.5) 12%, rgba(255, 255, 255, 0.16) 21%, transparent 24% 47%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.1) 57%, transparent 60%), linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.16) 48%, rgba(120, 175, 225, 0.2) 52%, rgba(255, 255, 255, 0.3)), #a9cdee; --x-head-line: rgba(30, 70, 115, 0.55);
+  --x-tabs: linear-gradient(#f4f8fd, #dfeaf6); --x-tab-ink: #1e395b; --x-rib-line: #a9bfd6; --x-tab-on: linear-gradient(#fff, #fff); --x-tab-sh: inset 0 0 0 1px #a9bfd6; --x-tab-r: 3px 3px 0 0; --x-tab-font: 400 12px/1.2 var(--font); --x-rh: linear-gradient(#fafdff, #e6f0fa 50%, #d6e6f7 50%, #e3eefa);
+  --x-gloss: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2) 48%, transparent 51%, rgba(255, 255, 255, 0.22));
+  box-sizing: border-box; min-height: calc(100dvh - 20px); margin: 10px; border: 7px solid transparent; border-top-width: 0; border-radius: 7px; overflow: clip;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.15) 30%, rgba(255, 255, 255, 0.3)) border-box, #a3c8ea border-box;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6) inset, 0 0 0 1px rgba(8, 30, 60, 0.85), 0 6px 26px 4px rgba(0, 10, 40, 0.6);
+  & .lay-title h1 { font: 400 17px/1.2 var(--font); text-shadow: 0 0 9px #fff, 0 0 9px #fff, 0 0 14px #fff; }
+  & :is(.neo-who b, .neo-call h2, .neo-side strong, .neo-races h3) { font-weight: 400; }
+  & :is(.neo-call h2, .neo-races h3) { color: #003399; }
+  & .neo-side { border: 1px solid rgba(0, 20, 60, 0.65); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 20, 60, 0.4); }
+  & .neo-side strong { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+  & .neo-bar { box-shadow: 0 0 0 1px rgba(0, 20, 60, 0.55); }
+  & .neo-line { background: #fff; box-shadow: 0 0 0 1px #3c5a78, 0 0 6px 2px rgba(120, 215, 255, 0.95); }
+  & .neo-line b { border: 1px solid #767676; border-radius: 3px; background: linear-gradient(#fff, #e4e5f0); color: #333; font-weight: 400; font-size: 12px; box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.3); }
+  & .neo-who em { border: 1px solid #5d8c3a; border-radius: 3px; background: linear-gradient(#f4fbea, #d5efb6 49%, #b8e08a 51%, #cdeea8); color: #1e4a08; font-weight: 400; font-size: 12px; }
+  & .neo-pop { border: 1px solid #5f7d9c; border-radius: 6px; background: linear-gradient(#fff, #f3f8fd); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7) inset, 0 0 0 5px rgba(163, 200, 234, 0.75), 0 0 0 6px rgba(20, 50, 90, 0.6), 0 10px 26px 4px rgba(0, 10, 40, 0.5); }
+  & .nr-bar { height: 11px; border: 1px solid #b2b2b2; border-radius: 3px; background: linear-gradient(#f2f2f2, #dcdcdc 49%, #cfcfcf 51%, #dedede); overflow: hidden; }
+  & .nr-bar i { background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.25) 49%, transparent 51%, rgba(255, 255, 255, 0.25)), var(--party); }
+  &:is(.lay-mac:not(.small), .lay-command:not(.small)) { height: calc(100dvh - 20px); }
+  & .lay-side { background: linear-gradient(#f4f9fe, #dce9f7); }
+  &.small { margin: 0; min-height: 100dvh; border: 0; border-radius: 0; --x-btn-h: 40px; }
+}
+/* Vista: black glass over the aurora, its bars teal to navy with white words, its buttons pearls of light */
+:root[data-layout][data-theme="view"][data-mode][data-family] .lay {
+  --size: 13px; font-size: 13px;
+  --x-btn: linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.12) 49%, rgba(0, 0, 0, 0.12) 51%, rgba(255, 255, 255, 0.08)); --x-btn-line: rgba(0, 0, 0, 0.55); --x-btn-ink: #fff; --x-btn-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.28); --x-btn-r: 3px; --x-btn-ts: 0 1px 2px rgba(0, 0, 0, 0.8);
+  --x-hov: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.3) 49%, rgba(60, 200, 235, 0.35) 51%, rgba(130, 240, 255, 0.75)); --x-hov-sh: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 7px rgba(120, 235, 255, 0.7);
+  --x-on: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.35) 49%, rgba(0, 0, 0, 0.55) 51%, rgba(40, 150, 180, 0.6)); --x-on-line: rgba(0, 0, 0, 0.8); --x-on-ink: #fff; --x-on-sh: inset 0 1px 4px rgba(0, 0, 0, 0.7);
+  --x-btn-font: 400 12px/1.2 var(--font); --x-btn-h: 28px; --x-btn-pad: 4px 13px;
+  --x-card: linear-gradient(#ffffff, #f7fbfc 55%, #e7f1f4); --x-card-line: #a9bcc4; --x-card-r: 5px; --x-card-sh: inset 0 0 0 1px #fff, 0 1px 4px rgba(0, 30, 45, 0.3); --x-card-hov: linear-gradient(#f7fdff, #dff4fb 49%, #c3e9f6 51%, #d8f2fb);
+  --x-head: radial-gradient(70% 130% at 50% 125%, rgba(80, 225, 215, 0.6), transparent 70%), linear-gradient(rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.1) 49%, rgba(0, 0, 0, 0.28) 51%, rgba(0, 0, 0, 0.05)), #13475a; --x-head-ink: #fff; --x-head-line: #02131a;
+  --x-gloss: linear-gradient(rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.14) 49%, rgba(0, 0, 0, 0.12) 51%, rgba(255, 255, 255, 0.16));
+  --x-tabs: linear-gradient(#cfe0ec, #bcd2e2); --x-rib: linear-gradient(#f1f7fb, #dde9f2 24%, #c9dce9 26%, #e2eff6); --x-rib-line: #8fb0c6; --x-rib-ink: #15303f; --x-rib-ink2: #3c5c70; --x-tab-on: linear-gradient(#fff, #f1f7fb); --x-tab-sh: inset 0 0 0 1px #8fb0c6, inset 0 -2px 0 #f1f7fb; --x-tab-r: 4px 4px 0 0; --x-tab-font: 400 12.5px/1.2 var(--font);
+  --x-rh: linear-gradient(#fffdeb, #ffe9a8 49%, #ffd65e 51%, #ffe69a); --x-rh-line: #dbb457; --x-rh-ink: #15303f; --x-rd: linear-gradient(#ffdf9b, #ffc268 49%, #fea62f 51%, #ffd07d); --x-rd-line: #b8863a; --x-rd-ink: #15303f; --x-gal: #fff; --x-rr: 3px; --x-rib-size: 12.5px;
+  box-sizing: border-box; min-height: calc(100dvh - 20px); margin: 10px; border: 7px solid transparent; border-top-width: 0; border-radius: 8px; overflow: clip;
+  background: linear-gradient(#fff, #fbfdfd) padding-box, linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 30%, rgba(90, 225, 225, 0.3)) border-box, #11303c border-box;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3) inset, 0 0 0 1px #000, 0 6px 28px 5px rgba(0, 0, 0, 0.65);
+  & .lay-title h1 { font: 400 17px/1.2 var(--font); text-shadow: 0 1px 3px #000; }
+  & :is(.neo-who b, .neo-call h2, .neo-side strong, .neo-races h3) { font-weight: 400; }
+  & :is(.neo-call h2, .neo-races h3) { color: #1f5a78; }
+  & :is(.finding, .finding-sub, .summary .seatbar-labels, .summary .seatbar-maj, .st-mid, .summary .st-text) { color: var(--ink); text-shadow: none; }
+  & .neo-side { border: 1px solid rgba(0, 0, 0, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 1px 5px rgba(0, 0, 0, 0.45); }
+  & .neo-bar { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
+  & .neo-line b, & .neo-who em { font-weight: 400; font-size: 12px; }
+  & .neo-pop { border: 1px solid #02131a; border-radius: 6px; background: linear-gradient(#fff, #f2f8fa); box-shadow: 0 0 0 5px rgba(17, 48, 60, 0.75), 0 10px 28px 4px rgba(0, 0, 0, 0.55); }
+  & .nr-bar { height: 11px; border: 1px solid #9fb0b8; border-radius: 3px; background: linear-gradient(#f4f6f7, #d9e0e3); overflow: hidden; }
+  & .nr-bar i { background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2) 49%, transparent 51%, rgba(255, 255, 255, 0.25)), var(--party); }
+  &:is(.lay-mac:not(.small), .lay-command:not(.small)) { height: calc(100dvh - 20px); }
+  & .lay-side { background: linear-gradient(#eef6f9, #d3e4ea); }
+  &.small { margin: 0; min-height: 100dvh; border: 0; border-radius: 0; --x-btn-h: 40px; }
+}
+:root[data-layout][data-theme="view"][data-mode][data-family] body { padding: 0; background: radial-gradient(60% 70% at 70% 90%, rgba(70, 225, 170, 0.75), transparent 70%), radial-gradient(50% 60% at 20% 20%, rgba(40, 150, 200, 0.7), transparent 70%), linear-gradient(200deg, #06222f, #0d4a52 55%, #0a2c3c); background-attachment: fixed; }
+/* 98 and 2000: grey, raised and pressed in by its edges; a navy title bar, a menu bar and flat tool buttons under it */
+:root[data-layout][data-theme="redmond"][data-mode][data-family] body { padding: 0; background: #3a6ea5; }
+:root[data-layout][data-theme="redmond"][data-mode][data-family] .lay {
+  --up: inset -1px -1px 0 #404040, inset 1px 1px 0 #fff, inset -2px -2px 0 #808080, inset 2px 2px 0 #dfdfdf; --in: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff, inset 2px 2px 0 #404040, inset -2px -2px 0 #d4d0c8;
+  --x-btn: #d4d0c8; --x-btn-w: 0; --x-btn-ink: #000; --x-btn-sh: none; --x-btn-r: 0; --x-hov: #d4d0c8; --x-hov-sh: inset -1px -1px 0 #808080, inset 1px 1px 0 #fff; --x-on: #d4d0c8; --x-on-ink: #000; --x-on-sh: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff;
+  --x-btn-font: 400 13px/1.2 var(--font); --x-btn-h: 26px; --x-btn-pad: 4px 9px;
+  --x-card: #fff; --x-card-w: 0; --x-card-r: 0; --x-card-sh: var(--in); --x-card-hov: #fff; --x-head: #d4d0c8; --x-head-line: #808080;
+  --x-rib: #d4d0c8; --x-rib-line: #a8a49c; --x-rib-ink: #000; --x-rib-ink2: #404040; --x-tab-on: #d4d0c8; --x-tab-sh: inset 1px 1px 0 #fff, inset -1px 0 0 #404040; --x-rh: #d4d0c8; --x-rh-sh: inset -1px -1px 0 #808080, inset 1px 1px 0 #fff; --x-rd: repeating-conic-gradient(#fff 0 25%, #d4d0c8 0 50%) 0 0 / 2px 2px; --x-rd-line: transparent; --x-rd-sh: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; --x-gal: #fff; --x-more: #d4d0c8; --x-rr: 0; --x-tab-font: 400 13px/1.2 var(--font);
+  box-sizing: border-box; min-height: calc(100dvh - 16px); margin: 8px; padding: 3px; background: #d4d0c8; box-shadow: var(--up);
+  & :is(.lay-head, .neo-head) { gap: 2px 4px; padding: 0 0 3px; }
+  & :is(.lay-title) { flex: 1 0 100%; grid-column: 1 / -1; box-sizing: border-box; gap: 6px; height: 22px; margin: 0 0 3px; padding: 0 6px; background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; }
+  & .lay-title .ea-logo { width: 24px; height: 15px; }
+  & .lay-title h1 { font: 700 13px/1 var(--font); }
+  & .neo-head { grid-template-columns: minmax(0, 1fr) auto; }
+  & .neo-chips { gap: 0; }
+  & .lay-cmds { gap: 0; }
+  & .neo-side { border-radius: 0; box-shadow: var(--up); }
+  & .neo-bar { box-shadow: 0 0 0 1px #808080; }
+  & .neo-line b { border: 1px solid #000; border-radius: 0; background: #ffffe1; color: #000; font-weight: 400; }
+  & .neo-who em { border-radius: 0; box-shadow: var(--up); background: #d4d0c8; font-weight: 400; }
+  & .neo-pop { border: 0; border-radius: 0; padding: 3px; background: #d4d0c8; box-shadow: var(--up), 2px 2px 4px rgba(0, 0, 0, 0.4); }
+  & .nr-bar { height: 12px; box-shadow: inset 1px 1px 0 #808080, inset -1px -1px 0 #fff; padding: 2px; }
+  & .nr-bar i { -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); }
+  &:is(.lay-mac:not(.small), .lay-command:not(.small)) { height: calc(100dvh - 16px); }
+  &.lay-ribbon .ballot-tabs { padding-top: 3px; }
+  &.lay-ribbon .rib-band { image-rendering: pixelated; }
+  &.lay-mac:not(.small) > .lay-head { flex-wrap: wrap; padding: 0 0 3px; }
+  &.lay-command .cmd-keys button { box-shadow: var(--up); }
+  &.lay-command.lay-command .cmd-status { padding: 2px 8px; border: 0; background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; }
+  &.small { margin: 0; min-height: 100dvh; }
+}
+/* 8: flat colour to the edges; words for buttons, tiles for panes, the ribbon of its Explorer and Office 2013 */
+:root[data-layout][data-theme="metro"][data-mode][data-family] .lay {
+  --mt: var(--mt-accent, #1ba1e2);
+  --x-btn: transparent; --x-btn-w: 0; --x-btn-ink: #fff; --x-btn-r: 0; --x-hov: rgba(255, 255, 255, 0.15); --x-on: #fff; --x-on-ink: #000; --x-btn-font: 300 17px/1.2 var(--font); --x-btn-h: 40px; --x-btn-pad: 6px 11px;
+  --x-card: #2d2d2d; --x-card-w: 0; --x-card-r: 0; --x-card-hov: #404040; --x-head: transparent; --x-head-line: transparent;
+  --x-tabs: #fff; --x-rib: #f5f6f7; --x-rib-line: #dadbdc; --x-rib-ink: #1e1e1e; --x-rib-ink2: #5c5c5c; --x-ico: #3b3b3b; --x-tab-on: #f5f6f7; --x-tab-on-ink: #19478a; --x-tab-sh: inset 0 1px 0 #dadbdc, inset 1px 0 0 #dadbdc, inset -1px 0 0 #dadbdc; --x-tab-font: 400 14px/1.2 var(--font);
+  --x-rh: #e8eff7; --x-rh-line: #a4cef9; --x-rd: #c9e0f7; --x-rd-line: #62a2e4; --x-rd-ink: #1e1e1e; --x-gal: #fff; --x-rr: 0;
+  & .lay-title h1 { font-weight: 300; font-size: 26px; }
+  & .neo-chips { gap: 0 4px; }
+  & .neo-board .neo-call { background: var(--mt); }
+  & .neo-call :is(h2, p, p b) { color: #fff; }
+  & .neo-call h2 { font-weight: 300; }
+  & :is(.lay-head, .neo-acts) .ib-btn { border: 2px solid #fff; font: 600 14px/1.2 var(--font); }
+  &.lay-ribbon .ballot.mode-ribbon { color: #1e1e1e; }
+}
+/* 11: Mica showing through, buttons a breath lighter than it with a firmer lower edge */
+:root[data-layout][data-family="fluent"][data-mode][data-theme] .lay {
+  --x-btn: rgba(255, 255, 255, 0.7); --x-btn-line: rgba(0, 0, 0, 0.08); --x-btn-sh: 0 1px 0 rgba(0, 0, 0, 0.14); --x-btn-r: 4px; --x-hov: rgba(249, 249, 249, 0.45); --x-on: #005fb8; --x-on-line: #005fb8; --x-on-ink: #fff; --x-btn-font: 400 14px/1.3 var(--font); --x-btn-h: 32px; --x-btn-pad: 5px 11px;
+  --x-card: rgba(255, 255, 255, 0.7); --x-card-line: rgba(0, 0, 0, 0.07); --x-card-r: 8px; --x-card-hov: rgba(246, 246, 246, 0.6); --x-head: transparent; --x-head-line: transparent;
+  --x-tabs: transparent; --x-rib: transparent; --x-rib-line: rgba(0, 0, 0, 0.08); --x-band: #fff; --x-tab-sh: inset 0 -3px 0 -0px transparent; --x-tab-font: 400 14px/1.3 var(--font); --x-rh: rgba(0, 0, 0, 0.045); --x-rd: rgba(0, 95, 184, 0.1); --x-rd-line: rgba(0, 95, 184, 0.35); --x-gal: #fafafa; --x-rr: 6px;
+  & .lay-title h1 { font-weight: 600; }
+  &.lay-ribbon .ballot.mode-ribbon { position: relative; border: 0; padding: 0 var(--pad) 6px; }
+  &.lay-ribbon .ballot-tabs { padding: 0 6px 5px; border: 0; }
+  &.lay-ribbon .ballot-tabs button[aria-selected="true"] { font-weight: 600; background: linear-gradient(#0f6cbd, #0f6cbd) center bottom 2px / 24px 3px no-repeat; }
+  &.lay-ribbon .rib-band { padding: 4px 8px 2px; border-radius: 8px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 6px rgba(0, 0, 0, 0.12); }
+  &.lay-ribbon .rib-more { bottom: 6px; inset-inline-end: var(--pad); height: 118px; border: 0; border-radius: 0 8px 8px 0; background: #fff; }
+}
+:root[data-layout][data-family="fluent"][data-mode="dark"][data-theme] .lay {
+  --x-btn: rgba(255, 255, 255, 0.061); --x-btn-line: rgba(255, 255, 255, 0.09); --x-btn-sh: inset 0 1px 0 rgba(255, 255, 255, 0.04); --x-hov: rgba(255, 255, 255, 0.09); --x-on: #60cdff; --x-on-line: #60cdff; --x-on-ink: #000;
+  --x-card: rgba(255, 255, 255, 0.055); --x-card-line: rgba(0, 0, 0, 0.3); --x-card-hov: rgba(255, 255, 255, 0.09); --x-rib-line: rgba(255, 255, 255, 0.1); --x-band: #292929; --x-rh: rgba(255, 255, 255, 0.07); --x-rd: rgba(96, 205, 255, 0.16); --x-rd-line: rgba(96, 205, 255, 0.45); --x-gal: #1f1f1f;
+  &.lay-ribbon .ballot-tabs button[aria-selected="true"] { background: linear-gradient(#60cdff, #60cdff) center bottom 2px / 24px 3px no-repeat; }
+  &.lay-ribbon .rib-more { background: #292929; }
+}
+
+/* ================= Apple ================= */
+/* Aqua: a window of soft grey under a wet blue desktop, its buttons gel */
+:root[data-layout][data-theme="aqua"][data-mode][data-family] body { padding: 0; background: var(--aq-desk, #3b6ea8); background-attachment: fixed; }
+:root[data-layout][data-theme="aqua"][data-mode][data-family] .lay {
+  --size: 13px; font-size: 13px;
+  --x-btn: linear-gradient(#ffffff, #f4f4f4 48%, #e0e0e0 52%, #f7f7f7); --x-btn-line: #8c8c8c; --x-btn-ink: #000; --x-btn-sh: inset 0 2px 1px -1px #fff, inset 0 -4px 5px -3px #fff, 0 1px 1px rgba(0, 0, 0, 0.22); --x-btn-r: 999px;
+  --x-hov: linear-gradient(#fff, #e8f3ff 48%, #c6e1fd 52%, #eaf6ff); --x-hov-line: #6f8fb5;
+  --x-on: linear-gradient(#d8ecfd, #84bff6 48%, #4d9df0 52%, #aee2ff); --x-on-line: #2a5fa8; --x-on-ink: #000; --x-on-sh: inset 0 2px 1px -1px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --x-btn-font: 400 13px/1.2 var(--font); --x-btn-h: 26px; --x-btn-pad: 3px 14px;
+  --x-card: #fff; --x-card-line: #b4b4b4; --x-card-r: 7px; --x-card-sh: 0 1px 3px rgba(0, 0, 0, 0.2); --x-card-hov: #edf4fd; --x-head: linear-gradient(#f0f0f0, #d9d9d9 50%, #c6c6c6); --x-head-line: #8a8a8a;
+  --x-gloss: linear-gradient(rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.22) 46%, transparent 52%, rgba(255, 255, 255, 0.34));
+  --x-tabs: linear-gradient(#c6c6c6, #b4b4b4); --x-rib: repeating-linear-gradient(#f3f3f3 0 2px, #ececec 2px 4px); --x-rib-line: #a5a5a5; --x-tab-on: linear-gradient(#d8ecfd, #84bff6 48%, #4d9df0 52%, #aee2ff); --x-tab-sh: inset 0 0 0 1px #2a5fa8; --x-tab-r: 999px; --x-tab-gap: 4px; --x-tab-font: 400 13px/1.2 var(--font);
+  --x-rh: rgba(255, 255, 255, 0.75); --x-rh-line: #c2c2c2; --x-rd: linear-gradient(#dfefff, #b0d5fa); --x-rd-line: #7aa6d6; --x-gal: #fff; --x-rr: 6px;
+  box-sizing: border-box; min-height: calc(100dvh - 28px); margin: 14px; border: 1px solid #6d6d6d; border-radius: 8px 8px 5px 5px; overflow: clip; background: repeating-linear-gradient(#f3f3f3 0 2px, #ececec 2px 4px); box-shadow: 0 14px 44px 4px rgba(0, 0, 0, 0.55);
+  & .lay-title h1 { font: 400 17px/1.2 var(--font); text-shadow: 0 1px 0 #fff; }
+  & .neo-side { border: 1px solid rgba(0, 0, 0, 0.4); box-shadow: inset 0 -10px 14px -8px rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.35); }
+  & .neo-bar { border-radius: 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 2px 3px rgba(0, 0, 0, 0.3); }
+  & .neo-who em { border-radius: 999px; }
+  & .neo-pop { border: 1px solid #8a8a8a; border-radius: 8px; background: rgba(250, 250, 250, 0.97); }
+  & .nr-bar { height: 11px; border: 1px solid #a9a9a9; border-radius: 6px; background: linear-gradient(#dcdcdc, #fff); overflow: hidden; }
+  & .nr-bar i { background: linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.2) 46%, transparent 52%, rgba(255, 255, 255, 0.4)), var(--party); }
+  &.lay-ribbon .ballot-tabs { justify-content: center; padding-block: 5px; }
+  &.lay-ribbon .ballot-tabs button { min-height: 24px; padding: 2px 14px; }
+  & .lay-side { background: linear-gradient(#e4eaf1, #d2dbe6); }
+  &:is(.lay-mac:not(.small), .lay-command:not(.small)) { height: calc(100dvh - 28px); }
+  &.small { margin: 0; min-height: 100dvh; border: 0; border-radius: 0; --x-btn-h: 40px; }
+}
+/* Liquid Glass: clear capsules that catch the light at their rims, over the colours of the page */
+:root[data-layout][data-family="glass"][data-mode][data-theme] .lay {
+  --rim: inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.95), inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.7), inset 0 0 12px rgba(255, 255, 255, 0.35);
+  --x-btn: rgba(255, 255, 255, 0.42); --x-btn-line: rgba(255, 255, 255, 0.5); --x-btn-sh: var(--rim), 0 4px 14px rgba(30, 40, 90, 0.13); --x-btn-r: 999px; --x-hov: rgba(255, 255, 255, 0.72); --x-on: #007aff; --x-on-line: #3b99ff; --x-on-ink: #fff; --x-on-sh: inset 0 1px 1px rgba(255, 255, 255, 0.6); --x-btn-font: 510 14.5px/1.2 var(--font); --x-btn-pad: 7px 15px;
+  --x-card: rgba(255, 255, 255, 0.5); --x-card-line: rgba(255, 255, 255, 0.55); --x-card-r: 22px; --x-card-sh: var(--rim), 0 8px 26px rgba(30, 40, 90, 0.13); --x-card-hov: rgba(255, 255, 255, 0.75); --x-head: transparent; --x-head-line: transparent;
+  --x-gloss: linear-gradient(140deg, rgba(255, 255, 255, 0.34), transparent 32% 70%, rgba(255, 255, 255, 0.2));
+  --x-tabs: transparent; --x-rib: transparent; --x-rib-line: rgba(60, 60, 90, 0.14); --x-band: rgba(255, 255, 255, 0.5); --x-tab-on: rgba(255, 255, 255, 0.75); --x-tab-sh: var(--rim), 0 2px 8px rgba(30, 40, 90, 0.14); --x-tab-r: 999px; --x-tab-gap: 4px; --x-ico: #007aff; --x-rh: rgba(255, 255, 255, 0.6); --x-rd: rgba(0, 122, 255, 0.16); --x-rd-line: transparent; --x-rd-ico: #007aff; --x-gal: rgba(255, 255, 255, 0.4); --x-rr: 16px; --x-more: transparent;
+  & :is(.neo-chips button, .lay-head .ib-btn, .neo-acts .ib-btn) { -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+  & .neo-side { box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.6), inset -1px -1px 1px rgba(255, 255, 255, 0.35), 0 8px 24px rgba(30, 40, 90, 0.22); }
+  & .neo-bar { border-radius: 16px; }
+  & .neo-pop { border-radius: 26px; border-color: rgba(255, 255, 255, 0.6); background: rgba(246, 247, 252, 0.94); }
+  &.lay-ribbon .ballot.mode-ribbon { position: relative; border: 0; padding: 0 var(--pad); }
+  &.lay-ribbon .ballot-tabs { padding: 4px 6px 8px; border: 0; }
+  &.lay-ribbon .rib-band { padding: 5px 12px; border-radius: 24px; box-shadow: var(--rim), 0 8px 26px rgba(30, 40, 90, 0.14); }
+  &.lay-ribbon .rib-more { inset-inline-end: var(--pad); border: 0; border-radius: 0 24px 24px 0; background: rgba(246, 247, 252, 0.94); }
+  &.lay-ribbon.small { --x-more: rgba(246, 247, 252, 0.97); }
+}
+:root[data-layout][data-family="glass"][data-mode="dark"][data-theme] .lay {
+  --rim: inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.45), inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.25), inset 0 0 12px rgba(255, 255, 255, 0.05);
+  --x-btn: rgba(255, 255, 255, 0.1); --x-btn-line: rgba(255, 255, 255, 0.12); --x-hov: rgba(255, 255, 255, 0.2); --x-on: #0a84ff; --x-card: rgba(255, 255, 255, 0.08); --x-card-line: rgba(255, 255, 255, 0.1); --x-card-hov: rgba(255, 255, 255, 0.15);
+  --x-rib-line: rgba(255, 255, 255, 0.14); --x-band: rgba(255, 255, 255, 0.08); --x-tab-on: rgba(255, 255, 255, 0.2); --x-ico: #4da6ff; --x-rh: rgba(255, 255, 255, 0.12); --x-rd: rgba(10, 132, 255, 0.35); --x-rd-ico: #9ccbff; --x-gal: rgba(255, 255, 255, 0.05);
+  & .neo-pop { border-color: rgba(255, 255, 255, 0.18); background: rgba(28, 30, 40, 0.96); }
+  &.lay-ribbon .rib-more { background: rgba(28, 30, 40, 0.96); }
+  &.lay-ribbon.small { --x-more: rgba(20, 22, 32, 0.97); }
+}
+
+/* ================= Android ================= */
+/* Material You: tonal shapes, big corners, no lines */
+:root[data-layout][data-family="material"][data-mode][data-theme] .lay {
+  --x-btn: var(--md-secondary-container, var(--selected)); --x-btn-w: 0; --x-btn-ink: var(--md-on-secondary-container, var(--ink)); --x-btn-r: 999px; --x-hov: color-mix(in srgb, var(--md-secondary-container, var(--selected)) 90%, var(--ink)); --x-on: var(--md-primary, var(--ink)); --x-on-ink: var(--md-on-primary, var(--bg)); --x-btn-font: 500 14px/1.3 var(--font); --x-btn-h: 40px; --x-btn-pad: 8px 18px;
+  --x-card: var(--md-surface-container, var(--panel)); --x-card-w: 0; --x-card-r: 24px; --x-card-hov: color-mix(in srgb, var(--md-surface-container, var(--panel)) 92%, var(--ink)); --x-head: transparent; --x-head-line: transparent;
+  --x-tabs: transparent; --x-rib: transparent; --x-band: var(--md-surface-container, var(--panel)); --x-tab-font: 500 14px/1.3 var(--font); --x-tab-sh: none; --x-tab-on-ink: var(--md-primary, var(--ink)); --x-rib-line: var(--md-outline-variant, var(--line)); --x-ico: var(--md-on-surface-variant, var(--ink-2)); --x-rh: color-mix(in srgb, transparent 92%, var(--ink)); --x-rd: var(--md-secondary-container, var(--selected)); --x-rd-line: transparent; --x-rd-ink: var(--md-on-secondary-container, var(--ink)); --x-gal: transparent; --x-rr: 16px; --x-more: var(--md-surface-container, var(--panel));
+  & .neo-bar { border-radius: 14px; }
+  & .neo-who em { border-radius: 999px; }
+  & .neo-pop { border: 0; border-radius: 28px; background: var(--md-surface-container-high, var(--ballot)); }
+  &.lay-ribbon .ballot.mode-ribbon { position: relative; border: 0; padding: 0 var(--pad); }
+  &.lay-ribbon .ballot-tabs { padding: 0 8px 4px; border: 0; }
+  &.lay-ribbon .ballot-tabs button { min-height: 40px; }
+  &.lay-ribbon .ballot-tabs button[aria-selected="true"] { background: linear-gradient(var(--md-primary, var(--focus)), var(--md-primary, var(--focus))) center bottom / calc(100% - 28px) 3px no-repeat; }
+  &.lay-ribbon .rib-band { padding: 6px 12px 3px; border-radius: 24px; }
+  &.lay-ribbon .rib-more { inset-inline-end: var(--pad); border: 0; border-radius: 0 24px 24px 0; }
+}
+/* Lollipop and Marshmallow: an app bar in the primary colour, sheets of paper under it */
+:root[data-layout][data-family="marshmallow"][data-mode][data-theme] .lay {
+  --z1: 0 1px 3px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --x-btn: transparent; --x-btn-w: 0; --x-btn-ink: rgba(255, 255, 255, 0.92); --x-btn-r: 2px; --x-hov: rgba(255, 255, 255, 0.14); --x-hov-ink: #fff; --x-on: rgba(255, 255, 255, 0.1); --x-on-ink: #fff; --x-on-sh: inset 0 -2px 0 #ff4081; --x-btn-case: uppercase; --x-btn-font: 500 14px/1.2 var(--font); --x-btn-h: 40px; --x-btn-pad: 8px 12px;
+  --x-card-w: 0; --x-card-r: 2px; --x-card-sh: var(--z1); --x-head: #3f51b5; --x-head-ink: #fff; --x-head-line: transparent;
+  --x-tabs: #3f51b5; --x-tab-ink: rgba(255, 255, 255, 0.78); --x-tab-on-ink: #fff; --x-tab-sh: inset 0 -2px 0 #ff4081; --x-tab-font: 500 14px/1.2 var(--font); --x-rib: var(--panel); --x-ico: #757575; --x-rh: rgba(150, 150, 150, 0.16); --x-rd: rgba(63, 81, 181, 0.13); --x-rd-line: transparent; --x-rd-ico: #3f51b5; --x-rr: 2px; --x-gal: transparent; --x-more: var(--panel);
+  & :is(.lay-head, .neo-head) { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); }
+  & .lay-title h1 { font-weight: 500; }
+  & .neo-stage { margin-top: 16px; }
+  & .neo-side { box-shadow: var(--z1); }
+  & .neo-pop { border: 0; border-radius: 2px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+  &.lay-ribbon .lay-head { box-shadow: none; }
+  &.lay-ribbon .ballot-tabs button { text-transform: uppercase; min-height: 44px; }
+  &.lay-ribbon .ballot.mode-ribbon { box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26); }
+}
+:root[data-layout][data-family="marshmallow"][data-mode="dark"][data-theme] .lay { --x-head: #212121; --x-tabs: #212121; --x-ico: #bdbdbd; --x-rd: rgba(255, 64, 129, 0.2); --x-rd-ico: #ff80ab; }
+/* Holo: an action bar with a line of light under it, spinners for menus */
+:root[data-layout][data-family="holo"][data-mode][data-theme] .lay {
+  --spin: linear-gradient(135deg, transparent 50%, var(--sc, #7a7a7a) 50%) right 1px bottom 1px / 9px 9px no-repeat, linear-gradient(var(--sc, #7a7a7a), var(--sc, #7a7a7a)) bottom / 100% 1px no-repeat;
+  --x-btn: linear-gradient(#5b5b5b, #474747); --x-btn-line: #333; --x-btn-sh: inset 0 1px 0 rgba(255, 255, 255, 0.14); --x-btn-r: 2px; --x-hov: linear-gradient(#3f7f95, #2b6173); --x-on: #33b5e5; --x-on-ink: #000; --x-btn-font: 400 15px/1.2 var(--font);
+  --x-card: transparent; --x-card-w: 0; --x-card-r: 0; --x-card-sh: 0 1px 0 #333; --x-card-hov: rgba(51, 181, 229, 0.2); --x-head: linear-gradient(#262626, #1a1a1a); --x-head-line: #33b5e5;
+  --x-tabs: #1a1a1a; --x-rib: linear-gradient(#222, #161616); --x-tab-on: rgba(51, 181, 229, 0.12); --x-tab-sh: inset 0 -4px 0 #33b5e5; --x-tab-font: 700 13px/1.2 var(--font); --x-rib-line: #3a3a3a; --x-ico: #e6e6e6; --x-rh: rgba(51, 181, 229, 0.22); --x-rd: rgba(51, 181, 229, 0.3); --x-rd-line: #33b5e5; --x-rd-ink: #fff; --x-gal: #111; --x-rr: 2px;
+  & :is(.lay-head, .neo-head) { border-bottom-width: 2px; }
+  & .neo-chips button { border: 0; border-radius: 0; background: var(--spin); box-shadow: none; }
+  & .neo-chips button:is(:hover, [aria-expanded="true"]) { --sc: #33b5e5; background: var(--spin), rgba(51, 181, 229, 0.2); color: #fff; }
+  & .neo-chips { gap: 4px 10px; }
+  & .neo-call { box-shadow: inset 0 0 0 1px #333; background: #111; }
+  &.lay-ribbon .ballot-tabs button { text-transform: uppercase; }
+}
+
+/* ================= Linux ================= */
+/* GNOME: a flat header bar, soft grey buttons, cards on a grey page */
+:root[data-layout][data-theme^="adwaita"][data-mode][data-family] .lay {
+  --x-btn: color-mix(in srgb, transparent 90%, var(--ink)); --x-btn-w: 0; --x-btn-r: 9px; --x-hov: color-mix(in srgb, transparent 85%, var(--ink)); --x-on: color-mix(in srgb, transparent 70%, var(--ink)); --x-on-ink: var(--ink); --x-btn-font: 700 14px/1.3 var(--font); --x-btn-h: 34px; --x-btn-pad: 6px 14px;
+  --x-card: #fff; --x-card-w: 0; --x-card-r: 12px; --x-card-sh: 0 0 0 1px rgba(0, 0, 6, 0.03), 0 1px 3px 1px rgba(0, 0, 6, 0.07), 0 2px 6px 2px rgba(0, 0, 6, 0.03); --x-card-hov: #f7f7f7; --x-head: #fff; --x-head-line: rgba(0, 0, 6, 0.1);
+  --x-tabs: #fff; --x-rib: #fafafb; --x-tab-on: color-mix(in srgb, transparent 90%, var(--ink)); --x-tab-sh: none; --x-tab-r: 9px; --x-tab-gap: 4px; --x-tab-font: 700 14px/1.2 var(--font); --x-rh: color-mix(in srgb, transparent 93%, var(--ink)); --x-rd: color-mix(in srgb, transparent 84%, var(--ink)); --x-rd-line: transparent; --x-gal: transparent; --x-more: #fafafb; --x-rr: 9px;
+  background: #fafafb;
+  & .neo-bar { border-radius: 9px; }
+  & .neo-who em { border-radius: 999px; }
+  &.lay-ribbon .ballot-tabs { padding-block: 0 6px; }
+}
+:root[data-layout][data-theme="adwaita-dark"][data-mode][data-family] .lay { --x-card: rgba(255, 255, 255, 0.08); --x-card-sh: 0 0 0 1px rgba(0, 0, 6, 0.36), 0 1px 3px 1px rgba(0, 0, 6, 0.12); --x-card-hov: rgba(255, 255, 255, 0.12); --x-head: #2e2e32; --x-head-line: rgba(0, 0, 6, 0.36); --x-tabs: #2e2e32; --x-rib: #28282c; --x-more: #28282c; background: #222226; }
+/* KDE: a tool bar of flat buttons that take a blue outline, framed views under it */
+:root[data-layout][data-theme^="breeze"][data-mode][data-family] .lay {
+  --x-btn: transparent; --x-btn-line: transparent; --x-btn-r: 5px; --x-hov: rgba(61, 174, 233, 0.16); --x-hov-line: #3daee9; --x-on: rgba(61, 174, 233, 0.36); --x-on-line: #3daee9; --x-on-ink: var(--ink); --x-btn-font: 400 14px/1.3 var(--font); --x-btn-h: 32px; --x-btn-pad: 5px 10px;
+  --x-card: #fff; --x-card-line: #c4c8cc; --x-card-r: 5px; --x-card-hov: rgba(61, 174, 233, 0.18); --x-head: #dee0e2; --x-head-line: #bcc0c4;
+  --x-tabs: #dee0e2; --x-rib: #eff0f1; --x-rib-line: #c4c8cc; --x-tab-on: #eff0f1; --x-tab-sh: inset 0 3px 0 #3daee9, inset 1px 0 0 #c4c8cc, inset -1px 0 0 #c4c8cc; --x-tab-r: 5px 5px 0 0; --x-tab-font: 400 14px/1.2 var(--font); --x-rh: rgba(61, 174, 233, 0.16); --x-rh-line: #3daee9; --x-rd: rgba(61, 174, 233, 0.34); --x-rd-line: #3daee9; --x-gal: #fff; --x-rr: 5px;
+  & .neo-chips { gap: 2px; }
+}
+:root[data-layout][data-theme="breeze-dark"][data-mode][data-family] .lay { --x-card: #1b1e20; --x-card-line: #4b5054; --x-head: #31363b; --x-head-line: #191b1d; --x-tabs: #31363b; --x-rib: #2a2e32; --x-rib-line: #4b5054; --x-tab-on: #2a2e32; --x-tab-sh: inset 0 3px 0 #3daee9; --x-gal: #1b1e20; }
+
+/* ================= IBM ================= */
+/* Carbon: the black shell along the top, square layers of grey under it */
+:root[data-layout][data-family="carbon"][data-mode][data-theme] .lay {
+  --x-btn: transparent; --x-btn-w: 0; --x-btn-ink: #c6c6c6; --x-btn-r: 0; --x-hov: #353535; --x-hov-ink: #fff; --x-on: #393939; --x-on-ink: #fff; --x-on-sh: inset 0 -3px 0 #0f62fe; --x-btn-font: 400 14px/1.3 var(--font); --x-btn-h: 48px; --x-btn-pad: 0 14px;
+  --x-card: #f4f4f4; --x-card-w: 0; --x-card-r: 0; --x-card-hov: #e8e8e8; --x-head: #161616; --x-head-ink: #fff; --x-head-line: #393939;
+  --x-rib: #f4f4f4; --x-tabs: #e0e0e0; --x-rib-line: #c6c6c6; --x-tab-on: #f4f4f4; --x-tab-sh: inset 0 2px 0 #0f62fe; --x-tab-font: 400 14px/1.3 var(--font); --x-rh: #e8e8e8; --x-rd: #e0e0e0; --x-rd-line: transparent; --x-rd-sh: inset 0 -3px 0 #0f62fe; --x-gal: #fff; --x-rr: 0;
+  & :is(.lay-head, .neo-head) { padding-block: 0; }
+  & .neo-chips { gap: 0; }
+  & .neo-stage { margin-top: 16px; }
+  & .neo-board { gap: 1px; }
+}
+
+/* ================= the desks and the channels ================= */
+:root[data-layout][data-theme="altnet"][data-mode][data-family] .lay {
+  --x-btn: linear-gradient(#3657dc, #1c2f9e 49%, #14227d 51%, #1d2f96); --x-btn-line: #5c78ea; --x-btn-ink: #fff; --x-btn-sh: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 rgba(0, 0, 0, 0.35); --x-btn-r: 2px; --x-hov: linear-gradient(#5273f0, #2b43c2 49%, #2036a8 51%, #2f48c8); --x-on: linear-gradient(#fff, #d9dff7); --x-on-ink: #0b1250; --x-btn-case: uppercase; --x-btn-font: 600 15px/1.2 var(--font-head);
+  --x-card: linear-gradient(#18227c, #0c1350); --x-card-line: #3a50bd; --x-card-r: 2px; --x-card-sh: inset 0 2px 0 #e0121b; --x-card-hov: linear-gradient(#24319c, #131c69); --x-head: linear-gradient(#141c70, #0a0f42); --x-head-line: #e0121b;
+  --x-gloss: linear-gradient(rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 49%, rgba(0, 0, 0, 0.14) 51%, transparent);
+  --x-tabs: #0a0f42; --x-rib: linear-gradient(#18227c, #0c1350); --x-rib-line: #33469f; --x-rib-ink: #fff; --x-rib-ink2: #c2cbf2; --x-tab-on: linear-gradient(#fff, #d9dff7); --x-tab-on-ink: #0b1250; --x-tab-sh: none; --x-tab-font: 600 15px/1.2 var(--font-head); --x-rh: rgba(255, 255, 255, 0.14); --x-rd: linear-gradient(#fff, #d9dff7); --x-rd-line: #fff; --x-rd-ink: #0b1250; --x-gal: rgba(0, 0, 0, 0.28); --x-more: #0c1350; --x-rr: 2px;
+  &.lay-ribbon .ballot-tabs button { text-transform: uppercase; }
+}
+:root[data-layout][data-theme="night"][data-mode][data-family] .lay.lay-ribbon {
+  --x-rib: linear-gradient(#2a1466, #180840); --x-tabs: #180840; --x-rib-line: #4a33a0; --x-rib-ink: #fff; --x-rib-ink2: #cfc3ff; --x-tab-on: #fff; --x-tab-on-ink: #1a0846; --x-tab-sh: none; --x-tab-font: 700 14px/1.2 var(--font); --x-rh: rgba(255, 255, 255, 0.14); --x-rd: linear-gradient(100deg, #2f46ff, #9a2ad4 55%, #e10600); --x-rd-line: transparent; --x-rd-ink: #fff; --x-gal: rgba(0, 0, 0, 0.25); --x-more: #180840; --x-rr: 4px;
+}
+:root[data-layout][data-theme="ddhq"][data-mode][data-family] .lay {
+  --x-btn: #1b1b20; --x-btn-line: #38383f; --x-btn-ink: #fff; --x-btn-r: 6px; --x-hov: #1b1b20; --x-hov-line: #f5c400; --x-hov-ink: #f5c400; --x-on: #f5c400; --x-on-ink: #000; --x-btn-font: 600 14px/1.2 var(--font);
+  --x-card: #131317; --x-card-line: #2c2c33; --x-card-r: 8px; --x-card-hov: #1f1f25; --x-head: #0c0c0f; --x-head-line: #f5c400;
+  --x-rib: #131317; --x-tabs: #0c0c0f; --x-rib-line: #2c2c33; --x-tab-sh: inset 0 -3px 0 #f5c400; --x-tab-on-ink: #f5c400; --x-ico: #f5c400; --x-rh: #24242b; --x-rd: #f5c400; --x-rd-line: #f5c400; --x-rd-ink: #000; --x-gal: #0c0c0f; --x-rr: 6px;
+}
+:root[data-layout][data-theme="newgen"][data-mode][data-family] .lay {
+  --cut: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  --x-btn: linear-gradient(135deg, #ff8a00 7px, transparent 7px), linear-gradient(-45deg, #ff8a00 7px, transparent 7px), #1c0f00; --x-btn-line: #ff8a00; --x-btn-ink: #ff9d2b; --x-btn-r: 0; --x-hov: #ff8a00; --x-hov-ink: #000; --x-on: #ff8a00; --x-on-ink: #000; --x-btn-case: uppercase; --x-btn-font: 600 14px/1.2 var(--font);
+  --x-card: #0b0600; --x-card-line: #a85b00; --x-card-r: 0; --x-card-hov: #241300; --x-head: #000; --x-head-line: #ff8a00;
+  --x-rib: #0b0600; --x-tabs: #000; --x-rib-line: #6d3b00; --x-rib-ink: #ff9d2b; --x-rib-ink2: #d08a3c; --x-tab-on: #ff8a00; --x-tab-on-ink: #000; --x-tab-sh: none; --x-rh: #2c1700; --x-rh-line: #ff8a00; --x-rd: #ff8a00; --x-rd-line: #ff8a00; --x-rd-ink: #000; --x-gal: #000; --x-more: #000; --x-rr: 0;
+  & :is(.neo-chips button, .lay-head .ib-btn, .neo-acts .ib-btn, .neo-call, .neo-races button, .neo-side) { clip-path: var(--cut); }
+  &.lay-ribbon .ballot-tabs button { text-transform: uppercase; }
+}
+
+/* ================= paper ================= */
+/* a ballot: black rules and square boxes, filled in when chosen */
+:root[data-layout][data-family="ballot"][data-mode][data-theme] .lay {
+  --x-btn: var(--bg); --x-btn-line: var(--ink); --x-btn-w: 2px; --x-btn-r: 0; --x-hov: var(--ink); --x-hov-ink: var(--bg); --x-on: var(--ink); --x-btn-font: 700 14px/1.2 var(--font); --x-card: var(--bg); --x-card-line: var(--ink); --x-card-w: 2px; --x-card-r: 0; --x-head: var(--bg); --x-head-line: var(--ink);
+  --x-rib: var(--bg); --x-rib-line: var(--ink); --x-tab-on: var(--ink); --x-tab-on-ink: var(--bg); --x-tab-sh: none; --x-rh: var(--hover); --x-rh-line: var(--ink); --x-rd: var(--ink); --x-rd-line: var(--ink); --x-rd-ink: var(--bg); --x-gal: var(--bg); --x-rr: 0; --x-tab-font: 700 14px/1.2 var(--font);
+  & :is(.lay-head, .neo-head) { border-bottom-width: 4px; }
+  & .neo-chips { gap: 0; }
+  & .neo-chips button:not(:first-child) { margin-inline-start: -2px; }
+  & .neo-stage { margin-top: 14px; }
+  & .neo-who em, & .neo-line b { border-radius: 0; }
+}
+:root[data-layout][data-theme="contrast"][data-mode][data-family] .lay {
+  --x-btn: #000; --x-btn-line: #fff; --x-btn-w: 2px; --x-btn-r: 4px; --x-hov: #fff; --x-hov-ink: #000; --x-on: #ffe500; --x-on-ink: #000; --x-btn-font: 700 15px/1.2 var(--font); --x-card: #000; --x-card-line: #fff; --x-card-w: 2px; --x-card-hov: #333; --x-head-line: #fff;
+  --x-rib: #000; --x-rib-line: #fff; --x-tab-on: #ffe500; --x-tab-on-ink: #000; --x-tab-sh: none; --x-rh: #333; --x-rh-line: #fff; --x-rd: #ffe500; --x-rd-line: #ffe500; --x-rd-ink: #000; --x-gal: #000; --x-rib-size: 14px;
+}
+/* a newspaper: its sections in a line between rules, columns of text and no boxes */
+:root[data-layout][data-theme="broadsheet"][data-mode][data-family] .lay {
+  --x-btn: transparent; --x-btn-w: 0; --x-btn-r: 0; --x-hov: transparent; --x-hov-sh: inset 0 -2px 0 var(--ink); --x-on: var(--ink); --x-btn-font: 700 15px/1.2 var(--font); --x-btn-h: 32px;
+  --x-card: transparent; --x-card-w: 0; --x-card-r: 0; --x-card-sh: 0 -1px 0 var(--ink); --x-head: transparent; --x-head-line: transparent;
+  --x-tabs: transparent; --x-rib: var(--bg); --x-rib-line: #a49e90; --x-tab-sh: inset 0 -3px 0 var(--ink); --x-rh: rgba(0, 0, 0, 0.07); --x-rd: var(--ink); --x-rd-line: var(--ink); --x-rd-ink: var(--bg); --x-gal: transparent; --x-rr: 0; --x-tab-font: 700 15px/1.2 var(--font); --x-more: var(--bg);
+  & :is(.lay-head, .neo-head) { border: 0; margin-inline: var(--pad); padding-inline: 0; box-shadow: inset 0 -1px 0 var(--ink), 0 3px 0 -0px transparent; border-bottom: 4px double var(--ink); }
+  & .neo-chips { gap: 0; }
+  & .neo-chips button + button { border-inline-start: 1px solid #a49e90; }
+  & .neo-stage { margin-top: 16px; }
+  & .neo-call { box-shadow: none; border-block: 1px solid var(--ink); }
+  & .neo-who em { border-radius: 0; }
+}
+/* a results page: words with a hairline under them */
+:root[data-layout][data-theme="nyt"][data-mode][data-family] .lay {
+  --x-btn: transparent; --x-btn-w: 0; --x-btn-r: 0; --x-btn-ink: #333; --x-hov: transparent; --x-hov-ink: #000; --x-hov-sh: inset 0 -2px 0 #ccc; --x-on: transparent; --x-on-ink: #000; --x-on-sh: inset 0 -2px 0 #000; --x-btn-font: 600 14px/1.2 var(--font); --x-btn-pad: 6px 10px;
+  --x-card: #fff; --x-card-w: 0; --x-card-r: 0; --x-card-sh: 0 -1px 0 #dfdfdf; --x-card-hov: #f7f7f7; --x-head: #fff; --x-head-line: #000;
+  --x-rib-line: #e2e2e2; --x-rib: #fff; --x-tab-sh: inset 0 -2px 0 #000; --x-ico: #333; --x-rh: #f3f3f3; --x-rd: #121212; --x-rd-line: #121212; --x-rd-ink: #fff; --x-rr: 3px; --x-gal: #fff;
+  & .neo-chips { gap: 0 6px; }
+  & .neo-call { box-shadow: none; }
+  & .neo-stage { margin-top: 16px; }
+}
+/* an act on parchment: double rules drawn with a pen */
+:root[data-layout][data-theme="charter"][data-mode][data-family] .lay {
+  --x-btn: rgba(255, 247, 222, 0.5); --x-btn-line: #7a4a1e; --x-btn-r: 0; --x-btn-sh: inset 0 0 0 2px rgba(255, 247, 222, 0.6), inset 0 0 0 3px rgba(122, 74, 30, 0.4); --x-hov: #f8ebc4; --x-on: #a5201a; --x-on-line: #6c0f0e; --x-on-ink: #fff4dc; --x-on-sh: inset 0 0 0 2px #a5201a, inset 0 0 0 3px rgba(255, 220, 190, 0.55); --x-btn-font: 600 15px/1.2 var(--font); --x-btn-pad: 7px 14px;
+  --x-card: rgba(255, 247, 222, 0.55); --x-card-line: #7a4a1e; --x-card-w: 3px; --x-card-r: 0; --x-card-hov: #f8ebc4; --x-head: transparent; --x-head-line: #7a4a1e;
+  --x-tabs: transparent; --x-rib: rgba(255, 247, 222, 0.55); --x-rib-line: #b8935a; --x-tab-sh: inset 0 -3px 0 #a5201a; --x-ico: #7a2a14; --x-rh: rgba(122, 74, 30, 0.12); --x-rd: #a5201a; --x-rd-line: #6c0f0e; --x-rd-ink: #fff4dc; --x-gal: rgba(255, 252, 238, 0.6); --x-more: #f0dfb4; --x-rr: 0;
+  & :is(.lay-head, .neo-head) { border-bottom: 5px double #7a4a1e; }
+  & :is(.neo-call, .neo-races button) { border-style: double; }
+  & .neo-stage { margin-top: 16px; }
+  &.lay-ribbon .ballot.mode-ribbon { background: #ecd9ab; }
+}
+/* a classroom wall: folder tabs in the colours of card, index cards pinned up */
+:root[data-layout][data-theme="civics"][data-mode][data-family] .lay {
+  --x-btn: #fff3a8; --x-btn-line: rgba(29, 39, 71, 0.35); --x-btn-r: 9px 9px 3px 3px; --x-btn-sh: 0 2px 3px rgba(29, 39, 71, 0.22); --x-hov: #ffe45c; --x-on: #1d2747; --x-on-ink: #fff; --x-btn-font: 700 15px/1.2 var(--font);
+  --x-card: linear-gradient(transparent 27px, #f0a0b4 27px 28px, transparent 28px), #fffef8; --x-card-line: rgba(29, 39, 71, 0.2); --x-card-r: 3px; --x-card-sh: 0 3px 7px rgba(29, 39, 71, 0.2); --x-card-hov: #fff8d2; --x-head: transparent; --x-head-line: transparent;
+  --x-rib: #fff7c4; --x-tabs: transparent; --x-rib-line: #dfc763; --x-tab-on: #fff7c4; --x-tab-sh: inset 0 0 0 1px #dfc763; --x-tab-r: 9px 9px 0 0; --x-tab-font: 700 15px/1.2 var(--font); --x-rh: rgba(255, 255, 255, 0.7); --x-rd: #1c7ed6; --x-rd-line: #1864ab; --x-rd-ink: #fff; --x-gal: #fff; --x-more: #ffe45c; --x-rr: 8px; --x-rib-size: 14px;
+  & .neo-chips button:nth-child(4n + 2) { --x-btn: #ffd0de; --x-hov: #ffafc7; }
+  & .neo-chips button:nth-child(4n + 3) { --x-btn: #c9e6ff; --x-hov: #a3d3fb; }
+  & .neo-chips button:nth-child(4n + 4) { --x-btn: #d2f3c8; --x-hov: #b2e6a3; }
+  & .neo-call { background: #fffef8; }
+}
+/* a drawing sheet: outlines with their corners marked */
+:root[data-layout][data-theme="blueprint"][data-mode][data-family] .lay {
+  --tick: linear-gradient(#ffe58a, #ffe58a);
+  --x-btn: rgba(234, 243, 255, 0.05); --x-btn-line: rgba(234, 243, 255, 0.65); --x-btn-r: 0; --x-hov: rgba(234, 243, 255, 0.18); --x-on: #eaf3ff; --x-on-ink: #0d3b72; --x-btn-font: 500 14px/1.2 var(--font);
+  --x-card: var(--tick) 0 0 / 12px 2px no-repeat, var(--tick) 0 0 / 2px 12px no-repeat, var(--tick) 100% 100% / 12px 2px no-repeat, var(--tick) 100% 100% / 2px 12px no-repeat, rgba(8, 42, 84, 0.55); --x-card-line: rgba(234, 243, 255, 0.5); --x-card-r: 0; --x-card-hov: rgba(234, 243, 255, 0.14); --x-head: rgba(8, 42, 84, 0.45); --x-head-line: rgba(234, 243, 255, 0.6);
+  --x-tabs: rgba(8, 42, 84, 0.45); --x-rib: #0f427d; --x-rib-line: rgba(234, 243, 255, 0.35); --x-tab-sh: inset 0 -2px 0 #ffe58a; --x-tab-on-ink: #ffe58a; --x-rh: rgba(234, 243, 255, 0.12); --x-rh-line: rgba(234, 243, 255, 0.5); --x-rd: #eaf3ff; --x-rd-line: #eaf3ff; --x-rd-ink: #0d3b72; --x-gal: rgba(8, 42, 84, 0.5); --x-more: #0d3b72; --x-rr: 0;
+  & .neo-chips button { border-style: dashed; }
+  & .neo-chips button[aria-expanded="true"] { border-style: solid; }
+}
+/* an encyclopedia: the buttons and infoboxes of its own pages */
+:root[data-layout][data-theme="encyclopedia"][data-mode][data-family] .lay {
+  --x-btn: #f8f9fa; --x-btn-line: #a2a9b1; --x-btn-r: 2px; --x-hov: #fff; --x-hov-line: #72777d; --x-on: #3366cc; --x-on-ink: #fff; --x-btn-font: 700 14px/1.2 var(--font); --x-btn-h: 32px; --x-card: #f8f9fa; --x-card-line: #a2a9b1; --x-card-r: 0; --x-card-hov: #eaecf0; --x-head: #fff; --x-head-line: #a7d7f9;
+  --x-rib: #fff; --x-tabs: linear-gradient(#fff 50%, #f6f6f6); --x-rib-line: #a7d7f9; --x-tab-ink: #0645ad; --x-tab-on-ink: #202122; --x-tab-on: linear-gradient(#fff, #fff); --x-tab-sh: inset 1px 0 0 #a7d7f9, inset -1px 0 0 #a7d7f9; --x-tab-font: 400 14px/1.2 var(--font); --x-ico: #404244; --x-rh: #eaecf0; --x-rd: #eaf3ff; --x-rd-line: #3366cc; --x-rd-ico: #3366cc; --x-gal: #f8f9fa; --x-rr: 2px;
+}
+:root[data-layout][data-family="v1"][data-mode][data-theme] .lay {
+  --x-btn-sh: 0 1px 2px rgba(20, 28, 40, 0.16); --x-btn-r: 8px; --x-btn-font: 600 14px/1.2 var(--font); --x-card-r: 12px; --x-card-sh: 0 2px 8px rgba(20, 28, 40, 0.09); --x-on: #151c28; --x-on-ink: #f7f5f1; --x-ico: #2f6fc4; --x-rd: #151c28; --x-rd-line: #151c28; --x-rd-ink: #f7f5f1; --x-rr: 8px;
+}
+/* a text screen: buttons in brackets, boxes in double lines */
+:root[data-layout][data-theme="terminal"][data-mode][data-family] .lay {
+  --x-btn: transparent; --x-btn-w: 0; --x-btn-r: 0; --x-hov: #aaa; --x-hov-ink: #000; --x-on: #fff; --x-on-ink: #000; --x-btn-pad: 0 2px; --x-btn-h: 28px; --x-btn-font: inherit; --x-card-line: #aaa; --x-card-w: 3px; --x-card-r: 0; --x-head: #0000aa; --x-head-ink: #fff; --x-head-line: #aaa;
+  --x-rib: #000; --x-rib-line: #555; --x-rib-ink: #fff; --x-rib-ink2: #aaa; --x-tab-on: #aaa; --x-tab-on-ink: #000; --x-tab-sh: none; --x-tab-font: inherit; --x-rh: #0000aa; --x-rd: #00aaaa; --x-rd-line: #00aaaa; --x-rd-ink: #000; --x-gal: #000; --x-rr: 0; --x-rib-size: 16px;
+  & :is(.neo-chips button, .lay-head .ib-btn, .neo-acts .ib-btn)::before { content: "["; }
+  & :is(.neo-chips button, .lay-head .ib-btn, .neo-acts .ib-btn)::after { content: "]"; }
+  & :is(.neo-call, .neo-races button) { border-style: double; }
+  &.lay-ribbon .rib-caption { font: inherit; }
+  &.lay-ribbon :is(.rib-band, .rib-more) { height: 152px; }
+  &.lay-ribbon .rib-large, &.lay-ribbon .rib-band .opts:not(.two) > .opt { width: min-content; max-width: none; gap: 2px; font: inherit; line-height: 1.05; }
+}

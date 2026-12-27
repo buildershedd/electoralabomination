@@ -10,6 +10,8 @@ import { canDetectGtk, pickGtkTheme, useSystemGtk } from "../theme/gtk.ts";
 import { LangPick, ScriptToggles, SoundToggle } from "./Display.tsx";
 import { setLighter, useLighter } from "./night/Night.tsx";
 import { Ico } from "./Ico.tsx";
+import { ReleaseList } from "./ReleaseNotes.tsx";
+import { RELEASE_VERSION } from "../state/release.ts";
 import { Tip } from "./Tip.tsx";
 
 // A page of its own, in place of the map's or the main menu's. It takes an entry in the browser's history, so the
@@ -79,7 +81,7 @@ function Diagram({ id }: { id: LayoutId }) {
   return <svg className="pf-dia" viewBox="0 0 96 60" aria-hidden="true">{draw[id]}</svg>;
 }
 
-type Pane = "look" | "layout" | "lang" | "sound" | "files";
+type Pane = "look" | "layout" | "lang" | "sound" | "files" | "news";
 export function PreferencesPage() {
   const [pane, setPane] = useState<Pane>("look");
   const prefs = usePrefs();
@@ -182,6 +184,14 @@ export function PreferencesPage() {
           </div>
           {msg && <p className="pf-note" role="status">{msg}</p>}
         </>
+      ),
+    },
+    {
+      id: "news", name: t("rel.title"), body: (
+        <div className="pf-group pf-news">
+          <p className="pf-note">{t("rel.version", { version: RELEASE_VERSION })}</p>
+          <ReleaseList />
+        </div>
       ),
     },
   ];

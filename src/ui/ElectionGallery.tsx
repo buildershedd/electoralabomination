@@ -114,11 +114,12 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
       document.removeEventListener("keydown", esc);
     };
   }, [open]);
-  const aero = useTheme().id === "aero";
+  const th = useTheme();
+  const rib = th.ballot === "ribbon";
   return (
     <div className="tpl-row past-row eg" ref={box}>
-      <button type="button" id={id} className={aero ? "rib-large eg-btn" : "btn eg-btn"} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
-        {aero ? RIB_ICON.elections(32) : <Ico n="elections" />}
+      <button type="button" id={id} className={rib ? "rib-large eg-btn" : "btn eg-btn"} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)}>
+        {rib ? RIB_ICON.elections(32) : <Ico n="elections" />}
         <span>{t("eg.button")}</span>
         {cur && <b>{cur.title}</b>}
         <span aria-hidden="true">▾</span>

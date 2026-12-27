@@ -19,9 +19,10 @@ import { openSimulate, simulateNote } from "./Simulate.tsx";
 import { openBorders } from "./Borders.tsx";
 import { useGeo } from "../state/geostore.ts";
 
-/** one of Aero's icons, by its name in public/icons/aero.css; `small` is its 16-pixel drawing */
-const ico = (name: string, small?: string) => (size = 16) => (
-  <span className="rib-ico" aria-hidden="true" style={{ width: size, height: size, backgroundImage: `var(--ico-${size <= 16 && small ? small : name})` }} />
+/** one of Aero's icons, by its name in public/icons/aero.css; `small` is its 16-pixel drawing; `rb` is the same
+ *  thing's icon on the other themes' ribbon (public/icons/ribbon) */
+const ico = (name: string, small?: string, rb?: string) => (size = 16) => (
+  <span className="rib-ico" aria-hidden="true" style={{ width: size, height: size, backgroundImage: `var(--ico-${size <= 16 && small ? small : name})`, ["--rb" as string]: `var(--rb-${rb ?? name})` }} />
 );
 
 export const RIB_ICON = {
@@ -30,18 +31,18 @@ export const RIB_ICON = {
   link: ico("link"),
   reset: ico("reset"),
   undo: ico("undo", "undo16"),
-  dice: ico("seal"),
-  seats: ico("seats"),
-  elections: ico("ballotbox"),
+  dice: ico("seal", undefined, "resim"),
+  seats: ico("seats", undefined, "sim"),
+  elections: ico("ballotbox", undefined, "elections"),
   map: ico("map"),
   clock: ico("clock"),
   plus: ico("plus"),
-  sliders: ico("sliders", "sliders16"),
+  sliders: ico("sliders", "sliders16", "prefs"),
   scales: ico("scales"),
   people: ico("stances"),
   credits: ico("credits", "credits16"),
   infobox: ico("infobox"),
-  borders: ico("mapedit"),
+  borders: ico("mapedit", undefined, "borders"),
   // the main menu's (Backstage.tsx)
   menuOpen: ico("folder", "open16"),
   page: ico("doc", "doc16"),
@@ -184,8 +185,8 @@ export function RibbonScroll({ tab }: { tab: string }) {
   // the keyboard reaches everything in the band already: these are for a pointer or a finger
   return (
     <span ref={me} aria-hidden="true">
-      {more.back && <button type="button" tabIndex={-1} className="rib-more back" onClick={() => go(-1)} />}
-      {more.on && <button type="button" tabIndex={-1} className="rib-more" onClick={() => go(1)} />}
+      {more.back && <button type="button" tabIndex={-1} aria-hidden="true" className="rib-more back" onClick={() => go(-1)} />}
+      {more.on && <button type="button" tabIndex={-1} aria-hidden="true" className="rib-more" onClick={() => go(1)} />}
     </span>
   );
 }

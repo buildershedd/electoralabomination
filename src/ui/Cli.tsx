@@ -17,18 +17,20 @@ import { pickScenarioFile, saveScenarioFile } from "./scenarioFile.ts";
 import { baseTheme, getPrefs, setPrefs } from "../state/prefs.ts";
 import { customPicks, hasDarkMode, THEME_PICKS, type ThemePick } from "../theme/themes.ts";
 import { exportStyle, pickStyleFile, setStyleMessage, themeName } from "../theme/elabstyle.ts";
-import { PRES_TEMPLATES } from "../data/eras.ts";
 import { chooseAdvanced } from "./Issues.tsx";
 import { RunCtx } from "./context.ts";
 import { chamberName } from "./util.ts";
 import { ascii, lead } from "./tty/AsciiMap.tsx";
-import { onTtyRun, setZoom } from "./tty/ttyState.ts";
+import { onTtyRun, setPane, setZoom } from "./tty/ttyState.ts";
+import { electionEntries } from "./ElectionGallery.tsx";
 import { keyClick, kindOf, setSound, soundOn } from "./tty/keys.ts";
 import { scanlinesOn, setScanlines } from "./tty/scanlines.ts";
 import { openNight, setMiss } from "./night/Night.tsx";
 import { jumpLive, LIVE_SPEEDS, liveClock, liveMinute, liveOn, restartLive, setLiveSpeed, skipLive, startLive, stopLive, toggleLivePause } from "./live/live.ts";
 import { hiddenFor, mysteryOn, setMystery, useMystery } from "../state/mystery.ts";
 import { openPreferences } from "./Preferences.tsx";
+import { applyPartyTemplate } from "./Parties.tsx";
+import { openWizard } from "./Wizard.tsx";
 import { isLayout, LAYOUTS } from "../theme/layouts.ts";
 import { openInfobox } from "./Infobox.tsx";
 import { openSimulate } from "./Simulate.tsx";
@@ -48,7 +50,7 @@ const SETTINGS = ["decade", "chamber", "size", "system", "ballot", "areas", "men
 type SettingKey = (typeof SETTINGS)[number];
 const COMMANDS = ["help", "show", "get", "set", "parties", "party", "tickets", "ticket", "undo", "reset", "link", "save", "open", "clear", "history"];
 /** the commands that replace the rest of the page when the command line is the whole app */
-const APP_COMMANDS = ["results", "state", "canvass", "zoom", "resim", "simulate", "theme", "layout", "prefs", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
+const APP_COMMANDS = ["edit", "map", "seats", "menu", "setup", "results", "state", "canvass", "zoom", "resim", "simulate", "theme", "layout", "prefs", "dark", "election", "advanced", "lang", "night", "live", "mystery", "infobox", "borders", "about", "sound", "scanlines"];
 const bar = (n: number, of: number, w = 24) => {
   const k = of > 0 ? Math.round((n / of) * w) : 0;
   return "[" + "#".repeat(Math.min(w, k)) + ".".repeat(Math.max(0, w - k)) + "]";
@@ -202,6 +204,10 @@ export default function Cli({ app = false, rich = false }: { app?: boolean; rich
         ];
         const appLines: [string, string][] = app
           ? [
+              ["edit", t("lay.settings")],
+              ["map / seats", `${t("map.region")} / ${t("rd.seats")}`],
+              ["menu", t("menu.choose")],
+              ["setup", t("wiz.open")],
               ["results", t("tty.hResults")],
               ["state <id>", t("tty.hState")],
               ["canvass", t("tty.hCanvass")],
@@ -212,7 +218,7 @@ export default function Cli({ app = false, rich = false }: { app?: boolean; rich
               ["layout <id>", t("prefs.layout")],
               ["prefs", t("prefs.title")],
               ["dark on|off|auto", t("tty.hDark")],
-              ["election <year>|off", t("pe.label")],
+              ["election [<id>|off]", t("eg.button")],
               ["advanced on|off", t("iss.advanced")],
               ["lang <id>", t("tty.hLang")],
               ["night / infobox", t("tty.hNight")],
@@ -466,6 +472,22 @@ export default function Cli({ app = false, rich = false }: { app?: boolean; rich
         if (!app) break;
         resimulate();
         return [out(t("view.resimDone"), "ok")];
+      case "edit":
+      case "map":
+      case "seats":
+        if (!app) break;
+        // the Command layout has the map and the seats beside it already
+        if (rich && cmd !== "edit") document.querySelector(cmd === "map" ? ".cmd-view .mapsec" : ".cmd-view .chamber")?.scrollIntoView({ block: "start" });
+        else setPane(cmd === "edit" ? "settings" : cmd);
+        return [out(t("tty.opened"), "ok")];
+      case "menu":
+        if (!app) break;
+        window.dispatchEvent(new Event("ea:mainmenu"));
+        return [];
+      case "setup":
+        if (!app) break;
+        openWizard();
+        return [out(t("tty.opened"), "ok")];
       case "prefs":
         if (!app) break;
         openPreferences();
@@ -513,14 +535,17 @@ export default function Cli({ app = false, rich = false }: { app?: boolean; rich
         if (!app) break;
         const v = (args[0] ?? "").toLowerCase();
         if (v === "off" || v === "none") {
-          chooseElection(null);
+          if (getState().settings.template) applyPartyTemplate("us");
+          else chooseElection(null);
           return [out(t("cli.set", { name: "election", value: "off" }), "ok")];
         }
-        const y = Number(v);
-        if (!PRES_TEMPLATES.some((x) => x.year === y))
-          return [out(t("pe.label"), "head"), ...PRES_TEMPLATES.map((x) => out(`  ${x.year}  ${Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name).join(", ")}${getState().settings.year === x.year ? "  *" : ""}`))];
-        chooseElection(y);
-        return [out(t("cli.set", { name: "election", value: String(y) }), "ok")];
+        // a year for an American one, or an election's name in the list
+        const all = electionEntries();
+        const name = (x: string) => x.replace(/^us(?=\d)/, "");
+        const e = all.find((x) => name(x.key) === v);
+        if (!e) return [out(t("eg.button"), "head"), ...all.map((x) => out(`  ${pad(name(x.key), 14)}${x.title}: ${x.sub}${x.on(getState().settings) ? "  *" : ""}`))];
+        e.apply();
+        return [out(t("cli.set", { name: "election", value: e.title }), "ok")];
       }
       case "dark": {
         if (!app) break;
@@ -657,13 +682,14 @@ export default function Cli({ app = false, rich = false }: { app?: boolean; rich
     else if (hits.length > 1) setRows((r) => [...r, { kind: "out", text: hits.join("  ") }]);
   };
 
-  const keys = (e: { key: string; ctrlKey: boolean; metaKey?: boolean; repeat?: boolean; preventDefault(): void }) => {
+  const keys = (e: { key: string; ctrlKey: boolean; metaKey?: boolean; shiftKey?: boolean; repeat?: boolean; preventDefault(): void }) => {
     const k = app && !e.ctrlKey && !e.metaKey ? kindOf(e.key) : null;
     if (k) keyClick(k);
     if (e.key === "Enter") {
       e.preventDefault();
       submit();
-    } else if (e.key === "Tab") {
+    } else if (e.key === "Tab" && !e.shiftKey && line.trim()) {
+      // on an empty line Tab goes on to the page's next control
       e.preventDefault();
       complete();
     } else if (e.key === "ArrowUp" && past.length) {

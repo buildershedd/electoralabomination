@@ -8,7 +8,8 @@ import { hiddenFor, useMystery } from "../state/mystery.ts";
 import { RunCtx } from "./context.ts";
 import Cli from "./Cli.tsx";
 import { TtyLiveClock } from "./live/LiveBar.tsx";
-import { ttyRun, useZoom } from "./tty/ttyState.ts";
+import { setPane, ttyRun, usePane, useZoom } from "./tty/ttyState.ts";
+import Ballot from "./Ballot.tsx";
 import { warmKeys } from "./tty/keys.ts";
 import { chamberName, colorOf, fmt } from "./util.ts";
 import { openWizard } from "./Wizard.tsx";
@@ -17,13 +18,14 @@ import type { Parts } from "./Layouts.tsx";
 const KEYS: { k: string; label: Parameters<typeof t>[0]; cmd: string }[] = [
   { k: "F1", label: "tty.help", cmd: "help" },
   { k: "F2", label: "tty.results", cmd: "results" },
-  { k: "F3", label: "tty.setup", cmd: "show" },
+  { k: "F3", label: "tty.setup", cmd: "edit" },
   { k: "F4", label: "tty.canvass", cmd: "canvass" },
   { k: "F5", label: "tty.resim", cmd: "resim" },
   { k: "F6", label: "wiz.open", cmd: "" },
   { k: "F7", label: "prefs.title", cmd: "prefs" },
   { k: "F8", label: "tty.undo", cmd: "undo" },
   { k: "F9", label: "tty.reset", cmd: "reset" },
+  { k: "F10", label: "menu.choose", cmd: "menu" },
 ];
 
 /** a key with no command of its own opens Set up */
@@ -35,6 +37,8 @@ export function CommandLayout({ p, small }: { p: Parts; small: boolean }) {
   const s = useApp((st) => st.settings);
   const picked = useApp((st) => st.selected);
   const zoom = useZoom();
+  // the console on the left is the command line or the settings; the map and the seats always stand beside it
+  const settings = usePane() === "settings";
   const mystery = useMystery();
   const r = info.run;
   const hidden = s.chamber === "president" && !info.live && hiddenFor(mystery, info.key);
@@ -76,8 +80,12 @@ export function CommandLayout({ p, small }: { p: Parts; small: boolean }) {
       </header>
       <main className="cmd-panes">
         <section className="cmd-box cmd-con" aria-label={t("ballot.label")}>
-          <h2 aria-hidden="true">tty1</h2>
-          <Cli app rich />
+          <nav className="cmd-tabs" aria-label={t("ballot.label")}>
+            <button type="button" aria-current={settings ? undefined : "page"} onClick={() => setPane("tty")}>tty1</button>
+            <button type="button" aria-current={settings ? "page" : undefined} onClick={() => setPane("settings")}>{t("lay.settings")}</button>
+          </nav>
+          {settings && <div className="cmd-set"><Ballot mode="tabs" /></div>}
+          <div className="cmd-cli" hidden={settings}><Cli app rich /></div>
         </section>
         <section className="cmd-box cmd-view" aria-label={t("page.results")}>
           <h2 aria-hidden="true">{picked ? (r.entities.find((e) => e.id === picked)?.name ?? picked) : t("page.results")}</h2>

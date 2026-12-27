@@ -104,9 +104,11 @@ export function Display({ part }: { part?: "pane" | "commands" | "tools" | "menu
             <button type="button" className="setup-btn" title={t("wiz.open")} onClick={openWizard}><Ico n="setup" /><span className="vb-t">{t("wiz.open")}</span></button>
           </>
         )}
-        {!bar && <PrefsButton />}
+        {!bar && !hasMenu(id) && <PrefsButton />}
         {bar && part !== "pane" && part !== "tools" && <MoreMenu setup />}
       </div>
+      {/* GNOME and KDE: at the far end of the header bar, as on the main menu */}
+      {!bar && hasMenu(id) && <MoreMenu />}
     </div>
   );
 }

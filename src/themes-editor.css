@@ -234,7 +234,7 @@
 :root[data-theme="metro"] .bd-root { padding: 0; background: rgba(0, 0, 0, 0.6); }
 :root[data-theme="metro"] .bd-panel { height: 100vh; height: 100dvh; border: 0; border-top: 4px solid var(--mt-accent, #1ba1e2); border-radius: 0; }
 :root[data-theme="metro"] .bd-titlebar { padding: 16px 20px 6px 40px; }
-:root[data-theme="metro"] .bd-titlebar h2 { font: 300 32px/1.1 "Segoe UI Light", "Segoe UI", Selawik, var(--font); }
+:root[data-theme="metro"] .bd-titlebar h2 { font: 300 32px/1.1 var(--font-head); }
 :root[data-theme="metro"] .bd-close { width: 40px; height: 40px; border: 2px solid currentColor; border-radius: 50%; font-size: 22px; }
 :root[data-theme="metro"] .bd-close:hover { background: rgba(255, 255, 255, 0.15); }
 :root[data-theme="metro"] .bd-bar { padding: 6px 20px 12px 40px; }

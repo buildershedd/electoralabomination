@@ -11,6 +11,18 @@ import { wizKind } from "./Wizard.tsx";
 export const NOTES_EVENT = "ea:notes";
 export const notesOpen = () => !!document.getElementById("rel-title");
 
+/** what this version brought, for the pages that show it again (Preferences, Aero's Help) */
+export function ReleaseList() {
+  return (
+    <>
+      <h3 className="rel-head">{t("rel.themes")}</h3>
+      <ul className="rel-list">{t("rel.notes").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
+      <h3 className="rel-head">{t("rel.fixes")}</h3>
+      <ul className="rel-list">{t("rel.fixed").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
+    </>
+  );
+}
+
 export function ReleaseNotes() {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -77,10 +89,7 @@ export function ReleaseNotes() {
               <p id="rel-body">{t("rel.version", { version: RELEASE_VERSION })}</p>
             </header>
             <div className="wiz-body">
-              <h3 className="rel-head">{t("rel.themes")}</h3>
-              <ul className="rel-list">{t("rel.notes").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
-              <h3 className="rel-head">{t("rel.fixes")}</h3>
-              <ul className="rel-list">{t("rel.fixed").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
+              <ReleaseList />
             </div>
           </div>
         </div>

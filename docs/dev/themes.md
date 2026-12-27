@@ -14,7 +14,9 @@
 | `src/themes.css` | Per-theme layout, backgrounds and details for the page |
 | `src/themes-*.css` | Per-family stylesheets: `kit` (shared control kit), `platform` (Glass, Material, Adwaita), `android` (Holo, Marshmallow), `hig`, `win` (Aero, View, Metro, Fluent ribbons and controls), `retro`, `mobile` (phones and the apps), `chrome` (desktop window frames), `night` (Election Night, its main menu included), `wizard` (the Set up wizard), `editor` (the borders editor), `menus` (the main menu's dressed-up pages, and where the logo sits), `aero` (Aero alone, loaded last; see below), `stage` (the map page's larger staging: New Generation's command room, Election Night and the paper themes) |
 | `src/ballot.css`, `src/styles.css` | Base styles shared by every theme |
-| `src/layouts.css` | The layouts any theme can have, and the Preferences page; loaded last |
+| `src/layouts.css` | The layouts any theme can have, and the Preferences page: where things stand |
+| `src/themes-prefs.css` | What each theme makes of the Preferences page |
+| `src/themes-layouts.css` | What each theme makes of the layouts it borrows: buttons, bars, panes, ribbon, console; loaded last |
 
 The logo is drawn for each theme in `src/ui/Logo.tsx` (`SKINS`, by theme id; Election Night has the app's own
 icon, and a theme without a drawing gets that one). Its word is outlines, made by `tools/logo-glyphs.py`.
@@ -36,6 +38,13 @@ and it is kept in the browser with the theme (never in a scenario or a link). **
 which arranges them with classes of its own (`.lay-*`, `src/layouts.css`), so rules like `.layout` or `.results.top > …`
 don't reach them. A theme's rules for the parts themselves (`.contest`, `.tcard`, `.ib-btn`) do. If one of those moves or
 sizes a part, undo it in `layouts.css`, whose long selector outranks a theme's.
+
+Colours alone leave every theme's borrowed layouts looking alike, so `src/themes-layouts.css` gives each theme its own
+materials there. One block draws every part from `--x-*` variables (`--x-btn`, `--x-hov`, `--x-on` a button at rest,
+under the pointer, down; `--x-head` the bar; `--x-card` a pane; `--x-tab-*`, `--x-rib*`, `--x-rh`, `--x-rd` the ribbon) and
+each theme fills them in. A new theme needs a block there, a ribbon icon set in `RIBBON_ICONS` (`themes.ts`) and, if its
+system's command window has its own letters, a `--console` font. Never name a font in CSS that the app doesn't bundle ahead
+of one it does ("Segoe UI Light" before Selawik): computers swap in something else for it. Use `var(--font)`.
 
 - **Neo** (`src/ui/Neo.tsx`) is Election night's own, so for that theme "Theme's custom" is Neo. `raceBlocks` orders the places
   in its bar; the bar and the map share one shading (`byMargin`, `sureShade` in `GeoMap.tsx`). The owner wants no arch or half

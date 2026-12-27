@@ -19,3 +19,12 @@ export const onTtyRun = (f: (cmd: string) => void) => {
     runners.delete(f);
   };
 };
+
+/** the consoles, as Linux has them on Alt+F1 and on: the command line, the settings, the map and the seats */
+export type TtyPane = "tty" | "settings" | "map" | "seats";
+let pane: TtyPane = "tty";
+export function setPane(p: TtyPane) {
+  pane = p;
+  subs.forEach((f) => f());
+}
+export const usePane = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => pane, () => pane);

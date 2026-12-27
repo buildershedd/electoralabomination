@@ -1,0 +1,120 @@
+/* Preferences as each system would have it: a window on the desktop in Aero, View, Aqua and Redmond, an app bar on
+   Android, a header bar in GNOME and KDE, PC settings in Metro. Everywhere else it is the plain page in layouts.css.
+   `.pf` is the page, `.pf-head` its Back button and title, `.pf-nav` the categories, `main` the rows. */
+
+/* the title takes the focus when the page opens, for a screen reader; it is no control, so it shows no ring */
+:root[data-theme][data-theme][data-theme][data-theme] .pf .pf-head h1:is(:focus, :focus-visible) { outline: 0 !important; box-shadow: none !important; }
+:root[data-theme="terminal"][data-theme][data-theme] .pf .pf-head h1:is(:focus, :focus-visible) { background: none !important; color: var(--tty-yellow) !important; }
+
+/* only the desktop app has a title bar of its own to clear; some themes name its height on the site too */
+:root.ea-desk .pf { --pf-top: var(--ea-chrome-h, 0px); }
+
+/* ── windows ── */
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="aqua"], [data-theme="redmond"]) .pf { max-width: 1000px; background: none; }
+@media (min-width: 760.02px) {
+  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="aqua"], [data-theme="redmond"])[data-theme][data-theme][data-kit] .pf.pf { padding: calc(24px + var(--pf-top, 0px)) 20px 40px; }
+  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="aqua"], [data-theme="redmond"]) .pf-panel { min-height: 460px; }
+}
+:root:is([data-theme="aero"], [data-theme="view"], [data-theme="aqua"], [data-theme="redmond"]) .pf-nav { position: static; }
+
+/* Windows Vista and 7: the Control Panel. Glass round it, Back and the address at the top, task links down the side */
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-head { gap: 8px; margin: 0; padding: 9px 9px 7px; border: 1px solid rgba(0, 0, 0, 0.5); border-bottom: 0; border-radius: 8px 8px 0 0; background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 46%, rgba(255, 255, 255, 0.02) 50%), #a9c4e0; box-shadow: inset 0 1px rgba(255, 255, 255, 0.7), inset 1px 0 rgba(255, 255, 255, 0.5), inset -1px 0 rgba(255, 255, 255, 0.5); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-panel { grid-template-columns: 200px minmax(0, 1fr); gap: 0; align-items: stretch; padding: 0 8px 8px; border: 1px solid rgba(0, 0, 0, 0.5); border-top: 0; border-radius: 0 0 8px 8px; background: #a9c4e0; box-shadow: inset 1px 0 rgba(255, 255, 255, 0.5), inset -1px -1px rgba(255, 255, 255, 0.5), 0 12px 40px rgba(0, 0, 0, 0.45); }
+:root:is([data-theme="aero"], [data-theme="view"])[data-theme][data-theme] .pf-head .ib-btn { flex: none; display: grid; place-items: center; width: 30px; min-width: 0; height: 30px; min-height: 0; padding: 0; border: 1px solid #17355f; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 14H9m5-5.5L8.5 14l5.5 5.5'/%3E%3C/svg%3E") center / 26px no-repeat, linear-gradient(#a7c8ee, #3f77bd 48%, #11438c 52%, #2f7fd2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 0 2px rgba(255, 255, 255, 0.35); font-size: 0; }
+:root:is([data-theme="aero"], [data-theme="view"])[data-theme][data-theme] .pf-head .ib-btn > * { display: none; }
+:root:is([data-theme="aero"], [data-theme="view"])[data-theme][data-theme] .pf-head .ib-btn:hover { filter: brightness(1.18); }
+:root:is([data-theme="aero"], [data-theme="view"])[data-theme][data-theme] .pf-head .ib-btn:dir(rtl) { transform: scaleX(-1); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-head h1 { flex: 1; padding: 4px 10px; border: 1px solid #6f8ba9; background: #fff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15); color: #000; font: 400 13px/1.35 var(--font); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-panel > main { padding: 14px 22px 26px; border: 1px solid #7a95b4; border-inline-start: 0; background: #fff; color: #000; }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-nav { align-content: start; gap: 1px; padding: 16px 10px; border: 1px solid #7a95b4; border-inline-end-color: #d6e5f5; background: linear-gradient(#f3f8fd, #e4eef9); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-nav button { min-height: 30px; padding: 5px 10px; border: 1px solid transparent; border-radius: 3px; color: #0b3d91; font: 400 13px/1.35 var(--font); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-nav button:hover { border-color: #b8d6fb; background: linear-gradient(#fafbfd, #ebf3fd); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-nav button[aria-current] { border-color: #84acdd; background: linear-gradient(#f1f8fe, #cfe5fb); color: #000; font-weight: 400; }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-pane h2 { color: #003399; font: 400 17px/1.3 var(--font); }
+:root:is([data-theme="aero"], [data-theme="view"]) .pf-group { border-color: #d5dfe5; border-radius: 0; background: #fff; }
+:root:is([data-theme="aero"], [data-theme="view"]) :is(.pf-row, .pf-labels > label) { min-height: 38px; font-size: 13px; }
+
+/* Mac OS X: a preference window. Its title in the bar, Back in the toolbar, the panes as a row of tabs */
+:root[data-theme="aqua"] .pf-head { position: relative; display: grid; gap: 0; margin: 0; border-radius: 7px 7px 0 0; background: #d6d6d6; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
+:root[data-theme="aqua"] .pf-head h1 { order: -1; height: 22px; border-bottom: 1px solid #b0b0b0; border-radius: 7px 7px 0 0; background: radial-gradient(circle at 14px 11px, #e0443a 5.500px, rgba(0, 0, 0, 0.5) 6px, transparent 6.500px), radial-gradient(circle at 34px 11px, #f1b52b 5.500px, rgba(0, 0, 0, 0.5) 6px, transparent 6.500px), radial-gradient(circle at 54px 11px, #56b33a 5.500px, rgba(0, 0, 0, 0.5) 6px, transparent 6.500px), linear-gradient(#f3f3f3, #d3d3d3); color: #000; text-align: center; font: 400 13px/22px var(--font); }
+:root[data-theme="aqua"][data-theme][data-theme] .pf-head .ib-btn { justify-self: start; margin: 7px 10px; }
+:root[data-theme="aqua"] .pf-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0; padding: 18px 22px 24px; border-radius: 0 0 5px 5px; background: repeating-linear-gradient(#f0f0f0 0 2px, #e9e9e9 2px 4px); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 16px 44px rgba(0, 0, 0, 0.45); color: #000; }
+:root[data-theme="aqua"] .pf-nav { z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 0; margin-bottom: -11px; }
+:root[data-theme="aqua"] .pf-nav button { min-height: 22px; padding: 2px 13px; border: 1px solid #8d8d8d; border-inline-start-width: 0; border-radius: 0; background: linear-gradient(#fff, #f0f0f0 48%, #e2e2e2 52%, #fbfbfb); color: #000; font: 400 13px/1.25 var(--font); }
+:root[data-theme="aqua"] .pf-nav button:first-child { border-inline-start-width: 1px; border-start-start-radius: 5px; border-end-start-radius: 5px; }
+:root[data-theme="aqua"] .pf-nav button:last-child { border-start-end-radius: 5px; border-end-end-radius: 5px; }
+:root[data-theme="aqua"] .pf-nav button[aria-current] { border-color: #3c6aa8; background: linear-gradient(#cfe5fb, #83b7f0 48%, #5a9fe9 52%, #a9dcff); font-weight: 400; }
+:root[data-theme="aqua"] .pf-panel > main { padding: 26px 18px 18px; border: 1px solid #c4c4c4; border-radius: 5px; background: rgba(0, 0, 0, 0.035); }
+:root[data-theme="aqua"] .pf-pane h2 { font: 700 13px/1.3 var(--font); }
+:root[data-theme="aqua"] :is(.pf-row, .pf-labels > label) { min-height: 38px; font-size: 13px; }
+
+/* Windows 2000: a property sheet, its categories as tabs */
+:root[data-theme="redmond"] .pf-head { display: grid; gap: 0; margin: 0; padding: 3px 3px 0; background: #d4d0c8; box-shadow: inset 1px 1px #d4d0c8, inset 2px 2px #fff, inset -1px 0 #404040, inset -2px 0 #808080; }
+:root[data-theme="redmond"] .pf-head h1 { order: -1; padding: 2px 5px 3px; background: linear-gradient(90deg, #0a246a, #a6caf0); color: #fff; font: 700 11px/1.3 var(--font); }
+:root[data-theme="redmond"][data-theme][data-theme] .pf-head .ib-btn { justify-self: start; margin: 7px 8px 3px; }
+:root[data-theme="redmond"] .pf-panel { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0; padding: 7px 11px 12px; background: #d4d0c8; box-shadow: inset 1px 0 #d4d0c8, inset 2px 0 #fff, inset -1px -1px #404040, inset -2px -2px #808080; color: #000; }
+:root[data-theme="redmond"] .pf-nav { z-index: 1; display: flex; flex-wrap: wrap; align-items: end; gap: 0; padding-inline-start: 2px; }
+:root[data-theme="redmond"] .pf-nav button, :root[data-theme="redmond"] .pf-nav button:hover { min-height: 20px; margin: 0; padding: 3px 8px; border-radius: 2px 2px 0 0; background: #d4d0c8; box-shadow: inset 1px 1px #fff, inset -1px 0 #404040, inset -2px 0 #808080; color: #000; font: 400 11px/1.3 var(--font); }
+:root[data-theme="redmond"] .pf-nav button[aria-current] { min-height: 23px; margin: 0 -2px -1px; padding: 4px 10px; background: #d4d0c8; color: #000; font-weight: 400; }
+:root[data-theme="redmond"] .pf-panel > main { padding: 10px 12px 14px; box-shadow: inset 1px 1px #fff, inset -1px -1px #404040, inset -2px -2px #808080; }
+:root[data-theme="redmond"] .pf-pane h2 { font: 700 11px/1.3 var(--font); }
+:root[data-theme="redmond"] :is(.pf-row, .pf-labels > label) { min-height: 34px; font-size: 11px; }
+:root[data-theme="redmond"] :is(.pf-card, .pf-note, .rel-head, .rel-list) { font-size: 11px; }
+
+/* ── bars across the page ── */
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"], [data-family="adwaita"])[data-theme][data-theme][data-kit] .pf.pf { max-width: none; padding: var(--pf-top, 0px) 0 48px; }
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"], [data-family="adwaita"]) .pf-panel { box-sizing: border-box; max-width: 980px; margin: 0 auto; padding: 20px max(14px, 2.5vw) 0; }
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"], [data-family="adwaita"]) .pf-head { position: sticky; top: var(--pf-top, 0px); z-index: 5; margin: 0; }
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"], [data-family="adwaita"]) .pf-nav { top: calc(84px + var(--pf-top, 0px)); }
+/* the arrow alone, as those bars have it; the button keeps its name */
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"], [data-family="adwaita"])[data-theme][data-theme][data-kit] .pf-head .ib-btn { --ic: 24px; flex: none; display: grid; place-items: center; width: 48px; min-width: 0; height: 48px; min-height: 0; padding: 0; border: 0 !important; border-radius: 50% !important; background: none !important; box-shadow: none !important; color: inherit !important; font-size: 0; line-height: 0; }
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"])[data-theme][data-theme][data-kit] .pf-head .ib-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent) !important; }
+:root[data-family="marshmallow"] .pf-head { min-height: 80px; box-sizing: border-box; padding: 24px 8px 0; background: var(--mm-bar); box-shadow: inset 0 24px 0 var(--mm-status), var(--md-e2); color: #fff; }
+:root[data-family="marshmallow"] .pf-head h1 { color: #fff; font: 500 20px/1.2 var(--font); }
+:root[data-family="holo"] .pf-head { min-height: 48px; padding: 0 4px; gap: 6px; background: #222; border-bottom: 2px solid #33b5e5; color: #fff; }
+:root[data-family="holo"][data-theme][data-theme][data-kit] .pf-head .ib-btn { width: 40px; border-radius: 0 !important; }
+:root[data-family="holo"] .pf-head h1 { font: 400 18px/1.2 var(--font); }
+:root[data-family="material"] .pf-head { min-height: 64px; padding: 0 8px; background: var(--bg); }
+:root[data-family="material"] .pf-head h1 { font: 400 22px/1.27 var(--font); }
+:root[data-family="adwaita"] .pf-head { min-height: 47px; padding: 0 8px; background: var(--adw-header, var(--panel)); box-shadow: inset 0 -1px var(--line); }
+:root[data-family="adwaita"] .pf-head h1 { flex: 1; margin-inline-end: 34px; text-align: center; font: 700 15px/1.3 var(--font); }
+:root[data-family="adwaita"][data-theme][data-theme][data-kit] .pf-head .ib-btn { width: 34px; height: 34px; border-radius: 6px !important; }
+:root[data-family="adwaita"][data-theme][data-theme][data-kit] .pf-head .ib-btn::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--pf-back) center / contain no-repeat; mask: var(--pf-back) center / contain no-repeat; }
+:root[data-family="adwaita"][data-theme][data-theme][data-kit] .pf-head .ib-btn > * { display: none; }
+:root[data-family="adwaita"][data-theme][data-theme][data-kit] .pf-head .ib-btn:hover { background: var(--adw-flat-hover) !important; }
+:root[data-family="adwaita"] { --pf-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3L5 8l5 5'/%3E%3C/svg%3E"); }
+:root[data-family="material"] .pf-nav button { border-radius: 999px; padding-inline: 16px; }
+/* System Settings: the title beside the arrow */
+:root[data-theme^="breeze"][data-family="adwaita"] .pf-head h1 { margin: 0; text-align: start; font-weight: 400; }
+:root:is([data-family="marshmallow"], [data-family="holo"], [data-family="material"], [data-family="adwaita"]) .pf-head .ib-btn:dir(rtl) { transform: scaleX(-1); }
+
+/* Windows 8: PC settings, the categories down a side in the accent colour */
+@media (min-width: 760.02px) {
+  :root[data-theme="metro"] .pf { max-width: none; padding: calc(36px + var(--pf-top, 0px)) 0 60px; background: linear-gradient(var(--focus), var(--focus)) 0 0 / 300px 100% no-repeat, var(--bg); }
+  :root[data-theme="metro"]:dir(rtl) .pf { background-position: 100% 0; }
+  :root[data-theme="metro"] .pf-head { width: 300px; box-sizing: border-box; padding: 0 24px; gap: 12px; }
+  :root[data-theme="metro"] .pf-panel { grid-template-columns: 300px minmax(0, 860px); gap: 0; }
+  :root[data-theme="metro"] .pf-panel > main { padding: 0 44px; margin-top: -46px; }
+}
+:root[data-theme="metro"][data-theme][data-theme][data-kit] .pf-head .ib-btn { flex: none; width: 36px; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 2px solid currentColor; border-radius: 50%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='M20 12H5m6-6.500L4.5 12l6.5 6.5'/%3E%3C/svg%3E") center / 22px no-repeat; color: #fff; font-size: 0; }
+:root[data-theme="metro"][data-theme][data-theme][data-kit] .pf-head .ib-btn > * { display: none; }
+:root[data-theme="metro"][data-theme][data-theme][data-kit] .pf-head .ib-btn:dir(rtl) { transform: scaleX(-1); }
+:root[data-theme="metro"] .pf-head h1 { color: #fff; font: 300 26px/1.15 var(--font); }
+:root[data-theme="metro"] .pf-nav { gap: 0; }
+:root[data-theme="metro"] .pf-nav button { padding: 9px 24px; border-radius: 0; color: #fff; font: 400 15px/1.3 var(--font); }
+:root[data-theme="metro"] .pf-nav button:hover { background: rgba(255, 255, 255, 0.16); }
+:root[data-theme="metro"] .pf-nav button[aria-current] { background: rgba(0, 0, 0, 0.3); color: #fff; font-weight: 400; }
+
+/* what's new */
+.pf-news { padding: 4px 16px 16px; }
+.pf-news > * + * { border: 0 !important; }
+.pf-news .pf-note { padding: 10px 0 0; }
+
+@media (max-width: 760px) {
+  :root[data-theme][data-theme] .pf-nav { display: none; }
+  :root:is([data-theme="aero"], [data-theme="view"], [data-theme="aqua"], [data-theme="redmond"])[data-theme][data-theme][data-kit] .pf.pf { padding: calc(8px + var(--pf-top, 0px)) 6px 24px; }
+  :root:is([data-theme="aero"], [data-theme="view"]) .pf-panel { grid-template-columns: minmax(0, 1fr); }
+  :root:is([data-theme="aero"], [data-theme="view"]) .pf-panel > main { padding: 12px 12px 22px; border-inline-start: 1px solid #7a95b4; }
+  :root[data-theme="aqua"] .pf-panel { padding: 12px 10px 18px; }
+  :root[data-theme="aqua"] .pf-panel > main { padding: 14px 10px; }
+}

@@ -95,7 +95,7 @@
 
 /* ---------- Windows 8: the accent frame, the title centred, a red close ---------- */
 :root[data-theme="metro"] { --ea-chrome-h: 30px; }
-:root[data-theme="metro"] .ea-chrome { color: #fff; border: 0; background: var(--mt-accent, #1ba1e2); font: 400 15px/1 "Segoe UI", Selawik, var(--font); }
+:root[data-theme="metro"] .ea-chrome { color: #fff; border: 0; background: var(--mt-accent, #1ba1e2); font: 400 15px/1 var(--font); }
 :root[data-theme="metro"] .ea-chrome-btns { align-items: flex-start; padding-right: 6px; }
 :root[data-theme="metro"] .ea-chrome button { width: 28px; height: 21px; }
 :root[data-theme="metro"] .ea-chrome button svg { width: 10px; height: 10px; stroke-width: 1.5; }

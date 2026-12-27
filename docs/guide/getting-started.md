@@ -22,8 +22,7 @@ phone. **How the model works**, at the foot of the page, has the long explanatio
 
 ## The Set up wizard
 
-The first time the page opens (and whenever you pick **Set up** / **Wizard** from the menu, ribbon
-or terminal), a setup wizard walks through the choices one page at a time:
+Pick **Set up** (`setup` in the terminal) and a setup wizard walks through the choices one page at a time:
 
 1. Introduction
 2. Which chamber is being elected?

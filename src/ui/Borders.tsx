@@ -671,7 +671,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
           ctx.lineWidth = 2 / scale;
           ctx.stroke(dShapes.shapes[hover.unit]);
         }
-        ctx.font = `700 ${13 / scale}px system-ui, sans-serif`;
+        ctx.font = `700 ${13 / scale}px ${getComputedStyle(document.body).fontFamily}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         for (const l of dLabels) {
@@ -811,7 +811,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
       ctx.lineWidth = 3 / scale;
       ctx.stroke(countyPath(flash));
     }
-    ctx.font = `700 ${12 / scale}px system-ui, sans-serif`;
+    ctx.font = `700 ${12 / scale}px ${getComputedStyle(document.body).fontFamily}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (const l of labels) {
