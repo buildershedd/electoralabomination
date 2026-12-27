@@ -20,14 +20,14 @@ function wedge(a0: number, a1: number, R = 44, r = 26, cy = CY): string {
   const p = (a: number, q: number) => `${(CX - q * Math.cos((a * Math.PI) / 180)).toFixed(2)} ${(cy - q * Math.sin((a * Math.PI) / 180)).toFixed(2)}`;
   return `M${p(a0, R)}A${R} ${R} 0 0 1 ${p(a1, R)}L${p(a1, r)}A${r} ${r} 0 0 0 ${p(a0, r)}z`;
 }
-interface Lettering { x?: number; sx?: number; fill?: string; stroke?: string; sw?: number; skew?: number }
+interface Lettering { x?: number; sx?: number; fill?: string; stroke?: string; sw?: number; skew?: number; /** the default icon's "e", larger than the themes' */ big?: boolean }
 /** the lettering under the arch, its middle at x, its baseline at y; `sx` squeezes it. The icon has a big "e";
  *  the square logo has "elabs", no wider than the arch is */
 function Letters({ k, y, size, o }: { k: keyof typeof WORDS; y: number; size: number; o: Lettering }) {
   const icon = useContext(Form) === "icon";
   const w: Word = (icon ? ICON : WORDS)[k];
   const squeeze = o.sx ?? 1;
-  const s = icon ? Math.min(size * 1.45, 2500 / w.h) / 100 : Math.min(size / 100, 90 / (w.w * squeeze));
+  const s = icon ? Math.min(size * (o.big ? 2.2 : 1.45), (o.big ? 3600 : 2500) / w.h) / 100 : Math.min(size / 100, 90 / (w.w * squeeze));
   const sx = s * squeeze;
   return (
     <path
@@ -112,7 +112,7 @@ const base: Draw = (id) => (
     <defs><Sweep id={`${id}a`} /></defs>
     <rect width="108" height="108" rx="24" fill="#170033" />
     <path fill={url(`${id}a`)} d={arch()} />
-    {word("georgia", 90, 30)}
+    {word("georgia", 90, 30, { big: true })}
   </>
 );
 

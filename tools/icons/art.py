@@ -119,7 +119,7 @@ def grad(id, x1, y1, x2, y2, stops, units="userSpaceOnUse"):
     return f'<linearGradient id="{id}" gradientUnits="{units}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{st}</linearGradient>'
 
 # ── Android: an adaptive icon, two layers of 108 with the mark inside the middle 66 ──
-ANDROID = dict(cx=54, base=57.4, R=24.6, r=11.8, corner=1.5, word=(54, 70, 18))
+ANDROID = dict(cx=54, base=57.4, R=24.6, r=11.8, corner=1.5, word=(54, 71, 26))
 A_BG = ("#4a219b", "#1a0440")
 A_ARCH = [(0, "#4d63ff"), (0.5, "#b23ee0"), (1, "#ff3b30")]
 SPLASH = "#1a0440"

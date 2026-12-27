@@ -5,6 +5,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 ## 2026-12-27 — Claude: the app is now called elabs (stage 6)
 
+- The "e" is larger in the default icon only (owner: the themes' and platforms' own icons keep the smaller one).
 - Name changed everywhere people see it. Logo: the icon is the arch over "e"; the square logo is the arch over "elabs"
   (`public/logo-square.svg`); the horizontal logo is the bare arch with "elabs" beside it (`public/logo-horizontal.svg`,
   and `<Logo form="arch">` in the pages).
