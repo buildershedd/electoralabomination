@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the Qt window follows the Qt theme, and its ribbon shows again
+
+- Under any theme but Breeze the widgets are now the theme's own (no Breeze sheet or forced Fusion).
+- The Qt ribbon was measured before its controls were shown, so it collapsed to nothing; its long radio lists are dropdowns now.
+
 ## 2026-12-26 — Claude: the Windows app run on real Windows 11
 
 - Built inside the owner's Windows 11 VM (w64devkit, under `C:\ea`) and run there. The ribbon, its Tools tab and collapse,

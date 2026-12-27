@@ -440,6 +440,8 @@ class NoWheel : public QObject {
 };
 
 /* ── the window ── */
+static bool web_look = true; // Breeze, or nothing themes Qt: else every widget is left to the theme
+
 class Window : public QMainWindow {
   NoWheel noWheel;
   Engine *ea;
@@ -542,6 +544,7 @@ class Window : public QMainWindow {
   static QFrame *card(QBoxLayout **inside) {
     auto *f = new QFrame;
     f->setObjectName("card");
+    if (!web_look) f->setFrameShape(QFrame::StyledPanel);
     *inside = new QVBoxLayout(f);
     (*inside)->setContentsMargins(12, 12, 12, 12);
     return f;
@@ -647,7 +650,9 @@ class Window : public QMainWindow {
       return box;
     }
     if (!text.isEmpty() && kind != "slider") col->addWidget(label(text, true));
-    if (kind == "choice" || action == "voting") { // a radio an answer; short ones two to a row
+    // (a ribbon has no room for long lists of radios: those are dropdowns there)
+    const bool listed = layout_ != LAY_RIBBON || (arr(ctl, "options") && len(arr(ctl, "options")) <= 3);
+    if ((kind == "choice" || action == "voting") && listed) { // a radio an answer; short ones two to a row
       JsonArray *options = arr(ctl, "options");
       int longest = 0;
       for (guint i = 0; i < len(options); i++) longest = qMax(longest, int(str(at(options, i), "label").size()));
@@ -695,6 +700,7 @@ class Window : public QMainWindow {
     }
     auto *d = combo(arr(ctl, "options"), str(ctl, "value"), "value", name);
     connect(d, &QComboBox::activated, this, [this, action, d](int i) { act(action, d->itemData(i).toString()); });
+    if (layout_ == LAY_RIBBON) d->setMinimumWidth(230);
     col->addWidget(d);
     return box;
   }
@@ -732,6 +738,10 @@ class Window : public QMainWindow {
     }
     if (ribbon) tabs->setCurrentIndex(tab);
     if (across) all->addStretch(1);
+    // (shown now, not at the next event: the row across the top is measured right after, and hidden widgets count for nothing)
+    for (int i = 0; i < all->count(); i++)
+      if (QWidget *w = all->itemAt(i)->widget()) w->show();
+    all->activate();
   }
 
   // parties on the ballot: the slate, then each party with its switch, seats and swing
@@ -1057,7 +1067,7 @@ class Window : public QMainWindow {
           changed();
         });
         b->setFlat(true);
-        b->setStyleSheet("text-align:left;padding:2px 4px;");
+        if (web_look) b->setStyleSheet("text-align:left;padding:2px 4px;");
         grid->addWidget(b, int(i) + 1, 0);
         for (guint c = 1; c < len(cells); c++) cell(grid, QString::fromUtf8(json_array_get_string_element(cells, c)), int(c), int(i) + 1);
       }
@@ -1489,6 +1499,7 @@ class Window : public QMainWindow {
     middle->setSpacing(16);
     auto *mapcol = new QVBoxLayout;
     mapcard->setObjectName("card");
+    if (!web_look) static_cast<QFrame *>(mapcard)->setFrameShape(QFrame::StyledPanel);
     auto *in = bare(mapcard);
     in->setContentsMargins(1, 1, 1, 1);
     in->addWidget(view);
@@ -1587,6 +1598,7 @@ class Window : public QMainWindow {
       const QString id = choice;
       auto *go = button(tr_("menu.start"), [this, id] { goMap(id); });
       go->setObjectName("suggested");
+      go->setDefault(!web_look);
       go->setFixedWidth(120);
       words->addWidget(go, 0, Qt::AlignLeft);
       words->addStretch(1);
@@ -1597,6 +1609,13 @@ class Window : public QMainWindow {
   QToolButton *tile(const QString &picture_, const QString &title, const QString &tip, bool on) {
     auto *b = new QToolButton;
     b->setObjectName(on ? "tileOn" : "tile");
+    if (!web_look) {
+      b->setCheckable(on);
+      b->setChecked(on);
+      QFont bold = b->font();
+      bold.setBold(true);
+      b->setFont(bold);
+    }
     b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     b->setIconSize(QSize(188, 100));
     b->setIcon(QIcon(picture(picture_, 188, 100)));
@@ -1674,7 +1693,7 @@ class Window : public QMainWindow {
     col->addWidget(label(tr_("ms.maps"), true));
     mapList = new QListWidget;
     mapList->setIconSize(QSize(32, 22));
-    mapList->setFrameShape(QFrame::NoFrame);
+    if (web_look) mapList->setFrameShape(QFrame::NoFrame);
     mapList->setWordWrap(true);
     mapList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     Json choices(ea, "startChoices");
@@ -2075,8 +2094,8 @@ public:
 };
 
 /* The widgets, colours, font and icons are the user's Qt theme's: Plasma's, or whatever QT_QPA_PLATFORMTHEME,
- * QT_STYLE_OVERRIDE or -style names. Where nothing themes Qt, Fusion in Breeze's colours, the web's Breeze look.
- * The cards and sidebar are drawn in the palette's colours under any theme. */
+ * QT_STYLE_OVERRIDE or -style names. The web's Breeze cards, tiles and highlights are drawn only under Breeze,
+ * and where nothing themes Qt (then in Fusion with Breeze's colours). */
 static void theme(QApplication &app, bool chosen) {
   if (!chosen) {
     app.setStyle("Fusion");
@@ -2099,21 +2118,21 @@ static void theme(QApplication &app, bool chosen) {
     f.setPointSize(10);
     app.setFont(f);
   }
+  web_look = !chosen || !app.style()->name().compare("breeze", Qt::CaseInsensitive);
+  if (!web_look) return;
   const QColor hi = app.palette().color(QPalette::Highlight);
   const QString tint = QString("rgba(%1,%2,%3,0.2)").arg(hi.red()).arg(hi.green()).arg(hi.blue());
-  QString css =
+  const QString css =
       "QFrame#card{background:palette(base);border:1px solid rgba(127,127,127,0.32);border-radius:5px;}"
       "QWidget#side{background:palette(base);}"
       "QWidget#side QListWidget{background:palette(base);}"
       "QWidget#side QListWidget::item{padding:3px;border:1px solid transparent;border-radius:5px;color:palette(text);}"
       "QWidget#side QListWidget::item:selected{border:1px solid palette(highlight);background:%1;color:palette(text);}"
       "QToolButton#tile,QToolButton#tileOn{background:palette(base);border:1px solid rgba(127,127,127,0.32);border-radius:5px;padding:4px;font-weight:bold;}"
-      "QToolButton#tile:hover,QToolButton#tileOn{border:1px solid palette(highlight);}";
-  // (a style sheet on a button or radio paints over the theme's own drawing: Breeze and the fallback only)
-  if (!chosen || !app.style()->name().compare("breeze", Qt::CaseInsensitive))
-    css += "QRadioButton{padding:4px 6px;border-radius:5px;}"
-           "QRadioButton:checked{background:%1;}"
-           "QPushButton#suggested{background:%1;border:1px solid palette(highlight);border-radius:5px;padding:5px 20px;}";
+      "QToolButton#tile:hover,QToolButton#tileOn{border:1px solid palette(highlight);}"
+      "QRadioButton{padding:4px 6px;border-radius:5px;}"
+      "QRadioButton:checked{background:%1;}"
+      "QPushButton#suggested{background:%1;border:1px solid palette(highlight);border-radius:5px;padding:5px 20px;}";
   app.setStyleSheet(css.arg(tint));
 }
 
