@@ -10,7 +10,7 @@ sh native/android/build-resources.sh
 ANDROID_HOME=/path/to/sdk gradle -p native/android assembleDebug
 ```
 
-The APK is `app/build/outputs/apk/debug/app-debug.apk`. It has its own id (`app.electoralabomination.nativeapp`),
+The APK is `app/build/outputs/apk/native/elabs-<version>-debug-native.apk`. It has its own id (`app.electoralabomination.nativeapp`),
 so it installs beside the released app.
 
 **There so far:** the start screen's maps, results (headline, seat bar, parties, a map to pinch and tap, closest

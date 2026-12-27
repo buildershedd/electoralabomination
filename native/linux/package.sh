@@ -48,4 +48,4 @@ done
 "$LINUXDEPLOY" --appdir "$app" --deploy-deps-only "$app/usr/lib/gstreamer-1.0"
 # Qt wants it, the usual list leaves it to the system, and not every desktop has it
 cp -L "$(ldconfig -p | awk '/libOpenGL.so.0 / { print $NF; exit }')" "$app/usr/lib/"
-LDAI_OUTPUT="$PWD/build/elabs-$version-$arch.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage
+LDAI_OUTPUT="$PWD/build/elabs-$version-$arch-native.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage

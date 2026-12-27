@@ -15,7 +15,7 @@ Cross-compiled on Linux (Ubuntu names):
 ```
 sudo apt install g++-mingw-w64-x86-64 nlohmann-json3-dev nodejs zip imagemagick
 (cd ../../mobile && npm install)   # for esbuild, unless the repository's root already has it
-./build.sh                         # build/elabs-<version>-windows-x64.zip
+./build.sh                         # build/elabs-<version>-windows-x64-native.zip
 ```
 
 The first build downloads Node 13.14.0, the engine's runtime, into `build/tools`. Unzip anywhere and run

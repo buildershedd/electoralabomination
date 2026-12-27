@@ -64,7 +64,8 @@ export function assetFor(assets: ReleaseAsset[], host: HostInfo): ReleaseAsset |
     case "linux":
       return by(/-linux-x86_64\.AppImage$/i);
     case "android":
-      return by(/\.apk$/i);
+      // not the native app's (-native.apk): another app, with an id of its own
+      return assets.find((a) => /\.apk$/i.test(a.name) && !/-native\.apk$/i.test(a.name)) ?? null;
     case "mac":
       // the Electron Mac app (the native app has its own updater); prefer this Mac's own architecture
       return (host.arch === "arm64" ? by(/-mac-arm64\.zip$/i) : null) ?? by(/-mac-x64\.zip$/i);

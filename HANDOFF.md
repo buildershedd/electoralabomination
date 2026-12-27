@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: native builds end in -native
+
+- Windows zip, Linux AppImage and Android APK (`build/outputs/apk/native/`) are named `…-native`. The updater no longer
+  takes a `-native.apk`, but the released 3.8.1_3 app takes any `.apk`: don't attach the native one to a release
+  without the Capacitor APK listed ahead of it.
+
 ## 2026-12-27 — Claude: the intro film in the native apps
 
 - Mac (`IntroView.swift`), Linux GTK and Qt (`src/intro.c`, GStreamer), Windows (`src/intro.cpp`, Media Foundation) and

@@ -33,3 +33,13 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.11.0")
 }
+
+// the APK under the name it is handed out by: build/outputs/apk/native/elabs-<version>-debug-native.apk
+listOf("debug", "release").forEach { kind ->
+    val named = tasks.register<Copy>("name${kind.replaceFirstChar { it.uppercase() }}Apk") {
+        from(layout.buildDirectory.dir("outputs/apk/$kind")) { include("*.apk") }
+        into(layout.buildDirectory.dir("outputs/apk/native"))
+        rename { "elabs-${android.defaultConfig.versionName}-${if (kind == "debug") "debug-" else ""}native.apk" }
+    }
+    tasks.matching { it.name == "assemble${kind.replaceFirstChar { it.uppercase() }}" }.configureEach { finalizedBy(named) }
+}

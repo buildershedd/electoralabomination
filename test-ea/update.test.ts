@@ -40,7 +40,7 @@ test("each platform takes only its own release file", () => {
 
 // The app was renamed to elabs: installs from before the rename look for a file by the end of its name.
 test("release files under the new name are found", () => {
-  const assets = ["elabs-3.9.0-linux-x86_64.AppImage", "elabs-3.9.0-win-x64.zip", "elabs-3.9.0-mac-x64.zip", "elabs-3.9.0-debug.apk"].map((name) => ({ name, browser_download_url: `https://github.com/x/${name}`, size: 1 }));
+  const assets = ["elabs-3.9.0-linux-x86_64.AppImage", "elabs-3.9.0-win-x64.zip", "elabs-3.9.0-mac-x64.zip", "elabs-3.9.0-debug-native.apk", "elabs-3.9.0-debug.apk"].map((name) => ({ name, browser_download_url: `https://github.com/x/${name}`, size: 1 }));
   assert.equal(assetFor(assets, { version: "3.8.1", platform: "win" })?.name, "elabs-3.9.0-win-x64.zip");
   assert.equal(assetFor(assets, { version: "3.8.1", platform: "linux" })?.name, "elabs-3.9.0-linux-x86_64.AppImage");
   assert.equal(assetFor(assets, { version: "3.8.1", platform: "android" })?.name, "elabs-3.9.0-debug.apk");

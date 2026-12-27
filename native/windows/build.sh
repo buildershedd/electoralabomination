@@ -32,5 +32,5 @@ mkdir -p "$app/intro"
 cp "$repo/public/intro/trailer.mp4" "$repo/public/intro/rename.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"
 version=$(node -p "require('$repo/package.json').version")
 rm -f "$B"/*.zip
-(cd "$B" && zip -qr9 "elabs-$version-windows-x64.zip" "elabs")
+(cd "$B" && zip -qr9 "elabs-$version-windows-x64-native.zip" "elabs")
 ls -la "$B"/*.zip

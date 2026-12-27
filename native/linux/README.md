@@ -69,7 +69,7 @@ was: whether it goes is still open.
 ## Package
 
 ```
-./package.sh    # build/elabs-<version>-<arch>.AppImage
+./package.sh    # build/elabs-<version>-<arch>-native.AppImage
 ```
 
 One file with all three fronts and their libraries. It opens Qt on KDE and LXQt, GTK on other desktops and the
