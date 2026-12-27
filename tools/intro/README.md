@@ -6,7 +6,8 @@
 
 - `stage.html`, `stage.js`: the edit. `draw(t)` and `rename(t)` make the picture at `t` seconds, always the same one.
 - `render.cjs`: every picture to a JPEG (`plain` for the app's copy, without the words).
-- `score.py`: the music and sound, from notes (FluidSynth, FluidR3 soundfont, MIT licence).
+- `score.py`: the music, a television news theme, and the wipes' swishes, from notes (FluidSynth, FluidR3 soundfont, MIT
+  licence). Two beats to the second; the cuts fall on them.
 - `encode.sh`: pictures and sound to WebM and MP4.
 - `glyphs.js`: the logo's letters, from Gelasio Bold Italic (SIL OFL).
 
@@ -24,4 +25,6 @@ here (about 1 GB). A new cut needs a folder of `0000.jpg`, `0001.jpg`… for eac
 | `themes` | one picture a theme, by its id |
 | `n1` `n2` `n3` `n4` | election night, 1920×1080, 30 a second: projected winners, a lead change, the West Coast, the winner |
 
-No beating or pulsing, in picture or sound, and nothing that flashes: the owner's rule, and WCAG 2.3.1.
+The owner's rules: it looks and sounds like a news broadcast. Hard-edged panels, wipes and titles that rise from a line; no
+glows, sparks, streaks of light or shimmering sounds. No beating or pulsing, in picture or sound, so no drum beat either.
+Nothing flashes more than three times in a second (WCAG 2.3.1).

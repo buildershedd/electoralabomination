@@ -40,12 +40,12 @@ export const playIntro = () => void window.dispatchEvent(new Event(INTRO_PLAY));
 /** what the film says and when, in seconds (tools/intro/stage.js, CAPS, has the same times) */
 export const INTRO_LINES = [
   [3.75, 6.65, "intro.c1"],
-  [7.45, 10.25, "intro.c2"],
-  [11.0, 13.9, "intro.c3"],
-  [14.65, 17.25, "intro.c4"],
-  [18.0, 20.1, "intro.c5"],
-  [20.85, 23.05, "intro.c6"],
-  [23.75, 25.05, "intro.c7"],
+  [7.4, 9.6, "intro.c2"],
+  [10.4, 13.6, "intro.c3"],
+  [14.4, 16.7, "intro.c4"],
+  [17.4, 19.7, "intro.c5"],
+  [20.4, 22.6, "intro.c6"],
+  [23.3, 24.7, "intro.c7"],
 ] as const;
 /** where the trailer takes over from the rename: both show the same frame */
 export const INTRO_SEAM = 2.2;

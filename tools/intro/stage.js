@@ -73,15 +73,15 @@ function pose(e, { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, cx = 800,
   e.style.zIndex = Math.round(z);
 }
 
-// ── the ground: the Election Night theme's beams of light ────────────────────────
-const BEAMS = [[-260, 620, 14, BLUE, 0.5, 34], [420, 300, 14, "#6a3cff", 0.42, 58], [900, 220, -14, VIOLET, 0.34, -44], [1380, 380, -14, "#c1126b", 0.42, -30], [1760, 620, -14, RED, 0.46, -52]];
-$("bg").innerHTML = BEAMS.map((b) => `<i style="width:${b[1]}px;background:linear-gradient(180deg,${b[3]},transparent 88%)"></i>`).join("");
-function ground(t, lift = 1) {
+// ── the ground: the Election Night theme's slanted panels, hard-edged, sliding slowly past each other ──
+const BEAMS = [[-420, 760, BLUE, 0.4, 46], [210, 300, "#4b2bd6", 0.34, -70], [640, 120, VIOLET, 0.3, 90], [1050, 420, "#5b1a94", 0.34, -54], [1500, 150, "#c1126b", 0.42, 80], [1700, 640, RED, 0.36, -46]];
+$("bg").innerHTML = BEAMS.map((b) => `<i style="width:${b[1]}px;background:linear-gradient(180deg,${b[2]},transparent 92%)"></i>`).join("");
+function ground(t) {
   [...$("bg").children].forEach((e, i) => {
     const b = BEAMS[i];
-    e.style.left = b[0] + Math.sin(t * 0.32 + i * 1.7) * b[5] + "px";
-    e.style.transform = `rotate(${b[2] + Math.sin(t * 0.21 + i) * 2.4}deg)`;
-    e.style.opacity = b[4] * lift * (i % 2 ? 0.92 : 1.05);
+    e.style.left = b[0] + (t / 30 - 0.5) * 2 * b[4] * 2.4 + "px";
+    e.style.transform = "skewX(-14deg)";
+    e.style.opacity = b[3];
   });
 }
 
@@ -95,77 +95,6 @@ function ground(t, lift = 1) {
   $("grain").style.backgroundImage = `url(${c.toDataURL()})`;
 }
 
-// ── light: streaks, sparks, confetti (drawn on one canvas, added to what is under it) ──
-const fx = $("fx").getContext("2d");
-function streaks(k, power, n = 90) {
-  if (power <= 0) return;
-  fx.save();
-  fx.globalCompositeOperation = "lighter";
-  fx.translate(960, 540);
-  for (let i = 0; i < n; i++) {
-    const a = rand(i) * Math.PI * 2, p = (rand(i + 500) + k * (0.7 + rand(i + 900))) % 1, r0 = 90 + p * p * 1300, len = (60 + 460 * p) * power;
-    const g = fx.createLinearGradient(Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a) * (r0 + len), Math.sin(a) * (r0 + len));
-    const c = [BLUE, "#8f7bff", VIOLET, "#ff4a5e", "#ffffff"][i % 5];
-    g.addColorStop(0, "transparent");
-    g.addColorStop(1, c);
-    fx.globalAlpha = power * 0.55 * Math.min(1, p * 3);
-    fx.strokeStyle = g;
-    fx.lineWidth = 1.5 + 3.5 * p;
-    fx.beginPath();
-    fx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
-    fx.lineTo(Math.cos(a) * (r0 + len), Math.sin(a) * (r0 + len));
-    fx.stroke();
-  }
-  fx.restore();
-}
-function glow(x, y, r, c, a) {
-  if (a <= 0) return;
-  fx.save();
-  fx.globalCompositeOperation = "lighter";
-  const g = fx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, c);
-  g.addColorStop(1, "transparent");
-  fx.globalAlpha = a;
-  fx.fillStyle = g;
-  fx.fillRect(x - r, y - r, r * 2, r * 2);
-  fx.restore();
-}
-/** a flat lens streak across the screen */
-function flare(x, y, w, a) {
-  if (a <= 0) return;
-  fx.save();
-  fx.globalCompositeOperation = "lighter";
-  fx.translate(x, y);
-  fx.scale(1, 0.012);
-  const g = fx.createRadialGradient(0, 0, 0, 0, 0, w);
-  g.addColorStop(0, "#ffffff");
-  g.addColorStop(0.3, "#a99bff");
-  g.addColorStop(1, "transparent");
-  fx.globalAlpha = a;
-  fx.fillStyle = g;
-  fx.fillRect(-w, -w, w * 2, w * 2);
-  fx.restore();
-}
-function confetti(age, a = 1, n = 260) {
-  if (age <= 0 || a <= 0) return;
-  fx.save();
-  for (let i = 0; i < n; i++) {
-    const side = i % 2 ? 1 : -1, sp = 900 + 1100 * rand(i), ang = (52 + 34 * rand(i + 77)) * (Math.PI / 180), d = 1.6;
-    const drag = (1 - Math.exp(-d * age)) / d;
-    const x = 960 - side * 1010 + side * Math.cos(ang) * sp * drag * 1.25 + Math.sin(age * (2 + 3 * rand(i + 5)) + i) * 26, y = 1120 - Math.sin(ang) * sp * drag * 1.75 + 210 * age * age * (0.55 + 0.5 * rand(i + 9));
-    if (y > 1140) continue;
-    fx.save();
-    fx.translate(x, y);
-    fx.rotate(age * (3 + 5 * rand(i + 31)) + i);
-    fx.scale(1, Math.cos(age * (5 + 6 * rand(i + 13)) + i));
-    fx.globalAlpha = a;
-    fx.fillStyle = ["#4d63ff", "#ffffff", "#b04af0", "#ff3b3b", "#d9d2ff"][i % 5];
-    fx.fillRect(-8, -4, 16 + 8 * rand(i + 3), 9);
-    fx.restore();
-  }
-  fx.restore();
-}
-
 // ── the logo: the arch, then its name in the logo's own letters ───────────────────
 const R = 44, r = 26;
 const pt = (a, q) => `${(-q * Math.cos(a)).toFixed(3)} ${(-q * Math.sin(a)).toFixed(3)}`;
@@ -173,42 +102,38 @@ function wedge(a0, a1) {
   if (a1 - a0 < 0.001) return "";
   return `M${pt(a0, R)}A${R} ${R} 0 0 1 ${pt(a1, R)}L${pt(a1, r)}A${r} ${r} 0 0 0 ${pt(a0, r)}z`;
 }
-const DEFS = `<defs><linearGradient id="a" x1="-46" y1="0" x2="46" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${BLUE}"/><stop offset=".48" stop-color="${VIOLET}"/><stop offset="1" stop-color="${RED}"/></linearGradient>
-<linearGradient id="sheen" x1="0" x2="1" y1="0" y2=".35"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+const DEFS = `<defs><linearGradient id="a" x1="-46" y1="0" x2="46" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${BLUE}"/><stop offset=".48" stop-color="${VIOLET}"/><stop offset="1" stop-color="${RED}"/></linearGradient></defs>`;
 const letters = (word) => { let x = 0; return [...word].map((ch) => { const g = GLYPHS[ch], o = { ch, d: g.d, x, w: g.w }; x += g.w; return o; }); };
 const NAME = letters("elabs"), NAME_W = NAME.reduce((a, l) => a + l.w, 0);
 /** the lockup at rest: the arch's middle and foot, its size, and where the name starts */
 const S0 = 4.4, LX = 560, LY = 640, NX = LX + 58 * S0, NS = 2.62;
-let ids = 0;
-function sheenOver(d, tf, k) {
-  if (k <= 0 || k >= 1) return "";
-  const id = "c" + ids++;
-  const x = mix(-500, 2100, k);
-  return `<clipPath id="${id}"><path transform="${tf}" d="${d}"/></clipPath><g clip-path="url(#${id})"><rect x="${x - 220}" y="0" width="440" height="1080" fill="url(#sheen)"/></g>`;
-}
 function archAt(x, y, s, grow = 1, o = 1) {
   return `<path transform="translate(${x} ${y}) scale(${s})" d="${wedge(0, Math.PI * grow)}" fill="url(#a)" opacity="${o}"/>`;
 }
-/** a letter of the new name, 0 (below, unseen) to 1 (in place) */
-function nameAt(ks, o = 1, dx = 0) {
-  return NAME.map((l, i) => {
-    const k = ks(i);
-    if (k <= 0) return "";
-    return `<path transform="translate(${(NX + dx + l.x * NS).toFixed(2)} ${(LY - 1 + (1 - k) * 90).toFixed(2)}) scale(${NS})" d="${l.d}" fill="#fff" opacity="${(o * cl(k * 1.6)).toFixed(3)}"/>`;
-  }).join("");
-}
+/** what stands on the logo's foot line comes up from behind it, as a news title does: cut off there, never faded */
+const foot = (inner) => `<clipPath id="foot"><rect x="0" y="0" width="1920" height="${LY + 8}"/></clipPath><g clip-path="url(#foot)">${inner}</g>`;
+const nameAt = (ks) => foot(NAME.map((l, i) => (ks(i) <= 0 ? "" : `<path transform="translate(${(NX + l.x * NS).toFixed(2)} ${(LY - 1 + (1 - ks(i)) * 230).toFixed(2)}) scale(${NS})" d="${l.d}" fill="#fff"/>`)).join(""));
 
 // ── what the trailer says ─────────────────────────────────────────────────────────
 // (in the app these are words over the film, in the app's language: src/ui/Intro.tsx has the same times)
 export const CAPS = [
   [3.75, 6.65, "Every race, down to the precinct"],
-  [7.45, 10.25, "Change the rules"],
-  [11.0, 13.9, "Take it around the world"],
-  [14.65, 17.25, "Strike a deal"],
-  [18.0, 20.1, "Run it 1,000 times"],
-  [20.85, 23.05, "Make it yours"],
-  [23.75, 25.05, "Then go live"],
+  [7.4, 9.6, "Change the rules"],
+  [10.4, 13.6, "Take it around the world"],
+  [14.4, 16.7, "Strike a deal"],
+  [17.4, 19.7, "Run it 1,000 times"],
+  [20.4, 22.6, "Make it yours"],
+  [23.3, 24.7, "Then go live"],
 ];
+// The cuts fall on the music's beats, two to the second. The scenes below keep the times they were first laid out in;
+// this pairs those with the film's.
+const BEATS = [[0, 0], [3, 3], [7, 7], [10, 10.6], [14, 14.2], [17, 17.5], [20, 20.4], [23, 23.4], [27, 27.4], [30, 30.4]];
+function scene(t) {
+  let i = 0;
+  while (i < BEATS.length - 2 && t >= BEATS[i + 1][0]) i++;
+  const [a, x] = BEATS[i], [b, y] = BEATS[i + 1];
+  return mix(x, y, (t - a) / (b - a));
+}
 let words = true;
 const CAP_X = 110;
 function captions(t) {
@@ -224,19 +149,31 @@ function captions(t) {
 // ── slabs: the cut between scenes, slanted like the app's own panels ────────────────
 const SLABS = [["linear-gradient(100deg,#1c2fe0,#2f46ff)", 0, 1500], ["linear-gradient(100deg,#6d22c9,#9a2ad4)", 0.07, 1500], ["linear-gradient(100deg,#b80a45,#e10600)", 0.14, 1700], ["#fff", 0.235, 70]];
 $("slabs").innerHTML = SLABS.map((x) => `<i style="position:absolute;top:-40px;height:1160px;transform-origin:0 0;background:${x[0]}"></i>`).join("");
-/** the cut lands at t = c, when the slabs cover everything */
-const CUTS = [7.0, 14.2, 23.4];
+/** a cut lands when the slabs cover everything, at one of these seconds; every other one goes right to left */
+const CUTS = [0.5, 3, 7, 14, 23, 27];
+/** and between scenes that run into each other, a thin ribbon of the same colours crosses */
+const RIBBONS = [17.05, 20.0, 24, 25, 26];
 function slabs(t) {
-  const c = CUTS.find((x) => Math.abs(t - x) < 0.5);
+  const c = CUTS.find((x) => Math.abs(t - x) < 0.5), rb = c === undefined ? RIBBONS.find((x) => Math.abs(t - x) < 0.42) : undefined;
+  const flip = c !== undefined ? CUTS.indexOf(c) % 2 === 1 : false;
   [...$("slabs").children].forEach((e, i) => {
-    if (c === undefined) return void (e.style.display = "none");
-    const [, lag] = SLABS[i];
-    // each slab's leading and trailing edges cross the screen
-    const lead = mix(-420, 2700, io(at(t, c - 0.42 + lag, c + 0.12 + lag))), tail = mix(-420, 2700, io(at(t, c - 0.14 + lag, c + 0.4 + lag)));
-    const l = i === 3 ? lead - 90 : tail, w = i === 3 ? 60 : lead - tail;
-    e.style.display = w > 1 && lead > -400 && l < 2600 ? "block" : "none";
-    e.style.width = Math.max(1, w) + "px";
-    e.style.transform = `translateX(${l}px) skewX(-14deg)`;
+    e.style.display = "none";
+    let l, w;
+    if (c !== undefined) {
+      const lag = SLABS[i][1];
+      const lead = mix(-420, 2700, io(at(t, c - 0.42 + lag, c + 0.12 + lag))), tail = mix(-420, 2700, io(at(t, c - 0.14 + lag, c + 0.4 + lag)));
+      l = i === 3 ? lead - 90 : tail;
+      w = i === 3 ? 60 : lead - tail;
+      if (lead <= -400) return;
+    } else if (rb !== undefined) {
+      const k = io(at(t, rb - 0.36, rb + 0.36));
+      w = [150, 90, 210, 34][i];
+      l = mix(-900, 2300, k) + [0, 180, 300, 540][i];
+    } else return;
+    if (w <= 1 || l > 2600) return;
+    e.style.display = "block";
+    e.style.width = w + "px";
+    e.style.transform = `translateX(${flip ? 1920 - l - w : l}px) skewX(${flip ? 14 : -14}deg)`;
   });
 }
 
@@ -248,18 +185,18 @@ const theme = (n) => `/f/themes/${n}.jpg`;
 
 /** the app comes up through the arch, then dives into the map */
 function sUS(t) {
-  if (t < 2.45 || t > 7.05) return;
+  if (t < 3 || t > 7.05) return;
   const e = win("us");
   show(e.firstChild, clip("us", (t - 3.15) * FPS));
   const p = path(t, [
-    [2.45, { x: 0, y: 40, z: -9000, rx: 0, ry: 0, s: 1, cx: 800, cy: 500 }],
-    [3.15, { x: 0, y: 6, z: -900, rx: 5, ry: -15, s: 1.12, cx: 800, cy: 500 }],
-    [3.95, { x: 20, y: -10, z: -120, rx: 4, ry: -9, s: 1.12, cx: 790, cy: 505 }],
+    [3.0, { x: 260, y: 20, z: -900, rx: 6, ry: -26, s: 1.12, cx: 800, cy: 500 }],
+    [3.55, { x: 40, y: 0, z: -200, rx: 5, ry: -12, s: 1.12, cx: 800, cy: 500 }],
+    [4.1, { x: 20, y: -10, z: -90, rx: 4, ry: -7, s: 1.13, cx: 790, cy: 505 }],
     [5.1, { x: 0, y: -30, z: 0, rx: 3, ry: 7, s: 1.32, cx: 660, cy: 560 }],
     [6.0, { x: 0, y: -50, z: 0, rx: 2, ry: 3, s: 1.5, cx: 600, cy: 600 }],
     [7.05, { x: 0, y: -20, z: 300, rx: 0, ry: -4, s: 1.72, cx: 590, cy: 620 }],
   ]);
-  pose(e, { ...p, o: at(t, 2.45, 2.7) });
+  pose(e, p);
 }
 /** one menu, three voting systems */
 function sRules(t) {
@@ -359,62 +296,28 @@ function sLooks(t) {
     }
   }
 }
-/** the broadcast: four cuts */
-const CUTLIST = [[23.4, 24.45, "n1", 6], [24.45, 25.4, "n2", 14], [25.4, 26.3, "n3", 20], [26.3, 28.2, "n4", 26]];
+/** the broadcast: four shots, a second each and then the winner (these are the film's own seconds) */
+const CUTLIST = [[23, 24, "n1", 6], [24, 25, "n2", 14], [25, 26, "n3", 20], [26, 27.02, "n4", 26]];
 function sNight(t) {
-  const el = $("night");
-  const c = CUTLIST.find(([a, b]) => t >= a && t < b);
-  if (!c) return void (el.style.display = "none");
-  el.style.display = "block";
+  const el = $("night"), c = CUTLIST.find(([a, b]) => t >= a && t < b);
+  el.style.display = c ? "block" : "none";
+  if (!c) return;
   const [a, b, name, from] = c;
-  show(nightImg, clip(name, from + Math.floor((t - a) * 30)));
-  const k = (t - a) / (b - a);
-  // cuts after the first are pushed in from the right
-  const push = a > 23.4 ? outExpo(at(t, a, a + 0.4)) : 1;
-  const shrink = in3(at(t, 27.42, 28.0));
-  const s = (1 + 0.02 * k) * mix(1, 0.03, shrink);
-  el.style.transform = `translate(${(1 - push) * 330 + mix(0, LX - 960, shrink)}px,${mix(0, LY - 60 - 540, shrink)}px) scale(${s * (1 + 0.36 * (1 - push))})`;
-  el.style.opacity = 1 - at(t, 27.9, 28.0);
-  el.style.borderRadius = shrink > 0 ? "30px" : "0";
-  el.style.overflow = "hidden";
+  show(nightImg, clip(name, from + Math.floor((t - a) * 30 + 0.01)));
+  const push = a > 23 ? outExpo(at(t, a, a + 0.35)) : 1;
+  el.style.transform = `translate(${(1 - push) * 330}px,0px) scale(${(1 + (0.02 * (t - a)) / (b - a)) * (1 + 0.36 * (1 - push))})`;
 }
+/** the lockup, behind the slabs that open the film and the ones that close it */
 function logo(t) {
-  const svg = $("logo");
-  let h = "";
-  if (t < 3.15) {
-    // drawn from its blue foot to its red one, then the camera goes through it
-    const g = io(at(t, 0.3, 1.25)), go = in3(at(t, 2.3, 3.1));
-    const s = S0 * (1 + 17 * go), y = LY + 640 * go * 2.2, x = mix(LX, 960, io(at(t, 2.25, 2.75)));
-    h += archAt(x, y, s, g, 1 - at(t, 2.95, 3.12));
-    h += sheenOver(wedge(0, Math.PI), `translate(${x} ${y}) scale(${s})`, at(t, 1.35, 2.1));
-    const off = in3(at(t, 2.25, 2.6));
-    h += nameAt((i) => back(at(t, 0.95 + i * 0.07, 1.5 + i * 0.07)), 1 - off, off * 900);
-    if (g > 0 && g < 1) {
-      const a = Math.PI * g, q = 35 * S0;
-      glow(LX - q * Math.cos(a), LY - q * Math.sin(a), 170, ["#7f8dff", "#d07bff", "#ff7a6b"][Math.min(2, Math.floor(g * 3))], 0.9);
-      flare(LX - q * Math.cos(a), LY - q * Math.sin(a), 620, 0.75 * Math.sin(Math.PI * g));
-    }
-    glow(LX + 330, LY - 60, 900, "#4b1fa8", 0.34 * at(t, 0.5, 1.6) * (1 - at(t, 2.3, 2.8)));
-  }
-  if (t > 27.4) {
-    // the broadcast goes back into the arch
-    const k = outExpo(at(t, 27.45, 28.45)), s = S0 * mix(17, 1, k), x = mix(960, LX, io(at(t, 27.5, 28.2)));
-    h += archAt(x, LY + 1300 * (1 - k), s, 1, at(t, 27.42, 27.6));
-    h += nameAt((i) => back(at(t, 28.05 + i * 0.06, 28.6 + i * 0.06)));
-    const sh = at(t, 28.75, 29.6);
-    h += sheenOver(wedge(0, Math.PI), `translate(${LX} ${LY}) scale(${S0})`, sh);
-    glow(LX + 330, LY - 60, 1000, "#5a25c4", 0.42 * at(t, 28.0, 28.7));
-    flare(960, LY + 4, 1500, 0.8 * Math.sin(Math.PI * at(t, 28.0, 28.9)));
-  }
-  svg.innerHTML = h ? DEFS + h : "";
+  const o = t < 3 ? 0.42 : t >= 27 ? 26.98 : null;
+  if (o === null) return void ($("logo").innerHTML = "");
+  const g = io(at(t, o + 0.05, o + 0.62));
+  $("logo").innerHTML = DEFS + archAt(LX, LY, S0, g) + nameAt((i) => outExpo(at(t, o + 0.3 + i * 0.06, o + 0.85 + i * 0.06)));
 }
 
 function begin() {
   waits.length = 0;
   used.clear();
-  ids = 0;
-  fx.setTransform(1, 0, 0, 1, 0, 0);
-  fx.clearRect(0, 0, 1920, 1080);
 }
 async function done() {
   for (const e of pool.values()) e.style.display = used.has(e) ? "block" : "none";
@@ -423,23 +326,19 @@ async function done() {
 export async function draw(t, withWords = true) {
   words = withWords;
   begin();
-  ground(t, 1);
-  sUS(t);
-  sRules(t);
-  sWorld(t);
-  sTalks(t);
-  sSim(t);
-  sLooks(t);
+  const o = scene(t);
+  ground(t);
+  sUS(o);
+  sRules(o);
+  sWorld(o);
+  sTalks(o);
+  sSim(o);
+  sLooks(o);
   sNight(t);
   logo(t);
-  streaks(t * 1.6, Math.sin(Math.PI * at(t, 2.3, 3.5)));
-  streaks(t * 1.8, 0.85 * Math.sin(Math.PI * at(t, 10.5, 11.3)), 60);
-  streaks(t * 1.8, 0.9 * Math.sin(Math.PI * at(t, 18.55, 19.3)), 80);
-  glow(960, 540, 900, "#7a3cff", 0.5 * Math.sin(Math.PI * at(t, 18.7, 19.5)));
-  confetti(t - 27.6, 1 - at(t, 29.2, 29.9));
   slabs(t);
   captions(t);
-  $("veil").style.opacity = Math.max(1 - at(t, 0, 0.35), 0);
+  $("veil").style.opacity = 0;
   await done();
 }
 
@@ -449,47 +348,41 @@ const KEEP = { 0: 0, 1: 1, 10: 2, 11: 3 }; // E, l, A, b: the letters that stay,
 export async function rename(t) {
   words = false;
   begin();
-  const E = RENAME;
-  ground(SEAM - (E - t), 1);
-  for (const e of [$("night")]) e.style.display = "none";
-  slabs(99);
+  ground(SEAM - (RENAME - t));
+  $("night").style.display = "none";
+  slabs(t < 1.1 ? t + 0.15 : 99);
   captions(99);
   let h = "";
   // the old lockup: its mark (the arch over "elab") and the whole name beside it
   const s1 = 2.35, os = 1.24, ox = 960 - (92 * s1 + 40 + OLD_W * os) / 2 + 44 * s1, oy = 572, nx0 = ox + 46 * s1 + 40, ny0 = 560;
-  const go = io(at(t, 1.55, 2.75));
-  const ax = mix(ox, LX, go), ay = mix(oy, LY, go), as = mix(s1, S0, go);
-  const seen = at(t, 0.15, 0.6);
-  h += archAt(ax, ay, as, 1, seen);
-  // the small "elab" under the old arch
-  const small = letters("elab"), sw = small.reduce((a, l) => a + l.w, 0), ss = 0.3 * s1, gone = at(t, 1.35, 1.75);
-  if (gone < 1) h += small.map((l) => `<path transform="translate(${ox - (sw * ss) / 2 + l.x * ss} ${oy + 26 * s1 + gone * 24}) scale(${ss})" d="${l.d}" fill="#fff" opacity="${seen * (1 - gone)}"/>`).join("");
-  OLD.forEach((l, i) => {
-    const x0 = nx0 + l.x * os;
-    if (i in KEEP) {
-      const j = KEEP[i], n = NAME[j], k = io(at(t, 1.6 + j * 0.05, 2.7 + j * 0.05));
-      const x = mix(x0, NX + n.x * NS, k), y = mix(ny0, LY - 1, k) - Math.sin(Math.PI * k) * 46 * (j % 2 ? 1 : -0.6), s = mix(os, NS, k);
-      const swap = l.ch === n.ch ? 1 : at(k, 0.35, 0.65);
-      // a capital becomes the small letter on the way
-      if (swap < 1) h += `<path transform="translate(${x} ${y}) scale(${s * mix(1, 0.86, swap)})" d="${l.d}" fill="#fff" opacity="${seen * (1 - swap)}"/>`;
-      if (swap > 0) h += `<path transform="translate(${x} ${y}) scale(${s})" d="${n.d}" fill="#fff" opacity="${seen * swap}"/>`;
-    } else if (l.ch !== " ") {
-      const d = 1.35 + 0.5 * rand(i + 2), k = at(t, d, d + 0.75), e = in3(k);
-      if (k >= 1) return;
-      h += `<path transform="translate(${x0 + (rand(i + 20) - 0.3) * 240 * e} ${ny0 - (120 + 260 * rand(i + 40)) * e}) rotate(${(rand(i + 60) - 0.5) * 90 * e}) scale(${os * (1 - 0.55 * e)})" d="${l.d}" fill="#fff" opacity="${seen * (1 - k)}"/>`;
-      // what is left of it is light
-      for (let q = 0; q < 5; q++) glow(x0 + 30 + (rand(i * 9 + q) - 0.3) * 420 * out3(k), ny0 - 40 - (80 + 320 * rand(i * 7 + q)) * out3(k), 16 + 14 * rand(q + i), ["#8f9bff", "#d58bff", "#ff8a7a"][(i + q) % 3], 0.9 * Math.sin(Math.PI * k));
-    }
-  });
-  // the new letter
-  const sK = at(t, 2.6, 3.15);
-  if (sK > 0) { const n = NAME[4], k = back(sK); h += `<path transform="translate(${NX + n.x * NS + (1 - k) * 220} ${LY - 1}) scale(${NS})" d="${n.d}" fill="#fff" opacity="${cl(sK * 1.8)}"/>`; }
-  const sh = at(t, 2.95, 3.9);
-  h += sheenOver(wedge(0, Math.PI), `translate(${LX} ${LY}) scale(${S0})`, sh);
-  glow(LX + 330, LY - 60, 900, "#4b1fa8", 0.34 * at(t, 1.6, 3.0));
-  flare(mix(LX, 1500, at(t, 2.5, 3.5)), LY + 4, 900, 0.8 * Math.sin(Math.PI * at(t, 2.5, 3.6)));
+  const go = io(at(t, 1.9, 2.6));
+  if (t > 0.35) {
+    h += archAt(mix(ox, LX, go), mix(oy, LY, go), mix(s1, S0, go));
+    // the small "elab" is taken up behind the old arch's foot
+    const small = letters("elab"), sw = small.reduce((a, l) => a + l.w, 0), ss = 0.3 * s1, up = in3(at(t, 1.5, 1.85));
+    if (up < 1) h += `<clipPath id="under"><rect x="0" y="${oy + 2}" width="1920" height="200"/></clipPath><g clip-path="url(#under)">${small.map((l) => `<path transform="translate(${ox - (sw * ss) / 2 + l.x * ss} ${oy + 26 * s1 - up * 70}) scale(${ss})" d="${l.d}" fill="#fff"/>`).join("")}</g>`;
+    let spare = "";
+    OLD.forEach((l, i) => {
+      const x0 = nx0 + l.x * os;
+      if (i in KEEP) {
+        const j = KEEP[i], n = NAME[j], k = io(at(t, 1.9, 2.62));
+        const x = mix(x0, NX + n.x * NS, k), y = mix(ny0, LY - 1, k), s = mix(os, NS, k), swap = at(k, 0.3, 0.7);
+        // a capital turns over into the small letter, like a board's
+        const d = l.ch !== n.ch && swap < 0.5 ? l.d : n.d, sy = l.ch === n.ch ? 1 : Math.abs(1 - 2 * swap);
+        h += `<path transform="translate(${x} ${y - (1 - sy) * 32 * s}) scale(${s} ${s * Math.max(0.02, sy)})" d="${d}" fill="#fff"/>`;
+      } else if (l.ch !== " ") {
+        // the rest drop behind the line they stand on, left to right
+        const e = in3(at(t, 1.4 + i * 0.016, 1.72 + i * 0.016));
+        if (e < 1) spare += `<path transform="translate(${x0} ${ny0 + e * 130}) scale(${os})" d="${l.d}" fill="#fff"/>`;
+      }
+    });
+    if (spare) h += `<clipPath id="line"><rect x="0" y="0" width="1920" height="${ny0 + 4}"/></clipPath><g clip-path="url(#line)">${spare}</g>`;
+    // the new letter comes up as the name's others do
+    const n = NAME[4], k = outExpo(at(t, 2.62, 3.15));
+    if (k > 0) h += foot(`<path transform="translate(${NX + n.x * NS} ${LY - 1 + (1 - k) * 230}) scale(${NS})" d="${n.d}" fill="#fff"/>`);
+  }
   $("logo").innerHTML = DEFS + h;
-  $("veil").style.opacity = 1 - at(t, 0, 0.3);
+  $("veil").style.opacity = 0;
   await done();
 }
 window.film = { draw, rename, LENGTH, RENAME };

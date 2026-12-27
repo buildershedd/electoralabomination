@@ -11,7 +11,8 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
   languages. How it is made: `tools/intro/README.md`.
 - It plays with sound where the browser allows it and silently where not. Someone who asked for less motion or less data
   gets a Play button instead. The desktop app's file server now answers part requests, which starting at 2.2 s needs.
-- Owner's rule: no beating effects. It was also measured against WCAG's flashing limit. Measure any new cut again.
+- Owner's rules: news-like, not mystical (no glows, sparks or shimmer), and no beating effects. It was also measured against
+  WCAG's flashing limit. Measure any new cut again.
 - Not done: the native apps (Mac, Windows, Linux, Android) don't play it yet. The desktop and Android web builds weren't
   packaged here. Languages other than English were not checked by a speaker.
 
