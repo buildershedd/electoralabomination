@@ -22,7 +22,7 @@ final class Engine: @unchecked Sendable {
 
     private func boot() {
         context = JSContext()
-        context.name = "Electoral Abomination engine"
+        context.name = "elabs engine"
         context.exceptionHandler = { _, exc in
             NSLog("[engine] %@", exc?.toString() ?? "unknown error")
         }

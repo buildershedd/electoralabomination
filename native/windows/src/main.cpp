@@ -784,7 +784,7 @@ static void command(int id) {
   case ID_RESET: act("reset"); break;
   case ID_COPY: clipboard(app.ea.call("shareCode")); break;
   case ID_PASTE:
-    if (app.ea.call("loadCode", { pasted() }) != "true") MessageBoxW(app.window, wtr("mac.badCode").c_str(), L"Electoral Abomination", MB_OK | MB_ICONWARNING);
+    if (app.ea.call("loadCode", { pasted() }) != "true") MessageBoxW(app.window, wtr("mac.badCode").c_str(), L"elabs", MB_OK | MB_ICONWARNING);
     later();
     break;
   }
@@ -887,7 +887,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   GetLocaleInfoW(LOCALE_USER_DEFAULT, LOCALE_SISO639LANGNAME, lang, 16);
   if (!app.ea.start(folder(), narrow(lang))) {
     std::wstring why = L"The engine didn't start: " + wide(app.ea.error.empty() ? "node.exe is missing" : app.ea.error);
-    MessageBoxW(nullptr, why.c_str(), L"Electoral Abomination", MB_ICONERROR);
+    MessageBoxW(nullptr, why.c_str(), L"elabs", MB_ICONERROR);
     return 1;
   }
   // for scripts and tests: --set action=value, --page screen, --layout id
@@ -909,7 +909,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   c.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(1));
   c.lpszClassName = L"ElectoralAbomination";
   RegisterClassW(&c);
-  app.window = CreateWindowExW(WS_EX_CONTROLPARENT, c.lpszClassName, L"Electoral Abomination", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
+  app.window = CreateWindowExW(WS_EX_CONTROLPARENT, c.lpszClassName, L"elabs", WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
                                CW_USEDEFAULT, CW_USEDEFAULT, px(1280), px(800), nullptr, nullptr, instance, nullptr);
   app.bar = child(TOOLBARCLASSNAMEW, WS_VISIBLE | TBSTYLE_FLAT | TBSTYLE_LIST | TBSTYLE_TOOLTIPS);
   SendMessageW(app.bar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);

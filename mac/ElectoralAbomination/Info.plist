@@ -6,9 +6,9 @@
 	<key>CFBundleAllowMixedLocalizations</key><true/>
 	<key>CFBundleLocalizations</key>
 	<array><string>en</string><string>es</string><string>de</string><string>fr</string><string>it</string><string>ru</string><string>he</string><string>ko</string><string>ja</string><string>fil</string></array>
-	<key>CFBundleDisplayName</key><string>Electoral Abomination</string>
-	<key>CFBundleName</key><string>Electoral Abomination</string>
-	<key>CFBundleExecutable</key><string>Electoral Abomination</string>
+	<key>CFBundleDisplayName</key><string>elabs</string>
+	<key>CFBundleName</key><string>elabs</string>
+	<key>CFBundleExecutable</key><string>elabs</string>
 	<key>CFBundleIdentifier</key><string>com.buildershedd.electoral-abomination</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
@@ -19,11 +19,11 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.simulation-games</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
-	<key>NSHumanReadableCopyright</key><string>Electoral Abomination. Map data: U.S. Census Bureau. Election data: certified state results.</string>
+	<key>NSHumanReadableCopyright</key><string>elabs. Map data: U.S. Census Bureau. Election data: certified state results.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleTypeName</key><string>Electoral Abomination Scenario</string>
+			<key>CFBundleTypeName</key><string>elabs scenario</string>
 			<key>CFBundleTypeRole</key><string>Editor</string>
 			<key>LSHandlerRank</key><string>Owner</string>
 			<key>LSItemContentTypes</key><array><string>com.buildershedd.electoral-abomination.scenario</string></array>
@@ -33,7 +33,7 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key><string>com.buildershedd.electoral-abomination.scenario</string>
-			<key>UTTypeDescription</key><string>Electoral Abomination Scenario</string>
+			<key>UTTypeDescription</key><string>elabs scenario</string>
 			<key>UTTypeConformsTo</key><array><string>public.data</string></array>
 			<key>UTTypeTagSpecification</key>
 			<dict>

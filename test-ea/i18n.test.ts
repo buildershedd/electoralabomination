@@ -127,15 +127,15 @@ test("Pinyin is a switch inside Chinese", () => {
   setLang("zh");
   setScript({ pinyin: false, zhNumerals: false, inscription: true });
   assert.equal(lang().id, "zh");
-  assert.equal(t("app.title"), "选举异象");
+  assert.equal(t("size.abomination"), "纯粹异象");
   setScript({ pinyin: true });
-  assert.equal(t("app.title"), "Xuǎn jǔ yì xiàng");
+  assert.equal(t("size.abomination"), "Chún cuì yì xiàng");
   assert.equal(placeName("NY", "New York"), "Niǔ yuē");
   const salf = TEMPLATES.find((x) => x.id === "es26")!.parties.find((p) => p.id === "es-salf")!;
   assert.equal(localParty(salf).name, "Pài duì jié shù le");
   setLang("py");
   assert.equal(lang().id, "zh");
-  assert.equal(t("app.title"), "Xuǎn jǔ yì xiàng");
+  assert.equal(t("size.abomination"), "Chún cuì yì xiàng");
   setLang("en");
   setScript({ pinyin: false, zhNumerals: false, inscription: true });
 });
@@ -171,7 +171,7 @@ test("Chinese numerals use 〇一二三, 点, and fullwidth ＋ － ％", () => 
   assert.equal(zhClock(18, 15), "下午六点十五分");
   setScript({ pinyin: true });
   assert.equal(fmt(101), "一百〇一");
-  assert.equal(t("app.title"), "Xuǎn jǔ yì xiàng");
+  assert.equal(t("size.abomination"), "Chún cuì yì xiàng");
   setScript({ zhNumerals: false, pinyin: false });
   assert.equal(fmt(1234), "1,234");
   setLang("en");

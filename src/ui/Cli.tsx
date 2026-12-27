@@ -124,7 +124,7 @@ export default function Cli({ app = false, rich = false }: { app?: boolean; rich
   const mys = useMystery();
   const hidden = !!info && info.settings.chamber === "president" && !info.live && hiddenFor(mys, info.key);
   const [rows, setRows] = useState<Row[]>(() => [
-    { kind: "head", text: app ? "ELECTORAL ABOMINATION - tty1" : "ELECTORAL ABOMINATION - settings shell" },
+    { kind: "head", text: app ? "ELABS - tty1" : "ELABS - settings shell" },
     { kind: "out", text: t(app ? "tty.welcome" : "cli.welcome") },
   ]);
   const [line, setLine] = useState("");

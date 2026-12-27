@@ -121,7 +121,7 @@ enum FilePanels {
         p.allowedContentTypes = [.elabs]
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM-dd HHmm"
-        p.nameFieldStringValue = "Electoral Abomination \(f.string(from: Date())).elabs"
+        p.nameFieldStringValue = "elabs \(f.string(from: Date())).elabs"
         if p.runModal() == .OK, let url = p.url { model.save(to: url) }
     }
 }

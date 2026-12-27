@@ -657,7 +657,7 @@ static void paint_status(void) {
   int i, order[3], n = 0, j, pos = 0;
   const char *need;
   ensure();
-  ps(0, 0, "Electoral Abomination", A_WHT, cols);
+  ps(0, 0, "elabs", A_WHT, cols);
   pos = 22;
   if (pos < cols) { pc(0, pos++, ' ', A_GRY); ps(0, pos, chamber_title(), A_GRY, cols - pos); pos += (int)strlen(chamber_title()); }
   if (have == 1) {

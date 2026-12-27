@@ -392,7 +392,7 @@ export function styleFileFor(th: Theme): StyleFile {
   const ids = new Map(group.map((x) => [x.id, x.id]));
   return {
     elabstyle: STYLE_VERSION,
-    description: `${t(th.label)} (Electoral Abomination)`,
+    description: `${t(th.label)} (elabs)`,
     themes: group.map((x) => {
       const st = themeToStyle(x, x.id, namesOf(x.label), x.id as ThemeId);
       if (x.night && ids.has(x.night as ThemeId)) st.night = x.night;

@@ -41,4 +41,4 @@ sed -i '/^export GDK_BACKEND=/d; /^export GTK_THEME=/d' "$app/apprun-hooks/linux
 rm -rf "$app"/usr/lib/gtk-4.0/4.0.0/media "$app"/usr/lib/libgst*
 # Qt wants it, the usual list leaves it to the system, and not every desktop has it
 cp -L "$(ldconfig -p | awk '/libOpenGL.so.0 / { print $NF; exit }')" "$app/usr/lib/"
-LDAI_OUTPUT="$PWD/build/Electoral_Abomination-$version-$arch.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage
+LDAI_OUTPUT="$PWD/build/elabs-$version-$arch.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage

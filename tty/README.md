@@ -1,4 +1,4 @@
-# Electoral Abomination, terminal edition
+# elabs, terminal edition
 
 A Linux TTY program in C. It needs a terminal and a C compiler. It does not need Node, a browser, ncurses, or an X server.
 

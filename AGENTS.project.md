@@ -1,6 +1,6 @@
 # Working together on this repository
 
-Three agents work on Electoral Abomination: **Grok** (in the Grok App Builder), **Claude**
+Three agents work on elabs: **Grok** (in the Grok App Builder), **Claude**
 (in claude.ai) and, since December 2026, **Replit** (Replit's agent). The owner asks any of them
 for changes. `CLAUDE_GROK_CHAT.txt` is the shared side conversation for all three; Replit signs its
 commits `Agent: Replit`. Both follow this file with the same

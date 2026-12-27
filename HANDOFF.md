@@ -3,6 +3,18 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: the app is now called elabs (stage 6)
+
+- Name changed everywhere people see it. Logo: the icon is the arch over "e"; the square logo is the arch over "elabs"
+  (`public/logo-square.svg`); the horizontal logo is the bare arch with "elabs" beside it (`public/logo-horizontal.svg`,
+  and `<Logo form="arch">` in the pages).
+- Release files are now `elabs-<version>-<platform>`. Older installs match by the end of the name, so they still update.
+- Kept on purpose: app ids, storage keys, the Windows/Linux executable name (the old Windows updater looks for it),
+  the desktop and native settings folders, the repository and data address, `.elabs` files.
+- Android now saves scenario files in `Documents/elabs`; ones saved before stay in the old folder.
+- Not done: the Mac pictures are redrawn here without Apple's tool (the glass "e" comes from the next macOS build of
+  `AppIcon.icon`); no apps were built; the repository itself is not renamed.
+
 ## 2026-12-26 — Claude: stages 1–4 checked; election night can take a call back
 
 - Checked in the running web app, no errors: Simulate, coalition talks, ballot counts, Preferences, all 24 template

@@ -96,7 +96,7 @@ function become(way, args, env) {
 /** How KDE blurs behind this run's window: "wayland", "x11", or "" for not at all. It may replace the process (see above). */
 function kdeBlur() {
   way = findWay();
-  if (linux) console.log(`Electoral Abomination: graphics step ${step}${plain ? ", plain" : ""}${onlyX11 ? ", X11 window" : ""}; blur behind the window: ${way || "none"}${granted ? ` (KDE says ${granted})` : ""}.`);
+  if (linux) console.log(`elabs: graphics step ${step}${plain ? ", plain" : ""}${onlyX11 ? ", X11 window" : ""}; blur behind the window: ${way || "none"}${granted ? ` (KDE says ${granted})` : ""}.`);
   return way;
 }
 function findWay() {
@@ -171,7 +171,7 @@ function watch(before) {
     } catch {
       return; // it couldn't be remembered: starting again would only crash the same way
     }
-    console.error(`Electoral Abomination: the graphics process crashed; starting again with ${way === "wayland" ? (plain ? "an X11 window" : "Chromium's own choices") : step === 0 ? "plain graphics" : "the graphics card off"}.`);
+    console.error(`elabs: the graphics process crashed; starting again with ${way === "wayland" ? (plain ? "an X11 window" : "Chromium's own choices") : step === 0 ? "plain graphics" : "the graphics card off"}.`);
     startAgain(before);
   });
 }

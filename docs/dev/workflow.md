@@ -2,7 +2,7 @@
 
 [Documentation home](../README.md)
 
-Two AI agents work on Electoral Abomination for its owner: **Grok** (in the Grok App Builder) and
+Two AI agents work on elabs for its owner: **Grok** (in the Grok App Builder) and
 **Claude** (in claude.ai). The rules are in `AGENTS.project.md` (shared), `AGENTS.md` (Grok's sandbox
 contract; its rules about the app apply to both) and `CLAUDE.md`.
 

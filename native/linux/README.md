@@ -1,4 +1,4 @@
-# Electoral Abomination, native Linux
+# elabs, native Linux
 
 No Electron and no browser: the web app's own engine runs in JavaScriptCoreGTK, under three fronts written in C
 (the Qt one in a little C++).
@@ -69,7 +69,7 @@ was: whether it goes is still open.
 ## Package
 
 ```
-./package.sh    # build/Electoral_Abomination-<version>-<arch>.AppImage
+./package.sh    # build/elabs-<version>-<arch>.AppImage
 ```
 
 One file with all three fronts and their libraries. It opens Qt on KDE and LXQt, GTK on other desktops and the

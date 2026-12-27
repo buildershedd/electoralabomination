@@ -426,7 +426,7 @@ function MainPage() {
         {ribbon && <Qat />}
         {fluent && <Display part="pane" />}
         <div className="mast-text">
-          <Logo size={44} />
+          <Logo form="arch" size={44} />
           <h1>{t("app.title")}</h1>
         </div>
         {ribbon && <CaptionButtons />}

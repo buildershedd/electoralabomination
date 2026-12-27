@@ -4,7 +4,7 @@ type Table = Record<string, string>;
 
 const en: Table = {
   new: "New Scenario", openDots: "Open…", save: "Save", saveAs: "Save As…", copyCode: "Copy Share Code", pasteCode: "Open Share Code from Clipboard",
-  badCode: "The clipboard doesn't hold an Electoral Abomination share code.", simulation: "Simulation", resimulate: "Resimulate",
+  badCode: "The clipboard doesn't hold an elabs share code.", simulation: "Simulation", resimulate: "Resimulate",
   nightDots: "Election Night…", infoboxDots: "Election Infobox…", night: "Election Night", mapLayer: "Map Layer",
   zoomIn: "Zoom In", zoomOut: "Zoom Out", zoomFit: "Fit Map", share: "Share", results: "Results",
   editIssues: "Edit Issues and Stances…", editTickets: "Edit Tickets…", onBallot: "On the ballot", swing: "Swing",
@@ -21,7 +21,7 @@ const MAC: Record<string, Table> = {
   en,
   es: {
     new: "Nuevo escenario", openDots: "Abrir…", save: "Guardar", saveAs: "Guardar como…", copyCode: "Copiar código para compartir", pasteCode: "Abrir código del portapapeles",
-    badCode: "El portapapeles no contiene un código de Electoral Abomination.", simulation: "Simulación", resimulate: "Volver a simular",
+    badCode: "El portapapeles no contiene un código de elabs.", simulation: "Simulación", resimulate: "Volver a simular",
     nightDots: "Noche electoral…", infoboxDots: "Ficha de la elección…", night: "Noche electoral", mapLayer: "Capa del mapa",
     zoomIn: "Acercar", zoomOut: "Alejar", zoomFit: "Ajustar mapa", share: "Compartir", results: "Resultados",
     editIssues: "Editar temas y posturas…", editTickets: "Editar fórmulas…", onBallot: "En la boleta", swing: "Variación",
@@ -35,7 +35,7 @@ const MAC: Record<string, Table> = {
   },
   de: {
     new: "Neues Szenario", openDots: "Öffnen …", save: "Sichern", saveAs: "Sichern unter …", copyCode: "Teilen-Code kopieren", pasteCode: "Teilen-Code aus Zwischenablage öffnen",
-    badCode: "Die Zwischenablage enthält keinen Electoral-Abomination-Code.", simulation: "Simulation", resimulate: "Neu simulieren",
+    badCode: "Die Zwischenablage enthält keinen elabs-Code.", simulation: "Simulation", resimulate: "Neu simulieren",
     nightDots: "Wahlabend …", infoboxDots: "Wahl-Infobox …", night: "Wahlabend", mapLayer: "Kartenebene",
     zoomIn: "Vergrößern", zoomOut: "Verkleinern", zoomFit: "Karte einpassen", share: "Teilen", results: "Ergebnisse",
     editIssues: "Themen und Positionen bearbeiten …", editTickets: "Kandidaturen bearbeiten …", onBallot: "Auf dem Stimmzettel", swing: "Swing",
@@ -49,7 +49,7 @@ const MAC: Record<string, Table> = {
   },
   fr: {
     new: "Nouveau scénario", openDots: "Ouvrir…", save: "Enregistrer", saveAs: "Enregistrer sous…", copyCode: "Copier le code de partage", pasteCode: "Ouvrir le code du presse-papiers",
-    badCode: "Le presse-papiers ne contient pas de code Electoral Abomination.", simulation: "Simulation", resimulate: "Resimuler",
+    badCode: "Le presse-papiers ne contient pas de code elabs.", simulation: "Simulation", resimulate: "Resimuler",
     nightDots: "Soirée électorale…", infoboxDots: "Infobox de l’élection…", night: "Soirée électorale", mapLayer: "Couche de la carte",
     zoomIn: "Agrandir", zoomOut: "Réduire", zoomFit: "Ajuster la carte", share: "Partager", results: "Résultats",
     editIssues: "Modifier les enjeux et positions…", editTickets: "Modifier les tickets…", onBallot: "Sur le bulletin", swing: "Bascule",
@@ -63,7 +63,7 @@ const MAC: Record<string, Table> = {
   },
   it: {
     new: "Nuovo scenario", openDots: "Apri…", save: "Salva", saveAs: "Salva con nome…", copyCode: "Copia codice di condivisione", pasteCode: "Apri codice dagli appunti",
-    badCode: "Gli appunti non contengono un codice di Electoral Abomination.", simulation: "Simulazione", resimulate: "Simula di nuovo",
+    badCode: "Gli appunti non contengono un codice di elabs.", simulation: "Simulazione", resimulate: "Simula di nuovo",
     nightDots: "Notte elettorale…", infoboxDots: "Infobox elettorale…", night: "Notte elettorale", mapLayer: "Livello della mappa",
     zoomIn: "Ingrandisci", zoomOut: "Riduci", zoomFit: "Adatta mappa", share: "Condividi", results: "Risultati",
     editIssues: "Modifica temi e posizioni…", editTickets: "Modifica ticket…", onBallot: "Sulla scheda", swing: "Spostamento",
@@ -77,7 +77,7 @@ const MAC: Record<string, Table> = {
   },
   ru: {
     new: "Новый сценарий", openDots: "Открыть…", save: "Сохранить", saveAs: "Сохранить как…", copyCode: "Скопировать код", pasteCode: "Открыть код из буфера обмена",
-    badCode: "В буфере обмена нет кода Electoral Abomination.", simulation: "Симуляция", resimulate: "Пересчитать",
+    badCode: "В буфере обмена нет кода elabs.", simulation: "Симуляция", resimulate: "Пересчитать",
     nightDots: "Ночь выборов…", infoboxDots: "Карточка выборов…", night: "Ночь выборов", mapLayer: "Слой карты",
     zoomIn: "Увеличить", zoomOut: "Уменьшить", zoomFit: "Вся карта", share: "Поделиться", results: "Результаты",
     editIssues: "Темы и позиции…", editTickets: "Кандидаты…", onBallot: "В бюллетене", swing: "Сдвиг",
@@ -91,7 +91,7 @@ const MAC: Record<string, Table> = {
   },
   he: {
     new: "תרחיש חדש", openDots: "פתיחה…", save: "שמירה", saveAs: "שמירה בשם…", copyCode: "העתקת קוד שיתוף", pasteCode: "פתיחת קוד מהלוח",
-    badCode: "בלוח אין קוד של Electoral Abomination.", simulation: "סימולציה", resimulate: "הרצה מחדש",
+    badCode: "בלוח אין קוד של elabs.", simulation: "סימולציה", resimulate: "הרצה מחדש",
     nightDots: "ליל הבחירות…", infoboxDots: "תיבת מידע על הבחירות…", night: "ליל הבחירות", mapLayer: "שכבת מפה",
     zoomIn: "הגדלה", zoomOut: "הקטנה", zoomFit: "התאמת המפה", share: "שיתוף", results: "תוצאות",
     editIssues: "עריכת נושאים ועמדות…", editTickets: "עריכת המועמדים…", onBallot: "בפתק ההצבעה", swing: "תזוזה",
@@ -105,7 +105,7 @@ const MAC: Record<string, Table> = {
   },
   la: {
     new: "Casus novus", openDots: "Aperi…", save: "Serva", saveAs: "Serva ut…", copyCode: "Notam communicandi exscribe", pasteCode: "Notam ex memoria aperi",
-    badCode: "Memoria notam Electoral Abomination non tenet.", simulation: "Simulatio", resimulate: "Iterum simula",
+    badCode: "Memoria notam elabs non tenet.", simulation: "Simulatio", resimulate: "Iterum simula",
     nightDots: "Nox comitiorum…", infoboxDots: "Tabula comitiorum…", night: "Nox comitiorum", mapLayer: "Stratum tabulae",
     zoomIn: "Amplifica", zoomOut: "Minue", zoomFit: "Tabulam aequa", share: "Communica", results: "Eventus",
     editIssues: "Res et sententias muta…", editTickets: "Candidatos muta…", onBallot: "In tabella", swing: "Inclinatio",
@@ -119,7 +119,7 @@ const MAC: Record<string, Table> = {
   },
   oe: {
     new: "Nīwe wyrd", openDots: "Openian…", save: "Healdan", saveAs: "Healdan swā…", copyCode: "Dǣlungmearc ādihtan", pasteCode: "Dǣlungmearc openian",
-    badCode: "Þǣr nis nān Electoral Abomination mearc.", simulation: "Onlīcung", resimulate: "Eft onlīcian",
+    badCode: "Þǣr nis nān elabs mearc.", simulation: "Onlīcung", resimulate: "Eft onlīcian",
     nightDots: "Cēosniht…", infoboxDots: "Cēosbrede…", night: "Cēosniht", mapLayer: "Landbrēdes lagu",
     zoomIn: "Māran", zoomOut: "Lǣssan", zoomFit: "Eall land", share: "Dǣlan", results: "Endas",
     editIssues: "Þing and dōmas wendan…", editTickets: "Cempan wendan…", onBallot: "On þǣm gewrite", swing: "Wending",
@@ -133,7 +133,7 @@ const MAC: Record<string, Table> = {
   },
   ko: {
     new: "새 시나리오", openDots: "열기…", save: "저장", saveAs: "다른 이름으로 저장…", copyCode: "공유 코드 복사", pasteCode: "클립보드의 공유 코드 열기",
-    badCode: "클립보드에 Electoral Abomination 공유 코드가 없습니다.", simulation: "시뮬레이션", resimulate: "다시 시뮬레이션",
+    badCode: "클립보드에 elabs 공유 코드가 없습니다.", simulation: "시뮬레이션", resimulate: "다시 시뮬레이션",
     nightDots: "개표 방송…", infoboxDots: "선거 정보 상자…", night: "개표 방송", mapLayer: "지도 레이어",
     zoomIn: "확대", zoomOut: "축소", zoomFit: "지도 맞춤", share: "공유", results: "결과",
     editIssues: "쟁점과 입장 편집…", editTickets: "후보 편집…", onBallot: "투표용지에 있음", swing: "스윙",
@@ -147,7 +147,7 @@ const MAC: Record<string, Table> = {
   },
   ja: {
     new: "新規シナリオ", openDots: "開く…", save: "保存", saveAs: "別名で保存…", copyCode: "共有コードをコピー", pasteCode: "クリップボードの共有コードを開く",
-    badCode: "クリップボードに Electoral Abomination の共有コードがありません。", simulation: "シミュレーション", resimulate: "再シミュレーション",
+    badCode: "クリップボードに elabs の共有コードがありません。", simulation: "シミュレーション", resimulate: "再シミュレーション",
     nightDots: "開票速報…", infoboxDots: "選挙インフォボックス…", night: "開票速報", mapLayer: "地図レイヤー",
     zoomIn: "拡大", zoomOut: "縮小", zoomFit: "全体を表示", share: "共有", results: "結果",
     editIssues: "争点と立場を編集…", editTickets: "候補者を編集…", onBallot: "投票用紙に記載", swing: "スイング",
@@ -161,7 +161,7 @@ const MAC: Record<string, Table> = {
   },
   tl: {
     new: "Bagong senaryo", openDots: "Buksan…", save: "I-save", saveAs: "I-save bilang…", copyCode: "Kopyahin ang share code", pasteCode: "Buksan ang share code mula sa clipboard",
-    badCode: "Walang Electoral Abomination share code sa clipboard.", simulation: "Simulasyon", resimulate: "I-simulate muli",
+    badCode: "Walang elabs share code sa clipboard.", simulation: "Simulasyon", resimulate: "I-simulate muli",
     nightDots: "Gabi ng halalan…", infoboxDots: "Infobox ng halalan…", night: "Gabi ng halalan", mapLayer: "Layer ng mapa",
     zoomIn: "Palakihin", zoomOut: "Paliitin", zoomFit: "Buong mapa", share: "Ibahagi", results: "Resulta",
     editIssues: "I-edit ang mga isyu at paninindigan…", editTickets: "I-edit ang mga tiket…", onBallot: "Nasa balota", swing: "Swing",
@@ -175,7 +175,7 @@ const MAC: Record<string, Table> = {
   },
   haw: {
     new: "Hiʻohiʻona hou", openDots: "Wehe…", save: "Mālama", saveAs: "Mālama ma ke ʻano…", copyCode: "Kope i ke kāleka kaʻana", pasteCode: "Wehe i ke kāleka kaʻana",
-    badCode: "ʻAʻohe kāleka Electoral Abomination ma ka papa kope.", simulation: "Hoʻohālikelike", resimulate: "Hoʻohālikelike hou",
+    badCode: "ʻAʻohe kāleka elabs ma ka papa kope.", simulation: "Hoʻohālikelike", resimulate: "Hoʻohālikelike hou",
     nightDots: "Pō koho pāloka…", infoboxDots: "Pahu ʻike koho…", night: "Pō koho pāloka", mapLayer: "Papa palapala ʻāina",
     zoomIn: "Hoʻonui", zoomOut: "Hoʻēmi", zoomFit: "Ka palapala holoʻokoʻa", share: "Kaʻana", results: "Hopena",
     editIssues: "Hoʻoponopono i nā kumuhana…", editTickets: "Hoʻoponopono i nā moho…", onBallot: "Ma ka pāloka", swing: "Neʻe",
@@ -319,7 +319,7 @@ const MAC: Record<string, Table> = {
   aave: {
     new: "New scenario", openDots: "Open…", save: "Save", saveAs: "Save as…", copyCode: "Copy share code",
     pasteCode: "Open share code from the clipboard",
-    badCode: "The clipboard ain't holding no Electoral Abomination share code.", simulation: "Simulation",
+    badCode: "The clipboard ain't holding no elabs share code.", simulation: "Simulation",
     resimulate: "Resimulate", nightDots: "Election night…", infoboxDots: "Election infobox…", night: "Election night",
     mapLayer: "Map layer", zoomIn: "Zoom in", zoomOut: "Zoom out", zoomFit: "Fit the map", share: "Share",
     results: "Results", editIssues: "Edit issues and stances…", editTickets: "Edit tickets…", onBallot: "On the ballot",

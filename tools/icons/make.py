@@ -5,7 +5,7 @@
 Android  mobile/android/app/src/main/res: an adaptive icon of square vector layers, which the phone cuts to its own
          shape (background, mark, and the one-colour layer Android 13 tints to the wallpaper), the near-square
          pictures for phones that don't cut, and the splash screens
-Windows  desktop/build/icon.ico: Fluent's style; under 40 pixels its card carries the first letter alone
+Windows  desktop/build/icon.ico: Fluent's style; under 40 pixels the arch and its card are drawn bigger
          desktop/build/aero.ico: Windows 7's, for the window while the Aero theme is on
 Linux    desktop/build/linux/: `breeze` for KDE and other Qt desktops, `adwaita` for GNOME and the rest, each as an
          .svg and as pictures (under 32 pixels the arch alone), and the one-colour `symbolic`

@@ -3,7 +3,7 @@
   "version": "3.8.1-3",
   "private": true,
   "type": "module",
-  "description": "Electoral Abomination as an Android app: a Capacitor wrapper around the static site, with its data and fonts bundled for offline use.",
+  "description": "elabs as an Android app: a Capacitor wrapper around the static site, with its data and fonts bundled for offline use.",
   "scripts": {
     "web": "node build-web.mjs",
     "app": "node build-web.mjs && node build-app.mjs dist ../src/theme/themes.ts && npx cap sync android",

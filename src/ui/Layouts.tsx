@@ -45,7 +45,7 @@ const usePhone = () =>
 
 const Title = () => (
   <div className="lay-title">
-    <Logo size={36} />
+    <Logo form="arch" size={36} />
     <h1>{t("app.title")}</h1>
   </div>
 );

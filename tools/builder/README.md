@@ -1,6 +1,6 @@
-# Electoral Abomination Builder
+# elabs Builder
 
-A small app that builds and packages the three native versions of Electoral Abomination from this
+A small app that builds and packages the three native versions of elabs from this
 copy of the code, without typing build commands:
 
 | Card | What it makes | Where it lands |
@@ -13,9 +13,9 @@ copy of the code, without typing build commands:
 
 Double-click the launcher for your system in this folder:
 
-- **macOS:** `Build Electoral Abomination.command` (the first time, right-click → Open).
-- **Windows:** `Build Electoral Abomination.bat`.
-- **Linux:** `build-electoral-abomination.sh` (or run it from a terminal).
+- **macOS:** `Build elabs.command` (the first time, right-click → Open).
+- **Windows:** `Build elabs.bat`.
+- **Linux:** `build-elabs.sh` (or run it from a terminal).
 
 Or from the repository root: `node tools/builder/server.mjs` (`npm run builder`). It needs Node.js 22
 or newer and nothing else to start. It opens a page in your browser; keep the small window it runs

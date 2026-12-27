@@ -52,7 +52,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
   return (
     <div className="mm-show">
       <header className="mm-show-bar">
-        <Logo size={48} />
+        <Logo form="arch" size={48} />
         <div className="mm-show-titles">
           <h1>{t("menu.title")}</h1>
         </div>
@@ -95,7 +95,7 @@ export function AirMenu<C extends string>({ choices, sel, choose, go, nameOf, de
   return (
     <div className="mm-air">
       <header className="mm-air-bar">
-        <Logo size={56} />
+        <Logo form="arch" size={56} />
         <div className="mm-air-titles">
           <h1>{t("menu.title")}</h1>
           <p className="mm-lead">{t("menu.choose")}</p>
@@ -155,7 +155,7 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
   return (
     <div className="mm-cr">
       <header className="mm-cr-head">
-        <Logo size={92} />
+        <Logo form="arch" size={92} />
         <h1 aria-label={t("menu.title")}>{words.map((w, i) => <span key={i}>{w}</span>)}</h1>
         <div className="mm-cr-sub">
           <p className="mm-lead">{t("menu.choose")}</p>
@@ -238,7 +238,7 @@ export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf
             <h2>{nameOf(sel)}</h2>
           </div>
           <button type="button" className="mm-ch-seal" onClick={() => go(sel)}>
-            <Logo size={132} theme="charter" />
+            <Logo form="square" size={132} theme="charter" />
             <span>{t("menu.start")}</span>
           </button>
         </section>
@@ -256,7 +256,7 @@ export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, 
   return (
     <div className="mm-cl">
       <header className="mm-cl-head">
-        <Logo size={84} />
+        <Logo form="arch" size={84} />
         <div>
           <h1>{t("menu.title")}</h1>
           <p className="mm-lead">{t("menu.choose")}</p>
@@ -299,8 +299,8 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
   return (
     <div className="mm-wk">
       <aside className="mm-wk-side">
-        <Logo size={118} />
-        <b className="mm-wk-name">{t("menu.title")}</b>
+        <Logo form="square" size={118} />
+        <b className="mm-wk-name sr-only">{t("menu.title")}</b>
         <h3>{t("ms.maps")}</h3>
         <ul>{choices.map((c) => <li key={c}><button type="button" className="mm-link" onClick={() => go(c)}>{nameOf(c)}</button></li>)}</ul>
         <div className="mm-wk-links">{links}</div>
@@ -364,7 +364,7 @@ export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf,
   return (
     <div className="mm-cb">
       <header className="mm-cb-head">
-        <Logo size={24} />
+        <Logo form="arch" size={24} />
         <h1>{t("menu.title")}</h1>
         {prefs}
       </header>

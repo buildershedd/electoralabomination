@@ -3,6 +3,9 @@
 // not fetch() the map files from file://. The " EAApp/" user agent is what
 // the page looks for to load the bundled fonts instead of Google Fonts.
 const { app, BrowserWindow, shell, ipcMain } = require("electron");
+// The app was called Electoral Abomination. Its settings stay where they have always been, so an update
+// keeps the theme, the saved elections and the window as they were.
+app.setPath("userData", require("node:path").join(app.getPath("appData"), "Electoral Abomination"));
 // first of all: on KDE this may start the app over, before there is a window, so that KDE can blur behind it
 const graphics = require("./graphics.cjs");
 const kdeBlur = graphics.kdeBlur();
@@ -258,7 +261,7 @@ async function open() {
     // small enough for a quarter of a small screen: under Wayland a tiled window is never made smaller than this
     minWidth: 480,
     minHeight: 320,
-    title: "Electoral Abomination",
+    title: "elabs",
     icon: windowIcon(),
     frame: false,
     backgroundColor: seeThrough ? "#00000000" : OPAQUE,
@@ -297,7 +300,7 @@ async function open() {
     return { action: "deny" };
   });
   // closing the window (or the app) before the page is in is no error
-  await win.loadURL(`http://127.0.0.1:${started.port}/`).catch((e) => console.error(`Electoral Abomination: the page didn't load (${e.code ?? e.message}).`));
+  await win.loadURL(`http://127.0.0.1:${started.port}/`).catch((e) => console.error(`elabs: the page didn't load (${e.code ?? e.message}).`));
 }
 
 graphics.watch(() => server?.close());

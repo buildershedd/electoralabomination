@@ -3,7 +3,7 @@
 // app offers to update. The website never checks. The native Mac app does the same in Swift
 // (mac/ElectoralAbomination/Sources/ElectoralAbomination/Updater.swift), with the same rules.
 //
-// Release files are named electoral-abomination-<version>-<platform>.<ext> (see docs/dev/apps.md):
+// Release files are named elabs-<version>-<platform>.<ext> (see docs/dev/apps.md):
 //   Windows   -win-x64.zip          macOS (Electron)  -mac-x64.zip / -mac-arm64.zip
 //   Linux     -linux-x86_64.AppImage                  Android           -debug.apk (or any .apk)
 //   Mac (native) -mac-native.zip (or .dmg)

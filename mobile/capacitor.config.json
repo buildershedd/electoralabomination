@@ -1,6 +1,6 @@
 {
   "appId": "app.electoralabomination",
-  "appName": "Electoral Abomination",
+  "appName": "elabs",
   "webDir": "www",
   "android": {
     "appendUserAgent": "EAApp/1.1",

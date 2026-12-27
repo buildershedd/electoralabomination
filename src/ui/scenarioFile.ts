@@ -48,7 +48,7 @@ export async function saveScenarioFile(): Promise<FileResult> {
         /* fall back to Documents or the share sheet */
       }
     }
-    const folder = "Electoral Abomination";
+    const folder = "elabs";
     try {
       if (!fs) throw new Error("no filesystem");
       await fs.writeFile({ path: `${folder}/${name}`, data, directory: "DOCUMENTS", recursive: true });

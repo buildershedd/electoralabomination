@@ -262,7 +262,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <header className="mm-head">
             <div className="mm-titles mm-titles-logo">
-              <Logo size={84} />
+              <Logo form="arch" size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
               </div>
@@ -301,7 +301,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <header className="mm-head">
             <div className="mm-titles mm-titles-logo">
-              <Logo size={84} />
+              <Logo form="arch" size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
                 <p className="mm-lead">{t("menu.choose")}</p>
@@ -329,7 +329,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <header className="mm-masthead">
             <div className="mm-ears"><span>{date}</span>{prefs}</div>
-            <h1><Logo size={92} /><span>{t("menu.title")}</span></h1>
+            <h1><Logo form="arch" size={92} /><span>{t("menu.title")}</span></h1>
             <p className="mm-lead">{t("menu.choose")}</p>
           </header>
           <div className="mm-front">
@@ -358,7 +358,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-window">
           <aside className="mm-side">
-            <div className="mm-side-title"><Logo size={34} />{t("menu.title")}</div>
+            <div className="mm-side-title"><Logo form="arch" size={34} />{t("menu.title")}</div>
             <nav className="mm-nav" aria-label={t("menu.choose")}>
               {CHOICES.map((c) => (
                 <button key={c} type="button" data-picked={sel === c} className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
@@ -394,8 +394,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-s16">
           <aside className="mm-s16-side">
-            <Logo size={72} />
-            <h1>{t("menu.title")}</h1>
+            <Logo form="square" size={72} />
+            <h1 className="sr-only">{t("menu.title")}</h1>
             <h2>{t("ms.maps")}</h2>
             <ul className="mm-s16-recent">
               {CHOICES.map((c) => (
@@ -477,7 +477,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-365">
           <header className="mm-365-bar">
-            <Logo size={20} />
+            <Logo form="arch" size={20} />
             <span>{t("menu.title")}</span>
             <span className="mm-365-barprefs">{prefs}</span>
           </header>
@@ -588,7 +588,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-kde">
           <header className="mm-kde-tool">
-            <Logo size={26} />
+            <Logo form="arch" size={26} />
             <b>{t("menu.title")}</b>
             <label className="mm-kde-search">
               <span aria-hidden="true">⌕</span>
@@ -652,7 +652,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-headerbar">
-            <Logo size={24} />
+            <Logo form="arch" size={24} />
             <b>{t("menu.title")}</b>
             {prefs}
           </header>
@@ -681,7 +681,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-appbar">
-            <Logo size={38} />
+            <Logo form="arch" size={38} />
             <h1>{t("menu.title")}</h1>
             {prefs}
           </header>
@@ -706,7 +706,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <>
           <header className="mm-actionbar">
-            <Logo size={34} />
+            <Logo form="arch" size={34} />
             <h1>{t("menu.title")}</h1>
             {prefs}
           </header>
@@ -728,7 +728,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     case "terminal":
       return shell(
         <>
-          <Logo size={108} className="mm-boot-logo" />
+          <Logo form="arch" size={108} className="mm-boot-logo" />
           <pre className="mm-boot" aria-hidden="true">{`${t("menu.title").toUpperCase()}\n${"=".repeat(Math.min(60, t("menu.title").length))}`}</pre>
           <p className="mm-lead">{t("menu.choose")}</p>
           <ol className="mm-textmenu" role="listbox" aria-label={t("menu.choose")}>
@@ -805,7 +805,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       return shell(
         <div className="mm-gs">
           <header className="mm-gs-head">
-            <h1><Logo size={24} />{t("menu.title")}</h1>
+            <h1><Logo form="arch" size={24} />{t("menu.title")}</h1>
             {prefs}
           </header>
           <div className="mm-gs-body">
@@ -837,7 +837,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <header className="mm-head">
             <div className="mm-titles mm-titles-logo">
-              <Logo size={84} />
+              <Logo form="arch" size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
                 <p className="mm-lead">{t("menu.choose")}</p>
@@ -867,7 +867,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         <>
           <header className="mm-head">
             <div className="mm-titles mm-titles-logo">
-              <Logo size={84} />
+              <Logo form="arch" size={84} />
               <div>
                 <h1>{t("menu.title")}</h1>
                 <p className="mm-lead">{t("menu.choose")}</p>

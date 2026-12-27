@@ -1,6 +1,6 @@
 # The .elabstyle theme file
 
-An `.elabstyle` file is a theme for Electoral Abomination, packaged so it can be moved between
+An `.elabstyle` file is a theme for elabs, packaged so it can be moved between
 computers, shared, and loaded into the site or the desktop app. It is a UTF-8 JSON file.
 
 - **Load one:** pick *Load theme file…* at the bottom of the Theme menu (on Aero, the menu is on

@@ -5,7 +5,7 @@
 ## The repository
 
 The repository is a Grok App Builder project (a TanStack Start / Vite app with a small server)
-that hosts the Electoral Abomination app. The app itself is plain React and TypeScript under
+that hosts the elabs app. The app itself is plain React and TypeScript under
 `src/`, with its engine free of the DOM.
 
 ```

@@ -681,7 +681,7 @@ function NightView() {
                 {t("nb.customize")}
               </button>
               {rendered && (
-                <a className="nb-save" href={rendered.url} download={`electoral-abomination-night.${rendered.ext}`}>
+                <a className="nb-save" href={rendered.url} download={`elabs-night.${rendered.ext}`}>
                   {t("nb.saveVideo")}
                 </a>
               )}

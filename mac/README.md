@@ -1,4 +1,4 @@
-# Electoral Abomination for macOS
+# elabs for macOS
 
 A native SwiftUI app (macOS 15 or later, universal: Apple silicon and Intel). It is not a web view
 and not Electron: every window, control and the map are drawn by SwiftUI and Core Graphics. The
@@ -49,8 +49,8 @@ This needs a Mac with Xcode (the owner's Mac mini works; a Linux box can't link 
    `src/engine`, `src/state`, `src/i18n` or `mac/core`, run `prepare.sh` again: the app runs that code.
 3. **Build on the Mac:** copy `mac/ElectoralAbomination/` (with its `Resources/`) to the Mac, then in
    Terminal `cd` into it and run `./build.sh`. It builds Apple silicon and Intel separately, joins
-   them with `lipo` and signs ad hoc. Output: `build/Electoral Abomination.app` (universal, macOS 15+).
-4. **Hand it over:** `cd build && ditto -c -k --keepParent "Electoral Abomination.app" "Electoral Abomination.zip"`.
+   them with `lipo` and signs ad hoc. Output: `build/elabs.app` (universal, macOS 15+).
+4. **Hand it over:** `cd build && ditto -c -k --keepParent "elabs.app" "elabs.zip"`.
    On another Mac the first launch is right-click → Open (it isn't notarised).
 
 Notes: Package.swift is tools-version 6.0 in Swift 5 language mode (needed for `.macOS(.v15)`).
@@ -59,4 +59,4 @@ and `.build/<arch>/release/` on others; build.sh asks `--show-bin-path`, so eith
 Liquid Glass code is behind `#available(macOS 26, *)` (Glass.swift), so the macOS 15 build still runs.
 On the Mac mini the project was last built from `~/src/ea-mac` (a copy, not a git checkout).
 
-Or, on the Mac, double-click `tools/builder/Build Electoral Abomination.command`: the graphical builder checks Xcode and runs prepare.sh, build.sh and the zip for you.
+Or, on the Mac, double-click `tools/builder/Build elabs.command`: the graphical builder checks Xcode and runs prepare.sh, build.sh and the zip for you.

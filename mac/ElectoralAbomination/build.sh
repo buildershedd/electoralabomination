@@ -1,10 +1,10 @@
 #!/bin/bash
-# Builds "Electoral Abomination.app" (universal: Apple silicon and Intel, macOS 15+) into build/.
+# Builds "elabs.app" (universal: Apple silicon and Intel, macOS 15+) into build/.
 # Needs the Xcode command line tools. The engine (Resources/core.js), map data (Resources/data)
 # and party symbols (Resources/logos) come from mac/prepare.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
-NAME="Electoral Abomination"
+NAME="elabs"
 APP="build/$NAME.app"
 BINS=()
 for arch in arm64 x86_64; do

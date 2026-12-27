@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Electoral Abomination (GTK)
+Name=elabs (GTK)
 Comment=Elections under different rules
 Exec=electoral-abomination-gtk
 Icon=electoral-abomination

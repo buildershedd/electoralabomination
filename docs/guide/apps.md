@@ -2,7 +2,7 @@
 
 [Documentation home](../README.md)
 
-Besides the website there are four ways to run Electoral Abomination. All of them work offline.
+Besides the website there are four ways to run elabs. All of them work offline.
 
 | App | Platform | What it is |
 |---|---|---|
@@ -14,8 +14,8 @@ Besides the website there are four ways to run Electoral Abomination. All of the
 ## Building them: the builder
 
 `tools/builder/` is a small app that builds the native versions without typing commands. Double-click
-the launcher for your system (`Build Electoral Abomination.command` on macOS, `.bat` on Windows,
-`build-electoral-abomination.sh` on Linux), or run `npm run builder`. It opens a page with one card
+the launcher for your system (`Build elabs.command` on macOS, `.bat` on Windows,
+`build-elabs.sh` on Linux), or run `npm run builder`. It opens a page with one card
 per app, lists what each build needs (ticked when present, with how to fix it when not), and runs the
 build with a log.
 
@@ -32,4 +32,4 @@ Details for developers: [The native apps](../dev/apps.md), and the READMEs in `m
 The apps (Windows, macOS, Linux, Android and the native Mac app) check for a new release each time they
 open. If there is one for your system, you're asked whether to update now or stay on your version. Updating
 downloads it, installs it and reopens the app; on Android, the system installer asks you to confirm (and the
-first time, to allow Electoral Abomination to install apps).
+first time, to allow elabs to install apps).

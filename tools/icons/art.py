@@ -1,15 +1,15 @@
-"""The app's mark, the arch over the word, drawn once for each platform's own style of icon.
+"""The app's mark, the arch over its "e", drawn once for each platform's own style of icon.
 
-Every function returns an SVG. The word is the one in the Mac's icon file (AppIcon.icon), so all of them share it.
+Every function returns an SVG. The "e" is the one in the Mac's icon file (AppIcon.icon), so all of them share it.
 """
 import math, os, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-WORD_SVG = os.path.join(ROOT, "mac", "ElectoralAbomination", "Resources", "AppIcon.icon", "Assets", "elab.svg")
+WORD_SVG = os.path.join(ROOT, "mac", "ElectoralAbomination", "Resources", "AppIcon.icon", "Assets", "e.svg")
 
 # ── the mark's geometry ──
 def _pieces():
-    """the word's outlines: [(command, [(x, y)…])…] for each closed piece"""
+    """the letter's outlines: [(command, [(x, y)…])…] for each closed piece"""
     d = re.search(r' d="([^"]+)"', open(WORD_SVG).read())[1]
     out = []
     for sub in d.split("Z"):
@@ -41,22 +41,16 @@ def _box(pieces):
 
 PIECES = _pieces()
 WORD_BOX = _box(PIECES)
-# the first letter alone, for the smallest sizes
-E_PIECES = [p for p in PIECES if _box([p])[2] < WORD_BOX[0] + (WORD_BOX[2] - WORD_BOX[0]) * 0.27]
-E_BOX = _box(E_PIECES)
 
 def _n(v):
     return f"{v:.3f}".rstrip("0").rstrip(".")
 
 def word(cx, cy, width, pieces=PIECES, box=WORD_BOX):
-    """the word (or its first letter) centred on a point, as path data"""
+    """the letter centred on a point, `width` wide, as path data"""
     s = width / (box[2] - box[0])
     X = lambda x: _n(cx + (x - (box[0] + box[2]) / 2) * s)
     Y = lambda y: _n(cy + (y - (box[1] + box[3]) / 2) * s)
     return "".join("".join(c + " ".join(f"{X(x)} {Y(y)}" for x, y in pts) for c, pts in p) + "Z" for p in pieces)
-
-def letter(cx, cy, width):
-    return word(cx, cy, width, E_PIECES, E_BOX)
 
 WORD_RATIO = (WORD_BOX[3] - WORD_BOX[1]) / (WORD_BOX[2] - WORD_BOX[0])
 K = 0.5522847498
@@ -125,7 +119,7 @@ def grad(id, x1, y1, x2, y2, stops, units="userSpaceOnUse"):
     return f'<linearGradient id="{id}" gradientUnits="{units}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{st}</linearGradient>'
 
 # ── Android: an adaptive icon, two layers of 108 with the mark inside the middle 66 ──
-ANDROID = dict(cx=54, base=57.4, R=24.6, r=11.8, corner=1.5, word=(54, 69.2, 31))
+ANDROID = dict(cx=54, base=57.4, R=24.6, r=11.8, corner=1.5, word=(54, 70, 18))
 A_BG = ("#4a219b", "#1a0440")
 A_ARCH = [(0, "#4d63ff"), (0.5, "#b23ee0"), (1, "#ff3b30")]
 SPLASH = "#1a0440"
@@ -151,16 +145,16 @@ def android(cut="square"):
 
 # ── Windows: Fluent's way, an object with no tile: folded layers, soft shadows between them ──
 def windows(px):
-    """256 units; at 32 pixels and under the card carries the first letter alone"""
+    """256 units; at 32 pixels and under the arch and its card are drawn bigger"""
     small = px <= 32
     if small:
         cx, base, R, r, c = 128, 160, 124, 56, 12
         card = (44, 124, 168, 124, 28)
-        text = letter(128, 187, 78)
+        text = word(128, 186, 80)
     else:
         cx, base, R, r, c = 128, 152, 124, 62, 12
         card = (30, 138, 196, 104, 24)
-        text = word(128, 190, 146)
+        text = word(128, 191, 72)
     x, y, w, h, rad = card
     # the arch as three folds: blue, violet and red, each lying on the next
     ring = arch(cx, base, R, r, c)
@@ -194,11 +188,11 @@ def aero(px):
     if small:
         cx, base, R, r, c = 128, 160, 122, 54, 10
         x, y, w, h, rad = 44, 122, 168, 122, 26
-        text = letter(128, 185, 78)
+        text = word(128, 184, 80)
     else:
         cx, base, R, r, c = 128, 150, 120, 58, 10
         x, y, w, h, rad = 30, 134, 196, 100, 22
-        text = word(128, 185, 146)
+        text = word(128, 185, 70)
     ring = arch(cx, base, R, r, c)
     q = r / R
     at = lambda t: round(q + (1 - q) * t, 4)
@@ -237,7 +231,7 @@ def breeze(px=48):
     small = px <= 24
     cx, base, R, r = (24, 32.5, 17, 7) if small else (24, 26.5, 15, 7)
     ar = arch(cx, base, R, r, 0)
-    wd = "" if small else word(24, 33.6, 21)
+    wd = "" if small else word(24, 34, 11)
     def seg(a0, a1):
         P = lambda a, q: f"{_n(cx - math.cos(math.radians(a)) * q)} {_n(base - math.sin(math.radians(a)) * q)}"
         return f"M{P(a0, R)}A{R} {R} 0 0 1 {P(a1, R)}L{P(a1, r)}A{r} {r} 0 0 0 {P(a0, r)}Z"
@@ -257,7 +251,7 @@ def adwaita(px=128):
     small = px <= 24
     cx, base, R, r = (64, 84, 44, 18) if small else (64, 65, 40, 18.5)
     ar = arch(cx, base, R, r, 3)
-    wd = "" if small else word(64, 86.5, 60)
+    wd = "" if small else word(64, 88, 30)
     lip = lambda d, fill, n: f'<path d="{sweep(d, 0, n)}" fill="{fill}" fill-rule="evenodd"/>'
     defs = (grad("face", 0, 8, 0, 112, [(0, "#613583"), (1, "#4f2a6e")])
             + grad("a", cx - R, 0, cx + R, 0, [(0, "#3584e4"), (0.5, "#a347ba"), (1, "#e01b24")])
@@ -272,4 +266,4 @@ def adwaita(px=128):
 
 def symbolic():
     """16 units, one colour: what GNOME draws in its panel and lists (and Android 13's tinted icons do the same)"""
-    return svg(16, f'<path d="{arch(8, 9, 7, 3, 0.6)}" fill="#2e3436"/><path d="{word(8, 12.7, 12)}" fill="#2e3436" fill-rule="evenodd"/>')
+    return svg(16, f'<path d="{arch(8, 9, 7, 3, 0.6)}" fill="#2e3436"/><path d="{word(8, 12.4, 5.6)}" fill="#2e3436" fill-rule="evenodd"/>')

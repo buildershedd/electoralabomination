@@ -1,4 +1,4 @@
-# Electoral Abomination for the desktop
+# elabs for the desktop
 
 The same offline site as the Android app (`mobile/www`), in its own window.
 Intel Macs on macOS 15 or newer, and 64-bit Linux.

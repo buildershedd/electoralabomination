@@ -63,7 +63,7 @@ test("elabs: pictures that aren't images are dropped on opening", async () => {
 });
 
 test("elabs: file names end in .elabs", () => {
-  assert.match(elabsName(new Date(2026, 11, 3, 22, 51)), /^Electoral Abomination 2026-12-03 2251\.elabs$/);
+  assert.match(elabsName(new Date(2026, 11, 3, 22, 51)), /^elabs 2026-12-03 2251\.elabs$/);
 });
 
 test("elabs: a file with no map edits clears a previous edited map", async () => {

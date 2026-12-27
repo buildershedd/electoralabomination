@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Electoral Abomination Builder: a small local app (it opens in your browser) that checks what each
+// elabs Builder: a small local app (it opens in your browser) that checks what each
 // build needs, builds and packages the native macOS app, the Android APK and the desktop app
 // (Electron: Windows, macOS, Linux), shows the log as it goes, and opens the folder it made.
 // No dependencies beyond Node. Start it with a launcher in this folder, or `node tools/builder/server.mjs`.
@@ -122,7 +122,7 @@ function steps(target, opts) {
     { label: "Install the app's packages", cmd: npm, args: ["install", "--no-audit", "--no-fund"], cwd: ROOT, skip: () => existsSync(p("node_modules", "esbuild")) },
     { label: "Bundle the engine and copy the map data", cmd: "bash", args: ["mac/prepare.sh"], cwd: ROOT },
     { label: "Build the app (Apple silicon and Intel)", cmd: "bash", args: ["build.sh"], cwd: p("mac", "ElectoralAbomination") },
-    { label: "Zip it for sharing", cmd: "ditto", args: ["-c", "-k", "--keepParent", "Electoral Abomination.app", "Electoral Abomination.zip"], cwd: p("mac", "ElectoralAbomination", "build") },
+    { label: "Zip it for sharing", cmd: "ditto", args: ["-c", "-k", "--keepParent", "elabs.app", "elabs.zip"], cwd: p("mac", "ElectoralAbomination", "build") },
   ];
 }
 
@@ -253,7 +253,7 @@ const port = Number(process.env.PORT ?? 0);
 server.listen(port, "127.0.0.1", () => {
   const addr = server.address();
   const link = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : port}/`;
-  console.log(`Electoral Abomination Builder: ${link}`);
+  console.log(`elabs Builder: ${link}`);
   console.log("Leave this window open while you build; close it when you're done.");
   if (process.env.NO_OPEN !== "1") openFolder(link);
 });

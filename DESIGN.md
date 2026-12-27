@@ -1,5 +1,5 @@
 ---
-name: Electoral Abomination
+name: elabs
 description: The default look, Ballot (light and night), and the rules every theme shares
 colors:
   paper: "#ffffff"
@@ -94,7 +94,7 @@ components:
     height: "15px"
 ---
 
-# Design System: Electoral Abomination
+# Design System: elabs
 
 The app has many themes. The app opens in Election night (`src/themes-night.css`). This file describes the base one, **Ballot**, with its night version, and what every theme
 shares. The rest is written down elsewhere, and wins there:

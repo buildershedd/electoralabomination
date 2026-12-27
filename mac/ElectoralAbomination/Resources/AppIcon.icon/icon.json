@@ -17,11 +17,11 @@
   },
   "groups": [
     {
-      "name": "Word",
+      "name": "Letter",
       "layers": [
         {
-          "name": "elab",
-          "image-name": "elab.svg",
+          "name": "e",
+          "image-name": "e.svg",
           "glass": true
         }
       ],

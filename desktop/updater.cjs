@@ -41,7 +41,7 @@ function target() {
     return img && writable(path.dirname(img)) ? { kind: "appimage", file: img } : null;
   }
   if (process.platform === "darwin") {
-    // …/Electoral Abomination.app/Contents/MacOS/<exe>
+    // …/elabs.app/Contents/MacOS/<exe>
     const bundle = path.resolve(process.execPath, "..", "..", "..");
     return bundle.endsWith(".app") && writable(path.dirname(bundle)) ? { kind: "mac", bundle } : null;
   }

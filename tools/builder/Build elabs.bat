@@ -1,5 +1,5 @@
 @echo off
-rem Windows: double-click to open the Electoral Abomination Builder in your browser.
+rem Windows: double-click to open the elabs Builder in your browser.
 cd /d "%~dp0\..\.."
 where node >nul 2>nul
 if errorlevel 1 (

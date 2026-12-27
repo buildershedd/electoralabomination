@@ -133,7 +133,7 @@ that exact platform, the app asks whether to update; otherwise nothing shows. Th
 
 | App | Its file in the release | How it updates |
 |---|---|---|
-| Windows (Electron) | `electoral-abomination-<v>-win-x64.zip` | unpacks, a batch script copies it over the app's folder after it quits, restarts |
+| Windows (Electron) | `elabs-<v>-win-x64.zip` | unpacks, a batch script copies it over the app's folder after it quits, restarts |
 | macOS (Electron) | `-mac-x64.zip` (or `-mac-arm64.zip` on Apple silicon) | ditto unpacks, a script replaces the `.app`, clears quarantine, reopens |
 | Linux (Electron) | `-linux-x86_64.AppImage` | replaces the running AppImage (`$APPIMAGE`) and starts it |
 | Android | any `.apk` (`-debug.apk` today) | downloads to the app's cache and opens Android's installer (first time: allow installing apps) |

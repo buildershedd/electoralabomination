@@ -1,4 +1,4 @@
-# Electoral Abomination for Android
+# elabs for Android
 
 A [Capacitor](https://capacitorjs.com) app around the static site. Everything ships inside the APK:
 the map, precinct and district data, the historic results, and every theme's fonts, so the app
@@ -37,7 +37,7 @@ The steps one by one:
 Save file / Open file (`.elabs`, `src/state/elabs.ts`, `src/ui/scenarioFile.ts`) use two native
 plugins, `@capacitor/filesystem` and `@capacitor/share`, registered in `web/main.tsx` so the site can
 reach them through `window.Capacitor.Plugins` without importing Capacitor itself. Saving writes to
-`Documents/Electoral Abomination/` (the storage permissions in the manifest are only for Android 9
+`Documents/elabs/` (the storage permissions in the manifest are only for Android 9
 and 10); if that fails, the file goes to the share sheet. Opening uses the system file picker.
 
 `android/` is the Capacitor project (app id `app.electoralabomination`, min SDK 24, target 36).

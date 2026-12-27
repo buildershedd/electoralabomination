@@ -31,7 +31,7 @@ import themesAquaCss from "../themes-aqua.css?url";
 import themesLiquidCss from "../themes-liquid.css?url";
 import themesCarbonCss from "../themes-carbon.css?url";
 
-const APP_NAME = "Electoral Abomination";
+const APP_NAME = "elabs";
 
 export const Route = createRootRoute({
   head: () => ({

@@ -86,6 +86,8 @@ winner, and the single transferable vote. The count is shown round by round in t
 
 ## Stage 6: the name
 
+Done, 27 December 2026. The repository keeps its name.
+
 Last, in one commit, so that nothing is half renamed.
 
 - Changes: the title, all catalogs, the preview image and `site.json`, icons' labels, release names, the documentation.

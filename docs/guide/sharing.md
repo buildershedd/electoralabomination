@@ -21,7 +21,7 @@ election-night setup (look, presenter edits, night number and polling miss), int
 `.elabs` file that opens without a server. **Open file**, or dropping the file on the page, loads it.
 
 - In the browser the file downloads.
-- In the Android app it is saved to `Documents/Electoral Abomination/` (or handed to the share sheet).
+- In the Android app it is saved to `Documents/elabs/` (or handed to the share sheet).
 - The Mac app reads and writes the same format.
 
 The format is described in [File formats](../dev/formats.md).

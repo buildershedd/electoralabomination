@@ -132,8 +132,8 @@ export async function decodeElabs(file: Uint8Array): Promise<Scenario> {
   return { settings, pictures, ...(night ? { night } : {}) };
 }
 
-/** A file name for a scenario saved now: "Electoral Abomination 2026-12-03 2251.elabs". */
+/** A file name for a scenario saved now: "elabs 2026-12-03 2251.elabs". */
 export function elabsName(now = new Date()): string {
   const p = (n: number) => String(n).padStart(2, "0");
-  return `Electoral Abomination ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}${p(now.getMinutes())}${ELABS_EXT}`;
+  return `elabs ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}${p(now.getMinutes())}${ELABS_EXT}`;
 }

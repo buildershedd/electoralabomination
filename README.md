@@ -1,4 +1,4 @@
-# Electoral Abomination (rebuild)
+# elabs (rebuild)
 
 **Documentation:** [docs/](docs/README.md): a user guide for every feature, and how the code works.
 

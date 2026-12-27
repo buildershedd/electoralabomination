@@ -36,7 +36,7 @@ try {
   writeFileSync(join(work, ".nojekyll"), "");
   writeFileSync(
     join(work, "README.md"),
-    "# Electoral Abomination data\n\nMap data for the Electoral Abomination website (district plans, precinct shapes and units, expanded divisions, past county votes), served by GitHub Pages. Published by `tools/publish-data.mjs` in the app repo; don't edit by hand.\n",
+    "# elabs data\n\nMap data for the elabs website (district plans, precinct shapes and units, expanded divisions, past county votes), served by GitHub Pages. Published by `tools/publish-data.mjs` in the app repo; don't edit by hand.\n",
   );
   // commit and push in batches of about 40 MB: one push of the whole set can be refused as too large
   const changed = execFileSync("git", ["status", "--porcelain", "-uall"], { cwd: work, encoding: "utf8" })

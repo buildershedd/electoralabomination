@@ -49,7 +49,7 @@ Four things together set it apart, and design work must protect all of them:
 
 ## Brand Commitments
 
-- The name is Electoral Abomination. The name carries the joke; the interface doesn't.
+- The name is elabs. The name carries the joke; the interface doesn't.
 - Voice: exact, dense, calm, in plain words.
 - The broadcast's networks and presenters are fictional. No real logos, channel names or presenters there.
 - Themes that copy a real system stay true to it, even where general design advice would change them.

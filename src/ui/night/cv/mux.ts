@@ -124,7 +124,7 @@ export function webm(chunks: Chunk[], codec: "V_VP8" | "V_VP9", width: number, h
   const ms = (c: Chunk) => Math.round((c.ts - (chunks[0]?.ts ?? 0)) / 1000);
   const durMs = chunks.length ? ms(chunks[chunks.length - 1]) + Math.round(1000 / 30) : 0;
   const header = el(0x1a45dfa3, el(0x4286, uint(1)), el(0x42f7, uint(1)), el(0x42f2, uint(4)), el(0x42f3, uint(8)), el(0x4282, strb("webm")), el(0x4287, uint(2)), el(0x4285, uint(2)));
-  const info = el(0x1549a966, el(0x2ad7b1, uint(1000000)), el(0x4d80, strb("Electoral Abomination")), el(0x5741, strb("Electoral Abomination")), el(0x4489, f64(durMs)));
+  const info = el(0x1549a966, el(0x2ad7b1, uint(1000000)), el(0x4d80, strb("elabs")), el(0x5741, strb("elabs")), el(0x4489, f64(durMs)));
   const tracks = el(0x1654ae6b, el(0xae, el(0xd7, uint(1)), el(0x73c5, uint(1)), el(0x83, uint(1)), el(0x86, strb(codec)), el(0xe0, el(0xb0, uint(width)), el(0xba, uint(height)))));
   // clusters: a new one at each key frame (or before the 16-bit block time runs out)
   const clusters: Uint8Array[] = [];

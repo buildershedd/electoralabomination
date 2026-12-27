@@ -1658,7 +1658,7 @@ static void fill_header(App *app) {
   else {
     if (gtk_icon_theme_has_icon(gtk_icon_theme_get_for_display(gdk_display_get_default()), "electoral-abomination"))
       gtk_box_append(GTK_BOX(title), gtk_image_new_from_icon_name("electoral-abomination"));
-    gtk_box_append(GTK_BOX(title), label("Electoral Abomination", "heading"));
+    gtk_box_append(GTK_BOX(title), label("elabs", "heading"));
   }
   adw_header_bar_set_title_widget(app->bar, title);
   fill_menu(app);
@@ -2066,7 +2066,7 @@ static void activate(GtkApplication *gapp, App *app) {
   gtk_css_provider_load_from_string(app->provider, app->css->str);
   gtk_style_context_add_provider_for_display(gdk_display_get_default(), GTK_STYLE_PROVIDER(app->provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
   app->window = GTK_WINDOW(adw_application_window_new(gapp));
-  gtk_window_set_title(app->window, "Electoral Abomination");
+  gtk_window_set_title(app->window, "elabs");
   gtk_window_set_default_size(app->window, 1280, 800);
 
   app->bar = ADW_HEADER_BAR(adw_header_bar_new());

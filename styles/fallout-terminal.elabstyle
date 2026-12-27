@@ -1,7 +1,7 @@
 {
   "elabstyle": 1,
   "description": "Green phosphor on a curved glass screen: scanlines, glow and a blinking cursor, on the command-line layout.",
-  "author": "Electoral Abomination",
+  "author": "elabs",
   "version": "1.0",
   "themes": [
     {

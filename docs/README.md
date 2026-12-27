@@ -1,6 +1,6 @@
-# Electoral Abomination documentation
+# elabs documentation
 
-Electoral Abomination is an election simulator for the United States: the House, the Senate and
+elabs is an election simulator for the United States: the House, the Senate and
 the Electoral College, at any house size from one seat per state to 100,000, under five electoral
 systems, with editable parties, real precinct-level maps, a borders editor, and a simulated
 election-night broadcast. It runs in the browser, and as a Mac, Android and desktop app.

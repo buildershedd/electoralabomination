@@ -1810,7 +1810,7 @@ class Window : public QMainWindow {
     search = nullptr;
     const QString now = shown();
     if (now == "start") {
-      title("Electoral Abomination");
+      title("elabs");
       search = new QLineEdit;
       search->setPlaceholderText(tr_("ms.searchShort"));
       search->setAccessibleName(tr_("ms.search"));
@@ -1842,7 +1842,7 @@ class Window : public QMainWindow {
       tool("configure", tr_("wiz.open"), [this] { openPage("setup:0"); });
       tool("preferences-system", tr_("prefs.title"), [this] { openPage("settings"); });
       space();
-      title("Electoral Abomination");
+      title("elabs");
       space();
     }
     auto *menuButton = new QToolButton;
@@ -2055,7 +2055,7 @@ public:
       world_tools(world)->selecting = FALSE;
       changed();
     };
-    setWindowTitle("Electoral Abomination");
+    setWindowTitle("elabs");
     resize(1280, 800);
     view->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     view->setMinimumSize(320, 380);
@@ -2063,7 +2063,7 @@ public:
       open = place;
       changed();
     };
-    bar = addToolBar("Electoral Abomination");
+    bar = addToolBar("elabs");
     bar->setMovable(false);
     bar->toggleViewAction()->setEnabled(false);
     connect(new QShortcut(QKeySequence("Ctrl+R"), this), &QShortcut::activated, this, [this] { act("resimulate"); });
@@ -2140,7 +2140,7 @@ int main(int argc, char **argv) {
   bool chosen = qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME") || qEnvironmentVariableIsSet("QT_STYLE_OVERRIDE") || qgetenv("XDG_CURRENT_DESKTOP").contains("KDE");
   for (int i = 1; i < argc; i++) chosen |= !qstrncmp(argv[i], "-style", 6); // (QApplication takes it away)
   QApplication app(argc, argv);
-  app.setApplicationName("Electoral Abomination");
+  app.setApplicationName("elabs");
   app.setDesktopFileName("com.buildershedd.electoralabomination");
   theme(app, chosen);
   char *lang = engine_system_lang(), *data = engine_find_data();

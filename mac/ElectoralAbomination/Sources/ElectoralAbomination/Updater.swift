@@ -3,7 +3,7 @@ import AppKit
 
 // Updates from GitHub releases, for the native Mac app (the web-based apps use src/state/update.ts,
 // with the same rules). At launch the app asks GitHub for the latest release; if it is newer than
-// this version and has a native Mac file (electoral-abomination-<version>-mac-native.zip, or .dmg),
+// this version and has a native Mac file (elabs-<version>-mac-native.zip, or .dmg),
 // the user is asked whether to update. Updating downloads the file, takes the new app out of the DMG
 // (or zip), and a small shell script puts it in Applications once this app has quit (replacing the copy
 // there), clears the download quarantine and opens it.
@@ -62,12 +62,12 @@ enum Updater {
         return UpdateOffer(version: v, current: currentVersion, url: url, name: a.name, page: page)
     }
 
-    /// Where the new app goes: Applications ("/Applications/Electoral Abomination.app", replacing the copy
+    /// Where the new app goes: Applications ("/Applications/elabs.app", replacing the copy
     /// there), or, when Applications can't be written to, this app's own place if that can be.
     static var replaceable: URL? {
         let fm = FileManager.default
         let bundle = Bundle.main.bundleURL
-        let name = bundle.pathExtension == "app" ? bundle.lastPathComponent : "Electoral Abomination.app"
+        let name = bundle.pathExtension == "app" ? bundle.lastPathComponent : "elabs.app"
         let apps = URL(fileURLWithPath: "/Applications", isDirectory: true)
         let there = apps.appendingPathComponent(name)
         if fm.isWritableFile(atPath: apps.path) && (!fm.fileExists(atPath: there.path) || fm.isWritableFile(atPath: there.path)) { return there }

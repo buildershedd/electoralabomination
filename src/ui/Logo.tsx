@@ -1,10 +1,16 @@
-// The app's logo, redrawn for each theme. The mark is always the same: an arch over the word "elab",
-// blue at its left foot and red at its right. Election Night has it as it is on the app's icon; the
-// others make it the way their world would: a ballot prints it as ovals, a charter presses it into wax,
-// a blueprint draws it to scale. Everything is drawn here (no fonts or pictures to load).
-import { useEffect, useId, useRef, type ReactNode } from "react";
+// The app's logo, redrawn for each theme. The mark is always the same: an arch, blue at its left foot and
+// red at its right. It comes three ways: the icon is the arch over an "e"; the square logo is the arch over
+// "elabs"; the horizontal logo is the arch alone with the name set beside it (by the page, in its own type).
+// Election Night has it as it is on the app's icon; the others make it the way their world would: a ballot
+// prints it as ovals, a charter presses it into wax, a blueprint draws it to scale. Everything is drawn here
+// (no fonts or pictures to load).
+import { createContext, useContext, useEffect, useId, useRef, type ReactNode } from "react";
 import { useTheme } from "../state/prefs.ts";
-import { WORDS, type Word } from "./logoGlyphs.ts";
+import { ICON, WORDS, type Word } from "./logoGlyphs.ts";
+
+export type LogoForm = "icon" | "square" | "arch";
+/** which of the logo's forms is being drawn: what goes under the arch */
+const Form = createContext<LogoForm>("icon");
 
 /** the arch as on the icon: middle 54, 64, radius 44, 18 thick */
 const CX = 54, CY = 64;
@@ -14,10 +20,15 @@ function wedge(a0: number, a1: number, R = 44, r = 26, cy = CY): string {
   const p = (a: number, q: number) => `${(CX - q * Math.cos((a * Math.PI) / 180)).toFixed(2)} ${(cy - q * Math.sin((a * Math.PI) / 180)).toFixed(2)}`;
   return `M${p(a0, R)}A${R} ${R} 0 0 1 ${p(a1, R)}L${p(a1, r)}A${r} ${r} 0 0 0 ${p(a0, r)}z`;
 }
-/** the word, its middle at x, its baseline at y; `sx` squeezes it */
-function word(k: keyof typeof WORDS, y: number, size: number, o: { x?: number; sx?: number; fill?: string; stroke?: string; sw?: number; skew?: number } = {}) {
-  const w: Word = WORDS[k];
-  const s = size / 100, sx = s * (o.sx ?? 1);
+interface Lettering { x?: number; sx?: number; fill?: string; stroke?: string; sw?: number; skew?: number }
+/** the lettering under the arch, its middle at x, its baseline at y; `sx` squeezes it. The icon has a big "e";
+ *  the square logo has "elabs", no wider than the arch is */
+function Letters({ k, y, size, o }: { k: keyof typeof WORDS; y: number; size: number; o: Lettering }) {
+  const icon = useContext(Form) === "icon";
+  const w: Word = (icon ? ICON : WORDS)[k];
+  const squeeze = o.sx ?? 1;
+  const s = icon ? Math.min(size * 1.45, 2500 / w.h) / 100 : Math.min(size / 100, 90 / (w.w * squeeze));
+  const sx = s * squeeze;
   return (
     <path
       d={w.d}
@@ -29,6 +40,7 @@ function word(k: keyof typeof WORDS, y: number, size: number, o: { x?: number; s
     />
   );
 }
+const word = (k: keyof typeof WORDS, y: number, size: number, o: Lettering = {}) => <Letters k={k} y={y} size={size} o={o} />;
 const BLUE = "#2f46ff", VIOLET = "#9a2ad4", RED = "#e10600";
 /** the arch's own colours, left to right */
 const Sweep = ({ id, c = [BLUE, VIOLET, RED] }: { id: string; c?: string[] }) => (
@@ -48,19 +60,27 @@ const LETTERS: Record<string, string[]> = {
   l: ["#", "#", "#", "#", "#", "#", "#"],
   a: ["....", "....", "###.", "...#", ".###", "#..#", ".###"],
   b: ["#...", "#...", "###.", "#..#", "#..#", "#..#", "###."],
+  s: ["....", "....", ".###", "#...", ".##.", "...#", "###."],
 };
-/** "elab" in square dots of `d`, its top left at x, y */
-function dots(x: number, y: number, d: number, fill: string) {
+/** the lettering in square dots, for the pixel themes: a big "e" on the icon, "elabs" on the square logo.
+ *  `x`, `y` and `d` place the old four-letter word, so both sit where it did. */
+function Dots({ x, y, d, fill }: { x: number; y: number; d: number; fill: string }) {
+  const icon = useContext(Form) === "icon";
+  const text = icon ? "e" : "elabs";
+  const cols = [...text].reduce((n, ch) => n + LETTERS[ch][0].length + 1, -1);
+  const u = icon ? d * 1.35 : Math.min(d, 82 / cols);
+  const left = x + 8 * d - (cols * u) / 2, top = y + 4.5 * d - 4.5 * u;
   let path = "", at = 0;
-  for (const ch of "elab") {
+  for (const ch of text) {
     const g = LETTERS[ch];
     g.forEach((row, j) => [...row].forEach((c, i) => {
-      if (c === "#") path += `M${x + (at + i) * d} ${y + j * d}h${d}v${d}h-${d}z`;
+      if (c === "#") path += `M${(left + (at + i) * u).toFixed(2)} ${(top + j * u).toFixed(2)}h${u.toFixed(2)}v${u.toFixed(2)}h-${u.toFixed(2)}z`;
     }));
     at += g[0].length + 1;
   }
   return <path d={path} fill={fill} />;
 }
+const dots = (x: number, y: number, d: number, fill: string) => <Dots x={x} y={y} d={d} fill={fill} />;
 /** the arch on a grid of n × n squares, each in one of the colours; `dither` mixes neighbours the way 16 colours did */
 function pixelArch(n: number, colours: string[], dither: boolean, outline?: string) {
   const d = 108 / n;
@@ -476,17 +496,82 @@ const SKINS: Record<string, Draw> = {
     </>
   ),
 };
+/** the arch alone, without its theme's tile, so it sits beside the name on the page. What would be white on a
+ *  tile takes the page's ink or the theme's colour instead. */
+const sweep = (c?: string[]): Draw => (id) => (
+  <>
+    <defs><Sweep id={`${id}a`} c={c} /></defs>
+    <path fill={url(`${id}a`)} d={arch()} />
+  </>
+);
+const flat = (fill: string): Draw => () => <path fill={fill} d={arch()} />;
+const halves = (left: string, right: string): Draw => () => (
+  <>
+    <path d={wedge(0, 90)} fill={left} />
+    <path d={wedge(90, 180)} fill={right} />
+  </>
+);
+const thirds = (a: string, b: string, c: string, gap = 0): Draw => () => (
+  <>
+    <path d={wedge(0, 60 - gap)} fill={a} />
+    <path d={wedge(60 + gap, 120 - gap)} fill={b} />
+    <path d={wedge(120 + gap, 180)} fill={c} />
+  </>
+);
+const ARCHES: Record<string, Draw> = {
+  night: sweep(),
+  altnet: sweep(),
+  ballot: () => (
+    <>
+      {Array.from({ length: 9 }, (_, i) => {
+        const a = 4 + (i * 172) / 8;
+        const x = 54 - 37 * Math.cos((a * Math.PI) / 180), y = 58 - 35 * Math.sin((a * Math.PI) / 180);
+        return <ellipse key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} rx="8.6" ry="4.8" transform={`rotate(${a.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})`} fill={i < 5 ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" />;
+      })}
+    </>
+  ),
+  v1: halves("#2f6fc4", "#cf2a30"),
+  nyt: halves("#1f6fb2", "#c83c33"),
+  ddhq: flat("#f5c400"),
+  broadsheet: flat("currentColor"),
+  blueprint: () => <path d={arch()} fill="none" stroke="currentColor" strokeWidth="3" />,
+  terminal: () => <>{pixelArch(18, ["#5555ff", "#5555ff", "#ff55ff", "#ff5555", "#ff5555"], false)}</>,
+  charter: flat("#a5201a"),
+  civics: () => (
+    <g fill="none" strokeLinecap="round" strokeWidth="14">
+      <path d="M17 60C17 36 33 26 53 26" stroke="#1c7ed6" />
+      <path d="M57 26C79 26 91 40 91 60" stroke="#e03131" />
+    </g>
+  ),
+  encyclopedia: () => <>{Array.from({ length: 9 }, (_, i) => <path key={i} d={wedge(i * 20, i * 20 + 20)} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />)}</>,
+  material: flat("var(--md-primary, var(--focus, #6750a4))"),
+  marshmallow: halves("currentColor", "#ff4081"),
+  holo: () => <path d={arch(42, 28)} fill="#33b5e5" fillOpacity="0.35" stroke="#33b5e5" strokeWidth="2.6" />,
+  adwaita: thirds("#3584e4", "#9141ac", "#e01b24"),
+  breeze: flat("#1d99f3"),
+  newgen: () => <>{Array.from({ length: 7 }, (_, i) => <path key={i} d={wedge(i * 25.7 + 1.6, i * 25.7 + 24.1)} fill={i === 6 ? "#ff2d2d" : i === 5 ? "#ff5a1f" : "#ff8a00"} />)}</>,
+  metro: flat("#1ba1e2"),
+  redmond: () => <>{pixelArch(32, ["#0000ff", "#0000ff", "#ff00ff", "#ff0000", "#ff0000"], true, "#000000")}</>,
+  fluent: thirds("#2b7de9", "#8a55e0", "#e0344a"),
+  carbon: thirds("#0f62fe", "#a56eff", "#fa4d56", 2),
+  contrast: flat("currentColor"),
+};
+const themed = <T,>(of: Record<string, T>, theme: string): T | undefined => of[theme] ?? of[theme.replace(/-(dark|light)$/, "")];
 /** the drawing for a theme (its light and dark sides share one; a style of the user's own has the icon's) */
-export const logoFor = (theme: string): Draw => SKINS[theme] ?? SKINS[theme.replace(/-(dark|light)$/, "")] ?? base;
+export const logoFor = (theme: string): Draw => themed(SKINS, theme) ?? base;
 
-/** The logo as the theme in use draws it. */
-export function Logo({ size = 40, theme, className }: { size?: number; theme?: string; className?: string }) {
+/** The logo as the theme in use draws it: the icon (the default), the square logo, or the horizontal logo's arch. */
+export function Logo({ size = 40, theme, className, form = "icon" }: { size?: number; theme?: string; className?: string; form?: LogoForm }) {
   const th = useTheme();
   const id = `lg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const t = theme ?? th.id;
+  const draw = form === "arch" ? themed(ARCHES, t) ?? ARCHES.night : logoFor(t);
   return (
-    <svg className={`ea-logo${className ? ` ${className}` : ""}`} viewBox="0 0 108 108" width={size} height={size} aria-hidden="true" focusable="false">
-      {logoFor(theme ?? th.id)(id)}
-    </svg>
+    <Form.Provider value={form}>
+      <svg className={`ea-logo ea-logo-${form}${className ? ` ${className}` : ""}`} viewBox={form === "arch" ? "8 16 92 50" : "0 0 108 108"} width={size} height={size} aria-hidden="true" focusable="false">
+        {draw(id)}
+      </svg>
+    </Form.Provider>
   );
 }
 

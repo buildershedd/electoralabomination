@@ -1,6 +1,6 @@
 """The macOS icon: from the Liquid Glass icon file to the pictures other builds use.
 
-mac/ElectoralAbomination/Resources/AppIcon.icon is the icon itself (an Icon Composer file: the arch, the word and
+mac/ElectoralAbomination/Resources/AppIcon.icon is the icon itself (an Icon Composer file: the arch, the "e" and
 the background, each its own layer; macOS 26 and later draw the glass). Everywhere the .icon can't be used, the icon
 is a picture of it as Apple's own tool draws it. After changing the .icon, on a Mac with Xcode 26 or later:
 

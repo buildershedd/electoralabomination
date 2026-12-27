@@ -1,4 +1,4 @@
-# Electoral Abomination, native Windows
+# elabs, native Windows
 
 No Electron and no browser: a Win32 window over the web app's own engine, which runs in Node beside it
 (`host.js`, one JSON line each way). For 64-bit Windows 7 and later.
@@ -15,11 +15,11 @@ Cross-compiled on Linux (Ubuntu names):
 ```
 sudo apt install g++-mingw-w64-x86-64 nlohmann-json3-dev nodejs zip imagemagick
 (cd ../../mobile && npm install)   # for esbuild, unless the repository's root already has it
-./build.sh                         # build/Electoral_Abomination-<version>-windows-x64.zip
+./build.sh                         # build/elabs-<version>-windows-x64.zip
 ```
 
 The first build downloads Node 13.14.0, the engine's runtime, into `build/tools`. Unzip anywhere and run
-`Electoral Abomination.exe`. Settings are kept in `%APPDATA%\Electoral Abomination`.
+`elabs.exe`. Settings are kept in `%APPDATA%\elabs`.
 
 ## Parts
 

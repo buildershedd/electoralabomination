@@ -344,7 +344,7 @@ export function NeoLayout({ p, small }: { p: Parts; small: boolean }) {
   return (
     <div className={`neo${lighter ? " calm" : ""}`}>
       <header className="neo-head">
-        <div className="lay-title"><Logo size={small ? 34 : 38} /><h1>{t("app.title")}</h1></div>
+        <div className="lay-title"><Logo form="arch" size={small ? 34 : 38} /><h1>{t("app.title")}</h1></div>
         <Chips small={small} />
         <div className="neo-acts">
           <button type="button" className="ib-btn" title={t("view.resimTitle")} onClick={resimulate}><Ico n="resim" />{t("view.resim")}</button>

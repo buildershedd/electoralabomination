@@ -9,7 +9,7 @@
 
 void cmd_help(void) {
   fputs(
-    "Electoral Abomination, terminal edition\n"
+    "elabs, terminal edition\n"
     "\n"
     "  ea                 the Terminal theme, full screen, when stdout is a terminal\n"
     "  ea tui             the same\n"
