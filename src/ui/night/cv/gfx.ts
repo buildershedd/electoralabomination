@@ -20,7 +20,7 @@ const inOut = (u: number) => ((u = clamp(u)), u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u
 const pop = (u: number) => ((u = clamp(u)), 1 + 2.3 * (u - 1) ** 3 + 1.3 * (u - 1) ** 2);
 
 const STAMP: Partial<Record<Moment["kind"], Key>> = {
-  first: "nb.sFirst", mega: "nb.sMega", landslide: "nb.sLandslide", nail: "nb.sNail", flip24: "nb.sFlip", shock: "nb.sShock", third: "nb.sThird", leadflip: "nb.sLead", batch: "nb.sBatch", nomajority: "nb.sHouse", hold: "nb.tooEarly", close: "nb.tooClose", dump: "nb.sVotes", recount: "nb.sRecount",
+  first: "nb.sFirst", mega: "nb.sMega", landslide: "nb.sLandslide", nail: "nb.sNail", flip24: "nb.sFlip", shock: "nb.sShock", third: "nb.sThird", leadflip: "nb.sLead", batch: "nb.sBatch", nomajority: "nb.sHouse", hold: "nb.tooEarly", close: "nb.tooClose", dump: "nb.sVotes", recount: "nb.sRecount", miscall: "nb.projected", retract: "nb.sRetract",
 };
 type Box = [number, number, number, number];
 type G = CanvasRenderingContext2D;

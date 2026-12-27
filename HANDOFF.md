@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: stages 1–4 checked; election night can take a call back
+
+- Checked in the running web app, no errors: Simulate, coalition talks, ballot counts, Preferences, all 24 template
+  elections, every broadcast look to the end of the night. The theme and layout sweep is left for last (owner's word).
+- New: `buildNight({ errors: true })` may call one close state wrongly and pull it back (`engine/night.ts`). Only the
+  web broadcast asks, and only in looks whose hosts talk. Lines in every catalog; test in `night-events.test.ts`.
+
 ## 2026-12-26 — Claude: native apps paused; phone build gets Alternative Network
 
 - The user paused the native apps until the rest is working and done. `native/android` stays as committed.

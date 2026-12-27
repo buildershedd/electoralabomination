@@ -107,3 +107,30 @@ test("every host is sculpted whole, in any gender", () => {
   }
   for (const g of ["rest", "point", "open", "fist", "flat"] as const) sound(sculptHand(CREWS.studio[0], g, 0.004), g);
 });
+
+test("a mistaken call is pulled back, said on air, and changes nothing in the end", () => {
+  let found = 0;
+  for (let seed = 1; seed <= 120; seed++) {
+    const input = { run, settings: pres, entities: sim.nightEntities(pres), homeOf: (id: string) => sim.homeOf(id), seed, miss: 3 };
+    const night = buildNight({ ...input, errors: true });
+    const bad = night.contests.filter((c) => c.wrong);
+    assert.ok(bad.length <= 1);
+    const c = bad[0];
+    if (!c) continue;
+    found++;
+    const { at, off, winner } = c.wrong!;
+    assert.notEqual(winner, c.winner);
+    assert.ok(at >= c.callAfter && off < c.callAt!);
+    const see = (t: number) => nightAt(night, t).contests.find((x) => x.c.id === c.id)!;
+    assert.deepEqual([see(at).status, see(at).c.winner], ["called", winner]);
+    assert.notEqual(see(off).status, "called");
+    assert.deepEqual([see(c.callAt!).status, see(c.callAt!).c.winner], ["called", c.winner]);
+    assert.ok(nightAt(night, at).ev[winner] < night.majority);
+    const plain = buildNight(input);
+    assert.ok(plain.contests.every((k) => !k.wrong));
+    assert.deepEqual(nightAt(night, NIGHT_END).ev, nightAt(plain, NIGHT_END).ev);
+    const said = buildScript(night, name()).moments.filter((m) => m.ids[0] === c.id && (m.kind === "miscall" || m.kind === "retract"));
+    assert.deepEqual(said.map((m) => [m.kind, m.start]), [["miscall", at], ["retract", off]]);
+  }
+  assert.ok(found >= 8 && found <= 45, `${found} nights of 120`);
+});

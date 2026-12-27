@@ -44,7 +44,7 @@ test("the same seed gives the same night; another seed a different one", () => {
   assert.notDeepEqual(strip(a), strip(night(0.8, 43)));
 });
 
-test("projections are never wrong and never taken back", () => {
+test("projections are never wrong and never taken back (unless the broadcast asks for errors)", () => {
   for (const seed of [1, 2, 3, 4, 5, 6]) {
     const n = night(seed / 6, seed);
     for (const c of n.contests) {

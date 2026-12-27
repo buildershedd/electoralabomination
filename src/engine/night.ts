@@ -20,6 +20,9 @@
  * A contest is projected only once its outcome can no longer change (the count
  * is known in advance, so a projection is never wrong): safe states at poll
  * closing, the rest when the lead is bigger than the uncounted vote could undo.
+ * The one exception, for a broadcast that asks for it (`errors`): on some nights
+ * one close state is called early for whoever leads then, and the call is pulled
+ * back before the right one comes. The result is the same either way.
  */
 import { TURNOUT } from "./turnout.ts";
 import type { EntityDef, PartyDef, RunResult, Settings } from "./types.ts";
@@ -118,6 +121,8 @@ export interface Contest {
   winner: number;
   /** when it is projected (minutes), null if never */
   callAt: number | null;
+  /** a projection that was a mistake: on air from `at` until it is pulled back at `off` */
+  wrong?: { at: number; off: number; winner: number; alloc: number[] };
   /** times the leader changed (after a tenth of the vote) */
   flips: number[];
 }
@@ -254,6 +259,8 @@ export interface NightInput {
   miss: number;
   /** under edited borders: the real state a place's people mostly come from (its poll times and region) */
   homeOf?: (id: string) => string;
+  /** a close state may be called wrongly and pulled back (see the top of this file) */
+  errors?: boolean;
 }
 
 /** how uneven the count is: batches, the mirage's size and the noise on the way (not the result) */
@@ -262,7 +269,7 @@ const LUMP = 0.35;
 /** when the first polls close (0: some had closed before the night began) */
 export const firstOf = (n: Night) => Math.max(0, n.contests.reduce((a, c) => Math.min(a, c.close), NIGHT_END));
 
-export function buildNight({ run, settings, entities, seed, miss, homeOf }: NightInput): Night {
+export function buildNight({ run, settings, entities, seed, miss, homeOf, errors }: NightInput): Night {
   const P = run.parties.length;
   const signed = clamp(miss, -20, 20);
   // ranked ballots and the like: the count shows first choices, and a race is called for whoever wins on the rest too
@@ -408,6 +415,30 @@ export function buildNight({ run, settings, entities, seed, miss, homeOf }: Nigh
       }
     }
   }
+  if (errors) miscall();
+  /** At most one a night, in a state decided by under three points: whoever is clearly ahead part way through,
+   *  and will lose, is projected, and taken back well before the real call. Never enough to hand them the night. */
+  function miscall() {
+    const r2 = rng(hash(`miscall:${seed}`));
+    // a rare thing: about one night in ten, or one in five when the polls have missed
+    if (r2() >= 0.2) return;
+    const close = contests.filter((c) => c.major && c.rule === "wta" && c.winner >= 0 && c.callAt !== null && margin(c.final) < 0.03);
+    for (const c of close.sort((a, b) => b.ev - a.ev || a.id.localeCompare(b.id))) {
+      for (let t = Math.max(1, c.callAfter + 4); t < c.callAt! - 40; t++) {
+        const r = reported(c, t);
+        if (r < 0.2 || r > 0.85) continue;
+        const s = sharesAt(c, r);
+        const { winner: w, margin: m } = decide(s, settings, views);
+        if (w < 0 || w === c.winner || m < 0.012) continue;
+        const off = t + 14 + Math.floor(r2() * 16);
+        const alloc = outcome(c, s, P, settings, views);
+        const had = contests.reduce((a, k) => a + (k !== c && k.callAt !== null && k.callAt < off ? (k.alloc[w] ?? 0) : 0), 0);
+        if (had + alloc[w] >= majority) break;
+        c.wrong = { at: t, off, winner: w, alloc };
+        return;
+      }
+    }
+  }
   return { seed, miss: signed, natMiss: natErr, parties: run.parties, contests, total, majority, finalEV, winner, winAt, winBy, pair: [A, B], local: !!closeAt && !hasUS(regionOf(settings)) };
 }
 
@@ -446,8 +477,10 @@ export function nightAt(n: Night, t: number): NightNow {
     const r = reported(c, t);
     const shares = r > 0 ? sharesAt(c, r) : c.base.map(() => 0);
     const votes = r * c.turnout;
-    const called = c.callAt !== null && t >= c.callAt;
-    if (called) c.alloc.forEach((v, j) => (ev[j] += v));
+    // while a mistaken projection stands, the contest reads as that call everywhere it is drawn
+    const shown = c.wrong && t >= c.wrong.at && t < c.wrong.off ? { ...c, winner: c.wrong.winner, alloc: c.wrong.alloc, callAt: c.wrong.at } : c;
+    const called = shown.callAt !== null && t >= shown.callAt;
+    if (called) shown.alloc.forEach((v, j) => (ev[j] += v));
     if (c.major) {
       shares.forEach((v, j) => (popular[j] += v * votes));
       counted += votes;
@@ -455,7 +488,7 @@ export function nightAt(n: Night, t: number): NightNow {
     }
     const m = r > 0 ? margin(shares) : 0;
     const status: Status = called ? "called" : t < c.close ? "open" : r >= 0.25 && m < 0.03 ? "close" : "early";
-    return { c, r, shares, votes, lead: r > 0 ? leader(shares) : -1, margin: m, status };
+    return { c: shown, r, shares, votes, lead: r > 0 ? leader(shares) : -1, margin: m, status };
   });
   return { t, contests, ev, popular, counted, share: expected ? counted / expected : 0, won: n.winAt !== null && t >= n.winAt };
 }

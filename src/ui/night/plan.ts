@@ -58,8 +58,8 @@ export interface Plan {
   winColor: string | null;
 }
 
-export const POSE: Partial<Record<Moment["kind"], Pose>> = { shock: "shock", nail: "sweat", leadflip: "spin", win: "cheer", nomajority: "faint", mega: "point", landslide: "point", flip24: "point", third: "point", batch: "tap", first: "point", safe: "tap", dump: "point", close: "sweat", recount: "sweat", rival: "spin", hold: "idle", mile: "tap" };
-export const BIG = new Set<Moment["kind"]>(["mega", "landslide", "shock", "win", "nomajority", "third"]);
+export const POSE: Partial<Record<Moment["kind"], Pose>> = { shock: "shock", nail: "sweat", leadflip: "spin", win: "cheer", nomajority: "faint", mega: "point", landslide: "point", flip24: "point", third: "point", batch: "tap", first: "point", safe: "tap", dump: "point", close: "sweat", recount: "sweat", rival: "spin", hold: "idle", mile: "tap", miscall: "point", retract: "sweat" };
+export const BIG = new Set<Moment["kind"]>(["mega", "landslide", "shock", "win", "nomajority", "third", "retract"]);
 
 export function planAt(sc: Scene, minute: number, playing = true): Plan {
   const { night, script, placeName } = sc;

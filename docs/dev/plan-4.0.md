@@ -46,8 +46,9 @@ winner, and the single transferable vote. The count is shown round by round in t
   channel's). Neon Stream is as it was, by the owner's choice. The old flat studio stays for devices without WebGL 2 or too slow for it.
 - New on air: calls held back, batches of votes, another network's early call, milestones, recounts, late-night
   lines, what the trailing side needs, answers from the other hosts, and more small talk, in every language.
-- Still open: results are never corrected (a projection is never wrong), Central and Neon keep their own
-  small talk, and the flat studio could be deleted if every device we care about runs the 3D one.
+- On some nights (about one in thirteen, one in six when the polls miss) one close state is called early for the
+  wrong side, then pulled back. Central Broadcast never admits one, and Neon Stream has none.
+- Still open: Central and Neon keep their own small talk, and the flat studio could be deleted if every device we care about runs the 3D one.
 
 ## Stage 4: more countries (done on the work branch, less India)
 

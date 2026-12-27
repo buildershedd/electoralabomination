@@ -11,7 +11,7 @@ import { useTheme, usePrefs } from "../../state/prefs.ts";
 import { chineseNumerals, fmt, isLatin, lang, num, pct, romanInt, romanNumerals, shownName, t, zhClock, type Key } from "../../i18n/core.ts";
 import { regionOf } from "../../data/regions.ts";
 import { RunCtx, sim } from "../context.ts";
-import { buildScript, events, type Namer } from "../nightScript.ts";
+import { buildScript, events, type Namer, talks } from "../nightScript.ts";
 import { unlockAudio } from "../../tts/synth.ts";
 import { onVoices } from "../../tts/device.ts";
 import { neuralProgress, neuralState, onNeural } from "../../tts/neural.ts";
@@ -245,7 +245,7 @@ function NightView() {
   const run = heldRun.current.run;
   const pics = usePictures();
   const eff = useMemo(() => withTickets(settings), [settings]);
-  const night = useMemo(() => buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss }), [run, eff, u.seed, u.miss]);
+  const night = useMemo(() => buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss, errors: talks(u.look) }), [run, eff, u.seed, u.miss, u.look]);
   const names = useNames(settings, run.parties);
   const placeName = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e]));

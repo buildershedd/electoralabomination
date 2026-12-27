@@ -27,7 +27,7 @@ export interface Card {
   more?: number;
 }
 /** a reaction on air: what happened, who reacts, and what they say */
-export type MomentKind = "countdown" | "first" | "safe" | "batch" | "mega" | "landslide" | "nail" | "flip24" | "shock" | "third" | "leadflip" | "win" | "nomajority" | "hold" | "close" | "dump" | "rival" | "mile" | "recount";
+export type MomentKind = "countdown" | "first" | "safe" | "batch" | "mega" | "landslide" | "nail" | "flip24" | "shock" | "third" | "leadflip" | "win" | "nomajority" | "hold" | "close" | "dump" | "rival" | "mile" | "recount" | "miscall" | "retract";
 export interface Moment {
   start: number;
   end: number;
@@ -92,11 +92,11 @@ const OFTEN = ["nd.closeSoon", "nd.closeSoonMore", "nd.closeWatch", "nd.closeSaf
 const REPLIES = [["safe", 3], ["batch", 2], ["mega", 3], ["landslide", 2], ["nail", 3], ["flip24", 3], ["shock", 4], ["third", 2], ["leadflip", 3], ["win", 3], ["hold", 3], ["rival", 2], ["dump", 2]] as const;
 const ANSWERED = new Map<string, number>(REPLIES.map(([k]) => [k, k === "safe" ? 0.3 : k === "win" || k === "shock" ? 1 : 0.7]));
 /** the state announcer talks to nobody, and the streamers have their own way of answering */
-const talks = (look: string | undefined) => look !== "central" && look !== "neon";
+export const talks = (look: string | undefined) => look !== "central" && look !== "neon";
 export const VARIANTS: Record<string, number> = Object.fromEntries([
   ...ONCE.map((k) => [k, 4]),
   ...OFTEN.map((k) => [k, 7]),
-  ["nr.hold", 4], ["nr.close", 3], ["nr.dump", 4], ["nr.rival", 3], ["nr.rivalYes", 2], ["nr.rivalNo", 2], ["nr.mile", 3], ["nr.recount", 2],
+  ["nr.hold", 4], ["nr.close", 3], ["nr.dump", 4], ["nr.rival", 3], ["nr.rivalYes", 2], ["nr.rivalNo", 2], ["nr.mile", 3], ["nr.recount", 2], ["nr.retract", 2],
   ["nd.needs", 3], ["nd.whyq", 2], ["nd.whya", 3], ["nd.mail", 2], ["nd.late", 4],
   ...REPLIES.map(([k, n]) => [`nr.re.${k}`, n]),
 ]);
@@ -258,7 +258,8 @@ export function buildScript(night: Night, name: Namer): Script {
     for (let t = 60; t <= NIGHT_END; t++) {
       const now = nightAt(night, t);
       const open = now.contests.filter((x) => x.status !== "called").reduce((a, x) => a + x.c.ev, 0);
-      if (now.ev.every((v) => v + open < night.majority)) {
+      const standing = night.contests.some((c) => c.wrong && t >= c.wrong.at && t < c.wrong.off);
+      if (!standing && now.ev.every((v) => v + open < night.majority)) {
         noMajorityAt = t;
         break;
       }
@@ -467,6 +468,13 @@ function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], des
     const x = at(c, t);
     return { x, vars: { state: name.place(c), who: x.lead >= 0 ? name.who(x.lead) : "", p: name.pct(x.r), d: name.pts(x.margin), ev: c.ev } };
   };
+  // our own mistake, at the minutes the count has it: the call, then taking it back
+  for (const c of majors) {
+    if (!c.wrong) continue;
+    const vars = { state: name.place(c), who: name.who(c.wrong.winner) };
+    put("miscall", c.wrong.at, c, 0, "nr.miscall", c.wrong.winner, vars);
+    put("retract", c.wrong.off, c, 0, "nr.retract", -1, vars);
+  }
   // another network calls a state first; most of the time it's right. Ours comes later, and says so
   let rivals = 0;
   for (const c of majors.filter((k) => k.ev >= 6 && k.callAt !== null && k.callAt - k.callAfter >= 35 && k.callAt < NIGHT_END - 20).sort((x, y) => margin(x) - margin(y) || y.ev - x.ev)) {
@@ -475,7 +483,7 @@ function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], des
     const start = free(Math.round(c.callAt! - 10 - r() * Math.min(45, c.callAt! - c.callAfter - 22)), 6);
     if (start === null || start >= c.callAt! - 4) continue;
     const { x, vars } = facts(c, start);
-    if (x.lead < 0 || x.margin < 0.008 || x.r < 0.25) continue;
+    if (x.status === "called" || x.lead < 0 || x.margin < 0.008 || x.r < 0.25) continue;
     put("rival", start, c, 2, "nr.rival", x.lead, vars);
     rivals++;
     const ours = out.find((m) => m.line && m.kind !== "rival" && m.kind !== "leadflip" && m.ids[0] === c.id && m.start >= c.callAt!);
@@ -487,7 +495,8 @@ function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], des
   // polls closed and no projection: the biggest state in doubt of each closing
   for (const T of CLOSINGS) {
     const c = majors.filter((k) => k.callAfter === T && k.ev >= 6 && (k.callAt === null || k.callAt > T + 20)).sort((x, y) => y.ev - x.ev)[0];
-    if (c) put("hold", free(T + 1, 18), c, 1, "nr.hold", -1, { state: name.place(c), ev: c.ev });
+    const start = c && free(T + 1, 18);
+    if (c && start !== null && at(c, start!).status !== "called") put("hold", start, c, 1, "nr.hold", -1, { state: name.place(c), ev: c.ev });
   }
   // the states still in doubt: big batches, and from too early to too close
   const doubt = majors.filter((c) => c.ev >= 6 && margin(c) < 0.07).sort((x, y) => y.ev - x.ev);
@@ -503,7 +512,7 @@ function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], des
     const start = free(t, 6);
     if (start === null || start >= (c.callAt ?? NIGHT_END) - 3) continue;
     const { x, vars } = facts(c, start);
-    if (x.lead < 0 || x.margin < 0.001) continue;
+    if (x.status === "called" || x.lead < 0 || x.margin < 0.001) continue;
     put("dump", start, c, 1, "nr.dump", x.lead, vars);
     last = start;
   }
@@ -515,7 +524,7 @@ function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], des
       const start = free(t, 10);
       if (start !== null && start < (c.callAt ?? NIGHT_END) - 4) {
         const f = facts(c, start);
-        if (f.x.margin <= 0.02 && put("close", start, c, 1, "nr.close", -1, f.vars)) close++;
+        if (f.x.status !== "called" && f.x.margin <= 0.02 && put("close", start, c, 1, "nr.close", -1, f.vars)) close++;
       }
       break;
     }
@@ -526,7 +535,8 @@ function happenings(night: Night, cards: Card[], name: Namer, out: Moment[], des
       let t = 0;
       while (t <= NIGHT_END && nightAt(night, t).ev[j] < x) t++;
       const now = t <= NIGHT_END ? nightAt(night, t).ev[j] : 0;
-      if (now >= x && now < night.majority - 8 && now < x + 60) put("mile", free(t + 1, 14), null, 0, "nr.mile", j, { who: name.who(j), x, m: night.majority });
+      const start = free(t + 1, 14);
+      if (now >= x && now < night.majority - 8 && now < x + 60 && start !== null && nightAt(night, start).ev[j] >= x) put("mile", start, null, 0, "nr.mile", j, { who: name.who(j), x, m: night.majority });
     }
   // half a point or less at the end
   const recount = majors.filter((c) => margin(c) < 0.005 && c.ev >= 3).sort((x, y) => y.ev - x.ev)[0];

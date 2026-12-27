@@ -1756,6 +1756,10 @@ export const en = {
   "lay.ballot": "Ballot",
   "lay.command": "Command",
   // election night: holds, rivals, batches, answers and more small talk
+  "nr.miscall": "We can now project {state} for {who}.",
+  "nr.retract": "We are pulling back our call for {who} in {state}. It is still too close.",
+  "nr.retract.2": "We got {state} wrong. Take {who} off the board.",
+  "nb.sRetract": "Call withdrawn",
   "nr.hold": "Polls are closed in {state}, and it's too early to call.",
   "nr.hold.2": "{state} is closed. No projection yet. Nobody go anywhere.",
   "nr.hold.3": "No call in {state}. That's {ev} electoral votes, just sitting there.",
