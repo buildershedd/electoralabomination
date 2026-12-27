@@ -63,9 +63,9 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
           <defs>
             <linearGradient id="mmArch" x1="0" x2="1200" gradientUnits="userSpaceOnUse"><stop stopColor={ARCH.blue} /><stop offset="0.48" stopColor={ARCH.violet} /><stop offset="1" stopColor={ARCH.red} /></linearGradient>
           </defs>
-          <path d="M0 600a600 600 0 0 1 1200 0h-104a496 496 0 0 0-992 0z" fill="url(#mmArch)" />
+          <path d="M0 600a600 600 0 0 1 1200 0h-56a544 544 0 0 0-1088 0z" fill="url(#mmArch)" />
         </svg>
-        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "#170033" })}</div>
+        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "#0b1433" })}</div>
         <div className="mm-show-cap">
           <h2>{nameOf(sel)}</h2>
           <p>{descOf(sel)}</p>
@@ -75,7 +75,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
       <div className="mm-show-wall" role="listbox" aria-label={t("menu.choose")}>
         {choices.map((c) => (
           <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
-            {pic(c, { w: 168, h: 92, ink: sel === c ? "#170033" : "#b48af0", sea: "transparent", land: sel === c ? "rgba(23,0,51,0.12)" : "rgba(180,138,240,0.2)" })}
+            {pic(c, { w: 168, h: 92, ink: sel === c ? "#0b1433" : "#b8c6ff", sea: "transparent", land: sel === c ? "rgba(11,20,51,0.12)" : "rgba(184,198,255,0.18)" })}
             <span className="mm-show-name">{nameOf(c)}</span>
           </button>
         ))}

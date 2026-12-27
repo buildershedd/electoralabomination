@@ -255,7 +255,7 @@ export function inkA(th: Theme, a: number): string {
 
 /** seas of their own: where the accent is no colour for water (a pink, a yellow, a green phosphor) */
 const SEAS: Partial<Record<ThemeId, string>> = {
-  night: "#1c0a3d", civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
+  night: "#0c1a58", civics: "#cfe6f5", nyt: "#eaf1f5", newgen: "#130900", blueprint: "#0a2f5e", contrast: "#0b1626", v1: "#e2e8ee",
   marshmallow: "#dde4f8", "marshmallow-dark": "#282d42", broadsheet: "#dcdcd3", encyclopedia: "#d3e6f3",
 };
 /** 3.6: the sea on the flat and globe maps, tinted from the theme (its page with a little of its accent). */

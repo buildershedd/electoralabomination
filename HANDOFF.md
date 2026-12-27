@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: Election Night back in its earlier navy, on the new layout
+
+- The owner asked for a hybrid: the current layout, with the earlier look's navy colours, arch backdrop, flat keys, call strap and gradient Start (values from before `f7bf61b`). Web only.
+
 ## 2026-12-26 — Claude: the Qt window follows the Qt theme, and its ribbon shows again
 
 - Under any theme but Breeze the widgets are now the theme's own (no Breeze sheet or forced Fusion).
