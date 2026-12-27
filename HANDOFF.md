@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Grok: elabs 400.0
+
+- Release [elabs 400.0](https://github.com/buildershedd/electoralabomination/releases/tag/400.0). Tag `400.0` is the Electron 400.0.0 commit. Electron's package version is 400.0.0 because the builder refuses 400.0; the tag and the other packages stay 400.0.
+- Attached: `elabs-400.0.0-linux-x86_64.AppImage`, `elabs-400.0.0-win-x64.zip`, `elabs-400.0.0-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.0-x86_64-native.AppImage`, `elabs-400.0-windows-x64-native.zip`, `elabs-400.0-debug.apk` (versionName 400.0, versionCode 37). No native Android APK.
+- The native Mac disk image was not on this machine, so it is not on the release.
+- Link preview is the intro lockup (`public/og.jpg`, 1200×630). The X feed banner was left as it was.
+- Tests: 305 passed before the Electron version commit.
+
 ## 2026-12-27 — Claude: V4's "What's new"
 
 - `rel.*` in all 22 catalogs is V4's, the line reads "elabs Version 4 (400.0)", and `RELEASE_VERSION` is 400.0. The "4" is
