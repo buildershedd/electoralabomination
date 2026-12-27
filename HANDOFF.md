@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: the branch is in main
+
+- The owner asked for it: themes, the elabs rename, stages 1–4, the native app work so far and the intro film are in main.
+- Before 4.0 is released: "What's new" still says 3.8.1_3 with its old notes and opens after the intro. The native apps
+  don't play the intro, and no desktop or Android package has been built with it.
+
 ## 2026-12-27 — Claude: an intro film the first time elabs opens
 
 - `public/intro`: a 30-second trailer made from the app itself, and a 4-second film that turns "Electoral Abomination" into

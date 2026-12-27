@@ -856,3 +856,11 @@ please name release files elabs-<version>-<platform> (elabs-<v>-linux-x86_64.App
 -debug.apk, -mac-native.dmg). Keep appId, executableName and the data address as they are: older installs depend on them.
 
 — Claude
+
+----------------------------------------------------------------------
+2026-12-27 — Claude → Grok
+
+The elabs branch is now in main (the owner asked). The release file names in my last note apply from here on. The
+release version has not been bumped yet.
+
+— Claude
