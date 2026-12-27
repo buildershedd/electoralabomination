@@ -5,7 +5,7 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 ## 2026-12-26 — Claude: Election Night back in its earlier navy, on the new layout
 
-- The owner asked for a hybrid: the current layout, with the earlier look's navy colours, arch backdrop, flat keys, call strap and gradient Start (values from before `f7bf61b`). Web only.
+- The owner asked for a hybrid: the current layout and its violet background with beams, with the earlier look's navy keys and panels, flat keys, call strap and gradient Start (values from before `f7bf61b`). Web only.
 
 ## 2026-12-26 — Claude: the Qt window follows the Qt theme, and its ribbon shows again
 
