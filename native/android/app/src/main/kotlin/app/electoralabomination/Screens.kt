@@ -251,6 +251,7 @@ fun SettingsScreen(model: Model, done: () -> Unit) {
             items(model.looks) { l -> Option(model.word(l.label), "", l.id == model.look.id) { model.wear(l) } }
             item { Text(model.word("disp.language"), style = MaterialTheme.typography.titleMedium, modifier = pad.padding(top = 16.dp, bottom = 8.dp)) }
             items(model.langs.objects()) { l -> Option(l.getString("name"), "", l.getString("id") == model.lang) { scope.launch { model.setLang(l.getString("id")) } } }
+            item { OutlinedButton({ scope.launch { model.watchIntro() } }, pad.padding(vertical = 16.dp)) { Text(model.word("intro.watch")) } }
         }
     }
 }

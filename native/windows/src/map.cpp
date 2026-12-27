@@ -542,6 +542,12 @@ void MapView::zoom(float factor) {
   zoom_at(factor, c.right / 2.f, c.bottom / 2.f);
 }
 
+void MapView::renew() {
+  release(map->brush);
+  release(map->rt);
+  InvalidateRect(window, nullptr, FALSE);
+}
+
 // the shapes are asked for only when they change
 void MapView::load(bool borders) {
   if (!borders) {

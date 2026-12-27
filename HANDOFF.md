@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: the intro film in the native apps
+
+- Mac (`IntroView.swift`), Linux GTK and Qt (`src/intro.c`, GStreamer), Windows (`src/intro.cpp`, Media Foundation) and
+  Android (`Intro.kt`) play it as the web does: first start, or rename first after an update; Skip, Esc or Back, sound;
+  captions from `EA.intro()`; "Watch the intro" in Preferences. `native/common/Oswald-Bold.ttf` is the caption face.
+- Seen running: Linux (programs and AppImage) and Windows under Wine only. **The Swift has not been compiled**, the
+  Android APK builds but has not been run, and nobody has listened to the sound in any of them.
+- Under Wine a picture of the film sometimes stays over the map after it closes. Not checked on real Windows.
+
 ## 2026-12-27 — Claude: the branch is in main
 
 - The owner asked for it: themes, the elabs rename, stages 1–4, the native app work so far and the intro film are in main.

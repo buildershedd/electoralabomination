@@ -30,13 +30,23 @@ function send(value) {
   }
 }
 const scenario = path.join(store, "scenario.json");
+const mark = path.join(store, "intro-seen");
+let used = false;
 function call(line) {
   try {
     const [name, ...args] = JSON.parse(line);
     if (name === "init") {
+      // anything kept from before, read before this run keeps anything of its own
+      try { used = fs.readdirSync(store).some((f) => f !== "intro-seen"); } catch (e) { /* none */ }
       EA.initNative(args[0]);
       const saved = read(scenario);
       if (saved) EA.loadScenario(saved);
+      return send([""]);
+    }
+    // the intro film: 0 not due, 1 a first start, 2 the first since an update
+    if (name === "introDue") return send([read(mark) === JSON.parse(EA.intro()).version ? "0" : used ? "2" : "1"]);
+    if (name === "introSeen") {
+      fs.writeFileSync(mark, JSON.parse(EA.intro()).version);
       return send([""]);
     }
     if (name === "save") {

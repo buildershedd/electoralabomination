@@ -1,5 +1,6 @@
 // The Qt 6 front: the GTK front's twin (settings, map and results in the app's layouts, and the other screens from
 // the engine's lists of controls), a thin C++ layer over the same C engine host and map.
+#include "intro.h"
 #include "map.h"
 #include "world.h"
 #include <QtWidgets>
@@ -442,6 +443,74 @@ class NoWheel : public QObject {
 /* ── the window ── */
 static bool web_look = true; // Breeze, or nothing themes Qt: else every widget is left to the theme
 
+/* The intro film over the whole window: the picture (intro.c paints the words on it), with Skip and sound. */
+class IntroView : public QWidget {
+  Intro *film;
+  QTimer timer;
+  QPushButton *play = new QPushButton(this), *sound = new QPushButton(this), *skip = new QPushButton(this);
+
+public:
+  std::function<void()> done;
+  IntroView(Intro *f, QWidget *parent) : QWidget(parent), film(f) {
+    setAttribute(Qt::WA_OpaquePaintEvent);
+    play->setText(QString::fromUtf8(intro_word(film, "play")));
+    skip->setText(QString::fromUtf8(intro_word(film, "skip")));
+    sound->setIcon(QIcon::fromTheme("audio-volume-high", style()->standardIcon(QStyle::SP_MediaVolume)));
+    sound->setToolTip(QString::fromUtf8(intro_word(film, "sound")));
+    sound->setAccessibleName(sound->toolTip());
+    auto *all = new QVBoxLayout(this);
+    auto *keys = new QHBoxLayout;
+    keys->addStretch(1);
+    for (QPushButton *b : { play, sound, skip }) keys->addWidget(b);
+    all->addStretch(1);
+    all->addLayout(keys);
+    play->setVisible(intro_held(film));
+    sound->setVisible(!intro_held(film));
+    connect(play, &QPushButton::clicked, this, [this] {
+      intro_play(film);
+      play->hide();
+      sound->show();
+      skip->setFocus();
+    });
+    connect(sound, &QPushButton::clicked, this, [this] {
+      intro_mute(film, !intro_muted(film));
+      sound->setIcon(QIcon::fromTheme(intro_muted(film) ? "audio-volume-muted" : "audio-volume-high", style()->standardIcon(intro_muted(film) ? QStyle::SP_MediaVolumeMuted : QStyle::SP_MediaVolume)));
+    });
+    connect(skip, &QPushButton::clicked, this, [this] { done(); });
+    connect(&timer, &QTimer::timeout, this, [this] {
+      if (intro_step(film)) update();
+      if (intro_over(film)) done();
+    });
+    timer.start(8);
+  }
+  ~IntroView() override { intro_free(film); }
+  void focusSkip() { skip->setFocus(); }
+
+protected:
+  void paintEvent(QPaintEvent *) override {
+    QPainter p(this);
+    p.fillRect(rect(), QColor(0x0d, 0x00, 0x1f));
+    cairo_surface_t *pic = intro_picture(film);
+    if (!pic) return;
+    cairo_surface_flush(pic);
+    const QImage image(cairo_image_surface_get_data(pic), 1920, 1080, cairo_image_surface_get_stride(pic), QImage::Format_RGB32);
+    const QSize fit = QSize(1920, 1080).scaled(size(), Qt::KeepAspectRatio);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    p.drawImage(QRect(QPoint((width() - fit.width()) / 2, (height() - fit.height()) / 2), fit), image);
+  }
+  bool focusNextPrevChild(bool next) override { // Tab stays on the film's buttons
+    QList<QPushButton *> all;
+    for (QPushButton *b : { play, sound, skip })
+      if (!b->isHidden()) all << b;
+    const int at = all.indexOf(static_cast<QPushButton *>(QApplication::focusWidget()));
+    all[(at + (next ? 1 : all.size() - 1)) % all.size()]->setFocus(Qt::TabFocusReason);
+    return true;
+  }
+  void keyPressEvent(QKeyEvent *e) override {
+    if (e->key() == Qt::Key_Escape) done();
+  }
+};
+
 class Window : public QMainWindow {
   NoWheel noWheel;
   Engine *ea;
@@ -482,6 +551,8 @@ class Window : public QMainWindow {
   QList<Slot> slots_;
   QTimer *tick = new QTimer(this), *redraw = new QTimer(this);
   QLineEdit *entry = new QLineEdit;
+  char *data = engine_find_data(); // the app's resources
+  IntroView *intro = nullptr;
 
   QString tr_(const char *key) const { return take(engine_call(ea, "t", key, NULL)); }
   QString fmt(const char *how, double v, int digits) const { return take(engine_format(ea, how, v, digits)); }
@@ -512,6 +583,7 @@ class Window : public QMainWindow {
     });
   }
   void act(const QByteArray &type, const QString &value = QString()) {
+    if (intro) return; // the film is up
     engine_act(ea, type.constData(), value.isNull() ? nullptr : value.toUtf8().constData());
     changed();
   }
@@ -1764,6 +1836,12 @@ class Window : public QMainWindow {
       connect(d, &QComboBox::activated, this, [this, json, d](int n) { sendString(json, d->itemData(n).toString()); });
       form->addRow(str(it, "label"), d);
     }
+    Json film(ea, "intro", nullptr);
+    if (film.object()) {
+      auto *watch = new QPushButton(QIcon::fromTheme("media-playback-start"), str(film.object(), "watch"));
+      connect(watch, &QPushButton::clicked, this, [this] { startIntro(1, true); });
+      form->addRow(watch);
+    }
     col->addLayout(form);
     mid->addStretch(1);
     mid->addWidget(f);
@@ -1771,6 +1849,31 @@ class Window : public QMainWindow {
     all->addSpacing(12);
     all->addLayout(mid);
     all->addStretch(1);
+  }
+
+  /* ── the intro film ── kind: 1 a first start (and Preferences), 2 the first since an update */
+  void startIntro(int kind, bool asked) {
+    if (intro || !kind) return;
+    const bool still = !style()->styleHint(QStyle::SH_Widget_Animation_Duration, nullptr, this);
+    char *info = engine_call(ea, "intro", NULL);
+    Intro *f = intro_new(data, info, kind == 2, still && !asked);
+    g_free(info);
+    if (!f) return;
+    intro = new IntroView(f, this);
+    intro->done = [this] {
+      engine_intro_seen(ea);
+      intro->hide();
+      intro->deleteLater();
+      intro = nullptr;
+      bar->setEnabled(true);
+      stack->setEnabled(true);
+    };
+    bar->setEnabled(false);
+    stack->setEnabled(false);
+    intro->setGeometry(rect());
+    intro->show();
+    intro->raise();
+    intro->focusSkip();
   }
 
   /* ── the toolbar and its menu ── */
@@ -2042,6 +2145,12 @@ class Window : public QMainWindow {
     }
   }
 
+protected:
+  void resizeEvent(QResizeEvent *e) override {
+    QMainWindow::resizeEvent(e);
+    if (intro) intro->setGeometry(rect());
+  }
+
 public:
   Window(Engine *e) : ea(e), cache(map_cache_new(e)) {
     world = view->world = world_new(e);
@@ -2083,8 +2192,11 @@ public:
       stack->setCurrentWidget(seen == "prefs" ? prefsPage : editor);
     }
     refresh(); // fills and arranges: nothing has been read yet
+    if (wanted.isEmpty() && seen.isEmpty()) QTimer::singleShot(0, this, [this] { startIntro(engine_intro_due(ea), false); });
   }
   ~Window() override {
+    delete intro; // closed while it played: it will play next time
+    g_free(data);
     closeDialog();
     view->set(nullptr);
     map_cache_free(cache);

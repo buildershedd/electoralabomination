@@ -17,4 +17,5 @@ struct MapView {
   // asks the engine for the shapes and colours as they are now; borders: the borders editor's map
   void load(bool borders);
   void zoom(float factor); // about the middle; a factor of 0 fits the whole map again
+  void renew();            // a fresh drawing surface, for when something has been over the whole window
 };

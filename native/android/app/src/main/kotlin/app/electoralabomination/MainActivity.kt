@@ -29,6 +29,17 @@ enum class Page { Start, Results, Ballot, Settings }
 class MainActivity : ComponentActivity() {
     private val model by lazy { Model(this) }
     private var page by mutableStateOf(Page.Start)
+    private var stopped by mutableStateOf(false)
+
+    override fun onStart() {
+        super.onStart()
+        stopped = false
+    }
+
+    override fun onStop() {
+        stopped = true
+        super.onStop()
+    }
 
     override fun onCreate(saved: Bundle?) {
         super.onCreate(saved)
@@ -58,6 +69,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                // last, so it is over everything, and its Back closes it
+                model.intro?.let { Intro(it, model.updated, stopped, model::closeIntro) }
             }
         }
     }

@@ -20,6 +20,7 @@ cp Info.plist "$APP/Contents/Info.plist"
 cp Resources/core.js "$APP/Contents/Resources/"
 cp -R Resources/data "$APP/Contents/Resources/data"
 if [ -d Resources/logos ]; then cp -R Resources/logos "$APP/Contents/Resources/logos"; fi
+cp -R Resources/intro "$APP/Contents/Resources/intro"
 # the icon: Liquid Glass (Resources/AppIcon.icon, an Icon Composer file), which Xcode 26 or later compiles into
 # Assets.car, with an .icns for macOS 15; an older Xcode gets the .icns alone, from the drawn pictures
 xcrun actool Resources/AppIcon.icon --compile "$APP/Contents/Resources" --app-icon AppIcon --platform macosx \

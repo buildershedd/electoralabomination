@@ -5,6 +5,7 @@
 #include <string.h>
 
 struct Engine {
+  gboolean used; /* this app had been run before */
   JSCContext *ctx;
   JSCValue *ea;
   char *data;  /* …/data */
@@ -84,11 +85,37 @@ static void add(Engine *e, JSCValue *to, const char *name, GCallback f, GType re
   g_object_unref(fn);
 }
 
+#define INTRO_MARK "intro-seen"
+int engine_intro_due(Engine *e) {
+  char *mark = g_build_filename(e->store, INTRO_MARK, NULL), *seen = NULL;
+  g_file_get_contents(mark, &seen, NULL, NULL);
+  g_free(mark);
+  JsonNode *info = engine_json(e, "intro", NULL);
+  int due = info && JSON_NODE_HOLDS_OBJECT(info) && g_strcmp0(seen, json_object_get_string_member(json_node_get_object(info), "version")) ? (e->used ? 2 : 1) : 0;
+  if (info) json_node_unref(info);
+  g_free(seen);
+  return due;
+}
+void engine_intro_seen(Engine *e) {
+  JsonNode *info = engine_json(e, "intro", NULL);
+  if (info && JSON_NODE_HOLDS_OBJECT(info)) {
+    char *mark = g_build_filename(e->store, INTRO_MARK, NULL);
+    g_file_set_contents(mark, json_object_get_string_member(json_node_get_object(info), "version"), -1, NULL);
+    g_free(mark);
+  }
+  if (info) json_node_unref(info);
+}
+
 Engine *engine_new(const char *data, const char *lang) {
   Engine *e = g_new0(Engine, 1);
   e->data = g_build_filename(data, "data", NULL);
   e->store = g_build_filename(g_get_user_config_dir(), "electoral-abomination-native", NULL);
   g_mkdir_with_parents(e->store, 0700);
+  /* anything kept from before, read before this run keeps anything of its own */
+  GDir *dir = g_dir_open(e->store, 0, NULL);
+  const char *name;
+  while (dir && (name = g_dir_read_name(dir))) e->used |= strcmp(name, INTRO_MARK) != 0;
+  if (dir) g_dir_close(dir);
   e->ctx = jsc_context_new();
 
   JSCValue *native = jsc_value_new_object(e->ctx, NULL, NULL);

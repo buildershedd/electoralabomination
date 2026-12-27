@@ -60,6 +60,9 @@ struct ContentView: View {
             return true
         } isTargeted: { dropTarget = $0 }
         .overlay { if dropTarget { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, lineWidth: 3).padding(4).allowsHitTesting(false) } }
+        // the intro film, over the whole window
+        .overlay { if let intro = model.intro { IntroView(info: intro, updated: model.introUpdated) { model.closeIntro(shown: $0) }.ignoresSafeArea() } }
+        .toolbarVisibility(model.intro == nil ? .automatic : .hidden, for: .windowToolbar)
     }
 
     /// a US state is open: the detailed (county, district and precinct) map shows it

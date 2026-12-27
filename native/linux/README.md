@@ -14,7 +14,7 @@ No Electron and no browser: the web app's own engine runs in JavaScriptCoreGTK, 
 Ubuntu or Debian (other distributions have the same libraries under their own names):
 
 ```
-sudo apt install build-essential pkg-config libjavascriptcoregtk-6.0-dev libjson-glib-dev libadwaita-1-dev qt6-base-dev libncurses-dev
+sudo apt install build-essential pkg-config libjavascriptcoregtk-6.0-dev libjson-glib-dev libadwaita-1-dev qt6-base-dev libncurses-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
 (cd ../../mobile && npm install)   # for esbuild, unless the repository's root already has it
 ./build-resources.sh               # bundles the engine and links the map data (needs Node)
 make
@@ -89,3 +89,10 @@ system's own, as usual for AppImages. No Flatpak.
   app's too). `src/map.c` is the borders editor's.
 - `src/gtk.c`, `src/qt.cpp`, `src/tty.c` draw. `EA_PAGE=simulate` (or `parties`, `borders`…) opens the GTK or Qt
   front on that screen; `electoral-abomination-tty --page simulate` prints it.
+
+## The intro film
+
+The GTK and Qt programs play it on a first start, or after an update with the rename first (`src/intro.c`,
+GStreamer). Running it needs the plugins for WebM: `gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+gstreamer1.0-pulseaudio`; without them the app simply starts. The AppImage carries its own. The terminal front has
+no film.

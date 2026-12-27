@@ -12,4 +12,8 @@ if [ -z "$front" ]; then
   else case ${XDG_CURRENT_DESKTOP-} in *KDE* | *LXQt*) front=qt ;; *) front=gtk ;; esac
   fi
 fi
+# the bundled GStreamer (the intro film) uses the bundled plugins, and keeps its list of them apart from the system's
+if [ -d "$here/usr/lib/gstreamer-1.0" ]; then
+  export GST_PLUGIN_SYSTEM_PATH_1_0="$here/usr/lib/gstreamer-1.0" GST_REGISTRY_1_0="${XDG_CACHE_HOME:-$HOME/.cache}/elabs-gstreamer.bin" GST_REGISTRY_FORK=no
+fi
 exec "$here/usr/bin/electoral-abomination-$front" "$@"

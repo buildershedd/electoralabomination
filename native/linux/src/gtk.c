@@ -2,6 +2,7 @@
  * time, then a header bar over a ballot sidebar and a page of results. Preferences is a page of its own; the
  * editors are dialogs, except the ones that work on the map, which take the sidebar's place. Everything shown
  * comes from the engine (mac/core); nothing is computed here. */
+#include "intro.h"
 #include "map.h"
 #include "world.h"
 #include <adwaita.h>
@@ -46,6 +47,10 @@ typedef struct {
   JsonNode *results;    /* EA.results() for this refresh */
   World *world;         /* the results map (world.c); `map` is the borders editor's */
   guint choice;         /* the start screen's map */
+  char *data;           /* the app's resources */
+  GtkWidget *over, *cover, *screen_area, *sound_button, *play_button; /* the intro film, over everything */
+  Intro *intro;
+  guint frames;
 } App;
 typedef struct { char *json; GtkWidget *w; } Slot;
 
@@ -1680,6 +1685,91 @@ static void on_pref(AdwComboRow *r, GParamSpec *p, App *app) {
   if (out) json_node_unref(out);
   changed(app);
 }
+/* ── the intro film, over the whole window ── */
+static void end_intro(App *app) {
+  if (!app->intro) return;
+  if (app->frames) g_source_remove(app->frames);
+  app->frames = 0;
+  gtk_overlay_remove_overlay(GTK_OVERLAY(app->over), app->cover);
+  app->cover = NULL;
+  intro_free(app->intro);
+  app->intro = NULL;
+  engine_intro_seen(app->ea);
+}
+static void draw_intro(GtkDrawingArea *area, cairo_t *cr, int w, int h, gpointer p) {
+  App *app = p;
+  cairo_set_source_rgb(cr, 0x0d / 255.0, 0, 0x1f / 255.0);
+  cairo_paint(cr);
+  cairo_surface_t *pic = app->intro ? intro_picture(app->intro) : NULL;
+  if (!pic) return;
+  double k = MIN(w / 1920.0, h / 1080.0);
+  cairo_translate(cr, (w - 1920 * k) / 2, (h - 1080 * k) / 2);
+  cairo_scale(cr, k, k);
+  cairo_set_source_surface(cr, pic, 0, 0);
+  cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_BILINEAR);
+  cairo_paint(cr);
+}
+static gboolean intro_tick(gpointer p) {
+  App *app = p;
+  if (intro_step(app->intro)) gtk_widget_queue_draw(app->screen_area);
+  if (!intro_over(app->intro)) return G_SOURCE_CONTINUE;
+  app->frames = 0;
+  end_intro(app);
+  return G_SOURCE_REMOVE;
+}
+static void on_skip(GtkButton *b, App *app) { end_intro(app); }
+static void on_sound(GtkButton *b, App *app) {
+  intro_mute(app->intro, !intro_muted(app->intro));
+  gtk_button_set_icon_name(b, intro_muted(app->intro) ? "audio-volume-muted-symbolic" : "audio-volume-high-symbolic");
+}
+static void on_play(GtkButton *b, App *app) {
+  intro_play(app->intro);
+  gtk_widget_set_visible(app->play_button, FALSE);
+  gtk_widget_set_visible(app->sound_button, TRUE);
+}
+static gboolean on_intro_key(GtkEventControllerKey *k, guint key, guint code, GdkModifierType mods, App *app) {
+  if (!app->intro) return FALSE;
+  if (key == GDK_KEY_Escape) { end_intro(app); return TRUE; }
+  /* Tab, Enter and Space work the film's own buttons; nothing behind it hears the keyboard */
+  return !(key == GDK_KEY_Tab || key == GDK_KEY_ISO_Left_Tab || key == GDK_KEY_Return || key == GDK_KEY_space);
+}
+/* kind: 1 a first start (and Preferences), 2 the first since an update */
+static void start_intro(App *app, int kind, gboolean asked) {
+  if (app->intro || !kind) return;
+  gboolean motion = TRUE;
+  g_object_get(gtk_settings_get_default(), "gtk-enable-animations", &motion, NULL);
+  char *info = engine_call(app->ea, "intro", NULL);
+  app->intro = intro_new(app->data, info, kind == 2, !motion && !asked);
+  g_free(info);
+  if (!app->intro) return;
+  app->cover = gtk_overlay_new();
+  app->screen_area = gtk_drawing_area_new();
+  gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(app->screen_area), draw_intro, app, NULL);
+  gtk_overlay_set_child(GTK_OVERLAY(app->cover), app->screen_area);
+  GtkWidget *keys = row();
+  gtk_widget_set_halign(keys, GTK_ALIGN_END);
+  gtk_widget_set_valign(keys, GTK_ALIGN_END);
+  gtk_widget_set_margin_end(keys, 16);
+  gtk_widget_set_margin_bottom(keys, 16);
+  app->play_button = gtk_button_new_with_label(intro_word(app->intro, "play"));
+  app->sound_button = gtk_button_new_from_icon_name("audio-volume-high-symbolic");
+  gtk_widget_set_tooltip_text(app->sound_button, intro_word(app->intro, "sound"));
+  spoken(app->sound_button, intro_word(app->intro, "sound"));
+  GtkWidget *skip = gtk_button_new_with_label(intro_word(app->intro, "skip"));
+  g_signal_connect(app->play_button, "clicked", G_CALLBACK(on_play), app);
+  g_signal_connect(app->sound_button, "clicked", G_CALLBACK(on_sound), app);
+  g_signal_connect(skip, "clicked", G_CALLBACK(on_skip), app);
+  GtkWidget *all[] = { app->play_button, app->sound_button, skip };
+  for (int i = 0; i < 3; i++) { gtk_widget_add_css_class(all[i], "osd"); gtk_box_append(GTK_BOX(keys), all[i]); }
+  gtk_widget_set_visible(app->play_button, intro_held(app->intro));
+  gtk_widget_set_visible(app->sound_button, !intro_held(app->intro));
+  gtk_overlay_add_overlay(GTK_OVERLAY(app->cover), keys);
+  gtk_overlay_add_overlay(GTK_OVERLAY(app->over), app->cover);
+  gtk_widget_grab_focus(skip);
+  app->frames = g_timeout_add(8, intro_tick, app);
+}
+static void on_watch(GtkButton *b, App *app) { start_intro(app, 1, TRUE); }
+
 static void fill_prefs(App *app) {
   GtkWidget *page = adw_preferences_page_new();
   AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
@@ -1710,6 +1800,18 @@ static void fill_prefs(App *app) {
   }
   if (root) json_node_unref(root);
   adw_preferences_page_add(ADW_PREFERENCES_PAGE(page), group);
+  AdwPreferencesGroup *film = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
+  JsonNode *info = engine_json(app->ea, "intro", NULL);
+  if (info && JSON_NODE_HOLDS_OBJECT(info)) {
+    GtkWidget *watch = adw_action_row_new();
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(watch), str(json_node_get_object(info), "watch"));
+    adw_action_row_add_suffix(ADW_ACTION_ROW(watch), gtk_image_new_from_icon_name("media-playback-start-symbolic"));
+    gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(watch), TRUE);
+    g_signal_connect(watch, "activated", G_CALLBACK(on_watch), app);
+    adw_preferences_group_add(film, watch);
+  }
+  if (info) json_node_unref(info);
+  adw_preferences_page_add(ADW_PREFERENCES_PAGE(page), film);
   adw_bin_set_child(ADW_BIN(app->prefs_page), page);
 }
 
@@ -2055,8 +2157,8 @@ static const char *STYLE =
   ".dot{min-width:7px;min-height:7px;border-radius:4px;background:alpha(currentColor,0.25);} .dot.on{background:currentColor;}"
   ".log{font-family:monospace;padding:8px;}";
 
-static void on_again_action(GSimpleAction *a, GVariant *v, gpointer app) { act_again(app); }
-static void on_undo_action(GSimpleAction *a, GVariant *v, gpointer app) { act_undo(app); }
+static void on_again_action(GSimpleAction *a, GVariant *v, gpointer app) { if (!((App *)app)->intro) act_again(app); }
+static void on_undo_action(GSimpleAction *a, GVariant *v, gpointer app) { if (!((App *)app)->intro) act_undo(app); }
 
 static GtkWidget *keep(GtkWidget *w) { return g_object_ref_sink(w); }
 
@@ -2084,7 +2186,13 @@ static void activate(GtkApplication *gapp, App *app) {
   adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(view), GTK_WIDGET(app->bar));
   adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(view), app->stack);
   adw_toolbar_view_set_top_bar_style(ADW_TOOLBAR_VIEW(view), ADW_TOOLBAR_RAISED);
-  adw_application_window_set_content(ADW_APPLICATION_WINDOW(app->window), view);
+  app->over = gtk_overlay_new();
+  gtk_overlay_set_child(GTK_OVERLAY(app->over), view);
+  adw_application_window_set_content(ADW_APPLICATION_WINDOW(app->window), app->over);
+  GtkEventController *first = gtk_event_controller_key_new();
+  gtk_event_controller_set_propagation_phase(first, GTK_PHASE_CAPTURE);
+  g_signal_connect(first, "key-pressed", G_CALLBACK(on_intro_key), app);
+  gtk_widget_add_controller(GTK_WIDGET(app->window), first);
   GtkEventController *arrows = gtk_event_controller_key_new();
   g_signal_connect(arrows, "key-pressed", G_CALLBACK(on_window_key), app);
   gtk_widget_add_controller(GTK_WIDGET(app->window), arrows);
@@ -2232,14 +2340,15 @@ static void activate(GtkApplication *gapp, App *app) {
   if (page_env && *page_env) open_page(app, page_env);
   else if (view_env) show_view(app, view_env);
   gtk_window_present(app->window);
+  if (!(page_env && *page_env) && !view_env) start_intro(app, engine_intro_due(app->ea), FALSE);
 }
 
 int main(int argc, char **argv) {
   App app = { 0 };
   char *lang = engine_system_lang(), *data = engine_find_data();
   app.ea = engine_new(data, lang);
+  app.data = data;
   g_free(lang);
-  g_free(data);
   if (!app.ea) return 1;
   app.cache = map_cache_new(app.ea);
   app.world = world_new(app.ea);
@@ -2248,6 +2357,9 @@ int main(int argc, char **argv) {
   int status = g_application_run(G_APPLICATION(gapp), argc, argv);
   g_object_unref(gapp);
   if (app.pending) g_source_remove(app.pending);
+  if (app.frames) g_source_remove(app.frames);
+  intro_free(app.intro); /* closed while it played: it will play next time */
+  g_free(app.data);
   map_free(app.map);
   map_cache_free(app.cache);
   world_free(app.world);

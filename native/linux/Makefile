@@ -4,6 +4,7 @@
 CFLAGS ?= -O2 -g
 CFLAGS += -Wall -Wextra -Wno-unused-parameter
 CORE := javascriptcoregtk-6.0 json-glib-1.0
+FILM := gstreamer-1.0 gstreamer-app-1.0 gstreamer-video-1.0 pangocairo fontconfig
 B := build
 
 all: $(B)/electoral-abomination-tty $(B)/electoral-abomination-gtk $(B)/electoral-abomination-qt
@@ -14,8 +15,8 @@ $(B):
 $(B)/electoral-abomination-tty: src/tty.c src/engine.c src/engine.h | $(B)
 	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) ncursesw) src/tty.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) ncursesw)
 
-$(B)/electoral-abomination-gtk: src/gtk.c src/map.c src/map.h src/world.c src/world.h ../common/geo.h src/engine.c src/engine.h | $(B)
-	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) libadwaita-1) src/gtk.c src/map.c src/world.c src/engine.c -o $@ $(shell pkg-config --libs $(CORE) libadwaita-1) -lm
+$(B)/electoral-abomination-gtk: src/gtk.c src/map.c src/map.h src/world.c src/world.h ../common/geo.h src/engine.c src/engine.h src/intro.c src/intro.h | $(B)
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) libadwaita-1 $(FILM)) src/gtk.c src/map.c src/world.c src/engine.c src/intro.c -o $@ $(shell pkg-config --libs $(CORE) libadwaita-1 $(FILM)) -lm
 
 $(B)/engine.o: src/engine.c src/engine.h | $(B)
 	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE)) -c src/engine.c -o $@
@@ -25,8 +26,11 @@ $(B)/map.o: src/map.c src/map.h src/engine.h | $(B)
 $(B)/world.o: src/world.c src/world.h ../common/geo.h src/engine.h | $(B)
 	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE)) -c src/world.c -o $@
 
-$(B)/electoral-abomination-qt: src/qt.cpp $(B)/engine.o $(B)/map.o $(B)/world.o
-	$(CXX) -std=c++17 -fPIC -DQT_NO_KEYWORDS $(CFLAGS) $(shell pkg-config --cflags $(CORE) Qt6Widgets) src/qt.cpp $(B)/engine.o $(B)/map.o $(B)/world.o -o $@ $(shell pkg-config --libs $(CORE) Qt6Widgets) -lm
+$(B)/intro.o: src/intro.c src/intro.h | $(B)
+	$(CC) $(CFLAGS) $(shell pkg-config --cflags $(CORE) $(FILM)) -c src/intro.c -o $@
+
+$(B)/electoral-abomination-qt: src/qt.cpp src/intro.h $(B)/engine.o $(B)/map.o $(B)/world.o $(B)/intro.o
+	$(CXX) -std=c++17 -fPIC -DQT_NO_KEYWORDS $(CFLAGS) $(shell pkg-config --cflags $(CORE) Qt6Widgets $(FILM)) src/qt.cpp $(B)/engine.o $(B)/map.o $(B)/world.o $(B)/intro.o -o $@ $(shell pkg-config --libs $(CORE) Qt6Widgets $(FILM)) -lm
 
 PREFIX ?= /usr/local
 install: all

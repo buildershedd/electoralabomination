@@ -22,12 +22,14 @@ cp src/app.manifest src/app.rc "$B/obj/"
 (cd "$B/obj" && x86_64-w64-mingw32-windres app.rc app.o)
 x86_64-w64-mingw32-g++ -O2 -std=c++17 -Wall -Wno-unknown-pragmas -I"$B/obj" -municode -mwindows -static \
   -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUNICODE -D_UNICODE \
-  src/main.cpp src/ribbon.cpp src/icons.cpp src/map.cpp src/panel.cpp src/engine.cpp "$B/obj/app.o" -o "$app/elabs.exe" \
-  -ld2d1 -ldwrite -lcomctl32 -luxtheme -lgdi32 -lole32 -luuid -lshell32 -ldwmapi
+  src/main.cpp src/ribbon.cpp src/icons.cpp src/map.cpp src/panel.cpp src/engine.cpp src/intro.cpp "$B/obj/app.o" -o "$app/elabs.exe" \
+  -ld2d1 -ldwrite -lcomctl32 -luxtheme -lgdi32 -lole32 -luuid -lshell32 -ldwmapi -lgdiplus -lmfuuid -lwinmm
 x86_64-w64-mingw32-strip "$app/elabs.exe"
 node "$repo/mac/core/build-core.mjs" "$app/core.js" node13
 cp host.js "$B/tools/node.exe" "$app/"
 for f in geo.json reference.json p h mb g w logos; do cp -R "$repo/public/$f" "$app/data/$f"; done
+mkdir -p "$app/intro"
+cp "$repo/public/intro/trailer.mp4" "$repo/public/intro/rename.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"
 version=$(node -p "require('$repo/package.json').version")
 rm -f "$B"/*.zip
 (cd "$B" && zip -qr9 "elabs-$version-windows-x64.zip" "elabs")

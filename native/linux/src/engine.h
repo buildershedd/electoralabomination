@@ -12,6 +12,10 @@ typedef struct Engine Engine;
 Engine *engine_new(const char *data, const char *lang);
 /* saves the scenario and frees */
 void engine_free(Engine *e);
+/* whether the intro film is due: 0 no, 1 a first start, 2 the first since an update (this app had been used).
+ * engine_intro_seen marks it done. */
+int engine_intro_due(Engine *e);
+void engine_intro_seen(Engine *e);
 /* EA.<name>(string args, ending in NULL), as the text it returned ("" for nothing). Free with g_free. */
 char *engine_call(Engine *e, const char *name, ...) G_GNUC_NULL_TERMINATED;
 /* EA.<name>(value, digits), the engine's number formatting */

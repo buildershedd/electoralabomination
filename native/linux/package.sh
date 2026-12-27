@@ -37,8 +37,15 @@ export LINUXDEPLOY="$tools/linuxdeploy-$arch.AppImage"
   --custom-apprun AppRun
 # the GTK plugin forces X11 and Adwaita on; GTK picks both well enough itself
 sed -i '/^export GDK_BACKEND=/d; /^export GTK_THEME=/d' "$app/apprun-hooks/linuxdeploy-plugin-gtk.sh"
-# nothing here plays video, and GTK's module for it would bring GStreamer along
-rm -rf "$app"/usr/lib/gtk-4.0/4.0.0/media "$app"/usr/lib/libgst*
+# GTK's own video module isn't used
+rm -rf "$app"/usr/lib/gtk-4.0/4.0.0/media
+# the intro film: just the GStreamer parts that play a WebM, and what they need (AppRun points GStreamer at them)
+gst=$(pkg-config --variable=pluginsdir gstreamer-1.0)
+mkdir -p "$app/usr/lib/gstreamer-1.0"
+for p in coreelements typefindfunctions playback app matroska vpx opus audioconvert audioresample videoconvertscale volume autodetect pulseaudio alsa; do
+  if [ -f "$gst/libgst$p.so" ]; then cp "$gst/libgst$p.so" "$app/usr/lib/gstreamer-1.0/"; else echo "note: no GStreamer plugin \"$p\" here"; fi
+done
+"$LINUXDEPLOY" --appdir "$app" --deploy-deps-only "$app/usr/lib/gstreamer-1.0"
 # Qt wants it, the usual list leaves it to the system, and not every desktop has it
 cp -L "$(ldconfig -p | awk '/libOpenGL.so.0 / { print $NF; exit }')" "$app/usr/lib/"
 LDAI_OUTPUT="$PWD/build/elabs-$version-$arch.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage

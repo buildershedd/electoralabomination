@@ -2,6 +2,7 @@
 // Aero on Windows 7, the flat look on 8, 10 and 11. Only the map is drawn here (map.cpp). Everything shown comes
 // from the engine (engine.h); nothing is computed here.
 #include "icons.h"
+#include "intro.h"
 #include "map.h"
 #include "panel.h"
 #include "ribbon.h"
@@ -179,6 +180,7 @@ static void section(Column &col, const json &s) {
   col.y += px(8);
 }
 
+static void play_intro(int kind, bool asked);
 static void item(Column &col, const json &it) {
   std::string kind = str(it, "kind"), label = str(it, "label");
   if (kind == "head") {
@@ -255,6 +257,13 @@ static std::vector<Spec> page_specs(int w) {
   out.push_back(button);
   col.y += std::max(title.h, button.h) + px(12);
   for (auto &it : list(app.pageNow, "items")) item(col, it);
+  if (app.pageId == "settings") {
+    Spec watch;
+    watch.kind = Spec::BUTTON, watch.x = col.x, watch.y = col.y + px(8), watch.w = px(180), watch.h = px(26), watch.text = wide(str(app.ea.get("intro"), "watch"));
+    watch.press = [] { play_intro(1, true); };
+    out.push_back(watch);
+    col.y = watch.y + watch.h + px(8);
+  }
   return out;
 }
 static std::vector<Spec> settings_specs(int w) {
@@ -319,6 +328,7 @@ static bool fluent() { return app.windows >= 11 && app.layout == LAY_RIBBON; }
 static void arrange();
 static void screens_menu(const RECT &at);
 static void command(int id);
+static void play_intro(int kind, bool asked);
 static const json *section_of(const char *id) {
   for (auto &s : app.ballot)
     if (str(s, "id") == id) return &s;
@@ -696,6 +706,17 @@ static bool read_prefs() {
   return true;
 }
 
+static std::wstring folder();
+// kind: 1 a first start (and Preferences), 2 the first since an update
+static void play_intro(int kind, bool asked) {
+  if (!kind) return;
+  BOOL motion = TRUE;
+  SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &motion, 0);
+  intro::start(app.window, folder(), app.ea.get("intro"), kind == 2, !motion && !asked, font_of(FONT_PLAIN), [](bool shown) {
+    if (shown) app.ea.call("introSeen");
+    app.map.renew(); // Direct2D can stop showing what it draws once covered
+  });
+}
 static void refresh() {
   app.pending = false;
   if (read_prefs()) name_things();
@@ -731,6 +752,7 @@ static void refresh() {
   }
   arrange();
   app.map.load(app.painting); // once its window has its size
+  intro::fit();
 }
 
 static void pref(const char *key, const json &value) {
@@ -795,6 +817,7 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
   case WM_REFRESH: refresh(); return 0;
   case WM_SIZE:
     if (app.results.is_object() && w != SIZE_MINIMIZED) arrange();
+    if (w != SIZE_MINIMIZED) intro::fit();
     return 0;
   case WM_GETMINMAXINFO: ((MINMAXINFO *)l)->ptMinTrackSize = { px(900), px(560) }; return 0;
   case WM_COMMAND:
@@ -831,6 +854,9 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
     app.ea.call("pageAct", { json{ { "type", "ui.tick" } }.dump() });
     refresh();
     return 0;
+  case WM_CLOSE: // closed while the film played: it will play next time
+    intro::abandon();
+    break;
   case WM_DESTROY: PostQuitMessage(0); return 0;
   }
   return DefWindowProcW(window, message, w, l);
@@ -957,6 +983,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
 
   refresh();
   ShowWindow(app.window, shown);
+  if (set.empty() && layout.empty() && app.pageId.empty()) play_intro(atoi(app.ea.call("introDue").c_str()), false);
 
   MSG msg;
   while (GetMessageW(&msg, nullptr, 0, 0) > 0) {
@@ -968,6 +995,19 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
       if (under) GetClassNameW(GetParent(under), type, 32);
       if (!wcscmp(type, L"ElectoralPanel")) msg.hwnd = GetParent(under);
       else if (under && GetAncestor(under, GA_ROOT) == app.window) msg.hwnd = under;
+    }
+    if (HWND film = intro::view()) { // nothing behind the film hears the keyboard
+      if (msg.message == WM_KEYDOWN && msg.wParam == VK_ESCAPE) {
+        intro::skip();
+        continue;
+      }
+      if (msg.message >= WM_KEYFIRST && msg.message <= WM_KEYLAST) {
+        if (!IsChild(film, msg.hwnd)) SetFocus(GetDlgItem(film, 103));
+        else if (IsDialogMessageW(film, &msg)) continue;
+      }
+      TranslateMessage(&msg);
+      DispatchMessageW(&msg);
+      continue;
     }
     if (msg.message == WM_KEYDOWN && msg.hwnd == app.entry && command_key(msg.wParam)) continue;
     if (msg.message == WM_KEYDOWN && (GetKeyState(VK_CONTROL) & 0x8000) && (msg.wParam == 'Z' || msg.wParam == 'R')) {

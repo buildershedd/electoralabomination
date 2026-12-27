@@ -14,7 +14,8 @@ The APK is `app/build/outputs/apk/debug/app-debug.apk`. It has its own id (`app.
 so it installs beside the released app.
 
 **There so far:** the start screen's maps, results (headline, seat bar, parties, a map to pinch and tap, closest
-races), the ballot's questions with undo and reset, and Preferences (theme, language). Themes are the web's colours
+races), the ballot's questions with undo and reset, Preferences (theme, language), and the intro film
+(`Intro.kt`; not yet seen running). Themes are the web's colours
 and kind of typeface, from `src/theme/builtin.ts`.
 
 **Not yet:** layouts, parties and tickets, voters and issues, Make your own, coalition talks, Simulate, election

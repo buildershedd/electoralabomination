@@ -18,6 +18,7 @@ import { defaultStance, dimensionsOn, issueWeight, exitPoll, turnoutMul } from "
 import { withTickets, emptyTicket, IDENTITY_OPTIONS, HOME_PRES, HOME_VP, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
 import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
+import { INTRO_LINES, INTRO_SEAM, INTRO_VERSION } from "../../src/state/intro.ts";
 import { LANGS, setLang, setScript as applyScript, lang, textLang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
 import { finding, ideologicalOrder, chamberName } from "../../src/ui/util.ts";
 import { buildNight, nightAt, NIGHT_END, type Night } from "../../src/engine/night.ts";
@@ -1189,6 +1190,8 @@ const EA = {
     loadInitial();
     return J({ geo: loadGeo() });
   },
+  /** the intro film's timing and words, for the native apps' players (each keeps its own "seen" mark) */
+  intro: () => J({ version: INTRO_VERSION, seam: INTRO_SEAM, lines: INTRO_LINES.map(([from, to, key]) => ({ from, to, text: tr(key) })), skip: tr("intro.skip"), watch: tr("intro.watch"), sound: tr("disp.sound"), play: tr("nb.play"), title: tr("app.title"), rtl: !!lang().rtl }),
   prefs: () => J({ ...chosen, rtl: !!lang().rtl }),
   langs: () => J(LANGS.map((l) => ({ id: l.id, name: l.name, rtl: !!l.rtl }))),
   setLang(id: string) {

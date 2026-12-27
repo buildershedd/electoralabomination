@@ -159,6 +159,7 @@ struct PreferencesView: View {
                 Toggle(model.t("disp.romanNum"), isOn: Binding(get: { model.roman }, set: { model.setRoman($0) }))
             }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
+            Button(model.t("intro.watch")) { model.watchIntro() }.disabled(model.intro != nil)
         }
         .formStyle(.grouped)
         .frame(width: 420)

@@ -65,6 +65,10 @@ final class AppModel {
     var updateOffer: UpdateOffer?
     /// what's new in this version is on screen (WhatsNew.swift)
     var whatsNew = false
+    /// the intro film while it is on screen (IntroView.swift)
+    var intro: IntroInfo?
+    /// the app had been used before this run, so the rename plays ahead of the film
+    var introUpdated = false
     /// bumped by the menu command to open the Set up assistant
     var setupRequest = 0
     private var overlayKey = ""
@@ -94,6 +98,9 @@ final class AppModel {
     private var openVersion = -1
 
     init() {
+        // read before this run keeps anything of its own
+        let used = UserDefaults.standard.string(forKey: AppModel.seenKey) != nil || UserDefaults.standard.string(forKey: "lang") != nil
+            || UserDefaults.standard.dictionaryRepresentation().keys.contains { $0.hasPrefix("store.") }
         var saved = UserDefaults.standard.string(forKey: "lang") ?? AppModel.systemLang()
         var pin = UserDefaults.standard.bool(forKey: "pinyin")
         if saved == "py" {
@@ -115,19 +122,48 @@ final class AppModel {
             let langs = eng.decode([LangInfo].self, "langs") ?? []
             let geo = eng.decode(Geometry.self, "geometry")
             let paths = geo.map { MapGeometry($0) }
+            let intro = eng.decode(IntroInfo.self, "intro")
             DispatchQueue.main.async {
                 self.langs = langs
                 self.rtl = langs.first { $0.id == saved }?.rtl ?? false
                 self.geometry = paths
                 self.ready = true
                 self.refresh()
-                // what's new first, the first time this version opens; the update check waits until it is closed
-                if UserDefaults.standard.string(forKey: AppModel.seenKey) != Updater.currentVersion { self.whatsNew = true } else { self.checkForUpdate() }
+                // the intro film first where it hasn't been seen; what's new and the update check wait for it
+                if let intro, UserDefaults.standard.string(forKey: AppModel.introKey) != intro.version {
+                    self.introUpdated = used
+                    self.intro = intro
+                } else { self.afterIntro() }
             }
         }
     }
 
     static let seenKey = "releaseSeen"
+    static let introKey = "introSeen"
+    /// what's new first, the first time this version opens; the update check waits until it is closed
+    private func afterIntro() {
+        if UserDefaults.standard.string(forKey: AppModel.seenKey) != Updater.currentVersion { whatsNew = true } else { checkForUpdate() }
+    }
+    /// Preferences' "Watch the intro"
+    func watchIntro() {
+        let eng = engine
+        eng.queue.async {
+            let intro = eng.decode(IntroInfo.self, "intro")
+            DispatchQueue.main.async {
+                self.introUpdated = false
+                self.intro = intro
+            }
+        }
+    }
+    /// shown: false where it couldn't play, so it is tried again next time
+    func closeIntro(shown: Bool) {
+        guard let version = intro?.version else { return }
+        let first = UserDefaults.standard.string(forKey: AppModel.introKey) != version
+        if shown { UserDefaults.standard.set(version, forKey: AppModel.introKey) }
+        intro = nil
+        // replayed from Preferences, there is nothing waiting behind it
+        if first { afterIntro() }
+    }
     func closeWhatsNew() {
         whatsNew = false
         let first = UserDefaults.standard.string(forKey: AppModel.seenKey) != Updater.currentVersion
