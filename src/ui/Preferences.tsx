@@ -12,6 +12,7 @@ import { setLighter, useLighter } from "./night/Night.tsx";
 import { Ico } from "./Ico.tsx";
 import { ReleaseList } from "./ReleaseNotes.tsx";
 import { RELEASE_VERSION } from "../state/release.ts";
+import { playIntro } from "../state/intro.ts";
 import { Tip } from "./Tip.tsx";
 
 // A page of its own, in place of the map's or the main menu's. It takes an entry in the browser's history, so the
@@ -191,6 +192,7 @@ export function PreferencesPage() {
         <div className="pf-group pf-news">
           <p className="pf-note">{t("rel.version", { version: RELEASE_VERSION })}</p>
           <ReleaseList />
+          <div className="pf-group">{file(t("intro.watch"), playIntro)}</div>
         </div>
       ),
     },

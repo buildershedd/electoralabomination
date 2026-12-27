@@ -4,12 +4,13 @@ import { Logo } from "./Logo.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "../i18n/core.ts";
 import { RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/release.ts";
+import { INTRO_DONE, introPending } from "../state/intro.ts";
 import { useTheme } from "../state/prefs.ts";
 import { wizKind } from "./Wizard.tsx";
 
-/** the notes are open: a newer version's offer waits for them (one dialog at a time) */
+/** the notes are open, or wait for the intro: a newer version's offer waits for them (one dialog at a time) */
 export const NOTES_EVENT = "ea:notes";
-export const notesOpen = () => !!document.getElementById("rel-title");
+export const notesOpen = () => introPending() || !!document.getElementById("rel-title");
 
 /** what this version brought, for the pages that show it again (Preferences, Aero's Help) */
 export function ReleaseList() {
@@ -33,13 +34,19 @@ export function ReleaseNotes() {
   }, [open]);
 
   useEffect(() => {
-    let seen: string | null = null;
-    try {
-      seen = localStorage.getItem(RELEASE_SEEN_KEY);
-    } catch {
-      seen = null;
-    }
-    if (releaseUnseen(seen)) setOpen(true);
+    const look = () => {
+      let seen: string | null = null;
+      try {
+        seen = localStorage.getItem(RELEASE_SEEN_KEY);
+      } catch {
+        seen = null;
+      }
+      if (releaseUnseen(seen)) setOpen(true);
+      else window.dispatchEvent(new Event(NOTES_EVENT));
+    };
+    if (!introPending()) return look();
+    window.addEventListener(INTRO_DONE, look, { once: true });
+    return () => window.removeEventListener(INTRO_DONE, look);
   }, []);
 
   const dismiss = useCallback(() => {

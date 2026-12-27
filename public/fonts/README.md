@@ -15,3 +15,6 @@
 - `IBMPlexSans-{Light,Regular,SemiBold}.woff2`: **IBM Plex Sans** by IBM and Bold Monday, Carbon's face, used by
   the Carbon theme. Licensed SIL Open Font License 1.1 (`IBMPlex-LICENSE.txt`). The Latin-1 files of the npm
   package `@ibm/plex-sans` 2.0.0, unmodified; Cyrillic and Hebrew come from Google Fonts.
+- `Oswald.woff2`, `Oswald-ext.woff2`, `Oswald-cyrillic.woff2`: **Oswald** by Vernon Adams and the Oswald Project
+  Authors, for the words over the intro film. Licensed SIL Open Font License 1.1 (`Oswald-LICENSE.txt`). From the npm
+  package `@fontsource-variable/oswald` 6.0.0, unmodified.

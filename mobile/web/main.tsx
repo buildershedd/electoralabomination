@@ -8,6 +8,7 @@ import { loadNightPrefs } from "../../src/ui/night/Night.tsx";
 import { startThemeFx } from "../../src/theme/fx.ts";
 import { registerPlugin } from "@capacitor/core";
 import { UpdatePrompt } from "../../src/ui/UpdatePrompt.tsx";
+import { Intro } from "../../src/ui/Intro.tsx";
 import { ReleaseNotes } from "../../src/ui/ReleaseNotes.tsx";
 
 // the native plugins the site reaches through window.Capacitor.Plugins (saving .elabs files)
@@ -30,6 +31,7 @@ function Root() {
   return (
     <>
       <App key={lang} />
+      <Intro />
       <ReleaseNotes />
       <UpdatePrompt />
     </>

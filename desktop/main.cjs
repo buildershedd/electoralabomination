@@ -34,6 +34,8 @@ const TYPES = {
   ".woff": "font/woff",
   ".ogg": "audio/ogg",
   ".mp3": "audio/mpeg",
+  ".webm": "video/webm",
+  ".mp4": "video/mp4",
   ".bin": "application/octet-stream",
   ".txt": "text/plain; charset=utf-8",
   ".ico": "image/x-icon",
@@ -99,7 +101,24 @@ function startServer() {
       res.writeHead(404).end();
       return;
     }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" });
+    const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+    // a film is asked for in parts, so that it can start anywhere
+    const part = type.startsWith("video/") && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+    if (part) {
+      const size = fs.statSync(file).size;
+      const start = Number(part[1]);
+      const end = part[2] ? Math.min(Number(part[2]), size - 1) : size - 1;
+      if (start > end) {
+        res.writeHead(416, { "Content-Range": `bytes */${size}` }).end();
+        return;
+      }
+      res.writeHead(206, { "Content-Type": type, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
+      const film = fs.createReadStream(file, { start, end });
+      res.on("close", () => film.destroy());
+      film.pipe(res);
+      return;
+    }
+    res.writeHead(200, { "Content-Type": type });
     fs.createReadStream(file).pipe(res);
   });
   return listen(server, rememberedPort());
@@ -277,6 +296,8 @@ async function open() {
       // checker going over every field
       v8CacheOptions: "bypassHeatCheck",
       spellcheck: false,
+      // the intro starts with its sound the first time the app opens
+      autoplayPolicy: "no-user-gesture-required",
     },
   });
   const tell = () => {
