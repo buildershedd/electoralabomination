@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the start of the native Android app (resources only)
+
+- `native/android/build-resources.sh` writes the engine, the themes (as JSON) and the map data into `build/assets`.
+- No app yet: the Android SDK downloads from `dl.google.com`, which the cloud environment didn't allow. The map data is
+  about 300 MB, so the app can't just carry all of it (the Capacitor build's choice is the thing to copy).
+
 ## 2026-12-26 — Claude: Election Night restored; its old look is now "Alternative Network"
 
 - The navy hybrid is undone: Election night is exactly as before `23a8da2`.
