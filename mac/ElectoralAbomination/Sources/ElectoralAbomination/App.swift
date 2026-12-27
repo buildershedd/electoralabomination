@@ -32,6 +32,18 @@ struct ElectoralAbominationApp: App {
         }
         .defaultSize(width: 1300, height: 860)
 
+        Window(model.t("co.title"), id: "coalition") {
+            PageWindow(root: "coalition").environment(model)
+                .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
+        }
+        .defaultSize(width: 520, height: 760)
+
+        Window(model.t("sim.button"), id: "simulate") {
+            PageWindow(root: "simulate").environment(model)
+                .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
+        }
+        .defaultSize(width: 520, height: 760)
+
         Settings {
             PreferencesView().environment(model)
         }
@@ -84,6 +96,9 @@ struct AppCommands: Commands {
             Button(model.t("wiz.open") + "…") { model.setupRequest += 1 }.keyboardShortcut("u", modifiers: [.command, .shift])
             Button(model.t("mac.resimulate")) { model.resimulate() }.keyboardShortcut("r")
             Button(model.t("foot.reset")) { model.resetAll() }.keyboardShortcut(.delete, modifiers: [.command, .shift])
+            Divider()
+            OpenWindowItem(title: model.t("sim.button"), id: "simulate").keyboardShortcut("m", modifiers: [.command, .shift])
+            OpenWindowItem(title: model.t("co.title"), id: "coalition").disabled(model.state?.settings.chamber != "house")
             Divider()
             OpenWindowItem(title: model.t("mac.nightDots"), id: "night").keyboardShortcut("e", modifiers: [.command, .shift])
             OpenWindowItem(title: model.t("mac.infoboxDots"), id: "infobox").keyboardShortcut("i", modifiers: [.command, .shift])

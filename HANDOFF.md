@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: native apps resumed; Mac coalition talks and Simulate
+
+- `mac/.../PageWindow.swift` draws the shared screens of `mac/core/pages.ts` (coalition talks, Simulate), with menu items
+  under Simulation. The engine side was run in Node and fits the view's fields. **The Swift has not been compiled.**
+- Still missing from the Mac app: the layouts, the 24 template elections, and the scenario move into the main menu.
+  Android lacks most screens (its README); Windows is untested on Windows 7.
+
 ## 2026-12-27 — Claude: theme check
 
 - Every theme now has its own materials in the layouts it borrows (new `src/themes-layouts.css`), and in Preferences
