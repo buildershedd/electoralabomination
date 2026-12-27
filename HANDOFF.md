@@ -12,6 +12,9 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 - Fonts: Aero and View no longer name "Segoe UI Light" ahead of the bundled Selawik; each theme's console has its own
   letters; Liquid Glass uses Inter anywhere but on Apple's systems.
 - Not built: the Android and desktop apps. The infobox keeps Wikipedia's fonts on purpose.
+- Second pass: coalition talks, setup's parties page, Hebrew (the one right-to-left language) and Election Night's fonts
+  in every theme. Fixed: picked parties now look picked, stray logos and two buttons in setup, GNOME's margin and the
+  console's sentences in Hebrew, Terminal's clipped seats table. Setup's other later steps weren't looked at one by one.
 
 ## 2026-12-27 — Claude: the app is now called elabs (stage 6)
 

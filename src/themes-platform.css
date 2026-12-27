@@ -497,7 +497,7 @@
   :root[data-family="adwaita"] .masthead .display > label { order: 2; flex: none; font-size: 0; gap: 0; }
   :root[data-family="adwaita"] .masthead .display select, :root[data-family="adwaita"] .masthead .mm-prefs select { font-size: 14px; max-width: 190px; }
   /* the sidebar runs flush down the window's edge */
-  :root[data-family="adwaita"] .layout { max-width: none; margin: 0; padding: 0 max(16px, 2vw) 48px 0; gap: 18px 24px; }
+  :root[data-family="adwaita"] .layout { max-width: none; margin: 0; padding: 0 0 48px; padding-inline-end: max(16px, 2vw); gap: 18px 24px; }
   :root[data-family="adwaita"] .layout.no-ballot { padding-inline-start: max(16px, 2vw); }
   :root[data-family="adwaita"] .ballot { position: sticky; top: 52px; max-height: calc(100dvh - 52px); min-height: calc(100dvh - 52px); box-sizing: border-box; border-radius: 0; box-shadow: inset -1px 0 var(--adw-sidebar-border); padding: 4px 14px 14px; }
   :root[data-family="adwaita"] .ballot:dir(rtl) { box-shadow: inset 1px 0 var(--adw-sidebar-border); }

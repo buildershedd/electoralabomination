@@ -516,5 +516,41 @@
   & :is(.neo-call, .neo-races button) { border-style: double; }
   &.lay-ribbon .rib-caption { font: inherit; }
   &.lay-ribbon :is(.rib-band, .rib-more) { height: 152px; }
+  /* its letters are wide: room for the seats column */
+  &.lay-ribbon:not(.small) .lay-main { grid-template-columns: minmax(0, 1.2fr) minmax(460px, 1fr); }
+  &.lay-ribbon .tally :is(th, td) { padding: 0 4px !important; white-space: normal; }
+  &.lay-ribbon .tally th :is(img, svg) { display: none; }
   &.lay-ribbon .rib-large, &.lay-ribbon .rib-band .opts:not(.two) > .opt { width: min-content; max-width: none; gap: 2px; font: inherit; line-height: 1.05; }
 }
+
+/* ---- one look for the parts every layout shares ---- */
+
+/* these setup windows have a Cancel or Back button where the picture would go, as their systems do */
+:is(.wk-adwaita, .wk-glass, .wk-dos, .wk-metro, .wk-material, .wk-carbon) .wiz-mark.ea-logo { display: none; }
+/* a button inside a page of setup isn't one of the footer's */
+.wk-carbon .wiz-body .wiz-btn { flex: none; display: inline-flex; align-items: center; min-height: 40px; margin-top: 16px; padding: 0 16px; border: 1px solid var(--cb-act); background: none; color: var(--cb-act); }
+.wk-carbon .wiz-body .wiz-btn:hover:not(:disabled) { background: var(--cb-act); color: #fff; }
+.wk-dos .wiz-body .wiz-btn { margin-top: 24px; padding: 0; border: 0; background: none; color: #fff; }
+.wk-dos .wiz-body .wiz-btn::before { content: "[ "; }
+.wk-dos .wiz-body .wiz-btn::after { content: " ]"; }
+.wk-dos .wiz-body .wiz-btn:is(:hover, :focus-visible) { background: #aaa; color: #000; outline: 0; }
+
+/* a party in the coalition: picked looks picked, and your own party (always in) isn't greyed out */
+:root[data-theme][data-theme][data-theme][data-theme] body .co-chip:disabled { opacity: 1; }
+:root[data-theme][data-theme][data-theme]:is([data-theme^="breeze"], [data-theme="newgen"], [data-theme="contrast"], [data-theme="encyclopedia"], [data-family="fluent"], [data-family="marshmallow"]) body .co-chip[aria-pressed="true"] { border-color: var(--co-bd); background: var(--co-bg); color: var(--co-ink) !important; }
+:root[data-theme^="breeze"] { --co-bd: var(--bz-hl); --co-bg: var(--bz-hl-tint); --co-ink: var(--adw-fg); }
+:root[data-theme="newgen"] { --co-bd: var(--ng-amber); --co-bg: var(--ng-amber); --co-ink: #000; }
+:root[data-theme="contrast"] { --co-bd: #ffe500; --co-bg: #ffe500; --co-ink: #000; }
+:root[data-family="fluent"] { --co-bd: transparent; --co-bg: var(--fl-accent); --co-ink: #fff; }
+:root[data-theme="fluent-dark"], :root[data-family="fluent"][data-mode="dark"] { --co-ink: #000; }
+:root[data-theme="encyclopedia"] { --co-bd: #36c; --co-bg: #eaf3ff; --co-ink: #36c; }
+:root[data-family="marshmallow"] { --co-bd: transparent; --co-bg: rgba(0, 0, 0, 0.26); --co-ink: rgba(0, 0, 0, 0.87); }
+:root[data-family="marshmallow"][data-mode="dark"] { --co-bg: rgba(255, 255, 255, 0.3); --co-ink: #fff; }
+
+:root[data-theme="encyclopedia"] .wiz input:is([type="checkbox"], [type="radio"]):checked { border-color: #36c; background-color: #36c; }
+/* an encyclopedia's sliders and check marks are its blue, not its lines' grey */
+:root[data-theme="encyclopedia"] input[type="range"]::-webkit-slider-thumb { background: #36c; box-shadow: 0 0 0 1.5px #36c; }
+:root[data-theme="encyclopedia"] input[type="range"]::-moz-range-thumb { background: #36c; box-shadow: 0 0 0 1.5px #36c; }
+
+/* a text screen: [ − ] on one line */
+:root[data-theme="terminal"][data-theme] .neg .neg-posts .chip { width: auto; min-width: 0; white-space: pre; flex-wrap: nowrap; }
