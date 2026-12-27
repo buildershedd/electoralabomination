@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: versions are 400.0.0
+
+- Package versions 400.0.0; Electron's user agent and both Android apps say 400.0; `mobile/` versionCode 37. Nothing is
+  built or released (the owner said not to yet). `mac/Info.plist` is untouched.
+- Before a release: the 3.8.1_3 APK is signed with another debug key (SHA-256 e34315…c4e0) than this cloud machine's,
+  so an APK built here would not install over it. Ask the owner for the original key. Tag it `400.0`.
+
 ## 2026-12-27 — Claude: V4's "What's new"
 
 - `rel.*` in all 22 catalogs is V4's, the line reads "elabs Version 4 (400.0)", and `RELEASE_VERSION` is 400.0. The "4" is

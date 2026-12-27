@@ -13,7 +13,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "4.0-dev"
+        versionName = "400.0"
     }
     buildFeatures { compose = true }
     // the engine, themes and map data: build-resources.sh writes them
