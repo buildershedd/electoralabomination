@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: native apps paused; phone build gets Alternative Network
+
+- The user paused the native apps until the rest is working and done. `native/android` stays as committed.
+- Fixed: `mobile/build-web.mjs` left out `themes-altnet.css`. `test-ea/stylesheets.test.ts` now checks the list.
+
 ## 2026-12-26 — Claude: first screens of the native Android app
 
 - `native/android`: start, results with map, ballot and Preferences in Compose; engine in a hidden WebView. See its README.
