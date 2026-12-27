@@ -33,13 +33,13 @@ enum Updater {
 
     static var currentVersion: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0" }
 
-    /// "v3.3.1", "3.2.2_3" → [3, 3, 1, 0], [3, 2, 2, 3]
+    /// "v3.3.1", "3.2.2_3", "411.1" → [3, 3, 1, 0], [3, 2, 2, 3], [411, 1, 0, 0]
     static func parse(_ v: String) -> [Int]? {
         var s = v.trimmingCharacters(in: .whitespaces)
         if s.hasPrefix("v") { s.removeFirst() }
         let parts = s.split(whereSeparator: { $0 == "." || $0 == "_" || $0 == "-" }).map { Int($0.prefix { $0.isNumber }) }
-        guard parts.count >= 2, let a = parts[0], let b = parts[1] else { return nil }
-        return [a, b, parts.count > 2 ? (parts[2] ?? 0) : 0, parts.count > 3 ? (parts[3] ?? 0) : 0]
+        guard let a = parts.first ?? nil else { return nil }
+        return [a, parts.count > 1 ? (parts[1] ?? 0) : 0, parts.count > 2 ? (parts[2] ?? 0) : 0, parts.count > 3 ? (parts[3] ?? 0) : 0]
     }
     static func newer(_ a: String, than b: String) -> Bool {
         guard let x = parse(a), let y = parse(b) else { return false }

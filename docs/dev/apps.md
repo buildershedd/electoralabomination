@@ -127,6 +127,11 @@ setup (`./ea`) and a one-shot printed election (`./ea run`). See `tty/README.md`
 
 ## Updates (Electron, Android, native Mac)
 
+**Version numbers.** After 3.8.1_3 the releases are 400, 401, 410, 411.1 and so on; 400 is called V4. The builds
+themselves need three parts (`400.0.0`, `411.1.0`; Electron refuses `400`). **Tag the first one `400.0`, not
+`400`:** the released 3.8.1_3 apps can't read a tag without a dot, and would never offer it. Android's
+`versionCode` still has to go up every time (36 in 3.8.1_3).
+
 Each app checks GitHub at start (`https://api.github.com/repos/buildershedd/electoralabomination/releases/latest`).
 If the latest release (not a draft or pre-release) has a later version than the app's own and a file for
 that exact platform, the app asks whether to update; otherwise nothing shows. The website never checks.

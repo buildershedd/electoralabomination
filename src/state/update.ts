@@ -40,10 +40,11 @@ interface Release {
   assets: ReleaseAsset[];
 }
 
-/** "v3.3.1", "3.2.2_3" → [3, 3, 1, 0], [3, 2, 2, 3]; null when it isn't a version */
+/** "v3.3.1", "3.2.2_3", "411.1" → [3, 3, 1, 0], [3, 2, 2, 3], [411, 1, 0, 0]; releases after 3.8.1_3 are numbered
+ *  400, 401, 410, 411.1. Null when it isn't a version. */
 export function parseVersion(v: string): number[] | null {
-  const m = /^v?(\d+)\.(\d+)(?:\.(\d+))?(?:[_.-](\d+))?/.exec(v.trim());
-  return m ? [Number(m[1]), Number(m[2]), Number(m[3] ?? 0), Number(m[4] ?? 0)] : null;
+  const m = /^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[_.-](\d+))?/.exec(v.trim());
+  return m ? [Number(m[1]), Number(m[2] ?? 0), Number(m[3] ?? 0), Number(m[4] ?? 0)] : null;
 }
 
 /** true when `a` is a later version than `b` */

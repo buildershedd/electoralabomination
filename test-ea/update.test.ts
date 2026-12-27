@@ -6,6 +6,11 @@ import { RELEASE_VERSION, releaseUnseen } from "../src/state/release.ts";
 test("versions compare by number, with the _N build suffix last", () => {
   assert.deepEqual(parseVersion("v3.3.1"), [3, 3, 1, 0]);
   assert.deepEqual(parseVersion("3.2.2_3"), [3, 2, 2, 3]);
+  // the numbering from V4 on
+  assert.deepEqual(parseVersion("400"), [400, 0, 0, 0]);
+  assert.deepEqual(parseVersion("411.1"), [411, 1, 0, 0]);
+  assert.ok(newer("401", "400.0.0") && newer("411.1", "410") && newer("400.0", "3.8.1_3"));
+  assert.ok(!newer("400", "400.0.0"));
   assert.ok(newer("v3.3.2", "3.3.1"));
   assert.ok(newer("v3.10.0", "3.9.9"));
   assert.ok(newer("v3.2.2_3", "3.2.2"));

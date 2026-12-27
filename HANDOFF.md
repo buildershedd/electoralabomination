@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Claude: new version numbers
+
+- The owner's numbering from now: 400 (called V4), 401, 410, 411.1. The updaters read a bare number now. No version
+  was bumped. See `docs/dev/apps.md`: the first tag has to be `400.0` for 3.8.1_3 to see it.
+
 ## 2026-12-27 — Claude: native builds end in -native
 
 - Windows zip, Linux AppImage and Android APK (`build/outputs/apk/native/`) are named `…-native`. The updater no longer
