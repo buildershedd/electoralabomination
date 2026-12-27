@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: the Windows app run on real Windows 11
+
+- Built inside the owner's Windows 11 VM (w64devkit, under `C:\ea`) and run there. The ribbon, its Tools tab and collapse,
+  and the Fluent glyphs on the ribbon and the toolbar all draw correctly. No code changes.
+- Still unseen: the MDL2 (10) and UI Symbol (8) glyphs, and Windows 7 other than under Wine.
+
 ## 2026-12-26 — Claude: an Office-style ribbon on Windows 11, and toolbar icons on 7 to 11
 
 - The owner: the ribbon didn't look like Fluent's. On Windows 11 the Ribbon layout now draws one (`native/windows/src/ribbon.cpp`;
