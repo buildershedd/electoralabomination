@@ -41,6 +41,7 @@ export const jam: Catalog = {
   "theme.ballot": "Balat",
   "theme.ballotDark": "Balat a nait",
   "theme.night": "Ilekshan nait",
+  "theme.altnet": "Di Ada Netwok",
   "theme.nyt": "Nyuu Yaak",
   "theme.ddhq": "Disijan Meka",
   "theme.broadsheet": "Brodshiit",

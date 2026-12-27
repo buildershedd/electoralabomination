@@ -115,6 +115,7 @@ const ballot = (paper: string, ink: string): Draw => () => {
 
 const SKINS: Record<string, Draw> = {
   night: base,
+  altnet: base,
   ballot: ballot("#ffffff", "#000000"),
   "ballot-dark": ballot("#14181d", "#f2f3f5"),
 

@@ -40,6 +40,7 @@ export const he: Catalog = {
   "theme.ballot": "פתק הצבעה",
   "theme.ballotDark": "פתק הצבעה בלילה",
   "theme.night": "ליל הבחירות",
+  "theme.altnet": "רשת אלטרנטיבית",
   "theme.broadsheet": "עיתון",
   "theme.blueprint": "שרטוט",
   "theme.terminal": "מסוף",

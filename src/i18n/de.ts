@@ -40,6 +40,7 @@ export const de: Catalog = {
   "theme.ballot": "Stimmzettel",
   "theme.ballotDark": "Stimmzettel bei Nacht",
   "theme.night": "Wahlabend",
+  "theme.altnet": "Alternativsender",
   "theme.broadsheet": "Zeitung",
   "theme.blueprint": "Blaupause",
   "theme.terminal": "Terminal",

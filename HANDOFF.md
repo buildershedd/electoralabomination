@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: Election Night restored; its old look is now "Alternative Network"
+
+- The navy hybrid is undone: Election night is exactly as before `23a8da2`.
+- New theme `altnet` (Alternative Network): the Election Night from before `f7bf61b`, with its own stylesheet (`src/themes-altnet.css`), main menu (`AirMenu`), layout, colours and ticker. Web and Electron.
+
 ## 2026-12-26 — Claude: Election Night back in its earlier navy, on the new layout
 
 - The owner asked for a hybrid: the current layout and its violet background with beams, with the earlier look's navy keys and panels, flat keys, call strap and gradient Start (values from before `f7bf61b`). Web only.

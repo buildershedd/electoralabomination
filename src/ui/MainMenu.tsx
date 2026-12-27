@@ -26,7 +26,7 @@ import { pickScenarioFile } from "./scenarioFile.ts";
 import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
-import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu } from "./menus.tsx";
+import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu, AirMenu } from "./menus.tsx";
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { electionEntries, type ElectionEntry } from "./ElectionGallery.tsx";
@@ -46,13 +46,13 @@ const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" :
 const nameOf = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
 const descOf = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
-type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "charter" | "class" | "wiki" | "carbon";
+type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "air" | "charter" | "class" | "wiki" | "carbon";
 function layoutOf(id: string): Layout {
   const base = id.replace(/-(dark|light)$/, "");
   const m: Record<string, Layout> = {
     glass: "glass", fluent: "m365", adwaita: "adwaita", breeze: "kde", material: "material", marshmallow: "material", holo: "holo", metro: "start16", newgen: "nerv",
     terminal: "terminal", redmond: "wizard", aqua: "aqua", aero: "backstage", view: "aero", v1: "cards", nyt: "paper", broadsheet: "paper", charter: "charter",
-    civics: "class", ddhq: "paper", encyclopedia: "wiki", night: "show", blueprint: "blueprint", contrast: "contrast", carbon: "carbon",
+    civics: "class", ddhq: "paper", encyclopedia: "wiki", night: "show", altnet: "air", blueprint: "blueprint", contrast: "contrast", carbon: "carbon",
   };
   return m[base] ?? "ballot";
 }
@@ -241,6 +241,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
 
   switch (layout) {
     // ── the most dressed-up pages (menus.tsx) ──
+    case "air":
+      return shell(<AirMenu {...parts} />);
     case "show":
       return shell(<ShowMenu {...parts} />);
     case "nerv":

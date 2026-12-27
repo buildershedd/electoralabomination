@@ -40,6 +40,7 @@ export const tl: Catalog = {
   "theme.ballot": "Balota",
   "theme.ballotDark": "Balota sa gabi",
   "theme.night": "Gabi ng halalan",
+  "theme.altnet": "Alternatibong network",
   "theme.nyt": "New York",
   "theme.ddhq": "Desk ng proyeksyon",
   "theme.broadsheet": "Pahayagan",

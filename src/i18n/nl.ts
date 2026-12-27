@@ -40,6 +40,7 @@ export const nl: Catalog = {
   "theme.ballot": "Stembiljet",
   "theme.ballotDark": "Stembiljet bij nacht",
   "theme.night": "Verkiezingsavond",
+  "theme.altnet": "Alternatieve zender",
   "theme.nyt": "New York",
   "theme.ddhq": "Beslistafel",
   "theme.broadsheet": "Krant",

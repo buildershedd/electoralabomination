@@ -18,6 +18,7 @@ import themesAndroidCss from "../themes-android.css?url";
 import themesMenusCss from "../themes-menus.css?url";
 import themesStageCss from "../themes-stage.css?url";
 import themesNightCss from "../themes-night.css?url";
+import themesAltnetCss from "../themes-altnet.css?url";
 import themesAeroCss from "../themes-aero.css?url";
 import themesBarsCss from "../themes-bars.css?url";
 import themesRedmondCss from "../themes-redmond.css?url";
@@ -70,6 +71,7 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: themesMenusCss },
       { rel: "stylesheet", href: themesStageCss },
       { rel: "stylesheet", href: themesNightCss },
+      { rel: "stylesheet", href: themesAltnetCss },
       { rel: "stylesheet", href: themesAeroCss },
       { rel: "stylesheet", href: themesBarsCss },
       { rel: "stylesheet", href: themesRedmondCss },

@@ -41,6 +41,7 @@ export const chr: Catalog = {
   "theme.ballot": "ᎪᏪᎵ ᏧᏍᏗ",
   "theme.ballotDark": "ᏒᏃᏱ ᎪᏪᎵ ᏧᏍᏗ",
   "theme.night": "ᏓᎾᏓᏑᏰᏍᎬ ᏒᏃᏱ",
+  "theme.altnet": "Alternative Network",
   "theme.nyt": "ᏄᏲᎩ",
   "theme.ddhq": "ᎠᏓᏁᎸᎩ",
   "theme.broadsheet": "ᎪᏪᎵ ᎤᏔᎾ",

@@ -40,6 +40,7 @@ export const aave: Catalog = {
   "theme.ballot": "Ballot",
   "theme.ballotDark": "Ballot at night",
   "theme.night": "Election night",
+  "theme.altnet": "Alternative Network",
   "theme.nyt": "New York",
   "theme.ddhq": "Decision Maker",
   "theme.broadsheet": "Broadsheet",

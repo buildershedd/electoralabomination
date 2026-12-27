@@ -40,6 +40,7 @@ export const ru: Catalog = {
   "theme.ballot": "Бюллете́нь",
   "theme.ballotDark": "Бюллете́нь но́чью",
   "theme.night": "Ночь вы́боров",
+  "theme.altnet": "Альтернативный канал",
   "theme.broadsheet": "Газе́та",
   "theme.blueprint": "Чертёж",
   "theme.terminal": "Термина́л",

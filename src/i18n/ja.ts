@@ -40,6 +40,7 @@ export const ja: Catalog = {
   "theme.ballot": "投票用紙",
   "theme.ballotDark": "夜の投票用紙",
   "theme.night": "選挙特番",
+  "theme.altnet": "もうひとつの放送局",
   "theme.nyt": "ニューヨーク",
   "theme.ddhq": "当確デスク",
   "theme.broadsheet": "新聞紙面",

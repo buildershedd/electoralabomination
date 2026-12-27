@@ -40,6 +40,7 @@ export const pt: Catalog = {
   "theme.ballot": "Cédula",
   "theme.ballotDark": "Cédula à noite",
   "theme.night": "Noite eleitoral",
+  "theme.altnet": "Emissora alternativa",
   "theme.nyt": "Nova Iorque",
   "theme.ddhq": "Mesa de decisão",
   "theme.broadsheet": "Folha grande",

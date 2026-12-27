@@ -41,6 +41,7 @@ export const zh: Catalog = {
   "theme.ballot": "选票",
   "theme.ballotDark": "夜间选票",
   "theme.night": "选举之夜",
+  "theme.altnet": "另类电视网",
   "theme.nyt": "纽约",
   "theme.ddhq": "判定台",
   "theme.broadsheet": "大报",

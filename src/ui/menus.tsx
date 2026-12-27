@@ -63,9 +63,9 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
           <defs>
             <linearGradient id="mmArch" x1="0" x2="1200" gradientUnits="userSpaceOnUse"><stop stopColor={ARCH.blue} /><stop offset="0.48" stopColor={ARCH.violet} /><stop offset="1" stopColor={ARCH.red} /></linearGradient>
           </defs>
-          <path d="M0 600a600 600 0 0 1 1200 0h-56a544 544 0 0 0-1088 0z" fill="url(#mmArch)" />
+          <path d="M0 600a600 600 0 0 1 1200 0h-104a496 496 0 0 0-992 0z" fill="url(#mmArch)" />
         </svg>
-        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "#0b1433" })}</div>
+        <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "#170033" })}</div>
         <div className="mm-show-cap">
           <h2>{nameOf(sel)}</h2>
           <p>{descOf(sel)}</p>
@@ -75,12 +75,65 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
       <div className="mm-show-wall" role="listbox" aria-label={t("menu.choose")}>
         {choices.map((c) => (
           <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
-            {pic(c, { w: 168, h: 92, ink: sel === c ? "#0b1433" : "#b8c6ff", sea: "transparent", land: sel === c ? "rgba(11,20,51,0.12)" : "rgba(184,198,255,0.18)" })}
+            {pic(c, { w: 168, h: 92, ink: sel === c ? "#170033" : "#b48af0", sea: "transparent", land: sel === c ? "rgba(23,0,51,0.12)" : "rgba(180,138,240,0.2)" })}
             <span className="mm-show-name">{nameOf(c)}</span>
           </button>
         ))}
       </div>
       <footer className="mm-show-foot">
+        {links}
+        {note}
+      </footer>
+    </div>
+  );
+}
+
+/** Alternative Network: the studio's arch with the chosen map under it, the others on a wall of screens. */
+export function AirMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, pic, prefs, links, note }: MenuParts<C>) {
+  const lit = leanFill("#2a76dc", "#e2101f");
+  const at = choices.indexOf(sel);
+  return (
+    <div className="mm-air">
+      <header className="mm-air-bar">
+        <Logo size={56} />
+        <div className="mm-air-titles">
+          <h1>{t("menu.title")}</h1>
+          <p className="mm-lead">{t("menu.choose")}</p>
+        </div>
+        {prefs}
+      </header>
+      <section className="mm-air-stage" aria-live="polite">
+        <svg className="mm-air-arch" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="airArch" x1="60" x2="1140" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#2f46ff" /><stop offset="0.48" stopColor="#9a2ad4" /><stop offset="1" stopColor="#e10600" /></linearGradient>
+            <radialGradient id="airGlow" cx="600" cy="560" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#3850d8" stopOpacity="0.42" /><stop offset="0.7" stopColor="#1a2360" stopOpacity="0.22" /><stop offset="1" stopColor="#0b1433" stopOpacity="0" /></radialGradient>
+            <filter id="airBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22" /></filter>
+          </defs>
+          <path d="M60 560a540 540 0 0 1 1080 0z" fill="url(#airGlow)" />
+          <path className="halo" d="M82 560a518 518 0 0 1 1036 0" fill="none" stroke="url(#airArch)" strokeWidth="46" filter="url(#airBlur)" opacity="0.65" />
+          <path d="M82 560a518 518 0 0 1 1036 0" fill="none" stroke="url(#airArch)" strokeWidth="44" />
+          <path d="M106 560a494 494 0 0 1 988 0M58.500 560a541.500 541.5 0 0 1 1083 0" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1.5" />
+        </svg>
+        <div className="mm-air-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "rgba(8,14,40,0.85)" })}</div>
+        <div className="mm-air-cap">
+          <b className="mm-air-no" aria-hidden="true">{two(at + 1)}</b>
+          <div>
+            <h2>{nameOf(sel)}</h2>
+            <p>{descOf(sel)}</p>
+          </div>
+          <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
+        </div>
+      </section>
+      <div className="mm-air-wall" role="listbox" aria-label={t("menu.choose")}>
+        {choices.map((c) => (
+          <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-air-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
+            {pic(c, { w: 168, h: 92, ink: "#b7c6ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
+            <span className="mm-air-name">{nameOf(c)}{c !== choices[choices.length - 1] && <i aria-hidden="true">{sizeOf(regionOf(c))}</i>}</span>
+          </button>
+        ))}
+      </div>
+      <footer className="mm-air-foot">
+        <span className="mm-air-live" aria-hidden="true" />
         {links}
         {note}
       </footer>

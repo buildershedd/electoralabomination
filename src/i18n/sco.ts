@@ -41,6 +41,7 @@ export const sco: Catalog = {
   "theme.ballot": "Ballot",
   "theme.ballotDark": "Ballot at nicht",
   "theme.night": "Walin nicht",
+  "theme.altnet": "Ither Network",
   "theme.nyt": "New York",
   "theme.ddhq": "Decision Makker",
   "theme.broadsheet": "Braid sheet",

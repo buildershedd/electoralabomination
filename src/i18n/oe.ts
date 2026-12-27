@@ -42,6 +42,7 @@ export const oe: Catalog = {
   "theme.ballot": "Cyrbrēf",
   "theme.ballotDark": "Cyrbrēf on niht",
   "theme.night": "Cēosniht",
+  "theme.altnet": "Ōðer Nett",
   "theme.broadsheet": "Spellbōc",
   "theme.blueprint": "Hēawen Bisen",
   "theme.terminal": "Ende-sceawere",

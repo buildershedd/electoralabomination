@@ -42,6 +42,7 @@ export const la: Catalog = {
   "theme.ballot": "Tabella",
   "theme.ballotDark": "Tabella nocturna",
   "theme.night": "Nox comitiorum",
+  "theme.altnet": "Rete alterum",
   "theme.broadsheet": "Acta diurna",
   "theme.blueprint": "Forma architecti",
   "theme.terminal": "Terminale",

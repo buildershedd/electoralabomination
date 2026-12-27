@@ -42,6 +42,7 @@ import GovernmentPanel from "./Government.tsx";
 import { BordersButton, BordersLayer } from "./Borders.tsx";
 import { localizeRun, t } from "../i18n/core.ts";
 import { setPrefs, usePrefs, useTheme } from "../state/prefs.ts";
+import Crawl from "./Crawl.tsx";
 import { installScenarioDrop } from "./scenarioFile.ts";
 import { AquaTools, Display, MenuClock } from "./Display.tsx";
 import { Drawer } from "./Drawer.tsx";
@@ -478,7 +479,8 @@ function MainPage() {
         </div>
         )}
         {!top && panel && (
-          <Ballot />
+          // (Alternative Network sets the ballot in a slot of its own)
+          th.id === "altnet" ? <div className="ballot-slot"><Ballot /></div> : <Ballot />
         )}
         {!paged && !hidden && (
         <div className="results bottom">
@@ -497,6 +499,7 @@ function MainPage() {
       <footer className="site-dl">
         <a href="https://github.com/buildershedd/electoralabomination/releases" target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
       </footer>
+      {th.id === "altnet" && !hidden && <Crawl />}
       {th.vga && <TtyBar />}
       <WizardHost />
       <RunCtx.Provider value={base}>

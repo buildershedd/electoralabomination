@@ -40,6 +40,7 @@ export const it: Catalog = {
   "theme.ballot": "Scheda elettorale",
   "theme.ballotDark": "Scheda di notte",
   "theme.night": "Notte elettorale",
+  "theme.altnet": "Rete alternativa",
   "theme.broadsheet": "Quotidiano",
   "theme.blueprint": "Progetto tecnico",
   "theme.terminal": "Terminale",

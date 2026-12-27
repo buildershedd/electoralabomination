@@ -40,6 +40,7 @@ export const gul: Catalog = {
   "theme.ballot": "De ballot",
   "theme.ballotDark": "Ballot inna de night",
   "theme.night": "Lection night",
+  "theme.altnet": "Oda Netwok",
   "theme.nyt": "Nyew York",
   "theme.ddhq": "De Decision Maka",
   "theme.broadsheet": "De big sheet",

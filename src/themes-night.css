@@ -1,12 +1,12 @@
-/* Election Night: a news channel's election coverage in deep navy with the sweep of the app's logo, blue
+/* Election Night: a news channel's election coverage in the colours of the app's logo, its deep violet and its sweep from blue
    through violet to red, in heavy, tight capitals. The page itself is Neo (ui/Neo.tsx, layouts.css); here is what the
    parts look like, in Neo or in any other layout, and then the show: the lights, the call, the wall and the ticker.
    What moves for ever is a transform or an opacity; "Lighter effects" (.calm) and reduced motion stop it. Party colours come from tvColor and the shading from archShade (theme/themes.ts,
    ui/GeoMap.tsx). */
-:root[data-theme="night"] { --head-weight: 700; --cond: 100%; --n-raised: #1c2b7a; --n-edge: #2a3a68; --k-card-r: 10px; background: #170033; }
+:root[data-theme="night"] { --head-weight: 700; --cond: 100%; --n-raised: #2d0f55; --n-edge: #45266f; --k-card-r: 10px; background: #170033; }
 :root[data-theme="night"] body { background: #170033; }
-:root[data-theme="night"] ::selection { background: #2f46ff; color: #fff; }
-:root[data-theme="night"] { scrollbar-color: #3a4c9a transparent; }
+:root[data-theme="night"] ::selection { background: #7a3df2; color: #fff; }
+:root[data-theme="night"] { scrollbar-color: #5b3a8a transparent; }
 
 /* the voice, Oswald's boldest: tall capitals for whatever matters, no serifs anywhere (the logo keeps its own lettering) */
 :root[data-theme="night"] :is(h1, h2, h3, .sp-head h3, .bignum) { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.005em; text-transform: uppercase; }
@@ -15,17 +15,17 @@
 
 /* buttons: the violet raised one step; the one thing to press is white, as the logo's word */
 :root[data-theme="night"] :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .night-btn, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import) { border: 1px solid transparent; border-radius: 8px; background: var(--n-raised); color: #fff; font-family: var(--font); font-weight: 600; box-shadow: none; }
-:root[data-theme="night"] :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import):hover:not(:disabled) { background: #2d42b0; }
-:root[data-theme="night"] :is(.chip, .seg button, .co-chip, .rib-large):is([aria-pressed="true"], [aria-checked="true"], .on) { background: #fff; color: #0b1433; }
-:root[data-theme="night"] :is(.night-btn, .btn.primary, .ballot-foot .primary, .mm-go, .wiz-btn.default) { background: #fff; color: #0b1433; font-weight: 700; }
-:root[data-theme="night"] :is(.night-btn, .btn.primary, .ballot-foot .primary, .mm-go):hover:not(:disabled) { background: #dbe2ff; color: #0b1433; }
+:root[data-theme="night"] :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import):hover:not(:disabled) { background: #40207a; }
+:root[data-theme="night"] :is(.chip, .seg button, .co-chip, .rib-large):is([aria-pressed="true"], [aria-checked="true"], .on) { background: #fff; color: #170033; }
+:root[data-theme="night"] :is(.night-btn, .btn.primary, .ballot-foot .primary, .mm-go, .wiz-btn.default) { background: #fff; color: #170033; font-weight: 700; }
+:root[data-theme="night"] :is(.night-btn, .btn.primary, .ballot-foot .primary, .mm-go):hover:not(:disabled) { background: #e6d9ff; color: #170033; }
 :root[data-theme="night"] .night-dot { background: #e10600; }
 :root[data-theme="night"] .seg { gap: 0; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--n-raised); }
 :root[data-theme="night"] .seg button { border-radius: 0; }
 :root[data-theme="night"] :is(button, input, select):disabled { opacity: 0.45; }
-:root[data-theme="night"] :is(select, input[type="text"], input[type="search"], input[type="number"], input:not([type])) { border: 1px solid var(--n-edge); border-radius: 8px; background-color: #0b1433; color: #fff; }
-:root[data-theme="night"] :is(.ea-listbox, .tip, .omenu-pop) { border: 1px solid var(--n-edge); border-radius: 10px; background: #101a56; color: #fff; box-shadow: 0 20px 50px -18px rgba(0, 0, 20, 0.9); }
-:root[data-theme="night"] .ea-option.active { background: #2d42b0; color: #fff; }
+:root[data-theme="night"] :is(select, input[type="text"], input[type="search"], input[type="number"], input:not([type])) { border: 1px solid var(--n-edge); border-radius: 8px; background-color: #170033; color: #fff; }
+:root[data-theme="night"] :is(.ea-listbox, .tip, .omenu-pop) { border: 1px solid var(--n-edge); border-radius: 10px; background: #2a0e50; color: #fff; box-shadow: 0 20px 50px -18px rgba(5, 0, 20, 0.9); }
+:root[data-theme="night"] .ea-option.active { background: #40207a; color: #fff; }
 
 /* the settings: rows, the chosen one white */
 :root[data-theme="night"] .ballot { border: 0; border-radius: 12px; padding: 4px 0; background: var(--ballot); }
@@ -37,19 +37,19 @@
 :root[data-theme="night"] :is(.opts, .sub) .opt { min-height: 40px; margin: 0; padding: 8px 12px; border-radius: 8px; align-items: center; }
 :root[data-theme="night"] :is(.opts, .sub) .opt:hover { background: var(--hover); }
 :root[data-theme="night"] .ballot .oval { display: none; }
-:root[data-theme="night"] :is(.opts, .sub) .opt:has(input[type="radio"]:checked) { background: #fff; color: #0b1433; }
+:root[data-theme="night"] :is(.opts, .sub) .opt:has(input[type="radio"]:checked) { background: #fff; color: #170033; }
 :root[data-theme="night"] .sub { border-color: var(--n-edge); }
-:root[data-theme="night"] .opt:has(> input[type="checkbox"])::after { content: ""; flex: none; order: 3; width: 38px; height: 22px; margin-inline-start: auto; border-radius: 99px; background: radial-gradient(circle at 11px 11px, #fff 7.5px, transparent 8px) #3a4c9a; transition: background-position 0.16s; }
-:root[data-theme="night"] .opt:has(> input[type="checkbox"]:checked)::after { background: radial-gradient(circle at 27px 11px, #0b1433 7.5px, transparent 8px) #fff; }
+:root[data-theme="night"] .opt:has(> input[type="checkbox"])::after { content: ""; flex: none; order: 3; width: 38px; height: 22px; margin-inline-start: auto; border-radius: 99px; background: radial-gradient(circle at 11px 11px, #fff 7.5px, transparent 8px) #5b3a8a; transition: background-position 0.16s; }
+:root[data-theme="night"] .opt:has(> input[type="checkbox"]:checked)::after { background: radial-gradient(circle at 27px 11px, #170033 7.5px, transparent 8px) #fff; }
 :root[data-theme="night"] .ballot-tabs { gap: 4px; padding: 10px 12px; border: 0; }
 :root[data-theme="night"] .ballot-tabs button { border: 0; border-radius: 8px; background: var(--n-raised); }
-:root[data-theme="night"] .ballot-tabs button[aria-selected="true"] { background: #fff; color: #0b1433; }
-:root[data-theme="night"] input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #3a4c9a; }
-:root[data-theme="night"] input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #3a4c9a; }
-:root[data-theme="night"] input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -7px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 20, 0.6); }
-:root[data-theme="night"] input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 20, 0.6); }
-:root[data-theme="night"] :is(.dark-toggle, .mystery-toggle) input { appearance: none; -webkit-appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border: 0; border-radius: 99px; background: radial-gradient(circle at 11px 11px, #fff 7.5px, transparent 8px) #3a4c9a; cursor: pointer; }
-:root[data-theme="night"] :is(.dark-toggle, .mystery-toggle) input:checked { background: radial-gradient(circle at 27px 11px, #0b1433 7.5px, transparent 8px) #fff; }
+:root[data-theme="night"] .ballot-tabs button[aria-selected="true"] { background: #fff; color: #170033; }
+:root[data-theme="night"] input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #5b3a8a; }
+:root[data-theme="night"] input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #5b3a8a; }
+:root[data-theme="night"] input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; margin-top: -7px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(5, 0, 20, 0.6); }
+:root[data-theme="night"] input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; background: #fff; box-shadow: 0 2px 8px rgba(5, 0, 20, 0.6); }
+:root[data-theme="night"] :is(.dark-toggle, .mystery-toggle) input { appearance: none; -webkit-appearance: none; flex: none; width: 38px; height: 22px; margin: 0; border: 0; border-radius: 99px; background: radial-gradient(circle at 11px 11px, #fff 7.5px, transparent 8px) #5b3a8a; cursor: pointer; }
+:root[data-theme="night"] :is(.dark-toggle, .mystery-toggle) input:checked { background: radial-gradient(circle at 27px 11px, #170033 7.5px, transparent 8px) #fff; }
 
 /* the results */
 :root[data-theme="night"] :is(.statepanel, .tallysec, .hemi, .coalition, .page-card, .exitpoll, .model, .canvass) { border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -61,29 +61,29 @@
 :root[data-theme="night"] .seatbar .seg:last-child { border-radius: 0 6px 6px 0; }
 :root[data-theme="night"] .majline { background: #fff; }
 :root[data-theme="night"] .tcard { border: 0; border-radius: 12px; background: var(--panel); color: #fff; }
-:root[data-theme="night"] .tcard.win { background: linear-gradient(100deg, color-mix(in srgb, var(--party, #9a2ad4) 62%, #0b1433), color-mix(in srgb, var(--party, #9a2ad4) 28%, #0b1433)); }
-:root[data-theme="night"] .live-bar { border: 0; border-bottom: 1px solid var(--n-edge); background: #0d1640; }
+:root[data-theme="night"] .tcard.win { background: linear-gradient(100deg, color-mix(in srgb, var(--party, #9a2ad4) 62%, #170033), color-mix(in srgb, var(--party, #9a2ad4) 28%, #170033)); }
+:root[data-theme="night"] .live-bar { border: 0; border-bottom: 1px solid var(--n-edge); background: #210a45; }
 :root[data-theme="night"] .mapview:not(.see-through) { border: 0; border-radius: 12px; }
-:root[data-theme="night"] .zoom-btns button { background: #1c2b7a; }
+:root[data-theme="night"] .zoom-btns button { background: #2d0f55; }
 
 /* figures and names that carry the result */
 :root[data-theme="night"] :is(.tally .strong, .nr-by, .nr-top b, .cr-row b, .cr-row em, .cr-side, .cr-goal, .night-btn, .bignum, .fig dd) { font-family: var(--font-head); font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; }
 
 
 /* its windows */
-:root[data-theme="night"] :is(.ib-panel, .bd-panel, .wk-paper.wiz, .popwin) { border: 1px solid var(--n-edge); border-radius: 14px; background: #0d1640; color: #fff; box-shadow: 0 30px 80px -24px rgba(0, 0, 20, 0.95); }
+:root[data-theme="night"] :is(.ib-panel, .bd-panel, .wk-paper.wiz, .popwin) { border: 1px solid var(--n-edge); border-radius: 14px; background: #210a45; color: #fff; box-shadow: 0 30px 80px -24px rgba(5, 0, 20, 0.95); }
 :root[data-theme="night"] :is(.bd-head, .bd-side, .bd-foot, .wiz-head, .wiz-cmd, .wk-paper .wiz-titlebar) { border-color: var(--n-edge); background: transparent; color: #fff; }
 :root[data-theme="night"] .wk-paper #wiz-title { text-transform: uppercase; font: 700 18px/1.2 var(--font-head); }
-:root[data-theme="night"] .wk-paper .wiz-choices { border-color: var(--n-edge); border-radius: 10px; background: #101a56; }
+:root[data-theme="night"] .wk-paper .wiz-choices { border-color: var(--n-edge); border-radius: 10px; background: #2a0e50; }
 :root[data-theme="night"] .wk-paper .wiz-btn { border: 0; border-radius: 8px; background: var(--n-raised); color: #fff; font: 650 15px/1 var(--font); }
-:root[data-theme="night"] .wk-paper .wiz-btn.default { background: #fff; color: #0b1433; }
-:root[data-theme="night"] .wiz :is(input[type="radio"], input[type="checkbox"]) { border-color: #8f9cd0; background: #0b1433; }
-:root[data-theme="night"] .wiz input[type="radio"]:checked { border-color: #fff; background: #0b1433; box-shadow: inset 0 0 0 4px #fff; }
-:root[data-theme="night"] .wiz input[type="checkbox"]:checked { border-color: #fff; background-color: #2f46ff; }
-:root[data-theme="night"] .bd-row.on { border-color: #fff; background: #2d42b0; }
-:root[data-theme="night"] .ea-chrome { border: 0; background: #0b1433; color: #fff; text-transform: uppercase; font: 700 14px/1 var(--font-head); }
+:root[data-theme="night"] .wk-paper .wiz-btn.default { background: #fff; color: #170033; }
+:root[data-theme="night"] .wiz :is(input[type="radio"], input[type="checkbox"]) { border-color: #a98bd6; background: #170033; }
+:root[data-theme="night"] .wiz input[type="radio"]:checked { border-color: #fff; background: #170033; box-shadow: inset 0 0 0 4px #fff; }
+:root[data-theme="night"] .wiz input[type="checkbox"]:checked { border-color: #fff; background-color: #7a3df2; }
+:root[data-theme="night"] .bd-row.on { border-color: #fff; background: #40207a; }
+:root[data-theme="night"] .ea-chrome { border: 0; background: #170033; color: #fff; text-transform: uppercase; font: 700 14px/1 var(--font-head); }
 :root[data-theme="night"] .ea-chrome button { width: 42px; }
-:root[data-theme="night"] .ea-chrome button:hover { background: #2d42b0; }
+:root[data-theme="night"] .ea-chrome button:hover { background: #40207a; }
 :root[data-theme="night"] .ea-chrome .ea-close:hover { background: #e10600; }
 :root[data-theme="night"] .pf-group { border-color: var(--n-edge); }
 
@@ -103,7 +103,7 @@
 :root[data-theme="night"] .neo .neo-side.r { background: linear-gradient(260deg, color-mix(in srgb, var(--party) 74%, #0b0020), var(--party) 50%, color-mix(in srgb, var(--party) 80%, #fff)) !important; animation-name: n-in-r; }
 :root[data-theme="night"] .lay-neo:not(.small) .neo-side.l { padding-right: 58px !important; clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%); }
 :root[data-theme="night"] .lay-neo:not(.small) .neo-side.r { padding-left: 58px !important; clip-path: polygon(0 0, 100% 0, 100% 100%, 42px 100%); }
-:root[data-theme="night"] .neo-side strong { text-shadow: 0 4px 0 rgba(0, 0, 20, 0.32); }
+:root[data-theme="night"] .neo-side strong { text-shadow: 0 4px 0 rgba(11, 0, 32, 0.32); }
 :root[data-theme="night"] .neo .neo-side strong { font-size: calc(clamp(62px, 7vw, 146px) * var(--fit, 1)) !important; line-height: 1.12 !important; letter-spacing: -0.02em !important; }
 :root[data-theme="night"] .neo .neo-who b { font: 700 clamp(19px, 1.65vw, 32px)/1.16 var(--font-head) !important; letter-spacing: 0.012em; text-transform: uppercase; }
 :root[data-theme="night"] .neo :is(.neo-line b, .neo-rest span) { font: 700 17px/1.3 var(--font-head) !important; letter-spacing: 0.02em; text-transform: uppercase; }
@@ -123,37 +123,37 @@
 @media (max-width: 1320px) { :root[data-theme="night"] .lay-neo:not(.small) .neo-side.l { padding-right: 48px !important; } :root[data-theme="night"] .lay-neo:not(.small) .neo-side.r { padding-left: 48px !important; } }
 /* the winner's slab: a light runs across it now and then */
 :root[data-theme="night"] .neo-side.won::after { content: ""; position: absolute; inset: 0 auto 0 -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.5), transparent); animation: n-shine 5.5s ease-in-out 1s infinite; pointer-events: none; }
-:root[data-theme="night"] .neo-who em { background: #fff; color: #0b1433; animation: n-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+:root[data-theme="night"] .neo-who em { background: #fff; color: #170033; animation: n-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
 @keyframes n-in-l { from { transform: translateX(-60%); opacity: 0; } }
 @keyframes n-in-r { from { transform: translateX(60%); opacity: 0; } }
 @keyframes n-pop { from { transform: scale(0.6); opacity: 0; } }
 @keyframes n-shine { 0%, 55% { transform: translateX(0) skewX(-18deg); } 100% { transform: translateX(520%) skewX(-18deg); } }
 
 /* the call: a white plate that snaps open over the slabs, with the sweep along its foot */
-:root[data-theme="night"] .neo .neo-call { position: relative; z-index: 2; overflow: hidden; margin: -4px -26px; padding: 12px 52px 18px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: 0 16px 40px -14px rgba(0, 0, 20, 0.9); clip-path: polygon(42px 0, calc(100% - 42px) 0, 100% 100%, 0 100%); animation: n-call 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
-:root[data-theme="night"] .neo-call h2, :root[data-theme="night"] .neo .neo-call p b { color: #0b1433 !important; }
-:root[data-theme="night"] .neo .neo-call p { color: #3a4670 !important; }
+:root[data-theme="night"] .neo .neo-call { position: relative; z-index: 2; overflow: hidden; margin: -4px -26px; padding: 12px 52px 18px !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: 0 16px 40px -14px rgba(5, 0, 20, 0.9); clip-path: polygon(42px 0, calc(100% - 42px) 0, 100% 100%, 0 100%); animation: n-call 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+:root[data-theme="night"] .neo-call h2, :root[data-theme="night"] .neo .neo-call p b { color: #170033 !important; }
+:root[data-theme="night"] .neo .neo-call p { color: #4a2f70 !important; }
 :root[data-theme="night"] .neo-call::before { content: ""; position: absolute; inset: auto 0 0; height: 8px; background: var(--n-sweep); }
 :root[data-theme="night"] .neo-call::after { content: ""; position: absolute; inset: auto auto 0 0; width: 26%; height: 8px; background: linear-gradient(90deg, transparent, #fff, transparent); animation: n-run 3.2s linear infinite; }
 @keyframes n-call { from { clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%); } }
 @keyframes n-run { from { transform: translateX(-100%); } to { transform: translateX(480%); } }
 
 /* the bar opens from the line to both ends */
-:root[data-theme="night"] .neo .neo-bar { height: 58px; border-radius: 0; background: #1c2b7a; box-shadow: 0 0 0 3px #fff, 0 16px 44px -10px rgba(122, 61, 242, 0.9); animation: n-fill 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
-:root[data-theme="night"] .neo-bar span { background-image: linear-gradient(rgba(255, 255, 255, 0.24), transparent 46%, rgba(0, 0, 20, 0.2)) !important; }
-:root[data-theme="night"] .neo-line { background: #fff; box-shadow: 0 0 0 2px #0b1433, 0 0 22px 4px #fff; }
-:root[data-theme="night"] .neo-line b { background: #fff; color: #0b1433; }
+:root[data-theme="night"] .neo .neo-bar { height: 58px; border-radius: 0; background: #2d0f55; box-shadow: 0 0 0 3px #fff, 0 16px 44px -10px rgba(122, 61, 242, 0.9); animation: n-fill 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+:root[data-theme="night"] .neo-bar span { background-image: linear-gradient(rgba(255, 255, 255, 0.24), transparent 46%, rgba(11, 0, 32, 0.2)) !important; }
+:root[data-theme="night"] .neo-line { background: #fff; box-shadow: 0 0 0 2px #170033, 0 0 22px 4px #fff; }
+:root[data-theme="night"] .neo-line b { background: #fff; color: #170033; }
 @keyframes n-fill { from { clip-path: inset(-60px 50%); } to { clip-path: inset(-60px); } }
 
 /* the wall: a screen in a lit frame */
-:root[data-theme="night"] .neo .mapview:not(.wv-full) { border: 3px solid transparent; border-radius: 0; background: linear-gradient(#0c1a58, #0c1a58) padding-box, linear-gradient(120deg, #2f46ff, #9a2ad4 50%, #e10600) border-box; box-shadow: 0 26px 70px -24px rgba(122, 61, 242, 0.95); }
+:root[data-theme="night"] .neo .mapview:not(.wv-full) { border: 3px solid transparent; border-radius: 0; background: linear-gradient(#1c0a3d, #1c0a3d) padding-box, linear-gradient(120deg, #2f46ff, #9a2ad4 50%, #e10600) border-box; box-shadow: 0 26px 70px -24px rgba(122, 61, 242, 0.95); }
 :root[data-theme="night"] .neo .night-btn { min-height: 54px; border-radius: 4px; background: var(--n-sweep) !important; color: #fff !important; font-size: 18px; }
 :root[data-theme="night"] .neo .night-btn:hover { filter: brightness(1.2); }
 :root[data-theme="night"] .neo .night-dot { background: #fff; }
 /* key race cards, one after another */
 :root[data-theme="night"] .neo-races li { animation: n-in-r 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(0.35s + var(--i) * 0.07s) both; }
-:root[data-theme="night"] .neo .neo-races button { border: 0; border-radius: 4px; background: linear-gradient(100deg, rgba(26, 42, 134, 0.94), rgba(12, 20, 66, 0.94)); }
-:root[data-theme="night"] .neo .neo-races button:hover { background: #2d42b0; }
+:root[data-theme="night"] .neo .neo-races button { border: 0; border-radius: 4px; background: linear-gradient(100deg, rgba(64, 32, 122, 0.94), rgba(33, 10, 69, 0.94)); }
+:root[data-theme="night"] .neo .neo-races button:hover { background: #40207a; }
 :root[data-theme="night"] .neo .nr-by { top: 0 !important; inset-inline-end: 0 !important; padding: 5px 12px 6px 20px; border-radius: 0 4px 0 0; background: var(--party); color: var(--on); clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%); }
 :root[data-theme="night"] .neo .nr-bar { background: rgba(255, 255, 255, 0.14); }
 
@@ -161,15 +161,15 @@
 .crawl { display: none; }
 @media (min-width: 860px) {
   :root[data-theme="night"] body:has(.crawl) { padding-bottom: 50px; }
-  :root[data-theme="night"] .crawl { position: fixed; z-index: 15; inset: auto 0 0; display: flex; align-items: stretch; height: 50px; box-sizing: border-box; border-top: 4px solid; border-image: var(--n-sweep) 1; background: #050822; color: #fff; font: 600 16px/1 var(--font); white-space: nowrap; }
+  :root[data-theme="night"] .crawl { position: fixed; z-index: 15; inset: auto 0 0; display: flex; align-items: stretch; height: 50px; box-sizing: border-box; border-top: 4px solid; border-image: var(--n-sweep) 1; background: #0f0024; color: #fff; font: 600 16px/1 var(--font); white-space: nowrap; }
 }
-.cr-score { position: relative; z-index: 1; display: flex; flex: none; box-shadow: 16px 0 18px -6px #050822; }
+.cr-score { position: relative; z-index: 1; display: flex; flex: none; box-shadow: 16px 0 18px -6px #0f0024; }
 .cr-score > span { display: flex; align-items: center; gap: 8px; padding: 0 14px; }
-.cr-score .cr-name { padding-inline: 18px; background: #fff; color: #0b1433; text-transform: uppercase; font: 700 18px/1 var(--font-head); }
-.cr-score .cr-side { background: color-mix(in srgb, var(--party) 74%, #050822); }
+.cr-score .cr-name { padding-inline: 18px; background: #fff; color: #170033; text-transform: uppercase; font: 700 18px/1 var(--font-head); }
+.cr-score .cr-side { background: color-mix(in srgb, var(--party) 74%, #0f0024); }
 .cr-score .cr-side.won { background: var(--party); }
 .cr-score .cr-side b { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.cr-score .cr-goal { background: #1c2b7a; }
+.cr-score .cr-goal { background: #2d0f55; }
 .cr-window { flex: 1; min-width: 0; overflow: hidden; }
 .cr-belt { display: flex; width: max-content; height: 100%; animation: cr-run var(--dur) linear infinite; }
 .cr-window:is(:hover, :focus-within) .cr-belt { animation-play-state: paused; }
@@ -178,11 +178,11 @@
 @keyframes cr-run { to { transform: translateX(-50%); } }
 .cr-row { display: flex; align-items: stretch; }
 .cr-row button { display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.cr-row button:hover { background: #2d42b0; }
-.cr-row i { color: #a9b8dd; font-style: normal; }
-.cr-row em { padding: 5px 9px 6px; border-radius: 3px; background: color-mix(in srgb, var(--party) 80%, #050822); font-style: normal; }
-.cr-stop { flex: none; padding: 0 16px; border: 0; background: #1c2b7a; color: #fff; font: 600 14px/1 var(--font); cursor: pointer; }
-.cr-stop:hover { background: #2d42b0; }
+.cr-row button:hover { background: #40207a; }
+.cr-row i { color: #c6b3de; font-style: normal; }
+.cr-row em { padding: 5px 9px 6px; border-radius: 3px; background: color-mix(in srgb, var(--party) 80%, #0f0024); font-style: normal; }
+.cr-stop { flex: none; padding: 0 16px; border: 0; background: #2d0f55; color: #fff; font: 600 14px/1 var(--font); cursor: pointer; }
+.cr-stop:hover { background: #40207a; }
 
 :root[data-theme="night"] .neo.calm :is(.neo-side.won, .neo-call)::after, :root[data-theme="night"] .neo.calm::before, :root[data-theme="night"] .neo.calm::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -208,7 +208,7 @@
 .mm-show-wall { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 9px; margin: 20px 0 14px; padding-top: 6px; }
 /* each map a slab of the board: lit from the top, a strip of its own colour along the foot (blue at one end of the
    row to red at the other), rising and catching the light when pointed at */
-.mm-show-tile { --tint: #9a2ad4; position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; overflow: hidden; padding: 10px 8px 16px; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 12px; background: linear-gradient(170deg, color-mix(in srgb, var(--tint) 42%, #1a2a86), #101a56 58%, #0c1442); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -14px rgba(0, 0, 0, 0.9); color: #fff; text-align: center; cursor: pointer; transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s, border-color 0.22s; }
+.mm-show-tile { --tint: #9a2ad4; position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; overflow: hidden; padding: 10px 8px 16px; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 12px; background: linear-gradient(170deg, color-mix(in srgb, var(--tint) 42%, #2a0e58), #1b0840 58%, #12042e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -14px rgba(0, 0, 0, 0.9); color: #fff; text-align: center; cursor: pointer; transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s, border-color 0.22s; }
 .mm-show-tile:nth-child(1) { --tint: #2f46ff; } .mm-show-tile:nth-child(2) { --tint: #3f41fb; } .mm-show-tile:nth-child(3) { --tint: #543cf2; } .mm-show-tile:nth-child(4) { --tint: #7233e4; } .mm-show-tile:nth-child(5) { --tint: #9a2ad4; }
 .mm-show-tile:nth-child(6) { --tint: #b124ae; } .mm-show-tile:nth-child(7) { --tint: #c41e86; } .mm-show-tile:nth-child(8) { --tint: #d31860; } .mm-show-tile:nth-child(9) { --tint: #dc0f38; } .mm-show-tile:nth-child(10) { --tint: #e10600; }
 .mm-show-tile::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: linear-gradient(90deg, var(--tint), color-mix(in srgb, var(--tint) 45%, #fff), var(--tint)); }
@@ -220,7 +220,7 @@
 .mm-show-tile:hover::before { left: 130%; transition: left 0.6s ease-out; }
 .mm-show-tile:active { transform: translateY(-2px) scale(0.98); }
 .mm-show-tile:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.mm-show-tile.on { transform: translateY(-6px); border-color: #fff; background: linear-gradient(170deg, #fff, color-mix(in srgb, var(--tint) 16%, #fff)); color: #0b1433; box-shadow: 0 0 0 1px #fff, 0 18px 32px -10px color-mix(in srgb, var(--tint) 85%, transparent); }
+.mm-show-tile.on { transform: translateY(-6px); border-color: #fff; background: linear-gradient(170deg, #fff, color-mix(in srgb, var(--tint) 16%, #fff)); color: #170033; box-shadow: 0 0 0 1px #fff, 0 18px 32px -10px color-mix(in srgb, var(--tint) 85%, transparent); }
 .mm-show-tile.on::after { height: 9px; background: linear-gradient(90deg, #2f46ff, #9a2ad4 50%, #e10600); }
 /* Start: the one big button, a slanted slab in the logo's three colours with a light running over it */
 .main-menu.mm-l-show .mm-show-cap .btn.mm-go { position: relative; overflow: hidden; isolation: isolate; min-width: 240px; min-height: 54px; margin: 12px 0 0; padding: 0 44px; border: 0; border-radius: 6px; background: linear-gradient(100deg, #2f46ff, #9a2ad4 50%, #e10600); color: #fff; font: 700 22px/1 var(--font-head); letter-spacing: 0.14em; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45); clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s; }
@@ -253,30 +253,17 @@
 :root[data-theme="night"] :is(.mm-show, .pf)::after { right: -12vw; background: linear-gradient(80deg, transparent 32%, rgba(208, 32, 126, 0.2) 33%, transparent 48%, rgba(225, 6, 0, 0.05) 65%, rgba(225, 6, 0, 0.26) 66%, transparent 88%); animation: n-beam-r 21s ease-in-out infinite alternate; }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="night"] :is(.neo, .mm-show, .pf)::before, :root[data-theme="night"] :is(.neo, .mm-show, .pf)::after { animation: none; } }
 
-/* every button is a slab of the same board as the menu's: lit from the top, flat navy, lit along the top edge,
-   brightening when pointed at; the chosen one white, and the one thing to press the three colours whole */
-:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button) { border: 0; border-radius: 3px; background: #1c2b7a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -2px 0 rgba(0, 0, 20, 0.35); color: #fff; transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s, filter 0.18s, background-size 0.18s; }
+/* every button is a slab of the same board as the menu's: lit from the top, the logo's three colours along its foot,
+   lifting and brightening when pointed at; the chosen one white, and the one thing to press the three colours whole */
+:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button) { border: 1px solid rgba(165, 140, 255, 0.3); border-radius: 7px; background: linear-gradient(90deg, #2f46ff, #9a2ad4 50%, #e10600) bottom / 100% 2px no-repeat, linear-gradient(170deg, #44218c, #2b1060 58%, #1f0a4a); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 7px 14px -11px #000; color: #fff; transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s, filter 0.18s, background-size 0.18s; }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .live-btn, .view-btns button, .co-chip, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .cmd-keys button) { font-family: var(--font-head); font-weight: 600; letter-spacing: 0.035em; text-transform: uppercase; }
-:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button):hover:not(:disabled) { background: #2d42b0; }
+:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button):hover:not(:disabled) { border-color: rgba(200, 180, 255, 0.65); background-size: 100% 4px, auto; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 9px 18px -10px rgba(122, 61, 242, 0.95); filter: brightness(1.14); transform: translateY(-1px); }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button):active:not(:disabled) { transform: translateY(1px) scale(0.98); }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.seg button, .zoom-btns button, .step):hover:not(:disabled) { transform: none; }
-:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button):is([aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"], [aria-current], .on) { background: #fff; color: #0b1433; box-shadow: none; text-shadow: none; }
+:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button):is([aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"], [aria-current], .on) { border-color: #fff; background: linear-gradient(90deg, #2f46ff, #9a2ad4 50%, #e10600) bottom / 100% 4px no-repeat, linear-gradient(170deg, #fff, #ece2ff); color: #170033; text-shadow: none; }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button):is([aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], [aria-selected="true"], [aria-current], .on) :is(span, b, small) { color: inherit; }
-:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default) { position: relative; isolation: isolate; border: 0; border-radius: 3px; background: linear-gradient(100deg, #2f46ff, #9a2ad4 50%, #e10600); box-shadow: none; color: #fff; font-family: var(--font-head); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s; }
+:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default) { position: relative; isolation: isolate; border: 0; border-radius: 5px; background: linear-gradient(100deg, #2f46ff, #9a2ad4 50%, #e10600); box-shadow: none; color: #fff; font-family: var(--font-head); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); clip-path: polygon(11px 0, 100% 0, calc(100% - 11px) 100%, 0 100%); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s; }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default):hover:not(:disabled) { filter: brightness(1.2); transform: scale(1.02); background: linear-gradient(100deg, #2f46ff, #9a2ad4 50%, #e10600); color: #fff; }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default):active:not(:disabled) { transform: scale(0.98); }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default):focus-visible { clip-path: none; outline: 3px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button, .night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default) { transition: none; } }
-
-/* the earlier look's materials on this layout: a navy strap for the call over a white line, party cards lit from the top */
-:root[data-theme="night"] .neo .neo-call { padding-bottom: 0 !important; background: linear-gradient(90deg, #1a2a86, #101a56 60%, #0c1442) !important; }
-:root[data-theme="night"] .neo-call h2, :root[data-theme="night"] .neo .neo-call p b { color: #fff !important; }
-:root[data-theme="night"] .neo .neo-call p { margin: 8px -52px 0 !important; padding: 7px 52px 14px; background: #f4f6ff; color: #0b1433 !important; font-weight: 500; }
-:root[data-theme="night"] .neo .neo-call p b { color: #0b1433 !important; }
-:root[data-theme="night"] .neo .neo-side { background: linear-gradient(180deg, color-mix(in srgb, var(--party) 88%, #fff), var(--party) 30%, color-mix(in srgb, var(--party) 62%, #0a1034)) !important; }
-:root[data-theme="night"] .neo .neo-bar { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 14px 40px -14px rgba(125, 160, 255, 0.8); }
-:root[data-theme="night"] .neo .mapview:not(.wv-full) { border: 1px solid rgba(150, 175, 255, 0.2); border-radius: 3px; background: #0c1a58; box-shadow: none; }
-:root[data-theme="night"] .neo .neo-races button { border-radius: 3px; }
-/* the menu as it was: a thin lit arch, and Start in the three colours whole */
-.mm-show-arch path { stroke: rgba(255, 255, 255, 0.35); stroke-width: 1.5; filter: drop-shadow(0 0 16px rgba(130, 90, 240, 0.65)); }
-:root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body .main-menu.mm-l-show .mm-show-cap .btn.mm-go { border-radius: 3px; background: linear-gradient(100deg, #2f46ff, #9a2ad4 50%, #e10600); }

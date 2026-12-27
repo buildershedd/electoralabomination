@@ -40,7 +40,7 @@ sizes a part, undo it in `layouts.css`, whose long selector outranks a theme's.
 - **Neo** (`src/ui/Neo.tsx`) is Election night's own, so for that theme "Theme's custom" is Neo. `raceBlocks` orders the places
   in its bar; the bar and the map share one shading (`byMargin`, `sureShade` in `GeoMap.tsx`). The owner wants no arch or half
   circle of results in it, so it leaves the hemicycle out. `<Ballot only={[…]}>` draws single sections. The show itself (lights,
-  slants, entrances, ticker) is Election night's alone, in `themes-night.css`; "Lighter effects" and reduced motion still it.
+  slants, entrances, ticker) is Election night's alone, in `themes-night.css` (Alternative Network, the Election night of before the redesign, is in `themes-altnet.css`); "Lighter effects" and reduced motion still it.
 - **Command** (`src/ui/Command.tsx`) reuses the Terminal theme's command line (`Cli app rich`) beside the ordinary page parts.
 - `withLayout` gives components a theme with the layout's own `ballot` mode, no `moved` sections and places opened on the map.
 - A theme whose own page already is that layout (Aero and Ribbon, Version 1 and Classic, Ballot, Terminal and Command) keeps its own.

@@ -40,6 +40,7 @@ export const haw: Catalog = {
   "theme.ballot": "Pāloka",
   "theme.ballotDark": "Pāloka pō",
   "theme.night": "Pō koho pāloka",
+  "theme.altnet": "Kahua hoʻolaha ʻē aʻe",
   "theme.nyt": "Nū Ioka",
   "theme.ddhq": "Pākaukau wānana",
   "theme.broadsheet": "Nūpepa",

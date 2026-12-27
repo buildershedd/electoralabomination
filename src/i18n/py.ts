@@ -40,6 +40,7 @@ export const py: Catalog = {
   "theme.ballot": "Xuǎn piào",
   "theme.ballotDark": "Yè jiān xuǎn piào",
   "theme.night": "Xuǎn jǔ zhī yè",
+  "theme.altnet": "Alternative Network",
   "theme.nyt": "Niǔ yuē",
   "theme.ddhq": "Pàn dìng tái",
   "theme.broadsheet": "Dà bào",

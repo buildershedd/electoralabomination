@@ -40,6 +40,7 @@ export const ko: Catalog = {
   "theme.ballot": "투표용지",
   "theme.ballotDark": "밤의 투표용지",
   "theme.night": "개표 방송",
+  "theme.altnet": "대안 방송",
   "theme.nyt": "뉴욕",
   "theme.ddhq": "결정 데스크",
   "theme.broadsheet": "대판 신문",
