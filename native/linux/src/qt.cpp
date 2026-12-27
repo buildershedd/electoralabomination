@@ -1527,7 +1527,7 @@ class Window : public QMainWindow {
     QPixmap p(QSize(w, h) * dpr);
     p.setDevicePixelRatio(dpr);
     const bool dark = palette().color(QPalette::Window).lightness() < 128;
-    p.fill(QColor(dark ? "#1b1e21" : "#f3f6fb"));
+    p.fill(palette().color(QPalette::AlternateBase));
     const QByteArray ws = QByteArray::number(w), hs = QByteArray::number(h);
     const QJsonObject o = QJsonDocument::fromJson(take(engine_call(ea, "startPicture", of.toUtf8().constData(), ws.constData(), hs.constData(), NULL)).toUtf8()).object();
     QPainter cr(&p);
@@ -1542,7 +1542,7 @@ class Window : public QMainWindow {
         path.closeSubpath();
       }
       path.setFillRule(Qt::WindingFill);
-      cr.fillPath(path, QColor(!qstrcmp(which, "places") ? "#3daee9" : dark ? "#31363b" : "#e1e5ea"));
+      cr.fillPath(path, !qstrcmp(which, "places") ? palette().color(QPalette::Highlight) : QColor(dark ? "#31363b" : "#e1e5ea"));
     }
     cr.end();
     pictures.insert(key, p);
@@ -2074,10 +2074,11 @@ public:
   }
 };
 
-/* Under KDE the platform's own Breeze style draws the widgets. Elsewhere, Fusion in Breeze's colours.
- * The cards, sidebar and suggested button are the web's Breeze look either way, in the palette's colours. */
-static void breeze(QApplication &app) {
-  if (app.style()->name().compare("breeze", Qt::CaseInsensitive)) {
+/* The widgets, colours, font and icons are the user's Qt theme's: Plasma's, or whatever QT_QPA_PLATFORMTHEME,
+ * QT_STYLE_OVERRIDE or -style names. Where nothing themes Qt, Fusion in Breeze's colours, the web's Breeze look.
+ * The cards and sidebar are drawn in the palette's colours under any theme. */
+static void theme(QApplication &app, bool chosen) {
+  if (!chosen) {
     app.setStyle("Fusion");
     const bool dark = app.palette().color(QPalette::Window).lightness() < 128; // the desktop theme's
     QPalette p;
@@ -2098,24 +2099,31 @@ static void breeze(QApplication &app) {
     f.setPointSize(10);
     app.setFont(f);
   }
-  app.setStyleSheet(
+  const QColor hi = app.palette().color(QPalette::Highlight);
+  const QString tint = QString("rgba(%1,%2,%3,0.2)").arg(hi.red()).arg(hi.green()).arg(hi.blue());
+  QString css =
       "QFrame#card{background:palette(base);border:1px solid rgba(127,127,127,0.32);border-radius:5px;}"
       "QWidget#side{background:palette(base);}"
       "QWidget#side QListWidget{background:palette(base);}"
       "QWidget#side QListWidget::item{padding:3px;border:1px solid transparent;border-radius:5px;color:palette(text);}"
-      "QWidget#side QListWidget::item:selected{border:1px solid #3daee9;background:rgba(61,174,233,0.2);color:palette(text);}"
-      "QRadioButton{padding:4px 6px;border-radius:5px;}"
-      "QRadioButton:checked{background:rgba(61,174,233,0.2);}"
-      "QPushButton#suggested{background:rgba(61,174,233,0.2);border:1px solid #3daee9;border-radius:5px;padding:5px 20px;}"
+      "QWidget#side QListWidget::item:selected{border:1px solid palette(highlight);background:%1;color:palette(text);}"
       "QToolButton#tile,QToolButton#tileOn{background:palette(base);border:1px solid rgba(127,127,127,0.32);border-radius:5px;padding:4px;font-weight:bold;}"
-      "QToolButton#tile:hover,QToolButton#tileOn{border:1px solid #3daee9;}");
+      "QToolButton#tile:hover,QToolButton#tileOn{border:1px solid palette(highlight);}";
+  // (a style sheet on a button or radio paints over the theme's own drawing: Breeze and the fallback only)
+  if (!chosen || !app.style()->name().compare("breeze", Qt::CaseInsensitive))
+    css += "QRadioButton{padding:4px 6px;border-radius:5px;}"
+           "QRadioButton:checked{background:%1;}"
+           "QPushButton#suggested{background:%1;border:1px solid palette(highlight);border-radius:5px;padding:5px 20px;}";
+  app.setStyleSheet(css.arg(tint));
 }
 
 int main(int argc, char **argv) {
+  bool chosen = qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME") || qEnvironmentVariableIsSet("QT_STYLE_OVERRIDE") || qgetenv("XDG_CURRENT_DESKTOP").contains("KDE");
+  for (int i = 1; i < argc; i++) chosen |= !qstrncmp(argv[i], "-style", 6); // (QApplication takes it away)
   QApplication app(argc, argv);
   app.setApplicationName("Electoral Abomination");
   app.setDesktopFileName("com.buildershedd.electoralabomination");
-  breeze(app);
+  theme(app, chosen);
   char *lang = engine_system_lang(), *data = engine_find_data();
   if (QLocale().textDirection() == Qt::RightToLeft) app.setLayoutDirection(Qt::RightToLeft);
   Engine *ea = engine_new(data, lang);

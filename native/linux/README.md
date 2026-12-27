@@ -33,8 +33,9 @@ model notes; Preferences is a page of its own.
 
 - **GTK (Adwaita):** the start screen shows one map at a time.
 - **Qt (Breeze):** the start screen has a search box, a sidebar of maps, the chosen one in a card, then a card for
-  each map and each past election. Under KDE the Breeze style draws the widgets; elsewhere it's Fusion in Breeze's
-  colours.
+  each map and each past election. Widgets, colours, font and icons follow the Qt theme (Plasma's, or
+  `QT_QPA_PLATFORMTHEME`, `QT_STYLE_OVERRIDE` or `-style`); with none, it's Fusion in Breeze's colours. The AppImage
+  carries its own Qt, which can't load the system's theme plugins: build from source for those.
 
 Under the map, as on the web: Flat or Globe, Add land, Other land, See-through, Select (pick a place with the arrow
 keys), Cities, Towns and Roads. Whole places are filled by their result, or each real constituency where there are
