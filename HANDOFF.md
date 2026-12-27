@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-26 — Claude: first screens of the native Android app
+
+- `native/android`: start, results with map, ballot and Preferences in Compose; engine in a hidden WebView. See its README.
+- Not yet run with the real engine on a device (the cloud emulator can't run a WebView). Layouts and most tools are missing.
+- The APK is 127 MB (the map data).
+
 ## 2026-12-26 — Claude: the start of the native Android app (resources only)
 
 - `native/android/build-resources.sh` writes the engine, the themes (as JSON) and the map data into `build/assets`.

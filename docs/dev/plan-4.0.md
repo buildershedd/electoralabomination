@@ -77,7 +77,8 @@ winner, and the single transferable vote. The count is shown round by round in t
   controls, not drawn imitations. **Started** (`native/windows`): Win32 controls, the engine in Node 13 (the last that
   runs on 7), with the web map's tools (flat or globe, Add land, Select, cities and roads). Run under Wine, not yet
   on Windows. Win32's controls only go part of the way to Windows 11's Fluent.
-- **Android**: Kotlin and Compose, with the themes read from the same definitions as the web.
+- **Android**: Kotlin and Compose, with the themes read from the same definitions as the web. **Started**
+  (`native/android`): the main screens; not yet run with the engine on a device.
 - **Mac**: the scenarios move to the menu bar's menus; the layouts are added.
 - Until each is ready, the Electron and Capacitor apps stay the released ones.
 - Windows 7 and the Mac app can't be tried in Claude's cloud machine; they need a real or virtual one.

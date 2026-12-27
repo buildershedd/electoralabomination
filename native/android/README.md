@@ -1,12 +1,25 @@
 # The native Android app
 
-Not an app yet. So far this folder only builds what the app will carry:
+Kotlin and Compose around the web's own engine (`mac/core`), which runs in a WebView that is never shown.
 
 ```bash
 sh native/android/build-resources.sh
 ```
 
-It writes `build/assets`: the web's engine as one script (`core.js`), the built-in themes (`themes.json`) and the map data.
+```bash
+ANDROID_HOME=/path/to/sdk gradle -p native/android assembleDebug
+```
 
-The plan (`docs/dev/plan-4.0.md`, stage 5) is Kotlin and Compose. Building that needs the Android SDK (platform and
-build tools), which is downloaded from `dl.google.com`.
+The APK is `app/build/outputs/apk/debug/app-debug.apk`. It has its own id (`app.electoralabomination.nativeapp`),
+so it installs beside the released app.
+
+**There so far:** the start screen's maps, results (headline, seat bar, parties, a map to pinch and tap, closest
+races), the ballot's questions with undo and reset, and Preferences (theme, language). Themes are the web's colours
+and kind of typeface, from `src/theme/builtin.ts`.
+
+**Not yet:** layouts, parties and tickets, voters and issues, Make your own, coalition talks, Simulate, election
+night, the infobox, the borders editor, files and share links.
+
+**Checked:** it builds, and its engine calls answer when run on a computer. The screens were looked at in a software
+emulator with recorded engine answers, because that emulator's WebView crashes even on a blank page. **It has not yet
+run with the real engine on a phone.**
