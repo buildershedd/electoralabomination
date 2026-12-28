@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-28 — Claude: the minute-long unveiling
+
+- `tools/unveil/minute.sh` makes a 60 s film in real 3D (`minute.js`, Three.js) to a recording the owner supplied, a
+  performance of Also sprach Zarathustra's opening. Neither the recording nor the film is in the repository. The name
+  changes from the first second to 57.75: four old letters make each new one. Fourteen cameras, cut on the music (`M`).
+
 ## 2026-12-28 — Claude: the unveiling video
 
 - `tools/unveil` draws and scores a 10 s film of "Electoral Abomination" turning into "elabs" (`render.cjs` for frames,
