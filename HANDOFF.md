@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-28 — Claude: the unveiling video
+
+- `tools/unveil` draws and scores a 10 s film of "Electoral Abomination" turning into "elabs" (`render.cjs` for frames,
+  `score.py` for sound; both need what `tools/intro` needs). The video went to the owner and isn't in the repository;
+  no app plays it. The music is the Ride's theme synthesized from notes written from memory, because Wikimedia refused
+  this machine (429). A real recording would mean retiming `GO` and `HIT` in `unveil.js`.
+- The owner added Wikimedia's three hosts to the cloud environment.
+
 ## 2026-12-27 — Claude: versions are 400.0.0
 
 - Package versions 400.0.0; Electron's user agent and both Android apps say 400.0; `mobile/` versionCode 37. Nothing is
