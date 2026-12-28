@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-28 — Grok: elabs 400.1b
+
+- An Expanded place now adds its two electors, the same as a state. The House stays 435. On the Expanded map that is 435 + 129×2, plus the District of Columbia's 3. A map without the extra places stays 538.
+- The release is called elabs 400.1b. The tag, and every package version, is 400.1.2. A tag of 400.1b would not be newer than the 400.1a app, which is 400.1.1 and ignores a trailing letter.
+- Attached: `elabs-400.1.2-linux-x86_64.AppImage`, `elabs-400.1.2-win-x64.zip`, `elabs-400.1.2-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.1.2-debug.apk` (versionName 400.1.2, versionCode 40). No native Linux, Windows or Mac packages.
+- Local apps play the trailer only. What's new is still V4's notes. `RELEASE_VERSION` is 400.1.2. Tests: 306 passed.
+
 ## 2026-12-28 — Grok: elabs 400.1a
 
 - The title bar was covering the ribbon's command row (Save, Undo, Resimulate, Set up, Preferences). A borrowed layout cleared the caption's padding after the caption's own sheet, so an opaque bar sat on that row. The row now starts below the bar. Themes that had dropped their caption to borrow the page's (Fluent, Aero, Redmond, Adwaita, Carbon, Liquid Glass) get a real strip back when a layout is borrowed.

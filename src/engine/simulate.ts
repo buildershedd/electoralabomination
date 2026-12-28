@@ -2326,10 +2326,9 @@ export class Simulator {
     const views = rule || s.system === "stv" ? viewsOf(s.parties) : null;
 
     // Rough district count to decide whether to keep per-district shares.
-    // US rules on a map with the states: the +2 electors are the states' (Expanded places already
-    // share the House, so 435 stays 538). Anywhere else, every place gets the two.
-    const usEv = s.chamber === "president" && hasUS(mapRegion(s)) && (s.gov ?? "us") === "us";
-    const evBonus = (e: EntityDef) => (e.kind === "district" ? 0 : usEv ? (e.kind === "state" ? 2 : 0) : e.kind === "state" || e.kind === "expanded" ? 2 : 0);
+    // Two electors beyond each place's House seats, an extra state the same as one of the fifty.
+    // They share the House; each one still adds its two. DC's three are its own.
+    const evBonus = (e: EntityDef) => (e.kind === "district" ? 0 : 2);
     const sizeOf = (e: EntityDef) => (s.chamber === "senate" ? 2 : e.kind === "district" ? 3 : (house[e.id] ?? 0) + (s.chamber === "president" ? evBonus(e) : 0));
     const districtTotal = entities.reduce((a, e) => a + sizeOf(e), 0);
     const keep = districtTotal <= KEEP_SHARES_LIMIT;
