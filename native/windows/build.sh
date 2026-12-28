@@ -29,7 +29,8 @@ node "$repo/mac/core/build-core.mjs" "$app/core.js" node13
 cp host.js "$B/tools/node.exe" "$app/"
 for f in geo.json reference.json p h mb g w logos; do cp -R "$repo/public/$f" "$app/data/$f"; done
 mkdir -p "$app/intro"
-cp "$repo/public/intro/trailer.mp4" "$repo/public/intro/rename.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"
+cp "$repo/public/intro/trailer.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"
+rm -f "$app/intro/rename.mp4"
 version=$(node -p "require('$repo/package.json').version")
 rm -f "$B"/*.zip
 (cd "$B" && zip -qr9 "elabs-$version-windows-x64-native.zip" "elabs")

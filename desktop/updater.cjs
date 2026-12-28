@@ -113,18 +113,27 @@ async function install(url, name, onProgress) {
     execFileSync("/usr/bin/ditto", ["-x", "-k", file, out]);
     const fresh = find(out, (e) => e.isDirectory() && e.name.endsWith(".app"));
     if (!fresh) throw new Error("no app in the zip");
+    // the new app is elabs.app, even when this copy is still "Electoral Abomination.app"
+    const dest = path.join(path.dirname(t.bundle), "elabs.app");
+    const q = (p) => `'${String(p).replace(/'/g, `'\\''`)}'`;
     const script = path.join(dir, "swap.sh");
     fs.writeFileSync(
       script,
       [
         "#!/bin/sh",
         `while kill -0 ${process.pid} 2>/dev/null; do sleep 0.3; done`,
-        `rm -rf "${t.bundle}"`,
-        `/usr/bin/ditto "${fresh}" "${t.bundle}"`,
-        `/usr/bin/xattr -dr com.apple.quarantine "${t.bundle}" 2>/dev/null`,
-        `/usr/bin/open "${t.bundle}"`,
-        `rm -rf "${dir}"`,
-      ].join("\n"),
+        `rm -rf ${q(dest + ".new")}`,
+        `/usr/bin/ditto ${q(fresh)} ${q(dest + ".new")}`,
+        `rm -rf ${q(dest)}`,
+        `mv ${q(dest + ".new")} ${q(dest)}`,
+        dest !== t.bundle ? `rm -rf ${q(t.bundle)}` : "",
+        `/usr/bin/xattr -dr com.apple.quarantine ${q(dest)} 2>/dev/null`,
+        `/usr/bin/touch ${q(dest)}`,
+        `/usr/bin/open ${q(dest)}`,
+        `rm -rf ${q(dir)}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
       { mode: 0o755 },
     );
     detached("/bin/sh", [script]);

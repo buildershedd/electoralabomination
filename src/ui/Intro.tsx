@@ -11,8 +11,17 @@ const Film = ({ name, at, onFail, ...rest }: { name: string; at: React.Ref<HTMLV
   </video>
 );
 
+/** Desktop, Mac and Android. The rename film plays on the website only. */
+function inApp(): boolean {
+  if (typeof window === "undefined") return false;
+  if (/\bEAApp\//.test(navigator.userAgent)) return true;
+  const w = window as unknown as { eaWindow?: unknown; eaDesktop?: unknown; Capacitor?: { isNativePlatform?: () => boolean }; webkit?: { messageHandlers?: { ea?: unknown } } };
+  return !!(w.eaWindow || w.eaDesktop || w.Capacitor?.isNativePlatform?.() || w.webkit?.messageHandlers?.ea);
+}
+
 export function Intro() {
   const [kind, setKind] = useState<IntroKind>(introWanted);
+  const withRename = kind === "updated" && !inApp();
   const [leaving, setLeaving] = useState(false);
   // whether to start by itself: not for someone who asked for less motion, or to save data
   const [waits, setWaits] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
@@ -95,7 +104,7 @@ export function Intro() {
     const v = trailer.current;
     if (v) {
       v.volume = 1;
-      const to = kind === "updated" ? INTRO_SEAM + 0.004 : 0;
+      const to = withRename ? INTRO_SEAM + 0.004 : 0;
       const seek = () => (v.currentTime = to);
       if (!to) seek();
       else if (v.readyState) seek();
@@ -108,15 +117,15 @@ export function Intro() {
       root.style.overflow = scroll;
       if (before?.isConnected && before !== document.body) before.focus();
     };
-  }, [kind]);
+  }, [kind, withRename]);
 
   useEffect(() => {
     if (kind === "none") return;
     skip.current?.focus({ focusVisible: false } as FocusOptions);
     if (waits) return;
-    const v = kind === "updated" ? rename.current : trailer.current;
+    const v = withRename ? rename.current : trailer.current;
     if (v) void start(v);
-  }, [kind, waits, start]);
+  }, [kind, withRename, waits, start]);
 
   useEffect(() => {
     if (kind === "none") return;
@@ -157,12 +166,12 @@ export function Intro() {
     setMuted(m);
     for (const x of [trailer.current, rename.current]) if (x) x.muted = m;
   };
-  const first = kind === "updated" && !main;
+  const first = withRename && !main;
   return (
     <div ref={box} className={leaving ? "intro out" : "intro"} role="dialog" aria-modal="true" aria-label={t("app.title")}>
       <div className="intro-film">
         <Film name="trailer" at={trailer} style={{ visibility: first ? "hidden" : undefined }} onEnded={leave} onFail={fail} />
-        {kind === "updated" && <Film name="rename" at={rename} style={{ visibility: first ? undefined : "hidden" }} onEnded={toTrailer} onFail={toTrailer} />}
+        {withRename && <Film name="rename" at={rename} style={{ visibility: first ? undefined : "hidden" }} onEnded={toTrailer} onFail={toTrailer} />}
         {waits && <img src="/intro/poster.jpg" alt="" />}
         <div className="intro-says">
           {INTRO_LINES.map(([, , key], i) => (

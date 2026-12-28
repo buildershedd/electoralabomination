@@ -54,9 +54,10 @@ private class Line(val from: Double, val to: Double, val text: String)
 
 /**
  * The intro film (public/intro, src/state/intro.ts) over the whole app, with its words drawn on the film in the
- * app's language. updated: the rename plays first, then the film from the seam. done(false): it couldn't play.
+ * app's language. The rename film plays on the website, not in the app. done(false): it couldn't play.
  */
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun Intro(info: JSONObject, updated: Boolean, stopped: Boolean, done: (Boolean) -> Unit) {
     val context = LocalContext.current
     val seam = info.getDouble("seam")
@@ -67,7 +68,7 @@ fun Intro(info: JSONObject, updated: Boolean, stopped: Boolean, done: (Boolean) 
     }
     // no motion was asked for: a still, until Play
     var held by remember { mutableStateOf(Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) }
-    var renaming by remember { mutableStateOf(updated && !held) }
+    var renaming by remember { mutableStateOf(false) }
     var muted by remember { mutableStateOf(false) }
     var surface by remember { mutableStateOf<Surface?>(null) }
     var player by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -84,7 +85,7 @@ fun Intro(info: JSONObject, updated: Boolean, stopped: Boolean, done: (Boolean) 
                 p.setOnErrorListener { _, _, _ -> done(false); true }
                 p.setOnCompletionListener { if (renaming) renaming = false else done(true) }
                 p.setOnPreparedListener {
-                    val from = if (held || (updated && !renaming)) (seam * 1000).toInt() else 0
+                    val from = if (held) (seam * 1000).toInt() else 0
                     if (from > 0) {
                         if (Build.VERSION.SDK_INT >= 26) p.seekTo(from.toLong(), MediaPlayer.SEEK_CLOSEST) else p.seekTo(from)
                     }
@@ -108,7 +109,7 @@ fun Intro(info: JSONObject, updated: Boolean, stopped: Boolean, done: (Boolean) 
             return@LaunchedEffect
         }
         p.start()
-        val handedOver = updated && !renaming
+        val handedOver = false
         while (true) {
             withFrameNanos { }
             time = p.currentPosition / 1000.0

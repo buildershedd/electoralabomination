@@ -78,10 +78,10 @@ export interface MapLook {
 
 /** The built-in themes, from their .elabstyle fields (builtin.ts). */
 export const THEMES: Theme[] = BUILTIN.map((b) => styleToTheme(b));
-// "-apple-system" means whatever the computer uses everywhere but on Apple's, where it is San Francisco: elsewhere
-// the theme's own bundled face stands in for it
+// "-apple-system" is San Francisco only on Apple's computers. Everywhere else it is that computer's own
+// interface font, so it is taken off and the named face (SF Pro, where it is installed) is what's left.
 if (typeof document !== "undefined" && !/Mac|iP(hone|ad|od)/.test(navigator.platform))
-  for (const t of THEMES) for (const k of ["font", "head", "fig"] as const) t[k] = t[k].replace(/^(?:(?:-apple-system|"SF Pro[^"]*"), )+/, "");
+  for (const t of THEMES) for (const k of ["font", "head", "fig"] as const) t[k] = t[k].replace(/^(?:-apple-system,\s*)+/, "");
 export const THEME_BY_ID = new Map(THEMES.map((x) => [x.id, x]));
 // Holo lost its light half in 3.6: a saved theme file built on it gets Holo
 THEME_BY_ID.set("holo-light" as ThemeId, THEME_BY_ID.get("holo")!);
@@ -176,6 +176,13 @@ export function applyTheme(th: Theme) {
   };
   for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val);
   root.style.colorScheme = th.dark ? "dark" : "light";
+  if (!loadedFonts.has("*system") && typeof FontFace !== "undefined") {
+    loadedFonts.add("*system");
+    for (const [name, weight] of SYSTEM_FACES) {
+      const face = new FontFace(name, `local("${name}")`, { weight });
+      face.load().then((f) => document.fonts.add(f), () => {});
+    }
+  }
   for (const [family, file, weight, sizeAdjust] of th.localFonts ?? []) {
     if (loadedFonts.has(file) || typeof FontFace === "undefined") continue;
     loadedFonts.add(file);
@@ -185,12 +192,22 @@ export function applyTheme(th: Theme) {
     if (weight) desc.weight = weight;
     if (sizeAdjust) desc.sizeAdjust = sizeAdjust;
     const src = file.startsWith("data:") ? file : new URL("fonts/" + file, document.baseURI).href;
-    const own = family === "Selawik" && SEGOE[weight ?? "400"];
-    const face = new FontFace(family, `${own ? `local("${own}"), ` : ""}url(${JSON.stringify(src)})`, desc as FontFaceDescriptors);
-    face.load().then((f) => {
-      document.fonts.add(f);
-      window.dispatchEvent(new Event("ea-fonts"));
-    }, () => loadedFonts.delete(file));
+    const url = `url(${JSON.stringify(src)})`;
+    const add = (fam: string, localName: string | false, d: Record<string, string>) => {
+      const face = new FontFace(fam, `${localName ? `local("${localName}"), ` : ""}${url}`, d as FontFaceDescriptors);
+      face.load().then((f) => {
+        document.fonts.add(f);
+        window.dispatchEvent(new Event("ea-fonts"));
+      }, () => {});
+    };
+    const own = family === "Selawik" ? SEGOE[weight ?? "400"] : family === "Go" ? "Lucida Grande" : "";
+    add(family, own || false, desc);
+    // the same file, under the design's own name, so a missing system font still sets that name
+    if (family === "Selawik" && own) {
+      add("Segoe UI", own, desc);
+      add("Segoe UI Historic", "Segoe UI Historic", desc);
+    }
+    if (family === "Go") add("Lucida Grande", "Lucida Grande", desc);
   }
   // a system theme's icons load only while it is on
   const icons = ICON_SHEETS[fam];
@@ -254,9 +271,22 @@ const RIBBON_ICONS: Record<string, string> = {
   night: "fill", altnet: "fill", ddhq: "fill", newgen: "fill", ballot: "bold", contrast: "bold", civics: "bold",
   blueprint: "light", broadsheet: "light", charter: "duotone", v1: "duotone", nyt: "regular",
 };
-/** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide: a computer that has the real one uses that.
- *  (Naming "Segoe UI" first in the font list isn't enough: Linux answers to that name with another font.) */
+/** Selawik is Microsoft's free twin of Segoe UI, letter for letter as wide. The real faces are asked for by
+ *  their own names (local), and Selawik is what is drawn when that computer has no such font. Naming
+ *  "Segoe UI" on its own is not enough: Linux answers to that name with another font. */
 const SEGOE: Record<string, string> = { "300": "Segoe UI Light", "400": "Segoe UI", "600": "Segoe UI Semibold", "700": "Segoe UI Bold" };
+/** A face the system may have, used as itself; if it isn't installed the face is simply not added. */
+const SYSTEM_FACES: [string, string][] = [
+  ["Segoe UI Historic", "100 700"],
+  ["Segoe UI Variable Text", "100 700"],
+  ["Segoe UI Variable Display", "100 700"],
+  ["Segoe UI Variable Small", "100 700"],
+  ["SF Pro Text", "100 900"],
+  ["SF Pro Display", "100 900"],
+  ["SF Pro Rounded", "100 900"],
+  ["SF Pro", "100 900"],
+  ["Lucida Grande", "400 700"],
+];
 
 /** The Google Fonts stylesheet for a theme's font list. */
 export const googleFontsUrl = (fonts: string[]) =>

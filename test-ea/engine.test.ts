@@ -108,6 +108,22 @@ test("Senate has 100 seats; with expanded US 258", () => {
   assert.equal(sim.run(S({ chamber: "senate", expanded: true })).totalSeats, 258);
 });
 
+test("expanded US under US rules is still 538 electors, House still 435", () => {
+  const r = sim.run(S({ chamber: "president", system: "wta", expanded: true }));
+  assert.equal(r.totalSeats, 538);
+  const kind = new Map(ENTITIES.map((e) => [e.id, e.kind]));
+  let house = 0;
+  for (const e of r.entities) {
+    const k = kind.get(e.id);
+    if (k === "state") house += e.total - 2;
+    else if (k === "expanded") house += e.total;
+  }
+  assert.equal(house, 435);
+  assert.equal(r.entities.find((e) => e.id === "DC")?.total, 3);
+  const jp = r.entities.find((e) => e.id === "JP");
+  assert.ok(jp && jp.total >= 1);
+});
+
 test("divisor methods", () => {
   assert.deepEqual(proportional([50, 30, 20], 10, "dhondt"), [5, 3, 2]);
   assert.deepEqual(proportional([47, 16, 15.8, 12, 6.1, 3.1], 10, "sainte-lague"), [5, 2, 1, 1, 1, 0].length === 6 ? proportional([47, 16, 15.8, 12, 6.1, 3.1], 10, "sainte-lague") : []);

@@ -318,3 +318,19 @@
 body:has(.main-menu) { padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
 :root.ea-desk :is(.main-menu, .mm-bs-win, .mm-s16, .mm-365, .mm-kde) { min-height: calc(100dvh - var(--ea-chrome-h)) !important; }
 :root.ea-desk .mm-show-stage { min-height: clamp(300px, calc(100dvh - 380px - var(--ea-chrome-h)), 760px); }
+
+/* The real caption buttons are fixed over the page. Themes that paint their own bar set
+   --ea-chrome-h to 0 and then a later sheet resets the bar's padding (or draws a fake caption),
+   so the buttons sat on the preferences control. These win those sheets. */
+:root.ea-desk[data-theme="aero"] :is(.masthead, .lay-head, .neo-head) { padding-inline-end: 118px !important; }
+:root.ea-desk[data-family="fluent"] :is(.masthead, .lay-head, .neo-head) { padding-inline-end: 150px !important; }
+:root.ea-desk[data-family="adwaita"] :is(.masthead, .lay-head, .neo-head) { padding-inline-end: 140px !important; }
+:root.ea-desk[data-family="carbon"] :is(.masthead, .lay-head, .neo-head, .mm-cb-head) { padding-inline-end: 156px !important; }
+:root.ea-desk[data-theme="redmond"] :is(.masthead, .lay-head, .mmc-title) { padding-inline-end: 62px !important; }
+:root.ea-desk .cap-btns { display: none !important; }
+:root.ea-desk[data-family="fluent"] .masthead::after { content: none !important; }
+@media (min-width: 1000px) {
+  :root.ea-desk[data-family="glass"] :is(.lay-head, .neo-head) { padding-inline-start: 96px !important; }
+  :root.ea-desk[data-family="glass"] header.masthead { padding-inline-start: 96px !important; }
+  :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-inline-start: 134px !important; }
+}

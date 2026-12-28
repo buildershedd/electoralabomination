@@ -2,7 +2,7 @@
 // (and electoral votes) every state has, which places are states at all, which real
 // congressional map the 435-seat House uses, and which presidential election the
 // starting point is built from. Tables: decadeTables.ts (tools/decades/gen-decades.py).
-import { inRegion, regionOf, type Region } from "./regions.ts";
+import { hasUS, inRegion, regionOf, type Region } from "./regions.ts";
 import { worldPopAt } from "./world.ts";
 import { EXP_POP, TERRITORY_STATES } from "./expandedDecades.ts";
 import type { EntityDef, Vec3 } from "../engine/types.ts";
@@ -159,4 +159,26 @@ export function entitiesFor(decade: DecadeId, year?: number): EntityDef[] {
 export function senateSize(s: { decade?: string; expanded: boolean; region?: Region }): number {
   const r = regionOf(s);
   return entitiesFor(decadeOf(s.decade).id).reduce((a, e) => a + ((e.kind === "state" || e.kind === "expanded") && inRegion(r, e) ? 2 : 0), 0);
+}
+
+/** House seats shared out: the chosen size, or one per place when that is larger. */
+export function houseTotal(s: { decade?: string; expanded: boolean; region?: Region; houseSize: number }): number {
+  const r = regionOf(s);
+  const places = entitiesFor(decadeOf(s.decade).id).reduce((a, e) => a + ((e.kind === "state" || e.kind === "expanded") && inRegion(r, e) ? 1 : 0), 0);
+  return Math.max(places, Math.round(s.houseSize));
+}
+
+/**
+ * Presidential electors beyond the House. US rules on a map that has the states: two per state
+ * (an Expanded place already takes its House seats from the same 435). Any other map: two per place.
+ */
+export function senatorElectors(s: { decade?: string; expanded: boolean; region?: Region; gov?: string }): number {
+  const r = regionOf(s);
+  const us = hasUS(r) && (s.gov ?? "us") === "us";
+  return entitiesFor(decadeOf(s.decade).id).reduce((a, e) => {
+    if (!inRegion(r, e)) return a;
+    if (e.kind === "state") return a + 2;
+    if (e.kind === "expanded" && !us) return a + 2;
+    return a;
+  }, 0);
 }

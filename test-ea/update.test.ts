@@ -53,7 +53,7 @@ test("release files under the new name are found", () => {
 });
 
 test("what's new shows the first time a version is opened, then not again", () => {
-  assert.equal(RELEASE_VERSION, "400.0");
+  assert.equal(RELEASE_VERSION, "400.1");
   assert.equal(releaseUnseen(null), true);
   assert.equal(releaseUnseen("3.4.1"), true);
   assert.equal(releaseUnseen("3.4"), true);

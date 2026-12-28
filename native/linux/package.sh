@@ -25,7 +25,12 @@ rm "$app"/usr/share/applications/*.desktop
 export APPIMAGE_EXTRACT_AND_RUN=1 # the tools are AppImages too, and need no FUSE this way
 export NO_STRIP=1                 # their bundled strip can't read newer libraries
 export QMAKE="${QMAKE:-qmake6}" DEPLOY_GTK_VERSION=4
-export EXTRA_PLATFORM_PLUGINS="libqwayland-generic.so;libqwayland-egl.so"
+# Wayland platform plugins are optional; linuxdeploy aborts if one named here is missing
+plugins=""
+for p in libqwayland-generic.so libqwayland-egl.so; do
+  if find /usr -name "$p" -print -quit 2>/dev/null | grep -q .; then plugins="${plugins:+$plugins;}$p"; fi
+done
+export EXTRA_PLATFORM_PLUGINS="$plugins"
 export EXTRA_QT_PLUGINS="wayland-shell-integration;wayland-decoration-client;wayland-graphics-integration-client"
 export LINUXDEPLOY="$tools/linuxdeploy-$arch.AppImage"
 "$LINUXDEPLOY" --appdir "$app" --plugin gtk --plugin qt \

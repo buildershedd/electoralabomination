@@ -214,20 +214,20 @@ export const BUILTIN: BuiltinStyle[] = [
     map: { gap: "#000000", softLine: "rgba(255,138,0,0.38)", grid: "rgba(255,138,0,0.22)", halo: "#000000", fadeTo: "#000000", fade: 0.62, fadedTile: "#141414", look: { shadow: { color: "rgba(255,138,0,0.55)", blur: 14 }, coast: { color: "#ff8a00", width: 1.2 } } },
   },
   // Aero: Windows 7. Translucent glass window frames over an aurora desktop, white client
-  // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI
+  // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI Historic
   {
     id: "aero", label: "theme.aero", dark: false,
     colors: { background: "#ffffff", text: "#1e1e1e", textMuted: "#5a6270", rule: "#3c7fb1", line: "#d5dfe5", panel: "#ffffff", ballot: "#ffffff", emptyTile: "#e8ecf0", tieTile: "#c2c8d0", focus: "#3399ff", hover: "#e5f3fb", selected: "#cce8ff", danger: "#c42b1c" },
-    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600;700", "Inconsolata:wght@400;700"], body: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, Geneva, Verdana, sans-serif", headings: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", figures: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", size: 14.5 },
+    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600;700", "Inconsolata:wght@400;700"], body: "\"Segoe UI Historic\", \"Segoe UI\", \"Noto Sans\", Tahoma, Geneva, Verdana, sans-serif", headings: "\"Segoe UI Historic\", \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", figures: "\"Segoe UI Historic\", \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", size: 14.5 },
     layout: { settings: "ribbon", open: "page", kit: true },
     map: { gap: "#ffffff", softLine: "rgba(30,30,30,0.26)", grid: "rgba(30,30,30,0.12)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#f1f4f7", look: { shadow: { color: "rgba(0,40,90,0.28)", blur: 12, dy: 4 }, gloss: [[0, "rgba(255,255,255,0.28)"], [0.4, "rgba(255,255,255,0.06)"], [0.6, "rgba(255,255,255,0)"], [1, "rgba(255,255,255,0.06)"]] } },
   },
   // View: the first Aero look, kept as its own theme. Translucent glass window frames over an aurora desktop, white client
-  // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI
+  // areas, glossy gradient buttons with a blue glow, group boxes, Segoe UI Historic
   {
     id: "view", label: "theme.view", dark: false,
     colors: { background: "#ffffff", text: "#1e1e1e", textMuted: "#5a6270", rule: "#3c7fb1", line: "#d5dfe5", panel: "#ffffff", ballot: "#ffffff", emptyTile: "#e8ecf0", tieTile: "#c2c8d0", focus: "#3399ff", hover: "#e5f3fb", selected: "#cce8ff", danger: "#c42b1c" },
-    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600;700", "Inconsolata:wght@400;700"], body: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, Geneva, Verdana, sans-serif", headings: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", figures: "Selawik, \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", size: 14.5 },
+    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600;700", "Inconsolata:wght@400;700"], body: "\"Segoe UI Historic\", \"Segoe UI\", \"Noto Sans\", Tahoma, Geneva, Verdana, sans-serif", headings: "\"Segoe UI Historic\", \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", figures: "\"Segoe UI Historic\", \"Segoe UI\", \"Noto Sans\", Tahoma, sans-serif", size: 14.5 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#ffffff", softLine: "rgba(30,30,30,0.26)", grid: "rgba(30,30,30,0.12)", halo: "#ffffff", fadeTo: "#ffffff", fade: 0.6, fadedTile: "#f1f4f7", look: { shadow: { color: "rgba(150,220,255,0.6)", blur: 20 }, gloss: [[0, "rgba(255,255,255,0.42)"], [0.4, "rgba(255,255,255,0.1)"], [0.6, "rgba(255,255,255,0)"], [1, "rgba(120,200,255,0.12)"]], coast: { color: "rgba(255,255,255,0.9)", width: 1.2 } } },
   },
@@ -236,7 +236,7 @@ export const BUILTIN: BuiltinStyle[] = [
   {
     id: "metro", label: "theme.metro", dark: true,
     colors: { background: "#1d1d1d", text: "#ffffff", textMuted: "#a8a8a8", rule: "#ffffff", line: "#3d3d3d", panel: "#262626", ballot: "#ffffff", emptyTile: "#3a3a3a", tieTile: "#5a5a5a", focus: "#1ba1e2", hover: "#333333", selected: "#1ba1e2", danger: "#e51400" },
-    type: { fontFiles: SELAWIK, googleFonts: ["Open Sans:wght@300..700", "Inconsolata:wght@400;700"], body: "Selawik, \"Segoe UI\", \"Open Sans\", \"Helvetica Neue\", sans-serif", headings: "Selawik, \"Segoe UI\", \"Open Sans\", \"Helvetica Neue\", sans-serif", figures: "Selawik, \"Segoe UI\", \"Open Sans\", sans-serif", size: 15 },
+    type: { fontFiles: SELAWIK, googleFonts: ["Open Sans:wght@300..700", "Inconsolata:wght@400;700"], body: "\"Segoe UI\", \"Open Sans\", \"Helvetica Neue\", sans-serif", headings: "\"Segoe UI\", \"Open Sans\", \"Helvetica Neue\", sans-serif", figures: "\"Segoe UI\", \"Open Sans\", sans-serif", size: 15 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#1d1d1d", softLine: "rgba(255,255,255,0.3)", grid: "rgba(255,255,255,0.14)", halo: "#1d1d1d", fadeTo: "#1d1d1d", fade: 0.6, fadedTile: "#2a2a2a", look: { border: 1.8 } },
   },
@@ -263,14 +263,14 @@ export const BUILTIN: BuiltinStyle[] = [
   {
     id: "fluent", label: "theme.fluent", dark: false, night: "fluent-dark",
     colors: { background: "#f3f3f3", text: "#1a1a1a", textMuted: "#5d5d5d", rule: "#e5e5e5", line: "#e5e5e5", panel: "#fbfbfb", ballot: "#fbfbfb", emptyTile: "#ececec", tieTile: "#c8c8c8", focus: "#005fb8", hover: "#f0f0f0", selected: "#e8f0fa", danger: "#c42b1c" },
-    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600", "Cascadia Mono:wght@400;700"], body: "\"Segoe UI Variable Text\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", headings: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", figures: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", sans-serif", size: 14 },
+    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600", "Cascadia Mono:wght@400;700"], body: "\"Segoe UI Variable Text\", \"Segoe UI Variable\", \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", headings: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", figures: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", \"Segoe UI\", \"Noto Sans\", sans-serif", size: 14 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#fbfbfb", softLine: "rgba(0,0,0,0.26)", grid: "rgba(0,0,0,0.1)", halo: "#fbfbfb", fadeTo: "#fbfbfb", fade: 0.6, fadedTile: "#f0f0f0", look: { shadow: { color: "rgba(0,0,0,0.14)", blur: 8, dy: 2 }, border: 1 } },
   },
   {
     id: "fluent-dark", label: "theme.fluent", dark: true, hidden: true,
     colors: { background: "#202020", text: "#ffffff", textMuted: "#c5c5c5", rule: "#3a3a3a", line: "#3a3a3a", panel: "#2b2b2b", ballot: "#2b2b2b", emptyTile: "#3a3a3a", tieTile: "#5a5a5a", focus: "#60cdff", hover: "#323232", selected: "#2d3b4a", danger: "#ff99a4" },
-    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600", "Cascadia Mono:wght@400;700"], body: "\"Segoe UI Variable Text\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", headings: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", figures: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", Selawik, \"Segoe UI\", \"Noto Sans\", sans-serif", size: 14 },
+    type: { fontFiles: SELAWIK, googleFonts: ["Noto Sans:wght@400;600", "Cascadia Mono:wght@400;700"], body: "\"Segoe UI Variable Text\", \"Segoe UI Variable\", \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", headings: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", \"Segoe UI\", \"Noto Sans\", system-ui, sans-serif", figures: "\"Segoe UI Variable Display\", \"Segoe UI Variable\", \"Segoe UI\", \"Noto Sans\", sans-serif", size: 14 },
     layout: { settings: "stack", open: "page", kit: true },
     map: { gap: "#2b2b2b", softLine: "rgba(255,255,255,0.28)", grid: "rgba(255,255,255,0.12)", halo: "#2b2b2b", fadeTo: "#2b2b2b", fade: 0.6, fadedTile: "#333333", look: { shadow: { color: "rgba(0,0,0,0.45)", blur: 8, dy: 2 }, border: 1 } },
   },

@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-27 — Grok: elabs 400.1
+
+- Release [elabs 400.1](https://github.com/buildershedd/electoralabomination/releases/tag/400.1). Electron packages are 400.1.0; the tag and the other packages stay 400.1. `RELEASE_VERSION` is 400.1. What's new is still V4's notes.
+- Attached: `elabs-400.1.0-linux-x86_64.AppImage`, `elabs-400.1.0-win-x64.zip`, `elabs-400.1.0-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.1-x86_64-native.AppImage`, `elabs-400.1-windows-x64-native.zip`. No Android APK (this machine has Java 17, the project wants 21). No native Mac disk image.
+- Local apps play the trailer only. The rename film stays on the website and is not in the app packages.
+- The first start after an update renames the installed app to elabs and sets its icon (`desktop/brand.cjs`, and the Mac, Windows, and Linux counterparts).
+- Tests: 306 passed before the packages were built.
+
 ## 2026-12-27 — Grok: elabs 400.0
 
 - Release [elabs 400.0](https://github.com/buildershedd/electoralabomination/releases/tag/400.0). Tag `400.0` is the Electron 400.0.0 commit. Electron's package version is 400.0.0 because the builder refuses 400.0; the tag and the other packages stay 400.0.

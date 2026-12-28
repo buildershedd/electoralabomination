@@ -1298,3 +1298,28 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .px-list li, .dlist li { content-visibility: auto; }
 .px-list li { contain-intrinsic-size: auto 27px; }
 .dlist li { contain-intrinsic-size: auto 62px; }
+
+/* a ribbon button's editor, in its own window over the page (Aero restyles the frame) */
+.popwin {
+  position: fixed; display: flex; flex-direction: column; width: min(460px, calc(100vw - 16px)); max-height: calc(100vh - 16px);
+  border: 1px solid var(--line); border-radius: min(var(--k-card-r, 8px), 12px); background: var(--panel); color: var(--ink);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35); font: 400 14px/1.4 var(--font); animation: pw-open 0.16s ease-out;
+}
+.popwin.dragging, .popwin.dragging * { user-select: none; }
+.pw-title { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 6px 4px 12px; cursor: default; touch-action: none; border-bottom: 1px solid var(--line); }
+.pw-icon { display: none; }
+.pw-text { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 650; }
+.pw-close { display: grid; place-items: center; width: 32px; height: 28px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; box-shadow: none; }
+.pw-close:hover { background: var(--danger, #c42b1c); color: #fff; }
+.pw-body { flex: 1; min-height: 0; overflow: auto; }
+.pw-body > .editor { margin: 0; padding: 10px 14px; border: 0; box-shadow: none; background: transparent; }
+.win-party-top { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 12px 14px 0; }
+.win-check { display: inline-flex; align-items: center; gap: 6px; }
+.win-swing { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 14px 0; }
+.win-swing-label { flex-basis: 100%; color: var(--ink-2); font-size: 13px; }
+.win-swing input[type="range"] { flex: 1; min-width: 120px; }
+.win-section { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; }
+.win-section .sub-row { display: flex; align-items: center; gap: 8px; }
+.win-section .sub-row input[type="range"] { flex: 1; min-width: 120px; }
+.win-section .iss-sub { margin: 2px 0 0; }
+@media (prefers-reduced-motion: reduce) { .popwin { animation: none; } }

@@ -1699,13 +1699,16 @@ export class Simulator {
       this.autoPlans.set(key, got);
       return got;
     };
+    // one candidate on a huge graph (a world run must not redraw every place several times);
+    // a few candidates otherwise, or the single spanning tree is a random snake
+    const maps = slowToDraw(units.n, n) ? 1 : undefined;
     if (n > 1 && this.later && slowToDraw(units.n, n)) {
-      this.drawLater(key, units, () => planSteps(this.geo!, units, n, 0, 0, key, 1), keep);
+      this.drawLater(key, units, () => planSteps(this.geo!, units, n, 0, 0, key, maps), keep);
       return null;
     }
     try {
       if (n > 1 && this.over()) return null;
-      return keep({ plan: n <= 1 ? wholePlan(units, key) : this.timed(() => buildPlan(this.geo!, units, n, 0, 0, key, 1)), units });
+      return keep({ plan: n <= 1 ? wholePlan(units, key) : this.timed(() => buildPlan(this.geo!, units, n, 0, 0, key, maps)), units });
     } catch {
       return null;
     }
@@ -2323,7 +2326,11 @@ export class Simulator {
     const views = rule || s.system === "stv" ? viewsOf(s.parties) : null;
 
     // Rough district count to decide whether to keep per-district shares.
-    const sizeOf = (e: EntityDef) => (s.chamber === "senate" ? 2 : e.kind === "district" ? 3 : (house[e.id] ?? 0) + (s.chamber === "president" ? 2 : 0));
+    // US rules on a map with the states: the +2 electors are the states' (Expanded places already
+    // share the House, so 435 stays 538). Anywhere else, every place gets the two.
+    const usEv = s.chamber === "president" && hasUS(mapRegion(s)) && (s.gov ?? "us") === "us";
+    const evBonus = (e: EntityDef) => (e.kind === "district" ? 0 : usEv ? (e.kind === "state" ? 2 : 0) : e.kind === "state" || e.kind === "expanded" ? 2 : 0);
+    const sizeOf = (e: EntityDef) => (s.chamber === "senate" ? 2 : e.kind === "district" ? 3 : (house[e.id] ?? 0) + (s.chamber === "president" ? evBonus(e) : 0));
     const districtTotal = entities.reduce((a, e) => a + sizeOf(e), 0);
     const keep = districtTotal <= KEEP_SHARES_LIMIT;
 
@@ -2470,12 +2477,13 @@ export class Simulator {
           overhang = seats.reduce((a, b) => a + b, 0) - n;
         } else winnerAll(n);
       } else if (s.chamber === "president") {
-        const hs = e.kind === "district" ? 1 : house[e.id];
-        const ev = e.kind === "district" ? 3 : hs + 2;
+        const hs = e.kind === "district" ? 1 : (house[e.id] ?? 0);
+        const bonus = evBonus(e);
+        const ev = e.kind === "district" ? 3 : hs + bonus;
         const districtMethod = s.system === "fptp" || (s.system === "wta" && s.splitMeNe && (e.id === "ME" || e.id === "NE"));
         if (s.system === "pr") seats = proportional(lists(shares), ev, s.prFormula, bar);
         else if (districtMethod && e.kind !== "district") {
-          winnerAll(2);
+          if (bonus) winnerAll(bonus);
           fromDistricts(hs);
         } else winnerAll(ev);
       } else {

@@ -1,7 +1,8 @@
 // Aero's Windows 7 ribbon parts: the File tab and its menu, the Quick Access Toolbar in
 // the title bar, the caption buttons and the View tab. The icons are pictures from public/icons/aero.css
 // (whose they are: tools/icons/aero/SOURCES.md).
-import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { resimulate, undo, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
@@ -64,11 +65,13 @@ export interface AppMenuItem {
 export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
       if (e instanceof KeyboardEvent && e.key !== "Escape") return;
-      if (e instanceof MouseEvent && box.current?.contains(e.target as Node)) return;
+      const t = e.target as Node;
+      if (e instanceof MouseEvent && (box.current?.contains(t) || menu.current?.contains(t))) return;
       setOpen(false);
     };
     document.addEventListener("mousedown", close);
@@ -78,13 +81,27 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
       document.removeEventListener("keydown", close);
     };
   }, [open]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = menu.current;
+    const anchor = box.current;
+    if (!el || !anchor) return;
+    const place = () => {
+      const b = anchor.getBoundingClientRect();
+      el.style.top = `${Math.round(b.bottom)}px`;
+      el.style.left = `${Math.round(Math.max(8, Math.min(b.left, window.innerWidth - el.offsetWidth - 8)))}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open]);
   return (
     <div className="rib-app" ref={box}>
       <button type="button" className="rib-app-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         {t("rib.file")}
       </button>
-      {open && (
-        <div className="rib-app-menu" role="menu" aria-label={t("rib.file")}>
+      {open && createPortal(
+        <div className="rib-app-menu" ref={menu} role="menu" aria-label={t("rib.file")} style={{ position: "fixed", zIndex: 80, right: "auto" }}>
           <div className="rib-app-items">
             {items.map((x) => (
               <button
@@ -107,7 +124,8 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
             <span>{t("file.drop")}</span>
             <span className="rib-app-credit">Icons: Microsoft (MIT), Farm-Fresh Web Icons by FatCow (CC BY 3.0), Oxygen by KDE (LGPL 3)</span>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

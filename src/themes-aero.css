@@ -94,8 +94,8 @@
   background: linear-gradient(#fff, #fff) padding-box, var(--a-glass) border-box;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(80, 104, 128, 0.4), 0 6px 26px rgba(0, 10, 40, 0.55); outline: 1px solid rgba(255, 255, 255, 0.55); outline-offset: -2px;
 }
-:root[data-theme="aero"][data-kit] .ballot.mode-ribbon { border: 0 solid transparent; border-width: 0 7px; background: linear-gradient(#dfeaf7, #d3e2f3 26px) padding-box, var(--a-glass) border-box; box-shadow: -1px 0 rgba(0, 0, 0, 0.72), 1px 0 rgba(0, 0, 0, 0.72), inset 1px 0 rgba(80, 104, 128, 0.4), inset -1px 0 rgba(80, 104, 128, 0.4); }
-:root[data-theme="aero"][data-kit] .ballot.mode-ribbon .rib-band { height: 97px; min-height: 97px; max-height: 97px; border-bottom: 1px solid #a3b7d0; scrollbar-width: none; }
+:root[data-theme="aero"][data-kit] .ballot.mode-ribbon { align-self: stretch; box-sizing: border-box; width: 100%; border: 0 solid transparent; border-width: 0 7px; background: linear-gradient(#dfeaf7, #d3e2f3 26px) padding-box, var(--a-glass) border-box; box-shadow: -1px 0 rgba(0, 0, 0, 0.72), 1px 0 rgba(0, 0, 0, 0.72), inset 1px 0 rgba(80, 104, 128, 0.4), inset -1px 0 rgba(80, 104, 128, 0.4); }
+:root[data-theme="aero"][data-kit] .ballot.mode-ribbon .rib-band { box-sizing: border-box; width: 100%; min-width: 100%; height: 97px; min-height: 97px; max-height: 97px; border-bottom: 1px solid #a3b7d0; scrollbar-width: none; }
 :root[data-theme="aero"][data-kit] .site-dl { padding: 10px 0 0; border: 0; color: #fff; font-size: 12px; text-align: center; }
 :root[data-theme="aero"][data-kit] .site-dl a { color: #fff; text-shadow: 0 1px 3px rgba(0, 20, 60, 0.8); }
 :root[data-theme="aero"][data-kit] .site-dl a:hover { color: #d3f0ff; }

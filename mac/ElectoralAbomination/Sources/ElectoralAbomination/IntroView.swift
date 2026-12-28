@@ -76,8 +76,10 @@ final class IntroPlayer {
         seam = info.seam
         // no motion was asked for: a still, until Play
         held = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-        renaming = updated && !held
-        load(renaming ? "rename.mp4" : "trailer.mp4", from: held || (updated && !renaming) ? seam : 0)
+        // the rename film plays on the website, not in the app
+        renaming = false
+        _ = updated
+        load("trailer.mp4", from: held ? seam : 0)
         ticks = av.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 60), queue: .main) { [weak self] at in
             MainActor.assumeIsolated {
                 guard let self else { return }

@@ -18,5 +18,5 @@ cp -R public/logos mac/ElectoralAbomination/Resources/logos
 # the intro film and the font its words are set in (IntroView.swift)
 I=mac/ElectoralAbomination/Resources/intro
 rm -rf "$I" && mkdir -p "$I"
-cp public/intro/trailer.mp4 public/intro/rename.mp4 native/common/Oswald-Bold.ttf public/fonts/Oswald-LICENSE.txt "$I/"
+cp public/intro/trailer.mp4 native/common/Oswald-Bold.ttf public/fonts/Oswald-LICENSE.txt "$I/"
 echo "mac/ElectoralAbomination/Resources is ready"
