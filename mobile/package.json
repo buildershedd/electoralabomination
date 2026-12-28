@@ -1,6 +1,6 @@
 {
   "name": "electoral-abomination-android",
-  "version": "400.1",
+  "version": "400.1.1",
   "private": true,
   "type": "module",
   "description": "elabs as an Android app: a Capacitor wrapper around the static site, with its data and fonts bundled for offline use.",

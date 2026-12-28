@@ -329,8 +329,31 @@ body:has(.main-menu) { padding-bottom: env(safe-area-inset-bottom, 0px) !importa
 :root.ea-desk[data-theme="redmond"] :is(.masthead, .lay-head, .mmc-title) { padding-inline-end: 62px !important; }
 :root.ea-desk .cap-btns { display: none !important; }
 :root.ea-desk[data-family="fluent"] .masthead::after { content: none !important; }
+/* A borrowed layout does not paint a caption of its own, and these themes had dropped --ea-chrome-h
+   to 0 so their buttons could sit in a bar the page paints. That bar isn't there, so the buttons
+   covered the layout's own title row. Give them a strip, and paint it: a transparent one shows
+   whatever scrolls underneath. */
+:root.ea-desk[data-layout]:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"], [data-family="carbon"], [data-family="glass"]) { --ea-chrome-h: 32px; }
+:root.ea-desk[data-layout][data-theme="aero"] { --ea-chrome-h: 30px; }
+:root.ea-desk[data-layout][data-theme="redmond"] { --ea-chrome-h: 26px; }
+:root.ea-desk[data-layout][data-family="adwaita"] { --ea-chrome-h: 47px; }
+:root.ea-desk[data-layout][data-family="carbon"] { --ea-chrome-h: 48px; }
+:root.ea-desk[data-layout][data-family="glass"] { --ea-chrome-h: 38px; }
+@media (min-width: 1000px) {
+  :root.ea-desk[data-layout][data-family="glass"] { --ea-chrome-h: 52px; }
+}
+:root.ea-desk[data-layout]:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"], [data-family="carbon"], [data-family="glass"]) .ea-chrome {
+  height: var(--ea-chrome-h); background: var(--bg); border-bottom: 1px solid var(--line);
+  pointer-events: auto; -webkit-app-region: drag;
+}
+:root.ea-desk[data-layout][data-family="fluent"] .ea-chrome { background: var(--fl-mica, var(--bg)); background-attachment: fixed; border: 0; color: var(--fl-caption, var(--ink)); }
+:root.ea-desk[data-layout]:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"], [data-family="carbon"], [data-family="glass"]) .ea-chrome-title { display: block; }
+:root.ea-desk[data-layout]:is([data-family="fluent"], [data-family="adwaita"]) .ea-chrome-icon { display: block; }
+/* the caption is its own strip now, so the page row no longer has to dodge the buttons */
+:root.ea-desk[data-layout]:is([data-theme="aero"], [data-theme="redmond"], [data-family="fluent"], [data-family="adwaita"], [data-family="carbon"]) :is(.lay-head, .neo-head) { padding-inline-end: var(--pad, 16px) !important; }
 @media (min-width: 1000px) {
   :root.ea-desk[data-family="glass"] :is(.lay-head, .neo-head) { padding-inline-start: 96px !important; }
+  :root.ea-desk[data-layout][data-family="glass"] :is(.lay-head, .neo-head) { padding-inline-start: var(--pad, 16px) !important; }
   :root.ea-desk[data-family="glass"] header.masthead { padding-inline-start: 96px !important; }
   :root.ea-desk[data-family="glass"] header.masthead:has(~ main.layout.no-ballot) { padding-inline-start: 134px !important; }
 }

@@ -2,6 +2,9 @@
    here. Colours, type and controls stay the theme's, through its variables. The long selector outranks what a
    theme says about its own arrangement of the same parts. Loaded last. */
 :root[data-layout] body { padding: 0; }
+/* This sheet loads after the caption. The line above would put a borrowed layout under a real
+   title bar (the command row, then nothing but its bottom edge). Keep the bar's height. */
+:root.ea-desk[data-layout] body { padding-top: var(--ea-chrome-h, 0px) !important; }
 :root[data-layout]:is([data-theme="aero"], [data-theme="aqua"], [data-theme="redmond"]) body { background: var(--bg); }
 :root[data-layout="neo"][data-theme="view"] body { background: var(--bg); }
 

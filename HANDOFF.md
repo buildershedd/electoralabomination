@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-28 — Grok: elabs 400.1a
+
+- The title bar was covering the ribbon's command row (Save, Undo, Resimulate, Set up, Preferences). A borrowed layout cleared the caption's padding after the caption's own sheet, so an opaque bar sat on that row. The row now starts below the bar. Themes that had dropped their caption to borrow the page's (Fluent, Aero, Redmond, Adwaita, Carbon, Liquid Glass) get a real strip back when a layout is borrowed.
+- The release is called elabs 400.1a. The tag, and every package version, is 400.1.1. The app already installed reads 400.1.0 and ignores a trailing letter, so a tag of 400.1a would not be offered.
+- Attached: `elabs-400.1.1-linux-x86_64.AppImage`, `elabs-400.1.1-win-x64.zip`, `elabs-400.1.1-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.1.1-debug.apk` (versionName 400.1.1, versionCode 39). No native Linux, Windows or Mac packages; the updater does not offer the native Linux or Windows names, and the native Mac image was not built here.
+- The 400.1 release gained `elabs-400.1-debug.apk` (versionName 400.1, versionCode 38) after the 400.1 handoff, which still says there was no APK.
+- Local apps play the trailer only. What's new is still V4's notes. `RELEASE_VERSION` is 400.1.1. Tests: 306 passed.
+
 ## 2026-12-27 — Grok: elabs 400.1
 
 - Release [elabs 400.1](https://github.com/buildershedd/electoralabomination/releases/tag/400.1). Electron packages are 400.1.0; the tag and the other packages stay 400.1. `RELEASE_VERSION` is 400.1. What's new is still V4's notes.
