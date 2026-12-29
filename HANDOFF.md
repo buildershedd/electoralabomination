@@ -3,19 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
-## 2026-12-28 — Claude: the minute-long unveiling
+## 2026-12-28 — Claude: unveiling videos, tried and dropped
 
-- `tools/unveil/minute.sh` makes a 60 s film in real 3D (`minute.js`, Three.js) to a recording the owner supplied, a
-  performance of Also sprach Zarathustra's opening. Neither the recording nor the film is in the repository. The name
-  changes from the first second to 57.75: four old letters make each new one. Fourteen cameras, cut on the music (`M`).
-
-## 2026-12-28 — Claude: the unveiling video
-
-- `tools/unveil` draws and scores a 10 s film of "Electoral Abomination" turning into "elabs" (`render.cjs` for frames,
-  `score.py` for sound; both need what `tools/intro` needs). The video went to the owner and isn't in the repository;
-  no app plays it. The music is the Ride's theme synthesized from notes written from memory, because Wikimedia refused
-  this machine (429). A real recording would mean retiming `GO` and `HIT` in `unveil.js`.
-- The owner added Wikimedia's three hosts to the cloud environment.
+- Two films of the old name turning into "elabs" were experiments. The owner is keeping neither, so their code
+  (`tools/unveil`) is off the branch; it is in the history at 25a17bd. No app was touched.
 
 ## 2026-12-27 — Claude: versions are 400.0.0
 
