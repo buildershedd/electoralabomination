@@ -11,7 +11,7 @@ import { ENTITIES } from "../data/base.ts";
 const STATE_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind !== "expanded").map((e) => e.id));
 const EXPANDED_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
 const PLACE_IDS: ReadonlySet<string> = new Set(ENTITIES.map((e) => e.id));
-import { ERA_PARTIES, PRES_TEMPLATES, eraParties, slateKey } from "../data/eras.ts";
+import { ERA_PARTIES, PRES_TEMPLATES, eraParties, isGeneralElection, slateKey } from "../data/eras.ts";
 import { EMBLEMS } from "../data/emblems.ts";
 import { ISSUES, CATEGORIES } from "../data/issues.ts";
 import type { PartyDef, Settings } from "../engine/types.ts";
@@ -318,8 +318,11 @@ export function sanitize(raw: unknown): Settings | null {
     merged.groupTurnout = Object.keys(groups).length ? groups : undefined;
   }
   // a past election's starting year must be one with results, on the census of its own template
+  const general = isGeneralElection(merged.year);
   const tpl = PRES_TEMPLATES.find((x) => x.year === merged.year);
-  if (!tpl || (tpl.decade === "2020" ? merged.decade !== undefined : merged.decade !== tpl.decade)) merged.year = undefined;
+  if (general) {
+    if (merged.decade !== undefined) merged.year = undefined;
+  } else if (!tpl || (tpl.decade === "2020" ? merged.decade !== undefined : merged.decade !== tpl.decade)) merged.year = undefined;
   // a past decade saved with today's untouched parties (links from before each era had its own): the era's parties
   const era = slateKey((merged.decade ?? "2020") as DecadeId, merged.year);
   const untouched = (ps: PartyDef[]) => ps.length === DEFAULT_SETTINGS.parties.length && ps.every((p, i) => { const b = DEFAULT_SETTINGS.parties[i]; return p.id === b.id && p.name === b.name && p.pos.every((v, k) => v === b.pos[k]); });

@@ -1597,6 +1597,7 @@ export const nl: Catalog = {
   "gov.wu.d": "Helemaal geen grenzen: de hele kaart is één plaats en elke zetel wordt over alles getrokken",
   "eg.button": "Sjabloonverkiezingen",
   "eg.us": "Amerikaanse presidentsverkiezingen {year}",
+  "eg.usg": "Amerikaanse algemene verkiezingen {year}",
   "eg.tpl": "Verkiezingen {year}: {country}",
   "ld.q": "Wie leidt elke partij?",
   "ld.note": "Elke partij kan een leider hebben, ingesteld zoals een presidentskandidaat: naam, foto, thuisplaats ({p} punten waard daar) en afstand tot de partij.",

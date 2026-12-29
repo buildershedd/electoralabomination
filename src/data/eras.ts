@@ -206,8 +206,37 @@ export const INCUMBENT_BY_YEAR: Record<number, [string, string]> = {
 /** the election years the app has state results for, and so can start from */
 export const START_YEARS = PRES_TEMPLATES.map((t) => t.year);
 
+/** a US general election that is not for president: the House, on that year's vote */
+export const GENERAL_ELECTIONS = [2026] as const;
+export const isGeneralElection = (year?: number): boolean => year !== undefined && (GENERAL_ELECTIONS as readonly number[]).includes(year);
+
 /** The settings a past-election template sets: that year's census, parties, tickets and results. */
 export function templateSettings(year: number): Partial<Settings> | null {
+  if (isGeneralElection(year)) {
+    return {
+      chamber: "house",
+      system: "fptp",
+      ballot: undefined,
+      houseSize: 435,
+      majorEffect: 1,
+      gov: undefined,
+      splitMeNe: false,
+      decade: undefined,
+      year,
+      baseline: "2026",
+      parties: eraParties("2020"),
+      removed: [],
+      majors: ["D", "R"],
+      heirs: undefined,
+      template: undefined,
+      tweaks: {},
+      leaders: undefined,
+      tickets: {},
+      mood: undefined,
+      incumbent: undefined,
+      running: undefined,
+    };
+  }
   const t = PRES_TEMPLATES.find((x) => x.year === year);
   if (!t) return null;
   const parties = eraParties(t.decade, year);

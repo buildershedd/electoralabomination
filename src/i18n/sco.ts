@@ -1598,6 +1598,7 @@ export const sco: Catalog = {
   "gov.wu.d": "Nae mairches ava: the hale map's ae place, an ilka seat's drawn ower aw o it",
   "eg.button": "Template elections",
   "eg.us": "{year} US presidential election",
+  "eg.usg": "{year} US general election",
   "eg.tpl": "{year} {country} election",
   "ld.q": "Wha leads ilka pairty?",
   "ld.note": "Ilka pairty can hae a leader, set like a presidential candidate: a name, a pictur, a hame place (worth {p} pynts there) an hou faur they staund frae the pairty.",

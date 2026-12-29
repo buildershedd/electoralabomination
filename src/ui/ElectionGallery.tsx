@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ENTITIES } from "../data/base.ts";
 import { decadeOf } from "../data/decades.ts";
 import { US_RESULTS } from "../data/usResults.ts";
-import { eraParties, PRES_TEMPLATES } from "../data/eras.ts";
+import { eraParties, GENERAL_ELECTIONS, PRES_TEMPLATES } from "../data/eras.ts";
+import { house2026 } from "../data/midterm2026.ts";
 import { FOREIGN_ELECTIONS as FOREIGN } from "../data/foreignElections.ts";
 import { isoOf, regionOf, setCustomPlaces, type Region } from "../data/regions.ts";
 import { TEMPLATES } from "../data/templates.ts";
@@ -64,6 +65,27 @@ export function electionEntries(): ElectionEntry[] {
         chooseElection(x.year);
       },
       on: (s) => s.year === x.year,
+    });
+  }
+  for (const year of GENERAL_ELECTIONS) {
+    const parties = eraParties("2020");
+    const color = (id: string) => parties.find((p) => p.id === id)?.color;
+    out.push({
+      key: `us${year}`,
+      title: t("eg.usg", { year: String(year) }),
+      sub: t("chamber.house"),
+      year,
+      region: "usa",
+      fills: (id) => {
+        const h = house2026(id);
+        if (!h) return undefined;
+        return h[0] >= h[1] ? color("D") : color("R");
+      },
+      apply: () => {
+        chooseRegion("usa");
+        chooseElection(year);
+      },
+      on: (s) => s.year === year,
     });
   }
   for (const tpl of TEMPLATES) {

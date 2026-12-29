@@ -1582,6 +1582,7 @@ export const tl: Catalog = {
   "gov.wu.d": "Walang hangganan: ang buong mapa ay iisang lugar, at bawat upuan ay iginuguhit sa kabuuan",
   "eg.button": "Mga halimbawang halalan",
   "eg.us": "Halalang pampanguluhan ng US {year}",
+  "eg.usg": "Pangkalahatang halalan ng US {year}",
   "eg.tpl": "Halalan sa {country} {year}",
   "ld.q": "Sino ang namumuno sa bawat partido?",
   "ld.note": "Maaaring may lider ang bawat partido, itinatakda gaya ng kandidato sa pagkapangulo: pangalan, larawan, sariling lugar (may {p} puntos doon) at layo sa partido.",

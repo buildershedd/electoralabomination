@@ -1582,6 +1582,7 @@ export const haw: Catalog = {
   "gov.wu.d": "ʻAʻohe palena: hoʻokahi wahi ka palapala ʻāina holoʻokoʻa",
   "eg.button": "Nā koho pāloka laʻana",
   "eg.us": "Koho pelekikena ʻAmelika {year}",
+  "eg.usg": "Koho nui ʻAmelika {year}",
   "eg.tpl": "Koho {country} {year}",
   "ld.q": "ʻO wai ke alakaʻi o kēlā me kēia ʻaoʻao?",
   "ld.note": "Hiki i kēlā me kēia ʻaoʻao ke loaʻa he alakaʻi: inoa, kiʻi, wahi kamaʻāina ({p} helu ma laila) a me kona mamao mai ka ʻaoʻao.",

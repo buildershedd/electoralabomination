@@ -1582,6 +1582,7 @@ export const gul: Catalog = {
   "gov.wu.d": "No border tall: de whole map one place, an ebry seat draw cross all",
   "eg.button": "Template election dem",
   "eg.us": "{year} US president election",
+  "eg.usg": "{year} US general election",
   "eg.tpl": "{year} {country} election",
   "ld.q": "Who lead ebry pahty?",
   "ld.note": "Ebry pahty kin hab a leader, set like a president candidate: a name, a pictcha, a home place (wut {p} point dey) an how fuh dey stan fum de pahty.",

@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-28 — Grok: 2026 US general election
+
+- Template elections now include the 2026 US general election. It opens the House on each state's November 2026 vote (the same fit as the 2026 starting point). The presidential years are unchanged. Nothing is released.
+
 ## 2026-12-28 — Grok: elabs 400.1b
 
 - An Expanded place now adds its two electors, the same as a state. The House stays 435. On the Expanded map that is 435 + 129×2, plus the District of Columbia's 3. A map without the extra places stays 538.

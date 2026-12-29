@@ -1617,6 +1617,7 @@ export const en = {
   "gov.wu.d": "No borders at all: the whole map is one place, and every seat is drawn across all of it",
   "eg.button": "Template elections",
   "eg.us": "{year} US presidential election",
+  "eg.usg": "{year} US general election",
   "eg.tpl": "{year} {country} election",
   "ld.q": "Who leads each party?",
   "ld.note": "Each party can have a leader, set the way a presidential candidate is: a name, a picture, a home place (worth {p} points there) and how far they stand from their party.",

@@ -6,6 +6,10 @@ import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { Simulator } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
 import { PRES_TEMPLATES, SLATES, eraParties, templateSettings } from "../src/data/eras.ts";
+import { house2026 } from "../src/data/midterm2026.ts";
+import { startsFrom } from "../src/state/slate.ts";
+import { sanitize } from "../src/state/store.ts";
+import { packSettings, unpackSettings } from "../src/state/share.ts";
 import { withTickets } from "../src/engine/tickets.ts";
 import type { Settings } from "../src/engine/types.ts";
 
@@ -61,6 +65,24 @@ test("baked tickets add no home-state bonus; a ticket set by hand does", () => {
   assert.deepEqual(withTickets(s).homeSwing ?? {}, {});
   const hand = { ...s, tickets: { ...s.tickets, AI: { ...s.tickets.AI, baked: false } } };
   assert.equal(withTickets(hand).homeSwing?.AL?.AI, 3);
+});
+
+test("2026 general election opens the House on that year's vote", () => {
+  const s = { ...DEFAULT_SETTINGS, ...templateSettings(2026)! } as Settings;
+  assert.equal(s.chamber, "house");
+  assert.equal(s.system, "fptp");
+  assert.equal(s.year, 2026);
+  assert.equal(s.baseline, "2026");
+  assert.equal(startsFrom(s), "2026");
+  const back = sanitize(unpackSettings(packSettings(s)));
+  assert.equal(back?.year, 2026);
+  assert.equal(back?.chamber, "house");
+  assert.equal(back?.baseline, "2026");
+  const r = sim.run(s);
+  assert.equal(r.totalSeats, 435);
+  const ca = r.entities.find((e) => e.id === "CA")!;
+  const h = house2026("CA")!;
+  assert.ok(Math.abs(ca.shares[0] - h[0]) < 1, `CA ${ca.shares[0]} against ${h[0]}`);
 });
 
 test("decades start with their own parties", () => {

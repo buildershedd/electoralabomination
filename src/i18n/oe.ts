@@ -1596,6 +1596,7 @@ export const oe: Catalog = {
   "gov.wu.d": "Nǣnig mearc: eall sēo landbōc is ān stōw",
   "eg.button": "Bysencweala",
   "eg.us": "Americanisces foresittendes cēosung {year}",
+  "eg.usg": "Americanisc gemǣnelicu cēosung {year}",
   "eg.tpl": "{country}: cēosung {year}",
   "ld.q": "Hwā lǣdeþ ǣlce geferrǣdene?",
   "ld.note": "Ǣlc geferrǣden mæg habban lādþēow, gesett swā se gecorena tō foresetle: nama, biliþ, ēþel ({p} prica þǣr).",

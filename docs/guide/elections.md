@@ -56,7 +56,7 @@ real congressional map 435 seats uses, and which presidential election the start
 from. Offered: the 1930s, 1940s, 1950s, 1960s, 1990s, 2000s, 2010s, 2020s (the default) and a projected
 2030s. Each decade has its own party slate (the parties of that era, placed where they stood in
 their own time) and the presidential elections it can start from: 1932, 1940, 1952, 1960, 1968,
-1992, 2000, 2008, 2012, 2016, 2020 and 2024, with their real tickets. A past election opens on its real
+1992, 2000, 2008, 2012, 2016, 2020 and 2024, with their real tickets, and the 2026 general election (the House, from each state's vote that November). A past election opens on its real
 result (2000 goes to Bush by a few hundred votes in Florida); **Resimulate** draws a night of its own,
 where the closest states can go the other way. States and counties are the certified returns; how a county's
 votes were spread over its precincts is an estimate, from 2024's precincts for elections since 1992 (less the

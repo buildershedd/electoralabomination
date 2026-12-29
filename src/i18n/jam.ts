@@ -1599,6 +1599,7 @@ export const jam: Catalog = {
   "gov.wu.d": "No border at all: di whole map one place, an every seat draw cross all a it",
   "eg.button": "Template election dem",
   "eg.us": "{year} US president election",
+  "eg.usg": "{year} US general election",
   "eg.tpl": "{year} {country} election",
   "ld.q": "A who lead every party?",
   "ld.note": "Every party can have a leader, set like a president candidate: a name, a picture, a yaad place (worth {p} point deh) an how far dem stan from di party.",

@@ -8,7 +8,7 @@ import { Simulator } from "../../src/engine/simulate.ts";
 import { ENTITIES, BUILTIN_PARTIES } from "../../src/data/base.ts";
 import { carryPreset, sizePresets } from "../../src/engine/defaults.ts";
 import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
-import { eraParties, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
+import { eraParties, GENERAL_ELECTIONS, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
 import { TEMPLATES } from "../../src/data/templates.ts";
 import { renamed } from "../../src/data/candidates.ts";
 import { ageOf, MAX_AGE, MIN_AGE, TRAITS, traitsOf } from "../../src/engine/candidates.ts";
@@ -331,7 +331,7 @@ function ballot(): Section[] {
   const sec = (id: string, caption: string, title: string, controls: Control[], note?: string) => out.push({ id, caption: tr(caption), title, controls, note });
   sec("decade", "tab.decade", tr("dec.q"), [
     { kind: "choice", action: "decade", value: cur, options: DECADE_IDS.map((d) => { const x = DECADES[d]; return { value: d, label: tr("dec.label", { y: d }), desc: x.projected ? tr("dec.projected", { year: String(x.year) }) : tr("dec.desc", { census: String(x.census), year: String(x.year) }) }; }) },
-    { kind: "menu", action: "election", label: tr("pe.label"), value: s.year ? String(s.year) : s.template && s.template in FOREIGN_ELECTIONS ? `tpl:${s.template}` : "", options: [{ value: "", label: tr("pe.none") }, ...PRES_TEMPLATES.map((x) => ({ value: String(x.year), label: tr("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") }) })), ...Object.entries(FOREIGN_ELECTIONS).sort((a, b) => b[1].year - a[1].year).map(([id, f]) => ({ value: `tpl:${id}`, label: tr("eg.tpl", { year: String(f.year), country: tr(`tpl.${id}`).replace(/\s*\(.*\)\s*$/, "") }) }))] },
+    { kind: "menu", action: "election", label: tr("pe.label"), value: s.year ? String(s.year) : s.template && s.template in FOREIGN_ELECTIONS ? `tpl:${s.template}` : "", options: [{ value: "", label: tr("pe.none") }, ...PRES_TEMPLATES.map((x) => ({ value: String(x.year), label: tr("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") }) })), ...GENERAL_ELECTIONS.map((year) => ({ value: String(year), label: tr("eg.usg", { year: String(year) }) })), ...Object.entries(FOREIGN_ELECTIONS).sort((a, b) => b[1].year - a[1].year).map(([id, f]) => ({ value: `tpl:${id}`, label: tr("eg.tpl", { year: String(f.year), country: tr(`tpl.${id}`).replace(/\s*\(.*\)\s*$/, "") }) }))] },
     { kind: "note", text: tr("pe.note") },
   ], tr("dec.note"));
   sec("chamber", "tab.chamber", tr("chamber.q"), [
