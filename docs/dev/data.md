@@ -37,6 +37,7 @@ changes.
 - The presidential vote by congressional district in 2008 and 2012: the Almanac of American Politics, by
   way of elliottmorris/politicaldata (MIT).
 - 2024 precinct results: The New York Times precinct map data (cite them if you publish).
+- 2006 and 2010 House votes by state: the Federal Election Commission (general-election columns; the fifty states).
 - 2026 House vote by state: The Green Papers (unofficial).
 - Expanded places: Elections Canada (2021 polling divisions and the 44th general election poll-by-poll
   results), Census TIGER 2023 county subdivisions (Puerto Rico, Virgin Islands, Guam, Northern Mariana

@@ -11,7 +11,7 @@ import { ENTITIES } from "../data/base.ts";
 const STATE_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind !== "expanded").map((e) => e.id));
 const EXPANDED_IDS: ReadonlySet<string> = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
 const PLACE_IDS: ReadonlySet<string> = new Set(ENTITIES.map((e) => e.id));
-import { ERA_PARTIES, PRES_TEMPLATES, eraParties, isGeneralElection, slateKey } from "../data/eras.ts";
+import { ERA_PARTIES, PRES_TEMPLATES, eraParties, generalDecade, isGeneralElection, slateKey } from "../data/eras.ts";
 import { EMBLEMS } from "../data/emblems.ts";
 import { ISSUES, CATEGORIES } from "../data/issues.ts";
 import type { PartyDef, Settings } from "../engine/types.ts";
@@ -321,7 +321,7 @@ export function sanitize(raw: unknown): Settings | null {
   const general = isGeneralElection(merged.year);
   const tpl = PRES_TEMPLATES.find((x) => x.year === merged.year);
   if (general) {
-    if (merged.decade !== undefined) merged.year = undefined;
+    if (merged.decade !== generalDecade(merged.year!)) merged.year = undefined;
   } else if (!tpl || (tpl.decade === "2020" ? merged.decade !== undefined : merged.decade !== tpl.decade)) merged.year = undefined;
   // a past decade saved with today's untouched parties (links from before each era had its own): the era's parties
   const era = slateKey((merged.decade ?? "2020") as DecadeId, merged.year);

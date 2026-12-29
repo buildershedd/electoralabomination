@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-28 — Grok: 2006 and 2010 US general elections
+
+- Template elections now include the 2006 and 2010 US general elections, the same kind of template as 2026. Each opens the House on that year's vote. Both use the 2000 census (the apportionment those elections were fought on) and the 2008 parties. The presidential years are unchanged. Nothing is released.
+
 ## 2026-12-28 — Grok: 2026 US general election
 
 - Template elections now include the 2026 US general election. It opens the House on each state's November 2026 vote (the same fit as the 2026 starting point). The presidential years are unchanged. Nothing is released.

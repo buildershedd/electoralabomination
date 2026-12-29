@@ -100,7 +100,7 @@ export interface Ticket {
 export type Chamber = "house" | "senate" | "president";
 export type System = "pr" | "fptp" | "mmp" | "parallel" | "wta" | "stv";
 export type PrFormula = "dhondt" | "sainte-lague" | "hare";
-export type Baseline = "2024" | "2026" | "ideology";
+export type Baseline = "2024" | "2006" | "2010" | "2026" | "ideology";
 export type Gov = "us" | "uk" | "de" | "wu" | "wc";
 
 export interface Settings {

@@ -93,7 +93,7 @@ const KEY_BACK = Object.fromEntries(Object.entries(KEY).map(([k, v]) => [v, k]))
 const CHAMBER: Record<string, string> = { house: "h", senate: "s", president: "p" };
 const SYSTEM: Record<string, string> = { pr: "p", fptp: "f", mmp: "m", parallel: "a", wta: "w", stv: "v" };
 const BALLOT: Record<string, string> = { rank: "r", tworound: "t", approval: "a", score: "s" };
-const BASELINE: Record<string, string> = { "2024": "4", "2026": "6", ideology: "i" };
+const BASELINE: Record<string, string> = { "2024": "4", "2006": "0", "2010": "1", "2026": "6", ideology: "i" };
 const FORMULA: Record<string, string> = { dhondt: "d", "sainte-lague": "s", hare: "h" };
 const flip = (m: Record<string, string>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [v, k]));
 

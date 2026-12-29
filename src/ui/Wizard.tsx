@@ -282,7 +282,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
         return {
           ...cur,
           year,
-          decade: "2020",
+          decade: (patch.decade ?? "2020") as DecadeId,
           chamber: "house",
           system: "fptp",
           houseSize: 435,
@@ -472,7 +472,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
   else if (step === "base")
     body = (
       <>
-        <p className="wiz-note">{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "2024" ? "base.real" : "base.ideology.d")}</p>
+        <p className="wiz-note">{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "ideology" ? "base.ideology.d" : "base.real")}</p>
         <label className="wiz-field">
           <span>{t("base.squeeze")}</span>
           <input type="range" min={0} max={2} step={0.05} value={d.majorEffect} onChange={(e) => setD((cur) => ({ ...cur, majorEffect: Number(e.target.value) }))} />
@@ -703,7 +703,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <dt>{t("tab.places")}</dt>
           <dd>{d.expanded ? t("wiz.placesExp") : t("wiz.places50")}</dd>
           <dt>{t("tab.baseline")}</dt>
-          <dd>{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "2024" ? "base.realName" : "base.ideology")}</dd>
+          <dd>{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "ideology" ? "base.ideology" : "base.realName")}</dd>
           <dt>{t("tab.parties")}</dt>
           <dd>
             {shown.map((raw) => {
