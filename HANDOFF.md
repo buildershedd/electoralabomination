@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-29 — Grok: elabs 401
+
+- Release [elabs 401](https://github.com/buildershedd/electoralabomination/releases/tag/401). Tag `401`. Electron's package version is 401.0.0 (the builder wants three parts); the tag and the other packages stay 401. `RELEASE_VERSION` is 401. An app on 400.1.2 is offered 401; 401 and 401.0.0 compare equal, so the new apps are not offered it again. What's new is still V4's notes.
+- Since 400.1.2: the 2006, 2010 and 2026 US general elections are templates. Each opens the House on that year's vote.
+- Attached: `elabs-401.0.0-linux-x86_64.AppImage`, `elabs-401.0.0-win-x64.zip`, `elabs-401.0.0-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-401-debug.apk` (versionName 401, versionCode 41). No native Linux, Windows or Mac packages.
+- Local apps play the trailer only. The rename film stays on the website.
+
+
 ## 2026-12-28 — Grok: 2006 and 2010 US general elections
 
 - Template elections now include the 2006 and 2010 US general elections, the same kind of template as 2026. Each opens the House on that year's vote. Both use the 2000 census (the apportionment those elections were fought on) and the 2008 parties. The presidential years are unchanged. Nothing is released.
