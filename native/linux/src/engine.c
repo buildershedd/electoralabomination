@@ -289,7 +289,9 @@ JsonNode *engine_page_do(Engine *e, const char *type, JsonNode *value) { return 
 // ── .elabs files ────────────────────────────────────────────────────────────────
 // "ELABS", a version byte, a flags byte (1: the rest is deflate-raw), then a 4-byte little-endian length, that
 // much JSON, and the pictures. The web app's src/state/elabs.ts writes them; core.ts reads and writes the body.
-const char *engine_open_file(Engine *e, const char *path) {
+const char *engine_open_file(Engine *e, const char *path) { return engine_open_parts(e, path, ""); }
+
+const char *engine_open_parts(Engine *e, const char *path, const char *only) {
   char *raw = NULL;
   gsize n = 0;
   if (!g_file_get_contents(path, &raw, &n, NULL)) return "file.broken";
@@ -314,9 +316,9 @@ const char *engine_open_file(Engine *e, const char *path) {
   g_free(raw);
   char *b64 = g_base64_encode(body->data ? body->data : (const guchar *)"", body->len);
   g_byte_array_unref(body);
-  char *why = engine_call(e, "openElabs", b64, NULL);
+  char *why = engine_call(e, "openElabs", b64, only, NULL);
   g_free(b64);
-  const char *key = !strcmp(why, "") && !e->error ? NULL : !strcmp(why, "file.notElabs") ? "file.notElabs" : "file.broken";
+  const char *key = !strcmp(why, "") && !e->error ? NULL : !strcmp(why, "file.notElabs") ? "file.notElabs" : !strcmp(why, "file.noParts") ? "file.noParts" : "file.broken";
   g_free(why);
   return key;
 }

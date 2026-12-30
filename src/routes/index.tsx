@@ -9,6 +9,7 @@ import { loadNightPrefs } from "@/ui/night/Night.tsx";
 import { startThemeFx } from "@/theme/fx.ts";
 import { Intro } from "@/ui/Intro.tsx";
 import { ReleaseNotes } from "@/ui/ReleaseNotes.tsx";
+import { OpenParts } from "@/ui/OpenParts.tsx";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -36,6 +37,7 @@ function Home() {
       <App key={lang} />
       <Intro />
       <ReleaseNotes />
+      <OpenParts />
     </>
   );
 }

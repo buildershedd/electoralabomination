@@ -537,7 +537,10 @@ int main(int argc, char **argv) {
   /* a scenario file named on its own: opened before anything is shown or set on top of it */
   for (int i = 1; i < argc; i++) {
     if (!g_str_has_suffix(argv[i], ".elabs") || !strcmp(argv[i - 1], "--set") || !strcmp(argv[i - 1], "--page") || !strcmp(argv[i - 1], "--save")) continue;
-    const char *why = engine_open_file(ea, argv[i]);
+    const char *only = "";
+    for (int j = 1; j + 1 < argc; j++)
+      if (!strcmp(argv[j], "--only")) only = argv[j + 1];
+    const char *why = engine_open_parts(ea, argv[i], only);
     if (why) { g_printerr("electoral-abomination: %s: %s\n", argv[i], why); engine_free(ea); return 1; }
   }
   /* --set action=value, in order (the settings the screen's lists send) */

@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: open part of a file (work branch only)
+
+- Opening a `.elabs` file asks which parts to take when it differs from the scenario in more than one (`docs/dev/formats.md`).
+- Next on this branch, by the owner's approved plan: primaries, a daily challenge, an election night social feed, their native versions, then `unslop` on the Election Night theme only.
+
 ## 2026-12-30 — Claude: turnout (work branch only, not merged)
 
 - Group turnout: added or missing voters now vote as their group does (`applyGroupTurnout`, from the exit-poll table), not by issue positions averaged over five splits.

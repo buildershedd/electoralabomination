@@ -1,5 +1,6 @@
 import { BALLOT_RULES, STV_SEATS, type BallotRule } from "../engine/ballots.ts";
 import { climateOf, startsFrom } from "./slate.ts";
+import { mergeParts, stable, type Part } from "./parts.ts";
 import { useSyncExternalStore } from "react";
 import { LEGACY_PLACES, regionOf, setCustomPlaces } from "../data/regions.ts";
 import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
@@ -87,17 +88,30 @@ const resettables: Resettable[] = [];
 export function registerResettable(r: Resettable) {
   resettables.push(r);
 }
-/** the extras saved by the last reset, and how deep the undo stack was right after it */
-let lastReset: { depth: number; snaps: unknown[] } | null = null;
+/** the extras as they were before a step that changed them, by the settings undoing it goes back to.
+ *  `after`: what the step left; if they've been changed since, they're kept (a reset restores regardless). */
+const extras = new WeakMap<Settings, { before: unknown[]; after: unknown[] | null }>();
+const same = (a: unknown, b: unknown) => stable(a) === stable(b);
+
+/** Run a step that also replaces pictures or election night, so undoing it brings them back. */
+export function withExtras(step: () => boolean): boolean {
+  const mine = state.settings;
+  const before = resettables.map((r) => r.snapshot());
+  if (!step()) return false;
+  extras.set(mine, { before, after: resettables.map((r) => r.snapshot()) });
+  return true;
+}
 
 export function undo() {
   if (!state.past.length) return;
-  if (lastReset && lastReset.depth === state.past.length) {
-    const snaps = lastReset.snaps;
-    lastReset = null;
-    resettables.forEach((r, i) => r.restore(snaps[i]));
-  }
   const prev = state.past[state.past.length - 1];
+  const kept = extras.get(prev);
+  if (kept) {
+    extras.delete(prev);
+    resettables.forEach((r, i) => {
+      if (!kept.after || same(r.snapshot(), kept.after[i])) r.restore(kept.before[i]);
+    });
+  }
   state = { ...state, settings: prev, past: state.past.slice(0, -1) };
   lastPush = 0;
   lastKeys = "";
@@ -108,12 +122,13 @@ export function undo() {
 /** Everything back to the start: the settings, uploaded pictures and election night's setup. One undo step. */
 export function resetAll() {
   const snaps = resettables.map((r) => r.snapshot());
+  const mine = state.settings;
   lastPush = 0;
   // (what a fresh scenario doesn't have at all goes too: the map, edited borders, the decade, the parties' template…)
   update((s) => ({ ...(Object.fromEntries(Object.keys(s).map((k) => [k, undefined])) as Partial<Settings>), ...DEFAULT_SETTINGS }), "reset-all");
   lastPush = 0;
   resettables.forEach((r) => r.clear());
-  lastReset = { depth: state.past.length, snaps };
+  extras.set(mine, { before: snaps, after: null });
   select(null);
 }
 
@@ -419,22 +434,45 @@ function writeHash() {
   }
 }
 
-/** Replace the scenario with one read from a file or link (one undo step). False if it can't be read. */
-export function loadScenario(packed: unknown): boolean {
-  let next: Settings | null = null;
+/** A packed scenario (a file's or a link's) as settings, or null if it can't be read. */
+export function readScenario(packed: unknown): Settings | null {
   try {
-    next = sanitize(unpackSettings(packed));
+    const next = sanitize(unpackSettings(packed));
+    // A file stores only what differs from the defaults. Merging that onto the
+    // current scenario would keep a previous file's edited map when this one has none.
+    if (next && !next.borders) next.borders = undefined;
+    return next;
   } catch {
-    next = null;
+    return null;
   }
-  if (!next) return false;
-  // A file stores only what differs from the defaults. Merging that onto the
-  // current scenario would keep a previous file's edited map when this one has none.
-  if (!next.borders) next.borders = undefined;
-  const loaded = next;
-  update(() => loaded, "scenario-file");
+}
+
+/** the scenario on screen, read back the way a file of it would be: what a file is compared with */
+export const currentScenario = () => readScenario(packedSettings()) ?? state.settings;
+
+/** Put a whole scenario in place, as one undo step. */
+function place(next: Settings) {
+  lastPush = 0;
+  update(() => next, "scenario-file");
   lastPush = 0;
   select(null);
+}
+
+/** Replace the scenario with one read from a file or link (one undo step). False if it can't be read. */
+export function loadScenario(packed: unknown): boolean {
+  const next = readScenario(packed);
+  if (!next) return false;
+  place(next);
+  return true;
+}
+
+/** Take only some parts of a file's scenario (parts.ts). False if the result can't be made sense of. */
+export function loadParts(file: Settings, chosen: ReadonlySet<Part>): boolean {
+  const next = sanitize(JSON.parse(JSON.stringify(mergeParts(file, currentScenario(), chosen))));
+  if (!next) return false;
+  if (!next.borders) next.borders = undefined;
+  // keys the merge dropped must be dropped from the scenario too
+  place({ ...(Object.fromEntries(Object.keys(state.settings).map((k) => [k, undefined])) as unknown as Settings), ...next });
   return true;
 }
 

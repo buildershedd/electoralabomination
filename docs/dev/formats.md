@@ -56,3 +56,13 @@ See [elabstyle.md](../elabstyle.md).
 `engine/premade.ts`: a compact binary per plan (district index per precinct unit), packed per House
 setting into `mb/<group>.json` by `tools/bundle-plans.ts`; repeats across bundles are `@<group>`
 pointers (`tools/dedupe-bundles.ts`).
+
+## Opening part of a file
+
+`src/state/parts.ts` gives every setting to one part (the compiler refuses one that has none), plus pictures and election
+night. Where a file differs from the scenario on screen in more than one part, the app asks which to take
+(`src/ui/OpenParts.tsx`). All of them opens the file whole. Local changes bring their map and starting election with
+them; candidates and pictures of parties you don't have stay behind. Undo puts back the pictures and night setup too.
+
+Natively, `EA.openElabs(body, "parties,candidates")` does the same, and the terminal app takes `--only parties,candidates`.
+The native windows still open a file whole.

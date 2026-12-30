@@ -1323,3 +1323,11 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .win-section .sub-row input[type="range"] { flex: 1; min-width: 120px; }
 .win-section .iss-sub { margin: 2px 0 0; }
 @media (prefers-reduced-motion: reduce) { .popwin { animation: none; } }
+
+/* opening part of a file: a row to tick for each, with what the file has in it */
+.open-parts { min-width: min(320px, 80vw); }
+.open-parts ul { list-style: none; margin: 0 0 12px; padding: 0; }
+.open-parts label { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 6px 0; min-height: 40px; cursor: pointer; }
+.open-parts input { grid-row: span 2; width: 18px; height: 18px; }
+.open-parts small { color: var(--ink-2); max-width: 36ch; overflow-wrap: anywhere; }
+.open-parts label:not(:has(small)) input { grid-row: auto; }

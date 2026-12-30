@@ -1,10 +1,14 @@
 // Saving and opening .elabs scenario files: a download in the browser, the Documents folder
 // (or the share sheet) in the Android app, a file picker or a drop onto the page to open one.
-import { loadScenario, packedSettings } from "../state/store.ts";
+import { currentScenario, getState, loadParts, loadScenario, packedSettings, readScenario, withExtras } from "../state/store.ts";
+import { differing, isNightPicture, mergePictures, PARTS, stable, strangers, type Part } from "../state/parts.ts";
+import type { Settings } from "../engine/types.ts";
+import { LOOK_BY_ID, type LookId } from "./night/looks.ts";
+import { regionOf } from "../data/regions.ts";
 import { getPictures, replacePictures } from "../state/pictures.ts";
 import { applyNightScenario, nightScenario } from "./night/Night.tsx";
 import { decodeElabs, ElabsError, elabsName, encodeElabs, ELABS_EXT, ELABS_MIME } from "../state/elabs.ts";
-import { t } from "../i18n/core.ts";
+import { localParty, shownName, t, type Key } from "../i18n/core.ts";
 
 /** What happened, ready to show: a message, and whether it's an error. */
 export interface FileResult {
@@ -81,14 +85,86 @@ export async function saveScenarioFile(): Promise<FileResult> {
   }
 }
 
-/** Open an .elabs file: its settings become the scenario (one undo step), its pictures and night setup replace these. */
+// ── which parts of a file to open (OpenParts.tsx asks) ──
+
+type Ask = { id: number; parts: { part: Part; note: string }[]; done: (chosen: Set<Part> | null) => void };
+let ask: Ask | null = null;
+let asked = 0;
+const askers = new Set<() => void>();
+export const onAsking = (f: () => void) => (askers.add(f), () => void askers.delete(f));
+export const asking = () => ask;
+export function answerParts(chosen: Set<Part> | null) {
+  const was = ask;
+  ask = null;
+  askers.forEach((f) => f());
+  was?.done(chosen);
+}
+function choose(parts: Ask["parts"]): Promise<Set<Part> | null> {
+  answerParts(null); // a second file takes the first one's place
+  return new Promise((done) => {
+    ask = { id: ++asked, parts, done };
+    askers.forEach((f) => f());
+  });
+}
+
+const surname = (n: string) => n.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop() ?? n;
+const few = (names: string[]) => (names.length > 4 ? `${names.slice(0, 4).join(", ")} +${names.length - 4}` : names.join(", "));
+
+/** a few words of what the file has in a part */
+function noteOf(part: Part, s: Settings, pictures: Record<string, string>, night: Record<string, unknown> | undefined): string {
+  switch (part) {
+    case "map": return s.gov && s.gov !== "us" ? t(`gov.${s.gov}` as Key) : regionOf(s) === "custom" ? t("menu.custom") : t(`region.${regionOf(s)}` as Key);
+    case "election": return s.year ? String(s.year) : s.template ? t(`tpl.${s.template}` as Key) : t("dec.label", { y: s.decade ?? "2020" });
+    case "rules": return `${t(`chamber.name.${s.chamber}` as Key)}, ${t(`sys.${s.chamber}.${s.system}` as Key)}`;
+    case "parties": return few(s.parties.filter((p) => !s.removed.includes(p.id)).map((p) => localParty(p).short));
+    case "candidates": return few(Object.values((s.chamber === "president" ? s.tickets : s.leaders) ?? {}).map((k) => shownName(surname(k.pres.name.trim()))).filter(Boolean));
+    case "voters": return t(s.advanced ? "iss.advanced" : "iss.simple");
+    case "local": {
+      const places = new Set([s.stateDiv, s.statePref, s.countyDiv, s.countyPref, s.districtDiv, s.districtPref, s.precinctDiv, s.precinctPref].flatMap((m) => Object.keys(m ?? {})));
+      return t("part.places", { n: places.size });
+    }
+    case "pictures": return String(Object.keys(pictures).filter((k) => !isNightPicture(k)).length);
+    case "night": {
+      const look = typeof night?.look === "string" ? LOOK_BY_ID.get(night.look as LookId) : undefined;
+      return look ? t(look.label as Key) : "";
+    }
+  }
+}
+
+const picturesOf = (all: Record<string, string>, night: boolean) => Object.fromEntries(Object.entries(all).filter(([k]) => isNightPicture(k) === night));
+
+/** Open an .elabs file. Where it differs from the scenario on screen in more than one part, ask which to
+ *  take; all of them (or the only one) opens the file whole, pictures and night setup with it. One undo step. */
 export async function openScenarioBytes(bytes: Uint8Array): Promise<FileResult> {
   try {
     const sc = await decodeElabs(bytes);
-    if (!loadScenario(sc.settings)) return { ok: false, msg: t("file.broken") };
-    replacePictures(sc.pictures);
-    applyNightScenario(sc.night);
-    return { ok: true, msg: t("file.opened") };
+    const file = readScenario(sc.settings);
+    if (!file) return { ok: false, msg: t("file.broken") };
+    const mine = getPictures();
+    const differs = new Set<Part>(differing(file, currentScenario()));
+    if (stable(picturesOf(sc.pictures, false)) !== stable(picturesOf(mine, false))) differs.add("pictures");
+    if (stable(sc.night ?? {}) !== stable(nightScenario()) || stable(picturesOf(sc.pictures, true)) !== stable(picturesOf(mine, true))) differs.add("night");
+    const list = PARTS.filter((p) => differs.has(p));
+    const chosen = list.length > 1 ? await choose(list.map((part) => ({ part, note: noteOf(part, file, sc.pictures, sc.night) }))) : new Set(list);
+    if (!chosen) return { ok: false, msg: "" };
+    const whole = list.every((p) => chosen.has(p));
+    let left = 0;
+    const ok = withExtras(() => {
+      if (whole) {
+        if (!loadScenario(sc.settings)) return false;
+        replacePictures(sc.pictures);
+        applyNightScenario(sc.night);
+        return true;
+      }
+      if (!loadParts(file, chosen)) return false;
+      const parties = getState().settings.parties;
+      if (chosen.has("candidates")) left = strangers(file, getState().settings).length;
+      replacePictures(mergePictures(sc.pictures, getPictures(), chosen, parties.map((p) => p.id)));
+      if (chosen.has("night")) applyNightScenario(sc.night);
+      return true;
+    });
+    if (!ok) return { ok: false, msg: t("file.broken") };
+    return { ok: true, msg: left ? t("part.skipped", { n: left }) : t("file.opened") };
   } catch (e) {
     const reason = e instanceof ElabsError ? e.reason : "broken";
     return { ok: false, msg: t(reason === "notElabs" ? "file.notElabs" : reason === "newer" ? "file.newer" : "file.broken") };

@@ -1,6 +1,7 @@
 // The Mac app's engine: the web app's simulator, settings store, share codes, translations and
 // election-night count, behind one JSON API (globalThis.EA) that Swift calls through JavaScriptCore.
 // Nothing here draws: Swift renders every window natively.
+import { mergePictures, PARTS, type Part } from "../../src/state/parts.ts";
 import { ELIGIBLE } from "../../src/engine/turnout.ts";
 import { previousHouse } from "../../src/data/houseSeats.ts";
 import "./env.ts";
@@ -21,7 +22,7 @@ import { registerResettable } from "../../src/state/store.ts";
 import { ISSUES, CATEGORIES, eraIssues, type IssueId } from "../../src/data/issues.ts";
 import { defaultStance, dimensionsOn, issueWeight, exitPoll, turnoutMul } from "../../src/engine/issues.ts";
 import { withTickets, emptyTicket, IDENTITY_OPTIONS, HOME_PRES, HOME_VP, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
-import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial } from "../../src/state/store.ts";
+import { getState, update, undo, resetAll, resimulate, select, packedSettings, shareCode, loadScenario, loadInitial, loadParts, readScenario, withExtras } from "../../src/state/store.ts";
 import { fromB32 } from "../../src/state/share.ts";
 import { INTRO_LINES, INTRO_SEAM, INTRO_VERSION } from "../../src/state/intro.ts";
 import { LANGS, setLang, setScript as applyScript, lang, textLang, t, fmt, num, pct, signed, localizeRun, localParty, plainParty, placeName, shownName, ucfirst, type Key, type Lang, type Vars } from "../../src/i18n/core.ts";
@@ -452,8 +453,9 @@ function bytesBase64(b: Uint8Array): string {
   }
   return out.join("");
 }
-/** open a file body (inflated, as base64): "" or the message key that says why not */
-function openElabs(body64: string): string {
+/** open a file body (inflated, as base64): "" or the message key that says why not. `only` names the parts
+ *  to take, with commas (state/parts.ts); "" opens the file whole. */
+function openElabs(body64: string, only = ""): string {
   try {
     const body = base64Bytes(body64);
     const len = (body[0] | (body[1] << 8) | (body[2] << 16) | (body[3] << 24)) >>> 0;
@@ -470,9 +472,21 @@ function openElabs(body64: string): string {
         if (typeof mime === "string" && /^image\/[a-z0-9.+-]+$/i.test(mime) && off >= 0 && n >= 0 && off + n <= tail.length) next[key] = `data:${mime};base64,${bytesBase64(tail.subarray(off, off + n))}`;
       }
     }
-    if (!loadScenario(head.s && typeof head.s === "object" ? head.s : {})) return "file.broken";
-    setPictures(next);
-    return "";
+    const settings = head.s && typeof head.s === "object" ? head.s : {};
+    const chosen = new Set(only.split(",").map((x) => x.trim()).filter((x): x is Part => (PARTS as readonly string[]).includes(x)));
+    if (only && !chosen.size) return "file.noParts";
+    const opened = withExtras(() => {
+      if (!chosen.size) {
+        if (!loadScenario(settings)) return false;
+        setPictures(next);
+        return true;
+      }
+      const file = readScenario(settings);
+      if (!file || !loadParts(file, chosen)) return false;
+      setPictures(mergePictures(next, pictures(), chosen, getState().settings.parties.map((p) => p.id)));
+      return true;
+    });
+    return opened ? "" : "file.broken";
   } catch {
     return "file.broken";
   }
@@ -1365,7 +1379,7 @@ const EA = {
   infobox: (title: string) => J(infobox(title || null)),
   shareCode: () => shareCode(),
   elabsHead: () => elabsHead(),
-  openElabs: (body64: string) => openElabs(body64),
+  openElabs: (body64: string, only?: string) => openElabs(body64, only),
   loadCode: (code: string) => loadCode(code),
   scenario: () => J(packedSettings()),
   loadScenario: (json: string) => loadScenario(JSON.parse(json)),
