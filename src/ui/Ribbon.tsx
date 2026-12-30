@@ -1,11 +1,12 @@
 // Aero's Windows 7 ribbon parts: the File tab and its menu, the Quick Access Toolbar in
 // the title bar, the caption buttons and the View tab. The icons are pictures from public/icons/aero.css
 // (whose they are: tools/icons/aero/SOURCES.md).
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { resimulate, undo, useApp } from "../state/store.ts";
 import { whenPicturesReady } from "../state/pictures.ts";
 import { saveScenarioFile } from "./scenarioFile.ts";
+import { usePopFocus } from "./popFocus.ts";
 import { t } from "../i18n/core.ts";
 import { Logo } from "./Logo.tsx";
 import { openPreferences } from "./Preferences.tsx";
@@ -95,6 +96,8 @@ export function RibbonAppMenu({ items }: { items: AppMenuItem[] }) {
     window.addEventListener("resize", place);
     return () => window.removeEventListener("resize", place);
   }, [open]);
+  const shut = useCallback(() => setOpen(false), []);
+  usePopFocus(open, menu, box, shut);
   return (
     <div className="rib-app" ref={box}>
       <button type="button" className="rib-app-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>

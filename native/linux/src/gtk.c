@@ -353,7 +353,8 @@ static GtkWidget *control(App *app, JsonObject *ctl, JsonObject *sec) {
     gtk_box_append(GTK_BOX(line), b);
     return line;
   }
-  if (!strcmp(kind, "choice") || !strcmp(str(ctl, "action"), "voting")) {
+  // (a ribbon has no room for long lists of radios: those are dropdowns there, as in the Qt window)
+  if ((!strcmp(kind, "choice") || !strcmp(str(ctl, "action"), "voting")) && (app->layout != LAY_RIBBON || (json_object_has_member(ctl, "options") && json_array_get_length(arr(ctl, "options")) <= 3))) {
     GtkWidget *box = column(4);
     if (*text) gtk_box_append(GTK_BOX(box), label(text, "dim-label"));
     gtk_box_append(GTK_BOX(box), radios(app, ctl));
@@ -1865,19 +1866,21 @@ static void on_go(GtkButton *b, App *app) {
   show_view(app, "editor");
   changed(app);
 }
-static void opened(GObject *dialog, GAsyncResult *res, gpointer p) {
-  App *app = p;
-  GFile *f = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(dialog), res, NULL);
-  if (!f) return;
-  char *text = NULL;
-  if (g_file_load_contents(f, NULL, &text, NULL, NULL, NULL)) {
-    char *ok = engine_call(app->ea, "loadScenario", text, NULL);
-    if (strcmp(ok, "true")) complain(app, tr(app, "mac.badCode"));
-    else show_view(app, "editor");
-    g_free(ok);
+static void open_scenario(App *app, GFile *f) {
+  char *path = g_file_get_path(f);
+  const char *why = path ? engine_open_file(app->ea, path) : "file.broken";
+  g_free(path);
+  if (why) complain(app, tr(app, why));
+  else {
+    g_clear_pointer(&app->open, g_free);
+    show_view(app, "editor");
     changed(app);
   }
-  g_free(text);
+}
+static void opened(GObject *dialog, GAsyncResult *res, gpointer p) {
+  GFile *f = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(dialog), res, NULL);
+  if (!f) return;
+  open_scenario(p, f);
   g_object_unref(f);
 }
 static void on_import(GtkButton *b, App *app) {
@@ -2343,6 +2346,13 @@ static void activate(GtkApplication *gapp, App *app) {
   if (!(page_env && *page_env) && !view_env) start_intro(app, engine_intro_due(app->ea), FALSE);
 }
 
+/* a file from the file manager or the command line: into the window there is, else the one this makes */
+static void on_open_files(GApplication *gapp, GFile **files, int n, const char *hint, App *app) {
+  if (app->window) gtk_window_present(app->window);
+  else g_application_activate(gapp);
+  if (n > 0) open_scenario(app, files[0]);
+}
+
 int main(int argc, char **argv) {
   App app = { 0 };
   char *lang = engine_system_lang(), *data = engine_find_data();
@@ -2352,8 +2362,9 @@ int main(int argc, char **argv) {
   if (!app.ea) return 1;
   app.cache = map_cache_new(app.ea);
   app.world = world_new(app.ea);
-  AdwApplication *gapp = adw_application_new("com.buildershedd.electoralabomination", G_APPLICATION_DEFAULT_FLAGS);
+  AdwApplication *gapp = adw_application_new("com.buildershedd.electoralabomination", G_APPLICATION_HANDLES_OPEN);
   g_signal_connect(gapp, "activate", G_CALLBACK(activate), &app);
+  g_signal_connect(gapp, "open", G_CALLBACK(on_open_files), &app);
   int status = g_application_run(G_APPLICATION(gapp), argc, argv);
   g_object_unref(gapp);
   if (app.pending) g_source_remove(app.pending);

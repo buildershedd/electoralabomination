@@ -62,33 +62,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    /// An update lands in the old bundle's name and keeps the old Dock icon. The first
-    /// launch of a version renames that bundle to elabs.app and asks Launch Services again.
+    /// An update lands in the old bundle's name and keeps the old Dock icon. Renaming the bundle
+    /// under a running app would leave it unable to find its own resources, so a small helper waits
+    /// for this process to end and then renames it to elabs.app.
     private func rebrand() {
         let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         if UserDefaults.standard.string(forKey: "elabs-brand") == ver { return }
         let fm = FileManager.default
-        var live = Bundle.main.bundleURL
-        if live.pathExtension == "app", live.lastPathComponent != "elabs.app" {
-            let dest = live.deletingLastPathComponent().appendingPathComponent("elabs.app")
-            if !fm.fileExists(atPath: dest.path) {
-                try? fm.moveItem(at: live, to: dest)
-                if fm.fileExists(atPath: dest.path) { live = dest }
-            }
+        let live = Bundle.main.bundleURL
+        if live.pathExtension != "app" { return }
+        let ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+        let icns = live.appendingPathComponent("Contents/Resources/AppIcon.icns")
+        if let img = NSImage(contentsOf: icns) { NSApp.applicationIconImage = img }
+        let dest = live.deletingLastPathComponent().appendingPathComponent("elabs.app")
+        let p = Process()
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        if live.lastPathComponent != "elabs.app", !fm.fileExists(atPath: dest.path) {
+            let later = #"while kill -0 "$1" 2>/dev/null; do sleep 1; done; [ -e "$3" ] || { mv "$2" "$3" && touch "$3" && "$4" -f "$3"; }"#
+            p.executableURL = URL(fileURLWithPath: "/bin/sh")
+            p.arguments = ["-c", later, "sh", String(ProcessInfo.processInfo.processIdentifier), live.path, dest.path, ls]
+            try? p.run()
+            return  // not done until the name has changed: look again next launch
         }
-        if live.pathExtension == "app" {
-            try? fm.setAttributes([.modificationDate: Date()], ofItemAtPath: live.path)
-            let ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
-            if fm.fileExists(atPath: ls) {
-                let p = Process()
-                p.executableURL = URL(fileURLWithPath: ls)
-                p.arguments = ["-f", live.path]
-                p.standardOutput = FileHandle.nullDevice
-                p.standardError = FileHandle.nullDevice
-                try? p.run()
-            }
-            let icns = live.appendingPathComponent("Contents/Resources/AppIcon.icns")
-            if let img = NSImage(contentsOf: icns) { NSApp.applicationIconImage = img }
+        try? fm.setAttributes([.modificationDate: Date()], ofItemAtPath: live.path)
+        if fm.fileExists(atPath: ls) {
+            p.executableURL = URL(fileURLWithPath: ls)
+            p.arguments = ["-f", live.path]
+            try? p.run()
         }
         if !ver.isEmpty { UserDefaults.standard.set(ver, forKey: "elabs-brand") }
     }

@@ -161,7 +161,7 @@ function useInfobox(run: RunResult, s: Settings) {
   return useMemo(() => {
     const pres = s.chamber === "president";
     // the "before" picture: the same race before anything was changed
-    const before = sim.run(openingOf(s), { count: false });
+    const before = sim.run(withTickets(openingOf(s)));
     const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (e.cast ?? 0)), 0));
     const total = votes.reduce((a, b) => a + b, 0) || 1;
     const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id));

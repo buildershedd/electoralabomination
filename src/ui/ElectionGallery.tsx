@@ -1,7 +1,7 @@
 // Template elections: a button that opens a gallery of real elections (their candidates and
 // parties), each pictured by a map of its result. Picking one sets the map, the chamber, the
 // parties and (for an American one) the tickets and census of that year.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ENTITIES } from "../data/base.ts";
 import { decadeOf } from "../data/decades.ts";
 import { US_RESULTS } from "../data/usResults.ts";
@@ -23,6 +23,7 @@ import { RIB_ICON } from "./Ribbon.tsx";
 import { createPortal } from "react-dom";
 import { Noted } from "./Tip.tsx";
 import { Ico } from "./Ico.tsx";
+import { usePopFocus } from "./popFocus.ts";
 
 const ALL_IDS = ENTITIES.filter((e) => e.kind === "state" || e.kind === "expanded").map((e) => e.id);
 
@@ -162,6 +163,8 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
       window.removeEventListener("scroll", place, true);
     };
   }, [open]);
+  const shut = useCallback(() => setOpen(false), []);
+  usePopFocus(open, pop, box, shut, ".eg-card.on");
   const th = useTheme();
   const rib = th.ballot === "ribbon";
   return (

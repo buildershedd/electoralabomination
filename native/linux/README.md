@@ -36,7 +36,8 @@ model notes; Preferences is a page of its own.
   each map and each past election. Widgets, colours, font and icons follow the Qt theme (Plasma's, or
   `QT_QPA_PLATFORMTHEME`, `QT_STYLE_OVERRIDE` or `-style`); with none, it's Fusion in Breeze's colours.
   The web's Breeze cards and highlights appear only under Breeze or with no theme. The AppImage
-  carries its own Qt, which can't load the system's theme plugins: build from source for those.
+  runs the Qt window on the system's Qt 6 (6.4 or later) where there is one, so those themes work; without it,
+  on the Qt it carries, which can't load them.
 
 Under the map, as on the web: Flat or Globe, Add land, Other land, See-through, Select (pick a place with the arrow
 keys), Cities, Towns and Roads. Whole places are filled by their result, or each real constituency where there are
@@ -94,5 +95,6 @@ system's own, as usual for AppImages. No Flatpak.
 
 The GTK and Qt programs play it on a first start, or after an update with the rename first (`src/intro.c`,
 GStreamer). Running it needs the plugins for WebM: `gstreamer1.0-plugins-base gstreamer1.0-plugins-good
-gstreamer1.0-pulseaudio`; without them the app simply starts. The AppImage carries its own. The terminal front has
+gstreamer1.0-pulseaudio`; without them the app simply starts. The AppImage carries its own (its Qt window on the system's Qt uses the
+system's). The terminal front has
 no film.

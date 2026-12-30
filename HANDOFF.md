@@ -3,6 +3,15 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: bug hunt (work branch only, not merged)
+
+- Native Linux opens `.elabs` files (dialog, command line, file manager). It was passing the raw bytes to the engine.
+- The native AppImage runs its Qt window on the system's Qt 6 where there is one, so Qt themes apply (`EA_BUNDLED_QT=1` keeps the bundled Qt).
+- Infobox: an untouched past election showed a one-seat change against itself (web and native apps).
+- Update rename: Mac and Linux/Windows shortcut handling fixed (`desktop/brand.cjs`, `updater.cjs`, `App.swift`; the Swift isn't compiled).
+- Smaller: keyboard focus in the Aero gallery and File menu; native Qt/GTK ribbon and Qt `EA_PAGE`; a president elector note.
+- Open: district seats differ from real ones (2010 House D 160 vs 193; Russia 2021 UR 352 vs 324; Italy 1924 392 vs 374; Spain 2026 Vox 58 vs 52). Electron doesn't open a double-clicked `.elabs`; native apps can't save one.
+
 ## 2026-12-29 — Grok: elabs 401
 
 - Release [elabs 401](https://github.com/buildershedd/electoralabomination/releases/tag/401). Tag `401`. Electron's package version is 401.0.0 (the builder wants three parts); the tag and the other packages stay 401. `RELEASE_VERSION` is 401. An app on 400.1.2 is offered 401; 401 and 401.0.0 compare equal, so the new apps are not offered it again. What's new is still V4's notes.

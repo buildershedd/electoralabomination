@@ -2,7 +2,8 @@
 Type=Application
 Name=elabs (Qt)
 Comment=Elections under different rules
-Exec=electoral-abomination-qt
+Exec=electoral-abomination-qt %f
 Icon=electoral-abomination
 Terminal=false
+MimeType=application/x-electoral-abomination;
 Categories=Education;Simulation;

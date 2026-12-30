@@ -12,6 +12,36 @@ if [ -z "$front" ]; then
   else case ${XDG_CURRENT_DESKTOP-} in *KDE* | *LXQt*) front=qt ;; *) front=gtk ;; esac
   fi
 fi
+# Qt themes are plugins built for one Qt, and the bundled Qt has none of the desktop's (Plasma's, Kvantum, qt6ct…):
+# where the system has a Qt 6 of its own, the Qt window runs on that one, with what else is missing from in here.
+# (EA_BUNDLED_QT=1 keeps to the bundled one.)
+system_qt() {
+  bin=$here/usr/libexec/electoral-abomination-qt
+  [ -x "$bin" ] && [ -z "${EA_BUNDLED_QT-}" ] || return 1
+  libs=${XDG_CACHE_HOME:-$HOME/.cache}/elabs-qt-libs
+  rm -rf "$libs" && mkdir -p "$libs" || return 1
+  for pass in 1 2 3 4 5 6; do
+    found=$(LD_LIBRARY_PATH="$libs" ldd "$bin" 2>&1) || return 1
+    case $found in *"not found"*) ;; *) return 0 ;; esac
+    # a library that isn't Qt's is lent from in here; a missing or older Qt means the bundled one
+    missing=$(printf '%s\n' "$found" | awk '$2 == "=>" && $3 == "not" { print $1 }')
+    [ -n "$missing" ] || return 1
+    for l in $missing; do
+      case $l in libQt*) return 1 ;; esac
+      [ -e "$here/usr/lib/$l" ] && ln -sf "$here/usr/lib/$l" "$libs/$l" || return 1
+    done
+  done
+  return 1
+}
+if [ "$front" = qt ]; then
+  if system_qt; then
+    # (what the GTK start-up script set for the bundled libraries isn't for the system's)
+    unset GTK_DATA_PREFIX GSETTINGS_SCHEMA_DIR GI_TYPELIB_PATH GTK_EXE_PREFIX GTK_PATH GDK_PIXBUF_MODULE_FILE
+    export XDG_DATA_DIRS="${XDG_DATA_DIRS#"$here/usr/share:"}"
+    export LD_LIBRARY_PATH="$libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    exec "$here/usr/libexec/electoral-abomination-qt" "$@"
+  fi
+fi
 # the bundled GStreamer (the intro film) uses the bundled plugins, and keeps its list of them apart from the system's
 if [ -d "$here/usr/lib/gstreamer-1.0" ]; then
   export GST_PLUGIN_SYSTEM_PATH_1_0="$here/usr/lib/gstreamer-1.0" GST_REGISTRY_1_0="${XDG_CACHE_HOME:-$HOME/.cache}/elabs-gstreamer.bin" GST_REGISTRY_FORK=no

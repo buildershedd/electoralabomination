@@ -123,7 +123,8 @@ async function install(url, name, onProgress) {
         "#!/bin/sh",
         `while kill -0 ${process.pid} 2>/dev/null; do sleep 0.3; done`,
         `rm -rf ${q(dest + ".new")}`,
-        `/usr/bin/ditto ${q(fresh)} ${q(dest + ".new")}`,
+        // a copy that fails (a full disk) must leave the app that is there
+        `/usr/bin/ditto ${q(fresh)} ${q(dest + ".new")} || { rm -rf ${q(dest + ".new")}; /usr/bin/open ${q(t.bundle)}; exit 1; }`,
         `rm -rf ${q(dest)}`,
         `mv ${q(dest + ".new")} ${q(dest)}`,
         dest !== t.bundle ? `rm -rf ${q(t.bundle)}` : "",

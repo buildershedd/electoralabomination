@@ -53,4 +53,7 @@ done
 "$LINUXDEPLOY" --appdir "$app" --deploy-deps-only "$app/usr/lib/gstreamer-1.0"
 # Qt wants it, the usual list leaves it to the system, and not every desktop has it
 cp -L "$(ldconfig -p | awk '/libOpenGL.so.0 / { print $NF; exit }')" "$app/usr/lib/"
+# the Qt window once more, as built: AppRun runs this one on the system's Qt, where there is one, for its themes
+mkdir -p "$app/usr/libexec"
+cp build/electoral-abomination-qt "$app/usr/libexec/"
 LDAI_OUTPUT="$PWD/build/elabs-$version-$arch-native.AppImage" "$LINUXDEPLOY" --appdir "$app" --output appimage

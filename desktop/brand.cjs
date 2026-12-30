@@ -37,13 +37,19 @@ function sh(cmd, args, env) {
   }
 }
 
+// Renaming the bundle under a running app leaves it unable to find its own files (the page, the preload, the
+// helper processes are all asked for by the old path). So a small helper waits for this process to end first.
 function rebrandMac() {
-  let bundle = path.resolve(process.execPath, "..", "..", "..");
-  if (!bundle.endsWith(".app")) return;
+  const bundle = path.resolve(process.execPath, "..", "..", "..");
+  if (!bundle.endsWith(".app")) return true;
+  const ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
+  const icns = path.join(bundle, "Contents", "Resources", "icon.icns");
+  if (fs.existsSync(icns)) app.dock.setIcon(icns);
   const dest = path.join(path.dirname(bundle), "elabs.app");
   if (path.basename(bundle) !== "elabs.app" && !fs.existsSync(dest)) {
-    fs.renameSync(bundle, dest);
-    bundle = dest;
+    const later = 'while kill -0 "$1" 2>/dev/null; do sleep 1; done; [ -e "$3" ] || { mv "$2" "$3" && touch "$3" && "$4" -f "$3"; }';
+    sh("/bin/sh", ["-c", later, "sh", String(process.pid), bundle, dest, ls]);
+    return false; // not done until the name has changed: look again next launch
   }
   const now = new Date();
   try {
@@ -51,10 +57,8 @@ function rebrandMac() {
   } catch {
     /* Finder may keep the old picture until the next login */
   }
-  const ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
   if (fs.existsSync(ls)) sh(ls, ["-f", bundle]);
-  const icns = path.join(bundle, "Contents", "Resources", "icon.icns");
-  if (fs.existsSync(icns)) app.dock.setIcon(icns);
+  return true;
 }
 
 function rebrandWin() {
@@ -73,7 +77,9 @@ function rebrandWin() {
     "  Get-ChildItem -LiteralPath $root -Filter *.lnk -Recurse -ErrorAction SilentlyContinue | ForEach-Object {",
     "    $lnk = $sh.CreateShortcut($_.FullName)",
     "    $target = [string]$lnk.TargetPath",
-    "    if ($target -ne $exe -and $target -notmatch 'electoral-abomination|Electoral Abomination') { return }",
+    // by the program's own name: a path through an "Electoral Abomination" folder may lead to anything
+    "    $leaf = if ($target) { [IO.Path]::GetFileName($target) } else { '' }",
+    "    if ($target -ne $exe -and @('electoral-abomination.exe', 'Electoral Abomination.exe') -notcontains $leaf) { return }",
     "    $lnk.TargetPath = $exe",
     "    $lnk.WorkingDirectory = Split-Path -Parent $exe",
     "    $lnk.IconLocation = \"$exe,0\"",
@@ -89,13 +95,15 @@ function rebrandWin() {
   sh("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], { ...process.env, ELABS_EXE: exe });
 }
 
+/** Whether a menu entry starts this app (by the program it runs, never by a file or folder it merely opens). */
 function electronDesktop(text, oldImg) {
-  const exec = (text.match(/^Exec=.*$/m) || [""])[0];
-  if (/electoral-abomination-(gtk|qt|tty)/.test(exec)) return false;
-  if (oldImg && (exec.includes(oldImg) || text.includes(oldImg))) return true;
-  if (/AppImage/.test(exec) && /electoral|elabs/i.test(text)) return true;
-  if (/electoral-abomination/.test(exec)) return true;
-  return /Electoral Abomination/.test(text) && /Exec=/.test(text);
+  const exec = (text.match(/^Exec=(.*)$/m) || ["", ""])[1].replace(/^env\s+(\S+=\S*\s+)*/, "");
+  const program = exec.match(/^"([^"]*)"|^(\S+)/);
+  const file = program ? program[1] || program[2] : "";
+  if (oldImg && file === oldImg) return true;
+  const base = path.basename(file);
+  if (/-native\b|electoral-abomination-(gtk|qt|tty)/.test(base)) return false; // the native app keeps its own
+  return base === "electoral-abomination" || /^electoral[ _-]?abomination.*\.appimage$/i.test(base);
 }
 
 function rebrandLinux() {
@@ -147,14 +155,15 @@ function rebrand() {
   if (!app.isPackaged) return;
   const version = app.getVersion();
   if (marked(version)) return;
+  let done = true;
   try {
-    if (process.platform === "darwin") rebrandMac();
+    if (process.platform === "darwin") done = rebrandMac();
     else if (process.platform === "win32") rebrandWin();
     else rebrandLinux();
   } catch (e) {
     console.error(`elabs: couldn't rename the app (${e && e.message ? e.message : e}).`);
   }
-  stamp(version);
+  if (done) stamp(version);
 }
 
 module.exports = { rebrand };

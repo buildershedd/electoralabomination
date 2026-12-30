@@ -39,5 +39,7 @@ const char *engine_error(Engine *e);
 char *engine_find_data(void);
 /* "de_DE.UTF-8" → "de" */
 char *engine_system_lang(void);
+/* Opens an .elabs file. NULL when it opened; else the key of the message to show. */
+const char *engine_open_file(Engine *e, const char *path);
 G_END_DECLS
 #endif

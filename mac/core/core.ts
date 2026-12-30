@@ -7,7 +7,7 @@ import type { Chamber, PartyDef, RunResult, Settings, Ticket, Vec3 } from "../..
 import { Simulator } from "../../src/engine/simulate.ts";
 import { ENTITIES, BUILTIN_PARTIES } from "../../src/data/base.ts";
 import { carryPreset, sizePresets } from "../../src/engine/defaults.ts";
-import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, entitiesFor, senateSize, type DecadeId } from "../../src/data/decades.ts";
+import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, entitiesFor, houseTotal, senateSize, type DecadeId } from "../../src/data/decades.ts";
 import { eraParties, GENERAL_ELECTIONS, PRES_TEMPLATES, templateSettings, INCUMBENT_BY_YEAR, slateKey } from "../../src/data/eras.ts";
 import { TEMPLATES } from "../../src/data/templates.ts";
 import { renamed } from "../../src/data/candidates.ts";
@@ -345,7 +345,7 @@ function ballot(): Section[] {
     const dc = dcVotesIn(s);
     sec("size", "tab.size", tr("size.q"), [
       { kind: "choice", action: "size", value: String(s.houseSize), options: sizePresets(regionOf(s), s.decade, null, s.template).map((p) => ({ value: String(p.n), label: fmt(p.n), desc: tr(p.desc) })) },
-    ], s.chamber === "president" ? tr(dc ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (dc ? 3 : 0) }) : tr("size.note"));
+    ], s.chamber === "president" ? tr(dc ? "size.noteElectors" : "size.noteElectorsNoDc", { n: houseTotal(s) + senateSize(s) + (dc ? 3 : 0) }) : tr("size.note"));
   }
   const usesList = s.system === "pr" || s.system === "mmp" || s.system === "parallel";
   const usesDistricts = (s.chamber === "house" && (s.system === "fptp" || s.system === "mmp" || s.system === "parallel" || s.system === "stv")) || (s.chamber === "president" && (s.system === "fptp" || (s.system === "wta" && s.splitMeNe)));
@@ -1009,7 +1009,7 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
 function infobox(titleIn: string | null) {
   const { run, settings: s } = current();
   const pres = s.chamber === "president";
-  const before = localizeRun(sim.run(openingOf(s), { count: false }));
+  const before = localizeRun(sim.run(withTickets(openingOf(s))));
   const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (e.cast ?? 0)), 0));
   const total = votes.reduce((a, b) => a + b, 0) || 1;
   const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id)).sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);

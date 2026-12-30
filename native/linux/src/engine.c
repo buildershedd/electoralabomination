@@ -285,3 +285,53 @@ JsonNode *engine_page_act(Engine *e, JsonObject *item, JsonNode *value) {
   return page_send(e, json_object_get_string_member(item, "action"), args, value);
 }
 JsonNode *engine_page_do(Engine *e, const char *type, JsonNode *value) { return page_send(e, type, NULL, value); }
+
+// ── .elabs files ────────────────────────────────────────────────────────────────
+// "ELABS", a version byte, a flags byte (1: the rest is deflate-raw), then a 4-byte little-endian length, that
+// much JSON, and the pictures (which these apps don't show). The web app's src/state/elabs.ts writes them.
+const char *engine_open_file(Engine *e, const char *path) {
+  char *raw = NULL;
+  gsize n = 0;
+  if (!g_file_get_contents(path, &raw, &n, NULL)) return "file.broken";
+  if (n < 7 || memcmp(raw, "ELABS", 5)) { g_free(raw); return "file.notElabs"; }
+  if ((guchar)raw[5] > 1) { g_free(raw); return "file.newer"; }
+  GByteArray *body = g_byte_array_new();
+  if (raw[6] & 1) {
+    GConverter *z = G_CONVERTER(g_zlib_decompressor_new(G_ZLIB_COMPRESSOR_FORMAT_RAW));
+    gsize at = 7;
+    guint8 out[65536];
+    for (;;) {
+      gsize used = 0, made = 0;
+      GConverterResult r = g_converter_convert(z, raw + at, n - at, out, sizeof out, G_CONVERTER_INPUT_AT_END, &used, &made, NULL);
+      if (r == G_CONVERTER_ERROR) break;
+      at += used;
+      g_byte_array_append(body, out, made);
+      /* (pictures are a few MB at most: far past that is no scenario) */
+      if (r == G_CONVERTER_FINISHED || body->len > 256 * 1024 * 1024) break;
+    }
+    g_object_unref(z);
+  } else g_byte_array_append(body, (const guint8 *)raw + 7, n - 7);
+  g_free(raw);
+  const char *why = "file.broken";
+  if (body->len >= 4) {
+    const guint8 *b = body->data;
+    guint32 len = b[0] | b[1] << 8 | b[2] << 16 | (guint32)b[3] << 24;
+    if (len <= body->len - 4) {
+      JsonParser *parser = json_parser_new();
+      if (json_parser_load_from_data(parser, (const char *)b + 4, len, NULL) && JSON_NODE_HOLDS_OBJECT(json_parser_get_root(parser))) {
+        JsonObject *head = json_node_get_object(json_parser_get_root(parser));
+        JsonNode *app = json_object_get_member(head, "app"), *settings = json_object_get_member(head, "s");
+        if (!app || !JSON_NODE_HOLDS_VALUE(app) || g_strcmp0(json_node_get_string(app), "electoral-abomination")) why = "file.notElabs";
+        else if (settings && JSON_NODE_HOLDS_OBJECT(settings)) {
+          char *json = json_to_string(settings, FALSE), *ok = engine_call(e, "loadScenario", json, NULL);
+          if (!strcmp(ok, "true")) why = NULL;
+          g_free(ok);
+          g_free(json);
+        }
+      }
+      g_object_unref(parser);
+    }
+  }
+  g_byte_array_unref(body);
+  return why;
+}

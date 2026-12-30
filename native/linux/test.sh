@@ -41,5 +41,15 @@ screen chamber=president night "[ Play ]"
 screen chamber=president borders "New state"
 screen chamber=president command "Type help"
 screen chamber=house settings:plain "English"
+# a real .elabs file (compressed, as the web app writes it) opens; a damaged one is refused
+rm -rf "$XDG_CONFIG_HOME"/*
+file="$XDG_CONFIG_HOME/a scenario.elabs"
+node --experimental-strip-types --no-warnings -e '
+  const fs = require("node:fs");
+  import(process.argv[1]).then(async (m) => fs.writeFileSync(process.argv[2], await m.encodeElabs({ settings: { chamber: "s" }, pictures: {} })));
+' "$PWD/../../src/state/elabs.ts" "$file"
+build/electoral-abomination-tty "$file" --print | grep -q "Senate" || { echo "a .elabs file didn't open"; fails=1; }
+printf 'ELABS\001\001junk' >"$file"
+if build/electoral-abomination-tty "$file" --print >/dev/null 2>&1; then echo "a damaged .elabs file was accepted"; fails=1; fi
 [ $fails = 0 ] && echo "native/linux: ok"
 exit $fails

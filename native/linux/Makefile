@@ -37,6 +37,8 @@ install: all
 	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/electoral-abomination $(DESTDIR)$(PREFIX)/share/applications
 	install -m755 $(B)/electoral-abomination-tty $(B)/electoral-abomination-gtk $(B)/electoral-abomination-qt $(DESTDIR)$(PREFIX)/bin
 	cp -rL $(B)/resources/. $(DESTDIR)$(PREFIX)/share/electoral-abomination
+	install -d $(DESTDIR)$(PREFIX)/share/mime/packages
+	install -m644 elabs-mime.xml $(DESTDIR)$(PREFIX)/share/mime/packages/electoral-abomination.xml
 	install -m644 electoral-abomination-gtk.desktop electoral-abomination-qt.desktop $(DESTDIR)$(PREFIX)/share/applications
 	install -Dm644 ../../public/favicon.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/electoral-abomination.svg
 

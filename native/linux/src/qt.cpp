@@ -17,7 +17,8 @@ static double num(JsonObject *o, const char *k) {
   JsonNode *n = o ? json_object_get_member(o, k) : nullptr;
   return n && JSON_NODE_HOLDS_VALUE(n) ? json_node_get_double(n) : 0;
 }
-static JsonArray *arr(JsonObject *o, const char *k) { return json_object_get_array_member(o, k); }
+// (not every control has the member asked for: none is not an error)
+static JsonArray *arr(JsonObject *o, const char *k) { return json_object_has_member(o, k) ? json_object_get_array_member(o, k) : nullptr; }
 static guint len(JsonArray *a) { return json_array_get_length(a); }
 static JsonObject *at(JsonArray *a, guint i) { return json_array_get_object_element(a, i); }
 static double element(JsonArray *a, guint i) { return i < len(a) ? json_array_get_double_element(a, i) : 0; }
@@ -1740,14 +1741,17 @@ class Window : public QMainWindow {
     if (!found) col->addWidget(label(tr_("ms.noneHint"), true));
     col->addStretch(1);
   }
-  void importScenario() {
-    const QString path = QFileDialog::getOpenFileName(this);
-    if (path.isEmpty()) return;
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) return;
-    if (take(engine_call(ea, "loadScenario", f.readAll().constData(), NULL)) != "true") QMessageBox::warning(this, windowTitle(), tr_("mac.badCode"));
+public:
+  void openScenario(const QString &path) {
+    const char *why = engine_open_file(ea, QFile::encodeName(path).constData());
+    if (why) QMessageBox::warning(this, windowTitle(), tr_(why));
     else showView("editor");
     changed();
+  }
+private:
+  void importScenario() {
+    const QString path = QFileDialog::getOpenFileName(this, QString(), QString(), "elabs (*.elabs);;* (*)");
+    if (!path.isEmpty()) openScenario(path);
   }
   void fillStart() {
     if (start->layout()) {
@@ -2186,8 +2190,7 @@ public:
     // $EA_PAGE: a screen to open at once (parties, simulate, borders…); $EA_VIEW=editor skips the start screen
     const QString wanted = QString::fromUtf8(qgetenv("EA_PAGE")), seen = QString::fromUtf8(qgetenv("EA_VIEW"));
     if (!wanted.isEmpty()) {
-      page = wanted;
-      stack->setCurrentWidget(wanted == "settings" ? prefsPage : editor);
+      openPage(wanted); // (in its dialog, where it has one)
     } else if (!seen.isEmpty()) {
       stack->setCurrentWidget(seen == "prefs" ? prefsPage : editor);
     }
@@ -2265,6 +2268,10 @@ int main(int argc, char **argv) {
   {
     Window w(ea);
     w.show();
+    // a file from the file manager or the command line (Qt has taken its own options out by now)
+    const QStringList args = app.arguments();
+    for (int i = 1; i < args.size(); i++)
+      if (args[i].endsWith(".elabs", Qt::CaseInsensitive)) { w.openScenario(args[i]); break; }
     status = app.exec();
   }
   engine_free(ea);

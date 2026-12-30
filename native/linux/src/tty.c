@@ -518,6 +518,12 @@ int main(int argc, char **argv) {
   g_free(lang);
   g_free(data);
   if (!ea) return 1;
+  /* a scenario file named on its own: opened before anything is shown or set on top of it */
+  for (int i = 1; i < argc; i++) {
+    if (!g_str_has_suffix(argv[i], ".elabs") || !strcmp(argv[i - 1], "--set") || !strcmp(argv[i - 1], "--page")) continue;
+    const char *why = engine_open_file(ea, argv[i]);
+    if (why) { g_printerr("electoral-abomination: %s: %s\n", argv[i], why); engine_free(ea); return 1; }
+  }
   /* --set action=value, in order (the settings the screen's lists send) */
   for (int i = 1; i + 1 < argc; i++) {
     if (strcmp(argv[i], "--set")) continue;
