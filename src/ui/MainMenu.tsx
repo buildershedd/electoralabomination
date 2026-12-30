@@ -26,6 +26,7 @@ import { onScenarioFile, pickScenarioFile } from "./scenarioFile.ts";
 import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
+import { openDaily } from "../state/daily.ts";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu, AirMenu } from "./menus.tsx";
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
@@ -229,6 +230,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const links = (
     <>
       <button type="button" className="btn mm-import" onClick={importFile}>{t("menu.import")}</button>
+      <button type="button" className="btn mm-import" onClick={openDaily}>{t("daily.title")}</button>
       {online() && (
         <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
       )}

@@ -158,3 +158,11 @@ there. Delegates follow `delegates.ts`. Counties aren't modelled: there is no co
 Approximations: Democrats are divided statewide (the real rule splits part by district); the 2008 Republican rules are
 entered by hand; where nobody voted (Colorado and North Dakota 2016) a state takes the field's average; 2008's Democrats
 have no vote counts, so their ballots are estimated.
+
+## The daily challenge
+
+`src/engine/daily.ts`: three puzzles seeded by the player's date, with no server. They count states only, so they can't
+shift as map files load. "Spend points" has an exact par; "change the settings" takes its goal from `data/daily.ts`
+(rebuild with `node --experimental-strip-types tools/gen-daily.ts` after any change to the vote model; the tests fail if a
+listed goal stops being solvable); "guess the result" changes a past election and asks for its five closest states. A
+change to the model changes the puzzles, so players on different versions can get different ones.

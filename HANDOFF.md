@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: daily challenge (work branch only)
+
+- Three puzzles a day from a button on the start screen. After any change to the vote model, rerun `tools/gen-daily.ts`.
+
 ## 2026-12-30 — Claude: presidential primaries (work branch only)
 
 - Democratic and Republican primaries: five real fields or your own candidates, delegates by the party's rules, Simulate, and a button that takes the nominee to November (`docs/dev/engine.md`).

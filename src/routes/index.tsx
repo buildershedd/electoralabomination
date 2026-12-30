@@ -10,6 +10,7 @@ import { startThemeFx } from "@/theme/fx.ts";
 import { Intro } from "@/ui/Intro.tsx";
 import { ReleaseNotes } from "@/ui/ReleaseNotes.tsx";
 import { OpenParts } from "@/ui/OpenParts.tsx";
+import { DailyLayer } from "@/ui/Daily.tsx";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -38,6 +39,7 @@ function Home() {
       <Intro />
       <ReleaseNotes />
       <OpenParts />
+      <DailyLayer />
     </>
   );
 }
