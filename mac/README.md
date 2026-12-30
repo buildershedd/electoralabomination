@@ -36,6 +36,12 @@ Build: `npm run build`, then `mac/prepare.sh`, then on a Mac with Xcode
 `mac/ElectoralAbomination/build.sh`. The app lands in `mac/ElectoralAbomination/build/`. It is signed
 ad hoc, so another Mac asks to confirm the first launch (right-click → Open).
 
+## Building without a Mac
+
+`.github/workflows/mac.yml` builds the app on GitHub's `macos-26` runner when `mac/`, `src/` or `public/` changes on
+`main` or the work branch (or from the Actions page once the workflow is on `main`). The universal, ad-hoc signed zip is
+the run's `elabs-mac` artifact; it is not released or notarised. A green build doesn't mean the app was run.
+
 ## Building it, step by step (for Grok or anyone)
 
 This needs a Mac with Xcode (the owner's Mac mini works; a Linux box can't link Apple's frameworks).
