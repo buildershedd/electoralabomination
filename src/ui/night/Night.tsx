@@ -180,6 +180,7 @@ export const useLighter = () => !!useNightUi().lite;
 export const setLighter = (on: boolean) => setNight({ lite: on });
 
 export function NightButton() {
+  if (useContext(RunCtx).settings.primary) return null;
   return (
     <div className="night-entry">
       <button type="button" className="night-btn" onClick={() => setNight({ open: true })}>

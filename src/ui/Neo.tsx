@@ -1,6 +1,7 @@
 // Neo: Election night's own layout, and any theme can have it. It is set out as a news channel's results screen: the two
 // leading sides head to head with the call between them, a bar of places filling toward the line, the map as the big
 // wall and the closest races beside it. The settings are a row of buttons, each saying what is set now.
+import { primaryParty } from "../engine/primary.ts";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
 import { leadIn, oneWinner } from "../engine/ballots.ts";
@@ -217,7 +218,7 @@ function KeyRaces({ run, settings }: { run: RunResult; settings: Settings }) {
   // an evening before its first votes
   if (!races.length) return null;
   return (
-    <div className="neo-races">
+    <div className={settings.primary ? "neo-races named" : "neo-races"}>
       <h3>{t("sp.closest")}</h3>
       <ol>
         {races.map((r, k) => {
@@ -281,6 +282,7 @@ function Chips({ small }: { small: boolean }) {
     [people, t(people === "tickets" ? "tab.tickets" : "ld.leader"), [people, "mood"]],
     ["foot", t("rib.file"), ["foot"]],
   ];
+  if (s.primary) chips.splice(0, chips.length, ["chamber", t(primaryParty(s) === "D" ? "pri.d" : "pri.r"), ["chamber"]], [people, t("pri.candidates"), ["tickets"]], ["foot", t("rib.file"), ["foot"]]);
   const now = chips.find((c) => c[0] === open?.id);
   return (
     <div className="neo-set" ref={box}>

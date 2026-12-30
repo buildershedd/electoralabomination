@@ -17,6 +17,9 @@ import { useWorldGeo } from "../state/geostore.ts";
 import { useTheme } from "../state/prefs.ts";
 import { update } from "../state/store.ts";
 import { chooseElection, chooseRegion } from "./Ballot.tsx";
+import { openPrimary } from "./Primary.tsx";
+import { PRIMARY_FIELDS } from "../data/primaries.ts";
+import { PRIMARY_RESULTS } from "../data/primaryResults.ts";
 import { MiniMap } from "./MiniMap.tsx";
 import { applyPartyTemplate } from "./Parties.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
@@ -66,6 +69,23 @@ export function electionEntries(): ElectionEntry[] {
         chooseElection(x.year);
       },
       on: (s) => s.year === x.year,
+    });
+  }
+  for (const f of PRIMARY_FIELDS) {
+    // each state in the colour of who carried it
+    const carried = (id: string) => {
+      const sh = PRIMARY_RESULTS[f.id][id]?.sh;
+      return sh ? f.candidates[sh.indexOf(Math.max(...sh))]?.color : undefined;
+    };
+    out.push({
+      key: `pri${f.id}`,
+      title: t("pri.title", { year: String(f.year), contest: t(f.party === "D" ? "pri.d" : "pri.r") }),
+      sub: f.candidates.filter((c) => !c.others).slice(0, 3).map((c) => surname(c.name)).join(", "),
+      year: f.year,
+      region: "usa",
+      fills: carried,
+      apply: () => openPrimary(f.id),
+      on: (s) => s.primary?.field === f.id,
     });
   }
   for (const year of GENERAL_ELECTIONS) {

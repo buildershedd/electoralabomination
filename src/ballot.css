@@ -1331,3 +1331,8 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .open-parts input { grid-row: span 2; width: 18px; height: 18px; }
 .open-parts small { color: var(--ink-2); max-width: 36ch; overflow-wrap: anywhere; }
 .open-parts label:not(:has(small)) input { grid-row: auto; }
+
+/* a primary's candidates: one row each, their details folded away, and a way out of the race */
+.tickets .ticket:has(> details) { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; }
+.tickets .ticket > details > summary { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+.tickets .pri-out > details > summary { opacity: 0.55; text-decoration: line-through; }

@@ -29,7 +29,7 @@ export function ResultTable({ shares, seats, turnout, votes, parties, settings, 
             {pres && <th scope="col">{t("tally.party")}</th>}
             {showVotes && <th scope="col">{t(ranked(settings) ? "rb.first" : "tally.votes")}</th>}
             <th scope="col">{t("tip.pct")}</th>
-            {seatCol && <th scope="col">{t(pres ? "canvass.electors" : "tally.seats")}</th>}
+            {seatCol && <th scope="col">{t(settings.primary ? "pri.label" : pres ? "canvass.electors" : "tally.seats")}</th>}
           </tr>
         </thead>
         <tbody>

@@ -24,6 +24,7 @@ export const toggleLive = (on: boolean) => (on ? stopLive() : (startLive(), toTh
 /** the button beside Watch election night */
 export function LiveButton() {
   const c = useLive();
+  if (useContext(RunCtx).settings.primary) return null;
   return (
     <div className="live-entry">
       <button type="button" className="ib-btn live-btn" aria-pressed={c.on} onClick={() => toggleLive(c.on)}>

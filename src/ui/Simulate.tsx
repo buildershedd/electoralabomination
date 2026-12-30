@@ -56,9 +56,9 @@ export function useAverage(base: RunInfo, allowed: boolean): RunInfo {
     }
     let id = 0;
     let off = false;
-    void import("../engine/odds.ts").then(({ OddsRunner }) => {
+    void Promise.all([import("../engine/odds.ts"), import("../engine/primary.ts")]).then(([{ OddsRunner }, { PrimaryOdds }]) => {
       if (off) return;
-      const r = new OddsRunner(base.run, base.settings, { size });
+      const r = base.settings.primary ? new PrimaryOdds(base.run, base.settings, { size }) : new OddsRunner(base.run, base.settings, { size });
       let shown = performance.now();
       const go = () => {
         const all = r.step(25);

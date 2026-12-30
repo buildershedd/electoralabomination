@@ -6,7 +6,7 @@ import type { DistrictResult, EntityResult, PartyDef, RunResult, Settings } from
 import { select, useApp } from "../state/store.ts";
 import { setUi, useUi } from "../state/hover.ts";
 import { RunCtx, sim } from "./context.ts";
-import { colorOf, cssColor, fmt, ideologicalOrder, num, pct, useDark } from "./util.ts";
+import { colorOf, cssColor, fmt, ideologicalOrder, num, pct, useDark, seatKey } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
 import { Symbol } from "./Symbol.tsx";
 import IdeologyChart from "./IdeologyChart.tsx";
@@ -371,7 +371,7 @@ export default function StatePanel() {
         </button>
       </div>
       <p className="sp-total">
-        {t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total })}
+        {t(seatKey(settings), { n: e.total })}
         {e.overhang > 0 && `, ${t("sp.overhang", { n: e.overhang })}`}
         {!!e.uncovered && `, ${t("sp.uncovered", { n: e.uncovered })}`}
       </p>

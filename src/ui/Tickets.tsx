@@ -16,6 +16,7 @@ import { ENTITIES } from "../data/base.ts";
 import { compareNames, localParty, placeName, shownName, t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
+import { newCandidate } from "../engine/primary.ts";
 import { Contest, ElectionPick, Oval, useBallotMode } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { cssColor, fmt, ideologicalOrder, nationalBallots, pct, signed } from "./util.ts";
@@ -412,5 +413,52 @@ export default function TicketCards() {
         );
       })}
     </section>
+  );
+}
+
+/** A primary's candidates: who is in, who has dropped out, and what each brings. */
+export function PrimaryEditor() {
+  const s = useApp((st) => st.settings);
+  const list = useMemo(() => places(s), [s.expanded]);
+  const out = new Set(s.removed);
+  const running = s.parties.filter((p) => !p.lump);
+  const change = (id: string, c: Candidate, field: string) =>
+    update((st) => ({
+      tickets: { ...st.tickets, [id]: { ...(st.tickets[id] ?? emptyTicket()), pres: c } },
+      ...(field === "name" ? { parties: st.parties.map((p) => (p.id === id && c.name.trim() ? { ...p, name: c.name, plural: c.name, short: c.name.trim().split(/\s+/).pop()! } : p)) } : {}),
+    }), `ticket:${id}:${field}`);
+  const toggle = (id: string) => update((st) => ({ removed: st.removed.includes(id) ? st.removed.filter((x) => x !== id) : [...st.removed, id] }));
+  const add = () =>
+    update((st) => {
+      const p = newCandidate(st, t("pri.add"));
+      const named = { ...p, name: `${t("tk.pres")} ${st.parties.length}`, plural: `${t("tk.pres")} ${st.parties.length}`, short: `${st.parties.length}` };
+      return { parties: [...st.parties, named], tickets: { ...st.tickets, [named.id]: { ...emptyTicket(), pres: { ...emptyTicket().pres, name: named.name } } } };
+    });
+  return (
+    <Contest id="tickets" title={t("pri.candidates")}>
+      <ul className="tickets">
+        {running.map((p) => {
+          const c = s.tickets[p.id]?.pres ?? emptyTicket().pres;
+          const gone = out.has(p.id);
+          return (
+            <li key={p.id} className={gone ? "ticket pri-out" : "ticket"}>
+              <details>
+                <summary>
+                  <span className="sw" style={{ background: cssColor(p) }} />
+                  <span>{shownName(p.name)}</span>
+                </summary>
+                <CandidateEditor party={p} role="pres" c={c} list={list} onChange={(next) => change(p.id, next, diffField(c, next))} />
+              </details>
+              <button type="button" className="chip" disabled={!gone && running.filter((x) => !out.has(x.id)).length < 2} onClick={() => toggle(p.id)}>
+                {t(gone ? "pri.back" : "pri.drop")}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="ed-actions">
+        <button type="button" onClick={add} disabled={s.parties.length >= 27}>{t("pri.add")}</button>
+      </div>
+    </Contest>
   );
 }

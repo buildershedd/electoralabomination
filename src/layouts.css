@@ -230,6 +230,9 @@
   & .nr-top i { display: none; }
   & .nr-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 50px; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
   & .nr-row > :last-child { text-align: end; }
+  /* a primary's candidates go by surname, longer than a party's short name */
+  & .neo-races.named .nr-row { grid-template-columns: 94px minmax(0, 1fr) 50px; }
+  & .neo-races.named .nr-row > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   & .nr-bar { height: 9px; background: var(--tile-empty); }
   & .nr-bar i { display: block; height: 100%; background: var(--party); }
   & .nr-by { position: absolute; top: 8px; inset-inline-end: 12px; font-weight: 700; }

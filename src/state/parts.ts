@@ -34,6 +34,8 @@ export function differing(file: Settings, mine: Settings): Part[] {
 /** Local changes are numbered on the file's own map and election, so they bring those with them. */
 export function needed(chosen: ReadonlySet<Part>, file: Settings, mine: Settings): Set<Part> {
   const out = new Set(chosen);
+  // a primary's parties are its candidates: it can't be taken, or left, without them
+  if (stable(file.primary) !== stable(mine.primary) && (out.has("election") || out.has("parties") || out.has("candidates"))) for (const p of ["election", "parties", "candidates", "rules"] as const) out.add(p);
   if (out.has("local")) {
     const gap = new Set(differing(file, mine));
     for (const p of ["map", "election"] as const) if (gap.has(p)) out.add(p);

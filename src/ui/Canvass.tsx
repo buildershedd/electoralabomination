@@ -27,7 +27,7 @@ export default function Canvass() {
           <thead>
             <tr>
               <th scope="col">{t("canvass.state")}</th>
-              <th scope="col">{t(settings.chamber === "president" ? "canvass.electors" : "canvass.seats")}</th>
+              <th scope="col">{t(settings.primary ? "pri.label" : settings.chamber === "president" ? "canvass.electors" : "canvass.seats")}</th>
               {cols.map((j) => (
                 <th scope="col" key={j}>
                   <Symbol party={run.parties[j]} />

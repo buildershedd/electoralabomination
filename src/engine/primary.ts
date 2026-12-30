@@ -6,6 +6,8 @@ import { primaryField, PRIMARY_COLORS, type PrimaryCandidate } from "../data/pri
 import { PRIMARY_RESULTS, type PrimaryState } from "../data/primaryResults.ts";
 import { US_RESULTS } from "../data/usResults.ts";
 import { ENTITIES } from "../data/base.ts";
+import { hash } from "./math.ts";
+import { rng } from "./night.ts";
 import { ticketLift } from "./candidates.ts";
 import { delegates, DEMOCRATIC_RULE, type DelegateRule } from "./delegates.ts";
 import { districtResults, naturalOffsets, spreadFor } from "./districts.ts";
@@ -172,41 +174,154 @@ export function primaryStakes(s: Settings, state: string): { seats: number; rule
   return { seats: x?.d ?? 0, rule };
 }
 
+interface Stake {
+  id: string;
+  name: string;
+  shares: number[];
+  seats: number;
+  rule: DelegateRule;
+  cast: number;
+  pop: number;
+}
+const stake = (s: Settings, e: EntityDef): Stake => ({ id: e.id, name: e.name, shares: primaryShares(s, e.id), ...primaryStakes(s, e.id), cast: ballots(s, e.id, e.pop), pop: e.pop });
+
+/** one state's delegates from a vote there */
+function handOut(s: Settings, x: Stake, shares: number[]): number[] {
+  const skip = s.parties.map((p) => !!p.lump);
+  let districts: number[] | undefined;
+  if (x.rule[0] === "district") {
+    const count = Math.max(1, Math.round(x.pop / 710000));
+    const order = shares.map((v, j) => [skip[j] ? 0 : v, j]).sort((a, b) => b[0] - a[0]);
+    const [a, b] = [order[0][1], order[1]?.[1] ?? order[0][1]];
+    // districts spread about the state's vote between its two leaders
+    districts = a === b ? undefined : districtResults(shares, s.parties, new Set(s.removed), naturalOffsets(count, spreadFor(count)), a, b, false, x.id).map((d) => d.winner);
+  }
+  return delegates(shares, x.seats, x.rule, skip, districts);
+}
+
+function entity(x: Stake, shares: number[], seats: number[]): EntityResult {
+  const max = Math.max(...seats, 0);
+  // who carried the state: most delegates, and among equals most votes
+  const tied = seats.map((v, j) => [v, j]).filter(([v]) => v === max && max > 0).map(([, j]) => j);
+  const first = shares.reduce((best, v, j) => (v > shares[best] ? j : best), 0);
+  return { id: x.id, name: x.name, seats, total: seats.reduce((a, b) => a + b, 0), shares, cast: x.cast, districts: null, listSeats: null, overhang: 0, plurality: tied.length === 1 ? tied[0] : first, tiedParties: tied.includes(first) ? [first] : tied, drawer: null, drawerBasis: null, drawn: false, planKey: null, counted: shares.map((v) => Math.round((v / 100) * x.cast)) };
+}
+
+function total(s: Settings, entities: EntityResult[], totals?: number[]): RunResult {
+  const P = s.parties.length;
+  const sums = totals ?? Array.from({ length: P }, (_, j) => entities.reduce((a, e) => a + e.seats[j], 0));
+  const weight = entities.reduce((a, e) => a + e.cast!, 0);
+  const totalSeats = sums.reduce((a, b) => a + b, 0);
+  return {
+    parties: s.parties, entities, totals: sums, totalSeats, majority: Math.floor(totalSeats / 2) + 1, pending: 0,
+    votes: Array.from({ length: P }, (_, j) => (weight ? entities.reduce((a, e) => a + e.shares[j] * e.cast!, 0) / weight : 0)),
+    counted: Array.from({ length: P }, (_, j) => entities.reduce((a, e) => a + e.counted![j], 0)),
+  };
+}
+
 /** The primary as a run the rest of the app reads: candidates as parties, delegates as seats. */
 export function runPrimary(s: Settings, entities: EntityDef[]): RunResult {
-  const P = s.parties.length;
-  const skip = s.parties.map((p) => !!p.lump);
-  const totals = new Array<number>(P).fill(0);
-  const votes = new Array<number>(P).fill(0);
-  const counted = new Array<number>(P).fill(0);
-  let weight = 0;
-  const results: EntityResult[] = [];
-  for (const e of entities) {
-    const shares = primaryShares(s, e.id);
-    const { seats: n, rule } = primaryStakes(s, e.id);
-    const cast = ballots(s, e.id, e.pop);
-    let districts: number[] | undefined;
-    if (rule[0] === "district") {
-      const count = Math.max(1, Math.round(e.pop / 710000));
-      const order = shares.map((v, j) => [skip[j] ? 0 : v, j]).sort((a, b) => b[0] - a[0]);
-      const [a, b] = [order[0][1], order[1]?.[1] ?? order[0][1]];
-      // districts spread about the state's vote between its two leaders
-      districts = a === b ? undefined : districtResults(shares, s.parties, new Set(s.removed), naturalOffsets(count, spreadFor(count)), a, b, false, e.id).map((d) => d.winner);
-    }
-    const seats = delegates(shares, n, rule, skip, districts);
-    const max = Math.max(...seats, 0);
-    // who carried the state: most delegates, and among equals most votes
-    const tied = seats.map((v, j) => [v, j]).filter(([v]) => v === max && max > 0).map(([, j]) => j);
-    const first = shares.reduce((best, v, j) => (v > shares[best] ? j : best), 0);
-    const mine = shares.map((v) => Math.round((v / 100) * cast));
-    seats.forEach((v, j) => (totals[j] += v));
-    shares.forEach((v, j) => {
-      votes[j] += v * cast;
-      counted[j] += mine[j];
-    });
-    weight += cast;
-    results.push({ id: e.id, name: e.name, seats, total: seats.reduce((a, b) => a + b, 0), shares, cast, districts: null, listSeats: null, overhang: 0, plurality: tied.length === 1 ? tied[0] : first, tiedParties: tied.includes(first) ? [first] : tied, drawer: null, drawerBasis: null, drawn: false, planKey: null, counted: mine });
+  return total(s, entities.map((e) => {
+    const x = stake(s, e);
+    return entity(x, x.shares, handOut(s, x, x.shares));
+  }));
+}
+
+/** Simulate, for a primary: the same race many times over, each with polls that miss for each candidate, both
+ *  across the country and state by state. Reads like OddsRunner (odds.ts). */
+export class PrimaryOdds {
+  private stakes: Stake[];
+  private done = 0;
+  private wins: number[];
+  private leads: number[];
+  private hung = 0;
+  private seats: number[][] = [];
+  private votes: number[][] = [];
+  private sums: number[][];
+  readonly runs: number;
+
+  private run: RunResult;
+  private s: Settings;
+  constructor(run: RunResult, s: Settings, opt: { size?: number; runs?: number; seed?: number } = {}) {
+    this.run = run;
+    this.s = s;
+    const P = run.parties.length;
+    this.runs = opt.runs ?? 1000;
+    this.stakes = run.entities.map((e) => ({ id: e.id, name: e.name, shares: e.shares, ...primaryStakes(s, e.id), cast: e.cast ?? 0, pop: ENTITIES.find((x) => x.id === e.id)?.pop ?? 0 }));
+    this.wins = new Array(P).fill(0);
+    this.leads = new Array(P).fill(0);
+    this.sums = this.stakes.map(() => new Array<number>(P).fill(0));
+    this.rand = rng(hash(`primary:${opt.seed ?? 1}`));
+    // (primaries miss by more than general elections do)
+    this.miss = 0.06 * (opt.size ?? 3);
   }
-  const totalSeats = totals.reduce((a, b) => a + b, 0);
-  return { parties: s.parties, entities: results, totals, totalSeats, majority: Math.floor(totalSeats / 2) + 1, votes: votes.map((v) => (weight ? v / weight : 0)), pending: 0, counted };
+  private rand: () => number;
+  private miss: number;
+  private normal() {
+    return Math.sqrt(-2 * Math.log(this.rand() || 1e-12)) * Math.cos(2 * Math.PI * this.rand());
+  }
+
+  step(ms: number): boolean {
+    const t0 = performance.now();
+    const P = this.run.parties.length;
+    while (this.done < this.runs && performance.now() - t0 < ms) {
+      const national = this.run.parties.map(() => this.normal() * this.miss);
+      const totals = new Array<number>(P).fill(0);
+      const vote = new Array<number>(P).fill(0);
+      let weight = 0;
+      this.stakes.forEach((x, i) => {
+        const moved = x.shares.map((v, j) => v * Math.exp(national[j] + this.normal() * this.miss));
+        const sum = moved.reduce((a, b) => a + b, 0) || 1;
+        const shares = moved.map((v) => (v / sum) * 100);
+        handOut(this.s, x, shares).forEach((n, j) => {
+          totals[j] += n;
+          this.sums[i][j] += n;
+        });
+        shares.forEach((v, j) => (vote[j] += v * x.cast));
+        weight += x.cast;
+      });
+      const of = totals.reduce((a, b) => a + b, 0);
+      const top = totals.indexOf(Math.max(...totals));
+      this.leads[top]++;
+      if (totals[top] > of / 2) this.wins[top]++;
+      else this.hung++;
+      this.seats.push(totals);
+      this.votes.push(vote.map((v) => v / (weight || 1)));
+      this.done++;
+    }
+    return this.done >= this.runs;
+  }
+
+  average(): RunResult {
+    const n = this.done || 1;
+    const P = this.run.parties.length;
+    const entities = this.run.entities.map((e, i) => {
+      const x = this.stakes[i];
+      const seats = whole(this.sums[i].map((v) => v / n), this.sums[i].reduce((a, b) => a + b, 0) / n);
+      return entity(x, x.shares, seats);
+    });
+    const mean = this.result().seats.map((v) => v.mean);
+    return total(this.s, entities, whole(mean.slice(0, P), this.run.totalSeats));
+  }
+
+  result() {
+    const spread = (log: number[][], j: number) => {
+      const v = log.map((r) => r[j]).sort((a, b) => a - b);
+      return { mean: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0, lo: v[Math.floor(v.length * 0.1)] ?? 0, hi: v[Math.min(v.length - 1, Math.floor(v.length * 0.9))] ?? 0 };
+    };
+    const js = this.run.parties.map((_, j) => j);
+    return {
+      runs: this.done, wins: this.wins.slice(), leads: this.leads.slice(), governs: js.map(() => 0), hung: this.hung, nobody: 0,
+      seats: js.map((j) => spread(this.seats, j)), votes: js.map((j) => spread(this.votes, j)), tipping: [] as { id: string; share: number }[],
+    };
+  }
+}
+
+/** averages as whole seats that still add up to `total` (largest remainders) */
+function whole(v: number[], total: number): number[] {
+  const want = Math.round(total);
+  const out = v.map(Math.floor);
+  const order = v.map((_, j) => j).sort((a, b) => v[b] - out[b] - (v[a] - out[a]));
+  for (let left = want - out.reduce((a, b) => a + b, 0), i = 0; left > 0; left--, i++) out[order[i % order.length]]++;
+  return out;
 }

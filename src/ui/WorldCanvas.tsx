@@ -61,7 +61,7 @@ import { geo as geoData } from "../state/geostore.ts";
 import { entityFill, areaSeats, byMargin, districtShade } from "./GeoMap.tsx";
 import type { EntityResult } from "../engine/types.ts";
 import { decodeId, encodeId } from "./mapdraw.ts";
-import { colorOf, fmt, num, pct } from "./util.ts";
+import { colorOf, fmt, num, pct, seatKey } from "./util.ts";
 import { uiSound } from "./uiSound.ts";
 import { drawOverlay, textureTile } from "./MapView.tsx";
 import { useMapRef } from "./mapref.tsx";
@@ -1503,7 +1503,7 @@ export default function WorldCanvas({ mode, pickMode, onPlace, fill, editMap, ho
         </>
       );
     if (!e || pickMode) return <b>{name}</b>;
-    const total = t(settings.chamber === "president" ? "n.ev" : "n.seats", { n: e.total });
+    const total = t(seatKey(settings), { n: e.total });
     if (th.id === "ddhq")
       return (
         <div className="dtip">

@@ -85,3 +85,29 @@ test("a primary survives a share link, and leaving it brings the parties back", 
   assert.equal(getState().settings.primary, undefined);
   assert.ok(getState().settings.parties.some((p) => p.id === "D"));
 });
+
+test("Simulate runs a primary many times and hands out delegates each time", async () => {
+  const { PrimaryOdds } = await import("../src/engine/primary.ts");
+  const s = open("2008D");
+  const run = sim.run(s);
+  const odds = new PrimaryOdds(run, s, { runs: 200 });
+  while (!odds.step(1000));
+  const r = odds.result();
+  assert.equal(r.wins.reduce((a, b) => a + b, 0) + r.hung, 200);
+  // the closest race of the five: neither side is certain
+  assert.ok(r.wins[0] > 20 && r.wins[1] > 2, `${r.wins}`);
+  assert.equal(odds.average().totals.reduce((a, b) => a + b, 0), run.totalSeats);
+});
+
+test("a primary and the general-election parties never mix", async () => {
+  const { mergeParts } = await import("../src/state/parts.ts");
+  const general = readScenario(packedSettings(DEFAULT_SETTINGS as Settings))!;
+  const primary = readScenario(packedSettings(open("2008D")))!;
+  for (const [file, mine] of [[primary, general], [general, primary]]) {
+    const got = mergeParts(file, mine, new Set(["election"]));
+    assert.equal(stable(got.primary), stable(file.primary));
+    assert.equal(stable(got.parties), stable(file.parties));
+  }
+  const odd = readScenario({ pm: "2008D" })!;
+  assert.ok(odd.parties.some((p) => p.id === "obama") && !odd.parties.some((p) => p.id === "D"));
+});

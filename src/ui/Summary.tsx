@@ -74,7 +74,7 @@ function SeatTiles() {
   const tile = (j: number, side: "l" | "r") => {
     const p = run.parties[j];
     const d = run.totals[j] - (base.totals[j] ?? 0);
-    const who = pres ? shownName(settings.tickets[p.id]?.pres.name.trim() ?? "") : "";
+    const who = pres && !settings.primary ? shownName(settings.tickets[p.id]?.pres.name.trim() ?? "") : "";
     return (
       <div className={`st-side ${side}${run.totals[j] >= run.majority ? " won" : ""}`} style={{ ["--party" as string]: cssColor(p) }}>
         <Emblem p={p} settings={settings} className="st-icon" />
@@ -89,7 +89,7 @@ function SeatTiles() {
               </i>
             )}
           </span>
-          <span className="st-unit">{pres ? t("tk.evLabel") : t("tally.seats")}</span>
+          <span className="st-unit">{settings.primary ? t("pri.label") : pres ? t("tk.evLabel") : t("tally.seats")}</span>
         </span>
       </div>
     );

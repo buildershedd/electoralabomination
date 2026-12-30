@@ -221,6 +221,11 @@ export function sanitize(raw: unknown): Settings | null {
   }
   if (!merged.primary) delete merged.primary;
   else {
+    // (a general election's parties can't stand in a primary)
+    if (!Array.isArray(merged.parties) || !merged.parties.length || merged.parties.some((p) => p?.id === "D" || p?.id === "R")) {
+      const open = primarySettings(merged.primary.field)!;
+      Object.assign(merged, { parties: open.parties, tickets: open.tickets, removed: [] });
+    }
     merged.chamber = "president";
     merged.region = "usa";
     merged.expanded = false;

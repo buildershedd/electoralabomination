@@ -15,12 +15,13 @@ import { fmt, pct } from "./util.ts";
 import { t, type Key } from "../i18n/core.ts";
 import Parties from "./Parties.tsx";
 import { sim } from "./context.ts";
-import { MoodContest, TicketEditor } from "./Tickets.tsx";
+import { MoodContest, TicketEditor, PrimaryEditor } from "./Tickets.tsx";
 import { IssuesContest } from "./Issues.tsx";
 import { useTheme, getPrefs, setPrefs, usePrefs } from "../state/prefs.ts";
 import { closeSettings } from "../state/drawer.ts";
 import { onScenarioFile, pickScenarioFile, saveScenarioFile, type FileResult } from "./scenarioFile.ts";
 import { RIB_ICON, RibbonAppMenu, RibbonNight, RibbonScroll, RibbonView } from "./Ribbon.tsx";
+import { contestName, ContestPick, PrimaryRules } from "./Primary.tsx";
 import { Ico } from "./Ico.tsx";
 import { WinSection } from "./PopWindow.tsx";
 import { Noted, Tip } from "./Tip.tsx";
@@ -250,6 +251,8 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
     { id: "view", label: "rib.view", shows: [] },
   ];
   if (mode === "ribbon") tabs.splice(0, tabs.length, ...ribbonTabs);
+  // a primary is run by its party's rules, on one map, among candidates: the other sections don't apply
+  if (s.primary) tabs.splice(0, tabs.length, ...tabs.filter((x) => (mode === "ribbon" ? ["home", "tickets", "view"] : ["chamber", "tickets"]).includes(x.id)));
   const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
   const pick = (id: string) => {
     // a Windows ribbon: the open tab collapses it, a closed one opens on that tab
@@ -341,7 +344,7 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
       <div className={mode === "ribbon" ? "rib-band" : "ballot-contests"} role={mode === "ribbon" ? "tabpanel" : undefined} aria-labelledby={mode === "ribbon" ? `tab-${active}` : undefined}>
       {mode === "ribbon" && active === "view" && <RibbonView />}
 
-      <DecadePick s={s} />
+      {!s.primary && <DecadePick s={s} />}
 
       {!moved.has("chamber") && <Contest id="chamber" title={t("chamber.q")}>
         <div className="opts">
@@ -349,10 +352,12 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
           <Oval name="chamber" ico="senate" checked={s.chamber === "senate"} onChange={() => setChamber("senate")} label={t("chamber.senate")} desc={t("chamber.senateDesc", { n: senateSize(s) })} />
           <Oval name="chamber" ico="president" checked={s.chamber === "president"} onChange={() => setChamber("president")} label={t("chamber.president")} />
         </div>
+        {s.chamber === "president" && <div className="sub"><ContestPick s={s} /></div>}
       </Contest>}
 
-      {s.chamber !== "senate" && <SeatSize s={s} />}
+      {!s.primary && s.chamber !== "senate" && <SeatSize s={s} />}
 
+      {!s.primary && <>
       <Contest id="system" title={t("sys.q")} tip={usesDistricts ? t(s.houseSize === 435 && !s.expanded && (s.system === "fptp" || s.chamber === "president") ? "sys.noteReal" : "sys.noteMaps") : undefined}>
         <div className="opts">
           {systems.map((x) => (
@@ -443,10 +448,24 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
       <Parties />
 
       <IssuesContest />
-      {s.chamber === "president" ? <TicketEditor /> : <TicketEditor leaders />}
-      <MoodContest />
+      </>}
+      {s.primary ? (
+        <>
+          <Contest id="tickets" title={contestName(s)}>
+            {moved.has("chamber") && <ContestPick s={s} />}
+            <PrimaryRules s={s} />
+          </Contest>
+          <PrimaryEditor />
+        </>
+      ) : (
+        <>
+          {s.chamber === "president" ? <TicketEditor /> : <TicketEditor leaders />}
+          {moved.has("chamber") && s.chamber === "president" && <Contest id="tickets" title={t("pri.general")}><ContestPick s={s} /></Contest>}
+          <MoodContest />
+        </>
+      )}
 
-      {mode === "ribbon" && active === "home" && s.chamber === "president" && <RibbonNight />}
+      {mode === "ribbon" && active === "home" && s.chamber === "president" && !s.primary && <RibbonNight />}
       </div>
       {mode === "ribbon" && panelOpen && <RibbonScroll tab={`${active} ${s.chamber}`} />}
       {(!only || only.includes("foot")) && <div className="ribbon-tools">

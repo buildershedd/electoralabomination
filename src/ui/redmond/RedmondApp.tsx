@@ -183,7 +183,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
   // the actions offered for the selected node, MMC style
   const actions: { label: string; run: () => void }[] = [
     { label: t("view.resim"), run: () => (resimulate(), setStatus(t("view.resimDone"))) },
-    ...(pres ? [{ label: t("nb.watch"), run: openNight }, { label: t(live.on ? "live.leave" : "live.open"), run: () => (live.on ? stopLive() : startLive()) }] : []),
+    ...(pres && !settings.primary ? [{ label: t("nb.watch"), run: openNight }, { label: t(live.on ? "live.leave" : "live.open"), run: () => (live.on ? stopLive() : startLive()) }] : []),
     { label: t("sim.button"), run: () => openSimulate(key) },
     { label: t("ib.button"), run: openInfobox },
     { label: t("bd.button"), run: openBorders },
@@ -332,7 +332,7 @@ export default function RedmondApp({ parts }: { parts: RedmondParts }) {
     { n: "home", label: t("menu.choose"), run: () => void window.dispatchEvent(new Event("ea:mainmenu")) },
     { n: "setup", label: t("wiz.open"), run: () => openWizard() },
     null,
-    ...(pres ? [{ n: "night", label: t("nb.watch"), run: () => void openNight() }, { n: "clock", label: t(live.on ? "live.leave" : "live.open"), run: () => void (live.on ? stopLive() : startLive()) }] : []),
+    ...(pres && !settings.primary ? [{ n: "night", label: t("nb.watch"), run: () => void openNight() }, { n: "clock", label: t(live.on ? "live.leave" : "live.open"), run: () => void (live.on ? stopLive() : startLive()) }] : []),
     { n: "seats", label: t("sim.button"), run: () => openSimulate(key) },
     { n: "infobox", label: t("ib.button"), run: () => void openInfobox() },
     { n: "borders", label: t("bd.button"), run: () => void openBorders() },

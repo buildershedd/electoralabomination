@@ -257,7 +257,7 @@ function MainPage() {
       {pres && <NightButton />}
       {pres && <LiveButton />}
       {!hidden && !info.live && <SimulateButtons />}
-      {pres && <MysteryToggle />}
+      {pres && !settings.primary && <MysteryToggle />}
     </div>
   );
   // Decision Maker: the map comes straight after the tickets, and these stand under it
@@ -367,7 +367,7 @@ function MainPage() {
     return (
       <RunCtx.Provider value={info}>
         <RedmondApp
-          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: about(true), live: info.live ? <LiveBar /> : null, seats: hidden ? null : <SeatBar compact /> }}
+          parts={{ head: headJsx, tickets: !hidden && settings.chamber === "president" && !settings.primary ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? <Veil /> : chamberJsx, about: about(true), live: info.live ? <LiveBar /> : null, seats: hidden ? null : <SeatBar compact /> }}
         />
         <RunCtx.Provider value={base}>
           <NightLayer />
@@ -403,7 +403,7 @@ function MainPage() {
         <LayoutPage
           layout={th.layout}
           parts={{
-            head: headJsx, tickets: !hidden && pres ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? null : chamberJsx,
+            head: headJsx, tickets: !hidden && pres && !settings.primary ? <TicketCards /> : null, extras: extrasJsx, map: hidden ? <Veil /> : mapJsx, chamber: hidden ? null : chamberJsx,
             tools: <div className="extras-row ib-row"><InfoboxButton /><BordersButton /></div>, about: about(false), live: info.live ? <LiveBar /> : null,
             say: hidden ? null : (told ?? finding(info.run, settings)),
             seats: <div className="sticky-bar" aria-hidden="true"><span>{chamberName(settings)}</span>{!hidden && <SeatBar compact />}<span>{t("app.needed", { n: info.run.majority })}</span></div>,
@@ -472,7 +472,7 @@ function MainPage() {
           {fluent && <Display part="commands" />}
           {racePills && <RacePicker />}
           {headJsx}
-          {!hidden && settings.chamber === "president" && <TicketCards />}
+          {!hidden && settings.chamber === "president" && !settings.primary && <TicketCards />}
           {!below && extrasJsx}
           {hidden ? <Veil /> : mapJsx}
           {hidden && below && extrasJsx}

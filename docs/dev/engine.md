@@ -146,3 +146,15 @@ its reported share climbs in batches to 100%; early votes, election-day votes an
 their real ways. The polling miss moves the final result from the scenario (national, lopsided,
 regional and state errors). A state is projected only when the remaining vote can no longer change
 the winner.
+
+## Presidential primaries
+
+`Settings.primary` turns a presidential race into one party's primary (`src/engine/primary.ts`): the "parties" are the
+candidates and the seats are delegates. It has its own small model, not the general vote model. Each state starts on its
+real shares (`data/primaryResults.ts`, built by `tools/primaries/build.py` from Wikipedia's tables). Dropping out hands a
+candidate's voters mostly to the nearest rival; moving a candidate, giving them traits or adding one moves shares from
+there. Delegates follow `delegates.ts`. Counties aren't modelled: there is no county primary data.
+
+Approximations: Democrats are divided statewide (the real rule splits part by district); the 2008 Republican rules are
+entered by hand; where nobody voted (Colorado and North Dakota 2016) a state takes the field's average; 2008's Democrats
+have no vote counts, so their ballots are estimated.

@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: presidential primaries (work branch only)
+
+- Democratic and Republican primaries: five real fields or your own candidates, delegates by the party's rules, Simulate, and a button that takes the nominee to November (`docs/dev/engine.md`).
+
 ## 2026-12-30 — Claude: open part of a file (work branch only)
 
 - Opening a `.elabs` file asks which parts to take when it differs from the scenario in more than one (`docs/dev/formats.md`).

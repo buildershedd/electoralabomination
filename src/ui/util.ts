@@ -1,4 +1,5 @@
 import type { PartyDef, RunResult, Settings } from "../engine/types.ts";
+import { primaryParty } from "../engine/primary.ts";
 import { fmt, t, ucfirst } from "../i18n/core.ts";
 import { governmentLine, governmentOf } from "../state/government.ts";
 import { useTheme } from "../state/prefs.ts";
@@ -24,13 +25,22 @@ export function ideologicalOrder(parties: PartyDef[]): number[] {
   return parties.map((_, j) => j).sort((a, b) => parties[a].pos[0] - parties[b].pos[0] || parties[a].pos[2] - parties[b].pos[2]);
 }
 
-export const chamberName = (s: Settings) => t(s.chamber === "house" ? "chamber.name.house" : s.chamber === "senate" ? "chamber.name.senate" : "chamber.name.president");
+export const chamberName = (s: Settings) => t(s.primary ? (primaryParty(s) === "D" ? "pri.d" : "pri.r") : s.chamber === "house" ? "chamber.name.house" : s.chamber === "senate" ? "chamber.name.senate" : "chamber.name.president");
 export const plural = (p: PartyDef) => p.plural ?? p.name;
+/** what a race's seats are called: electoral votes, delegates in a primary, or seats */
+export const seatKey = (s: Settings) => (s.primary ? "n.delegates" : s.chamber === "president" ? "n.ev" : "n.seats") as "n.ev";
 
 export function finding(run: RunResult, s: Settings): { title: string; sub: string } {
   const ranked = run.totals.map((v, j) => [v, j]).sort((a, b) => b[0] - a[0]);
   const [top, second] = ranked;
   if (!top || top[0] === 0) return { title: t("find.none"), sub: t("find.noneSub") };
+  if (s.primary) {
+    const who = run.parties[top[1]].name;
+    const won = top[0] >= run.majority;
+    return won
+      ? { title: t("pri.wins", { name: who }), sub: t("pri.winsSub", { a: top[0], n: run.totalSeats, m: run.majority }) }
+      : { title: t("pri.open"), sub: t("pri.openSub", { name: who, a: top[0], m: run.majority }) };
+  }
   // a named presidential candidate stands alone (one person: "wins", "leads"); otherwise the party, in the plural
   const name = s.chamber === "president" ? s.tickets[run.parties[top[1]].id]?.pres.name.trim() ?? "" : "";
   const party = plural(run.parties[top[1]]);
