@@ -1,6 +1,8 @@
 // The Mac app's engine: the web app's simulator, settings store, share codes, translations and
 // election-night count, behind one JSON API (globalThis.EA) that Swift calls through JavaScriptCore.
 // Nothing here draws: Swift renders every window natively.
+import { primaryField, PRIMARY_FIELDS } from "../../src/data/primaries.ts";
+import { primaryParty, primarySettings } from "../../src/engine/primary.ts";
 import { mergePictures, PARTS, type Part } from "../../src/state/parts.ts";
 import { ELIGIBLE } from "../../src/engine/turnout.ts";
 import { previousHouse } from "../../src/data/houseSeats.ts";
@@ -271,9 +273,24 @@ function setTicket(pid: string, tk: Ticket, field: string) {
 }
 
 type Act = { type: string; [k: string]: unknown };
+function choosePrimary(field: string) {
+  const patch = primarySettings(field);
+  if (patch) update(() => patch);
+}
 function act(a: Act): void {
   const v = a.value;
+  if (a.type.startsWith("candidate:")) {
+    const id = a.type.slice("candidate:".length);
+    return update((st) => ({ removed: v ? st.removed.filter((x) => x !== id) : [...st.removed, id] }));
+  }
   switch (a.type) {
+    case "contest": {
+      if (v === "D" || v === "R") return choosePrimary(PRIMARY_FIELDS.find((f) => f.party === v)!.id);
+      const patch = templateSettings(primaryField(S().primary?.field)?.year ?? 2024);
+      return S().primary && patch ? update(() => ({ ...patch, primary: undefined })) : undefined;
+    }
+    case "priField": return choosePrimary(String(v));
+    case "priRules": return update((st) => ({ primary: { ...st.primary!, rules: v as "real" | "pr" | "wta" | "district" } }));
     case "chamber": return chooseChamber(v as Chamber);
     case "decade": return chooseDecade(v as DecadeId);
     case "election": return chooseElection(v === null || v === undefined ? null : String(v));
@@ -335,6 +352,18 @@ function ballot(): Section[] {
   const cur = decadeOf(s.decade).id;
   const out: Section[] = [];
   const sec = (id: string, caption: string, title: string, controls: Control[], note?: string) => out.push({ id, caption: tr(caption), title, controls, note });
+  const contest: Control = { kind: "choice", action: "contest", value: s.primary ? primaryParty(s) : "", options: [{ value: "", label: tr("pri.general") }, { value: "D", label: tr("pri.d") }, { value: "R", label: tr("pri.r") }] };
+  if (s.primary) {
+    const side = primaryParty(s);
+    sec("chamber", "tab.chamber", tr(side === "D" ? "pri.d" : "pri.r"), [
+      contest,
+      { kind: "menu", action: "priField", label: tr("pri.field"), value: s.primary.field, options: [...PRIMARY_FIELDS.filter((f) => f.party === side).map((f) => ({ value: f.id, label: String(f.year) })), { value: `custom${side}`, label: tr("pri.own") }] },
+      { kind: "menu", action: "priRules", label: tr("pri.rules"), value: s.primary.rules, options: (["real", "pr", "wta", "district"] as const).map((r) => ({ value: r, label: tr(`pri.rule.${r}`) })) },
+    ]);
+    // each candidate in or out of the race
+    sec("tickets", "tab.tickets", tr("pri.candidates"), s.parties.filter((p) => !p.lump).map((p) => ({ kind: "toggle" as const, action: `candidate:${p.id}`, value: !s.removed.includes(p.id), label: shownName(p.name) })));
+    return out;
+  }
   sec("decade", "tab.decade", tr("dec.q"), [
     { kind: "choice", action: "decade", value: cur, options: DECADE_IDS.map((d) => { const x = DECADES[d]; return { value: d, label: tr("dec.label", { y: d }), desc: x.projected ? tr("dec.projected", { year: String(x.year) }) : tr("dec.desc", { census: String(x.census), year: String(x.year) }) }; }) },
     { kind: "menu", action: "election", label: tr("pe.label"), value: s.year ? String(s.year) : s.template && s.template in FOREIGN_ELECTIONS ? `tpl:${s.template}` : "", options: [{ value: "", label: tr("pe.none") }, ...PRES_TEMPLATES.map((x) => ({ value: String(x.year), label: tr("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") }) })), ...GENERAL_ELECTIONS.map((year) => ({ value: String(year), label: tr("eg.usg", { year: String(year) }) })), ...Object.entries(FOREIGN_ELECTIONS).sort((a, b) => b[1].year - a[1].year).map(([id, f]) => ({ value: `tpl:${id}`, label: tr("eg.tpl", { year: String(f.year), country: tr(`tpl.${id}`).replace(/\s*\(.*\)\s*$/, "") }) }))] },
@@ -346,6 +375,7 @@ function ballot(): Section[] {
       { value: "senate", label: tr("chamber.senate"), desc: tr("chamber.senateDesc", { n: senateSize(s) }) },
       { value: "president", label: tr("chamber.president") },
     ] },
+    ...(s.chamber === "president" ? [contest] : []),
   ]);
   if (s.chamber !== "senate") {
     const dc = dcVotesIn(s);
@@ -1240,6 +1270,7 @@ function applyPrefs(p: Prefs) {
   last = null;
 }
 const PAGES = makePages({
+  sim,
   prefs: () => chosen,
   setPrefs: (p) => {
     chosen = { ...chosen, ...p };

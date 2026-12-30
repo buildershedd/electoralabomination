@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: the new features natively (work branch only)
+
+- Linux and Windows: primaries, the daily challenge and the feed, as pages from `mac/core/pages.ts`. Android and Mac get the primary controls in their settings lists but **have no daily challenge or feed screen**, and their windows still open a file whole. Linux was checked on screen; Windows and Android only built; Mac not compiled.
+
 ## 2026-12-30 — Claude: election night feed (work branch only)
 
 - A social feed of made-up accounts reacting live, beside the broadcast button. 83 lines in each of the 22 languages; the lesser-known languages' wording is unchecked.

@@ -2,6 +2,15 @@
 // Simulate, the infobox, election night, the borders editor and the command line. A native front draws the items and
 // sends back what was pressed; it holds no rules of its own. The Linux fronts use these (native/linux); the Mac app
 // draws its own and ignores this file. Words come from the web app's catalogs.
+import type { Simulator } from "../../src/engine/simulate.ts";
+import { applyChanges, changesFor, dayKey, electorsAfter, goalMet, guessPuzzle, MAX_CHANGES, pastElection, runStates, settingsPuzzle, slotOf, spendPuzzle } from "../../src/engine/daily.ts";
+import { getDay, setDay } from "../../src/state/daily.ts";
+import { buildNight, nightAt, type Contest, type Night } from "../../src/engine/night.ts";
+import { withTickets } from "../../src/engine/tickets.ts";
+import { buildScript } from "../../src/ui/nightScript.ts";
+import { ACCOUNT } from "../../src/ui/feed/accounts.ts";
+import { buildFeed, type Post } from "../../src/ui/feed/script.ts";
+import { placeName } from "../../src/i18n/core.ts";
 import type { RunResult, Settings, Ticket, Candidate } from "../../src/engine/types.ts";
 import { able, answerTo, cabinetFrom, leaderPosts, minimalWinning, openingOffer, POSTS, ROUNDS, sharePosts, type Answer, type Offer } from "../../src/engine/government.ts";
 import { OddsRunner } from "../../src/engine/odds.ts";
@@ -48,6 +57,7 @@ export interface Deps {
   /** the picture that stands for a party in this race */
   pic: (party: string) => Pic | undefined;
   night: { build: (seed: number, miss: number) => unknown; at: (t: number) => any };
+  sim: Simulator;
   borders: any;
   /** show this result on the map and in the figures instead of the scenario's own (null: the scenario's) */
   show: (run: RunResult | null, head?: { headline: string; sub: string }) => void;
@@ -629,21 +639,115 @@ export function makePages(d: Deps) {
       { id: "coalition", label: tr("co.title") },
       { id: "simulate", label: tr("sim.button") },
       { id: "infobox", label: tr("ib.dialog") },
-      ...(s.chamber === "president" ? [{ id: "night", label: tr("nb.show") }] : []),
+      ...(s.chamber === "president" && !s.primary ? [{ id: "night", label: tr("nb.show") }, { id: "feed", label: tr("feed.title") }] : []),
+      { id: "daily", label: tr("daily.title") },
       { id: "borders", label: tr("bd.button") },
       { id: "settings", label: tr("prefs.title") },
     ];
   }
+  // ── the daily challenge ──────────────────────────────────────────────────────
+  let daily: { day: string; tab: string; spend: ReturnType<typeof spendPuzzle>; guess: ReturnType<typeof guessPuzzle> } | null = null;
+  const nameOf = (s: Settings, party: string) => shownName(s.tickets[party]?.pres.name.trim() ?? "") || party;
+  const said = (code: string, s: Settings): string => {
+    const [kind, a, ...rest] = code.split(":");
+    const b = rest.join(":");
+    if (kind === "mood") return tr("daily.mood", { v: signed(Number(a), 0) });
+    if (kind === "vp") return tr("daily.mate", { party: s.parties.find((p) => p.id === a)?.short ?? a, name: shownName(b) });
+    if (kind === "home") return tr("daily.home", { name: nameOf(s, a), state: placeName(b, b) });
+    if (kind === "turnout") return tr(b === "0.5" ? "daily.half" : "daily.more", { group: tr(`ex.cat.${a}`) });
+    return tr(b === "0" ? "daily.off" : "daily.double", { issue: tr(`iss.${a}`) });
+  };
+  function dailyPage(): Page {
+    const day = dayKey();
+    if (daily?.day !== day) daily = { day, tab: "spend", spend: spendPuzzle(d.sim, day), guess: guessPuzzle(d.sim, day) };
+    const kept = getDay(day);
+    const items: Item[] = [{ kind: "menu", label: tr("daily.title"), value: daily.tab, options: [{ value: "spend", label: tr("daily.spend") }, { value: "settings", label: tr("daily.change") }, { value: "guess", label: tr("daily.guess") }], action: "ui.dailyTab" }];
+    if (daily.tab === "spend") {
+      const { run, party, settings, sale, year, par } = daily.spend;
+      const points = kept.spend?.points ?? {};
+      const used = Object.values(points).reduce((a, b) => a + b, 0);
+      const have = electorsAfter(run, party, points);
+      items.push({ kind: "head", text: tr("daily.goalWin", { name: nameOf(settings, party), year: String(year) }) });
+      items.push({ kind: "note", text: `${fmt(have)} / ${tr("seat.toWin", { n: run.majority })} · ${tr("daily.used", { n: used })} · ${tr("daily.par", { n: par })}${have >= run.majority ? ` · ${tr("daily.solved")}` : ""}`, strong: true });
+      for (const x of sale) items.push(slider(`${placeName(x.id, x.name)} (${fmt(x.electors)}, ${signed(-x.behind, 1)})`, points[x.id] ?? 0, 0, Math.max(20, x.cost + 5), 1, "ui.spend", { state: x.id }));
+    } else if (daily.tab === "settings") {
+      const goal = settingsPuzzle(day);
+      const base = pastElection(goal.year);
+      const picks = kept.settings?.picks ?? [];
+      const run = runStates(d.sim, applyChanges(base, picks));
+      const name = nameOf(base, goal.party);
+      const state = goal.state ? placeName(goal.state, run.entities.find((e) => e.id === goal.state)?.name ?? goal.state) : "";
+      items.push({ kind: "head", text: goal.state ? tr("daily.goalFlip", { name, state, year: String(goal.year) }) : tr("daily.goalWin", { name, year: String(goal.year) }) });
+      items.push({ kind: "note", text: `${tr("daily.moves", { n: picks.length, of: MAX_CHANGES })} · ${tr(goalMet(run, goal) ? "daily.solved" : "daily.notYet")}`, strong: true });
+      const all = changesFor(goal.year);
+      for (let i = 0; i < Math.min(MAX_CHANGES, picks.length + 1); i++)
+        items.push({ kind: "menu", label: `${tr("daily.change")} ${i + 1}`, value: picks[i] ?? "", options: [{ value: "", label: "—" }, ...all.filter((c) => c === picks[i] || !picks.some((p) => slotOf(p) === slotOf(c))).map((c) => ({ value: c, label: said(c, base) }))], action: "ui.change", args: { i } });
+      const mine = run.parties.findIndex((p) => p.id === goal.party);
+      const at = run.entities.find((e) => e.id === goal.state);
+      items.push({ kind: "row", label: at ? state : name, values: [at ? signed(at.shares[mine] - Math.max(...at.shares.filter((_, j) => j !== mine)), 1) : fmt(run.totals[mine])] });
+    } else {
+      const g = daily.guess;
+      const base = pastElection(g.year);
+      const picks = kept.guess?.picks ?? {};
+      const score = kept.guess?.score;
+      items.push({ kind: "head", text: tr("daily.carries") }, { kind: "note", text: String(g.year) });
+      for (const c of g.changes) items.push({ kind: "note", text: said(c, base) });
+      for (const x of g.states) {
+        const name = placeName(x.id, x.name);
+        if (score !== undefined) items.push({ kind: "row", label: name, values: [`${picks[x.id] === x.winner ? "✓" : "✗"} ${nameOf(base, x.winner)}`] });
+        else items.push({ kind: "menu", label: name, value: picks[x.id] ?? "", options: [{ value: "", label: "—" }, { value: "D", label: nameOf(base, "D") }, { value: "R", label: nameOf(base, "R") }], action: "ui.guess", args: { state: x.id } });
+      }
+      if (score !== undefined) items.push({ kind: "note", text: tr("daily.score", { n: score, of: g.states.length }), strong: true });
+      else items.push({ kind: "button", label: tr("daily.lock"), action: "ui.lock", disabled: g.states.some((x) => !picks[x.id]) });
+    }
+    return { id: "daily", title: tr("daily.title"), items };
+  }
+
+  // ── the election night feed ──────────────────────────────────────────────────
+  let feed: { of: RunResult; night: Night; posts: Post[]; t: number; playing: boolean; speed: number; results: boolean; last: number } | null = null;
+  function feedPage(): Page {
+    const run = d.run();
+    const s = d.S();
+    const who = (j: number) => shownName(s.tickets[run.parties[j]?.id]?.pres.name.trim() ?? "") || run.parties[j]?.name || "";
+    const places = new Map(run.entities.map((e) => [e.id, e.name]));
+    const placeOf = (c: Contest) => `${placeName(c.place, places.get(c.place) ?? c.place)}${c.district === null ? "" : ` ${fmt(c.district + 1)}`}`;
+    if (!feed || feed.of !== run) {
+      const eff = withTickets(s);
+      const night = buildNight({ run, settings: eff, entities: d.sim.nightEntities(s), homeOf: (id) => d.sim.homeOf(id), seed: 1, miss: 0, errors: true });
+      const script = buildScript(night, { place: placeOf, who, anchor: "", clock: (t) => liveClock(t, false), pct: (f) => pct(f * 100, 0), pts: (f) => num(f * 100, 1), list: (x) => x.join(", ") });
+      feed = { of: run, night, posts: buildFeed(night, script), t: 0, playing: false, speed: 4, results: false, last: 0 };
+    }
+    const f = feed;
+    const contests = new Map(f.night.contests.map((c) => [c.id, c]));
+    const now = nightAt(f.night, Math.floor(f.t));
+    const items: Item[] = [
+      { kind: "note", text: `${liveClock(Math.floor(f.t), false)} · ${f.night.pair.map((j) => `${who(j)} ${fmt(now.ev[j])}`).join(" · ")}`, strong: true },
+      { kind: "button", label: tr(f.playing ? "nb.pause" : "nb.play"), action: "ui.feedPlay", disabled: f.t >= NIGHT_END },
+      slider(tr("nb.time"), f.t, 0, NIGHT_END, 1, "ui.feedTime", undefined, liveClock(Math.floor(f.t), false)),
+      { kind: "menu", label: tr("nb.speed"), value: String(f.speed), options: SPEEDS.map((x) => ({ value: String(x), label: `${fmt(x)}×` })), action: "ui.feedSpeed" },
+      { kind: "toggle", label: tr("feed.results"), value: f.results, action: "ui.feedResults" },
+    ];
+    for (const p of f.posts.filter((p) => p.at <= f.t && (!f.results || p.who === "desk")).slice(-30).reverse()) {
+      const a = ACCOUNT.get(p.who)!;
+      const c = p.contest ? contests.get(p.contest) : undefined;
+      const text = tr(`fd.${p.key}`, { state: c ? placeOf(c) : "", who: p.party === undefined ? "" : who(p.party), ev: c?.ev ?? 0, m: f.night.majority });
+      const to = p.to === undefined ? undefined : f.posts.find((x) => x.id === p.to);
+      items.push({ kind: "note", text: `${a.name}  @${a.handle}  ${liveClock(Math.floor(p.at), false)}`, strong: true }, { kind: "note", text: to ? `${tr("feed.replying", { name: ACCOUNT.get(to.who)!.handle })}: ${text}` : text });
+    }
+    return { id: "feed", title: tr("feed.title"), items, ...(f.playing ? { tick: 500 } : {}) };
+  }
+
   /** the page `id` as it stands; "" closes whatever was open */
   function page(id: string): Page | null {
     if (id !== "borders") closeBorders();
     if (id !== "simulate" && id !== "night") d.show(null);
     if (id !== "simulate") sim = null;
     if (id !== "night") night = null;
+    if (id !== "feed") feed = null;
     const [kind, arg = ""] = id.split(":");
     const make: Record<string, () => Page | null> = {
       parties, party: () => party(arg), tickets, ticket: () => ticket(arg), issues, stances: () => stances(arg),
-      coalition, talks: talksPage, simulate, infobox, night: nightPage, borders: bordersPage, command: commandPage,
+      coalition, talks: talksPage, simulate, infobox, night: nightPage, daily: dailyPage, feed: feedPage, borders: bordersPage, command: commandPage,
       settings: () => settings(arg !== "plain"),
       setup: () => setup(arg),
     };
@@ -655,6 +759,45 @@ export function makePages(d: Deps) {
     const run = () => d.run();
     switch (a.type) {
       case "ui.pref": d.setPrefs({ [String(a.key)]: v }); return {};
+      case "ui.dailyTab": if (daily) daily.tab = String(v); return {};
+      case "ui.spend": {
+        if (!daily) return {};
+        const { run: r, party } = daily.spend;
+        const was = getDay(daily.day).spend;
+        const points = { ...was?.points, [String(a.state)]: Math.max(0, Math.round(Number(v))) };
+        if (!points[String(a.state)]) delete points[String(a.state)];
+        const used = Object.values(points).reduce((x, y) => x + y, 0);
+        const win = electorsAfter(r, party, points) >= r.majority;
+        setDay(daily.day, { spend: { points, won: win ? Math.min(used, was?.won ?? used) : was?.won } });
+        return {};
+      }
+      case "ui.change": {
+        if (!daily) return {};
+        const was = getDay(daily.day).settings;
+        const picks = [...(was?.picks ?? [])];
+        if (v) picks[Number(a.i)] = String(v);
+        else picks.splice(Number(a.i), 1);
+        const goal = settingsPuzzle(daily.day);
+        const met = picks.length > 0 && goalMet(runStates(d.sim, applyChanges(pastElection(goal.year), picks)), goal);
+        setDay(daily.day, { settings: { picks, won: met ? Math.min(picks.length, was?.won ?? picks.length) : was?.won } });
+        return {};
+      }
+      case "ui.guess": {
+        if (!daily) return {};
+        const was = getDay(daily.day).guess;
+        setDay(daily.day, { guess: { picks: { ...was?.picks, [String(a.state)]: String(v) as "D" | "R" } } });
+        return {};
+      }
+      case "ui.lock": {
+        if (!daily) return {};
+        const picks = getDay(daily.day).guess?.picks ?? {};
+        setDay(daily.day, { guess: { picks, score: daily.guess.states.filter((x) => picks[x.id] === x.winner).length } });
+        return {};
+      }
+      case "ui.feedPlay": if (feed) { feed.playing = !feed.playing; feed.last = Date.now(); } return {};
+      case "ui.feedTime": if (feed) feed.t = Number(v); return {};
+      case "ui.feedSpeed": if (feed) feed.speed = Number(v); return {};
+      case "ui.feedResults": if (feed) feed.results = !!v; return {};
       case "ui.addParty": return { open: `party:${(d.act({ type: "addParty" }) as { id: string }).id}` };
       case "ui.deleteParty": d.act({ type: "deleteParty", party: a.party }); return { open: "parties" };
       case "ui.party": {
@@ -720,6 +863,12 @@ export function makePages(d: Deps) {
         return {};
       }
       case "ui.tick":
+        if (feed?.playing) {
+          const now = Date.now();
+          feed.t = Math.min(NIGHT_END, feed.t + Math.min(1, (now - feed.last) / 1000) * feed.speed);
+          feed.last = now;
+          if (feed.t >= NIGHT_END) feed.playing = false;
+        }
         if (night?.playing) {
           const now = Date.now();
           night.t = Math.min(NIGHT_END, night.t + Math.min(1, (now - night.last) / 1000) * night.speed);

@@ -36,6 +36,8 @@ export function setDay(day: string, patch: Partial<Day>) {
   subs.forEach((f) => f());
 }
 const none: Day = {};
+/** (for the native apps, which aren't React) */
+export const getDay = (day: string): Day => (load(), days[day] ?? none);
 export const useDay = (day: string) =>
   useSyncExternalStore(
     (f) => (subs.add(f), () => void subs.delete(f)),
