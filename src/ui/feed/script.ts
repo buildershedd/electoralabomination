@@ -78,10 +78,10 @@ export function buildFeed(night: Night, script: Script): Post[] {
   // calls, as the broadcast puts them on its cards
   for (const card of script.cards) {
     if (card.kind !== "calls") continue;
-    // (a card of many: the desk posts the biggest few)
-    for (const [i, id] of card.ids.slice(0, 4).entries()) {
+    // (a card of many: one post each, in quick succession)
+    for (const [i, id] of card.ids.entries()) {
       const c = byId.get(id)!;
-      say("desk", ["desk.call"], card.start + i * 0.3, { contest: id, party: c.winner, card: true });
+      say("desk", ["desk.call"], card.start + i * 0.15, { contest: id, party: c.winner, card: true });
     }
   }
 
