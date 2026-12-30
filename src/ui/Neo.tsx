@@ -282,7 +282,7 @@ function Chips({ small }: { small: boolean }) {
     [people, t(people === "tickets" ? "tab.tickets" : "ld.leader"), [people, "mood"]],
     ["foot", t("rib.file"), ["foot"]],
   ];
-  if (s.primary) chips.splice(0, chips.length, ["chamber", t(primaryParty(s) === "D" ? "pri.d" : "pri.r"), ["chamber"]], [people, t("pri.candidates"), ["tickets"]], ["foot", t("rib.file"), ["foot"]]);
+  if (s.primary) chips.splice(0, chips.length, ["chamber", t(primaryParty(s) === "D" ? "pri.d" : "pri.r"), ["chamber"]], ["voters", t("rib.voters"), ["issues"]], [people, t("pri.candidates"), ["tickets"]], ["foot", t("rib.file"), ["foot"]]);
   const now = chips.find((c) => c[0] === open?.id);
   return (
     <div className="neo-set" ref={box}>

@@ -5,7 +5,7 @@ import { huntingtonHill } from "./apportion.ts";
 import { VoteModel, type ModelOptions } from "./votes.ts";
 import { districtResults, gerrymander, holdToSeats, naturalOffsets, spreadFor } from "./districts.ts";
 import { houseBallots, houseVote } from "../data/houseVotes.ts";
-import { runPrimary } from "./primary.ts";
+import { primaryBallots, primaryParty, primaryShares, runPrimary } from "./primary.ts";
 import { HOUSE_D_SEATS } from "../data/houseSeats.ts";
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
@@ -482,7 +482,6 @@ export class Simulator {
    * statewide figure but not exactly on it. Null when the place's precincts aren't loaded yet.
    */
   private countPlace(e: EntityDef, s: Settings, modelShares: number[], tf = 1): { shares: number[]; counted: number[] } | null {
-    if (s.primary) return null;
     if (this.edited(e)) return this.countEdited(e, s);
     if (!this.geo || !this.plans || (e.kind !== "state" && e.kind !== "expanded")) return null;
     if (e.kind === "state" && !(e.fips && this.geo.byState.has(e.fips))) return null;
@@ -536,7 +535,8 @@ export class Simulator {
     for (let k = 0; k < u.n && !abroad; k++) {
       const c = cty.get(u.county[k])?.s ?? S;
       for (let j = 0; j < P; j++) fit[k * P + j] = c[j];
-      wt[k] = u.t[k] > 0 ? u.t[k] : Math.max(u.pop[k] * 0.45, 0);
+      // (a primary's precincts weigh by the party's own votes there)
+      wt[k] = s.primary ? (primaryParty(s) === "D" ? u.d[k] : u.r[k]) || Math.max(u.pop[k] * 0.05, 0) : u.t[k] > 0 ? u.t[k] : Math.max(u.pop[k] * 0.45, 0);
       if (lean && lean[k] !== 1) {
         fit[k * P + iD] *= lean[k];
         fit[k * P + iR] /= lean[k];
@@ -1138,6 +1138,7 @@ export class Simulator {
     if (!geo || !ids?.length) return out;
     this.use(s);
     const cs = ids.map((ci) => geo.counties[ci]);
+    if (s.primary) return this.primaryCounties(e, s, ids, cs, stateShares);
     const past = this.pastVotes();
     const v = (c: (typeof cs)[number]) => past?.get(c.fips) ?? [c.d, c.r, c.t];
     const ideo = this.areaIdeology(
@@ -1191,6 +1192,31 @@ export class Simulator {
       out.set(ci, { s: row.map((x) => x / 100), w: ideo.w[q] });
     });
     return out;
+  }
+
+  /** a primary's counties: each one's own party voters (by who lives there), brought to add up to the state */
+  private primaryCounties(e: EntityDef, s: Settings, ids: number[], cs: GeoData["counties"], stateShares: number[]) {
+    const side = primaryParty(s);
+    const w = cs.map((c) => (side === "D" ? c.d : c.r) || c.pop * 0.1);
+    const S = stateShares.map((v) => v / 100);
+    const P = s.parties.length;
+    const fit = cs.map((c) => primaryShares(s, e.id, countyComposition(c.fips, this.decade)).map((v) => v / 100));
+    const total = w.reduce((a, b) => a + b, 0) || 1;
+    for (let it = 0; it < 4; it++) {
+      for (let j = 0; j < P; j++) {
+        const avg = fit.reduce((a, row, q) => a + row[j] * w[q], 0) / total;
+        const f = avg > 1e-12 ? S[j] / avg : 0;
+        for (const row of fit) row[j] *= f;
+      }
+      for (const row of fit) {
+        const t = row.reduce((a, b) => a + b, 0);
+        if (t > 0) for (let j = 0; j < P; j++) row[j] /= t;
+      }
+    }
+    return new Map<number, { s: number[]; w: number; ballots?: number }>(ids.map((ci, q) => {
+      const pts = s.countyDiv?.[e.id]?.[String(ci)];
+      return [ci, { s: pts ? divergeFromState(stateShares, s.parties, pts, undefined).map((v) => v / 100) : fit[q], w: w[q] }];
+    }));
   }
 
   // ── Advanced mode: who makes up each area's vote, from its counties ──────────────
@@ -1345,6 +1371,7 @@ export class Simulator {
   }
   /** Votes cast in a place: its own in the starting election, or its people at a usual turnout. */
   private ballots(e: EntityDef, s: Settings): number {
+    if (s.primary) return primaryBallots(s, e.id, e.pop);
     // a midterm draws a smaller electorate than a presidential year: count the one that voted
     if (!this.edited(e)) return (s.year !== undefined ? houseBallots(s.year, e.id) : null) ?? ballotsCast(e);
     let v = 0;

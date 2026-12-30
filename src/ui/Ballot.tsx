@@ -252,7 +252,7 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
   ];
   if (mode === "ribbon") tabs.splice(0, tabs.length, ...ribbonTabs);
   // a primary is run by its party's rules, on one map, among candidates: the other sections don't apply
-  if (s.primary) tabs.splice(0, tabs.length, ...tabs.filter((x) => (mode === "ribbon" ? ["home", "tickets", "view"] : ["chamber", "tickets"]).includes(x.id)));
+  if (s.primary) tabs.splice(0, tabs.length, ...tabs.filter((x) => (mode === "ribbon" ? ["home", "voters", "tickets", "view"] : ["chamber", "issues", "tickets"]).includes(x.id)));
   const active = tabs.some((x) => x.id === ui.tab) ? ui.tab : tabs[0].id;
   const pick = (id: string) => {
     // a Windows ribbon: the open tab collapses it, a closed one opens on that tab
@@ -447,8 +447,8 @@ export default function Ballot({ mode: forced, only }: { mode?: Theme["ballot"];
 
       <Parties />
 
-      <IssuesContest />
       </>}
+      <IssuesContest />
       {s.primary ? (
         <>
           <Contest id="tickets" title={contestName(s)}>

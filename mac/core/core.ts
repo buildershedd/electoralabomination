@@ -3,6 +3,7 @@
 // Nothing here draws: Swift renders every window natively.
 import { primaryField, PRIMARY_FIELDS } from "../../src/data/primaries.ts";
 import { primaryParty, primarySettings } from "../../src/engine/primary.ts";
+import { primaryPoll } from "../../src/engine/primaryVote.ts";
 import { mergePictures, PARTS, type Part } from "../../src/state/parts.ts";
 import { ELIGIBLE } from "../../src/engine/turnout.ts";
 import { previousHouse } from "../../src/data/houseSeats.ts";
@@ -586,7 +587,7 @@ function place(id: string) {
   let poll: { id: string; label: string; rows: { cat: string; label: string; weight: number; shares: number[] }[] }[] = [];
   if (s.advanced && def) {
     const comp = stateComposition(def.id, decadeOf(s.decade).id);
-    if (comp) poll = Object.entries(exitPoll(comp, e.shares, s, slate)).map(([d, rows]) => ({ id: d, label: tr(`ex.dim.${d}`), rows: rows.map((r) => ({ cat: r.cat, label: tr(`ex.cat.${r.cat}`), weight: r.weight, shares: r.shares })) }));
+    if (comp) poll = Object.entries(s.primary ? primaryPoll(withTickets(s), def.id) : exitPoll(comp, e.shares, s, slate)).map(([d, rows]) => ({ id: d, label: tr(`ex.dim.${d}`), rows: rows.map((r) => ({ cat: r.cat, label: tr(`ex.cat.${r.cat}`), weight: r.weight, shares: r.shares })) }));
   }
   return {
     id: e.id, name: e.name, pop: def?.pop ?? 0,

@@ -111,3 +111,54 @@ test("a primary and the general-election parties never mix", async () => {
   const odd = readScenario({ pm: "2008D" })!;
   assert.ok(odd.parties.some((p) => p.id === "obama") && !odd.parties.some((p) => p.id === "D"));
 });
+
+test("the groups vote as the exit polls reported, with the states on their real results", async () => {
+  const { PRIMARY_EXITS } = await import("../src/data/primaryExits.ts");
+  const { fitRun } = await import("../src/engine/primaryFitRun.ts");
+  for (const [field, exit] of Object.entries(PRIMARY_EXITS)) {
+    const got = fitRun(field, PRIMARY_RESULTS[field], 0);
+    for (const [cat, want] of Object.entries(exit.groups))
+      for (const [id, v] of Object.entries(want!)) assert.ok(Math.abs(got.groups[cat][id] * 100 - v) < 3, `${field} ${cat} ${id}: ${(got.groups[cat][id] * 100).toFixed(1)} against ${v}`);
+  }
+});
+
+test("each party's electorate is its own, and independents join only where they may", async () => {
+  const { electorate } = await import("../src/engine/primaryVote.ts");
+  const { CATEGORIES } = await import("../src/data/issues.ts");
+  const at = (cat: string) => CATEGORIES.findIndex(([c]) => c === cat);
+  const d = open("2016D");
+  const r = open("2016R");
+  assert.ok(electorate(d, "SC").party[at("black")] > 0.5, "South Carolina's Democrats are mostly Black");
+  assert.ok(electorate(r, "SC").party[at("black")] < 0.1);
+  assert.ok(electorate(r, "UT").party[at("lds")] > 0.5);
+  assert.equal(electorate(d, "NY").share, 0);
+  assert.ok(electorate(d, "VT").share > 0.2);
+});
+
+test("a group that turns out more moves the result toward its candidate", async () => {
+  const { primaryVote } = await import("../src/engine/primaryVote.ts");
+  const s = open("2016D", { advanced: true });
+  const base = primaryVote(s, "MI");
+  const more = primaryVote({ ...s, groupTurnout: { young: 2 } }, "MI");
+  const sanders = s.parties.findIndex((p) => p.id === "sanders");
+  assert.ok(more.shares[sanders] > base.shares[sanders] + 1, `${base.shares[sanders]} then ${more.shares[sanders]}`);
+  assert.ok(more.factor > 1.05);
+});
+
+test("counties differ by who lives there and add up to the state", async () => {
+  const { primaryShares } = await import("../src/engine/primary.ts");
+  const { countyComposition } = await import("../src/data/demography.ts");
+  const s = open("2008D");
+  const clinton = s.parties.findIndex((p) => p.id === "clinton");
+  // Fulton County (Atlanta) and a mostly white one in north Georgia
+  const city = primaryShares(s, "GA", countyComposition("13121", "2000"))[clinton];
+  const hills = primaryShares(s, "GA", countyComposition("13111", "2000"))[clinton];
+  assert.ok(hills > city + 5, `Fulton ${city.toFixed(1)}, Fannin ${hills.toFixed(1)}`);
+});
+
+test("a state moved by hand moves in a primary too", () => {
+  const s = open("2016D");
+  const at = (x: RunResult) => x.entities.find((e) => e.id === "OH")!.shares[x.parties.findIndex((p) => p.id === "sanders")];
+  const moved = sim.run({ ...s, stateDiv: { OH: { sanders: 10 } } });
+  assert.ok(at(moved) > at(sim.run(s)) + 6);
+});

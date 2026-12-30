@@ -1,23 +1,20 @@
 // A presidential primary: one party's voters choosing among candidates, state by state, all at once.
-// It opens on the real result (data/primaryResults.ts). What you change moves voters from there: a
-// candidate who drops out hands theirs on, mostly to whoever stood nearest, and one who moves, gains a
-// trait or enters the race takes from the others.
+// It opens on the real result (data/primaryResults.ts); who votes and how is engine/primaryVote.ts.
 import { primaryField, PRIMARY_COLORS, type PrimaryCandidate } from "../data/primaries.ts";
-import { PRIMARY_RESULTS, type PrimaryState } from "../data/primaryResults.ts";
+import { PRIMARY_RESULTS } from "../data/primaryResults.ts";
 import { US_RESULTS } from "../data/usResults.ts";
 import { ENTITIES } from "../data/base.ts";
 import { hash } from "./math.ts";
 import { rng } from "./night.ts";
-import { ticketLift } from "./candidates.ts";
+import { candidateParty, primaryVote, sideOf, yearOf } from "./primaryVote.ts";
 import { delegates, DEMOCRATIC_RULE, type DelegateRule } from "./delegates.ts";
+import { divergeFromState } from "./diverge.ts";
 import { districtResults, naturalOffsets, spreadFor } from "./districts.ts";
-import type { Candidate, EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
+import type { EntityDef, EntityResult, PartyDef, RunResult, Settings, Vec3 } from "./types.ts";
 
-export const primaryId = (party: "D" | "R") => `custom${party}`;
-export const primaryParty = (s: Settings): "D" | "R" => primaryField(s.primary?.field)?.party ?? (s.primary?.field === "customR" ? "R" : "D");
-export const primaryYear = (s: Settings) => primaryField(s.primary?.field)?.year ?? 2024;
-
-const partyOf = (c: PrimaryCandidate): PartyDef => ({ id: c.id, name: c.name, short: c.others ? "Others" : c.name.split(" ").pop()!, plural: c.name, color: c.color, pos: [...c.pos] as Vec3, imp: [2, 2, 2], ...(c.others ? { lump: true } : {}) });
+export const primaryParty = sideOf;
+export const primaryYear = yearOf;
+const partyOf = candidateParty;
 const ticketOf = (name: string, home: string | null) => ({ pres: { name, home, div: [0, 0, 0] as Vec3 }, vp: { name: "", home: null, div: [0, 0, 0] as Vec3 } });
 
 /** a new candidate for a field: the next free colour, in the middle of their party */
@@ -64,92 +61,11 @@ export function primarySettings(field: string): Partial<Settings> | null {
   };
 }
 
-/** how sharply voters tell candidates of one party apart, per unit of squared distance */
-const NEAR = 0.12;
-const dist = (a: number[], b: number[]) => a.reduce((t, v, k) => t + (v - b[k]) ** 2, 0);
-/** what a state's home crowd is worth to a candidate who wasn't in the real race from there (logit) */
-const HOME = 0.55;
-
-// Where a party's voters stand in each state: the party's centre, moved by how the state differs from the country.
-const states = ENTITIES.filter((e) => e.kind !== "expanded");
-const all = states.reduce((a, e) => a + e.pop, 0);
-const mean = [0, 1, 2].map((k) => states.reduce((a, e) => a + e.pos[k] * e.pop, 0) / all);
-const by = new Map(states.map((e) => [e.id, e.pos]));
-const CENTRE = { D: [-1.1, -0.8, -1.2], R: [1.2, 0.4, 1.5] } as const;
-
-function votersAt(party: "D" | "R", state: string): Vec3 {
-  const at = by.get(state) ?? mean;
-  return CENTRE[party].map((v, k) => v + (at[k] - mean[k]) * 0.5) as Vec3;
-}
-
-/** each candidate's share (%) in a state, in the order of s.parties */
-export function primaryShares(s: Settings, state: string): number[] {
-  const f = primaryField(s.primary?.field);
-  const real = f ? PRIMARY_RESULTS[f.id] : undefined;
-  const base = baseShares(s, state);
-  const lean = votersAt(primaryParty(s), state);
-  const out = s.parties.map((p) => {
-    if (s.removed.includes(p.id)) return 0;
-    const was = f?.candidates.find((c) => c.id === p.id);
-    const at = was && real ? f!.candidates.indexOf(was) : -1;
-    const v = at >= 0 ? base[at] : 0;
-    // what has changed about them since the race as it was run
-    const now = s.tickets[p.id]?.pres;
-    let pull = now ? ticketLift(now, null, 0).pull : 0;
-    if (was && real) pull += NEAR * (dist(was.pos, lean) - dist(p.pos, lean));
-    if (now?.home && now.home === state && now.home !== was?.home) pull += HOME;
-    return v > 0 ? v * Math.exp(pull) : 0;
-  });
-  // voters of those who left: to the others, mostly to the nearest
-  if (f && real) {
-    f.candidates.forEach((gone, k) => {
-      const here = s.parties.findIndex((p) => p.id === gone.id);
-      if (here >= 0 && !s.removed.includes(gone.id)) return;
-      const to = s.parties.map((p, j) => (s.removed.includes(p.id) ? 0 : Math.max(out[j], 0.5) * Math.exp(-NEAR * 2.5 * dist(p.pos, gone.pos))));
-      const sum = to.reduce((a, b) => a + b, 0);
-      if (sum > 0) to.forEach((w, j) => (out[j] += (base[k] * w) / sum));
-    });
-  }
-  // newcomers: the share their politics and traits would win them against the rest
-  const fresh = s.parties.map((p, j) => (!s.removed.includes(p.id) && !f?.candidates.some((c) => c.id === p.id) ? j : -1)).filter((j) => j >= 0);
-  if (fresh.length) {
-    const standing = s.parties.map((_, j) => j).filter((j) => !s.removed.includes(s.parties[j].id));
-    const appeal = (j: number) => {
-      const p = s.parties[j];
-      const now = s.tickets[p.id]?.pres;
-      return Math.exp(-NEAR * 2 * dist(p.pos, lean) + (now ? ticketLift(now, null, 0).pull : 0) + (now?.home === state ? HOME : 0));
-    };
-    const all = standing.reduce((a, j) => a + appeal(j), 0);
-    const total = out.reduce((a, b) => a + b, 0);
-    const taken = fresh.reduce((a, j) => a + appeal(j), 0) / all;
-    if (total > 0) out.forEach((v, j) => (out[j] = v * (1 - taken)));
-    const room = total > 0 ? total * taken : 100;
-    const mine = fresh.reduce((a, j) => a + appeal(j), 0);
-    for (const j of fresh) out[j] = (room * appeal(j)) / mine;
-  }
-  // a uniform swing, in points
-  s.parties.forEach((p, j) => {
-    if (!s.removed.includes(p.id) && s.tweaks[p.id]) out[j] = Math.max(0, out[j] + s.tweaks[p.id]);
-  });
-  const sum = out.reduce((a, b) => a + b, 0);
-  return sum > 0 ? out.map((v) => (v / sum) * 100) : out;
-}
-
-/** the field's real shares in a state; where nobody voted, its states' average */
-function baseShares(s: Settings, state: string): number[] {
-  const f = primaryField(s.primary?.field);
-  if (!f) return [];
-  const all = PRIMARY_RESULTS[f.id];
-  const own = all[state]?.sh;
-  if (own) return own;
-  const known = Object.values(all).filter((x) => x.sh);
-  const weight = (x: PrimaryState) => x.v || x.d;
-  const total = known.reduce((a, x) => a + weight(x), 0);
-  return f.candidates.map((_, j) => known.reduce((a, x) => a + x.sh![j] * weight(x), 0) / total);
-}
+/** each candidate's share (%) in a state (or an area of it made up as `comp`), in the order of s.parties */
+export const primaryShares = (s: Settings, state: string, comp?: ArrayLike<number> | null) => primaryVote(s, state, comp).shares;
 
 /** ballots in a state's primary: the real count, else the party's vote that November times a usual turnout */
-function ballots(s: Settings, state: string, pop: number): number {
+export function primaryBallots(s: Settings, state: string, pop: number): number {
   const f = primaryField(s.primary?.field);
   const party = primaryParty(s);
   const results = US_RESULTS[String(primaryYear(s))] ?? {};
@@ -183,7 +99,12 @@ interface Stake {
   cast: number;
   pop: number;
 }
-const stake = (s: Settings, e: EntityDef): Stake => ({ id: e.id, name: e.name, shares: primaryShares(s, e.id), ...primaryStakes(s, e.id), cast: ballots(s, e.id, e.pop), pop: e.pop });
+const stake = (s: Settings, e: EntityDef): Stake => {
+  const v = primaryVote(s, e.id);
+  // a state moved by hand (the place panel's divergence)
+  const shares = s.stateDiv?.[e.id] ? divergeFromState(v.shares, s.parties, s.stateDiv[e.id], undefined) : v.shares;
+  return { id: e.id, name: e.name, shares, ...primaryStakes(s, e.id), cast: Math.round(primaryBallots(s, e.id, e.pop) * v.factor), pop: e.pop };
+};
 
 /** one state's delegates from a vote there */
 function handOut(s: Settings, x: Stake, shares: number[]): number[] {

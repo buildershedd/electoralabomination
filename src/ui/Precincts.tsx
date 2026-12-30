@@ -190,6 +190,8 @@ function LevelEditor({
   onPref: (k: number, v: number) => void;
   onClear: () => void;
 }) {
+  // (a primary's voters have no place on the three axes to move: its candidates' groups do that)
+  const primary = useApp((st) => !!st.settings.primary);
   const s = useApp((st) => st.settings);
   const parties = s.parties.filter((p) => !barredIn(p, place, s));
   const e = sim.entities.find((x) => x.id === place);
@@ -233,6 +235,7 @@ function LevelEditor({
           </div>
         );
       })}
+      {!primary && <>
       <p className="ed-label">{t("px.pref")}</p>
       {AXES.map((a) => {
         const v = pref?.[a.k] ?? 0;
@@ -248,6 +251,7 @@ function LevelEditor({
           </div>
         );
       })}
+      </>}
       <button type="button" className="chip" onClick={onClear}>{t("px.clear")}</button>
     </div>
   );

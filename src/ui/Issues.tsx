@@ -9,6 +9,7 @@ import { WinSection } from "./PopWindow.tsx";
 import { Tip } from "./Tip.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
 import { stateComposition } from "../data/demography.ts";
+import { primaryPoll } from "../engine/primaryVote.ts";
 import { decadeOf } from "../data/decades.ts";
 import { slateKey } from "../data/eras.ts";
 import { update, useApp } from "../state/store.ts";
@@ -248,7 +249,8 @@ export function ExitPoll({ place }: { place?: string }) {
     for (const e of states) {
       const comp = stateComposition(e.id, decade);
       if (!comp) continue;
-      const ep = exitPoll(comp, e.shares, eff, slate);
+      // a primary's voters are the party's own, with their own choices
+      const ep = eff.primary ? primaryPoll(eff, e.id) : exitPoll(comp, e.shares, eff, slate);
       const w = e.cast ?? e.total ?? 1;
       for (const d of DIMENSIONS) {
         sum[d] ??= ep[d].map((r) => ({ cat: r.cat, weight: 0, shares: new Array(P).fill(0) }));
