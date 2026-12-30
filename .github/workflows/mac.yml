@@ -1,0 +1,36 @@
+# Builds the native Mac app on one of GitHub's Macs: Apple's SDK runs nowhere else (mac/README.md).
+# The zip is on the run's page, under Artifacts. It isn't published and isn't notarised.
+name: Mac app
+
+on:
+  push:
+    branches: [main, claude/elegant-archimedes-n3k2k2]
+    paths: ["mac/**", "src/**", "public/**", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: mac/prepare.sh
+      - run: mac/ElectoralAbomination/build.sh
+      - run: cd mac/ElectoralAbomination/build && ditto -c -k --keepParent elabs.app elabs.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elabs-mac
+          path: mac/ElectoralAbomination/build/elabs.zip
+          if-no-files-found: error
