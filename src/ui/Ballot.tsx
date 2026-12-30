@@ -5,7 +5,7 @@ import { regionOf, type Region } from "../data/regions.ts";
 import { chooseGov, govNote } from "./gov.ts";
 import type { Chamber, Settings, System } from "../engine/types.ts";
 import { carryPreset, sizePresets } from "../engine/defaults.ts";
-import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
+import { DECADE_IDS, DECADES, dcVotesIn, decadeOf, houseTotal, senateSize, senatorElectors, type DecadeId } from "../data/decades.ts";
 import Cli from "./Cli.tsx";
 import ElectionGallery from "./ElectionGallery.tsx";
 import { getState, update, undo, resetAll, shareHash, useApp } from "../state/store.ts";
@@ -34,6 +34,8 @@ export function openBallotTab(id: string) {
 /** How the settings are laid out: all contests stacked, one tab at a time, folding sections, or a ribbon. */
 export type BallotMode = "stack" | "tabs" | "accordion" | "cli" | "ribbon";
 const BallotCtx = createContext<{ mode: BallotMode; active: string; captions?: Record<string, string>; shows?: Set<string> }>({ mode: "stack", active: "" });
+/** ribbon, tabs, or the stacked list: parties and tickets follow the layout, not the theme */
+export const useBallotMode = () => useContext(BallotCtx).mode;
 
 // open tab and folded sections survive re-renders and language changes
 const ui = { tab: "chamber", open: new Set(["chamber", "system"]), v: 0 };
@@ -201,7 +203,7 @@ function DecadePick({ s }: { s: Settings }) {
 function SeatSize({ s }: { s: Settings }) {
   const presets = sizePresets(regionOf(s), s.decade, mapPops(s), s.template);
   return (
-    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: s.houseSize + senateSize(s) + (decadeOf(s.decade).dcVotes ? 3 : 0) }) : undefined} tip={t("size.note")}>
+    <Contest id="size" title={t("size.q")} note={s.chamber === "president" ? t(dcVotesIn(s) ? "size.noteElectors" : "size.noteElectorsNoDc", { n: houseTotal(s) + senatorElectors(s) + (dcVotesIn(s) ? 3 : 0) }) : undefined} tip={t("size.note")}>
       <div className="opts two">
         {presets.map((p) => (
           <Oval key={p.desc} name="size" ico="seats" checked={s.houseSize === p.n} onChange={() => update({ houseSize: p.n })} label={fmt(p.n)} desc={t(p.desc as Key)} />

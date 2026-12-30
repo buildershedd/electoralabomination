@@ -1,6 +1,5 @@
 // Presidential tickets: the editor in the settings, and the candidate cards above the map.
 import { useContext, useMemo, useState } from "react";
-import { useTheme } from "../state/prefs.ts";
 import { PopWindow } from "./PopWindow.tsx";
 import type { Candidate, PartyDef, Settings } from "../engine/types.ts";
 import { ageOf, AVERAGE_AGE, MAX_AGE, MIN_AGE, TRAITS, traitsOf } from "../engine/candidates.ts";
@@ -17,7 +16,7 @@ import { ENTITIES } from "../data/base.ts";
 import { compareNames, localParty, placeName, shownName, t } from "../i18n/core.ts";
 import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
-import { Contest, ElectionPick, Oval } from "./Ballot.tsx";
+import { Contest, ElectionPick, Oval, useBallotMode } from "./Ballot.tsx";
 import { Symbol } from "./Symbol.tsx";
 import { cssColor, fmt, ideologicalOrder, nationalBallots, pct, signed } from "./util.ts";
 
@@ -221,7 +220,7 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
   const book = (leaders ? s.leaders : s.tickets) ?? {};
   const role1: Role = leaders ? "lead" : "pres";
   const [open, setOpen] = useState<string | null>(null);
-  const aero = useTheme().id === "aero";
+  const ribbon = useBallotMode() === "ribbon";
   const list = useMemo(() => places(s), [s.expanded]);
   const removed = new Set(s.removed);
   const set = (pid: string, role: Role, c: Candidate, field: string) =>
@@ -253,8 +252,8 @@ export function TicketEditor({ leaders = false }: { leaders?: boolean }) {
                 {!leaders && <CandidateEditor party={p} role="vp" c={tk.vp} list={list} onChange={(c) => set(p.id, "vp", c, diffField(tk.vp, c))} />}
               </>
             );
-            // Aero: each ticket is one large ribbon button (the faces, the ticket, the party); the window holds the rest
-            if (aero)
+            // the ribbon, in every theme: each ticket is one large button; the window holds the rest
+            if (ribbon)
               return (
                 <li key={p.id} className="ticket rib-ticket">
                   <button type="button" className="rib-party-btn" aria-expanded={open === p.id} aria-label={title} onClick={() => setOpen(open === p.id ? null : p.id)}>

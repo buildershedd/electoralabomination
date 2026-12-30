@@ -49,20 +49,39 @@
     & .rib-ico, & .rib-go { display: block; flex: none; }
     & .rib-ico { background: var(--x-ico) !important; -webkit-mask: var(--rb) center / contain no-repeat; mask: var(--rb) center / contain no-repeat; }
     & .rib-go { width: 32px; height: 32px; font-size: 0; background: var(--x-ico); -webkit-mask: var(--rb-go) center / contain no-repeat; mask: var(--rb-go) center / contain no-repeat; }
-    & :is(.rib-large, .rib-band .opts:not(.two) > .opt) {
+    & :is(.rib-large, .rib-band .opts > .opt) {
       position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; align-self: stretch; flex: none; width: max-content; min-width: 62px; max-width: 122px; min-height: 0; height: auto; margin: 0; padding: 6px 5px 3px;
       border: 1px solid transparent; border-radius: var(--x-rr); background: none; box-shadow: none; clip-path: none; color: inherit; font: 400 var(--x-rib-size)/1.2 var(--font); letter-spacing: 0; text-align: center; text-transform: none; text-shadow: none; white-space: normal; cursor: pointer;
     }
-    & .rib-band .opts:not(.two) { display: flex; flex-wrap: nowrap; gap: 2px; align-items: stretch; }
-    & .rib-band .opts:not(.two) > .opt::before { content: ""; display: block; flex: none; position: static; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 0; background: var(--x-ico); -webkit-mask: var(--rb) center / contain no-repeat; mask: var(--rb) center / contain no-repeat; }
+    /* choices sit in one row, picture over the words, the same way Aero's ribbon does — including the decades and the sizes */
+    & .rib-band :is(.opts, .opts.two) { display: flex; flex-flow: row nowrap; align-items: stretch; gap: 2px; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; grid-template-rows: none; }
+    & .rib-band .opts > .opt::before { content: ""; display: block; flex: none; position: static; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 0; background: var(--x-ico); -webkit-mask: var(--rb) center / contain no-repeat; mask: var(--rb) center / contain no-repeat; }
     & .rib-band .opts > .opt .oval { display: none; }
     & .rib-band .opts > .opt::after { content: none; }
     & .rib-band .opts > .opt :is(.opt-label, .opt-text) { color: inherit; font: inherit; text-transform: none; }
     & .rib-band .opts > .opt .opt-label { text-decoration: none; }
     & .rib-large > span:not(.rib-ico, .rib-go), & .rib-band .opt-text { text-wrap: balance; }
-    /* the decades and the sizes: a gallery, three rows to the box */
-    & .rib-band .opts.two { grid-template-rows: repeat(3, 1fr); gap: 0; height: auto; align-self: stretch; margin: 3px 0; border: 1px solid var(--x-rib-line); border-radius: var(--x-rr); background: var(--x-gal); overflow: clip; }
-    & .rib-band .opts.two > .opt { justify-content: center; min-width: 58px; padding: 0 10px; border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; clip-path: none; color: inherit; font: 400 var(--x-rib-size)/1.2 var(--font); text-align: center; cursor: pointer; }
+    /* a row of controls beside the buttons, not a stack under them */
+    & .rib-band .sub { display: flex; flex-flow: row nowrap; align-items: flex-start; justify-content: flex-start; gap: 4px 8px; margin: 0; padding: 0; border: 0; }
+    & .rib-band .sub-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: 0; white-space: nowrap; }
+    & .rib-band :is(.parties, .tickets) { display: flex; flex-flow: row nowrap; align-items: stretch; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    & .rib-band :is(.parties, .tickets) > li:is(.rib-party, .rib-ticket) { width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+    & .rib-party-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px; width: auto; min-width: 84px; max-width: 132px; min-height: 0; height: 100%; margin: 0; padding: 4px 5px 3px;
+      border: 1px solid transparent; border-radius: var(--x-rr); background: none; box-shadow: none; color: inherit; font: 400 var(--x-rib-size)/1.2 var(--font); text-align: center; cursor: pointer;
+    }
+    & .rib-party-btn:hover { background: var(--x-rh); border-color: var(--x-rh-line); box-shadow: var(--x-rh-sh); }
+    & .rib-party-btn[aria-expanded="true"] { background: var(--x-rd); border-color: var(--x-rd-line); box-shadow: var(--x-rd-sh); color: var(--x-rd-ink); }
+    & .rib-party-logo { position: relative; display: grid; place-items: center; width: 34px; height: 34px; }
+    & .rib-party-logo i { display: block; width: 32px; height: 32px; }
+    & .rib-party-name, & .rib-party-figs > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    & .rib-party-figs { display: flex; flex-wrap: wrap; gap: 0 4px; justify-content: center; color: var(--x-rib-ink2); font-size: 11px; line-height: 13px; }
+    & .rib-party-figs b { color: inherit; }
+    & .rib-party.off { opacity: 0.55; }
+    & .rib-ticket-faces { position: relative; display: block; width: 46px; height: 36px; }
+    & .rib-ticket-faces > :first-child { position: absolute; left: 0; top: 0; }
+    & .rib-ticket-faces > :nth-child(2) { position: absolute; right: 0; bottom: 0; border-radius: 50%; }
+    & .rib-band .add-party { flex: none; align-self: stretch; white-space: normal; }
     & :is(.rib-large, .rib-band .opts > .opt):hover:not(:disabled) { background: var(--x-rh); border-color: var(--x-rh-line); box-shadow: var(--x-rh-sh); color: var(--x-rh-ink, inherit); }
     & :is(.rib-large[aria-pressed="true"], .rib-large[aria-expanded="true"], .rib-large:active, .rib-band .opts > .opt:has(input:checked)) { background: var(--x-rd); border-color: var(--x-rd-line); box-shadow: var(--x-rd-sh); color: var(--x-rd-ink); --x-ico: var(--x-rd-ico, var(--x-rd-ink)); }
     & .rib-band .opts > .opt:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }

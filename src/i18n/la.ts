@@ -1596,6 +1596,7 @@ export const la: Catalog = {
   "gov.wu.d": "Nulli fines: tota tabula unus locus est, et omnis sedes per totam ducitur",
   "eg.button": "Comitia exemplaria",
   "eg.us": "Comitia praesidis Americae {year}",
+  "eg.usg": "Comitia generalia Americae {year}",
   "eg.tpl": "Comitia anni {year}: {country}",
   "ld.q": "Quis cuique factioni praeest?",
   "ld.note": "Quaeque factio ducem habere potest, ut candidatus praesidis: nomen, imago, patria ({p} puncta ibi) et quantum a factione distet.",

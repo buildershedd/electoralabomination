@@ -1,11 +1,12 @@
 // Template elections: a button that opens a gallery of real elections (their candidates and
 // parties), each pictured by a map of its result. Picking one sets the map, the chamber, the
 // parties and (for an American one) the tickets and census of that year.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ENTITIES } from "../data/base.ts";
 import { decadeOf } from "../data/decades.ts";
 import { US_RESULTS } from "../data/usResults.ts";
-import { eraParties, PRES_TEMPLATES } from "../data/eras.ts";
+import { eraParties, GENERAL_ELECTIONS, PRES_TEMPLATES, templateSettings } from "../data/eras.ts";
+import { houseVote } from "../data/houseVotes.ts";
 import { FOREIGN_ELECTIONS as FOREIGN } from "../data/foreignElections.ts";
 import { isoOf, regionOf, setCustomPlaces, type Region } from "../data/regions.ts";
 import { TEMPLATES } from "../data/templates.ts";
@@ -19,6 +20,7 @@ import { chooseElection, chooseRegion } from "./Ballot.tsx";
 import { MiniMap } from "./MiniMap.tsx";
 import { applyPartyTemplate } from "./Parties.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
+import { createPortal } from "react-dom";
 import { Noted } from "./Tip.tsx";
 import { Ico } from "./Ico.tsx";
 
@@ -65,6 +67,27 @@ export function electionEntries(): ElectionEntry[] {
       on: (s) => s.year === x.year,
     });
   }
+  for (const year of GENERAL_ELECTIONS) {
+    const parties = templateSettings(year)?.parties ?? eraParties("2020");
+    const color = (id: string) => parties.find((p) => p.id === id)?.color;
+    out.push({
+      key: `us${year}`,
+      title: t("eg.usg", { year: String(year) }),
+      sub: t("chamber.house"),
+      year,
+      region: "usa",
+      fills: (id) => {
+        const h = houseVote(year, id);
+        if (!h) return undefined;
+        return h[0] >= h[1] ? color("D") : color("R");
+      },
+      apply: () => {
+        chooseRegion("usa");
+        chooseElection(year);
+      },
+      on: (s) => s.year === year,
+    });
+  }
   for (const tpl of TEMPLATES) {
     const f = FOREIGN[tpl.id];
     if (!f) continue;
@@ -100,11 +123,14 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
   const list = useMemo(electionEntries, []);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
   const cur = list.find((e) => e.on(s));
   useEffect(() => {
     if (!open) return;
     const away = (e: Event) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (box.current?.contains(t) || pop.current?.contains(t)) return;
+      setOpen(false);
     };
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", away);
@@ -112,6 +138,28 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
     return () => {
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  // the ribbon clips anything that hangs out of its band, so the gallery is drawn on the page
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = pop.current;
+    const anchor = box.current;
+    if (!el || !anchor) return;
+    const place = () => {
+      const b = anchor.getBoundingClientRect();
+      const w = Math.min(980, window.innerWidth - 16);
+      el.style.top = `${Math.round(b.bottom + 2)}px`;
+      el.style.left = `${Math.round(Math.max(8, Math.min(b.left, window.innerWidth - w - 8)))}px`;
+      el.style.width = `${Math.round(w)}px`;
+      el.style.maxHeight = `${Math.max(140, Math.round(window.innerHeight - b.bottom - 12))}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
     };
   }, [open]);
   const th = useTheme();
@@ -124,8 +172,8 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
         {cur && <b>{cur.title}</b>}
         <span aria-hidden="true">▾</span>
       </button>
-      {open && (
-        <div className="eg-pop" role="dialog" aria-label={t("eg.button")}>
+      {open && createPortal(
+        <div className="eg-pop" ref={pop} role="dialog" aria-label={t("eg.button")} style={{ position: "fixed", zIndex: 80, right: "auto" }}>
           <div className="eg-grid">
             {list.map((e) => (
               <Noted
@@ -148,7 +196,8 @@ export default function ElectionGallery({ s, id = "past-election" }: { s: Settin
               {t("pe.none")}
             </button>
           )}
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

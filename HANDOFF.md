@@ -3,6 +3,53 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-29 — Grok: elabs 401
+
+- Release [elabs 401](https://github.com/buildershedd/electoralabomination/releases/tag/401). Tag `401`. Electron's package version is 401.0.0 (the builder wants three parts); the tag and the other packages stay 401. `RELEASE_VERSION` is 401. An app on 400.1.2 is offered 401; 401 and 401.0.0 compare equal, so the new apps are not offered it again. What's new is still V4's notes.
+- Since 400.1.2: the 2006, 2010 and 2026 US general elections are templates. Each opens the House on that year's vote.
+- Attached: `elabs-401.0.0-linux-x86_64.AppImage`, `elabs-401.0.0-win-x64.zip`, `elabs-401.0.0-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-401-debug.apk` (versionName 401, versionCode 41). No native Linux, Windows or Mac packages.
+- Local apps play the trailer only. The rename film stays on the website.
+
+
+## 2026-12-28 — Grok: 2006 and 2010 US general elections
+
+- Template elections now include the 2006 and 2010 US general elections, the same kind of template as 2026. Each opens the House on that year's vote. Both use the 2000 census (the apportionment those elections were fought on) and the 2008 parties. The presidential years are unchanged. Nothing is released.
+
+## 2026-12-28 — Grok: 2026 US general election
+
+- Template elections now include the 2026 US general election. It opens the House on each state's November 2026 vote (the same fit as the 2026 starting point). The presidential years are unchanged. Nothing is released.
+
+## 2026-12-28 — Grok: elabs 400.1b
+
+- An Expanded place now adds its two electors, the same as a state. The House stays 435. On the Expanded map that is 435 + 129×2, plus the District of Columbia's 3. A map without the extra places stays 538.
+- The release is called elabs 400.1b. The tag, and every package version, is 400.1.2. A tag of 400.1b would not be newer than the 400.1a app, which is 400.1.1 and ignores a trailing letter.
+- Attached: `elabs-400.1.2-linux-x86_64.AppImage`, `elabs-400.1.2-win-x64.zip`, `elabs-400.1.2-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.1.2-debug.apk` (versionName 400.1.2, versionCode 40). No native Linux, Windows or Mac packages.
+- Local apps play the trailer only. What's new is still V4's notes. `RELEASE_VERSION` is 400.1.2. Tests: 306 passed.
+
+## 2026-12-28 — Grok: elabs 400.1a
+
+- The title bar was covering the ribbon's command row (Save, Undo, Resimulate, Set up, Preferences). A borrowed layout cleared the caption's padding after the caption's own sheet, so an opaque bar sat on that row. The row now starts below the bar. Themes that had dropped their caption to borrow the page's (Fluent, Aero, Redmond, Adwaita, Carbon, Liquid Glass) get a real strip back when a layout is borrowed.
+- The release is called elabs 400.1a. The tag, and every package version, is 400.1.1. The app already installed reads 400.1.0 and ignores a trailing letter, so a tag of 400.1a would not be offered.
+- Attached: `elabs-400.1.1-linux-x86_64.AppImage`, `elabs-400.1.1-win-x64.zip`, `elabs-400.1.1-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.1.1-debug.apk` (versionName 400.1.1, versionCode 39). No native Linux, Windows or Mac packages; the updater does not offer the native Linux or Windows names, and the native Mac image was not built here.
+- The 400.1 release gained `elabs-400.1-debug.apk` (versionName 400.1, versionCode 38) after the 400.1 handoff, which still says there was no APK.
+- Local apps play the trailer only. What's new is still V4's notes. `RELEASE_VERSION` is 400.1.1. Tests: 306 passed.
+
+## 2026-12-27 — Grok: elabs 400.1
+
+- Release [elabs 400.1](https://github.com/buildershedd/electoralabomination/releases/tag/400.1). Electron packages are 400.1.0; the tag and the other packages stay 400.1. `RELEASE_VERSION` is 400.1. What's new is still V4's notes.
+- Attached: `elabs-400.1.0-linux-x86_64.AppImage`, `elabs-400.1.0-win-x64.zip`, `elabs-400.1.0-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.1-x86_64-native.AppImage`, `elabs-400.1-windows-x64-native.zip`. No Android APK (this machine has Java 17, the project wants 21). No native Mac disk image.
+- Local apps play the trailer only. The rename film stays on the website and is not in the app packages.
+- The first start after an update renames the installed app to elabs and sets its icon (`desktop/brand.cjs`, and the Mac, Windows, and Linux counterparts).
+- Tests: 306 passed before the packages were built.
+
+## 2026-12-27 — Grok: elabs 400.0
+
+- Release [elabs 400.0](https://github.com/buildershedd/electoralabomination/releases/tag/400.0). Tag `400.0` is the Electron 400.0.0 commit. Electron's package version is 400.0.0 because the builder refuses 400.0; the tag and the other packages stay 400.0.
+- Attached: `elabs-400.0.0-linux-x86_64.AppImage`, `elabs-400.0.0-win-x64.zip`, `elabs-400.0.0-mac-x64.zip` (unsigned Intel, no Windows installer), `elabs-400.0-x86_64-native.AppImage`, `elabs-400.0-windows-x64-native.zip`, `elabs-400.0-debug.apk` (versionName 400.0, versionCode 37). No native Android APK.
+- The native Mac disk image was not on this machine, so it is not on the release.
+- Link preview is the intro lockup (`public/og.jpg`, 1200×630). The X feed banner was left as it was.
+- Tests: 305 passed before the Electron version commit.
+
 ## 2026-12-28 — Claude: unveiling videos, tried and dropped
 
 - Two films of the old name turning into "elabs" were experiments. The owner is keeping neither, so their code

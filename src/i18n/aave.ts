@@ -1582,6 +1582,7 @@ export const aave: Catalog = {
   "gov.wu.d": "No borders at all: the whole map one place, every seat drawn cross all of it",
   "eg.button": "Template elections",
   "eg.us": "{year} US presidential election",
+  "eg.usg": "{year} US general election",
   "eg.tpl": "{year} {country} election",
   "ld.q": "Who runnin each party?",
   "ld.note": "Every party can have a leader, set up like a presidential candidate: a name, a picture, a home place (worth {p} points there) an how far they stand from the party.",

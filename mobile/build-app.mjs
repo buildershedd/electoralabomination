@@ -24,6 +24,8 @@ for (const name of readdirSync(site)) {
   if (name === "m") continue;
   cpSync(join(site, name), join(www, name), { recursive: true });
 }
+// the rename film plays on the website only
+for (const f of ["rename.webm", "rename.mp4"]) rmSync(join(www, "intro", f), { force: true });
 
 // fonts
 const { THEMES, googleFontsUrl, fontFile } = await import(pathToFileURL(themesTs).href);

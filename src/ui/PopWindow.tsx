@@ -1,5 +1,5 @@
-// In Aero, an editor opens in its own Windows 7 window that floats over the page: drag it by the
-// title bar, close it with the red button or Escape. In every other theme the editor stays inline.
+// A ribbon button opens its editor in a window that floats over the page: drag it by the title
+// bar, close it with the button or Escape. Aero draws that window as Windows 7 did.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTheme } from "../state/prefs.ts";
@@ -10,13 +10,13 @@ let stack = 0;
 let cascade = 0;
 
 /**
- * A block of settings that Aero moves out of the ribbon into its own window, opened by a ribbon
- * button (used for the sliders). Other themes show the block where it is.
+ * A block of settings the ribbon moves into its own window, opened by a button (the issue sliders,
+ * the seats, the threshold). Any other layout shows the block where it is.
  */
 export function WinSection({ label, title, icon, small, fallback, children }: { label: string; title?: string; icon?: ReactNode; small?: boolean; fallback?: ReactNode; children: ReactNode }) {
   const th = useTheme();
   const [open, setOpen] = useState(false);
-  if (th.id !== "aero") return <>{fallback ?? children}</>;
+  if (th.ballot !== "ribbon") return <>{fallback ?? children}</>;
   return (
     <>
       <button type="button" className={small ? "rib-small win-launch" : "rib-large win-launch"} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -40,8 +40,6 @@ export function WinSection({ label, title, icon, small, fallback, children }: { 
 }
 
 export function PopWindow({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const th = useTheme();
-  if (th.id !== "aero") return <>{children}</>;
   return (
     <FloatingWindow title={title} onClose={onClose}>
       {children}
@@ -139,7 +137,7 @@ function FloatingWindow({ title, onClose, children }: { title: string; onClose: 
         </span>
         <button type="button" className="pw-close" aria-label={t("win.close")} title={t("win.close")} onClick={onClose}>
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+            <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
         </button>
       </div>

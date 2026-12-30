@@ -5,7 +5,11 @@ import assert from "node:assert/strict";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { Simulator } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
-import { PRES_TEMPLATES, SLATES, eraParties, templateSettings } from "../src/data/eras.ts";
+import { PRES_TEMPLATES, SLATES, GENERAL_ELECTIONS, eraParties, templateSettings } from "../src/data/eras.ts";
+import { HOUSE_2006, HOUSE_2010, houseVote } from "../src/data/houseVotes.ts";
+import { startsFrom } from "../src/state/slate.ts";
+import { sanitize } from "../src/state/store.ts";
+import { packSettings, unpackSettings } from "../src/state/share.ts";
 import { withTickets } from "../src/engine/tickets.ts";
 import type { Settings } from "../src/engine/types.ts";
 
@@ -61,6 +65,40 @@ test("baked tickets add no home-state bonus; a ticket set by hand does", () => {
   assert.deepEqual(withTickets(s).homeSwing ?? {}, {});
   const hand = { ...s, tickets: { ...s.tickets, AI: { ...s.tickets.AI, baked: false } } };
   assert.equal(withTickets(hand).homeSwing?.AL?.AI, 3);
+});
+
+test("general elections open the House on that year's vote", () => {
+  const sum = (t: Record<string, [number, number, number]>, i: 0 | 1) => Object.values(t).reduce((a, v) => a + v[i], 0);
+  // the fifty states, not the Commission's national line (that one also counts delegate races)
+  assert.equal(sum(HOUSE_2006, 0), 42086089);
+  assert.equal(sum(HOUSE_2006, 1), 35652860);
+  assert.equal(sum(HOUSE_2010, 0), 38856675);
+  assert.equal(sum(HOUSE_2010, 1), 44746176);
+  for (const year of GENERAL_ELECTIONS) {
+    const s = { ...DEFAULT_SETTINGS, ...templateSettings(year)! } as Settings;
+    assert.equal(s.chamber, "house", String(year));
+    assert.equal(s.system, "fptp");
+    assert.equal(s.year, year);
+    assert.equal(s.baseline, String(year));
+    assert.equal(s.decade, year === 2026 ? undefined : "2000");
+    assert.equal(startsFrom(s), String(year));
+    const back = sanitize(unpackSettings(packSettings(s)));
+    assert.equal(back?.year, year);
+    assert.equal(back?.chamber, "house");
+    assert.equal(back?.baseline, String(year));
+    assert.equal(back?.decade, year === 2026 ? undefined : "2000");
+    const wiped = sanitize({ ...s, decade: year === 2026 ? "2000" : undefined });
+    assert.equal(wiped?.year, undefined, `${year} on the wrong census`);
+    const r = sim.run(s);
+    assert.equal(r.totalSeats, 435, String(year));
+    for (const e of r.entities) {
+      const h = houseVote(year, e.id);
+      if (!h) continue;
+      assert.ok(Math.abs(e.shares[0] - h[0]) < 1 && Math.abs(e.shares[1] - h[1]) < 1, `${year} ${e.id} ${e.shares[0].toFixed(1)}/${e.shares[1].toFixed(1)} vs ${h[0].toFixed(1)}/${h[1].toFixed(1)}`);
+    }
+    // party 0 is the Democrats, party 1 the Republicans
+    assert.ok(year === 2010 ? r.votes[1] > r.votes[0] : r.votes[0] > r.votes[1], `${year} popular vote ${r.votes[0].toFixed(1)} / ${r.votes[1].toFixed(1)}`);
+  }
 });
 
 test("decades start with their own parties", () => {

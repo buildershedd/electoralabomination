@@ -1,12 +1,11 @@
 import { useContext, useState } from "react";
-import { useTheme } from "../state/prefs.ts";
 import { PopWindow, WinSection } from "./PopWindow.tsx";
 import { RIB_ICON } from "./Ribbon.tsx";
 import type { PartyDef, Vec3 } from "../engine/types.ts";
 import { update, useApp } from "../state/store.ts";
 import { RunCtx } from "./context.ts";
 import { PasteImage } from "./PasteImage.tsx";
-import { Contest, Oval } from "./Ballot.tsx";
+import { Contest, Oval, useBallotMode } from "./Ballot.tsx";
 import { fmt, nationalBallots, num, pct } from "./util.ts";
 import { Tip } from "./Tip.tsx";
 import { localParty, placeName, plainParty, t, type Key } from "../i18n/core.ts";
@@ -203,8 +202,8 @@ export default function Parties() {
   const { run } = useContext(RunCtx);
   const ballots = nationalBallots(run);
   const [editing, setEditing] = useState<string | null>(null);
-  // Aero keeps the ribbon to one line per party: the swing slider lives in the party's window
-  const aero = useTheme().id === "aero";
+  // the ribbon, in every theme: each party is one large button; the window holds the rest
+  const ribbon = useBallotMode() === "ribbon";
   const swingCtl = (p: PartyDef, swing: number) => (
     <>
       <button type="button" className="step" aria-label={t("parties.down", { name: p.name })} onClick={() => setSwing(p.id, swing - 0.5)}>−</button>
@@ -257,7 +256,7 @@ export default function Parties() {
           const on = !removed.has(p.id);
           const swing = s.tweaks[p.id] ?? 0;
           // Aero: each party is one large ribbon button (logo over name over figures); the window holds the rest
-          if (aero)
+          if (ribbon)
             return (
               <li key={p.id} className={`party rib-party${on ? "" : " off"}${majors.has(p.id) ? " major" : ""}`}>
                 <button type="button" className="rib-party-btn" aria-expanded={editing === p.id} aria-label={t("win.party", { name: p.name })} onClick={() => setEditing(editing === p.id ? null : p.id)}>
@@ -334,9 +333,9 @@ export default function Parties() {
         })}
       </ul>
       {s.parties.length < 27 && (
-        <button type="button" className={aero ? "add-party rib-large" : "add-party"} onClick={add}>
-          {aero && RIB_ICON.plus(32)}
-          {aero ? <span>{t("parties.add")}</span> : <><Ico n="plus" />{t("parties.add")}</>}
+        <button type="button" className={ribbon ? "add-party rib-large" : "add-party"} onClick={add}>
+          {ribbon && RIB_ICON.plus(32)}
+          {ribbon ? <span>{t("parties.add")}</span> : <><Ico n="plus" />{t("parties.add")}</>}
         </button>
       )}
     </Contest>

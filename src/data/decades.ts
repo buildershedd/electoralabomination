@@ -160,3 +160,23 @@ export function senateSize(s: { decade?: string; expanded: boolean; region?: Reg
   const r = regionOf(s);
   return entitiesFor(decadeOf(s.decade).id).reduce((a, e) => a + ((e.kind === "state" || e.kind === "expanded") && inRegion(r, e) ? 2 : 0), 0);
 }
+
+/** House seats shared out: the chosen size, or one per place when that is larger. */
+export function houseTotal(s: { decade?: string; expanded: boolean; region?: Region; houseSize: number }): number {
+  const r = regionOf(s);
+  const places = entitiesFor(decadeOf(s.decade).id).reduce((a, e) => a + ((e.kind === "state" || e.kind === "expanded") && inRegion(r, e) ? 1 : 0), 0);
+  return Math.max(places, Math.round(s.houseSize));
+}
+
+/**
+ * Presidential electors beyond the House: two per state, and two for each extra place on the map.
+ * They share the House. Each place still adds its two.
+ */
+export function senatorElectors(s: { decade?: string; expanded: boolean; region?: Region; gov?: string }): number {
+  const r = regionOf(s);
+  return entitiesFor(decadeOf(s.decade).id).reduce((a, e) => {
+    if (!inRegion(r, e)) return a;
+    if (e.kind === "state" || e.kind === "expanded") return a + 2;
+    return a;
+  }, 0);
+}

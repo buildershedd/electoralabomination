@@ -206,8 +206,42 @@ export const INCUMBENT_BY_YEAR: Record<number, [string, string]> = {
 /** the election years the app has state results for, and so can start from */
 export const START_YEARS = PRES_TEMPLATES.map((t) => t.year);
 
+/** a US general election that is not for president: the House, on that year's vote */
+export const GENERAL_ELECTIONS = [2026, 2010, 2006] as const;
+export const isGeneralElection = (year?: number): year is (typeof GENERAL_ELECTIONS)[number] => year !== undefined && (GENERAL_ELECTIONS as readonly number[]).includes(year);
+/** the census a general election is fought on. 2026 is the 2020s, stored as no decade. */
+const GENERAL_DECADE: { [K in (typeof GENERAL_ELECTIONS)[number]]?: "2000" } = { 2006: "2000", 2010: "2000" };
+export const generalDecade = (year: number): "2000" | undefined => (isGeneralElection(year) ? GENERAL_DECADE[year] : undefined);
+export const generalBaseline = (year: (typeof GENERAL_ELECTIONS)[number]): Settings["baseline"] => (year === 2006 ? "2006" : year === 2010 ? "2010" : "2026");
+
 /** The settings a past-election template sets: that year's census, parties, tickets and results. */
 export function templateSettings(year: number): Partial<Settings> | null {
+  if (isGeneralElection(year)) {
+    const decade = generalDecade(year);
+    return {
+      chamber: "house",
+      system: "fptp",
+      ballot: undefined,
+      houseSize: 435,
+      majorEffect: 1,
+      gov: undefined,
+      splitMeNe: false,
+      decade,
+      year,
+      baseline: generalBaseline(year),
+      parties: eraParties(decade ?? "2020", year),
+      removed: [],
+      majors: ["D", "R"],
+      heirs: undefined,
+      template: undefined,
+      tweaks: {},
+      leaders: undefined,
+      tickets: {},
+      mood: undefined,
+      incumbent: undefined,
+      running: undefined,
+    };
+  }
   const t = PRES_TEMPLATES.find((x) => x.year === year);
   if (!t) return null;
   const parties = eraParties(t.decade, year);

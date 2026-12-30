@@ -14,6 +14,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { execFile } = require("node:child_process");
 const { registerUpdater } = require("./updater.cjs");
+const { rebrand } = require("./brand.cjs");
 
 const WWW = path.resolve(
   app.isPackaged ? path.join(process.resourcesPath, "www") : path.join(__dirname, "..", "mobile", "www"),
@@ -272,6 +273,7 @@ function windowIcon() {
 }
 
 async function open() {
+  rebrand();
   const started = await startServer();
   server = started.server;
   win = new BrowserWindow({
@@ -314,7 +316,7 @@ async function open() {
   };
   win.on("focus", () => tellFocus(true));
   win.on("blur", () => tellFocus(false));
-  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/400.0`);
+  win.webContents.setUserAgent(`${win.webContents.getUserAgent()} EAApp/401`);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(url)) return { action: "allow" };
     shell.openExternal(url);

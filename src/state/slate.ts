@@ -4,7 +4,7 @@ import type { PartyDef, Settings, Ticket, Vec3 } from "../engine/types.ts";
 import { DEFAULT_SETTINGS } from "../engine/defaults.ts";
 import { NATIVE, TEMPLATES, templateLeaders, type PartyTemplate } from "../data/templates.ts";
 import { CLIMATE } from "../data/candidates.ts";
-import { eraParties, templateSettings } from "../data/eras.ts";
+import { eraParties, generalBaseline, isGeneralElection, templateSettings } from "../data/eras.ts";
 import { decadeOf } from "../data/decades.ts";
 import { isoOf, regionOf } from "../data/regions.ts";
 import { lang } from "../i18n/core.ts";
@@ -71,6 +71,7 @@ export function slateSettings(id: string, s: Settings): Partial<Settings> | null
  *  starting election); today's and later decades, from the ideology model. */
 export const startsFrom = (s: Pick<Settings, "year" | "template" | "decade">): Settings["baseline"] => {
   if (s.template === "blank") return "ideology";
+  if (isGeneralElection(s.year)) return generalBaseline(s.year);
   const d = decadeOf(s.decade).id;
   return s.year || (s.template && s.template !== "us") || (d !== "2020" && d !== "2030") ? "2024" : "ideology";
 };

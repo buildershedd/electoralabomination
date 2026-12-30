@@ -1582,6 +1582,7 @@ export const py: Catalog = {
   "gov.wu.d": "Wánquán méiyǒu biānjiè: zhěnggè dìtú wéi yī gè dìfāng",
   "eg.button": "Múbǎn xuǎnjǔ",
   "eg.us": "{year} nián Měiguó zǒngtǒng xuǎnjǔ",
+  "eg.usg": "{year} nián Měiguó dà xuǎn",
   "eg.tpl": "{year} nián {country} xuǎnjǔ",
   "ld.q": "Gè dǎng yóu shéi lǐngdǎo?",
   "ld.note": "Měi gè dǎng kě shè yī wèi lǐngdǎorén, shèzhì fāngshì yǔ zǒngtǒng hòuxuǎnrén xiāngtóng (jiāxiāng jiā {p} gè bǎifēndiǎn).",

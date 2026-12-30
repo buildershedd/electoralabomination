@@ -1,5 +1,6 @@
-// The intro: half a minute that shows elabs, played the first time it opens. Someone who had the app under its old name
-// first sees that name become the new one. Bump INTRO_VERSION only with a new film.
+// The intro: half a minute that shows elabs, played the first time it opens. On the website, someone who
+// had it under its old name first sees that name become the new one. The apps play the trailer only.
+// Bump INTRO_VERSION only with a new film.
 import { RELEASE_SEEN_KEY } from "./release.ts";
 
 export const INTRO_VERSION = "4.0";

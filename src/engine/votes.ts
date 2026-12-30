@@ -29,13 +29,13 @@ import { ballotsCast } from "./turnout.ts";
  * ideology alone, while each state keeps a realistic two-party balance. The
  * Expanded places, which have no 2024 result, always work this way.
  *
- * "2026 midterms" fits the same per-state constants to each state's 2026 House
- * vote instead. DC and the Expanded places, with no House vote, move from their
- * usual lean by the national two-party swing.
+ * "A House year" (2006, 2010, 2026) fits the same per-state constants to each state's
+ * House vote that November. DC and the Expanded places, with no House vote, move
+ * from their usual lean by the national two-party swing.
  */
 import type { EntityDef, PartyDef, Settings, Vec3 } from "./types.ts";
 import { halton, invNorm } from "./math.ts";
-import { house2026 } from "../data/midterm2026.ts";
+import { houseVote } from "../data/houseVotes.ts";
 
 const YOUNG = CATEGORIES.findIndex(([c]) => c === "young");
 const SENIOR = CATEGORIES.findIndex(([c]) => c === "senior");
@@ -175,19 +175,11 @@ export class VoteModel {
   // Everything below is worked out the first time it's asked for: a map of the 50 states from 2024
   // needs only the 2024 fit, and doing it all up front froze a phone for seconds as the app started.
   private late: Late;
-  private made2026: { fitted: Map<string, Alpha>; swing: number } | null = null;
+  private houseMade = new Map<number, { fitted: Map<string, Alpha>; swing: number }>();
   private madeIdeo: { alpha: Alpha; v: number[] } | null = null;
   private ideoPos = new Map<string, Vec3 | undefined>();
-  private ideoPos2026 = new Map<string, Vec3 | undefined>();
+  private ideoPosHouse = new Map<string, Vec3 | undefined>();
   private twoParty = new Map<string, number>();
-  /** α fitted to the 2026 House vote (US states; DC by the national swing) */
-  private get fitted2026() {
-    return this.for2026().fitted;
-  }
-  /** national two-party swing from 2024 to the 2026 House vote, on the logit scale (+ = toward the Democrats) */
-  get swing2026(): number {
-    return this.for2026().swing;
-  }
   /** "ideology only" (and the Expanded places): one national constant per party */
   get ideologyAlpha(): Alpha {
     return this.ideology().alpha;
@@ -277,15 +269,16 @@ export class VoteModel {
     this.late = { ids, minorIdx, natTarget, wsum, two24, fit };
   }
 
-  /** 2026: each state's House vote; the national swing moves everywhere else */
-  private for2026() {
-    if (this.made2026) return this.made2026;
+  /** a House year: each state's House vote; the national swing moves everywhere else */
+  private forHouse(year: number) {
+    const hit = this.houseMade.get(year);
+    if (hit) return hit;
     const { fit, two24, wsum } = this.late;
     const fitted = new Map<string, Alpha>();
     let vd = 0;
     let vr = 0;
     for (const e of this.entities) {
-      const h = house2026(e.id);
+      const h = houseVote(year, e.id);
       if (!h) continue;
       fitted.set(e.id, fit(e, h).a);
       vd += h[0] * ballotsCast(e);
@@ -298,7 +291,9 @@ export class VoteModel {
       const big = e.r2024[0] + e.r2024[1];
       fitted.set(e.id, fit(e, [big * two, big * (1 - two), e.r2024[2]]).a);
     }
-    return (this.made2026 = { fitted, swing });
+    const made = { fitted, swing };
+    this.houseMade.set(year, made);
+    return made;
   }
 
   /** "ideology only": national constants, Democrats and Republicans level; minor parties fitted to
@@ -341,14 +336,15 @@ export class VoteModel {
     }
     return this.ideoPos.get(e.id);
   }
-  /** Expanded places for "2026 midterms": on the D–R line at their lean moved by the national swing */
-  private ideoAt2026(e: EntityDef): Vec3 | undefined {
-    if (!this.ideoPos2026.has(e.id)) {
+  /** Expanded places for a House year: on the D–R line at their lean moved by that year's national swing */
+  private ideoAtHouse(e: EntityDef, year: number): Vec3 | undefined {
+    const key = `${year}|${e.id}`;
+    if (!this.ideoPosHouse.has(key)) {
       const own = this.ownById().get(e.id);
       const lean = own ? leanOf(own) : null;
-      this.ideoPos2026.set(e.id, own && lean !== null ? this.placeOnLine(own, sigmoid(logit(lean) + this.swing2026), this.ideology().v) : undefined);
+      this.ideoPosHouse.set(key, own && lean !== null ? this.placeOnLine(own, sigmoid(logit(lean) + this.forHouse(year).swing), this.ideology().v) : undefined);
     }
-    return this.ideoPos2026.get(e.id);
+    return this.ideoPosHouse.get(key);
   }
 
   private isPole(id: string) {
@@ -385,10 +381,11 @@ export class VoteModel {
 
   /** the typical minor party's constant across the states, for one starting point */
   private minorRefFor(mode: Settings["baseline"]): number | undefined {
-    if (mode !== "2024" && mode !== "2026") return undefined;
+    const year = mode === "2006" || mode === "2010" || mode === "2026" ? Number(mode) : 0;
+    if (mode !== "2024" && !year) return undefined;
     if (!this.minorRef.has(mode)) {
       const { ids, minorIdx } = this.late;
-      const fits = mode === "2024" ? this.fitted : this.fitted2026;
+      const fits = mode === "2024" ? this.fitted : this.forHouse(year).fitted;
       const medianMinor = (a: Alpha) => {
         const v = minorIdx.map((j) => a[ids[j]]).sort((x, y) => x - y);
         return v[Math.floor(v.length / 2)];
@@ -484,9 +481,11 @@ export class VoteModel {
   private placeFor(e: EntityDef, baseline: Settings["baseline"]): { pos: Vec3; alpha: Alpha } {
     if (baseline !== "ideology" && (this.abroad || baseline === "2024") && this.fitted.has(e.id)) return { pos: e.pos, alpha: this.fitted.get(e.id)! };
     if (this.abroad) return { pos: this.abroad.home.has(e.id) ? e.pos : this.asSeenFromHome(e), alpha: this.ideologyAlpha };
-    if (baseline === "2026") {
-      if (this.fitted2026.has(e.id)) return { pos: e.pos, alpha: this.fitted2026.get(e.id)! };
-      return { pos: this.ideoAt2026(e) ?? this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
+    const year = baseline === "2006" || baseline === "2010" || baseline === "2026" ? Number(baseline) : 0;
+    if (year) {
+      const fitted = this.forHouse(year).fitted;
+      if (fitted.has(e.id)) return { pos: e.pos, alpha: fitted.get(e.id)! };
+      return { pos: this.ideoAtHouse(e, year) ?? this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
     }
     return { pos: this.ideoAt(e) ?? e.pos, alpha: this.ideologyAlpha };
   }

@@ -6,7 +6,7 @@ import { minimalWinning } from "../../src/engine/government.ts";
 import { governmentOf, governmentLine, shorts } from "../../src/state/government.ts";
 import { leadIn, ranked } from "../../src/engine/ballots.ts";
 import { ideologicalOrder, nationalBallots, plural } from "../../src/ui/util.ts";
-import { PRES_TEMPLATES } from "../../src/data/eras.ts";
+import { GENERAL_ELECTIONS, PRES_TEMPLATES } from "../../src/data/eras.ts";
 import { FOREIGN_ELECTIONS } from "../../src/data/foreignElections.ts";
 import { TEMPLATES } from "../../src/data/templates.ts";
 import { fmt, num, pct, ucfirst, type Key, type Vars } from "../../src/i18n/core.ts";
@@ -223,12 +223,13 @@ export function makeScreen(d: Deps) {
   function gallery() {
     const last = (n: string) => n.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop() ?? n;
     const us = PRES_TEMPLATES.map((x) => ({ value: String(x.year), title: tr("eg.us", { year: String(x.year) }), sub: Object.values(x.tickets).slice(0, 3).map((k) => last(k.pres.name)).join(", "), year: x.year, picture: "usa" }));
+    const general = GENERAL_ELECTIONS.map((year) => ({ value: String(year), title: tr("eg.usg", { year: String(year) }), sub: tr("chamber.house"), year, picture: "usa" }));
     const abroad = TEMPLATES.filter((t) => FOREIGN_ELECTIONS[t.id]).map((t) => {
       const f = FOREIGN_ELECTIONS[t.id];
       const country = tr(`tpl.${t.id}` as Key).replace(/\s*\(.*\)\s*$/, "");
       return { value: `tpl:${t.id}`, title: tr("eg.tpl", { year: String(f.year), country }), sub: t.parties.slice(0, 3).map((p) => p.short).join(", "), year: f.year, picture: f.region ?? `iso:${f.iso}` };
     });
-    return [...us, ...abroad].sort((a, b) => b.year - a.year);
+    return [...us, ...general, ...abroad].sort((a, b) => b.year - a.year);
   }
   return { results, pick, toggle, choices, picture, gallery };
 }

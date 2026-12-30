@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties }
 import type { Candidate, Chamber, PartyDef, PrFormula, Settings, System, Ticket } from "../engine/types.ts";
 import { carryPreset, nearestPreset, sizePresets } from "../engine/defaults.ts";
 import { DECADE_IDS, decadeOf, senateSize, type DecadeId } from "../data/decades.ts";
-import { eraParties, PRES_TEMPLATES, slateKey } from "../data/eras.ts";
+import { eraParties, GENERAL_ELECTIONS, PRES_TEMPLATES, isGeneralElection, slateKey, templateSettings } from "../data/eras.ts";
 import { CATEGORIES, ISSUES, eraIssues, type IssueId } from "../data/issues.ts";
 import { defaultStance, dimensionsOn, issueWeight, stancesOf } from "../engine/issues.ts";
 import { emptyTicket, HOME_PRES, HOME_VP } from "../engine/tickets.ts";
@@ -277,6 +277,22 @@ function Wizard({ onClose }: { onClose: () => void }) {
         }
         return next;
       }
+      if (isGeneralElection(year)) {
+        const patch = templateSettings(year)!;
+        return {
+          ...cur,
+          year,
+          decade: (patch.decade ?? "2020") as DecadeId,
+          chamber: "house",
+          system: "fptp",
+          houseSize: 435,
+          parties: withCustoms(patch.parties ?? [], s0),
+          removed: [],
+          tweaks: {},
+          tickets: {},
+          template: undefined,
+        };
+      }
       const tpl = PRES_TEMPLATES.find((x) => x.year === year);
       if (!tpl) return cur;
       return {
@@ -355,6 +371,9 @@ function Wizard({ onClose }: { onClose: () => void }) {
               <option key={x.year} value={x.year}>
                 {t("pe.option", { year: String(x.year), names: Object.values(x.tickets).slice(0, 3).map((k) => k.pres.name.split(" ").filter((w) => !/^(Jr\.|[A-Z]\.)$/.test(w)).pop()).join(", ") })}
               </option>
+            ))}
+            {GENERAL_ELECTIONS.map((year) => (
+              <option key={year} value={year}>{t("eg.usg", { year: String(year) })}</option>
             ))}
           </select>
         </label>
@@ -453,7 +472,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
   else if (step === "base")
     body = (
       <>
-        <p className="wiz-note">{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "2024" ? "base.real" : "base.ideology.d")}</p>
+        <p className="wiz-note">{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "ideology" ? "base.ideology.d" : "base.real")}</p>
         <label className="wiz-field">
           <span>{t("base.squeeze")}</span>
           <input type="range" min={0} max={2} step={0.05} value={d.majorEffect} onChange={(e) => setD((cur) => ({ ...cur, majorEffect: Number(e.target.value) }))} />
@@ -684,7 +703,7 @@ function Wizard({ onClose }: { onClose: () => void }) {
           <dt>{t("tab.places")}</dt>
           <dd>{d.expanded ? t("wiz.placesExp") : t("wiz.places50")}</dd>
           <dt>{t("tab.baseline")}</dt>
-          <dd>{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "2024" ? "base.realName" : "base.ideology")}</dd>
+          <dd>{t(startsFrom({ year: d.year ?? undefined, template: d.template, decade: d.decade }) === "ideology" ? "base.ideology" : "base.realName")}</dd>
           <dt>{t("tab.parties")}</dt>
           <dd>
             {shown.map((raw) => {

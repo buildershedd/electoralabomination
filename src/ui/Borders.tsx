@@ -442,7 +442,7 @@ function BordersEditor({ geo }: { geo: GeoData }) {
     } catch {
       /* fall through: draw one here */
     }
-    return unitDistricts(buildPlan(geo, dUnits, dN, 0, 0, `ed|${dState}|${dN}`, 1), dUnits.n);
+    return unitDistricts(buildPlan(geo, dUnits, dN, 0, 0, `ed|${dState}|${dN}`), dUnits.n);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dUnits, dN, dState]);
   const handStale = !!dUnits && !!draft.plans?.[dState] && !decodeAssign(draft.plans[dState], dUnits.n, dN);

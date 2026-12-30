@@ -346,7 +346,7 @@ DWORD WINAPI run(void *p) {
   bool failed = true;
   if (SUCCEEDED(mfStartup(MF_VERSION, MFSTARTUP_LITE))) {
     {
-      Reader trailer, rename;
+      Reader trailer;
       const std::wstring at = f.folder + L"\\intro\\";
       if (open(trailer, at + L"trailer.mp4")) {
         hear(trailer, at + L"trailer.mp4");
@@ -369,11 +369,8 @@ DWORD WINAPI run(void *p) {
           HANDLE either[] = { f.go, f.stop };
           going = WaitForMultipleObjects(2, either, FALSE, INFINITE) == WAIT_OBJECT_0;
           seek(trailer, 0);
-        } else if (f.updated && open(rename, at + L"rename.mp4")) {
-          hear(rename, at + L"rename.mp4");
-          going = play(f, rename, 0, 0, false);
-          from = f.seam, fade = 0.26;
         }
+        // the rename film plays on the website, not in the app
         if (going) play(f, trailer, from, fade, true);
       }
     }

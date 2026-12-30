@@ -160,11 +160,10 @@ Intro *intro_new(const char *data, const char *info, gboolean updated, gboolean 
   i->type = pango_font_map_create_context(fonts ? fonts : pango_cairo_font_map_get_default());
   g_clear_object(&fonts);
 
-  i->in_rename = updated && !held;
-  if (i->in_rename) i->rename = film_open(data, "rename.webm");
+  i->in_rename = FALSE; /* the rename film plays on the website, not in the app */
+  (void)updated;
   i->trailer = film_open(data, "trailer.webm");
-  if (i->in_rename && !film_ready(&i->rename, 0)) i->in_rename = FALSE;
-  if (!film_ready(&i->trailer, updated ? i->seam : held ? i->seam : 0)) {
+  if (!film_ready(&i->trailer, held ? i->seam : 0)) {
     intro_free(i);
     return NULL;
   }

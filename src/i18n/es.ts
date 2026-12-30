@@ -1594,6 +1594,7 @@ export const es: Catalog = {
   "gov.wu.d": "Sin fronteras: todo el mapa es un solo lugar y cada escaño se traza sobre él entero",
   "eg.button": "Elecciones de plantilla",
   "eg.us": "Elección presidencial de EE. UU. de {year}",
+  "eg.usg": "Elecciones generales de EE. UU. de {year}",
   "eg.tpl": "Elecciones de {country} de {year}",
   "ld.q": "¿Quién lidera cada partido?",
   "ld.note": "Cada partido puede tener un líder, configurado como un candidato presidencial: nombre, foto, lugar de origen (vale {p} puntos allí) y su distancia del partido.",

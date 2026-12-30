@@ -1594,6 +1594,7 @@ export const it: Catalog = {
   "gov.wu.d": "Nessun confine: tutta la mappa è un luogo solo e ogni seggio è disegnato su tutta",
   "eg.button": "Elezioni modello",
   "eg.us": "Elezioni presidenziali USA {year}",
+  "eg.usg": "Elezioni generali USA {year}",
   "eg.tpl": "Elezioni {year}: {country}",
   "ld.q": "Chi guida ogni partito?",
   "ld.note": "Ogni partito può avere un leader, impostato come un candidato presidente: nome, foto, luogo d'origine (vale {p} punti lì) e distanza dal partito.",

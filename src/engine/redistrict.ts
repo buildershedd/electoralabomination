@@ -247,6 +247,19 @@ export function buildGraph(geo: GeoData, u: Units, n: number): Graph {
     const sameUnit = unit[a] === unit[b];
     base[e] = 3 + (county[a] !== county[b] ? 1.6 : 0) - (sameUnit ? 1.2 : 0) - (marg(unit[a]) < -0.2 && marg(unit[b]) < -0.2 ? 0.5 : 0);
   }
+  // a link much longer than a real neighbour (a region's centroid jumped to the nearest place)
+  // must not be a cheap edge of the spanning tree, or the districts snake across the map
+  if (E > 0) {
+    const len = new Float32Array(E);
+    for (let e = 0; e < E; e++) len[e] = Math.hypot(x[ea[e]] - x[eb[e]], y[ea[e]] - y[eb[e]]);
+    const order = Float32Array.from(len).sort();
+    const med = order[Math.floor(E * 0.5)] || 1;
+    for (let e = 0; e < E; e++) {
+      // only a bridge far longer than a real border (a centroid tied to the nearest region)
+      const stretch = len[e] / med;
+      if (stretch > 8) base[e] += Math.min(8, (stretch - 8) * 0.35);
+    }
+  }
   const nadj0 = new Int32Array(N + 1);
   for (let e = 0; e < E; e++) {
     nadj0[ea[e] + 1]++;
@@ -920,14 +933,17 @@ function scoreMap(c: Ctx, n: number, district: Int32Array) {
   for (const ci of cSplit) if ((c.cPop.get(ci) ?? 0) < 0.97 * ideal) small++;
   let cut = 0;
   for (let e = 0; e < G.ea.length; e++) if (district[G.ea[e]] !== district[G.eb[e]]) cut++;
-  const score = cSplit.size * 3 + small * 4 + uSplit * 0.5 + cut / 40 + maxDev * 100 - (c.sign ? c.g * 8 * E : 0);
+  const score = cSplit.size * 3 + small * 4 + uSplit * 0.5 + cut / 8 + maxDev * 100 - (c.sign ? c.g * 8 * E : 0);
   return { score, maxDev, countiesSplit: cSplit.size, cutEdges: cut };
 }
 
-/** How many candidate maps to draw: more for small states, one for the biggest graphs. */
+/** How many candidate maps to draw. One spanning tree is a random snake, so keep a few unless the graph is huge. */
 export function mapsFor(N: number, n: number) {
+  if (n <= 1) return 1;
   const work = N * Math.log2(n + 1);
-  return Math.max(1, Math.min(n >= 100 ? 3 : 8, Math.floor(90000 / Math.max(1, work))));
+  const cap = N >= 15000 ? 2 : N >= 4000 ? 4 : 8;
+  const fit = Math.floor(140000 / Math.max(1, work));
+  return Math.max(N >= 25000 ? 1 : 2, Math.min(cap, Math.max(1, fit)));
 }
 
 export function buildPlan(geo: GeoData, u: Units, n: number, drawerSign: number, g: number, key = "", maps?: number): Plan {

@@ -1594,6 +1594,7 @@ export const fr: Catalog = {
   "gov.wu.d": "Aucune frontière : toute la carte est un seul lieu et chaque siège est découpé sur l'ensemble",
   "eg.button": "Élections modèles",
   "eg.us": "Présidentielle américaine de {year}",
+  "eg.usg": "Élections générales américaines de {year}",
   "eg.tpl": "Élections de {year} : {country}",
   "ld.q": "Qui dirige chaque parti ?",
   "ld.note": "Chaque parti peut avoir un chef, réglé comme un candidat à la présidence : un nom, une photo, un lieu d'origine (qui y vaut {p} points) et son écart avec le parti.",

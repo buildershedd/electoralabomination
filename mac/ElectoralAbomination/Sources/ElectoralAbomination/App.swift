@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import UniformTypeIdentifiers
 
 @main
@@ -52,11 +53,45 @@ struct ElectoralAbominationApp: App {
 
 /// Opens .elabs files handed over by Finder (double-click, drag onto the Dock icon, Open Recent).
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        rebrand()
+    }
     func application(_ application: NSApplication, open urls: [URL]) {
         guard let url = urls.first else { return }
         Task { @MainActor in AppModel.shared.open(url) }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// An update lands in the old bundle's name and keeps the old Dock icon. The first
+    /// launch of a version renames that bundle to elabs.app and asks Launch Services again.
+    private func rebrand() {
+        let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        if UserDefaults.standard.string(forKey: "elabs-brand") == ver { return }
+        let fm = FileManager.default
+        var live = Bundle.main.bundleURL
+        if live.pathExtension == "app", live.lastPathComponent != "elabs.app" {
+            let dest = live.deletingLastPathComponent().appendingPathComponent("elabs.app")
+            if !fm.fileExists(atPath: dest.path) {
+                try? fm.moveItem(at: live, to: dest)
+                if fm.fileExists(atPath: dest.path) { live = dest }
+            }
+        }
+        if live.pathExtension == "app" {
+            try? fm.setAttributes([.modificationDate: Date()], ofItemAtPath: live.path)
+            let ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+            if fm.fileExists(atPath: ls) {
+                let p = Process()
+                p.executableURL = URL(fileURLWithPath: ls)
+                p.arguments = ["-f", live.path]
+                p.standardOutput = FileHandle.nullDevice
+                p.standardError = FileHandle.nullDevice
+                try? p.run()
+            }
+            let icns = live.appendingPathComponent("Contents/Resources/AppIcon.icns")
+            if let img = NSImage(contentsOf: icns) { NSApp.applicationIconImage = img }
+        }
+        if !ver.isEmpty { UserDefaults.standard.set(ver, forKey: "elabs-brand") }
+    }
 }
 
 struct AppCommands: Commands {

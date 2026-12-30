@@ -62,17 +62,16 @@ enum Updater {
         return UpdateOffer(version: v, current: currentVersion, url: url, name: a.name, page: page)
     }
 
-    /// Where the new app goes: Applications ("/Applications/elabs.app", replacing the copy
-    /// there), or, when Applications can't be written to, this app's own place if that can be.
+    /// Where the new app goes. Always elabs.app: an older copy may still be named
+    /// "Electoral Abomination.app", and the swap removes that one after the new app is in place.
     static var replaceable: URL? {
         let fm = FileManager.default
         let bundle = Bundle.main.bundleURL
-        let name = bundle.pathExtension == "app" ? bundle.lastPathComponent : "elabs.app"
         let apps = URL(fileURLWithPath: "/Applications", isDirectory: true)
-        let there = apps.appendingPathComponent(name)
+        let there = apps.appendingPathComponent("elabs.app")
         if fm.isWritableFile(atPath: apps.path) && (!fm.fileExists(atPath: there.path) || fm.isWritableFile(atPath: there.path)) { return there }
         guard bundle.pathExtension == "app", fm.isWritableFile(atPath: bundle.deletingLastPathComponent().path) else { return nil }
-        return bundle
+        return bundle.deletingLastPathComponent().appendingPathComponent("elabs.app")
     }
 
     enum Failure: Error { case download, unpack, noApp }
@@ -80,10 +79,11 @@ enum Updater {
     /// Download, unpack and hand over to the swap script, then quit. Returns false when the app can't
     /// replace itself (the caller opens the release page). The slow parts run off the main thread.
     static func install(_ offer: UpdateOffer, progress: @escaping @Sendable (Double) -> Void) async throws -> Bool {
-        guard let bundle = replaceable else { return false }
+        guard let dest = replaceable else { return false }
+        let old = Bundle.main.bundleURL
         let pid = ProcessInfo.processInfo.processIdentifier
         try await Task.detached(priority: .userInitiated) {
-            try await prepare(offer, bundle: bundle, pid: pid, progress: progress)
+            try await prepare(offer, dest: dest, old: old, pid: pid, progress: progress)
         }.value
         quit()
         return true
@@ -97,7 +97,7 @@ enum Updater {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { exit(0) }
     }
 
-    nonisolated private static func prepare(_ offer: UpdateOffer, bundle: URL, pid: Int32, progress: @escaping @Sendable (Double) -> Void) async throws {
+    nonisolated private static func prepare(_ offer: UpdateOffer, dest: URL, old: URL, pid: Int32, progress: @escaping @Sendable (Double) -> Void) async throws {
         let fm = FileManager.default
         let dir = fm.temporaryDirectory.appendingPathComponent("ea-update-\(UUID().uuidString)", isDirectory: true)
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -119,8 +119,9 @@ enum Updater {
         guard let fresh = findApp(in: out) else { throw Failure.noApp }
         let script = dir.appendingPathComponent("swap.sh")
         let q = { (p: String) in "'" + p.replacingOccurrences(of: "'", with: "'\\''") + "'" }
-        let next = bundle.path + ".new"
-        // wait (at most a minute) for this app to quit, copy the new one in beside it, then swap
+        let next = dest.path + ".new"
+        let dropOld = old.standardizedFileURL.path != dest.standardizedFileURL.path
+        // wait (at most a minute) for this app to quit, then put elabs.app in its place
         let body = """
         #!/bin/sh
         n=0
@@ -128,10 +129,12 @@ enum Updater {
         kill -9 \(pid) 2>/dev/null
         rm -rf \(q(next))
         /usr/bin/ditto \(q(fresh.path)) \(q(next)) || exit 1
-        rm -rf \(q(bundle.path))
-        mv \(q(next)) \(q(bundle.path))
-        /usr/bin/xattr -dr com.apple.quarantine \(q(bundle.path)) 2>/dev/null
-        /usr/bin/open \(q(bundle.path))
+        rm -rf \(q(dest.path))
+        mv \(q(next)) \(q(dest.path))
+        \(dropOld ? "rm -rf \(q(old.path))" : "")
+        /usr/bin/xattr -dr com.apple.quarantine \(q(dest.path)) 2>/dev/null
+        /usr/bin/touch \(q(dest.path))
+        /usr/bin/open \(q(dest.path))
         rm -rf \(q(dir.path))
         """
         try body.write(to: script, atomically: true, encoding: .utf8)

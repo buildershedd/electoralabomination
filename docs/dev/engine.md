@@ -47,7 +47,7 @@ so 100,000 seats cost the same as 435. The presets come from the size rules in `
   are closest to.
 - **Ideology only** drops the per-state constants: one national constant per party, each place on
   the line between the two big parties where its lean puts it. Expanded places always work this way.
-- **2026 midterms** fits the constants to each state's 2026 House vote.
+- **A House year** (2006, 2010, 2026) fits the constants to each state's House vote that November.
 - A new party's strength in a state uses the state's own third-party openness, held within one logit
   step of the typical state (`NEW_PARTY_BAND`), so one odd year doesn't decide it.
 

@@ -1594,6 +1594,7 @@ export const de: Catalog = {
   "gov.wu.d": "Keine Grenzen: die ganze Karte ist ein Ort, und jeder Sitz wird über alles gezogen",
   "eg.button": "Vorlagen-Wahlen",
   "eg.us": "US-Präsidentschaftswahl {year}",
+  "eg.usg": "US-Kongresswahl {year}",
   "eg.tpl": "Wahl {year}: {country}",
   "ld.q": "Wer führt jede Partei?",
   "ld.note": "Jede Partei kann eine Spitze haben, eingestellt wie eine Präsidentschaftskandidatur: Name, Bild, Heimatort (dort {p} Punkte wert) und Abstand zur Partei.",
