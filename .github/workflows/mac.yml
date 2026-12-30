@@ -5,7 +5,7 @@ name: Mac app
 on:
   push:
     branches: [main, claude/elegant-archimedes-n3k2k2]
-    paths: ["mac/**", "src/**", "public/**", ".github/workflows/mac.yml"]
+    paths: ["mac/**", "mobile/package*.json", "src/**", "public/**", ".github/workflows/mac.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
       - run: npm ci
+      # (the engine's bundler is the mobile app's)
+      - run: npm ci --prefix mobile
       - run: mac/prepare.sh
       - run: mac/ElectoralAbomination/build.sh
       - run: cd mac/ElectoralAbomination/build && ditto -c -k --keepParent elabs.app elabs.zip
