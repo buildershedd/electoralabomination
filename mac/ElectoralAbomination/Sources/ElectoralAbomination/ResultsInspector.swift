@@ -186,6 +186,20 @@ struct PlaceView: View {
     let detail: PlaceDetail
     let parties: [PartyResult]
 
+    /// a district's name, number and three leading parties' votes
+    private func districtHelp(_ d: DistrictRow) -> String {
+        var lines: [String] = []
+        if let name = d.name { lines.append(name) }
+        lines.append(model.t("sp.districtOf", ["n": d.n, "m": detail.districts.count]))
+        if let v = d.votes {
+            let standing: [Int] = v.indices.filter { v[$0] > 0 && $0 < parties.count }
+            let top = standing.sorted { v[$0] > v[$1] }.prefix(3)
+            let words: [String] = top.map { j -> String in "\(parties[j].short) \(model.fmt(Int(v[j].rounded())))" }
+            lines.append(words.joined(separator: " · "))
+        }
+        return lines.joined(separator: "\n")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -225,7 +239,7 @@ struct PlaceView: View {
                             .foregroundStyle(col.luminance > 0.55 ? Color.black : Color.white)
                             .frame(maxWidth: .infinity, minHeight: 34)
                             .background(col.color, in: RoundedRectangle(cornerRadius: 5))
-                            .help((d.name.map { $0 + "\n" } ?? "") + model.t("sp.districtOf", ["n": d.n, "m": detail.districts.count]) + (d.votes.map { v in "\n" + v.indices.filter { v[$0] > 0 && $0 < parties.count }.sorted { v[$0] > v[$1] }.prefix(3).map { "\(parties[$0].short) \(model.fmt(Int(v[$0].rounded())))" }.joined(separator: " · ") } ?? ""))
+                            .help(districtHelp(d))
                         }
                     }
                     .padding(.top, 4)
