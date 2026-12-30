@@ -41,5 +41,9 @@ char *engine_find_data(void);
 char *engine_system_lang(void);
 /* Opens an .elabs file. NULL when it opened; else the key of the message to show. */
 const char *engine_open_file(Engine *e, const char *path);
+/* Writes the scenario and its pictures as an .elabs file. */
+gboolean engine_save_file(Engine *e, const char *path);
+/* "elabs 2026-12-03 2251.elabs". Free with g_free. */
+char *engine_file_name(void);
 G_END_DECLS
 #endif

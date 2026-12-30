@@ -35,3 +35,39 @@ struct PartyMark: View {
         return NSImage(contentsOf: url)
     }
 }
+
+/// A face in a circle, or a party's one-colour symbol in white on its colour. A picture the user chose
+/// for that person, or for the party, comes first.
+struct Portrait: View {
+    @Environment(AppModel.self) private var model
+    let pic: Pic
+    var size: CGFloat = 20
+
+    var body: some View {
+        let chosen = model.pictures["\(pic.party):\(pic.role)"].flatMap { NSImage(data: $0) }
+        let symbol = model.pictures["\(pic.party):sym"].flatMap { NSImage(data: $0) }
+        let face = chosen ?? (pic.face ? bundled : nil)
+        ZStack {
+            RGB(hex: pic.color).color
+            if let face {
+                // a little high: the face is
+                Image(nsImage: face).resizable().scaledToFill().frame(width: size, height: size, alignment: .top)
+            } else if let img = symbol ?? bundled {
+                Image(nsImage: img).resizable().renderingMode(.template).scaledToFit().foregroundStyle(.white).padding(size * 0.14)
+            } else {
+                Text(pic.text).font(.system(size: max(8, size * 0.3), weight: .bold)).foregroundStyle(.white)
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(Circle())
+    }
+
+    private var bundled: NSImage? {
+        if pic.src.hasPrefix("data:") {
+            guard let comma = pic.src.firstIndex(of: ","), let d = Data(base64Encoded: String(pic.src[pic.src.index(after: comma)...])) else { return nil }
+            return NSImage(data: d)
+        }
+        guard !pic.src.isEmpty, !pic.src.contains("..") else { return nil }
+        return NSImage(contentsOf: Engine.findResources().appendingPathComponent(pic.src))
+    }
+}

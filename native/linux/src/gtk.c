@@ -21,7 +21,7 @@ typedef struct {
   GtkWidget *stack;     /* "start", "editor", "prefs" */
   GtkWidget *start, *prefs_page, *editor;
   GtkWidget *side, *settings, *parties, *main, *tiles, *log, *entry, *prompt;
-  GtkWidget *finding, *headline, *sub, *seatbar, *buttons, *mapsec, *mapcol, *maptools, *mapcard, *drawing, *zooms, *aside, *lower;
+  GtkWidget *finding, *winner, *headline, *sub, *seatbar, *buttons, *mapsec, *mapcol, *maptools, *mapcard, *drawing, *zooms, *aside, *lower;
   GtkWidget *menu, *undo, *hide;
   GtkWidget *headed[8]; /* what's in the header bar now */
   int nheaded;
@@ -143,6 +143,98 @@ static GtkWidget *swatch(App *app, const char *hex) {
   gtk_widget_set_valign(w, GTK_ALIGN_CENTER);
   gtk_widget_add_css_class(w, "swatch");
   gtk_widget_add_css_class(w, class);
+  return w;
+}
+
+/* a face in a circle, or a party's one-colour symbol in white on its colour (core.ts, picture) */
+typedef struct {
+  cairo_surface_t *image;
+  double r, g, b;
+  gboolean face;
+  char *text;
+} Portrait;
+static void portrait_free(gpointer data) {
+  Portrait *p = data;
+  if (p->image) cairo_surface_destroy(p->image);
+  g_free(p->text);
+  g_free(p);
+}
+static cairo_surface_t *portrait_image(App *app, const char *src) {
+  GdkTexture *t = NULL;
+  if (g_str_has_prefix(src, "data:")) {
+    const char *comma = strchr(src, ',');
+    if (!comma) return NULL;
+    gsize n = 0;
+    guchar *raw = g_base64_decode(comma + 1, &n);
+    GBytes *bytes = g_bytes_new_take(raw, n);
+    t = gdk_texture_new_from_bytes(bytes, NULL);
+    g_bytes_unref(bytes);
+  } else if (*src) {
+    char *file = g_build_filename(app->data, "data", src, NULL);
+    t = gdk_texture_new_from_filename(file, NULL);
+    g_free(file);
+  }
+  if (!t) return NULL;
+  cairo_surface_t *s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, gdk_texture_get_width(t), gdk_texture_get_height(t));
+  gdk_texture_download(t, cairo_image_surface_get_data(s), cairo_image_surface_get_stride(s));
+  cairo_surface_mark_dirty(s);
+  g_object_unref(t);
+  return s;
+}
+static void draw_portrait(GtkDrawingArea *area, cairo_t *cr, int w, int h, gpointer data) {
+  Portrait *p = data;
+  double n = MIN(w, h);
+  cairo_translate(cr, (w - n) / 2, (h - n) / 2);
+  cairo_arc(cr, n / 2, n / 2, n / 2, 0, 2 * G_PI);
+  cairo_clip(cr);
+  cairo_set_source_rgb(cr, p->r, p->g, p->b);
+  cairo_paint(cr);
+  int iw = p->image ? cairo_image_surface_get_width(p->image) : 0, ih = p->image ? cairo_image_surface_get_height(p->image) : 0;
+  if (iw > 0 && ih > 0 && p->face) {
+    double k = MAX(n / iw, n / ih);
+    cairo_translate(cr, (n - iw * k) / 2, (n - ih * k) / 4); /* a little high: the face is */
+    cairo_scale(cr, k, k);
+    cairo_set_source_surface(cr, p->image, 0, 0);
+    cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_GOOD);
+    cairo_paint(cr);
+  } else if (iw > 0 && ih > 0) {
+    double k = MIN(n * 0.72 / iw, n * 0.72 / ih);
+    cairo_translate(cr, (n - iw * k) / 2, (n - ih * k) / 2);
+    cairo_scale(cr, k, k);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_mask_surface(cr, p->image, 0, 0);
+  } else {
+    PangoLayout *l = gtk_widget_create_pango_layout(GTK_WIDGET(area), p->text);
+    char *font = g_strdup_printf("Sans Bold %dpx", MAX(8, (int)(n * 0.3)));
+    PangoFontDescription *d = pango_font_description_from_string(font);
+    pango_font_description_set_absolute_size(d, MAX(8, n * 0.3) * PANGO_SCALE);
+    pango_layout_set_font_description(l, d);
+    int tw = 0, th = 0;
+    pango_layout_get_pixel_size(l, &tw, &th);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_move_to(cr, (n - tw) / 2.0, (n - th) / 2.0);
+    pango_cairo_show_layout(cr, l);
+    pango_font_description_free(d);
+    g_free(font);
+    g_object_unref(l);
+  }
+}
+/* `pic` is a core.ts Pic; NULL when there is none */
+static GtkWidget *portrait(App *app, JsonObject *o, const char *member, int size) {
+  JsonNode *node = o && json_object_has_member(o, member) ? json_object_get_member(o, member) : NULL;
+  if (!node || !JSON_NODE_HOLDS_OBJECT(node)) return NULL;
+  JsonObject *pic = json_node_get_object(node);
+  Portrait *p = g_new0(Portrait, 1);
+  p->image = portrait_image(app, str(pic, "src"));
+  p->face = json_object_get_boolean_member(pic, "face");
+  p->text = g_strdup(str(pic, "text"));
+  map_colour(str(pic, "color"), &p->r, &p->g, &p->b);
+  GtkWidget *w = gtk_drawing_area_new();
+  gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(w), size);
+  gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(w), size);
+  gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(w), draw_portrait, p, portrait_free);
+  gtk_widget_set_valign(w, GTK_ALIGN_CENTER);
+  gtk_widget_set_halign(w, GTK_ALIGN_CENTER);
   return w;
 }
 static void spoken(GtkWidget *w, const char *name) {
@@ -780,7 +872,8 @@ static void fill_lower(App *app, JsonObject *s) {
   for (guint i = 0; i < json_array_get_length(rows); i++) {
     JsonObject *x = at(rows, i);
     GtkWidget *name = row();
-    gtk_box_append(GTK_BOX(name), swatch(app, str(x, "color")));
+    GtkWidget *face = portrait(app, x, "pic", 28);
+    gtk_box_append(GTK_BOX(name), face ? face : swatch(app, str(x, "color")));
     GtkWidget *who = cut(str(x, "name"));
     gtk_label_set_width_chars(GTK_LABEL(who), 11);
     gtk_box_append(GTK_BOX(name), who);
@@ -923,6 +1016,10 @@ static void fill_results(App *app) {
   JsonObject *r = json_node_get_object(app->results), *s = json_node_get_object(app->screen);
   gtk_label_set_text(GTK_LABEL(app->headline), str(r, "headline"));
   gtk_label_set_text(GTK_LABEL(app->sub), str(r, "sub"));
+  empty(app->winner);
+  GtkWidget *won = portrait(app, r, "winner", 72);
+  if (won) gtk_box_append(GTK_BOX(app->winner), won);
+  gtk_widget_set_visible(app->winner, won != NULL);
   empty(app->seatbar);
   gtk_box_append(GTK_BOX(app->seatbar), bar_of(s, "bar", num(s, "total"), num(s, "majority"), str(s, "majorityText"), str(r, "headline")));
   empty(app->buttons);
@@ -949,7 +1046,8 @@ static void fill_tiles(App *app) {
     GtkWidget *tile = card(2), *name = row();
     gtk_widget_set_hexpand(tile, TRUE);
     char *seats = engine_format(app->ea, "num", num(p, "seats"), 0), *vote = engine_format(app->ea, "pct", num(p, "vote"), 1);
-    gtk_box_append(GTK_BOX(name), swatch(app, str(p, "color")));
+    GtkWidget *face = portrait(app, p, "pic", 32);
+    gtk_box_append(GTK_BOX(name), face ? face : swatch(app, str(p, "color")));
     gtk_box_append(GTK_BOX(name), cut(str(p, "short")));
     gtk_box_append(GTK_BOX(name), figure(vote));
     gtk_box_append(GTK_BOX(tile), name);
@@ -1265,9 +1363,16 @@ static GtkWidget *page_widget(App *app, JsonObject *item) {
     gtk_label_set_selectable(GTK_LABEL(l), FALSE);
     return l;
   }
+  if (!strcmp(kind, "picture")) {
+    GtkWidget *w = portrait(app, item, "pic", 96);
+    if (!w) return gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+    gtk_accessible_update_property(GTK_ACCESSIBLE(w), GTK_ACCESSIBLE_PROPERTY_LABEL, text, -1);
+    return w;
+  }
   if (!strcmp(kind, "row")) {
-    GtkWidget *line = row();
-    if (*str(item, "color")) gtk_box_append(GTK_BOX(line), swatch(app, str(item, "color")));
+    GtkWidget *line = row(), *face = portrait(app, item, "pic", 28);
+    if (face) gtk_box_append(GTK_BOX(line), face);
+    else if (*str(item, "color")) gtk_box_append(GTK_BOX(line), swatch(app, str(item, "color")));
     gtk_box_append(GTK_BOX(line), cut(text));
     JsonArray *values = arr(item, "values");
     for (guint i = 0; i < json_array_get_length(values); i++) gtk_box_append(GTK_BOX(line), figure(json_array_get_string_element(values, i)));
@@ -1536,6 +1641,8 @@ static void on_command(GtkEntry *e, App *app) {
 static void act_again(App *app) { engine_act(app->ea, "resimulate", NULL); changed(app); }
 static void act_undo(App *app) { engine_act(app->ea, "undo", NULL); changed(app); }
 static void act_reset(App *app) { engine_act(app->ea, "reset", NULL); changed(app); }
+static void act_save(App *app);
+static void act_open(App *app);
 static void act_copy(App *app) {
   char *code = engine_call(app->ea, "shareCode", NULL);
   gdk_clipboard_set_text(gtk_widget_get_clipboard(GTK_WIDGET(app->window)), code);
@@ -1596,10 +1703,12 @@ static void fill_menu(App *app) {
     menu_entry(app, box, tr(app, "menu.choose"), "", to_start);
     app->undo = menu_entry(app, box, tr(app, "foot.undo"), "", act_undo);
     menu_entry(app, box, tr(app, "tty.reset"), "", act_reset);
+    menu_entry(app, box, tr(app, "file.save"), "", act_save);
     menu_entry(app, box, tr(app, "mac.copyCode"), "", act_copy);
   } else {
     menu_entry(app, box, tr(app, "prefs.title"), "settings", NULL);
   }
+  menu_entry(app, box, tr(app, "file.open"), "", act_open);
   menu_entry(app, box, tr(app, "mac.pasteCode"), "", act_paste);
   if (app->undo) {
     JsonNode *state = engine_json(app->ea, "state", NULL);
@@ -1743,6 +1852,7 @@ static void start_intro(App *app, int kind, gboolean asked) {
   app->intro = intro_new(app->data, info, kind == 2, !motion && !asked);
   g_free(info);
   if (!app->intro) return;
+  engine_intro_seen(app->ea); /* shown: quitting halfway must not bring it back */
   app->cover = gtk_overlay_new();
   app->screen_area = gtk_drawing_area_new();
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(app->screen_area), draw_intro, app, NULL);
@@ -1883,11 +1993,29 @@ static void opened(GObject *dialog, GAsyncResult *res, gpointer p) {
   open_scenario(p, f);
   g_object_unref(f);
 }
+static void saved(GObject *dialog, GAsyncResult *res, gpointer p) {
+  App *app = p;
+  GFile *f = gtk_file_dialog_save_finish(GTK_FILE_DIALOG(dialog), res, NULL);
+  if (!f) return;
+  char *path = g_file_get_path(f);
+  if (!path || !engine_save_file(app->ea, path)) complain(app, tr(app, "file.saveFail"));
+  g_free(path);
+  g_object_unref(f);
+}
+static void act_save(App *app) {
+  GtkFileDialog *d = gtk_file_dialog_new();
+  char *name = engine_file_name();
+  gtk_file_dialog_set_initial_name(d, name);
+  g_free(name);
+  gtk_file_dialog_save(d, app->window, NULL, saved, app);
+  g_object_unref(d);
+}
 static void on_import(GtkButton *b, App *app) {
   GtkFileDialog *d = gtk_file_dialog_new();
   gtk_file_dialog_open(d, app->window, NULL, opened, app);
   g_object_unref(d);
 }
+static void act_open(App *app) { on_import(NULL, app); }
 static void fill_start(App *app) {
   GtkWidget *host = app->start;
   empty(host);
@@ -2222,8 +2350,14 @@ static void activate(GtkApplication *gapp, App *app) {
   app->sub = label("", "dim-label");
   app->seatbar = column(0);
   app->buttons = row();
-  gtk_box_append(GTK_BOX(app->finding), app->headline);
-  gtk_box_append(GTK_BOX(app->finding), app->sub);
+  GtkWidget *found = row(), *told = column(4);
+  app->winner = column(0);
+  gtk_widget_set_hexpand(told, TRUE);
+  gtk_box_append(GTK_BOX(told), app->headline);
+  gtk_box_append(GTK_BOX(told), app->sub);
+  gtk_box_append(GTK_BOX(found), app->winner);
+  gtk_box_append(GTK_BOX(found), told);
+  gtk_box_append(GTK_BOX(app->finding), found);
   gtk_box_append(GTK_BOX(app->finding), app->seatbar);
   gtk_box_append(GTK_BOX(app->finding), app->buttons);
   app->mapsec = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 18);

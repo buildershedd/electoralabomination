@@ -136,6 +136,10 @@ let dropInstalled = false;
 export function installScenarioDrop() {
   if (dropInstalled || typeof window === "undefined") return;
   dropInstalled = true;
+  // the desktop app: a file double-clicked, or given on the command line
+  (window as unknown as { eaWindow?: { onOpenFile?: (f: (b: Uint8Array) => void) => void } }).eaWindow?.onOpenFile?.((bytes) => {
+    void openScenarioBytes(new Uint8Array(bytes)).then((r) => fileListeners.forEach((l) => l(r)));
+  });
   const hasFile = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
   window.addEventListener("dragover", (e) => {
     if (!hasFile(e)) return;

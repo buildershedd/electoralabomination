@@ -20,6 +20,15 @@
   },
   "build": {
     "appId": "app.electoralabomination",
+    "fileAssociations": [
+      {
+        "ext": "elabs",
+        "name": "elabs scenario",
+        "description": "elabs scenario",
+        "mimeType": "application/x-electoral-abomination",
+        "role": "Editor"
+      }
+    ],
     "productName": "elabs",
     "executableName": "electoral-abomination",
     "asar": true,

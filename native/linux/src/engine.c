@@ -288,7 +288,7 @@ JsonNode *engine_page_do(Engine *e, const char *type, JsonNode *value) { return 
 
 // ── .elabs files ────────────────────────────────────────────────────────────────
 // "ELABS", a version byte, a flags byte (1: the rest is deflate-raw), then a 4-byte little-endian length, that
-// much JSON, and the pictures (which these apps don't show). The web app's src/state/elabs.ts writes them.
+// much JSON, and the pictures. The web app's src/state/elabs.ts writes them; core.ts reads and writes the body.
 const char *engine_open_file(Engine *e, const char *path) {
   char *raw = NULL;
   gsize n = 0;
@@ -312,26 +312,53 @@ const char *engine_open_file(Engine *e, const char *path) {
     g_object_unref(z);
   } else g_byte_array_append(body, (const guint8 *)raw + 7, n - 7);
   g_free(raw);
-  const char *why = "file.broken";
-  if (body->len >= 4) {
-    const guint8 *b = body->data;
-    guint32 len = b[0] | b[1] << 8 | b[2] << 16 | (guint32)b[3] << 24;
-    if (len <= body->len - 4) {
-      JsonParser *parser = json_parser_new();
-      if (json_parser_load_from_data(parser, (const char *)b + 4, len, NULL) && JSON_NODE_HOLDS_OBJECT(json_parser_get_root(parser))) {
-        JsonObject *head = json_node_get_object(json_parser_get_root(parser));
-        JsonNode *app = json_object_get_member(head, "app"), *settings = json_object_get_member(head, "s");
-        if (!app || !JSON_NODE_HOLDS_VALUE(app) || g_strcmp0(json_node_get_string(app), "electoral-abomination")) why = "file.notElabs";
-        else if (settings && JSON_NODE_HOLDS_OBJECT(settings)) {
-          char *json = json_to_string(settings, FALSE), *ok = engine_call(e, "loadScenario", json, NULL);
-          if (!strcmp(ok, "true")) why = NULL;
-          g_free(ok);
-          g_free(json);
-        }
-      }
-      g_object_unref(parser);
-    }
-  }
+  char *b64 = g_base64_encode(body->data ? body->data : (const guchar *)"", body->len);
   g_byte_array_unref(body);
-  return why;
+  char *why = engine_call(e, "openElabs", b64, NULL);
+  g_free(b64);
+  const char *key = !strcmp(why, "") && !e->error ? NULL : !strcmp(why, "file.notElabs") ? "file.notElabs" : "file.broken";
+  g_free(why);
+  return key;
+}
+
+/* GZlibCompressor or GZlibDecompressor over a whole buffer */
+static GByteArray *converted(GConverter *z, const guint8 *data, gsize n) {
+  GByteArray *out = g_byte_array_new();
+  guint8 chunk[65536];
+  gsize at = 0;
+  for (;;) {
+    gsize used = 0, made = 0;
+    GConverterResult r = g_converter_convert(z, data + at, n - at, chunk, sizeof chunk, G_CONVERTER_INPUT_AT_END, &used, &made, NULL);
+    if (r == G_CONVERTER_ERROR) { g_byte_array_unref(out); return NULL; }
+    at += used;
+    g_byte_array_append(out, chunk, made);
+    if (r == G_CONVERTER_FINISHED) return out;
+  }
+}
+
+gboolean engine_save_file(Engine *e, const char *path) {
+  char *head = engine_call(e, "elabsHead", NULL);
+  gsize len = strlen(head);
+  if (!len) { g_free(head); return FALSE; }
+  GByteArray *body = g_byte_array_new();
+  guint8 four[4] = { len & 255, len >> 8 & 255, len >> 16 & 255, len >> 24 & 255 };
+  g_byte_array_append(body, four, 4);
+  g_byte_array_append(body, (const guint8 *)head, len);
+  g_free(head);
+  GConverter *z = G_CONVERTER(g_zlib_compressor_new(G_ZLIB_COMPRESSOR_FORMAT_RAW, 9));
+  GByteArray *packed = converted(z, body->data, body->len);
+  g_object_unref(z);
+  g_byte_array_unref(body);
+  if (!packed) return FALSE;
+  g_byte_array_prepend(packed, (const guint8 *)"ELABS\001\001", 7);
+  gboolean ok = g_file_set_contents(path, (const char *)packed->data, packed->len, NULL);
+  g_byte_array_unref(packed);
+  return ok;
+}
+
+char *engine_file_name(void) {
+  GDateTime *now = g_date_time_new_now_local();
+  char *name = g_date_time_format(now, "elabs %Y-%m-%d %H%M.elabs");
+  g_date_time_unref(now);
+  return name;
 }

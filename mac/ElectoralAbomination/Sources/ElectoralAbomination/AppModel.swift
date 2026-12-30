@@ -132,6 +132,7 @@ final class AppModel {
                 // the intro film first where it hasn't been seen; what's new and the update check wait for it
                 if let intro, UserDefaults.standard.string(forKey: AppModel.introKey) != intro.version {
                     self.introUpdated = used
+                    self.introFirst = true
                     self.intro = intro
                 } else { self.afterIntro() }
             }
@@ -140,6 +141,12 @@ final class AppModel {
 
     static let seenKey = "releaseSeen"
     static let introKey = "introSeen"
+    /// the film at launch, with what's new waiting behind it
+    var introFirst = false
+    /// shown: noted at once, so quitting halfway doesn't bring it back every time
+    func introShown() {
+        if let version = intro?.version { UserDefaults.standard.set(version, forKey: AppModel.introKey) }
+    }
     /// what's new first, the first time this version opens; the update check waits until it is closed
     private func afterIntro() {
         if UserDefaults.standard.string(forKey: AppModel.seenKey) != Updater.currentVersion { whatsNew = true } else { checkForUpdate() }
@@ -158,7 +165,8 @@ final class AppModel {
     /// shown: false where it couldn't play, so it is tried again next time
     func closeIntro(shown: Bool) {
         guard let version = intro?.version else { return }
-        let first = UserDefaults.standard.string(forKey: AppModel.introKey) != version
+        let first = introFirst
+        introFirst = false
         if shown { UserDefaults.standard.set(version, forKey: AppModel.introKey) }
         intro = nil
         // replayed from Preferences, there is nothing waiting behind it

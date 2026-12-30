@@ -5,6 +5,8 @@
 #include "intro.h"
 #include "map.h"
 #include "panel.h"
+#include "picture.h"
+#include <commdlg.h>
 #include "ribbon.h"
 #include <dwmapi.h>
 #include "util.h"
@@ -19,13 +21,14 @@ enum { LAY_MAC, LAY_RIBBON, LAY_CLASSIC, LAY_BALLOT, LAY_NEO, LAY_COMMAND, LAYS 
 static const char *LAY_ID[] = { "mac", "ribbon", "classic", "ballot", "neo", "command" };
 enum { TOOL_FLAT, TOOL_GLOBE, TOOL_ADD, TOOL_OTHER, TOOL_CLEAR, TOOL_SELECT, TOOL_CITIES, TOOL_TOWNS, TOOL_ROADS, TOOLS };
 static const char *TOOL_KEY[] = { "view.flat", "view.globe", "view.addLand", "view.otherLand", "view.clear", "px.select", "map.cities", "map.towns", "map.roads" };
-enum { ID_SCREENS = 1, ID_AGAIN, ID_UNDO, ID_RESET, ID_COPY, ID_PASTE, ID_SCREEN = 100 };
+enum { ID_SCREENS = 1, ID_AGAIN, ID_UNDO, ID_RESET, ID_COPY, ID_PASTE, ID_SAVE, ID_OPEN, ID_SCREEN = 100 };
 #define WM_REFRESH (WM_APP + 1)
 
 struct Row {
   std::string color, name, a, b, place;
   bool heading = false;
-  bool operator==(const Row &o) const { return color == o.color && name == o.name && a == o.a && b == o.b && place == o.place && heading == o.heading; }
+  json pic = {};
+  bool operator==(const Row &o) const { return color == o.color && name == o.name && a == o.a && b == o.b && place == o.place && heading == o.heading && pic == o.pic; }
 };
 
 static struct App {
@@ -158,12 +161,27 @@ struct Column {
     s.x += inset, s.w -= inset;
     s.text = ws, s.on = on, s.toggle = set;
   }
+  // a face or symbol, at (at_x, at_y)
+  void face(const json &pic, int size, int at_x, int at_y, const std::string &name);
   void swatch(const std::string &color, int at_x, int at_y) {
     Spec s;
     s.kind = Spec::SWATCH, s.x = at_x, s.y = at_y, s.w = px(10), s.h = px(10), s.colour = colour(color);
     to.push_back(s);
   }
 };
+
+static std::wstring folder();
+void Column::face(const json &pic, int size, int at_x, int at_y, const std::string &name) {
+  Spec s;
+  s.kind = Spec::PICTURE, s.x = at_x, s.y = at_y, s.w = size, s.h = size, s.text = wide(name);
+  s.picture = picture(pic, size, folder(), GetSysColor(COLOR_WINDOW));
+  if (s.picture) to.push_back(s);
+}
+// the picture `key` holds, if it holds one
+static json picture_of(const json &o, const char *key) {
+  auto i = o.is_object() ? o.find(key) : o.end();
+  return i != o.end() && i->is_object() ? *i : json();
+}
 
 static void control(Column &col, const json &c, const std::string &caption) {
   std::string kind = str(c, "kind"), label = str(c, "label"), action = str(c, "action");
@@ -188,11 +206,18 @@ static void item(Column &col, const json &it) {
     col.text(str(it, "text"), FONT_BOLD, false, 4);
   } else if (kind == "note") {
     col.text(str(it, "text"), yes(it, "strong") ? FONT_BOLD : FONT_PLAIN, !yes(it, "strong"), 8);
+  } else if (kind == "picture") {
+    json pic = picture_of(it, "pic");
+    if (pic.is_null()) return;
+    col.face(pic, px(96), col.x + (col.w - px(96)) / 2, col.y, label);
+    col.y += px(96) + px(8);
   } else if (kind == "row") {
     std::string open = str(it, "open"), color = str(it, "color"), joined;
     for (auto &v : list(it, "values")) joined += (joined.empty() ? "" : "   ") + v.get<std::string>();
-    int inset = color.empty() ? 0 : px(16);
-    if (!color.empty()) col.swatch(color, col.x, col.y + (open.empty() ? px(4) : px(9)));
+    json pic = picture_of(it, "pic");
+    int inset = !pic.is_null() ? px(28) : color.empty() ? 0 : px(16);
+    if (!pic.is_null()) col.face(pic, px(22), col.x, col.y + (open.empty() ? 0 : px(3)), label);
+    else if (!color.empty()) col.swatch(color, col.x, col.y + (open.empty() ? px(4) : px(9)));
     std::wstring name = wide(label), values = wide(joined);
     int wv = joined.empty() ? 0 : text_width(values, FONT_PLAIN);
     if (!open.empty()) { // a row that goes somewhere is a button
@@ -423,14 +448,17 @@ static RibSpec fluent_spec() {
 }
 
 // ── the results ──
-static int swatch_index(const std::string &color) {
-  auto i = app.swatch.find(color);
+static int swatch_index(const std::string &color, const json &pic) {
+  const std::string key = pic.is_object() ? pic.dump() : color;
+  auto i = app.swatch.find(key);
   if (i != app.swatch.end()) return i->second;
-  int size = px(16);
+  if (pic.is_object())
+    if (HBITMAP face = picture(pic, px(20), folder(), GetSysColor(COLOR_WINDOW))) return app.swatch[key] = ImageList_Add(app.swatches, face, nullptr);
+  int size = px(20);
   HDC screen = GetDC(nullptr), dc = CreateCompatibleDC(screen);
   HBITMAP b = CreateCompatibleBitmap(screen, size, size);
   HGDIOBJ old = SelectObject(dc, b);
-  RECT all = { 0, 0, size, size }, dot = { px(3), px(3), px(13), px(13) };
+  RECT all = { 0, 0, size, size }, dot = { px(5), px(5), px(15), px(15) };
   FillRect(dc, &all, GetSysColorBrush(COLOR_WINDOW));
   HBRUSH brush = CreateSolidBrush(colour(color));
   FillRect(dc, &dot, brush);
@@ -440,7 +468,7 @@ static int swatch_index(const std::string &color) {
   DeleteObject(b);
   DeleteDC(dc);
   ReleaseDC(nullptr, screen);
-  return app.swatch[color] = n;
+  return app.swatch[key] = n;
 }
 static void fill_list() {
   RECT c;
@@ -466,7 +494,7 @@ static void fill_list() {
     item.mask = LVIF_TEXT | LVIF_IMAGE;
     item.iItem = (int)i;
     item.pszText = &name[0];
-    item.iImage = r.heading ? I_IMAGENONE : swatch_index(r.color);
+    item.iImage = r.heading ? I_IMAGENONE : swatch_index(r.color, r.pic);
     SendMessageW(app.list, LVM_INSERTITEMW, 0, (LPARAM)&item);
     LVITEMW sub = {};
     sub.mask = LVIF_TEXT;
@@ -509,7 +537,7 @@ static void load_results() {
   for (auto &p : parties) {
     double seats = num(p, "seats"), vote = num(p, "vote");
     if (!yes(p, "onBallot") || (seats == 0 && vote < 0.5)) continue;
-    if (app.open.empty()) app.rows.push_back({ str(p, "color"), str(p, "name"), format("pct", vote, 1), format("num", seats, 0), "" });
+    if (app.open.empty()) app.rows.push_back({ str(p, "color"), str(p, "name"), format("pct", vote, 1), format("num", seats, 0), "", false, picture_of(p, "pic") });
     if (seats > 0 && app.tiles.size() < 8) app.tiles.push_back({ str(p, "color"), str(p, "short"), format("pct", vote, 1), format("num", seats, 0), "" });
   }
   if (!app.open.empty()) return;
@@ -536,9 +564,14 @@ static void middle(int x, int y, int w, int h) {
   std::vector<Spec> head;
   if (!app.painting) {
     Column col{ head, 0, 0, w };
+    json won = picture_of(app.results, "winner");
+    if (!won.is_null()) {
+      col.face(won, px(64), 0, 0, str(app.results, "headline"));
+      col.x = px(76), col.w = w - px(76);
+    }
     col.text(str(app.results, "headline"), FONT_BIG);
     col.text(str(app.results, "sub"), FONT_PLAIN, true, 0);
-    y += col.y + px(10); // the panel adds its own margin: no scroll bar for it
+    y += std::max(col.y, won.is_null() ? 0 : px(64)) + px(10); // the panel adds its own margin: no scroll bar for it
   }
   app.head.place(x, top, w, y - top);
   app.head.show(head);
@@ -712,10 +745,10 @@ static void play_intro(int kind, bool asked) {
   if (!kind) return;
   BOOL motion = TRUE;
   SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &motion, 0);
-  intro::start(app.window, folder(), app.ea.get("intro"), kind == 2, !motion && !asked, font_of(FONT_PLAIN), [](bool shown) {
-    if (shown) app.ea.call("introSeen");
+  if (intro::start(app.window, folder(), app.ea.get("intro"), kind == 2, !motion && !asked, font_of(FONT_PLAIN), [](bool) {
     app.map.renew(); // Direct2D can stop showing what it draws once covered
-  });
+  }))
+    app.ea.call("introSeen"); // shown: quitting halfway must not bring it back
 }
 static void refresh() {
   app.pending = false;
@@ -787,9 +820,13 @@ static void screens_menu(const RECT &at) {
     AppendMenuW(m, MF_STRING, ID_SCREEN + ids.size(), wide(str(e, "label")).c_str());
     ids.push_back(str(e, "id"));
   }
+  AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
+  AppendMenuW(m, MF_STRING, ID_OPEN, wtr("file.open").c_str());
+  AppendMenuW(m, MF_STRING, ID_SAVE, wtr("file.save").c_str());
   int got = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY, at.left, at.bottom, 0, app.window, nullptr);
   DestroyMenu(m);
-  if (got >= ID_SCREEN && got - ID_SCREEN < (int)ids.size()) open_page(ids[got - ID_SCREEN]);
+  if (got == ID_OPEN || got == ID_SAVE) command(got);
+  else if (got >= ID_SCREEN && got - ID_SCREEN < (int)ids.size()) open_page(ids[got - ID_SCREEN]);
 }
 
 static void toolbar_menu() {
@@ -798,6 +835,35 @@ static void toolbar_menu() {
   MapWindowPoints(app.bar, nullptr, (POINT *)&r, 2);
   screens_menu(r);
 }
+// ── scenario files (.elabs): host.js reads and writes them ──
+static void open_file(const std::wstring &path) {
+  std::string why = app.ea.call("openFile", { narrow(path) });
+  if (!why.empty()) MessageBoxW(app.window, wtr(why.c_str()).c_str(), L"elabs", MB_OK | MB_ICONWARNING);
+  app.open.clear();
+  later();
+}
+static bool file_dialog(wchar_t *path, bool saving) {
+  OPENFILENAMEW f = {};
+  f.lStructSize = sizeof f;
+  f.hwndOwner = app.window;
+  f.lpstrFilter = L"elabs (*.elabs)\0*.elabs\0*.*\0*.*\0";
+  f.lpstrFile = path, f.nMaxFile = MAX_PATH;
+  f.lpstrDefExt = L"elabs";
+  f.Flags = OFN_NOCHANGEDIR | (saving ? OFN_OVERWRITEPROMPT : OFN_FILEMUSTEXIST);
+  return (saving ? GetSaveFileNameW(&f) : GetOpenFileNameW(&f)) != 0;
+}
+static void save_file() {
+  wchar_t path[MAX_PATH];
+  SYSTEMTIME now;
+  GetLocalTime(&now);
+  wsprintfW(path, L"elabs %04d-%02d-%02d %02d%02d.elabs", now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute);
+  if (!file_dialog(path, true)) return;
+  if (!app.ea.call("saveFile", { narrow(path) }).empty()) MessageBoxW(app.window, wtr("file.saveFail").c_str(), L"elabs", MB_OK | MB_ICONWARNING);
+}
+static void ask_file() {
+  wchar_t path[MAX_PATH] = L"";
+  if (file_dialog(path, false)) open_file(path);
+}
 static void command(int id) {
   switch (id) {
   case ID_SCREENS: toolbar_menu(); break;
@@ -805,6 +871,8 @@ static void command(int id) {
   case ID_UNDO: act("undo"); break;
   case ID_RESET: act("reset"); break;
   case ID_COPY: clipboard(app.ea.call("shareCode")); break;
+  case ID_SAVE: save_file(); break;
+  case ID_OPEN: ask_file(); break;
   case ID_PASTE:
     if (app.ea.call("loadCode", { pasted() }) != "true") MessageBoxW(app.window, wtr("mac.badCode").c_str(), L"elabs", MB_OK | MB_ICONWARNING);
     later();
@@ -854,6 +922,13 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
     app.ea.call("pageAct", { json{ { "type", "ui.tick" } }.dump() });
     refresh();
     return 0;
+  case WM_DROPFILES: {
+    wchar_t path[MAX_PATH] = L"";
+    UINT n = DragQueryFileW((HDROP)w, 0, path, MAX_PATH);
+    DragFinish((HDROP)w);
+    if (n > 6 && _wcsicmp(path + n - 6, L".elabs") == 0) open_file(path);
+    return 0;
+  }
   case WM_CLOSE: // closed while the film played: it will play next time
     intro::abandon();
     break;
@@ -921,6 +996,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   if (set.find('=') != std::string::npos) app.ea.call("act", { json({ { "type", set.substr(0, set.find('=')) }, { "value", set.substr(set.find('=') + 1) } }).dump() });
   if (!layout.empty()) app.ea.call("pageAct", { json({ { "type", "ui.pref" }, { "key", "layout" }, { "value", layout } }).dump() });
   app.pageId = argument(args, L"--page");
+  // a scenario file named on its own: opened on top of what was kept
+  for (size_t i = 0; i < args.size(); i++)
+    if (args[i].size() > 6 && _wcsicmp(args[i].c_str() + args[i].size() - 6, L".elabs") == 0) app.ea.call("openFile", { narrow(args[i]) });
   if (yes(app.ea.get("prefs"), "rtl")) SetProcessDefaultLayout(LAYOUT_RTL);
 
   HDC screen = GetDC(nullptr);
@@ -951,7 +1029,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   app.list = child(WC_LISTVIEWW, WS_TABSTOP | LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_SINGLESEL | LVS_SHAREIMAGELISTS);
   ListView_SetExtendedListViewStyle(app.list, LVS_EX_FULLROWSELECT | LVS_EX_DOUBLEBUFFER);
   SetWindowTheme(app.list, L"Explorer", nullptr);
-  app.swatches = ImageList_Create(px(16), px(16), ILC_COLOR32, 16, 16);
+  app.swatches = ImageList_Create(px(20), px(20), ILC_COLOR32, 16, 16);
   ListView_SetImageList(app.list, app.swatches, LVSIL_SMALL);
   for (int i = 0; i < 3; i++) {
     LVCOLUMNW col = {};
@@ -982,6 +1060,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   app.entry = child(L"EDIT", WS_TABSTOP | ES_AUTOHSCROLL, WS_EX_CLIENTEDGE);
 
   refresh();
+  DragAcceptFiles(app.window, TRUE);
   ShowWindow(app.window, shown);
   if (set.empty() && layout.empty() && app.pageId.empty()) play_intro(atoi(app.ea.call("introDue").c_str()), false);
 

@@ -12,11 +12,14 @@ import { ideologicalOrder, plural } from "../../src/ui/util.ts";
 import { fmt, num, pct, shownName, signed, ucfirst, type Vars } from "../../src/i18n/core.ts";
 
 export type Opt = { value: string; label: string };
+/** a face or party symbol to draw (core.ts) */
+type Pic = import("./core.ts").Pic;
 type Args = Record<string, string | number>;
 export type Item =
   | { kind: "head"; text: string }
   | { kind: "note"; text: string; strong?: boolean }
-  | { kind: "row"; label: string; values: string[]; color?: string; open?: string; place?: string }
+  | { kind: "row"; label: string; values: string[]; color?: string; open?: string; place?: string; pic?: Pic }
+  | { kind: "picture"; label: string; pic: Pic }
   | { kind: "button"; label: string; action?: string; args?: Args; open?: string; copy?: string; disabled?: boolean }
   | { kind: "toggle"; label: string; value: boolean; action: string; args?: Args; color?: string }
   | { kind: "slider"; label: string; value: number; min: number; max: number; step: number; display: string; action: string; args?: Args }
@@ -42,6 +45,8 @@ export interface Deps {
   issues: () => any;
   ballot: () => any[];
   infobox: (title: string | null) => any;
+  /** the picture that stands for a party in this race */
+  pic: (party: string) => Pic | undefined;
   night: { build: (seed: number, miss: number) => unknown; at: (t: number) => any };
   borders: any;
   /** show this result on the map and in the figures instead of the scenario's own (null: the scenario's) */
@@ -71,7 +76,7 @@ export function makePages(d: Deps) {
       { kind: "menu", label: tr("tab.parties"), value: m.template, options: m.templates.map((x: any) => ({ value: x.id, label: x.label })), action: "template" },
     ];
     for (const p of [...m.parties].sort((a: any, b: any) => Number(b.onBallot) - Number(a.onBallot))) {
-      items.push({ kind: "row", label: p.name, color: p.color, open: `party:${p.id}`, values: [p.onBallot ? (p.swing ? signed(p.swing, 1) : "") : tr("parties.off")] });
+      items.push({ kind: "row", label: p.name, color: p.color, pic: p.pic, open: `party:${p.id}`, values: [p.onBallot ? (p.swing ? signed(p.swing, 1) : "") : tr("parties.off")] });
     }
     items.push({ kind: "button", label: tr("parties.add"), action: "ui.addParty" });
     return { id: "parties", title: tr("parties.q"), items };
@@ -106,7 +111,7 @@ export function makePages(d: Deps) {
     const items: Item[] = [{ kind: "note", text: m.note }];
     if (m.preset) items.push({ kind: "note", text: m.preset });
     for (const p of m.parties)
-      items.push({ kind: "row", label: p.name, color: p.color, open: `ticket:${p.id}`, values: [[p.ticket.pres.name, p.ticket.vp.name].filter(Boolean).map((n: string) => shownName(n)).join(" / ")] });
+      items.push({ kind: "row", label: p.name, color: p.color, pic: p.pic, open: `ticket:${p.id}`, values: [[p.ticket.pres.name, p.ticket.vp.name].filter(Boolean).map((n: string) => shownName(n)).join(" / ")] });
     return { id: "tickets", title: tr("tk.q"), items };
   }
   function ticket(id: string): Page | null {
@@ -118,10 +123,12 @@ export function makePages(d: Deps) {
       const c = p.ticket[role];
       const a = (field: string) => ({ party: id, role, field });
       items.push({ kind: "head", text: tr(`tk.${role}`) });
+      const face = role === "pres" ? p.pic : p.vpPic;
+      if (face?.face) items.push({ kind: "picture", label: c.name, pic: face });
       items.push({ kind: "text", label: tr(`tk.${role}Ph`), value: c.name, action: "ui.ticket", args: a("name") });
       items.push({ kind: "menu", label: tr("tk.home"), value: c.home ?? "", options: [{ value: "", label: tr("tk.noHome") }, ...m.places.map((x: any) => ({ value: x.id, label: x.name }))], action: "ui.ticket", args: a("home") });
       items.push(slider(m.age.name, c.years, m.age.min, m.age.max, 1, "ui.ticket", a("years"), fmt(c.years)));
-      items.push({ kind: "menu", label: tr("tk.sex"), value: c.sex ?? "", options: [{ value: "", label: tr("tk.unset") }, ...m.identity.sex], action: "ui.ticket", args: a("sex") });
+      items.push({ kind: "menu", label: tr("tk.sex"), value: c.sex ?? "", options: [{ value: "", label: tr("tk.unset") }, ...m.identity.sex.map((o: { value: string }) => ({ value: o.value, label: tr(o.value === "women" ? "tk.woman" : "tk.man") }))], action: "ui.ticket", args: a("sex") });
       if (m.advanced) items.push({ kind: "menu", label: tr("ex.dim.race"), value: c.race ?? "", options: [{ value: "", label: tr("tk.unset") }, ...m.identity.race], action: "ui.ticket", args: a("race") });
       for (const k of m.traits) items.push(slider(k.name, c.traits[k.id], 0, 100, 5, "ui.ticket", a(`trait.${k.id}`)));
       items.push({ kind: "note", text: tr(m.advanced ? "tk.idiv" : "tk.div"), strong: true });
@@ -311,7 +318,7 @@ export function makePages(d: Deps) {
     if (b.turnout) items.push({ kind: "row", label: tr("ib.turnout"), values: [b.turnout] });
     b.cols.forEach((c: any, i: number) => {
       items.push({ kind: "head", text: c.legend });
-      items.push({ kind: "row", label: c.party, color: c.color, values: [] });
+      items.push({ kind: "picture", label: c.party, pic: c.pic });
       for (const r of b.rows) if (r.cells[i]) items.push({ kind: "row", label: r.label, values: [r.cells[i]] });
     });
     items.push({ kind: "row", label: tr("ib.before"), values: [b.beforeName] }, { kind: "row", label: tr("ib.after"), values: [b.winner || tr("ib.none")] });
@@ -342,7 +349,7 @@ export function makePages(d: Deps) {
       { kind: "menu", label: tr("nb.speed"), value: String(n.speed), options: SPEEDS.map((s) => ({ value: String(s), label: `${fmt(s)}×` })), action: "ui.speed" },
     ];
     for (const p of res.parties.filter((p: any) => p.onBallot && (p.seats > 0 || p.vote >= 1)).sort((a: any, b: any) => b.seats - a.seats))
-      items.push({ kind: "row", label: p.name, color: p.color, values: [pct(p.vote, 1), fmt(p.seats)] });
+      items.push({ kind: "row", label: p.name, color: p.color, pic: d.pic(p.id), values: [pct(p.vote, 1), fmt(p.seats)] });
     const seen = now.contests.filter((c: any) => c.status !== "open").sort((a: any, b: any) => (b.callAt ?? 1e9) - (a.callAt ?? 1e9));
     if (seen.length) items.push({ kind: "head", text: tr("nb.results") });
     for (const c of seen.slice(0, 14)) {

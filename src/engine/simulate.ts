@@ -3,7 +3,9 @@ import { customPlaces, hasUS, inRegion, isoOf, regionOf as mapRegion } from "../
 import { nationBorders } from "./govMap.ts";
 import { huntingtonHill } from "./apportion.ts";
 import { VoteModel, type ModelOptions } from "./votes.ts";
-import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./districts.ts";
+import { districtResults, gerrymander, holdToSeats, naturalOffsets, spreadFor } from "./districts.ts";
+import { houseVote } from "../data/houseVotes.ts";
+import { HOUSE_D_SEATS } from "../data/houseSeats.ts";
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
 import { barredIn } from "./ballot.ts";
@@ -2147,7 +2149,10 @@ export class Simulator {
         if (got.plan.n > 1) {
           const ideo = this.districtIdeology(got.plan, got.units, e, s.baseline);
           const counted = this.countFor(e, got.units, shares);
-          if (counted) return { list: this.districtsFromCount(got.plan, counted, ideo, keep), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
+          if (counted) {
+            const list = this.districtsFromCount(got.plan, counted, ideo, keep);
+            return { list: real0 && !edited && !hand ? this.asElected(e, s, list) : list, drawn: true, key: got.plan.key, pending: false, plan: got.plan };
+          }
           const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
           return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
         }
@@ -2157,6 +2162,17 @@ export class Simulator {
       return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep, e.id)), drawn: false, key: null, pending: true };
     }
     return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep, e.id)), drawn: false, key: null, pending: false };
+  }
+
+  /** A House election the app starts from opens on the split each state really elected. */
+  private asElected(e: EntityDef, s: Settings, list: DistrictResult[]): DistrictResult[] {
+    const k = s.chamber === "house" && s.year !== undefined ? HOUSE_D_SEATS[s.year]?.[e.id] : undefined;
+    if (k === undefined) return list;
+    const v = houseVote(s.year!, e.id);
+    const iD = s.parties.findIndex((p) => p.id === "D");
+    const iR = s.parties.findIndex((p) => p.id === "R");
+    if (!v || iD < 0 || iR < 0 || s.removed.includes("D") || s.removed.includes("R")) return list;
+    return holdToSeats(list, iD, iR, v[0] / (v[0] + v[1]), k);
   }
 
   /** Where a district was given its own divergence and the precinct count didn't already carry it. */

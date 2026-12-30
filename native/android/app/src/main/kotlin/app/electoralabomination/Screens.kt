@@ -2,6 +2,8 @@ package app.electoralabomination
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,16 +59,16 @@ private fun Bar(title: String, vararg actions: Pair<String, () -> Unit>, back: P
             if (back != null) TextButton(onClick = back.second, contentPadding = PaddingValues(end = 12.dp)) { Text(back.first) }
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
         }
-        if (actions.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (actions.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((label, run) in actions) OutlinedButton(onClick = run) { Text(label) }
         }
     }
 }
 
 @Composable
-fun StartScreen(model: Model, choose: (String) -> Unit, settings: () -> Unit) {
+fun StartScreen(model: Model, choose: (String) -> Unit, open: () -> Unit, settings: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        Bar(model.word("menu.title"), model.word("prefs.title") to settings)
+        Bar(model.word("menu.title"), model.word("file.open") to open, model.word("prefs.title") to settings)
         Text(model.word("menu.choose"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = pad.padding(top = 12.dp, bottom = 4.dp))
         LazyColumn(Modifier.fillMaxSize()) {
             // (Make your own needs the place picker, which this app doesn't have yet)
@@ -102,7 +104,7 @@ private fun SeatBar(r: JSONObject) {
 }
 
 @Composable
-fun ResultsScreen(model: Model, start: () -> Unit, ballot: () -> Unit, settings: () -> Unit) {
+fun ResultsScreen(model: Model, start: () -> Unit, ballot: () -> Unit, save: () -> Unit, settings: () -> Unit) {
     val r = model.results ?: return
     val scope = rememberCoroutineScope()
     var picked by remember(model.map?.box) { mutableStateOf<String?>(null) }
@@ -113,17 +115,21 @@ fun ResultsScreen(model: Model, start: () -> Unit, ballot: () -> Unit, settings:
         item {
             Bar(
                 r.getString("chamber"),
-                model.word("rb.tab") to ballot, model.word("view.resim") to { scope.launch { model.act("resimulate", null) }; Unit }, model.word("prefs.title") to settings,
+                model.word("rb.tab") to ballot, model.word("view.resim") to { scope.launch { model.act("resimulate", null) }; Unit }, model.word("file.save") to save, model.word("prefs.title") to settings,
                 back = model.word("menu.back") to start,
             )
-            Text(r.getString("headline"), style = MaterialTheme.typography.headlineMedium, modifier = pad.padding(top = 12.dp))
+            Row(pad.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                r.optJSONObject("winner")?.let { Portrait(it, 64.dp, Modifier.padding(end = 12.dp)) }
+                Text(r.getString("headline"), style = MaterialTheme.typography.headlineMedium)
+            }
             Text(r.getString("sub"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = pad.padding(bottom = 8.dp))
             SeatBar(r)
             Spacer(Modifier.height(8.dp))
         }
         items((0 until order.length()).map { order.getInt(it) }.map { parties.getJSONObject(it) }.filter { it.getInt("seats") > 0 || it.getDouble("vote") >= 1 }.sortedByDescending { it.getInt("seats") }) { p ->
             Row(pad.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(12.dp).clip(CircleShape).background(hex(p.getString("color"))))
+                val pic = p.optJSONObject("pic")
+                if (pic != null) Portrait(pic, 28.dp) else Box(Modifier.size(12.dp).clip(CircleShape).background(hex(p.getString("color"))))
                 Text(p.getString("name"), Modifier.weight(1f).padding(horizontal = 10.dp))
                 Text("%.1f%%".format(p.getDouble("vote")), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("${p.getInt("seats")}", Modifier.padding(start = 16.dp), style = MaterialTheme.typography.titleMedium)

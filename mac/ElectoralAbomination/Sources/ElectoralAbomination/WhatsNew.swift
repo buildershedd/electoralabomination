@@ -16,7 +16,7 @@ struct WhatsNewSheet: View {
                 }
             }
             // the last fix is this app's own
-            list("rel.fixes", lines("rel.fixed").reversed(), icon: "checkmark.circle.fill", tint: .green)
+            list("rel.fixes", (lines("rel.fixed") + lines("rel.fixedMac")).reversed(), icon: "checkmark.circle.fill", tint: .green)
             VStack(alignment: .leading, spacing: 10) {
                 list("rel.themes", lines("rel.notes"), icon: "paintpalette.fill", tint: .purple)
                 Text(model.t("mac.themesNote"))

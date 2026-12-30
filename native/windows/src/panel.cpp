@@ -108,6 +108,13 @@ static LRESULT CALLBACK panel_proc(HWND window, UINT message, WPARAM w, LPARAM l
     auto *d = (DRAWITEMSTRUCT *)l;
     auto *c = (Panel::Control *)GetWindowLongPtrW(d->hwndItem, GWLP_USERDATA);
     if (c && c->brush) FillRect(d->hDC, &d->rcItem, c->brush);
+    if (c && c->spec.kind == Spec::PICTURE && c->spec.picture) {
+      HDC from = CreateCompatibleDC(d->hDC);
+      HGDIOBJ old = SelectObject(from, c->spec.picture);
+      BitBlt(d->hDC, 0, 0, c->spec.w, c->spec.h, from, 0, 0, SRCCOPY);
+      SelectObject(from, old);
+      DeleteDC(from);
+    }
     return TRUE;
   }
   case WM_CTLCOLORSTATIC: {
@@ -193,7 +200,7 @@ void Panel::show(const std::vector<Spec> &specs) {
       DWORD style = WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
       switch (s.kind) {
       case Spec::TEXT: style |= SS_NOPREFIX | (s.right ? SS_RIGHT : SS_LEFT); break;
-      case Spec::SWATCH: style |= SS_OWNERDRAW; break;
+      case Spec::SWATCH: case Spec::PICTURE: style |= SS_OWNERDRAW; break;
       case Spec::BUTTON: type = L"BUTTON", style |= WS_TABSTOP | BS_PUSHBUTTON | BS_MULTILINE | (s.left ? BS_LEFT : BS_CENTER); break;
       case Spec::CHECK: type = L"BUTTON", style |= WS_TABSTOP | BS_AUTOCHECKBOX | BS_MULTILINE | BS_TOP; break;
       case Spec::GROUP: type = L"BUTTON", style |= BS_GROUPBOX; break;
@@ -220,6 +227,7 @@ void Panel::show(const std::vector<Spec> &specs) {
       k.brush = CreateSolidBrush(s.colour);
       InvalidateRect(h, nullptr, TRUE);
     }
+    if (s.kind == Spec::PICTURE && (made || old.picture != s.picture)) InvalidateRect(h, nullptr, TRUE);
     if (s.kind == Spec::COMBO) {
       if (made || old.items != s.items) {
         SendMessageW(h, CB_RESETCONTENT, 0, 0);

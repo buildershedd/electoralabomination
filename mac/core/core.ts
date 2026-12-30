@@ -1,6 +1,7 @@
 // The Mac app's engine: the web app's simulator, settings store, share codes, translations and
 // election-night count, behind one JSON API (globalThis.EA) that Swift calls through JavaScriptCore.
 // Nothing here draws: Swift renders every window natively.
+import { previousHouse } from "../../src/data/houseSeats.ts";
 import "./env.ts";
 import { Delaunay } from "d3-delaunay";
 import type { Chamber, PartyDef, RunResult, Settings, Ticket, Vec3 } from "../../src/engine/types.ts";
@@ -13,6 +14,9 @@ import { TEMPLATES } from "../../src/data/templates.ts";
 import { renamed } from "../../src/data/candidates.ts";
 import { ageOf, MAX_AGE, MIN_AGE, TRAITS, traitsOf } from "../../src/engine/candidates.ts";
 import { openingOf, slateSettings } from "../../src/state/slate.ts";
+import { candidatePortrait } from "../../src/data/portraits.ts";
+import { defaultLogo } from "../../src/data/logos.ts";
+import { registerResettable } from "../../src/state/store.ts";
 import { ISSUES, CATEGORIES, eraIssues, type IssueId } from "../../src/data/issues.ts";
 import { defaultStance, dimensionsOn, issueWeight, exitPoll, turnoutMul } from "../../src/engine/issues.ts";
 import { withTickets, emptyTicket, IDENTITY_OPTIONS, HOME_PRES, HOME_VP, MAX_DIV, MAX_IDIV } from "../../src/engine/tickets.ts";
@@ -386,6 +390,93 @@ function ballot(): Section[] {
   return out;
 }
 
+// ── pictures ────────────────────────────────────────────────────────────────────
+// Whose face (or party symbol) a row shows, by the web app's rules: a picture the user uploaded (from an
+// .elabs file), else the bundled portrait, else the party's symbol. `src` is a data: URL or a path under the
+// data folder; "" leaves the party's colour with its short name.
+export interface Pic { src: string; face: boolean; color: string; text: string; party: string; role: string }
+const PICTURES = "ea-pictures";
+let uploaded: Record<string, string> | null = null;
+function pictures(): Record<string, string> {
+  if (!uploaded) {
+    try { uploaded = JSON.parse(localStorage.getItem(PICTURES) ?? "{}"); } catch { uploaded = {}; }
+  }
+  return uploaded!;
+}
+function setPictures(next: Record<string, string>) {
+  uploaded = { ...next };
+  localStorage.setItem(PICTURES, JSON.stringify(uploaded));
+}
+registerResettable({ snapshot: () => pictures(), clear: () => setPictures({}), restore: (x) => setPictures(x as Record<string, string>) });
+function picture(party: PartyDef, role: "pres" | "vp" | "lead", name: string): Pic {
+  const color = party.color, text = localParty(party).short;
+  const photo = pictures()[`${party.id}:${role}`] || (name.trim() ? candidatePortrait(name, current().settings.year)?.replace(/^\//, "") : "");
+  const who = { color, text, party: party.id, role };
+  if (photo) return { src: photo, face: true, ...who };
+  return { src: pictures()[`${party.id}:sym`] || defaultLogo(party.id) || "", face: false, ...who };
+}
+/** who stands for a party in this race: the nominee for president, its leader otherwise */
+function standard(party: PartyDef): Pic {
+  const s = current().settings;
+  return s.chamber === "president"
+    ? picture(party, "pres", s.tickets[party.id]?.pres.name ?? "")
+    : picture(party, "lead", s.leaders?.[party.id]?.pres.name ?? "");
+}
+
+// ── scenario files (.elabs) ─────────────────────────────────────────────────────
+// The front reads and writes the file (header, and inflating): these take and give its body.
+/** a file body to save, uncompressed: the JSON, with the pictures in it as data: URLs */
+function elabsHead(): string {
+  const p = pictures();
+  return JSON.stringify({ app: "electoral-abomination", v: 1, saved: new Date().toISOString(), s: packedSettings(), ...(Object.keys(p).length ? { p } : {}) });
+}
+function base64Bytes(text: string): Uint8Array {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const clean = text.replace(/[^A-Za-z0-9+/]/g, "");
+  const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let bits = 0, have = 0, at = 0;
+  for (const c of clean) {
+    bits = ((bits << 6) | abc.indexOf(c)) & 0xffffff;
+    have += 6;
+    if (have >= 8) out[at++] = (bits >> (have -= 8)) & 255;
+  }
+  return out;
+}
+function bytesBase64(b: Uint8Array): string {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  const out: string[] = [];
+  for (let i = 0; i < b.length; i += 3) {
+    const n = (b[i] << 16) | ((b[i + 1] ?? 0) << 8) | (b[i + 2] ?? 0);
+    out.push(abc[n >> 18] + abc[(n >> 12) & 63] + (i + 1 < b.length ? abc[(n >> 6) & 63] : "=") + (i + 2 < b.length ? abc[n & 63] : "="));
+  }
+  return out.join("");
+}
+/** open a file body (inflated, as base64): "" or the message key that says why not */
+function openElabs(body64: string): string {
+  try {
+    const body = base64Bytes(body64);
+    const len = (body[0] | (body[1] << 8) | (body[2] << 16) | (body[3] << 24)) >>> 0;
+    if (body.length < 4 || 4 + len > body.length) return "file.broken";
+    const head = JSON.parse(new TextDecoder().decode(body.subarray(4, 4 + len)));
+    if (head?.app !== "electoral-abomination") return "file.notElabs";
+    const tail = body.subarray(4 + len);
+    const next: Record<string, string> = {};
+    for (const [key, v] of Object.entries(head.p ?? {})) {
+      if (typeof v === "string") {
+        if (v.startsWith("data:image/")) next[key] = v;
+      } else if (Array.isArray(v)) {
+        const [mime, off, n] = v;
+        if (typeof mime === "string" && /^image\/[a-z0-9.+-]+$/i.test(mime) && off >= 0 && n >= 0 && off + n <= tail.length) next[key] = `data:${mime};base64,${bytesBase64(tail.subarray(off, off + n))}`;
+      }
+    }
+    if (!loadScenario(head.s && typeof head.s === "object" ? head.s : {})) return "file.broken";
+    setPictures(next);
+    return "";
+  } catch {
+    return "file.broken";
+  }
+}
+
 // ── results ─────────────────────────────────────────────────────────────────────
 function results() {
   const { run, base, settings: s } = current();
@@ -400,7 +491,7 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
       id: p.id, name: p.name, short: p.short, color: p.color, colorDark: p.colorDark ?? null,
       seats: run.totals[j], change: bj >= 0 ? run.totals[j] - base.totals[bj] : 0,
       vote: run.votes[j] ?? 0, votes: run.counted ? Math.round(run.counted[j] ?? 0) : null, voteChange: bj >= 0 ? (run.votes[j] ?? 0) - (base.votes[bj] ?? 0) : 0,
-      onBallot: !removed.has(p.id), major: s.majors.includes(p.id),
+      onBallot: !removed.has(p.id), major: s.majors.includes(p.id), pic: standard(p),
     };
   });
   // the closest races: districts where there are districts, otherwise whole places
@@ -424,7 +515,9 @@ function resultsOf(run: RunResult, base: RunResult, s: Settings) {
     }
   }
   close.sort((a, b) => a.margin - b.margin);
+  const best = run.totals.reduce((b, v, j) => (v > run.totals[b] ? j : b), 0);
   return {
+    winner: run.totals[best] > 0 && run.totals[best] >= run.majority ? standard(run.parties[best]) : null,
     headline: f.title, sub: f.sub, chamber: chamberName(s), chamberId: s.chamber,
     totalSeats: run.totalSeats, majority: run.majority, pending: run.pending,
     parties, order: ideologicalOrder(run.parties), coalition: governmentOf(run).members,
@@ -893,7 +986,7 @@ function partiesModel() {
       return {
         id: p.id, name: shown.name, short: shown.short, color: p.color, colorDark: p.colorDark ?? null, pos: p.pos, custom: !!p.custom,
         onBallot: !s.removed.includes(p.id), major: s.majors.includes(p.id), swing: s.tweaks[p.id] ?? 0,
-        seats: j >= 0 ? run.totals[j] : 0, vote: j >= 0 ? run.votes[j] : 0,
+        seats: j >= 0 ? run.totals[j] : 0, vote: j >= 0 ? run.votes[j] : 0, pic: picture(p, "lead", ""),
       };
     }),
     axes: [
@@ -919,7 +1012,7 @@ function ticketsModel() {
     parties: s.parties.filter((p) => !removed.has(p.id)).map((p) => {
       const tk = s.tickets[p.id] ?? emptyTicket();
       const full = (c: Ticket["pres"]) => ({ ...c, traits: traitsOf(c), years: ageOf(c) });
-      return { id: p.id, name: localParty(p).name, color: p.color, ticket: { ...tk, pres: full(tk.pres), vp: full(tk.vp) } };
+      return { id: p.id, name: localParty(p).name, color: p.color, ticket: { ...tk, pres: full(tk.pres), vp: full(tk.vp) }, pic: picture(p, "pres", tk.pres.name), vpPic: picture(p, "vp", tk.vp.name) };
     }),
   };
 }
@@ -1009,7 +1102,7 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
 function infobox(titleIn: string | null) {
   const { run, settings: s } = current();
   const pres = s.chamber === "president";
-  const before = localizeRun(sim.run(withTickets(openingOf(s))));
+  const before = localizeRun(previousHouse(sim.run(withTickets(openingOf(s))), s.chamber, s.year));
   const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (e.cast ?? 0)), 0));
   const total = votes.reduce((a, b) => a + b, 0) || 1;
   const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id)).sort((a, b) => run.totals[b] - run.totals[a] || votes[b] - votes[a]);
@@ -1019,8 +1112,13 @@ function infobox(titleIn: string | null) {
     const tk = s.tickets[run.parties[j].id];
     const bj = before.parties.findIndex((p) => p.id === run.parties[j].id);
     const homeId = tk?.pres.home ?? null;
+    const ld = pres ? undefined : s.leaders?.[run.parties[j].id];
+    const ldHome = ld?.pres.home ?? "";
     return {
+      leader: shownName(ld?.pres.name.trim() ?? ""),
+      leaderHome: ldHome ? placeName(ldHome, ENTITIES.find((e) => e.id === ldHome)?.name ?? ldHome) : "",
       j, party: party.name, short: party.short, color: party.color,
+      pic: standard(run.parties[j]),
       nominee: shownName(tk?.pres.name.trim() ?? "") || tr("tk.unnamed", { party: party.name }),
       mate: shownName(tk?.vp.name.trim() ?? ""),
       home: homeId ? placeName(homeId, ENTITIES.find((e) => e.id === homeId)?.name ?? homeId) : "",
@@ -1044,6 +1142,7 @@ function infobox(titleIn: string | null) {
   const beforeName = foreign ? "—" : pres ? (inc ? inc[0] : "—") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : tr("ib.none");
   const beforeParty = foreign ? "" : pres ? (incParty ? localParty(incParty).name : "") : beforeJ >= 0 ? localParty(before.parties[beforeJ]).name : "";
   type Col = (typeof cols)[number];
+  const leaders = !pres && cols.some((c) => c.leader);
   const rows: { label: string; cells: string[]; bold?: boolean; link?: boolean }[] = (pres
     ? [
         { label: tr("ib.nominee"), cell: (c: Col) => c.nominee, bold: true, link: true },
@@ -1057,6 +1156,8 @@ function infobox(titleIn: string | null) {
         { label: tr("ib.swing"), cell: (c: Col) => (c.swing === null ? "" : delta(c.swing * 100, 1, (x) => num(x, 1))) },
       ]
     : [
+        ...(leaders ? [{ label: tr("ib.leader"), cell: (c: Col) => c.leader, bold: true, link: true }] : []),
+        ...(leaders && cols.some((c) => c.leaderHome) ? [{ label: tr("ib.leaderSeat"), cell: (c: Col) => c.leaderHome, link: true }] : []),
         { label: tr("ib.party"), cell: (c: Col) => c.party, link: true },
         { label: tr("ib.seatsBefore"), cell: (c: Col) => (c.seatsBefore === null ? "" : fmt(c.seatsBefore)) },
         { label: tr("ib.seatsWon"), cell: (c: Col) => fmt(c.seats) },
@@ -1074,12 +1175,13 @@ function infobox(titleIn: string | null) {
     const n = i + 1;
     const en = (x: number) => Math.round(x).toLocaleString("en-US");
     if (pres) L.push(`| nominee${n} = ${c.nominee}`, `| party${n} = ${c.party}`, `| home_state${n} = ${c.home}`, `| running_mate${n} = ${c.mate}`, `| electoral_vote${n} = ${c.seats}`, `| states_carried${n} = ${c.carried}`);
-    else L.push(`| party${n} = ${c.party}`, `| last_election${n} = ${c.seatsBefore ?? ""}`, `| seats${n} = ${c.seats}`, `| seat_change${n} = ${c.seatsBefore === null ? "" : (c.seats - c.seatsBefore >= 0 ? "{{increase}} " : "{{decrease}} ") + Math.abs(c.seats - c.seatsBefore)}`);
+    else if (c.leader) L.push(`| leader${n} = ${c.leader}`, ...(c.leaderHome ? [`| leaders_seat${n} = ${c.leaderHome}`] : []));
+    if (!pres) L.push(`| party${n} = ${c.party}`, `| last_election${n} = ${c.seatsBefore ?? ""}`, `| seats${n} = ${c.seats}`, `| seat_change${n} = ${c.seatsBefore === null ? "" : (c.seats - c.seatsBefore >= 0 ? "{{increase}} " : "{{decrease}} ") + Math.abs(c.seats - c.seatsBefore)}`);
     L.push(`| popular_vote${n} = ${en(c.votes)}`, `| percentage${n} = ${(c.share * 100).toFixed(1)}%`);
     if (c.swing !== null) L.push(`| swing${n} = ${c.swing >= 0 ? "{{increase}}" : "{{decrease}}"} ${Math.abs(c.swing * 100).toFixed(1)} [[percentage point|pp]]`);
   });
   L.push(`| map_caption = ${tr("ib.mapCap")}`, `| title = ${pres ? "President" : "Majority"}`, `| before_election = ${beforeName}`, `| before_party = ${beforeParty}`);
-  L.push(`| after_election = ${winner ? (pres ? winner.nominee : winner.party) : ""}`, `| after_party = ${winner?.party ?? ""}`, "}}");
+  L.push(`| after_election = ${winner ? (pres ? winner.nominee : winner.leader || winner.party) : ""}`, `| after_party = ${winner?.party ?? ""}`, "}}");
   const pop = run.entities.reduce((a, e) => a + (sim.defFor(e.id)?.pop ?? 0), 0);
   return {
     title, pres, prev: String(year - step), next: String(year + step),
@@ -1087,8 +1189,8 @@ function infobox(titleIn: string | null) {
     seatsLine: pres ? tr("ib.ecLine", { n: fmt(run.totalSeats) }) : tr("ib.seatsLine", { n: fmt(run.totalSeats) }),
     neededLine: pres ? tr("ib.needEv", { m: fmt(run.majority) }) : tr("ib.needSeats", { m: fmt(run.majority) }),
     turnout: pop ? pct((total / pop) * 100, 1) : "",
-    cols: cols.map((c) => ({ party: c.party, color: c.color, legend: pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.short) : c.short })),
-    rows, winner: winner ? (pres ? winner.nominee : winner.party) : "", winnerParty: winner?.party ?? "",
+    cols: cols.map((c) => ({ pic: c.pic, party: c.party, color: c.color, legend: pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.short) : c.short })),
+    rows, winner: winner ? (pres ? winner.nominee : winner.leader || winner.party) : "", winnerParty: winner?.party ?? "",
     beforeName, beforeParty, wikitext: L.join("\n"),
   };
 }
@@ -1114,6 +1216,8 @@ let chosen: Prefs = { lang: "en", layout: "theme" };
 const SCREEN = makeScreen({
   tr, run: () => shown ?? current().run, base: () => (shown ? current().run : current().base), settings: () => current().settings,
   placeLand, allLand: landIds, seatName, states: () => ENTITIES.filter((e) => e.kind === "state").map((e) => e.id),
+  // the tally's mark: the nominee's face for president, the party's symbol otherwise
+  pic: (p) => (current().settings.chamber === "president" ? standard(p) : picture(p, "lead", "")),
 });
 function applyPrefs(p: Prefs) {
   applyScript({ pinyin: !!p.pinyin, zhNumerals: !!p.zhNumerals, inscription: !!p.inscription, roman: !!p.roman });
@@ -1131,6 +1235,7 @@ const PAGES = makePages({
   tr, S, run: () => current().run, parties: partiesModel, tickets: ticketsModel, issues: issuesModel, ballot, infobox,
   act: (a) => (a.type === "addParty" ? { id: addParty() } : act(a)),
   night: { build: nightBuild, at: nightNow },
+  pic: (id) => { const p = current().run.parties.find((q) => q.id === id); return p ? standard(p) : undefined; },
   nightRun: (tm) => liveRun(night!.key as RunResult, nightAt(night!.n, tm)),
   show: (run, head) => {
     shown = run;
@@ -1258,6 +1363,8 @@ const EA = {
   nightAt: (tm: number) => J(nightNow(tm)),
   infobox: (title: string) => J(infobox(title || null)),
   shareCode: () => shareCode(),
+  elabsHead: () => elabsHead(),
+  openElabs: (body64: string) => openElabs(body64),
   loadCode: (code: string) => loadCode(code),
   scenario: () => J(packedSettings()),
   loadScenario: (json: string) => loadScenario(JSON.parse(json)),

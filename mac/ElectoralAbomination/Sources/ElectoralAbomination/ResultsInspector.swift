@@ -13,9 +13,12 @@ struct ResultsInspector: View {
         let r = results ?? model.results
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(live?.headline ?? r.headline).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-                    Text(live?.sub ?? r.sub).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    if live == nil, let won = r.winner { Portrait(pic: won, size: 56) }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(live?.headline ?? r.headline).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                        Text(live?.sub ?? r.sub).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Hemicycle(results: r).frame(height: 150)
                 SeatTable(results: r, showChange: live == nil)
@@ -124,7 +127,8 @@ struct SeatTable: View {
             ForEach(rows) { p in
                 GridRow {
                     HStack(spacing: 6) {
-                        PartyMark(id: p.id, color: Palette(dark: scheme == .dark).party(p).color, height: 12, maxWidth: 40)
+                        if results.chamberId == "president", let pic = p.pic { Portrait(pic: pic) }
+                        else { PartyMark(id: p.id, color: Palette(dark: scheme == .dark).party(p).color, height: 12, maxWidth: 40) }
                         Text(p.name).lineLimit(1).truncationMode(.tail)
                     }
                     .gridColumnAlignment(.leading)

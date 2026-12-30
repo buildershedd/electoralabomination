@@ -68,11 +68,14 @@ function rememberPort(port) {
     /* settings still last for this run */
   }
 }
-function listen(server, port) {
+function listen(server, port, tries = 12) {
   return new Promise((resolve, reject) => {
     const onError = (err) => {
       server.removeListener("error", onError);
-      if (err && err.code === "EADDRINUSE" && port !== 0) resolve(listen(server, 0));
+      // the run before this one (before an update, say) may still be letting go of it: a new address would
+      // look like a new site, with no settings and the intro again
+      if (err && err.code === "EADDRINUSE" && port !== 0 && tries > 0) setTimeout(() => resolve(listen(server, port, tries - 1)), 250);
+      else if (err && err.code === "EADDRINUSE" && port !== 0) resolve(listen(server, 0));
       else reject(err);
     };
     server.on("error", onError);
@@ -326,8 +329,56 @@ async function open() {
   await win.loadURL(`http://127.0.0.1:${started.port}/`).catch((e) => console.error(`elabs: the page didn't load (${e.code ?? e.message}).`));
 }
 
-graphics.watch(() => server?.close());
-app.whenReady().then(open);
+graphics.watch(() => {
+  app.releaseSingleInstanceLock();
+  server?.close();
+});
+
+// ── one copy, and the .elabs files it is asked to open ───────────────────────
+// (a second copy would get another address, and so none of the settings)
+let pending = "";
+const elabsIn = (argv) => argv.slice(1).find((a) => !a.startsWith("-") && /\.elabs$/i.test(a)) || "";
+function readScenario(file) {
+  try {
+    return fs.statSync(file).size < 64 * 1024 * 1024 ? fs.readFileSync(file) : null;
+  } catch {
+    return null;
+  }
+}
+function openFile(file) {
+  if (!file) return;
+  if (!win || win.isDestroyed() || win.webContents.isLoading()) {
+    pending = file;
+    return;
+  }
+  const bytes = readScenario(file);
+  if (bytes) win.webContents.send("ea:openFile", bytes);
+}
+ipcMain.handle("ea:takeFile", () => {
+  const bytes = pending ? readScenario(pending) : null;
+  pending = "";
+  return bytes;
+});
+// macOS hands the file over as an event, which can come before the app is ready
+app.on("open-file", (e, file) => {
+  e.preventDefault();
+  openFile(file);
+});
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on("second-instance", (_e, argv, cwd) => {
+    if (win && !win.isDestroyed()) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
+    }
+    const file = elabsIn(argv);
+    if (file) openFile(path.resolve(cwd, file));
+  });
+  const file = elabsIn(process.argv);
+  if (file) pending = path.resolve(file);
+  app.whenReady().then(open);
+}
 app.on("window-all-closed", () => {
   server?.close();
   app.quit();

@@ -2,7 +2,7 @@
 // film but laid over it here, so they are in the app's language.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "../i18n/core.ts";
-import { INTRO_LINES, INTRO_PLAY, INTRO_SEAM, introDone, introWanted, type IntroKind } from "../state/intro.ts";
+import { INTRO_LINES, INTRO_PLAY, INTRO_SEAM, introDone, introShown, introWanted, type IntroKind } from "../state/intro.ts";
 
 const Film = ({ name, at, onFail, ...rest }: { name: string; at: React.Ref<HTMLVideoElement>; onFail: () => void } & React.VideoHTMLAttributes<HTMLVideoElement>) => (
   <video ref={at} playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden="true" {...rest}>
@@ -122,7 +122,7 @@ export function Intro() {
   useEffect(() => {
     if (kind === "none") return;
     skip.current?.focus({ focusVisible: false } as FocusOptions);
-    if (waits) return;
+    if (waits) return introShown();
     const v = withRename ? rename.current : trailer.current;
     if (v) void start(v);
   }, [kind, withRename, waits, start]);
@@ -170,8 +170,8 @@ export function Intro() {
   return (
     <div ref={box} className={leaving ? "intro out" : "intro"} role="dialog" aria-modal="true" aria-label={t("app.title")}>
       <div className="intro-film">
-        <Film name="trailer" at={trailer} style={{ visibility: first ? "hidden" : undefined }} onEnded={leave} onFail={fail} />
-        {withRename && <Film name="rename" at={rename} style={{ visibility: first ? undefined : "hidden" }} onEnded={toTrailer} onFail={toTrailer} />}
+        <Film name="trailer" at={trailer} style={{ visibility: first ? "hidden" : undefined }} onEnded={leave} onPlaying={introShown} onFail={fail} />
+        {withRename && <Film name="rename" at={rename} style={{ visibility: first ? undefined : "hidden" }} onEnded={toTrailer} onPlaying={introShown} onFail={toTrailer} />}
         {waits && <img src="/intro/poster.jpg" alt="" />}
         <div className="intro-says">
           {INTRO_LINES.map(([, , key], i) => (

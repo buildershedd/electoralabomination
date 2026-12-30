@@ -17,6 +17,7 @@ export function introKind(seen: string | null, notes: string | null): IntroKind 
 }
 
 let done = false;
+let showing = false;
 export function introWanted(): IntroKind {
   if (done) return "none";
   try {
@@ -26,9 +27,19 @@ export function introWanted(): IntroKind {
     return "none";
   }
 }
-export const introPending = () => introWanted() !== "none";
+export const introPending = () => showing || introWanted() !== "none";
+/** it is on screen: noted at once, so that leaving or reloading halfway doesn't bring it back every time */
+export function introShown() {
+  showing = true;
+  try {
+    localStorage.setItem(INTRO_SEEN_KEY, INTRO_VERSION);
+  } catch {
+    /* private mode: over for this load either way */
+  }
+}
 export function introDone(seen = true) {
   done = true;
+  showing = false;
   try {
     if (seen) localStorage.setItem(INTRO_SEEN_KEY, INTRO_VERSION);
   } catch {

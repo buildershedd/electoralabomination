@@ -2,6 +2,7 @@
 // side by side with their pictures, electoral and popular votes, swing against the 2024 baseline, a
 // results map, and who held the office before and after. It can be copied as {{Infobox election}}
 // wikitext to paste into a wiki.
+import { previousHouse } from "../data/houseSeats.ts";
 import { openingOf } from "../state/slate.ts";
 import { INCUMBENT_BY_YEAR } from "../data/eras.ts";
 import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -160,8 +161,8 @@ function carriedLine(entities: RunResult["entities"], j: number): string {
 function useInfobox(run: RunResult, s: Settings) {
   return useMemo(() => {
     const pres = s.chamber === "president";
-    // the "before" picture: the same race before anything was changed
-    const before = sim.run(withTickets(openingOf(s)));
+    // the "before" picture: the same race before anything was changed, or the House that really preceded it
+    const before = previousHouse(sim.run(withTickets(openingOf(s))), s.chamber, s.year);
     const votes = run.parties.map((_, j) => run.entities.reduce((a, e) => a + (e.counted ? (e.counted[j] ?? 0) : ((e.shares[j] ?? 0) / 100) * (e.cast ?? 0)), 0));
     const total = votes.reduce((a, b) => a + b, 0) || 1;
     const order = run.parties.map((_, j) => j).filter((j) => !s.removed.includes(run.parties[j].id));

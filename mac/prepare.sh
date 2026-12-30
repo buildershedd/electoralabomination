@@ -15,6 +15,8 @@ mkdir -p "$R/w" && cp public/w/geo.json "$R/w/"
 cp public/w/{ukwk,dewk,jpwk,krwk,cawk,frwk,auwk,deu,fra,aus,na,seats-uk,seats-de,seats-jp,seats-kr,seats-ca,seats-fr,seats-au}.json "$R/w/"
 rm -rf mac/ElectoralAbomination/Resources/logos
 cp -R public/logos mac/ElectoralAbomination/Resources/logos
+rm -rf mac/ElectoralAbomination/Resources/cand
+cp -R public/cand mac/ElectoralAbomination/Resources/cand
 # the intro film and the font its words are set in (IntroView.swift)
 I=mac/ElectoralAbomination/Resources/intro
 rm -rf "$I" && mkdir -p "$I"

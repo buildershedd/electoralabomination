@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: pictures in the native apps, real House splits, intro (work branch only, not merged)
+
+- The intro film no longer replays: it is marked seen when it starts, and Electron keeps the same local port (a random one was a new origin, which also lost settings). Electron now opens `.elabs` files (double-click, argument, second launch).
+- Leader and winner pictures in the native apps (`core.ts` `picture()`, `public/cand` now bundled). Linux and Windows open and save `.elabs`; Android too. Linux checked on screen; Windows and Android only built; **the Mac Swift is not compiled**.
+- 2006, 2010 and 2026 US House elections open on each state's real split (`src/data/houseSeats.ts`, `holdToSeats`), and their infobox compares with the previous House (2004, 2008, 2024).
+- Open: Russia (United Russia 352, real 324), Italy 1924 (392, real 374) and Spain (Vox 58, Wikipedia 52) still differ: no real constituency or province results in the app.
+
 ## 2026-12-30 — Claude: bug hunt (work branch only, not merged)
 
 - Native Linux opens `.elabs` files (dialog, command line, file manager). It was passing the raw bytes to the engine.

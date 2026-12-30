@@ -4,6 +4,8 @@ const { contextBridge, ipcRenderer } = require("electron");
 let onMax = () => {};
 let onFocus = () => {};
 let onUpdate = () => {};
+let onFile = () => {};
+ipcRenderer.on("ea:openFile", (_e, bytes) => onFile(bytes));
 ipcRenderer.on("ea:updateProgress", (_e, v) => onUpdate(Number(v) || 0));
 ipcRenderer.on("ea:maximized", (_e, v) => onMax(!!v));
 ipcRenderer.on("ea:focus", (_e, v) => onFocus(!!v));
@@ -51,6 +53,11 @@ contextBridge.exposeInMainWorld("eaWindow", {
   /** The theme now on: the window's icon follows Aero (Windows and Linux). */
   look(theme) {
     ipcRenderer.send("ea:look", String(theme));
+  },
+  /** Hear about .elabs files the system asks the app to open (their bytes), the one it started with first. */
+  onOpenFile(fn) {
+    onFile = typeof fn === "function" ? fn : () => {};
+    void ipcRenderer.invoke("ea:takeFile").then((bytes) => bytes && onFile(bytes));
   },
   setOnFocus(fn) {
     onFocus = typeof fn === "function" ? fn : () => {};

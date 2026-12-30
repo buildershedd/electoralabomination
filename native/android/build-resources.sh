@@ -7,6 +7,6 @@ A=native/android/build/assets
 rm -rf "$A" && mkdir -p "$A/data"
 node mac/core/build-core.mjs "$PWD/$A/core.js" chrome100
 node --experimental-strip-types native/android/themes.mjs "$A/themes.json"
-for f in geo.json reference.json p h mb g w logos; do cp -r "public/$f" "$A/data/$f"; done
+for f in geo.json reference.json p h mb g w logos cand; do cp -r "public/$f" "$A/data/$f"; done
 mkdir -p "$A/intro"
 cp public/intro/trailer.mp4 native/common/Oswald-Bold.ttf public/fonts/Oswald-LICENSE.txt "$A/intro/"

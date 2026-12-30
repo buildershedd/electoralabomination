@@ -524,6 +524,7 @@ class Window : public QMainWindow {
   // the editor's pieces, which outlive the arrangement holding them
   QWidget *editor = new QWidget, *main_ = nullptr, *finding = new QWidget, *mapsec = new QWidget, *mapcard = new QFrame;
   QLabel *headline = new QLabel, *sub = new QLabel;
+  QHBoxLayout *winner = nullptr;
   QVBoxLayout *seatbar = new QVBoxLayout, *buttons = new QVBoxLayout, *maptools = new QVBoxLayout, *asideBox = nullptr, *lowerBox = nullptr;
   QWidget *aside = new QWidget, *lower = new QWidget, *zooms = nullptr;
   QScrollArea *side = nullptr, *top = nullptr, *tilesArea = nullptr;
@@ -626,6 +627,54 @@ class Window : public QMainWindow {
     QPixmap p(10, 10);
     p.fill(colourOf(hex));
     return p;
+  }
+  // a face in a circle, or a party's one-colour symbol in white on its colour (core.ts, picture)
+  QPixmap portrait(JsonObject *pic, int size) {
+    const QString src = str(pic, "src");
+    QImage image;
+    if (src.startsWith("data:")) image.loadFromData(QByteArray::fromBase64(src.mid(src.indexOf(',') + 1).toLatin1()));
+    else if (!src.isEmpty()) image.load(QString::fromUtf8(data) + "/data/" + src);
+    const qreal dpr = devicePixelRatioF();
+    QPixmap out(QSize(size, size) * dpr);
+    out.setDevicePixelRatio(dpr);
+    out.fill(Qt::transparent);
+    QPainter p(&out);
+    p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    QPainterPath round;
+    round.addEllipse(0, 0, size, size);
+    p.setClipPath(round);
+    p.fillRect(0, 0, size, size, colourOf(str(pic, "color")));
+    if (!image.isNull() && json_object_get_boolean_member(pic, "face")) {
+      const qreal k = qMax(qreal(size) / image.width(), qreal(size) / image.height());
+      // a little high: the face is
+      p.drawImage(QRectF((size - image.width() * k) / 2, (size - image.height() * k) / 4, image.width() * k, image.height() * k), image);
+    } else if (!image.isNull()) {
+      QImage white = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+      QPainter tint(&white);
+      tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+      tint.fillRect(white.rect(), Qt::white);
+      tint.end();
+      const qreal k = qMin(size * 0.72 / image.width(), size * 0.72 / image.height());
+      p.drawImage(QRectF((size - image.width() * k) / 2, (size - image.height() * k) / 2, image.width() * k, image.height() * k), white);
+    } else {
+      QFont f = font();
+      f.setBold(true);
+      f.setPixelSize(qMax(8, size * 3 / 10));
+      p.setFont(f);
+      p.setPen(Qt::white);
+      p.drawText(QRect(0, 0, size, size), Qt::AlignCenter, str(pic, "text"));
+    }
+    return out;
+  }
+  // the picture `member` holds, else nothing
+  QLabel *face(JsonObject *o, const char *member, int size) {
+    if (!o || !json_object_has_member(o, member)) return nullptr;
+    JsonNode *n = json_object_get_member(o, member);
+    if (!JSON_NODE_HOLDS_OBJECT(n)) return nullptr;
+    auto *l = new QLabel;
+    l->setPixmap(portrait(json_node_get_object(n), size));
+    l->setFixedSize(size, size);
+    return l;
   }
   static QLabel *mark(const QString &hex) {
     auto *l = new QLabel;
@@ -1040,7 +1089,8 @@ class Window : public QMainWindow {
     for (guint i = 0; i < len(rows); i++) {
       JsonObject *x = at(rows, i);
       auto *name = new QHBoxLayout;
-      name->addWidget(mark(str(x, "color")));
+      auto *pic = face(x, "pic", 24);
+      name->addWidget(pic ? pic : mark(str(x, "color")));
       auto *who = cut(str(x, "name"));
       who->setMinimumWidth(90);
       name->addWidget(who, 1);
@@ -1168,6 +1218,8 @@ class Window : public QMainWindow {
   void fillResults(JsonObject *r, JsonObject *s, bool all) {
     headline->setText(str(r, "headline"));
     sub->setText(str(r, "sub"));
+    clear(winner);
+    if (auto *pic = face(r, "winner", 72)) winner->addWidget(pic);
     clear(seatbar);
     seatbar->addWidget(new SeatBar(s, "bar", num(s, "total"), num(s, "majority"), str(s, "majorityText"), str(r, "headline")));
     if (!all) return;
@@ -1256,7 +1308,8 @@ class Window : public QMainWindow {
       QBoxLayout *col;
       line->addWidget(card(&col), 1);
       auto *name = new QHBoxLayout;
-      name->addWidget(mark(str(p, "color")));
+      auto *pic = face(p, "pic", 28);
+      name->addWidget(pic ? pic : mark(str(p, "color")));
       name->addWidget(cut(str(p, "short")), 1);
       name->addWidget(new QLabel(fmt("pct", num(p, "vote"), 1)));
       col->addLayout(name);
@@ -1291,13 +1344,24 @@ class Window : public QMainWindow {
       const bool strong = json_object_has_member(it, "strong") && json_object_get_boolean_member(it, "strong");
       return strong ? heading(str(it, "text")) : label(str(it, "text"), true);
     }
+    if (kind == "picture") {
+      auto *w = new QWidget;
+      auto *line = new QHBoxLayout(w);
+      line->setContentsMargins(0, 0, 0, 0);
+      if (auto *pic = face(it, "pic", 96)) {
+        pic->setAccessibleName(name);
+        line->addWidget(pic, 0, Qt::AlignHCenter);
+      }
+      return w;
+    }
     if (kind == "row") {
       QStringList figures;
       JsonArray *values = arr(it, "values");
       for (guint i = 0; i < len(values); i++) figures << QString::fromUtf8(json_array_get_string_element(values, i));
       const QString to = str(it, "open"), colour = str(it, "color");
       auto *line = new QHBoxLayout;
-      if (!colour.isEmpty()) line->addWidget(mark(colour));
+      if (auto *pic = face(it, "pic", 24)) line->addWidget(pic);
+      else if (!colour.isEmpty()) line->addWidget(mark(colour));
       line->addWidget(cut(name), 1);
       for (const QString &f : figures) line->addWidget(new QLabel(f));
       if (to.isEmpty()) {
@@ -1562,8 +1626,16 @@ class Window : public QMainWindow {
     headline->setWordWrap(true);
     sub->setWordWrap(true);
     sub->setForegroundRole(QPalette::PlaceholderText);
-    f->addWidget(headline);
-    f->addWidget(sub);
+    auto *found = new QHBoxLayout;
+    auto *told = new QVBoxLayout;
+    found->setSpacing(12);
+    told->setSpacing(4);
+    winner = new QHBoxLayout;
+    told->addWidget(headline);
+    told->addWidget(sub);
+    found->addLayout(winner);
+    found->addLayout(told, 1);
+    f->addLayout(found);
     f->addLayout(seatbar);
     f->addLayout(buttons);
     col->addWidget(finding);
@@ -1749,6 +1821,12 @@ public:
     changed();
   }
 private:
+  void saveScenario() {
+    char *name = engine_file_name();
+    const QString path = QFileDialog::getSaveFileName(this, QString(), QString::fromUtf8(name), "elabs (*.elabs)");
+    g_free(name);
+    if (!path.isEmpty() && !engine_save_file(ea, QFile::encodeName(path).constData())) QMessageBox::warning(this, windowTitle(), tr_("file.saveFail"));
+  }
   void importScenario() {
     const QString path = QFileDialog::getOpenFileName(this, QString(), QString(), "elabs (*.elabs);;* (*)");
     if (!path.isEmpty()) openScenario(path);
@@ -1863,6 +1941,7 @@ private:
     Intro *f = intro_new(data, info, kind == 2, still && !asked);
     g_free(info);
     if (!f) return;
+    engine_intro_seen(ea); // shown: quitting halfway must not bring it back
     intro = new IntroView(f, this);
     intro->done = [this] {
       engine_intro_seen(ea);
@@ -1977,10 +2056,12 @@ private:
         Json state(ea, "state");
         if (state.object()) undo->setEnabled(json_object_get_boolean_member(state.object(), "canUndo"));
         menu->addAction(tr_("tty.reset"), this, [this] { act("reset"); });
+        menu->addAction(tr_("file.save"), this, [this] { saveScenario(); });
         menu->addAction(tr_("mac.copyCode"), this, [this] { QGuiApplication::clipboard()->setText(take(engine_call(ea, "shareCode", NULL))); });
       } else {
         menu->addAction(tr_("prefs.title"), this, [this] { openPage("settings"); });
       }
+      menu->addAction(tr_("file.open"), this, [this] { importScenario(); });
       menu->addAction(tr_("mac.pasteCode"), this, [this] { paste(); });
     });
     menuButton->setMenu(menu);

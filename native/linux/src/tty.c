@@ -234,6 +234,7 @@ static GArray *page_lines(JsonArray *items, int width) {
   for (guint i = 0; i < json_array_get_length(items); i++) {
     JsonObject *it = at(items, i);
     const char *kind = str(it, "kind"), *label = str(it, "label");
+    if (!strcmp(kind, "picture")) continue; /* no pictures in a terminal */
     if (!strcmp(kind, "head")) put(a, 0, (int)i, 0, g_strdup(str(it, "text")), NULL);
     else if (!strcmp(kind, "note")) wrap(a, 1, (int)i, str(it, "text"), width);
     else if (!strcmp(kind, "button")) put(a, 1, (int)i, 0, g_strdup_printf("[ %s ]", label), NULL);
@@ -402,7 +403,7 @@ static GArray *main_lines(JsonObject *r, GPtrArray *ids) {
 
 /* the keys, named in the chosen language */
 static char *keys_line(void) {
-  static const char *const KEYS[][2] = { { "s", "lay.settings" }, { "m", "menu.title" }, { "r", "mac.resimulate" }, { "u", "foot.undo" }, { "x", "tty.reset" }, { "c", "mac.copyCode" }, { "l", "mac.pasteCode" }, { "q", "mac.close" } };
+  static const char *const KEYS[][2] = { { "s", "lay.settings" }, { "m", "menu.title" }, { "r", "mac.resimulate" }, { "u", "foot.undo" }, { "x", "tty.reset" }, { "w", "file.save" }, { "c", "mac.copyCode" }, { "l", "mac.pasteCode" }, { "q", "mac.close" } };
   GString *out = g_string_new(NULL);
   for (guint i = 0; i < G_N_ELEMENTS(KEYS); i++) {
     char *name = engine_call(ea, "t", KEYS[i][1], NULL);
@@ -446,7 +447,22 @@ static void run_screen(void) {
     else if (c == 'r') engine_act(ea, "resimulate", NULL);
     else if (c == 'u') engine_act(ea, "undo", NULL);
     else if (c == 'x') engine_act(ea, "reset", NULL);
-    else if (c == 'c') {
+    else if (c == 'w') {
+      /* into the folder it was started from */
+      char *name = engine_file_name(), *said = NULL;
+      if (engine_save_file(ea, name)) {
+        char *line = engine_call(ea, "t", "file.savedTo", NULL);
+        char **parts = g_strsplit(line, "{where}", 2);
+        said = g_strconcat(parts[0], name, parts[1] ? parts[1] : "", NULL);
+        g_strfreev(parts);
+        g_free(line);
+      } else said = engine_call(ea, "t", "file.saveFail", NULL);
+      erase();
+      mvaddstr(0, 0, said);
+      g_free(said);
+      g_free(name);
+      getch();
+    } else if (c == 'c') {
       char *code = engine_call(ea, "shareCode", NULL);
       erase();
       mvaddstr(0, 0, code);
@@ -520,7 +536,7 @@ int main(int argc, char **argv) {
   if (!ea) return 1;
   /* a scenario file named on its own: opened before anything is shown or set on top of it */
   for (int i = 1; i < argc; i++) {
-    if (!g_str_has_suffix(argv[i], ".elabs") || !strcmp(argv[i - 1], "--set") || !strcmp(argv[i - 1], "--page")) continue;
+    if (!g_str_has_suffix(argv[i], ".elabs") || !strcmp(argv[i - 1], "--set") || !strcmp(argv[i - 1], "--page") || !strcmp(argv[i - 1], "--save")) continue;
     const char *why = engine_open_file(ea, argv[i]);
     if (why) { g_printerr("electoral-abomination: %s: %s\n", argv[i], why); engine_free(ea); return 1; }
   }
@@ -537,7 +553,13 @@ int main(int argc, char **argv) {
   const char *page = NULL;
   for (int i = 1; i + 1 < argc; i++)
     if (!strcmp(argv[i], "--page")) page = argv[i + 1];
-  if (page) status = print_page(page);
+  /* --save file.elabs: written after the settings above */
+  const char *save = NULL;
+  for (int i = 1; i + 1 < argc; i++)
+    if (!strcmp(argv[i], "--save")) save = argv[i + 1];
+  if (save && !engine_save_file(ea, save)) { g_printerr("electoral-abomination: couldn't save %s\n", save); status = 1; }
+  else if (save && !page && !printing) status = 0;
+  else if (page) status = print_page(page);
   else if (printing) status = print();
   else run_screen();
   engine_free(ea);

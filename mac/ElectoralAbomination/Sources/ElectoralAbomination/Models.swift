@@ -2,6 +2,9 @@ import Foundation
 
 // The engine's answers, as JSON from core.js (mac/core/core.ts). Field names match that file.
 
+/// A face or party symbol to draw (core.ts, picture): `src` is a path under Resources or a data: URL.
+struct Pic: Codable, Hashable { var src: String; var face: Bool; var color: String; var text: String; var party: String; var role: String }
+
 struct PartyResult: Codable, Identifiable, Hashable {
     var id: String
     var name: String
@@ -16,6 +19,7 @@ struct PartyResult: Codable, Identifiable, Hashable {
     var voteChange: Double
     var onBallot: Bool
     var major: Bool
+    var pic: Pic?
 }
 
 struct EntityResult: Codable, Identifiable, Hashable {
@@ -60,6 +64,7 @@ struct Results: Codable {
     var coalition: [Int]?
     var entities: [EntityResult]
     var closest: [CloseRace]
+    var winner: Pic? = nil
 
     static let empty = Results(headline: "", sub: "", chamber: "", chamberId: "house", totalSeats: 0, majority: 0, pending: 0, parties: [], order: [], coalition: nil, entities: [], closest: [])
 }
@@ -263,7 +268,7 @@ struct NightFrame: Codable {
 }
 
 struct InfoboxRow: Codable, Hashable { var label: String; var cells: [String]; var bold: Bool?; var link: Bool? }
-struct InfoboxCol: Codable, Hashable { var party: String; var color: String; var legend: String }
+struct InfoboxCol: Codable, Hashable { var party: String; var color: String; var legend: String; var pic: Pic? }
 struct InfoboxModel: Codable {
     var title: String
     var pres: Bool

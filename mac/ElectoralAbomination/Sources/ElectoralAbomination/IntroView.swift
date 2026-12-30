@@ -19,6 +19,7 @@ struct IntroInfo: Decodable {
 struct IntroView: View {
     let info: IntroInfo
     let updated: Bool
+    var shown: () -> Void = {}
     let done: (Bool) -> Void
     @State private var player = IntroPlayer()
 
@@ -50,7 +51,10 @@ struct IntroView: View {
         }
         .contentShape(Rectangle())
         .environment(\.colorScheme, .dark)
-        .onAppear { player.start(info: info, updated: updated, done: done) }
+        .onAppear {
+            shown()
+            player.start(info: info, updated: updated, done: done)
+        }
         .onDisappear { player.stop() }
     }
 }

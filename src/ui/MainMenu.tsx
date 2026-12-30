@@ -22,7 +22,7 @@ import { useTheme } from "../state/prefs.ts";
 import { update } from "../state/store.ts";
 import { chooseRegion } from "./Ballot.tsx";
 import { chooseGov } from "./gov.ts";
-import { pickScenarioFile } from "./scenarioFile.ts";
+import { onScenarioFile, pickScenarioFile } from "./scenarioFile.ts";
 import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
@@ -138,6 +138,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     else if (wasPicking.current) pickedEl()?.focus();
     wasPicking.current = picking;
   }, [picking]);
+  // a file dropped on the page, or one the system asked the app to open
+  useEffect(() => onScenarioFile((r) => (r.ok ? onClose() : setMsg(r.msg))), [onClose]);
   const importFile = () =>
     void pickScenarioFile().then((r) => {
       if (!r) return;

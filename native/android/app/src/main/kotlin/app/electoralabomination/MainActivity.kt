@@ -1,6 +1,11 @@
 package app.electoralabomination
 
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import java.text.SimpleDateFormat
+import java.util.Date
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -48,6 +53,24 @@ class MainActivity : ComponentActivity() {
             val scope = rememberCoroutineScope()
             LaunchedEffect(Unit) { model.start(Locale.getDefault().language) }
             val look = model.look
+            val told = { key: String -> Toast.makeText(this@MainActivity, model.word(key), Toast.LENGTH_SHORT).show() }
+            val opener = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) scope.launch {
+                    val bytes = try { contentResolver.openInputStream(uri)?.use { it.readBytes() } } catch (e: Exception) { null }
+                    val why = if (bytes == null) "file.broken" else model.openFile(bytes)
+                    if (why.isEmpty()) page = Page.Results
+                    told(why.ifEmpty { "file.opened" })
+                }
+            }
+            val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-electoral-abomination")) { uri ->
+                if (uri != null) scope.launch {
+                    val bytes = model.saveFile()
+                    val ok = try { contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null } catch (e: Exception) { false }
+                    told(if (ok) "file.saved" else "file.saveFail")
+                }
+            }
+            val open = { opener.launch(arrayOf("*/*")) }
+            val save = { saver.launch("elabs ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date())}.elabs") }
             // the status bar's icons follow the theme, not the phone
             LaunchedEffect(look.id) {
                 val bar = if (look.dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
@@ -61,8 +84,8 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
                             if (!model.ready) CircularProgressIndicator(Modifier.align(Alignment.Center))
                             else when (page) {
-                                Page.Start -> StartScreen(model, { id -> scope.launch { model.choose(id); page = Page.Results } }, { page = Page.Settings })
-                                Page.Results -> ResultsScreen(model, { page = Page.Start }, { page = Page.Ballot }, { page = Page.Settings })
+                                Page.Start -> StartScreen(model, { id -> scope.launch { model.choose(id); page = Page.Results } }, open, { page = Page.Settings })
+                                Page.Results -> ResultsScreen(model, { page = Page.Start }, { page = Page.Ballot }, save, { page = Page.Settings })
                                 Page.Ballot -> BallotScreen(model) { page = Page.Results }
                                 Page.Settings -> SettingsScreen(model) { page = from }
                             }
@@ -70,7 +93,10 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 // last, so it is over everything, and its Back closes it
-                model.intro?.let { Intro(it, model.updated, stopped, model::closeIntro) }
+                model.intro?.let {
+                    LaunchedEffect(Unit) { model.introShown() }
+                    Intro(it, model.updated, stopped, model::closeIntro)
+                }
             }
         }
     }

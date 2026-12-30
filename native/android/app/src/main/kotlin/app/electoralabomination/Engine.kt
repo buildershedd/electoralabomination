@@ -44,6 +44,9 @@ class Engine private constructor(private val web: WebView) {
         return JSONTokener(answer).nextValue() as? String ?: answer
     }
 
+    /** the same, where the answer may be "" or itself JSON */
+    suspend fun text(name: String, vararg args: Any?): String = call(name, *args)
+
     suspend fun obj(name: String, vararg args: Any?) = JSONObject(call(name, *args))
     suspend fun array(name: String, vararg args: Any?) = JSONArray(call(name, *args))
 

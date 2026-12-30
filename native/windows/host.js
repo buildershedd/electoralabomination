@@ -3,6 +3,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 
 const data = path.join(__dirname, "data");
 const store = path.join(process.env.APPDATA || process.env.HOME || ".", "Electoral Abomination");
@@ -48,6 +49,27 @@ function call(line) {
     if (name === "introSeen") {
       fs.writeFileSync(mark, JSON.parse(EA.intro()).version);
       return send([""]);
+    }
+    // .elabs files (src/state/elabs.ts): the header and the compression here, the rest in core.js
+    if (name === "openFile") {
+      let why = "file.broken";
+      try {
+        const file = fs.readFileSync(args[0]);
+        if (file.length < 7 || file.slice(0, 5).toString("latin1") !== "ELABS") why = "file.notElabs";
+        else if (file[5] > 1) why = "file.newer";
+        else why = EA.openElabs((file[6] & 1 ? zlib.inflateRawSync(file.slice(7)) : file.slice(7)).toString("base64"));
+      } catch (e) { /* damaged, or gone */ }
+      if (!why) fs.writeFileSync(scenario, EA.scenario());
+      return send([why]);
+    }
+    if (name === "saveFile") {
+      try {
+        const head = Buffer.from(EA.elabsHead());
+        const length = Buffer.alloc(4);
+        length.writeUInt32LE(head.length, 0);
+        fs.writeFileSync(args[0], Buffer.concat([Buffer.from("ELABS\u0001\u0001", "latin1"), zlib.deflateRawSync(Buffer.concat([length, head]))]));
+        return send([""]);
+      } catch (e) { return send(["file.saveFail"]); }
     }
     if (name === "save") {
       fs.writeFileSync(scenario, EA.scenario());

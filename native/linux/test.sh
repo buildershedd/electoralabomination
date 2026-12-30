@@ -49,6 +49,12 @@ node --experimental-strip-types --no-warnings -e '
   import(process.argv[1]).then(async (m) => fs.writeFileSync(process.argv[2], await m.encodeElabs({ settings: { chamber: "s" }, pictures: {} })));
 ' "$PWD/../../src/state/elabs.ts" "$file"
 build/electoral-abomination-tty "$file" --print | grep -q "Senate" || { echo "a .elabs file didn't open"; fails=1; }
+# and what the app saves, the web app reads
+rm -rf "$XDG_CONFIG_HOME"/*
+build/electoral-abomination-tty --set chamber=senate --save "$file"
+node --experimental-strip-types --no-warnings -e '
+  import(process.argv[1]).then(async (m) => { const s = await m.decodeElabs(require("node:fs").readFileSync(process.argv[2])); if (s.settings.c !== "s") process.exit(1); });
+' "$PWD/../../src/state/elabs.ts" "$file" || { echo "a saved .elabs file didn't read back"; fails=1; }
 printf 'ELABS\001\001junk' >"$file"
 if build/electoral-abomination-tty "$file" --print >/dev/null 2>&1; then echo "a damaged .elabs file was accepted"; fails=1; fi
 [ $fails = 0 ] && echo "native/linux: ok"

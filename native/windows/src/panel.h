@@ -6,7 +6,7 @@
 #include <memory>
 
 struct Spec {
-  enum Kind { TEXT, BUTTON, CHECK, COMBO, SLIDER, FIELD, SWATCH, GROUP } kind = TEXT;
+  enum Kind { TEXT, BUTTON, CHECK, COMBO, SLIDER, FIELD, SWATCH, PICTURE, GROUP } kind = TEXT;
   int x = 0, y = 0, w = 0, h = 0; // in pixels, before scrolling
   std::wstring text;
   int font = 0;               // FONT_…
@@ -16,6 +16,7 @@ struct Spec {
   int chosen = -1;            // COMBO
   int steps = 0, at = 0;      // SLIDER
   COLORREF colour = 0;        // SWATCH
+  HBITMAP picture = nullptr;  // PICTURE (picture.h keeps it); `text` is what a screen reader says
   std::function<void()> press;                      // BUTTON
   std::function<void(bool)> toggle;                 // CHECK
   std::function<void(int)> pick;                    // COMBO, SLIDER

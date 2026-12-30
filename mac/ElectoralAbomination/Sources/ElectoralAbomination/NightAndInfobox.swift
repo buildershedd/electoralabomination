@@ -234,16 +234,10 @@ struct InfoboxWindow: View {
     }
 
     @ViewBuilder private func symbol(_ b: InfoboxModel, _ i: Int) -> some View {
-        let party = model.results.parties.first { $0.name == b.cols[i].party }
-        let key = b.pres ? "\(party?.id ?? ""):pres" : "\(party?.id ?? ""):sym"
-        if let d = model.pictures[key], let img = NSImage(data: d) {
-            Image(nsImage: img).resizable().scaledToFill().frame(height: 110).clipped()
+        if let pic = b.cols[i].pic {
+            Portrait(pic: pic, size: 96).frame(height: 110)
         } else {
-            ZStack {
-                Rectangle().fill(.quaternary)
-                Text(b.cols[i].legend).font(.headline).foregroundStyle(RGB(hex: b.cols[i].color).color)
-            }
-            .frame(height: 110)
+            Text(b.cols[i].legend).font(.headline).foregroundStyle(RGB(hex: b.cols[i].color).color).frame(height: 110)
         }
     }
 }

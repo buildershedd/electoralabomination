@@ -87,7 +87,7 @@ export function makeScreen(d: Deps) {
       const by = run.totals[j] - (base.totals[j] ?? 0);
       const cells = [ballots ? `${fmt(ballots[j])} · ${pct(run.votes[j])}` : pct(run.votes[j]), fmt(run.totals[j]), pct((run.totals[j] / total) * 100)];
       if (changed > 0) cells.push(by === 0 ? "" : `${by > 0 ? "+" : "−"}${fmt(Math.abs(by))}`);
-      return { color: run.parties[j].color, name: run.parties[j].name, cells };
+      return { color: run.parties[j].color, name: run.parties[j].name, pic: d.pic(run.parties[j]), cells };
     });
     const gallagher = Math.sqrt(0.5 * run.parties.reduce((a, _, j) => a + (run.votes[j] - (run.totals[j] / total) * 100) ** 2, 0));
     const head = [tr("tally.party"), tr(ranked(s) ? "rb.first" : "tally.votes"), tr("tally.seats"), tr("tally.share")];

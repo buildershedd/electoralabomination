@@ -63,7 +63,7 @@ class Model(private val context: Context) {
         val chosen = engine.obj("prefs")
         lang = chosen.getString("lang")
         rtl = chosen.optBoolean("rtl")
-        val keys = listOf("menu.title", "menu.choose", "menu.back", "prefs.title", "disp.theme", "disp.language", "rb.tab", "view.resim", "sp.closest", "foot.undo", "foot.reset", "intro.watch") + looks.map { it.label }
+        val keys = listOf("menu.title", "menu.choose", "menu.back", "prefs.title", "disp.theme", "disp.language", "rb.tab", "view.resim", "sp.closest", "foot.undo", "foot.reset", "intro.watch", "file.open", "file.save", "file.saved", "file.saveFail", "file.opened", "file.notElabs", "file.newer", "file.broken") + looks.map { it.label }
         words = engine.obj("strings", JSONArray(keys).toString())
         choices = engine.array("startChoices")
         refresh()
@@ -73,6 +73,18 @@ class Model(private val context: Context) {
         results = engine.obj("results")
         ballot = engine.array("ballot")
         map = WorldMap(engine.obj("mapWorld", ""))
+    }
+
+    /** the scenario and its pictures, as an .elabs file's bytes */
+    suspend fun saveFile(): ByteArray = ScenarioFile.write(engine.text("elabsHead"))
+
+    /** "" when it opened, else the key of the message to show */
+    suspend fun openFile(file: ByteArray): String {
+        val (body, why) = ScenarioFile.body(file)
+        if (body == null) return why
+        val answer = engine.text("openElabs", android.util.Base64.encodeToString(body, android.util.Base64.NO_WRAP))
+        if (answer.isEmpty()) refresh()
+        return answer
     }
 
     /** one of the start screen's maps */
@@ -94,6 +106,12 @@ class Model(private val context: Context) {
     suspend fun watchIntro() {
         updated = false
         intro = engine.obj("intro")
+    }
+
+    /** on screen: noted at once, so leaving halfway doesn't bring it back every time */
+    fun introShown() {
+        val version = intro?.getString("version") ?: return
+        prefs.edit().putString(SEEN, version).apply()
     }
 
     /** shown: false where it couldn't play, so it is tried again next time */
