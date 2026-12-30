@@ -1,6 +1,7 @@
 // The Mac app's engine: the web app's simulator, settings store, share codes, translations and
 // election-night count, behind one JSON API (globalThis.EA) that Swift calls through JavaScriptCore.
 // Nothing here draws: Swift renders every window natively.
+import { ELIGIBLE } from "../../src/engine/turnout.ts";
 import { previousHouse } from "../../src/data/houseSeats.ts";
 import "./env.ts";
 import { Delaunay } from "d3-delaunay";
@@ -1188,7 +1189,7 @@ function infobox(titleIn: string | null) {
     date: new Intl.DateTimeFormat(lang().locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(electionDay(year)),
     seatsLine: pres ? tr("ib.ecLine", { n: fmt(run.totalSeats) }) : tr("ib.seatsLine", { n: fmt(run.totalSeats) }),
     neededLine: pres ? tr("ib.needEv", { m: fmt(run.majority) }) : tr("ib.needSeats", { m: fmt(run.majority) }),
-    turnout: pop ? pct((total / pop) * 100, 1) : "",
+    turnout: pop ? pct(Math.min(100, (total / (pop * ELIGIBLE)) * 100), 1) : "",
     cols: cols.map((c) => ({ pic: c.pic, party: c.party, color: c.color, legend: pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.short) : c.short })),
     rows, winner: winner ? (pres ? winner.nominee : winner.leader || winner.party) : "", winnerParty: winner?.party ?? "",
     beforeName, beforeParty, wikitext: L.join("\n"),

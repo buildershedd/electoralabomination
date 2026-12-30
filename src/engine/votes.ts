@@ -1,4 +1,4 @@
-import { affinityMatrix, appeal, applyBaseTurnout, groupShares, groupTurnoutTouched, reweightComp, stanceDistance, stancesOf } from "./issues.ts";
+import { affinityMatrix, appeal, applyBaseTurnout, applyGroupTurnout, groupShares, groupTurnoutTouched, stanceDistance, stancesOf } from "./issues.ts";
 import { CATEGORIES, ISSUES, NCAT, stanceFromAxes } from "../data/issues.ts";
 import { plainComposition, stateComposition } from "../data/demography.ts";
 import { barredIn } from "./ballot.ts";
@@ -701,9 +701,8 @@ export class VoteModel {
       return a0 - SQUEEZE * q0 * v0[j] + nudge * ((p.pull ?? 0) + (p.reach ?? 0) * near + (p.ageCost ?? 0) * grey);
     });
     // Advanced mode: each voter group's appeal for the active parties, from their issue stances and the weights.
-    // Group turnout reweights the makeup here; the historical fit above stays on the raw composition.
-    const rw = adv ? reweightComp(this.compOf(e, decade), s) : null;
-    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: rw!.comp, demo: rw!.factor, aff: affinityMatrix(active, nudge) } : null;
+    // (group turnout is applied to the finished shares, in shares())
+    const issue = adv ? { u: appeal(active, slate, ISSUES.map((iss) => issueWeightOf(s, iss)), true), scale: this.era(decade, slate).scale, comp: this.compOf(e, decade), slate, aff: affinityMatrix(active, nudge) } : null;
     // who the contenders are follows from the vote itself: start from the last result's and settle
     const said = new Set(s.majors);
     const fixed = active.map((p, j) => {
@@ -756,10 +755,18 @@ export class VoteModel {
     return applySwing(out, s.parties, tweaks, removed);
   }
 
-  /** Statewide vote shares in %, aligned with settings.parties. Party-base turnout is applied here, after swing, so area patterns are not counted twice. */
+  /** Statewide vote shares in %, aligned with settings.parties. Turnout is applied here, after swing, so area patterns are not counted twice. */
   shares(e: EntityDef, s: Settings): number[] {
-    const raw = this.evaluate(this.prepare(e, s));
-    return applyBaseTurnout(raw, s.parties, s).shares;
+    return this.withTurnout(this.prepare(e, s)).shares;
+  }
+
+  /** the shares once those who turn out have: voter groups first, then each party's own voters */
+  private withTurnout(prep: ReturnType<VoteModel["prepare"]>): { shares: number[]; factor: number } {
+    const { s, issue } = prep;
+    const raw = this.evaluate(prep);
+    const group = issue ? applyGroupTurnout(raw, issue.comp, s, issue.slate) : { shares: raw, factor: 1 };
+    const base = applyBaseTurnout(group.shares, s.parties, s);
+    return { shares: base.shares, factor: group.factor * base.factor };
   }
 
   /**
@@ -768,10 +775,7 @@ export class VoteModel {
    */
   ballotScale(e: EntityDef, s: Settings): number {
     if ((!s.advanced || (!groupTurnoutTouched(s) && !s.baseTurnout)) && !s.parties.some((p) => (p.zeal ?? 1) !== 1)) return 1;
-    const prep = this.prepare(e, s);
-    const demo = prep.issue?.demo ?? 1;
-    const pf = applyBaseTurnout(this.evaluate(prep), s.parties, s).factor;
-    const f = demo * pf;
+    const f = this.withTurnout(this.prepare(e, s)).factor;
     return Math.abs(f - 1) < 1e-9 ? 1 : f;
   }
 

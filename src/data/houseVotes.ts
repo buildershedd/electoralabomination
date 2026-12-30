@@ -137,3 +137,10 @@ export function houseVote(year: number, id: string): [number, number, number] | 
   if (!t) return null;
   return [(v[0] / t) * 100, (v[1] / t) * 100, (v[2] / t) * 100];
 }
+
+/** the ballots cast for the House in a state at a general election, or null where there's no record */
+export function houseBallots(year: number, id: string): number | null {
+  const v = year === 2026 ? HOUSE_2026[id] : RAW[year]?.[id];
+  const t = v ? v[0] + v[1] + v[2] : 0;
+  return t > 0 ? t : null;
+}

@@ -2,6 +2,7 @@
 // side by side with their pictures, electoral and popular votes, swing against the 2024 baseline, a
 // results map, and who held the office before and after. It can be copied as {{Infobox election}}
 // wikitext to paste into a wiki.
+import { ELIGIBLE } from "../engine/turnout.ts";
 import { previousHouse } from "../data/houseSeats.ts";
 import { openingOf } from "../state/slate.ts";
 import { INCUMBENT_BY_YEAR } from "../data/eras.ts";
@@ -341,7 +342,7 @@ function InfoboxDialog() {
       ];
 
   const pop = run.entities.reduce((a, e) => a + ((sim.defFor(e.id) ?? ENTITIES.find((d) => d.id === e.id))?.pop ?? 0), 0);
-  const turnout = pop ? ib.total / pop : 0;
+  const turnout = pop ? Math.min(1, ib.total / (pop * ELIGIBLE)) : 0;
   const legend = (c: Column) => (ib.pres ? (c.nominee.trim().split(/\s+/).pop() ?? c.party.short) : c.party.short);
 
   return (

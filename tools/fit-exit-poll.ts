@@ -36,6 +36,14 @@ for (let it = 0; it < 40; it++) {
     EXIT_CAL[cat as CategoryId] += 0.8 * (logit(h / (h + t)) - logit(got[cat]));
   }
 }
+// only the gaps inside a split mean anything (each place's own constant takes up the rest), so keep each split centred
+for (const d of DIMENSIONS) {
+  const cats = CATEGORIES.filter(([, dim]) => dim === d).map(([c]) => c as CategoryId);
+  const i = (c: CategoryId) => CATEGORIES.findIndex(([x]) => x === c);
+  const weight = (c: CategoryId) => states.reduce((a, x) => a + (x.comp ? x.comp[i(c)] * x.w : 0), 0);
+  const mean = cats.reduce((a, c) => a + EXIT_CAL[c] * weight(c), 0) / cats.reduce((a, c) => a + weight(c), 0);
+  for (const c of cats) EXIT_CAL[c] -= mean;
+}
 const got = national();
 let worst = 0;
 for (const [cat] of CATEGORIES) {

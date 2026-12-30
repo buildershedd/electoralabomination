@@ -92,6 +92,42 @@ export function reweightComp(comp: ArrayLike<number>, s: Pick<Settings, "groupTu
 }
 
 /**
+ * Group turnout. Voters a group adds (or loses) vote the way that group votes in this place (the exit
+ * poll's figures), so 50% more of a group that splits 86–12 moves the result by exactly that many
+ * such voters. `factor` is the ballots cast against the usual turnout. Splits of the electorate
+ * (age, race…) compound; the same change made to everyone in several splits counts once.
+ */
+export function applyGroupTurnout(shares: number[], comp: ArrayLike<number>, s: Pick<Settings, "parties" | "issueWeight" | "groupTurnout" | "advanced" | "region" | "expanded">, slate: string): { shares: number[]; factor: number } {
+  if (!groupTurnoutTouched(s)) return { shares, factor: 1 };
+  const total = shares.reduce((a, b) => a + b, 0);
+  if (total <= 1e-12) return { shares, factor: 1 };
+  const base = shares.map((v) => (v / total) * 100);
+  const poll = exitPoll(comp, base, { ...s, groupTurnout: undefined }, slate);
+  const out = base.slice();
+  let factor = 1;
+  const everyone = new Set<number>();
+  for (const dim of dimensionsOn(s)) {
+    const rows = poll[dim].map((r) => ({ r, m: groupTurnoutOf(s, r.cat) })).filter((x) => x.r.weight > 0);
+    if (!rows.length) continue;
+    const k = rows.reduce((a, x) => a + (x.m - 1) * x.r.weight, 0);
+    if (rows.every((x) => x.m === rows[0].m)) {
+      everyone.add(rows[0].m);
+      continue;
+    }
+    factor *= 1 + k;
+    for (let j = 0; j < out.length; j++) {
+      if (base[j] <= 0) continue;
+      const added = rows.reduce((a, x) => a + (x.m - 1) * x.r.weight * x.r.shares[j], 0);
+      out[j] *= Math.max(0, base[j] + added) / (base[j] * Math.max(1e-9, 1 + k));
+    }
+  }
+  for (const m of everyone) factor *= m;
+  const sum = out.reduce((a, b) => a + b, 0);
+  if (factor <= 1e-9 || sum <= 1e-12) return { shares: shares.map(() => 0), factor: 0 };
+  return { shares: out.map((v) => (v / sum) * total), factor };
+}
+
+/**
  * Apply each party's own turnout to shares that already include swing. The percents still add up
  * to the same total; the factor is how many ballots that is against the usual turnout. Every
  * party at the same multiplier leaves the shares untouched.

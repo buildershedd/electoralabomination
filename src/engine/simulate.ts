@@ -4,7 +4,7 @@ import { nationBorders } from "./govMap.ts";
 import { huntingtonHill } from "./apportion.ts";
 import { VoteModel, type ModelOptions } from "./votes.ts";
 import { districtResults, gerrymander, holdToSeats, naturalOffsets, spreadFor } from "./districts.ts";
-import { houseVote } from "../data/houseVotes.ts";
+import { houseBallots, houseVote } from "../data/houseVotes.ts";
 import { HOUSE_D_SEATS } from "../data/houseSeats.ts";
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
@@ -497,7 +497,7 @@ export class Simulator {
     if (countyMoved) this.plans.xland?.(e.id);
     // the same statewide vote, the same precincts and the same round: the same count
     const dkey = s.districtDiv?.[e.id] || s.districtPref?.[e.id] ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : "";
-    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.pull ?? 0, p.reach ?? 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${adj}|${dkey}${countyMoved && got.units.onMap ? "|map" : ""}`;
+    const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.pull ?? 0, p.reach ?? 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${s.year ?? ""}|${adj}|${dkey}${countyMoved && got.units.onMap ? "|map" : ""}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
     // a count follows its own year's counties: not before they're here (a count already made stays
@@ -611,7 +611,7 @@ export class Simulator {
     // this scenario's decade
     let base = 0;
     for (let k = 0; k < u.n; k++) base += wt[k];
-    const scale = base > 0 && e.pop > 0 ? (ballotsCast(e) * tf) / base : 1;
+    const scale = base > 0 && e.pop > 0 ? (this.ballots(e, s) * tf) / base : 1;
     const votes = new Float64Array(u.n * P);
     const sums = new Array<number>(P).fill(0);
     // each precinct's own turnout and swing this round: drawn once per place, kept until Resimulate
@@ -1342,8 +1342,9 @@ export class Simulator {
     return w;
   }
   /** Votes cast in a place: its own in the starting election, or its people at a usual turnout. */
-  private ballots(e: EntityDef): number {
-    if (!this.edited(e)) return ballotsCast(e);
+  private ballots(e: EntityDef, s: Settings): number {
+    // a midterm draws a smaller electorate than a presidential year: count the one that voted
+    if (!this.edited(e)) return (s.year !== undefined ? houseBallots(s.year, e.id) : null) ?? ballotsCast(e);
     let v = 0;
     let p = 0;
     for (const id of this.donorsOf(e.id)) {
@@ -2270,7 +2271,7 @@ export class Simulator {
     for (const e of entities) {
       const raw = this.modelShares(e, s);
       raws.set(e.id, raw);
-      const cast = this.ballots(e);
+      const cast = this.ballots(e, s);
       pop += cast;
       raw.forEach((v, j) => (nation[j] += v * cast));
     }
@@ -2392,7 +2393,7 @@ export class Simulator {
         xtra += xw.own;
         for (const n of xw.take.values()) xtra += n;
       }
-      const cast = this.ballots(e) * tf;
+      const cast = this.ballots(e, s) * tf;
       // (unless the joined land's own precincts were counted with it, as Cornwall's are in England)
       const whole = !!count && (!(xtra > 0) || Math.abs(count.counted.reduce((a, v) => a + v, 0) / Math.max(1, cast) - 1) < 0.02);
       if (count && whole) {

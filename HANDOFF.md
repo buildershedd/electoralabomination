@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: turnout (work branch only, not merged)
+
+- Group turnout: added or missing voters now vote as their group does (`applyGroupTurnout`, from the exit-poll table), not by issue positions averaged over five splits.
+- Exit-poll ages were 18–29 and 30–64 while the app's groups are 18–44 and 45–64. Corrected to 51–46 and 44–54; `EXIT_CAL` refitted.
+- 2006, 2010 and 2026 count the ballots cast for the House then, not a presidential electorate. Infobox turnout is a share of eligible residents (~72%), not of all residents.
+
 ## 2026-12-30 — Claude: pictures in the native apps, real House splits, intro (work branch only, not merged)
 
 - The intro film no longer replays: it is marked seen when it starts, and Electron keeps the same local port (a random one was a new origin, which also lost settings). Electron now opens `.elabs` files (double-click, argument, second launch).
