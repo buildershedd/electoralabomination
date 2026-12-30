@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: election night feed (work branch only)
+
+- A social feed of made-up accounts reacting live, beside the broadcast button. 83 lines in each of the 22 languages; the lesser-known languages' wording is unchecked.
+
 ## 2026-12-30 — Claude: daily challenge (work branch only)
 
 - Three puzzles a day from a button on the start screen. After any change to the vote model, rerun `tools/gen-daily.ts`.

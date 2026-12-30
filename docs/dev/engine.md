@@ -166,3 +166,10 @@ shift as map files load. "Spend points" has an exact par; "change the settings" 
 (rebuild with `node --experimental-strip-types tools/gen-daily.ts` after any change to the vote model; the tests fail if a
 listed goal stops being solvable); "guess the result" changes a past election and asks for its five closest states. A
 change to the model changes the puzzles, so players on different versions can get different ones.
+
+## The election night feed
+
+`src/ui/feed/`: a page apart from the broadcast, with its own clock. `script.ts` is a pure function of the night and the
+broadcast's running order (cards and moments from `nightScript.ts`), so it can't disagree with the count and scrubbing is
+exact. Posts carry a line's key (`fd.<key>` in every language), a contest and a party, never words. Accounts
+(`accounts.ts`) are invented; keep it that way: no real people, outlets or handles.

@@ -200,7 +200,7 @@ export function NightLayer() {
   return <NightView />;
 }
 
-function clockText(tm: number): string {
+export function clockText(tm: number): string {
   const h24 = (18 + Math.floor(tm / 60)) % 24;
   const m = Math.floor(tm % 60);
   if (isLatin()) return `${fmt(((h24 + 11) % 12) + 1)}:${romanNumerals() ? romanInt(m) : String(m).padStart(2, "0")} ${h24 >= 12 ? "P.M." : "A.M."}`;

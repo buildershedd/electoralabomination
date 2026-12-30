@@ -1,4 +1,5 @@
 import { toPageTop } from "./pageScroll.ts";
+import { FeedButton, FeedLayer } from "./feed/Feed.tsx";
 import { ExitPoll } from "./Issues.tsx";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { constituencies, history, geo, provider, refresh, useGeo, wantFirst, TOTAL_STATES } from "../state/geostore.ts";
@@ -254,7 +255,8 @@ function MainPage() {
   const pres = settings.chamber === "president";
   const extrasJsx = !ribbon && (
     <div className="extras-row">
-      {pres && <NightButton />}
+      {pres && !settings.primary && <NightButton />}
+      {pres && !settings.primary && <FeedButton />}
       {pres && <LiveButton />}
       {!hidden && !info.live && <SimulateButtons />}
       {pres && !settings.primary && <MysteryToggle />}
@@ -374,6 +376,7 @@ function MainPage() {
         </RunCtx.Provider>
         <InfoboxLayer />
         <SimulateLayer />
+        <FeedLayer />
         <BordersLayer />
         <WizardHost />
         <WindowChrome />
@@ -390,6 +393,7 @@ function MainPage() {
         </RunCtx.Provider>
         <InfoboxLayer />
         <SimulateLayer />
+        <FeedLayer />
         <BordersLayer />
         <WizardHost />
         <WindowChrome />
@@ -415,6 +419,7 @@ function MainPage() {
         </RunCtx.Provider>
         <InfoboxLayer />
         <SimulateLayer />
+        <FeedLayer />
         <BordersLayer />
         <WindowChrome />
       </RunCtx.Provider>
@@ -507,6 +512,7 @@ function MainPage() {
       </RunCtx.Provider>
       <InfoboxLayer />
       <SimulateLayer />
+        <FeedLayer />
       <BordersLayer />
       {/* last, so its buttons' no-drag area is laid over any title bar the page paints (Electron takes
           drag areas in page order: a later drag area would swallow the buttons' clicks) */}

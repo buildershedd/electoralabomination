@@ -1,6 +1,7 @@
 // Aero's Windows 7 ribbon parts: the File tab and its menu, the Quick Access Toolbar in
 // the title bar, the caption buttons and the View tab. The icons are pictures from public/icons/aero.css
 // (whose they are: tools/icons/aero/SOURCES.md).
+import { openFeed } from "./feed/open.ts";
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { resimulate, undo, useApp } from "../state/store.ts";
@@ -252,6 +253,10 @@ export function RibbonNight() {
         <button type="button" className="rib-large" title={t("live.openNote")} aria-pressed={on} onClick={() => toggleLive(on)}>
           {RIB_ICON.clock(32)}
           <span>{t(on ? "live.leave" : "live.open")}</span>
+        </button>
+        <button type="button" className="rib-large" onClick={openFeed}>
+          {RIB_ICON.clock(32)}
+          <span>{t("feed.title")}</span>
         </button>
         <MysteryToggle />
       </Group>
