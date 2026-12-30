@@ -10,6 +10,7 @@ import { sanitizeTickets } from "../engine/tickets.ts";
 import { templateNameIsStock } from "../data/partyNames.ts";
 import { eraParties, PRES_TEMPLATES } from "../data/eras.ts";
 import { DECADE_IDS, type DecadeId } from "../data/decades.ts";
+import { primarySettings } from "../engine/primary.ts";
 
 const B32 = "abcdefghijklmnopqrstuvwxyz234567";
 
@@ -54,6 +55,7 @@ const KEY: Record<string, string> = {
   baseTurnout: "u",
   groupTurnout: "o",
   chamber: "c",
+  primary: "pm",
   houseSize: "z",
   system: "y",
   ballot: "bl",
@@ -100,7 +102,8 @@ const flip = (m: Record<string, string>) => Object.fromEntries(Object.entries(m)
 const cloneParty = (p: PartyDef): PartyDef => ({ ...p, pos: [...p.pos] as Vec3, imp: [...p.imp] as Vec3 });
 
 /** The slate a template produces: the era's American parties, plus that country's, unchanged. */
-export function slateFor(template?: string, decade?: string, year?: number): PartyDef[] {
+export function slateFor(template?: string, decade?: string, year?: number, primary?: string): PartyDef[] {
+  if (primary) return (primarySettings(primary)?.parties ?? []).map(cloneParty);
   const d = DECADE_IDS.includes(decade as DecadeId) ? (decade as DecadeId) : "2020";
   const us = (template && template !== "us") || (d === "2020" && (year === undefined || year === 2024)) ? DEFAULT_SETTINGS.parties.map(cloneParty) : eraParties(d, year);
   const tpl = template ? TEMPLATES.find((t) => t.id === template) : undefined;
@@ -199,7 +202,7 @@ const bit = (v: boolean) => (v ? 1 : 0);
 /** The compact object a share link encodes. Empty when nothing differs from the defaults. */
 export function packSettings(s: Settings): Record<string, unknown> {
   const template = s.template;
-  const base = slateFor(template, s.decade, s.year);
+  const base = slateFor(template, s.decade, s.year, s.primary?.field);
   const tpl = template ? TEMPLATES.find((t) => t.id === template) : undefined;
   const usIds = DEFAULT_SETTINGS.parties.map((p) => p.id);
   const out: Record<string, unknown> = {};
@@ -210,6 +213,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
 
   if (s.decade && s.decade !== "2020") put("decade", s.decade);
   if (s.year) put("year", s.year);
+  if (s.primary) put("primary", s.primary.rules === "real" ? s.primary.field : `${s.primary.field}:${s.primary.rules}`);
   if (s.advanced) put("advanced", 1);
   if (s.issueWeight && Object.keys(s.issueWeight).length) put("issueWeight", s.issueWeight);
   if (s.baseTurnout && Object.keys(s.baseTurnout).length) put("baseTurnout", s.baseTurnout);
@@ -272,7 +276,7 @@ export function packSettings(s: Settings): Record<string, unknown> {
   // what's numbered by precinct says which numbering it uses, so an old link can be told apart
   if (s.mapVersion && (s.precinctDiv || s.precinctPref || s.countyDiv?.KR || s.countyPref?.KR || s.borders?.xmoves || s.borders?.plans)) put("mapVersion", s.mapVersion);
   if (hasBorders(s.borders)) put("borders", s.borders.plans ? { ...s.borders, plans: Object.fromEntries(Object.entries(s.borders.plans).map(([id, p]) => [id, { n: p.n, d: rle(p.d) }])) } : s.borders);
-  if (s.tickets && Object.keys(s.tickets).length) put("tickets", packTickets(s.tickets, presetTickets(s.year)));
+  if (s.tickets && Object.keys(s.tickets).length) put("tickets", packTickets(s.tickets, (s.primary && primarySettings(s.primary.field)?.tickets) || presetTickets(s.year)));
   if (s.leaders && Object.keys(s.leaders).length) put("leaders", packTickets(s.leaders, templateLeaders(template ?? "") ?? {}));
   // the mood and the party in power, where they aren't the preset's
   const was = CLIMATE[String(s.year ?? template)] ?? {};
@@ -363,7 +367,11 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
   if (o.splitMeNe === 0 || o.splitMeNe === 1) o.splitMeNe = o.splitMeNe === 1;
 
   const template = typeof o.template === "string" ? o.template : undefined;
-  const base = slateFor(template, typeof o.decade === "string" ? o.decade : undefined, typeof o.year === "number" ? o.year : undefined);
+  if (typeof o.primary === "string") {
+    const [field, rules] = o.primary.split(":");
+    o.primary = { field, rules: rules ?? "real" };
+  }
+  const base = slateFor(template, typeof o.decade === "string" ? o.decade : undefined, typeof o.year === "number" ? o.year : undefined, (o.primary as Settings["primary"])?.field);
   if (Array.isArray(o.parties)) {
     o.parties = (o.parties as unknown[]).map((row) => (Array.isArray(row) ? unpackParty(row) : row));
   } else if (o.parties && typeof o.parties === "object") {
@@ -380,7 +388,13 @@ export function unpackSettings(raw: unknown): Partial<Settings> {
     if (!("removed" in o)) o.removed = DEFAULT_SETTINGS.parties.map((p) => p.id);
     if (!("heirs" in o) && tpl) o.heirs = { ...tpl.heirs };
   }
-  if ("tickets" in o) o.tickets = expandTickets(o.tickets, presetTickets(typeof o.year === "number" ? o.year : undefined));
+  const primary = o.primary as Settings["primary"];
+  if (primary) {
+    // (a primary's defaults aren't a general election's)
+    const open = primarySettings(primary.field);
+    if (open) for (const k of ["chamber", "system", "splitMeNe", "removed", "majors"] as const) if (!(k in o)) o[k] = open[k];
+    o.tickets = "tickets" in o ? expandTickets(o.tickets, open?.tickets ?? {}) : (open?.tickets ?? {});
+  } else if ("tickets" in o) o.tickets = expandTickets(o.tickets, presetTickets(typeof o.year === "number" ? o.year : undefined));
   if ("leaders" in o) o.leaders = expandTickets(o.leaders, templateLeaders(template ?? "") ?? {});
   if (Array.isArray(o.mood)) {
     const [m, inc, run] = o.mood as unknown[];

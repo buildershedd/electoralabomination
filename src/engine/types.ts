@@ -109,6 +109,8 @@ export interface Settings {
   /** the presidential election the starting point is built from, when not the decade's own (a past election template) */
   year?: number;
   chamber: Chamber;
+  /** a presidential primary (engine/primary.ts): the parties are its candidates, the seats its delegates */
+  primary?: { field: string; rules: "real" | "pr" | "wta" | "district" };
   /** Advanced mode: votes weigh issues by voter group (race, age, gender, education, religion) */
   advanced?: boolean;
   /** Advanced mode: how much each issue matters against its era's weight (1 = as it was) */

@@ -1,6 +1,7 @@
 import { BALLOT_RULES, STV_SEATS, type BallotRule } from "../engine/ballots.ts";
 import { climateOf, startsFrom } from "./slate.ts";
 import { mergeParts, stable, type Part } from "./parts.ts";
+import { primarySettings } from "../engine/primary.ts";
 import { useSyncExternalStore } from "react";
 import { LEGACY_PLACES, regionOf, setCustomPlaces } from "../data/regions.ts";
 import { MAP_VERSION, migrateMap } from "../engine/legacyMap.ts";
@@ -66,6 +67,11 @@ export function update(patch: Partial<Settings> | ((s: Settings) => Partial<Sett
   lastPush = now;
   lastKeys = keys;
   const settings = { ...state.settings, ...p };
+  // choosing another election, chamber or map leaves a primary, and its candidates with it
+  if (state.settings.primary && !("primary" in p) && ("year" in p || "template" in p || (["chamber", "region", "decade"] as const).some((k) => k in p && p[k] !== state.settings[k]))) {
+    delete settings.primary;
+    if (!("parties" in p)) Object.assign(settings, { parties: DEFAULT_SETTINGS.parties, removed: [], majors: ["D", "R"], tickets: {}, tweaks: {}, system: "system" in p ? settings.system : DEFAULT_SETTINGS.system, splitMeNe: DEFAULT_SETTINGS.splitMeNe });
+  }
   // where the votes start follows from the scenario: it isn't a choice of its own
   settings.baseline = startsFrom(settings);
   // a preset comes with its mood, and leaves with it
@@ -208,6 +214,18 @@ export function sanitize(raw: unknown): Settings | null {
     merged.heirs = Object.keys(h).length ? h : undefined;
   } else merged.heirs = undefined;
   if (typeof merged.template !== "string" || !merged.template) merged.template = undefined;
+  if (merged.primary) {
+    const p = merged.primary;
+    const known = !!p && typeof p.field === "string" && !!primarySettings(p.field);
+    merged.primary = known ? { field: p.field, rules: ["pr", "wta", "district"].includes(p.rules) ? p.rules : "real" } : undefined;
+  }
+  if (!merged.primary) delete merged.primary;
+  else {
+    merged.chamber = "president";
+    merged.region = "usa";
+    merged.expanded = false;
+    merged.year = undefined;
+  }
   merged.tweaks = Object.fromEntries(Object.entries(merged.tweaks && typeof merged.tweaks === "object" ? merged.tweaks : {}).filter(([id, v]) => ids.has(id) && typeof v === "number" && Number.isFinite(v)).map(([id, v]) => [id, Math.max(-50, Math.min(50, v as number))]));
   {
     const places = (list: unknown) => (Array.isArray(list) ? [...new Set(list.filter((x): x is string => typeof x === "string" && PLACE_IDS.has(x)))] : []);

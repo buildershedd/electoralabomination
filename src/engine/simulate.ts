@@ -5,6 +5,7 @@ import { huntingtonHill } from "./apportion.ts";
 import { VoteModel, type ModelOptions } from "./votes.ts";
 import { districtResults, gerrymander, holdToSeats, naturalOffsets, spreadFor } from "./districts.ts";
 import { houseBallots, houseVote } from "../data/houseVotes.ts";
+import { runPrimary } from "./primary.ts";
 import { HOUSE_D_SEATS } from "../data/houseSeats.ts";
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
@@ -481,6 +482,7 @@ export class Simulator {
    * statewide figure but not exactly on it. Null when the place's precincts aren't loaded yet.
    */
   private countPlace(e: EntityDef, s: Settings, modelShares: number[], tf = 1): { shares: number[]; counted: number[] } | null {
+    if (s.primary) return null;
     if (this.edited(e)) return this.countEdited(e, s);
     if (!this.geo || !this.plans || (e.kind !== "state" && e.kind !== "expanded")) return null;
     if (e.kind === "state" && !(e.fips && this.geo.byState.has(e.fips))) return null;
@@ -2327,6 +2329,7 @@ export class Simulator {
 
   private runNow(s: Settings, doCount: boolean): RunResult {
     this.use(s);
+    if (s.primary) return runPrimary(s, this.inPlay(s));
     const P = s.parties.length;
     const entities = this.inPlay(s);
     const house = this.apportion(s);

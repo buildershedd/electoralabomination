@@ -8,7 +8,7 @@ export type Part = (typeof PARTS)[number];
 /** (the compiler wants every setting here, so a new one can't be left behind) */
 export const PART_OF: Record<Exclude<keyof Settings, "homeSwing">, Exclude<Part, "pictures" | "night">> = {
   region: "map", expanded: "map", customPlaces: "map", gov: "map", borders: "map",
-  decade: "election", year: "election", baseline: "election", template: "election",
+  decade: "election", year: "election", primary: "election", baseline: "election", template: "election",
   chamber: "rules", system: "rules", ballot: "rules", stvSeats: "rules", prFormula: "rules", threshold: "rules", majorEffect: "rules", splitMeNe: "rules", houseSize: "rules",
   parties: "parties", removed: "parties", majors: "parties", heirs: "parties", tweaks: "parties", ballotOff: "parties",
   tickets: "candidates", leaders: "candidates",
