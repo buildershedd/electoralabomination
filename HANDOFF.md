@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-30 — Claude: unslop pass on Election Night (work branch only)
+
+- Night only (`themes-night.css`, last block): daily and feed pages get the studio backdrop, even button heights beside the map, the phone settings sheet uses its full width, ticked boxes in violet. One all-theme bug fixed: daily-challenge list overlapping on phones.
+- Known, not fixed (all themes): the infobox is clipped on a phone's right edge.
+
 ## 2026-12-30 — Claude: the new features natively (work branch only)
 
 - Linux and Windows: primaries, the daily challenge and the feed, as pages from `mac/core/pages.ts`. Android and Mac get the primary controls in their settings lists but **have no daily challenge or feed screen**, and their windows still open a file whole. Linux was checked on screen; Windows and Android only built; Mac not compiled.

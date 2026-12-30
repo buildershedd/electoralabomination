@@ -1357,6 +1357,11 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .daily ul { list-style: none; padding: 0; margin: 0 0 12px; }
 .daily-states li, .daily-guess li { display: grid; align-items: center; gap: 8px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .daily-states li { grid-template-columns: minmax(0, 1fr) auto 56px auto; font-variant-numeric: tabular-nums; }
+/* a phone has no room for the four side by side: the name takes a line of its own */
+@media (max-width: 480px) {
+  .daily-states li { grid-template-columns: minmax(0, 1fr) 56px auto; padding: 6px 0; gap: 2px 8px; }
+  .daily-states li > :first-child { grid-column: 1 / -1; }
+}
 .daily-states li.won > :first-child { font-weight: 800; }
 .daily-behind { text-align: end; color: var(--ink-2); }
 .daily-step { display: flex; }

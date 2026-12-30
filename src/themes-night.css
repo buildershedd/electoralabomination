@@ -267,3 +267,17 @@
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default):active:not(:disabled) { transform: scale(0.98); }
 :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default):focus-visible { clip-path: none; outline: 3px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="night"][data-theme][data-theme][data-theme][data-theme] body :is(.ib-btn, .btn, .chip, .seg button, .hemi-tools button, .ballot-foot button, .ed-actions button, .step, .more, .close, .page-back, .add-party, .live-btn, .view-btns button, .rib-large, .co-chip, .zoom-btns button, .mm-import, .neo .neo-chips button, .ballot-tabs button, .pf-nav button, .omenu-btn, .cmd-keys button, .cr-stop, .neo .neo-races button, .night-btn, .btn.primary, .ballot-foot .primary, .wiz-btn.default) { transition: none; } }
+
+/* ── the unslop pass ── */
+/* the daily challenge and the feed are pages of the same channel: the studio's beams behind them too, not a flat panel */
+:root[data-theme="night"] :is(.daily, .feed) { background: linear-gradient(100deg, transparent 2%, rgba(47, 70, 255, 0.3) 18%, rgba(47, 70, 255, 0.05) 19%, transparent 34%), linear-gradient(80deg, transparent 66%, rgba(208, 32, 126, 0.2) 67%, transparent 78%, rgba(225, 6, 0, 0.05) 88%, rgba(225, 6, 0, 0.26) 89%, transparent), #170033; }
+/* the buttons beside the map: one height, so their rows line up */
+:root[data-theme="night"] .neo-do .extras-row :is(.ib-btn, .mystery-toggle) { box-sizing: border-box; min-height: 44px; height: 100%; margin: 0; }
+:root[data-theme="night"] .neo-do .extras-row > :not(.night-entry) { align-self: stretch; }
+:root[data-theme="night"] .neo-do .extras-row :is(.live-entry, .sim-btns, .live-entry .ib-btn, .sim-btns .ib-btn) { width: 100%; }
+/* a phone's settings sheet: Close takes its own line, the settings get the width */
+@media (max-width: 700px) { :root[data-theme="night"] .neo-pop .neo-shut ~ * { clear: both; } }
+/* the gallery's button says which election in full */
+:root[data-theme="night"] .neo-pop .eg-btn b { white-space: normal; overflow: visible; text-overflow: clip; text-align: start; }
+/* ticked boxes are ticked in the theme's violet, not a white block that reads as half-set */
+:root[data-theme="night"] :is(.open-parts, .ib-panel) input[type="checkbox"] { accent-color: #7a3df2; color-scheme: dark; }
