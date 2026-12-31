@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: native apps read the 2020 precincts
+
+- The native apps shipped `public/pre/` but never read it (and Android didn't ship it); both fixed. `docs/dev/data.md` says which years' precincts are real.
+- Harvard Dataverse still answers 429, so 2016 and earlier stay fitted. Not built on Mac, Windows or Android. Not merged, not released.
+
 ## 2026-12-31 — Claude: every House district goes to the party that won it
 
 - The elections the app starts from now use their own year's lines (2026 included) and each district's real

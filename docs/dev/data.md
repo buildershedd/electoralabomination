@@ -25,7 +25,16 @@
 | `fonts/` | Bundled fonts (W95FA, BigBlueTerminal, EA Pixel Sans) with their licences |
 | `tty/` | Data for the TTY program |
 
-The big folders (`mb/`, `g/`, `p/`, `xd/`, `h/`) are also published to GitHub Pages
+How real a precinct is depends on the year. Counties, states and (for the House) districts add up to
+the official results in every template; inside them:
+
+| Election | Precincts |
+|---|---|
+| 2024 | the real precinct vote |
+| 2020 | the real vote, moved onto 2024's precincts; fitted from the county in AL, AK, LA, VA and parts of ID, IN, KY, MI, MO |
+| every other year, and the House and Senate races | fitted so their county and district totals are right |
+
+The big folders (`mb/`, `g/`, `p/`, `xd/`, `h/`, `pre/`) are also published to GitHub Pages
 (`buildershedd/electoralabomination-data`, under `v2/`), which the deployed site reads first. After
 changing them, run `node tools/publish-data.mjs`; bump `v2` (and `.env.production`) when a format
 changes.
