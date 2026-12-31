@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
-import { HOUSE_RACES } from "../src/data/congress.ts";
+import { HOUSE_RACES, SENATE_RACES } from "../src/data/congress.ts";
 import { HOUSE_D_SEATS } from "../src/data/houseSeats.ts";
 import { templateSettings } from "../src/data/eras.ts";
 import { Simulator } from "../src/engine/simulate.ts";
@@ -56,4 +56,16 @@ test("a swing still moves districts", () => {
   const ebb = sim.run(house(2026, { incumbent: "D", mood: -100 })).totals[iD];
   assert.notEqual(wave, ebb);
   assert.ok(Math.abs(wave - base) + Math.abs(ebb - base) > 10, `${ebb} ${base} ${wave}`);
+});
+
+test("the Senate shows only that year's races, each to the party that won it", () => {
+  for (const year of Object.keys(SENATE_RACES).map(Number)) {
+    const run = sim.run(withTickets({ ...DEFAULT_SETTINGS, ...templateSettings(year), chamber: "senate", system: "wta" } as Settings));
+    const code = (j: number) => (run.parties[j]?.id === "D" || run.parties[j]?.id === "R" ? run.parties[j].id : "O");
+    for (const e of run.entities) {
+      const want = (SENATE_RACES[year][e.id] ?? []).map(([, r]) => r[0]).sort();
+      const got = e.seats.flatMap((v, j) => Array.from({ length: v }, () => code(j))).sort();
+      assert.deepEqual(got, want, `${year} ${e.id}`);
+    }
+  }
 });

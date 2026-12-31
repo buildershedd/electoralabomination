@@ -112,6 +112,14 @@ for y in YEARS:
                 continue
             special = bool(m[2]) and re.search(r"Class|special", r[0], re.I) is not None
             ss.setdefault(AB[m[1]], []).append([r[0], row_of(got, winner), " ".join(r[1:col])])
+    # an appointee's seat can be listed twice, for the rest of the old term and for the new one: one race
+    for st, rows in ss.items():
+        sitting = {}
+        for r in rows:
+            who = re.split(r" (?:Democratic|Republican|Independent)", r[2])[0]
+            if who not in sitting or "(Class" in sitting[who][0]:
+                sitting[who] = r
+        ss[st] = list(sitting.values())
     senate[y] = ss
     print(y, "house", sum(len(v) for v in hs.values()), "seats in", len({k.split('-')[0] for k in hs}), "states; senate", sum(len(v) for v in ss.values()), "rows in", len(ss), file=sys.stderr)
 

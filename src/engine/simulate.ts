@@ -18,7 +18,7 @@ import { buildPlan, finishSteps, planSteps, unitDistricts, type Plan } from "./r
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, expandedOwner, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
 import { pastUnits, type DistrictLean } from "./pastUnits.ts";
-import { asRaced, delegations, partyOf, racedHouse } from "./raced.ts";
+import { asRaced, delegations, moved, partyOf, racedHouse, racedSenate } from "./raced.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, electorSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -2375,7 +2375,8 @@ export class Simulator {
     // Two electors beyond each place's House seats, an extra state the same as one of the fifty.
     // They share the House; each one still adds its two. DC's three are its own.
     const evBonus = (e: EntityDef) => (e.kind === "district" ? 0 : 2);
-    const sizeOf = (e: EntityDef) => (s.chamber === "senate" ? 2 : e.kind === "district" ? 3 : (house[e.id] ?? 0) + (s.chamber === "president" ? evBonus(e) : 0));
+    const senate = racedSenate(s);
+    const sizeOf = (e: EntityDef) => (s.chamber === "senate" ? (senate ? (senate[e.id]?.length ?? 0) : 2) : e.kind === "district" ? 3 : (house[e.id] ?? 0) + (s.chamber === "president" ? evBonus(e) : 0));
     const districtTotal = entities.reduce((a, e) => a + sizeOf(e), 0);
     const keep = districtTotal <= KEEP_SHARES_LIMIT;
 
@@ -2511,7 +2512,16 @@ export class Simulator {
         districts = seatAreas(r.list, areas).map((d) => (keep ? d : { ...d, shares: [] }));
       };
 
-      if (s.chamber === "senate") {
+      // an election the app starts from: only the seats that were up, each as its race went
+      let shown = shares;
+      if (senate && s.chamber === "senate") {
+        for (const [k, [, race]] of (senate[e.id] ?? []).entries()) {
+          const got = moved(race, s.year!, e.id, s, shares);
+          const w = got ? got.winner : pluralityIndex(shares, seed);
+          if (w >= 0) seats[w]++;
+          if (got && k === 0) shown = got.shares;
+        }
+      } else if (s.chamber === "senate") {
         const n = 2;
         if (s.system === "pr") seats = proportional(lists(shares), n, s.prFormula, bar);
         else if (s.system === "stv") seats = countStv(shares, n, views!).seats;
@@ -2573,7 +2583,7 @@ export class Simulator {
         name: e.name,
         seats,
         total: seats.reduce((a, b) => a + b, 0),
-        shares,
+        shares: shown,
         cast,
         districts,
         listSeats,

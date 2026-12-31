@@ -3,7 +3,7 @@
  * it was fought on, how many seats each state had, and each district's own result. A district
  * then moves from that result by as much as the settings move its state.
  */
-import { HOUSE_RACES, type Race } from "../data/congress.ts";
+import { HOUSE_RACES, SENATE_RACES, type Race } from "../data/congress.ts";
 import { houseVote } from "../data/houseVotes.ts";
 import { US_RESULTS } from "../data/usResults.ts";
 import { DECADES, decadeOf } from "../data/decades.ts";
@@ -67,52 +67,67 @@ export function partyOf(code: string, s: Settings, shares: ArrayLike<number>): n
   return best;
 }
 
+/** The Senate races of an election the app starts from (on its own parties' map), else null. */
+export function racedSenate(s: Settings): Record<string, [string, Race][]> | null {
+  const year = s.year;
+  if (year === undefined || s.chamber !== "senate" || s.expanded || decadeOf(s.decade).id !== DECADE_OF_YEAR[year]) return null;
+  // one seat, one winner: under list or ranked-seat voting the races are counted as settings ask
+  return s.system === "wta" || s.system === "fptp" ? SENATE_RACES[year] ?? null : null;
+}
+
 /**
- * The districts of one state with their real results, each moved by the state's swing
- * (`shares` now, against the vote the template starts from). Districts with no figures
- * (unopposed) go to their winner outright.
+ * A real race as the settings have it: its winner and each party's share (%), moved by the
+ * state's swing from the vote the template starts from. No figures (unopposed): the winner's
+ * outright. Null where the race can't be told on these parties.
  */
-export function asRaced(year: number, id: string, s: Settings, list: DistrictResult[], shares: number[], keep: boolean): DistrictResult[] {
-  const general = s.year !== undefined ? houseVote(year, id) : undefined;
+export function moved(race: Race, year: number, id: string, s: Settings, shares: number[]): { winner: number; shares: number[] } | null {
+  const general = houseVote(year, id);
+  const all = general ? general[0] + general[1] + general[2] : 0;
   const pres = US_RESULTS[String(year)]?.[id];
-  const base: [number, number] | null = general ? [(100 * general[0]) / (general[0] + general[1] + general[2]), (100 * general[1]) / (general[0] + general[1] + general[2])] : pres ? [pres.D ?? 0, pres.R ?? 0] : null;
+  const base: [number, number] | null = all ? [(100 * general![0]) / all, (100 * general![1]) / all] : pres ? [pres.D ?? 0, pres.R ?? 0] : null;
   const iD = s.parties.findIndex((p) => p.id === "D");
   const iR = s.parties.findIndex((p) => p.id === "R");
-  if (!base || iD < 0 || iR < 0 || s.removed.includes("D") || s.removed.includes("R")) return list;
+  if (!base || iD < 0 || iR < 0 || s.removed.includes("D") || s.removed.includes("R")) return null;
+  const winner = partyOf(race[0], s, shares);
+  if (winner < 0) return null;
   const swingD = shares[iD] - base[0];
   const swingR = shares[iR] - base[1];
-  const moved = Math.max(Math.abs(swingD), Math.abs(swingR)) > 0.05;
+  const changed = Math.max(Math.abs(swingD), Math.abs(swingR)) > 0.05;
+  const sh = new Array<number>(s.parties.length).fill(0);
+  if (race.length === 1 || race[1] + race[2] + race[3] <= 0) sh[winner] = 100;
+  else {
+    sh[iD] = race[1];
+    sh[iR] = race[2];
+    // everyone else: the winner where they were neither, or else by their strength in the state
+    const other = partyOf("O", s, shares);
+    let rest = 0;
+    for (let j = 0; j < sh.length; j++) if (j !== iD && j !== iR && !s.removed.includes(s.parties[j].id)) rest += shares[j];
+    if (race[0] === "O") sh[winner] += race[3];
+    else if (rest > 0) for (let j = 0; j < sh.length; j++) { if (j !== iD && j !== iR && !s.removed.includes(s.parties[j].id)) sh[j] += (race[3] * shares[j]) / rest; }
+    else if (other >= 0) sh[other] += race[3];
+  }
+  if (changed) {
+    sh[iD] = Math.max(0, sh[iD] + swingD);
+    sh[iR] = Math.max(0, sh[iR] + swingR);
+  }
+  const tot = sh.reduce((a, v) => a + v, 0);
+  if (tot <= 0) return null;
+  for (let j = 0; j < sh.length; j++) sh[j] = (100 * sh[j]) / tot;
+  let top = 0;
+  for (let j = 1; j < sh.length; j++) if (sh[j] > sh[top]) top = j;
+  return { winner: changed ? top : winner, shares: sh };
+}
+
+/** The districts of one state with their real results, each moved by the state's swing. */
+export function asRaced(year: number, id: string, s: Settings, list: DistrictResult[], shares: number[], keep: boolean): DistrictResult[] {
   return list.map((d, k) => {
     const race = raceOf(year, id, k, list.length);
-    if (!race) return d;
-    const winner = partyOf(race[0], s, shares);
-    if (winner < 0) return d;
-    const sh = new Array<number>(s.parties.length).fill(0);
-    if (race.length === 1 || race[1] + race[2] + race[3] <= 0) sh[winner] = 100;
-    else {
-      sh[iD] = race[1];
-      sh[iR] = race[2];
-      // everyone else: the winner where they were neither, or else by their strength in the state
-      const other = partyOf("O", s, shares);
-      let rest = 0;
-      for (let j = 0; j < sh.length; j++) if (j !== iD && j !== iR && !s.removed.includes(s.parties[j].id)) rest += shares[j];
-      if (race[0] === "O") sh[winner] += race[3];
-      else if (rest > 0) for (let j = 0; j < sh.length; j++) { if (j !== iD && j !== iR && !s.removed.includes(s.parties[j].id)) sh[j] += (race[3] * shares[j]) / rest; }
-      else if (other >= 0) sh[other] += race[3];
-    }
-    if (moved) {
-      sh[iD] = Math.max(0, sh[iD] + swingD);
-      sh[iR] = Math.max(0, sh[iR] + swingR);
-    }
-    const tot = sh.reduce((a, v) => a + v, 0);
-    if (tot <= 0) return d;
-    for (let j = 0; j < sh.length; j++) sh[j] = (100 * sh[j]) / tot;
-    let top = 0;
-    for (let j = 1; j < sh.length; j++) if (sh[j] > sh[top]) top = j;
-    const won = moved ? top : winner;
+    const got = race && moved(race, year, id, s, shares);
+    if (!got) return d;
+    const sh = got.shares;
     let second = 0;
-    for (let j = 0; j < sh.length; j++) if (j !== won && sh[j] > second) second = sh[j];
+    for (let j = 0; j < sh.length; j++) if (j !== got.winner && sh[j] > second) second = sh[j];
     const cast = d.votes ? Array.from(d.votes).reduce((a, v) => a + v, 0) : 0;
-    return { ...d, winner: won, margin: Math.max(0, sh[won] - second) / 100, shares: keep ? sh.map((v) => v / 100) : [], ...(d.votes ? { votes: sh.map((v) => Math.round((v * cast) / 100)) } : {}) };
+    return { ...d, winner: got.winner, margin: Math.max(0, sh[got.winner] - second) / 100, shares: keep ? sh.map((v) => v / 100) : [], ...(d.votes ? { votes: sh.map((v) => Math.round((v * cast) / 100)) } : {}) };
   });
 }
