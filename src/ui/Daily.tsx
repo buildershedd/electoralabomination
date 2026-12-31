@@ -9,6 +9,7 @@ import { useTheme } from "../state/prefs.ts";
 import { placeName, shownName, t, type Key } from "../i18n/core.ts";
 import { MiniMap } from "./MiniMap.tsx";
 import { sim } from "./context.ts";
+import { useInertBehind } from "./inertBehind.ts";
 import { cssColor, fmt, num, signed } from "./util.ts";
 
 export function DailyLayer() {
@@ -23,6 +24,8 @@ function Daily() {
   const day = useDay(today);
   const [copied, setCopied] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  useInertBehind(page);
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null;
     back.current?.focus();
@@ -41,7 +44,7 @@ function Daily() {
   const copy = () => void navigator.clipboard?.writeText(`elabs ${today}\n${lines.join("\n")}`).then(() => setCopied(true), () => {});
   const run = streak(today);
   return (
-    <div className="daily" role="dialog" aria-modal="true" aria-labelledby="daily-title">
+    <div ref={page} className="daily" role="dialog" aria-modal="true" aria-labelledby="daily-title">
       <div className="daily-in">
         <header className="daily-head">
           <button ref={back} type="button" className="btn" onClick={closeDaily}>{t("menu.back")}</button>

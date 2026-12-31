@@ -3,6 +3,18 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: Weekly Elections, part 1 (voting and polls)
+
+- New online mode on the site: `src/engine/weekly.ts` (calendar, places, polls), `src/lib/weekly.server.ts` and
+  `src/routes/api.weekly.$.ts` (votes; needs Neon and `WEEKLY_SECRET`, `WEEKLY_ADMIN` on Vercel Production),
+  `migrations/0002_weekly.sql`, `src/ui/weekly/`. First general: Fri 1 Jan to Sat 2 Jan 6 PM US Central.
+  `?weekly=admin` removes candidates. `npm run dev` with `WEEKLY_NOW=<ISO time>` tries the other days.
+- Nothing public may carry a count: `test-ea/weekly.test.ts` checks it; keep it that way.
+- Fixed on the way: Metro, Fluent, Breeze, Material-style and Aero menus had no Daily challenge button, and the
+  desktop and Android builds never drew its page.
+- Still to do: the live count and broadcast (before Sat 6 PM), registration and primaries (before Sun 1 AM), then
+  420 with every app.
+
 ## 2026-12-31 — Claude: Mac layouts, and every place zooms
 
 - Native Mac: a Layout picker in Settings (`Layouts.swift`, arranged as the Linux app's), and places outside the
