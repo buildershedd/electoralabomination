@@ -54,7 +54,7 @@ const res = await build({
 copyFileSync(join(PUB, "geo.json"), join(DIST, "geo.json"));
 for (const f of ["settle.json", "reference.json", "favicon.svg", "favicon.png", "apple-touch-icon.png", "us-flag.svg"]) if (existsSync(join(PUB, f))) copyFileSync(join(PUB, f), join(DIST, f));
 // the data the app fetches (not m/: the plan bins, already packed into mb/)
-for (const d of ["p", "g", "mb", "h", "xd", "w", "flags", "fonts", "icons", "night", "tty", "logos", "cand", "sfx"]) if (existsSync(join(PUB, d))) cpSync(join(PUB, d), join(DIST, d), { recursive: true });
+for (const d of ["p", "g", "mb", "h", "pre", "xd", "w", "flags", "fonts", "icons", "night", "tty", "logos", "cand", "sfx"]) if (existsSync(join(PUB, d))) cpSync(join(PUB, d), join(DIST, d), { recursive: true });
 // the intro: the apps' own engine plays the WebM, so the MP4 (for Safari) stays on the site
 cpSync(join(PUB, "intro"), join(DIST, "intro"), { recursive: true, filter: (f) => !f.endsWith(".mp4") });
 const CSS = ["ballot.css", "styles.css", "themes.css", "themes-platform.css", "themes-retro.css", "themes-kit.css", "themes-hig.css", "themes-win.css", "themes-wizard.css", "themes-editor.css", "themes-mobile.css", "themes-chrome.css", "themes-android.css", "themes-menus.css", "themes-stage.css", "themes-night.css", "themes-altnet.css", "themes-aero.css", "themes-bars.css", "themes-redmond.css", "themes-material.css", "themes-marshmallow.css", "themes-holo.css", "themes-fluent.css", "themes-metro.css", "themes-aqua.css", "themes-liquid.css", "themes-carbon.css", "layouts.css", "themes-prefs.css", "themes-layouts.css", "intro.css"];

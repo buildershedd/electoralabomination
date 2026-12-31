@@ -47,6 +47,12 @@ export interface PlanProvider {
    * `whole`: the place moves as one, so its totals will do (the admin file isn't needed).
    */
   xland?(place: string, whole?: boolean): XLand | undefined;
+  /**
+   * How each of a state's voting units voted for president in an earlier year: [Democratic,
+   * Republican] in 1/10000, or 0 where it isn't known. Null: no file for that place or year;
+   * undefined: still coming.
+   */
+  past?(year: number, place: string): (0 | [number, number])[] | null | undefined;
 }
 
 /** Past elections' votes by county, for decades that start from them (loaded on demand). */
@@ -537,6 +543,7 @@ export class Simulator {
     // a count follows its own year's counties: not before they're here (a count already made stays
     // as it is, so one made on 2024's counties would never have been drawn again)
     if (this.pastWaiting()) return null;
+    if (s.year !== undefined && !s.primary && e.kind === "state" && this.plans.past?.(s.year, e.id) === undefined && this.plans.past) return null;
     // first counts are spread over several runs where the page asks for it
     if (!prev && this.over()) return null;
     return this.timed(() => this.countNow(e, s, modelShares, tf, got.units, ckey, modelKey));
@@ -571,22 +578,25 @@ export class Simulator {
       fit.set(this.fitAreas(e, abroad, s, modelShares, null));
       wt.set(abroad.w);
     }
+    const file = real && s.year !== undefined ? this.plans?.past?.(s.year, e.id) : null;
+    const past = file && file.length === u.n ? file : null;
     for (let k = 0; k < u.n && !abroad; k++) {
       const c = cty.get(u.county[k])?.s ?? S;
       for (let j = 0; j < P; j++) fit[k * P + j] = c[j];
       // (a primary's precincts weigh by the party's own votes there)
       wt[k] = s.primary ? (primaryParty(s) === "D" ? u.d[k] : u.r[k]) || Math.max(u.pop[k] * 0.05, 0) : u.t[k] > 0 ? u.t[k] : Math.max(u.pop[k] * 0.45, 0);
-      // the 2024 presidential vote was counted in these very precincts
-      if (real && s.year === 2024 && s.chamber === "president" && iD >= 0 && iR >= 0 && u.t[k] > 0 && u.d[k] + u.r[k] > 0) {
-        const other = Math.max(0, u.t[k] - u.d[k] - u.r[k]) / u.t[k];
+      // where the year's own presidential vote is known precinct by precinct, that is the pattern
+      const was = past?.[k] ? past[k] : real && s.year === 2024 && u.t[k] > 0 && u.d[k] + u.r[k] > 0 ? [(1e4 * u.d[k]) / u.t[k], (1e4 * u.r[k]) / u.t[k]] : null;
+      if (was && iD >= 0 && iR >= 0 && was[0] + was[1] > 0) {
+        const other = Math.max(0, 1e4 - was[0] - was[1]) / 1e4;
         let minor = 0;
         for (let j = 0; j < P; j++) if (j !== iD && j !== iR) minor += S[j];
-        for (let j = 0; j < P; j++) fit[k * P + j] = j === iD ? u.d[k] / u.t[k] : j === iR ? u.r[k] / u.t[k] : minor > 0 ? (other * S[j]) / minor : 0;
+        for (let j = 0; j < P; j++) fit[k * P + j] = j === iD ? was[0] / 1e4 : j === iR ? was[1] / 1e4 : minor > 0 ? (other * S[j]) / minor : 0;
       } else if (lean && lean[k] !== 1) {
         fit[k * P + iD] *= lean[k];
         fit[k * P + iR] /= lean[k];
       }
-      if (urban && urban[k] !== 1 && !(real && s.year === 2024)) {
+      if (urban && urban[k] !== 1 && !was) {
         fit[k * P + iD] *= urban[k];
         fit[k * P + iR] /= urban[k];
       }

@@ -9,7 +9,9 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
   result: `src/engine/raced.ts`, `src/data/congress.ts`, `tools/results/congress.py`.
 - The Senate view shows only that year's races. In those elections precincts are fitted to each district
   (2024 president: the real precinct vote), with no random variation on the first count.
-- Still to do: real precinct files for other years. Not merged, not released.
+- 2020's precincts come from The New York Times' map (MIT), in `public/pre/2020/`
+  (`tools/results/split-2020.py`, `precincts-2020.ts`); none for AL, AK, LA, VA, and partial in ID, IN, KY,
+  MI, MO. No source reached yet for 2016 and earlier (Harvard Dataverse). Not merged, not released.
 
 ## 2026-12-31 — Claude: 410 is released and merged into main
 

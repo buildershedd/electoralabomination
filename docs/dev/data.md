@@ -11,6 +11,7 @@
 | `g/XX.json` | Precinct shapes (TopoJSON) |
 | `xd/XX.json` | Expanded places' level-1 ("counties") and level-2 ("precincts") divisions, with names and shapes |
 | `m/`, `mb/` | Premade district plans; `mb/<group>.json` bundles them per House setting (served as `m/…`) |
+| `pre/2020/XX.json` | How each voting unit voted for president in 2020, from The New York Times' precinct map (MIT; `tools/results/precincts-2020.ts`) |
 | `h/<year>.json` | Historic results for the decades and past elections |
 | `h/2008-cd.json`, `h/2012-cd.json` | How the real House districts of the year voted, which shapes their precincts (`engine/pastUnits.ts`, made by `tools/decades/cd-lean.ts`) |
 | `w/seats-uk.json`, `-de`, `-jp`, `-kr` | The real constituencies' outlines, as lines two of them share (made from the precincts by `tools/gen-seats/`) |

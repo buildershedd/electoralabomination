@@ -23,7 +23,6 @@ const unitsOf = (id: string) => {
   if (!u) units.set(id, (u = decodeUnits(geo, ENTITIES.find((e) => e.id === id)!.fips!, read(`p/${id}.json`))));
   return u;
 };
-const bundles = new Map<string, Record<string, string>>();
 const provider: PlanProvider = {
   get(place, n, real) {
     const u = unitsOf(place);
@@ -35,8 +34,8 @@ const provider: PlanProvider = {
     return { plan: decodePlan(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), u, key), units: u };
   },
   has: () => true,
+  past: (year, place) => (year === 2020 ? read(`pre/2020/${place}.json`) : null),
 };
-void bundles;
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 sim.geo = geo;
 sim.plans = provider;
@@ -61,7 +60,6 @@ test("a House district's precincts add up to its result", () => {
     const drawn = provider.get(id, n, racedHouse(s)!.lines, null)!;
     const of = unitDistricts(drawn.plan, unitsOf(id).n);
     const got = sums(s, id, of, n);
-    if (process.env.DBG && year === 2008) { const run = sim.run(s); const e = run.entities.find((x) => x.id === id)!; const c = new Array(n).fill(0); for (const d of of) c[d]++; console.log("units", c.join(","), unitsOf(id).n, "got", got.map((v) => v[0].toFixed(0)).join(","), "list", e.districts!.map((d) => (d.shares[0] * 100).toFixed(0)).join(",")); }
     const iD = s.parties.findIndex((p) => p.id === "D");
     for (let k = 0; k < n; k++) {
       const race = HOUSE_RACES[year][`${id}-${k + 1}`][0];
@@ -83,4 +81,28 @@ test("a 2024 county's precincts add up to its real vote, with no luck of the nig
   });
   assert.ok(worst < 1.5, `worst county off by ${worst.toFixed(2)}`);
   assert.ok(US_RESULTS["2024"].MI);
+});
+
+test("2020's precinct file leans as each county really voted", () => {
+  const h = read("h/2020.json") as Record<string, [number, number, number]>;
+  for (const id of ["GA", "PA", "WI"]) {
+    const u = unitsOf(id);
+    const past = read(`pre/2020/${id}.json`) as (0 | [number, number])[];
+    assert.equal(past.length, u.n);
+    const by = new Map<number, [number, number]>();
+    past.forEach((p, k) => {
+      if (!p) return;
+      const a = by.get(u.county[k]) ?? [0, 0];
+      a[0] += (p[0] / 1e4) * u.t[k];
+      a[1] += (p[1] / 1e4) * u.t[k];
+      by.set(u.county[k], a);
+    });
+    const off: number[] = [];
+    for (const [c, [d, r]] of by) {
+      const real = h[geo.counties[c]?.fips ?? ""];
+      if (real) off.push(Math.abs(d / (d + r) - real[0] / (real[0] + real[1])));
+    }
+    off.sort((a, b) => a - b);
+    assert.ok(off.length > 50 && off[off.length >> 1] < 0.015, `${id}: median ${off[off.length >> 1]} of ${off.length}`);
+  }
 });

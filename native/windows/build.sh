@@ -27,7 +27,7 @@ x86_64-w64-mingw32-g++ -O2 -std=c++17 -Wall -Wno-unknown-pragmas -I"$B/obj" -mun
 x86_64-w64-mingw32-strip "$app/elabs.exe"
 node "$repo/mac/core/build-core.mjs" "$app/core.js" node13
 cp host.js "$B/tools/node.exe" "$app/"
-for f in geo.json reference.json p h mb g w logos cand; do cp -R "$repo/public/$f" "$app/data/$f"; done
+for f in geo.json reference.json p h pre mb g w logos cand; do cp -R "$repo/public/$f" "$app/data/$f"; done
 mkdir -p "$app/intro"
 cp "$repo/public/intro/trailer.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"
 rm -f "$app/intro/rename.mp4"
