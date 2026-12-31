@@ -1,7 +1,7 @@
 // Weekly Elections: this week's tickets, your vote and the polls. No count is ever on this page before the
 // polls close: the server doesn't send one.
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { DISTRICTS, STATE_IDS } from "../../engine/weekly.ts";
+import { DISTRICTS, initials, STATE_IDS } from "../../engine/weekly.ts";
 import { BUILTIN_PARTIES, ENTITIES } from "../../data/base.ts";
 import { adminCall, castVote, closeWeekly, getMe, getState, reportCandidate, useWeeklyOpen, weeklyUrl, type PublicState, type VoteError, type Where } from "../../state/weekly.ts";
 import { lang, localParty, placeName, t, type Key } from "../../i18n/core.ts";
@@ -136,7 +136,7 @@ function Ballot({ state, me, voted }: { state: PublicState; me: Me | null; voted
             <label className="wk-row">
               {open && <input type="radio" name="weekly-choice" value={c.id} checked={choice === c.id} onChange={() => setChoice(c.id)} />}
               <span className="wk-faces">
-                {c.pic ? <img src={weeklyUrl(c.pic)} alt="" width={56} height={56} /> : <i className="wk-blank" aria-hidden="true">{c.name.slice(0, 1)}</i>}
+                {c.pic ? <img src={weeklyUrl(c.pic)} alt="" width={56} height={56} /> : <i className="wk-blank" aria-hidden="true">{initials(c.name, c.partyShort)}</i>}
                 {c.mate?.pic && <img className="wk-mate" src={weeklyUrl(c.mate.pic)} alt="" width={36} height={36} />}
               </span>
               <span className="wk-who">

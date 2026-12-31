@@ -4,7 +4,7 @@
 import type { Item, Page } from "./pages.ts";
 import { toNight } from "../../src/engine/weeklyCount.ts";
 import { nightAt, type Contest } from "../../src/engine/night.ts";
-import { DISTRICTS, STATE_IDS } from "../../src/engine/weekly.ts";
+import { DISTRICTS, initials, STATE_IDS } from "../../src/engine/weekly.ts";
 import { WEEKLY_PARTIES } from "../../src/data/weeklyParties.ts";
 import { ENTITIES } from "../../src/data/base.ts";
 import { buildScript } from "../../src/ui/nightScript.ts";
@@ -87,6 +87,8 @@ const listText = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : t("nd.list"
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
 const place = (id: string) => (id === "abroad" ? t("wk.abroad") : placeName(id, NAMES.get(id) ?? id));
 const when = (at: number) => new Intl.DateTimeFormat(lang().locale, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(at));
+/** a native app can't show the server's pictures, so a candidate goes by their initials */
+const face = (c: PublicCandidate) => ({ src: "", face: true, color: c.color, text: initials(c.name, c.partyShort), party: c.id, role: "pres" });
 const states = () => STATE_IDS.map((id) => ({ value: id, label: place(id) })).sort((a, b) => a.label.localeCompare(b.label, lang().locale));
 const about = (c: PublicCandidate) => [c.partyName, place(c.home), c.mate ? t("wk.with", { name: c.mate.name }) : ""].filter(Boolean);
 
@@ -102,7 +104,7 @@ function counted(c: PublicCount, race: RaceCount, items: Item[]): void {
     if (race.frame.winner >= 0) items.push({ kind: "note", strong: true, text: t("nb.presWin", { who: parties[race.frame.winner].name }) });
     items.push({ kind: "note", text: `${t("live.updated", { time: liveClock(race.frame.t, false) })} · ${t("live.toWin", { n: fmt(night.majority) })}` });
     for (const j of parties.map((_, j) => j).sort((a, b) => now.ev[b] - now.ev[a] || now.popular[b] - now.popular[a]))
-      items.push({ kind: "row", label: parties[j].name, color: parties[j].color, values: [t("n.ev", { n: now.ev[j] }), pct(votes ? (now.popular[j] / votes) * 100 : 0, 1)] });
+      items.push({ kind: "row", label: parties[j].name, color: parties[j].color, pic: face(race.candidates[j]), values: [t("n.ev", { n: now.ev[j] }), pct(votes ? (now.popular[j] / votes) * 100 : 0, 1)] });
     // the broadcast, as the anchors have it
     const name = (j: number) => parties[j]?.name ?? "";
     const where = (x: Contest) => (x.district === null ? place(x.place) : t("sp.districtOf", { n: x.district + 1, m: DISTRICTS[x.place] ?? 1 }) + ` · ${place(x.place)}`);
@@ -165,7 +167,7 @@ export function weeklyPage(): Page {
   if (state.candidates.length && phase !== "generalNight") {
     items.push({ kind: "head", text: t(voting && phase === "general" ? "wk.tickets" : "wk.candidates") });
     for (const c of state.candidates) {
-      items.push({ kind: "row", label: c.name, color: c.color, values: about(c) });
+      items.push({ kind: "row", label: c.name, color: c.color, pic: face(c), values: about(c) });
       for (const text of [c.bio, c.policies]) if (text) items.push({ kind: "note", text });
       items.push({ kind: "button", label: `${t("wk.report")}: ${c.name}`, action: "ui.wk", args: { do: "report", id: c.id } });
     }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { nightAt, type Night } from "../../engine/night.ts";
 import { toNight } from "../../engine/weeklyCount.ts";
+import { initials } from "../../engine/weekly.ts";
 import { DEFAULT_SETTINGS } from "../../engine/defaults.ts";
 import type { PartyDef, Settings } from "../../engine/types.ts";
 import { getCount, weeklyUrl, type PublicCount, type RaceCount } from "../../state/weekly.ts";
@@ -110,7 +111,11 @@ function Board({ count, race }: { count: PublicCount; race: RaceCount }) {
         {order.map((j) => (
           <li key={j} style={{ ["--party" as string]: race.candidates[j].color }}>
             <span>
-              {race.candidates[j].pic && <img src={weeklyUrl(race.candidates[j].pic!)} alt="" width={28} height={28} />}
+              {race.candidates[j].pic ? (
+                <img src={weeklyUrl(race.candidates[j].pic!)} alt="" width={28} height={28} />
+              ) : (
+                <i className="wk-blank wk-small" aria-hidden="true">{initials(nameOf(race, j), race.candidates[j].partyShort)}</i>
+              )}
               {nameOf(race, j)}
             </span>
             <span className="wk-figures"><b>{seats(now.ev[j])}</b><span>{pct(counted ? (now.popular[j] / counted) * 100 : 0, 1)}</span></span>
