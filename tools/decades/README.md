@@ -26,3 +26,12 @@ Everything the decade setting (1930s-2030s) uses, and the scripts that build it.
 `<hist dir>` holds `res/` (this folder's `data/` plus `counties.json`, which is dumped from `public/geo.json`) and the two GitHub checkouts.
 
 Computer-drawn maps for older decades are drawn on today's precincts and population. Past county populations exist only in login-only sets, so these maps balance today's population, not the decade's. The 435-seat House in the 1930s-2010s uses the real maps.
+
+## The election years' own lines and results
+
+An election the app starts from uses the lines it was fought on, not its decade's: `src/engine/raced.ts`.
+Each district there takes its real result (`src/data/congress.ts`) and moves with its state's swing.
+
+    python3 -I tools/results/congress.py <folder of Wikipedia pages> src/data/congress.ts
+    node --experimental-strip-types tools/decades/hist-cd.ts <Lewis GeoJson dir> <congress> public   # 73 77 87 91 107 110 115 117 120
+    node --experimental-strip-types tools/results/bundle-cd.ts   # public/mb/c<congress>.json

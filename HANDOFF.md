@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: every House district goes to the party that won it
+
+- The elections the app starts from now use their own year's lines (2026 included) and each district's real
+  result: `src/engine/raced.ts`, `src/data/congress.ts`, `tools/results/congress.py`.
+- Still to do (owner's ask): precincts and counties that add up to those districts, the other real
+  precinct files, the Senate view showing only that year's races. Not merged, not released.
+
 ## 2026-12-31 — Claude: 410 is released and merged into main
 
 - The 410 release is published with its six files, and the work branch is merged into `main` (the owner's go-ahead), which puts 410 on the website.

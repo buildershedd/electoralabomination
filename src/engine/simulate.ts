@@ -3,10 +3,9 @@ import { customPlaces, hasUS, inRegion, isoOf, regionOf as mapRegion } from "../
 import { nationBorders } from "./govMap.ts";
 import { huntingtonHill } from "./apportion.ts";
 import { VoteModel, type ModelOptions } from "./votes.ts";
-import { districtResults, gerrymander, holdToSeats, naturalOffsets, spreadFor } from "./districts.ts";
+import { districtResults, gerrymander, naturalOffsets, spreadFor } from "./districts.ts";
 import { houseBallots, houseVote } from "../data/houseVotes.ts";
 import { primaryBallots, primaryParty, primaryShares, runPrimary } from "./primary.ts";
-import { HOUSE_D_SEATS } from "../data/houseSeats.ts";
 import { pluralityIndex, proportional } from "./allocate.ts";
 import { divergeFromState } from "./diverge.ts";
 import { barredIn } from "./ballot.ts";
@@ -19,6 +18,7 @@ import { buildPlan, finishSteps, planSteps, unitDistricts, type Plan } from "./r
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, expandedOwner, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
 import { pastUnits, type DistrictLean } from "./pastUnits.ts";
+import { asRaced, delegations, partyOf, racedHouse } from "./raced.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, electorSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -2054,6 +2054,12 @@ export class Simulator {
     const exact = electorSeats(s) ?? decadeSeats(this.decade);
     const b = this.bordersFor(s);
     // an edited map apportions from its own states' people (the real apportionment is for the real map)
+    // an election the app starts from seats each state as that November did (1960 sat on the 1950 census)
+    const raced = b ? null : racedHouse(s);
+    if (raced) {
+      const d = delegations(raced.year);
+      return Object.fromEntries(this.entities.filter((e) => e.kind === "state").map((e) => [e.id, d[e.id] ? d[e.id].numbered + d[e.id].atLarge.length : 0]));
+    }
     if (exact && Math.round(s.houseSize) === 435 && !s.expanded && !b) return { ...exact };
     // Germany's Bundestag under the German template: each state's real constituencies, and its share of the list seats
     if (this.deReal(s) && !b) {
@@ -2126,15 +2132,22 @@ export class Simulator {
   }
 
   /** The premade or real district plan for this place, if it is already loaded. */
+  /** which premade map a state's `n` districts come from, and the bundle that holds it */
+  private linesFor(e: EntityDef, n: number, s: Settings): { real0: boolean; real: boolean | string; group: string | null } {
+    const raced = this.edited(e) ? null : racedHouse(s);
+    if (raced && n === delegations(raced.year)[e.id]?.numbered) return { real0: true, real: raced.lines, group: raced.group ?? planGroup(mapRegion(s), s.houseSize, true, this.decade) };
+    const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
+    const congress = DECADES[this.decade].congress;
+    const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
+    return { real0, real, group: planGroup(mapRegion(s), s.houseSize, n === this.curHouse[e.id] || real0, this.decade) };
+  }
+
+  /** The premade or real district plan for this place, if it is already loaded. */
   private drawnPlan(e: EntityDef, n: number, s: Settings): { plan: Plan; units: Units } | undefined {
     // Expanded mode draws its own maps (see automaticPlan) instead of waiting on premade bundles.
     if (s.expanded && !this.edited(e)) return this.automaticPlan(e, n) ?? undefined;
     if (!this.plans || n < 1) return undefined;
-    const seats = this.seatsAt435[e.id] ?? -1;
-    const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, seats);
-    const congress = DECADES[this.decade].congress;
-    const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
-    const group = planGroup(mapRegion(s), s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
+    const { real, group } = this.linesFor(e, n, s);
     return this.plans.get(e.id, n, real, group);
   }
 
@@ -2164,10 +2177,7 @@ export class Simulator {
       if (got) return { list: this.stampDistricts(e, shares, s, [atLarge(shares, keep, this.countFor(e, got.units, shares)?.counted, e.id)]), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
       return modelled();
     }
-    const real0 = !s.expanded && s.houseSize === 435 && n === realDistricts(this.decade, e.id, this.seatsAt435[e.id] ?? -1);
-    const congress = DECADES[this.decade].congress;
-    const real: boolean | string = real0 && (congress ? `c${congress}` : this.decade === "2020");
-    const group = planGroup(mapRegion(s), s.houseSize, n === this.curHouse[e.id] || real0, this.decade);
+    const { real0, real, group } = this.linesFor(e, n, s);
     const edited = this.edited(e);
     const mappable = edited || (((e.kind === "state" && !!e.fips && !!this.geo?.byState.has(e.fips)) || e.kind === "expanded") && this.plans?.has?.(e.id, n, real, group) !== false && (e.kind === "state" || !!this.plans?.has));
     if (this.geo && this.plans && mappable) {
@@ -2181,7 +2191,7 @@ export class Simulator {
           const counted = this.countFor(e, got.units, shares);
           if (counted) {
             const list = this.districtsFromCount(got.plan, counted, ideo, keep);
-            return { list: real0 && !edited && !hand ? this.asElected(e, s, list) : list, drawn: true, key: got.plan.key, pending: false, plan: got.plan };
+            return { list, drawn: true, key: got.plan.key, pending: false, plan: got.plan };
           }
           const comps = s.advanced ? this.planComps(got.plan, got.units) : null;
           return { list: this.stampDistricts(e, shares, s, this.districtsByIdeology(e, ideo, s, shares, keep, comps)), drawn: true, key: got.plan.key, pending: false, plan: got.plan };
@@ -2192,17 +2202,6 @@ export class Simulator {
       return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep, e.id)), drawn: false, key: null, pending: true };
     }
     return { list: this.stampDistricts(e, shares, s, districtResults(shares, s.parties, new Set(s.removed), this.offsets(e, n, s, sign), a, b, keep, e.id)), drawn: false, key: null, pending: false };
-  }
-
-  /** A House election the app starts from opens on the split each state really elected. */
-  private asElected(e: EntityDef, s: Settings, list: DistrictResult[]): DistrictResult[] {
-    const k = s.chamber === "house" && s.year !== undefined ? HOUSE_D_SEATS[s.year]?.[e.id] : undefined;
-    if (k === undefined) return list;
-    const v = houseVote(s.year!, e.id);
-    const iD = s.parties.findIndex((p) => p.id === "D");
-    const iR = s.parties.findIndex((p) => p.id === "R");
-    if (!v || iD < 0 || iR < 0 || s.removed.includes("D") || s.removed.includes("R")) return list;
-    return holdToSeats(list, iD, iR, v[0] / (v[0] + v[1]), k);
   }
 
   /** Where a district was given its own divergence and the precinct count didn't already carry it. */
@@ -2457,9 +2456,14 @@ export class Simulator {
       const fromDistricts = (n0: number) => {
         // a past decade's real map: some states elected members statewide, the rest by district
         const real = !s.expanded && Math.round(s.houseSize) === 435 && n0 === house[e.id] && e.kind === "state" && !this.bcur;
-        const big = real ? atLargeSeats(this.decade, e.id) : 0;
-        const n = real ? realDistricts(this.decade, e.id, n0) : n0;
-        if (big > 0) winnerAll(big);
+        const raced = real ? racedHouse(s) : null;
+        const seated = raced ? delegations(raced.year)[e.id] : undefined;
+        // that year's delegation: who sat statewide (one seat to a single-district state), and by district
+        const statewide = seated && (seated.numbered > 0 || seated.atLarge.length > 1) ? seated.atLarge : [];
+        const big = seated ? statewide.length : real ? atLargeSeats(this.decade, e.id) : 0;
+        const n = seated ? seated.numbered || (statewide.length ? 0 : 1) : real ? realDistricts(this.decade, e.id, n0) : n0;
+        if (statewide.length) for (const [code] of statewide) { const w = partyOf(code, s, shares); if (w >= 0) seats[w]++; }
+        else if (big > 0) winnerAll(big);
         if (n <= 0) {
           // the whole delegation elected statewide: shown as one statewide district (its seats are counted above)
           const one = this.geo && (this.edited(e) ? this.editedPlan(e, 1) : this.plans?.get(e.id, 1, false, null));
@@ -2476,6 +2480,7 @@ export class Simulator {
         drawn = r.drawn;
         pKey = r.key;
         if (r.pending) pending++;
+        if (seated) districts = asRaced(raced!.year, e.id, s, districts, shares, keep);
         for (const d of districts) if (d.winner >= 0) seats[d.winner]++;
       };
       const decided = (sh: ArrayLike<number>) => {
