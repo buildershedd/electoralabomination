@@ -183,6 +183,9 @@ test("announcing, a primary, and the tickets it makes", async () => {
   const a = await run(1, "D", "Ann"), b = await run(2, "D", "Bo"), c = await run(3, "D", "Cy"), d = await run(4, "R", "Dee");
   assert.equal(await run(1, "D", "Again"), "taken");
   assert.equal(await run(9, "nobody", "X y"), "bad");
+  // only the current American parties: no historical or foreign one
+  assert.equal(await run(9, "de-cdu", "X y"), "bad");
+  assert.equal(await run(9, "SP", "X y"), "bad");
   assert.equal(await run(9, "D", " "), "name");
   assert.equal((await publicState(e)).candidates.length, 4);
   assert.equal((await publicState(e)).candidates[0].bio, "ab");
