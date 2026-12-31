@@ -39,7 +39,7 @@ class Engine private constructor(private val web: WebView) {
         private val asked = java.util.concurrent.atomic.AtomicInteger()
 
         @JavascriptInterface fun fetch(url: String, body: String): String {
-            if (!url.startsWith("https://electoralabomination.vercel.app/")) return ""
+            if (!url.startsWith("https://elabs-webapp.vercel.app/")) return ""
             val id = asked.incrementAndGet().toString()
             kotlin.concurrent.thread {
                 answers[id] = try {

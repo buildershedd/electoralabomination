@@ -72,7 +72,9 @@ fun WeeklyScreen(model: Model, done: () -> Unit) {
                     "head" -> Text(c.getString("text"), edge.padding(top = 12.dp), style = MaterialTheme.typography.titleMedium)
                     "note" -> Text(c.getString("text"), edge, style = if (c.optBoolean("strong")) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
                     "row" -> Row(edge.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        c.optString("color").takeIf { it.isNotEmpty() }?.let { Box(Modifier.padding(end = 10.dp).size(12.dp).clip(CircleShape).background(hex(it))) }
+                        val pic = c.optJSONObject("pic")
+                        if (pic != null) Portrait(pic, 28.dp, Modifier.padding(end = 10.dp))
+                        else c.optString("color").takeIf { it.isNotEmpty() }?.let { Box(Modifier.padding(end = 10.dp).size(12.dp).clip(CircleShape).background(hex(it))) }
                         Text(c.getString("label"), Modifier.weight(1f))
                         val values = c.getJSONArray("values")
                         Text((0 until values.length()).joinToString("  ") { values.getString(it) }, color = MaterialTheme.colorScheme.onSurfaceVariant)

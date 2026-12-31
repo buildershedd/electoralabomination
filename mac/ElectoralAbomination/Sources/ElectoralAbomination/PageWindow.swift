@@ -44,6 +44,7 @@ struct PageItem: Decodable {
     var label: String?
     var values: [String]?
     var color: String?
+    var pic: Pic?
     var open: String?
     var action: String?
     var args: [String: PageValue]?
@@ -152,7 +153,8 @@ struct PageWindow: View {
 
     @ViewBuilder private func named(_ item: PageItem) -> some View {
         HStack(spacing: 6) {
-            if let c = item.color { Circle().fill(RGB(hex: c).color).frame(width: 9, height: 9) }
+            if let pic = item.pic { Portrait(pic: pic, size: 24) }
+            else if let c = item.color { Circle().fill(RGB(hex: c).color).frame(width: 9, height: 9) }
             Text(item.label ?? "")
         }
     }

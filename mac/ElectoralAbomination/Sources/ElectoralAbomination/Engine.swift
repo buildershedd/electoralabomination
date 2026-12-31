@@ -96,7 +96,7 @@ final class WebAnswers: @unchecked Sendable {
     private var asked = 0
 
     func fetch(_ address: String, _ body: String) -> String {
-        guard address.hasPrefix("https://electoralabomination.vercel.app/"), let url = URL(string: address) else { return "" }
+        guard address.hasPrefix("https://elabs-webapp.vercel.app/"), let url = URL(string: address) else { return "" }
         lock.lock()
         asked += 1
         let id = String(asked)

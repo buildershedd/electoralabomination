@@ -110,3 +110,10 @@ export function makePoll(votes: Record<string, number>, seed: string, at: number
   const sum = raw.reduce((a, b) => a + b, 0);
   return { at, pollster, sample, moe, shares: Object.fromEntries(ids.map((id, i) => [id, Math.round((100 * raw[i]) / sum)])) };
 }
+
+/** what stands for someone with no picture: the first letters of their first and last names */
+export function initials(name: string, short: string): string {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return short.slice(0, 3);
+  return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...w[0]].slice(0, 2).join("")).toLocaleUpperCase();
+}

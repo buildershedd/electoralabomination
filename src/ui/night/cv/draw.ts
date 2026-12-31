@@ -1,4 +1,5 @@
 // Drawing helpers for the canvas broadcast: colours, text that fits, avatars.
+import { initials } from "../../../engine/weekly.ts";
 import type { PartyDef } from "../../../engine/types.ts";
 import { colorOf } from "../../util.ts";
 
@@ -184,11 +185,7 @@ export async function loadPictures(srcs: (string | undefined)[]) {
     ),
   );
 }
-export function initials(name: string, short: string): string {
-  const w = name.trim().split(/\s+/).filter(Boolean);
-  if (!w.length) return short.slice(0, 3);
-  return (w.length > 1 ? [...w[0]][0] + [...w[w.length - 1]][0] : [...w[0]].slice(0, 2).join("")).toLocaleUpperCase();
-}
+export { initials };
 /** a round avatar: the picture, or the initials on the party's colour */
 export function avatar(g: CanvasRenderingContext2D, f: Fonts, x: number, y: number, size: number, party: PartyDef, name: string, src?: string) {
   const r = size / 2;
