@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: more precincts, and the Mac update clash
+
+- Precincts: 2020 is now real in every state; 2012 adds DE and VT (MGGG). Still fitted: 2012 AK, DC, MT, ND,
+  SD, WY; 2008 DC. Harvard Dataverse still answers 429, so no House 2006/2010.
+- The native Mac app is now `elabs native.app`; both Mac swaps restore the old app if the new one can't be
+  put in place. Until 411 is installed: move the native app out of Applications before updating the Electron one.
+
 ## 2026-12-31 — Claude: the native Linux and Windows apps update themselves
 
 - New: `native/linux/src/update.c` (GTK and Qt; AppImage only; needs curl or wget) and `native/windows/src/update.cpp`

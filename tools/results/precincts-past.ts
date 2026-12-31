@@ -1,8 +1,9 @@
-// How each of the app's precincts voted for president in 2008, 2012 and 2016, from Dave's Redistricting's
+// How each of the app's precincts voted for president in 2008, 2012, 2016 and 2020, from Dave's Redistricting's
 // 2020 voting districts (github.com/dra2020/vtd_data, CC BY-SA 4.0, not to be sold; 2008 Ansolabehere and
 // Rodden and others, 2012 Ryne Rohla, 2016 the Voting and Election Science Team):
 // public/pre/<year>/<ST>.json, in the form of precincts-2020.ts. A state's year is written only where
-// its districts add up to the certified county results (h/<year>.json).
+// its districts add up to the certified county results (h/<year>.json). 2020 comes first from
+// precincts-2020.ts (The New York Times); this fills only the states and precincts that map lacks.
 //   node --max-old-space-size=6000 --experimental-strip-types tools/results/precincts-past.ts <vtd_data clone> [ST …]
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,7 +16,7 @@ import { feature } from "../../src/engine/topojson.ts";
 import { halton } from "../../src/engine/math.ts";
 
 const [dir, ...only] = process.argv.slice(2);
-const YEARS = [2008, 2012, 2016];
+const YEARS = [2008, 2012, 2016, 2020];
 const proj = geoAlbersUsa().scale(1300).translate([487.5, 305]);
 const geo = decodeGeo(JSON.parse(readFileSync("public/geo.json", "utf8")));
 for (const y of YEARS) mkdirSync(`public/pre/${y}`, { recursive: true });
@@ -134,7 +135,17 @@ for (const e of ENTITIES.filter((x) => (x.kind === "state" || x.id === "DC") && 
   }
   YEARS.forEach((y, n) => {
     if (!good[n]) return;
-    writeFileSync(`public/pre/${y}/${e.id}.json`, JSON.stringify(out[n]));
+    const file = `public/pre/${y}/${e.id}.json`;
+    if (y === 2020 && existsSync(file)) {
+      const had = JSON.parse(readFileSync(file, "utf8")) as (0 | [number, number])[];
+      const gaps = had.filter((v) => !v).length;
+      // a map that is all but complete is left as The New York Times drew it
+      if (gaps < had.length * 0.05) return console.log(`${e.id} ${y}: kept (${gaps} precincts without)`);
+      const filled = had.map((v, i) => v || out[n][i]);
+      writeFileSync(file, JSON.stringify(filled));
+      return console.log(`${e.id} ${y}: filled ${gaps - filled.filter((v) => !v).length} of ${gaps} missing`);
+    }
+    writeFileSync(file, JSON.stringify(out[n]));
     console.log(`${e.id} ${y}: ${found[n]}/${units.n} precincts`);
   });
 }
