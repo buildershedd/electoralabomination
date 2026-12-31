@@ -14,6 +14,7 @@ ${list(en["rel.fixed"])}
 ## Files
 - \`elabs-${RELEASE_VERSION}.0.0-linux-x86_64.AppImage\`, \`-win-x64.zip\`, \`-mac-x64.zip\`: the desktop app (Linux, Windows, Intel Mac)
 - \`elabs-${RELEASE_VERSION}-x86_64-native.AppImage\`, \`-windows-x64-native.zip\`, \`-mac-native.zip\`: the native apps
-
-The Mac files aren't notarised: right-click the app and choose Open the first time. Windows has no installer. There is no
-Android file in this release; it comes with 411. The native Mac app has no daily challenge or election night feed yet.`);
+${Number(process.env.APKS) ? `- \`elabs-${RELEASE_VERSION}-debug.apk\`, \`-native-debug.apk\`: the Android apps (the two install side by side)
+` : ""}
+The Mac files aren't notarised: right-click the app and choose Open the first time. Windows has no installer.${Number(process.env.APKS) ? "" : " There is no Android file in this release."}
+Weekly Elections needs the internet.`);

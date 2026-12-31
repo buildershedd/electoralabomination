@@ -12,8 +12,8 @@ android {
         applicationId = "app.electoralabomination.nativeapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "410"
+        versionCode = 3
+        versionName = "420"
     }
     buildFeatures { compose = true }
     // the engine, themes and map data: build-resources.sh writes them

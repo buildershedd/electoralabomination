@@ -90,7 +90,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: native-mac, path: "mac/ElectoralAbomination/build/*-mac-native.zip", if-no-files-found: error }
 
-  # built to see that it still compiles; not released (it has no signing key yet, and very old apps take any .apk)
+  # both Android apps are released only when signed with the owner's key: an .apk signed with a runner's
+  # throwaway key couldn't be installed over an earlier one
   native-android:
     name: Native Android
     runs-on: ubuntu-24.04
@@ -103,16 +104,54 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.9" }
+      - name: The owner's signing key (a repository secret, never a file here)
+        id: key
+        env: { KEY: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: no .apk in this build."; exit 0; fi
+          mkdir -p ~/.android && echo "$KEY" | base64 -d > ~/.android/debug.keystore
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+            | grep -q "E3:43:15:32:9A:A4:A2:C4:68:57:14:DD:C1:82:CD:3D:C1:A6:C9:E3:A1:57:AA:88:49:E2:72:9B:EA:02:C4:E0"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - run: npm ci && npm ci --prefix mobile
       - run: sh native/android/build-resources.sh
       - run: gradle -p native/android assembleDebug
+      - run: cp native/android/app/build/outputs/apk/native/*.apk "elabs-$(node -p "require('./package.json').version")-native-debug.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: native-android, path: "native/android/app/build/outputs/apk/native/*.apk", if-no-files-found: error }
+        if: steps.key.outputs.signed == 'true'
+        with: { name: android-native, path: "*-native-debug.apk", if-no-files-found: error }
+
+  android:
+    name: Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: The owner's signing key (a repository secret, never a file here)
+        id: key
+        env: { KEY: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" }
+        run: |
+          if [ -z "$KEY" ]; then echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: no .apk in this build."; exit 0; fi
+          mkdir -p ~/.android && echo "$KEY" | base64 -d > ~/.android/debug.keystore
+          keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+            | grep -q "E3:43:15:32:9A:A4:A2:C4:68:57:14:DD:C1:82:CD:3D:C1:A6:C9:E3:A1:57:AA:88:49:E2:72:9B:EA:02:C4:E0"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+      - run: npm ci && npm ci --prefix mobile
+      - working-directory: mobile
+        run: npm run apk
+      - run: cp mobile/android/app/build/outputs/apk/debug/app-debug.apk "elabs-$(node -p "require('./package.json').version")-debug.apk"
+      - uses: actions/upload-artifact@v4
+        if: steps.key.outputs.signed == 'true'
+        with: { name: android-web, path: "elabs-*-debug.apk", if-no-files-found: error }
 
   publish:
     name: Publish
     if: startsWith(github.ref, 'refs/tags/')
-    needs: [electron, native-linux, native-windows, native-mac, native-android]
+    needs: [electron, native-linux, native-windows, native-mac, native-android, android]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -121,13 +160,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
-        with: { path: files, pattern: "{electron-*,native-linux,native-windows,native-mac}", merge-multiple: true }
+        with: { path: files, pattern: "{electron-*,native-linux,native-windows,native-mac,android-*}", merge-multiple: true }
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           ls -l files
-          test "$(ls files | wc -l)" -eq 6
-          node --experimental-strip-types tools/release-notes.ts > notes.md
+          apks=$(ls files | grep -c '\.apk$' || true)
+          test "$(ls files | wc -l)" -eq $((6 + apks))
+          APKS=$apks node --experimental-strip-types tools/release-notes.ts > notes.md
           # (a tag made on GitHub comes with a release already: the files go onto that one)
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" files/* --clobber

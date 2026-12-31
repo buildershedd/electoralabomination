@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: Weekly Elections in the native apps; 420 prepared
+
+- `mac/core/weekly-page.ts` is the native page; each host has `__native.fetch`/`fetched` (engine.c, host.js +
+  fetch.js, Engine.kt, Engine.swift). Android's native app gained `WeeklyScreen.kt` and the internet permission.
+  Native campaigns come without a picture. Not seen on a real Mac, Windows or Android.
+- 420: versions, What's new, and `release.yml` now releases both APKs when the `ANDROID_KEYSTORE_BASE64`
+  secret is set (it checks the certificate). Tag `420` on `main` publishes.
+
 ## 2026-12-31 — Claude: Weekly Elections, part 3 (campaigns and primaries)
 
 - Announcing (`ui/weekly/Campaign.tsx`, one a device a week; parties in `data/weeklyParties.ts`), the banner,
