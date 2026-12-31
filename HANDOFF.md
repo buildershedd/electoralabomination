@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: 410 is released and merged into main
+
+- The 410 release is published with its six files, and the work branch is merged into `main` (the owner's go-ahead), which puts 410 on the website.
+
 ## 2026-12-31 — Claude: elabs 410 and release builds on GitHub
 
 - Version 410 and its What's new. `.github/workflows/release.yml` builds every app and, on a version tag, publishes the release (`tools/release-notes.ts` writes its text).
