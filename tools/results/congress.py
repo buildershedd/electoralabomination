@@ -43,9 +43,20 @@ def candidates(cell):
             won = bool(re.match(r"^(Y|√|✓|✔)\s+", c))
             c = re.sub(r"^(Y|√|✓|✔)\s+", "", c)
             labels = re.findall(r"\(([^()]*(?:\([^()]*\))?[^()]*)\)", c)
-            pct = re.findall(r"(\d+(?:\.\d+)?)\s*%", c)
-            out.append((c.split(" (")[0], party(labels[-1]) if labels else "O", float(pct[-1]) if pct else None, won))
-        return out
+            # the share follows the party; one in brackets after it is the runoff's
+            after = c[c.rfind(labels[-1] + ")") + len(labels[-1]) + 1:] if labels else c
+            if labels and re.fullmatch(r"\d+(\.\d+)?%", labels[-1].strip()):
+                after = c[c.find(")") + 1:] if ")" in c else c
+            pct = re.search(r"(\d+(?:\.\d+)?)\s*%(?:\s*\((\d+(?:\.\d+)?)\s*%\))?", after)
+            name = c.split(" (")[0]
+            named = [x for x in labels if not re.fullmatch(r"\d+(\.\d+)?%", x.strip())]
+            if named and named is not labels:
+                after = c[c.find(named[-1] + ")") + len(named[-1]) + 1:]
+                pct = re.search(r"(\d+(?:\.\d+)?)\s*%(?:\s*\((\d+(?:\.\d+)?)\s*%\))?", after)
+            out.append((name, party(named[-1]) if named else "O", float(pct[1]) if pct else None, won, float(pct[2]) if pct and pct[2] else None))
+        if any(x[4] is not None for x in out):
+            out = [(n, p, r, w, None) for n, p, _, w, r in out if r is not None]
+        return [x[:4] for x in out]
 
     got = read(text)
     final = read(last) if last else []
@@ -59,6 +70,13 @@ def row_of(got, winner):
     for _, p, v, _ in got:
         if v is not None:
             s[p] += v
+    # an article's row that leaves out a rival this big has left out the other major party
+    short = 100 - sum(s.values())
+    if 20 <= short and not all(v is None for _, _, v, _ in got):
+        for p in ("R", "D"):
+            if s[p] == 0 and s["D" if p == "R" else "R"] > 0:
+                s[p] = short
+                break
     if not any(v is not None for _, _, v, _ in got):
         s = None  # unopposed, or the article gives no figures
     return [winner] + ([round(s["D"], 2), round(s["R"], 2), round(s["O"], 2)] if s else [])

@@ -18,7 +18,7 @@ import { buildPlan, finishSteps, planSteps, unitDistricts, type Plan } from "./r
 import { wholePlan } from "./premade.ts";
 import { borderMap, decodeAssign, editedEntities, expandedOwner, hasLandEdits, mergeUnits, unitOwner, type BorderMap, type Borders, type UnitPart, type XLand } from "./borders.ts";
 import { pastUnits, type DistrictLean } from "./pastUnits.ts";
-import { asRaced, delegations, moved, partyOf, racedHouse, racedSenate } from "./raced.ts";
+import { asRaced, delegations, moved, partyOf, raceOf, racedHouse, racedSenate } from "./raced.ts";
 import { atLargeSeats, DECADES, decadeOf, decadeSeats, electorSeats, entitiesFor, realDistricts, type DecadeId } from "../data/decades.ts";
 import { eraParties, slateKey, START_YEARS } from "../data/eras.ts";
 import { advancedDeltas, placeShift } from "./issues.ts";
@@ -282,6 +282,37 @@ function hashSeed(str: string): number {
   return h | 0;
 }
 
+/**
+ * Fit precincts so that each group of them (a district) adds up to its own vote: scale each party
+ * to the group's share, renormalise each precinct, and repeat.
+ */
+function fitGroups(fit: Float64Array, wt: Float64Array, P: number, of: ArrayLike<number>, target: number[][], times: number): void {
+  const n = wt.length;
+  const G = target.length;
+  for (let it = 0; it < times; it++) {
+    const sum = new Float64Array(G * P);
+    const W = new Float64Array(G);
+    for (let k = 0; k < n; k++) {
+      const g = of[k];
+      if (g < 0 || g >= G) continue;
+      W[g] += wt[k];
+      for (let j = 0; j < P; j++) sum[g * P + j] += fit[k * P + j] * wt[k];
+    }
+    for (let k = 0; k < n; k++) {
+      const g = of[k];
+      if (g < 0 || g >= G || !(W[g] > 0)) continue;
+      let tot = 0;
+      for (let j = 0; j < P; j++) {
+        const have = sum[g * P + j] / W[g];
+        // (a party no precinct there had is given its share outright)
+        fit[k * P + j] = have > 1e-12 ? (fit[k * P + j] * target[g][j]) / have : target[g][j];
+        tot += fit[k * P + j];
+      }
+      if (tot > 0) for (let j = 0; j < P; j++) fit[k * P + j] /= tot;
+    }
+  }
+}
+
 /** The single district of an at-large place: the statewide vote. */
 function atLarge(sharesPct: number[], keep: boolean, counted: number[] | undefined, seed: string): DistrictResult {
   let w = -1;
@@ -497,7 +528,9 @@ export class Simulator {
     const countyMoved = e.kind === "expanded" && !!(s.countyDiv?.[e.id] || s.countyPref?.[e.id]);
     if (countyMoved) this.plans.xland?.(e.id);
     // the same statewide vote, the same precincts and the same round: the same count
-    const dkey = s.districtDiv?.[e.id] || s.districtPref?.[e.id] ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : "";
+    const raced = racedHouse(s);
+    const lines = raced && delegations(raced.year)[e.id]?.numbered;
+    const dkey = `${s.chamber}|${lines && lines > 1 ? (this.drawnPlan(e, lines, s)?.plan.key ?? "pending") : ""}|${s.districtDiv?.[e.id] || s.districtPref?.[e.id] ? (this.drawnPlan(e, this.curHouse[e.id] ?? 0, s)?.plan.key ?? "pending") : ""}`;
     const modelKey = `${this.worldKey}|${this.countRound}|${s.advanced ? 1 : 0}|${JSON.stringify(s.parties.map((p) => [p.id, p.pos, p.onlyIn ?? "", p.pull ?? 0, p.reach ?? 0]))}|${JSON.stringify(s.ballotOff ?? {})}|${modelShares.join(",")}|${tf.toFixed(5)}|${s.year ?? ""}|${adj}|${dkey}${countyMoved && got.units.onMap ? "|map" : ""}`;
     const prev = this.counts.get(ckey);
     if (prev && prev.units === got.units && prev.model === modelKey && prev.P === P) return { shares: prev.shares, counted: prev.counted };
@@ -515,7 +548,13 @@ export class Simulator {
     const u = this.unitsIn(got.units);
     // each precinct's lean: its county's modelled result (the state's, without counties), moved by
     // how the precinct voted against its county last time, then balanced to the statewide vote
-    const S = modelShares.map((v) => v / 100);
+    let S = modelShares.map((v) => v / 100);
+    // an election the app starts from is counted to what really happened: its precincts add up to
+    // each House district (or county, and the state), with no luck of the night on the first count
+    const real = s.year !== undefined && !s.primary && !this.model.abroad && e.kind === "state";
+    const race = real ? racedSenate(s)?.[e.id]?.[0]?.[1] : undefined;
+    const ran = race && moved(race, s.year!, e.id, s, modelShares);
+    if (ran) S = ran.shares.map((v) => v / 100);
     const cty = e.fips ? this.countyShares(e, s, modelShares) : new Map<number, { s: number[]; w: number; ballots?: number }>();
     const iD = s.parties.findIndex((p) => p.id === "D");
     const iR = s.parties.findIndex((p) => p.id === "R");
@@ -537,11 +576,17 @@ export class Simulator {
       for (let j = 0; j < P; j++) fit[k * P + j] = c[j];
       // (a primary's precincts weigh by the party's own votes there)
       wt[k] = s.primary ? (primaryParty(s) === "D" ? u.d[k] : u.r[k]) || Math.max(u.pop[k] * 0.05, 0) : u.t[k] > 0 ? u.t[k] : Math.max(u.pop[k] * 0.45, 0);
-      if (lean && lean[k] !== 1) {
+      // the 2024 presidential vote was counted in these very precincts
+      if (real && s.year === 2024 && s.chamber === "president" && iD >= 0 && iR >= 0 && u.t[k] > 0 && u.d[k] + u.r[k] > 0) {
+        const other = Math.max(0, u.t[k] - u.d[k] - u.r[k]) / u.t[k];
+        let minor = 0;
+        for (let j = 0; j < P; j++) if (j !== iD && j !== iR) minor += S[j];
+        for (let j = 0; j < P; j++) fit[k * P + j] = j === iD ? u.d[k] / u.t[k] : j === iR ? u.r[k] / u.t[k] : minor > 0 ? (other * S[j]) / minor : 0;
+      } else if (lean && lean[k] !== 1) {
         fit[k * P + iD] *= lean[k];
         fit[k * P + iR] /= lean[k];
       }
-      if (urban && urban[k] !== 1) {
+      if (urban && urban[k] !== 1 && !(real && s.year === 2024)) {
         fit[k * P + iD] *= urban[k];
         fit[k * P + iR] /= urban[k];
       }
@@ -549,10 +594,13 @@ export class Simulator {
       for (let j = 0; j < P; j++) tot += fit[k * P + j];
       if (tot > 0) for (let j = 0; j < P; j++) fit[k * P + j] /= tot;
     }
+    // the House as it was won: each district's precincts fitted to its own result
+    const house = real ? this.racedDistricts(e, s, u.n, modelShares) : null;
+    if (house) fitGroups(fit, wt, P, house.of, house.target, 6);
     // proportional fitting to the model's statewide vote
     let W = 0;
     for (let k = 0; k < u.n; k++) W += wt[k];
-    for (let it = 0; it < 2 && W > 0 && !abroad; it++) {
+    for (let it = 0; it < 2 && W > 0 && !abroad && !house; it++) {
       for (let j = 0; j < P; j++) {
         let avg = 0;
         for (let k = 0; k < u.n; k++) avg += fit[k * P + j] * wt[k];
@@ -617,7 +665,7 @@ export class Simulator {
     const votes = new Float64Array(u.n * P);
     const sums = new Array<number>(P).fill(0);
     // each precinct's own turnout and swing this round: drawn once per place, kept until Resimulate
-    const noise = this.precinctNoise(e.id, u.n, P);
+    const noise = real && this.countRound === 0 ? new Float32Array(u.n * (P + 1)).fill(1) : this.precinctNoise(e.id, u.n, P);
     const w = new Float64Array(P);
     const rest = new Float64Array(P);
     // The first count is the election the settings describe: its precincts wander, but they add up to
@@ -679,6 +727,25 @@ export class Simulator {
     const shares = sums.map((v) => (v / all) * 100);
     this.counts.set(ckey, { units: got.units, votes, P, shares, model: modelKey, counted: sums });
     return { shares, counted: sums };
+  }
+
+  /** which district each precinct is in and what each district's vote was, for a real House election */
+  private racedDistricts(e: EntityDef, s: Settings, units: number, modelShares: number[]): { of: ArrayLike<number>; target: number[][] } | null {
+    const raced = racedHouse(s);
+    const seats = raced && delegations(raced.year)[e.id];
+    if (!raced || !seats || (seats.numbered === 0 && seats.atLarge.length !== 1)) return null;
+    const n = seats.numbered || 1;
+    let of: ArrayLike<number> = new Int32Array(units);
+    if (n > 1) {
+      const drawn = this.drawnPlan(e, n, s);
+      if (!drawn || drawn.units.n !== units) return null;
+      of = unitDistricts(drawn.plan, units);
+    }
+    const target = Array.from({ length: n }, (_, k) => {
+      const race = raceOf(raced.year, e.id, k, n);
+      return ((race && moved(race, raced.year, e.id, s, modelShares)?.shares) || modelShares).map((v) => v / 100);
+    });
+    return { of, target };
   }
 
   private noiseCache = new Map<string, Float32Array>();
@@ -2463,7 +2530,7 @@ export class Simulator {
         const statewide = seated && (seated.numbered > 0 || seated.atLarge.length > 1) ? seated.atLarge : [];
         const big = seated ? statewide.length : real ? atLargeSeats(this.decade, e.id) : 0;
         const n = seated ? seated.numbered || (statewide.length ? 0 : 1) : real ? realDistricts(this.decade, e.id, n0) : n0;
-        if (statewide.length) for (const [code] of statewide) { const w = partyOf(code, s, shares); if (w >= 0) seats[w]++; }
+        if (statewide.length) for (const [code] of statewide) { const w = partyOf(code, s, sharesOf(e)); if (w >= 0) seats[w]++; }
         else if (big > 0) winnerAll(big);
         if (n <= 0) {
           // the whole delegation elected statewide: shown as one statewide district (its seats are counted above)
@@ -2481,7 +2548,7 @@ export class Simulator {
         drawn = r.drawn;
         pKey = r.key;
         if (r.pending) pending++;
-        if (seated) districts = asRaced(raced!.year, e.id, s, districts, shares, keep);
+        if (seated) districts = asRaced(raced!.year, e.id, s, districts, sharesOf(e), keep);
         for (const d of districts) if (d.winner >= 0) seats[d.winner]++;
       };
       const decided = (sh: ArrayLike<number>) => {
@@ -2516,7 +2583,7 @@ export class Simulator {
       let shown = shares;
       if (senate && s.chamber === "senate") {
         for (const [k, [, race]] of (senate[e.id] ?? []).entries()) {
-          const got = moved(race, s.year!, e.id, s, shares);
+          const got = moved(race, s.year!, e.id, s, sharesOf(e));
           const w = got ? got.winner : pluralityIndex(shares, seed);
           if (w >= 0) seats[w]++;
           if (got && k === 0) shown = got.shares;

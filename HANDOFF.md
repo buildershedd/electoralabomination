@@ -7,8 +7,9 @@ anything left unfinished or worth knowing. Keep it short; the commits hold the d
 
 - The elections the app starts from now use their own year's lines (2026 included) and each district's real
   result: `src/engine/raced.ts`, `src/data/congress.ts`, `tools/results/congress.py`.
-- Still to do (owner's ask): precincts and counties that add up to those districts, the other real
-  precinct files, the Senate view showing only that year's races. Not merged, not released.
+- The Senate view shows only that year's races. In those elections precincts are fitted to each district
+  (2024 president: the real precinct vote), with no random variation on the first count.
+- Still to do: real precinct files for other years. Not merged, not released.
 
 ## 2026-12-31 — Claude: 410 is released and merged into main
 
