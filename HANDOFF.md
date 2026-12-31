@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: Weekly Elections, part 3 (campaigns and primaries)
+
+- Announcing (`ui/weekly/Campaign.tsx`, one a device a week; parties in `data/weeklyParties.ts`), the banner,
+  party primaries, delegates and running mates (`engine/weeklyPrimary.ts`), and primary night on the page and the
+  broadcast (delegate wording through `setDelegateWords`). During primary night nominees are told only as counted.
+- Still to do: the native apps, then 420.
+
 ## 2026-12-31 — Claude: Weekly Elections, part 2 (the count)
 
 - `src/engine/weeklyCount.ts` makes the night from the votes; `/api/weekly/count` gives only what has happened by

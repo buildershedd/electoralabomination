@@ -6,7 +6,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { clockAt, ELECTORS, makePoll, placeFor } from "../src/engine/weekly.ts";
 import { countNight, frameAt, toNight } from "../src/engine/weeklyCount.ts";
 import { NIGHT_END, nightAt } from "../src/engine/night.ts";
-import { admin, ipKey, me, PER_IP, publicState, vote, type Env } from "../src/lib/weekly.server.ts";
+import { admin, ipKey, me, PER_IP, publicCount, publicState, register, vote, type Env } from "../src/lib/weekly.server.ts";
+import { primaryRace } from "../src/engine/weeklyPrimary.ts";
 import type { Sql } from "../src/lib/db.ts";
 
 const at = (iso: string) => Date.parse(iso);
@@ -169,4 +170,69 @@ test("with no one at 270 the states' delegations choose", () => {
   const full = countNight(tallies, 3, "s");
   assert.equal(full.house, true);
   assert.ok(full.winner >= 0);
+});
+
+test("announcing, a primary, and the tickets it makes", async () => {
+  const SUNDAY = at("2027-01-03T18:00:00Z");
+  const e = await db(SUNDAY);
+  const pic = "data:image/png;base64,iVBORw0KGgo=";
+  const run = async (n: number, party: string, name: string, ip = `4.0.0.${n}`) => {
+    const r = await register(e, from("TX", ip), { device: dev(n), name, party, home: "TX", pronoun: "her", pic, bio: "a\u0007b" });
+    return r.ok ? r.id : r.error;
+  };
+  const a = await run(1, "D", "Ann"), b = await run(2, "D", "Bo"), c = await run(3, "D", "Cy"), d = await run(4, "R", "Dee");
+  assert.equal(await run(1, "D", "Again"), "taken");
+  assert.equal(await run(9, "nobody", "X y"), "bad");
+  assert.equal(await run(9, "D", " "), "name");
+  assert.equal((await publicState(e)).candidates.length, 4);
+  assert.equal((await publicState(e)).candidates[0].bio, "ab");
+  // Tuesday: one party's primary each
+  const tue = { ...e, now: at("2027-01-05T18:00:00Z") };
+  assert.deepEqual(await register(tue, from("TX"), { device: dev(8) }), { ok: false, error: "closed" });
+  let n = 100;
+  const cast = (id: string, times: number, state = "OH") => Promise.all(Array.from({ length: times }, () => ((n += 1), vote(tue, from(state, `7.0.${n}.1`), { device: dev(n), choice: id }))));
+  await cast(a, 5);
+  await cast(b, 3, "ME");
+  await cast(c, 1);
+  assert.deepEqual(await vote(tue, from("OH", "7.9.9.9"), { device: dev(101), choice: d }), { ok: false, error: "voted" });
+  // Friday: the winner runs with the lowest placed who got a vote
+  const fri = { ...e, now: at("2027-01-08T18:00:00Z") };
+  const t = await publicState(fri);
+  assert.deepEqual(t.candidates.map((x) => [x.name, x.mate?.name ?? null]).sort(), [["Ann", "Cy"], ["Dee", null]]);
+  assert.deepEqual(await vote(fri, from("TX", "8.0.0.1"), { device: dev(500), choice: b }), { ok: false, error: "bad" });
+  assert.deepEqual(await vote(fri, from("TX", "8.0.0.1"), { device: dev(500), choice: a }), { ok: true });
+});
+
+test("delegates, empty states and a party nobody voted in", () => {
+  const race = primaryRace("D", { OH: [9, 4, 0], abroad: [0, 3, 0] }, 3, "s");
+  assert.ok(race.delegates[0] > race.delegates[1]);
+  assert.equal(race.nominee, 0);
+  assert.equal(race.mate, 1);
+  const none = primaryRace("R", {}, 1, "s");
+  assert.deepEqual([none.nominee, none.mate], [0, -1]);
+});
+
+test("primary night: delegates as the states finish, and the nominees told only as counted", async () => {
+  const e = await db(at("2027-01-03T18:00:00Z"));
+  const pic = "data:image/png;base64,iVBORw0KGgo=";
+  const ids: string[] = [];
+  for (let n = 1; n <= 3; n++) {
+    const r = await register(e, from("TX", `4.0.0.${n}`), { device: dev(n), name: `Name ${n}`, party: "D", home: "TX", pic });
+    if (r.ok) ids.push(r.id);
+  }
+  const tue = { ...e, now: at("2027-01-05T18:00:00Z") };
+  for (let n = 10; n < 30; n++) await vote(tue, from(n % 2 ? "OH" : "CA", `7.0.${n}.1`), { device: dev(n), choice: ids[n < 22 ? 0 : 1] });
+  // Thursday 6 PM Central: the field, not the winner
+  const thu = { ...e, now: at("2027-01-08T00:00:00Z") };
+  assert.equal((await publicState(thu)).candidates.length, 3);
+  const early = await publicCount(thu);
+  assert.equal(early!.primary, true);
+  assert.equal(early!.races[0].frame.winner, -1);
+  assert.ok(early!.races[0].frame.contests.every((c) => c.steps.length === 0 && c.alloc === undefined));
+  const late = await publicCount({ ...e, now: at("2027-01-08T06:59:00Z") });
+  const f = late!.races[0].frame;
+  assert.equal(f.winner, 0);
+  const n = toNight(f, [0, 1, 2].map((i) => ({ id: `c${i}`, name: "", short: "", plural: "", color: "#000", pos: [0, 0, 0], imp: [2, 2, 2] })), 1);
+  assert.ok(n.finalEV[0] >= n.majority);
+  assert.equal(n.total, f.contests.reduce((a, c) => a + c.ev, 0));
 });

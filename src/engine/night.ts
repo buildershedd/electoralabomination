@@ -150,6 +150,8 @@ export interface Night {
   pair: [number, number];
   /** the map has no US on it: the clock is its own time, not Eastern */
   local: boolean;
+  /** a party's primary (Weekly Elections): the electors counted are delegates */
+  primary?: boolean;
 }
 
 /** mulberry32 */

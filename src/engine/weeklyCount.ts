@@ -24,6 +24,8 @@ export interface Counted {
   callAt: number | null;
   /** the candidate it goes to (an index), -1 while it has none */
   winner: number;
+  /** a primary's delegates from here, by candidate, once it is called */
+  alloc?: number[];
 }
 export interface Full {
   contests: Counted[];
@@ -31,6 +33,8 @@ export interface Full {
   winner: number;
   /** no one reached 270: the states' delegations chose, one vote each, among the top three */
   house: boolean;
+  /** a party's primary: electors are delegates */
+  primary?: boolean;
 }
 
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
@@ -44,45 +48,57 @@ function front(votes: number[]): { at: number; lead: number } {
 
 /** `tallies`: votes by place ("TX", "ME-2") and candidate index. `seed` must be secret: it orders the
  *  count and settles a national tie. */
+/** random numbers from the secret seed, a stream to each name */
+const randomFrom = (seed: string) => (key: string) => {
+  let k = 0;
+  return () => (hash(`${seed}|${key}|${k++}`) % 1_000_003) / 1_000_003;
+};
+const add = (a: number[], b: number[]) => a.map((v, j) => v + b[j]);
+/** A place's count: one paper per vote, shuffled, then counted off the top in the batches given. */
+function counting(votes: number[], shares: number[], times: number[], random: () => number): Counted["steps"] {
+  const pile: number[] = [];
+  votes.forEach((n, j) => {
+    for (let i = 0; i < n; i++) pile.push(j);
+  });
+  for (let i = pile.length - 1; i > 0; i--) {
+    const k = Math.floor(random() * (i + 1));
+    [pile[i], pile[k]] = [pile[k], pile[i]];
+  }
+  const running = new Array<number>(votes.length).fill(0);
+  let done = 0;
+  return times.map((t, i) => {
+    for (const upto = Math.round(shares[i] * pile.length); done < upto; done++) running[pile[done]]++;
+    return { t, votes: running.slice() };
+  });
+}
+/** when a place's batches come in, and how much of its vote each brings the count to */
+function schedule(state: string, electors: number, random: () => number) {
+  const [close, all] = CLOSE[state] ?? [CLOSING_MINUTE];
+  const size = electors >= 15 ? 190 : electors >= 8 ? 150 : 110;
+  const room = NIGHT_END - 5 - close;
+  const dur = clamp(SLOW.has(state) ? room : size * (0.75 + 0.5 * random()), 45, room);
+  const cuts = [...Array.from({ length: 13 }, () => 0.02 + 0.96 * random()).sort((a, b) => a - b), 1];
+  return {
+    close,
+    callAfter: Math.max(close, all ?? close),
+    times: cuts.map((x) => Math.max(close + 1, Math.round(close + x * dur))),
+    // (quicker at first)
+    shares: cuts.map((x) => 1 - (1 - x) ** 2),
+  };
+}
+
+/** `tallies`: votes by place ("TX", "ME-2") and candidate index. `seed` must be secret: it orders the
+ *  count and settles a national tie. */
 export function countNight(tallies: Record<string, number[]>, candidates: number, seed: string): Full {
   const zero = () => new Array<number>(candidates).fill(0);
-  const rand = (key: string) => {
-    let k = 0;
-    return () => (hash(`${seed}|${key}|${k++}`) % 1_000_003) / 1_000_003;
-  };
-  const add = (a: number[], b: number[]) => a.map((v, j) => v + b[j]);
+  const rand = randomFrom(seed);
   const contests: Counted[] = [];
   for (const state of STATE_IDS) {
-    const [close, all] = CLOSE[state] ?? [120];
-    const callAfter = Math.max(close, all ?? close);
-    const r = rand(state);
-    const size = ELECTORS[state] >= 15 ? 190 : ELECTORS[state] >= 8 ? 150 : 110;
-    const room = NIGHT_END - 5 - close;
-    const dur = clamp(SLOW.has(state) ? room : size * (0.75 + 0.5 * r()), 45, room);
-    const cuts = [...Array.from({ length: 13 }, () => 0.02 + 0.96 * r()).sort((a, b) => a - b), 1];
-    const times = cuts.map((x) => Math.max(close + 1, Math.round(close + x * dur)));
-    // how much of the vote is in after each batch: quicker at first
-    const shares = cuts.map((x) => 1 - (1 - x) ** 2);
+    const { close, callAfter, times, shares } = schedule(state, ELECTORS[state], rand(state));
     const parts = DISTRICTS[state] ? Array.from({ length: DISTRICTS[state] }, (_, i) => `${state}-${i + 1}`) : [state];
     const counted = parts.map((place) => {
       const votes = tallies[place] ?? zero();
-      // one paper per vote, shuffled, then counted off the top
-      const pile: number[] = [];
-      votes.forEach((n, j) => {
-        for (let i = 0; i < n; i++) pile.push(j);
-      });
-      const shuffle = rand(`pile|${place}`);
-      for (let i = pile.length - 1; i > 0; i--) {
-        const k = Math.floor(shuffle() * (i + 1));
-        [pile[i], pile[k]] = [pile[k], pile[i]];
-      }
-      const running = zero();
-      let done = 0;
-      const steps = times.map((t, i) => {
-        for (const upto = Math.round(shares[i] * pile.length); done < upto; done++) running[pile[done]]++;
-        return { t, votes: running.slice() };
-      });
-      return { total: pile.length, steps };
+      return { total: sum(votes), steps: counting(votes, shares, times, rand(`pile|${place}`)) };
     });
     const state_: Counted = {
       id: state, place: state, district: null, ev: DISTRICTS[state] ? 2 : ELECTORS[state], close, callAfter,
@@ -161,6 +177,36 @@ export interface Frame {
   winAt: number | null;
   winner: number;
   house: boolean;
+  primary?: boolean;
+}
+
+/** A party's primary night. `seats`: each place's delegates; `alloc`: how they fall, from all its votes;
+ *  `nominee`: who the whole primary makes the candidate (which the delegates shown build up to). */
+export function countPrimary(tallies: Record<string, number[]>, candidates: number, seed: string, places: string[], seats: (place: string) => number, alloc: (place: string) => number[], nominee: number): Full {
+  const zero = () => new Array<number>(candidates).fill(0);
+  const rand = randomFrom(seed);
+  const contests: Counted[] = places.map((place) => {
+    const votes = tallies[place] ?? zero();
+    const s = schedule(place, seats(place) >= 100 ? 15 : seats(place) >= 40 ? 8 : 3, rand(place));
+    return { id: place, place, district: null, ev: seats(place), close: s.close, callAfter: s.callAfter, total: sum(votes), steps: counting(votes, s.shares, s.times, rand(`pile|${place}`)), callAt: null, winner: -1 };
+  });
+  const got = zero();
+  const need = Math.floor(contests.reduce((a, c) => a + c.ev, 0) / 2) + 1;
+  let winAt: number | null = null;
+  for (let t = 0; t <= NIGHT_END; t++) {
+    for (const c of contests) {
+      const last = c.steps[c.steps.length - 1];
+      // a state gives out its delegates once all its votes are in
+      if (c.callAt !== null || t < c.callAfter || t < last.t) continue;
+      c.alloc = alloc(c.place);
+      const own = front(last.votes).at;
+      c.winner = own >= 0 ? own : c.alloc.indexOf(Math.max(...c.alloc));
+      c.callAt = t;
+      c.alloc.forEach((n, j) => (got[j] += n));
+    }
+    if (winAt === null && (got[nominee] >= need || t === NIGHT_END)) winAt = t;
+  }
+  return { contests, winAt, winner: nominee, house: false, primary: true };
 }
 
 /** what has happened by minute t, and nothing later */
@@ -170,11 +216,12 @@ export function frameAt(full: Full, t: number): Frame {
     t,
     contests: full.contests.map((c) => {
       const called = c.callAt !== null && c.callAt <= t;
-      return { ...c, total: t >= c.close ? c.total : 0, steps: c.steps.filter((s) => s.t <= t), callAt: called ? c.callAt : null, winner: called ? c.winner : -1 };
+      return { ...c, total: t >= c.close ? c.total : 0, steps: c.steps.filter((s) => s.t <= t), callAt: called ? c.callAt : null, winner: called ? c.winner : -1, alloc: called ? c.alloc : undefined };
     }),
     winAt: won ? full.winAt : null,
     winner: won ? full.winner : -1,
     house: won && full.house,
+    primary: full.primary,
   };
 }
 
@@ -191,8 +238,8 @@ export function toNight(frame: Frame, parties: PartyDef[], seed: number): Night 
     const track = c.steps.map((s) => ({ t: s.t, r: c.total ? sum(s.votes) / c.total : 0, shares: share(s.votes) }));
     // a state where nobody voted has nothing coming in: it reads as finished from when it is called
     if (!c.total && c.callAt !== null) track.push({ t: c.callAt, r: 1, shares: share(new Array<number>(P).fill(0)) });
-    const alloc = new Array<number>(P).fill(0);
-    if (c.winner >= 0) alloc[c.winner] = c.ev;
+    const alloc = c.alloc ?? new Array<number>(P).fill(0);
+    if (!c.alloc && c.winner >= 0) alloc[c.winner] = c.ev;
     const flips: number[] = [];
     let lead = -1;
     for (const s of c.steps) {
@@ -208,8 +255,9 @@ export function toNight(frame: Frame, parties: PartyDef[], seed: number): Night 
   });
   const finalEV = new Array<number>(P).fill(0);
   contests.forEach((c) => c.alloc.forEach((v, j) => (finalEV[j] += v)));
+  const total = contests.filter((c) => c.major || !frame.primary).reduce((a, c) => a + (frame.primary ? c.ev : 0), 0) || 538;
   return {
-    seed, miss: 0, natMiss: 0, parties, contests, total: 538, majority: MAJORITY, finalEV, winner: frame.winner, winAt: frame.winAt,
+    seed, miss: 0, natMiss: 0, parties, contests, total, majority: frame.primary ? Math.floor(total / 2) + 1 : MAJORITY, finalEV, primary: frame.primary, winner: frame.winner, winAt: frame.winAt,
     winBy: null, pair: [0, P > 1 ? 1 : 0], local: false,
   };
 }

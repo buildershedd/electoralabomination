@@ -1,8 +1,8 @@
 // The player's side of Weekly Elections: whether its page is open, and the calls to the server.
 import { useSyncExternalStore } from "react";
-import type { PublicCandidate, PublicCount, PublicState, VoteError, Where } from "../lib/weekly.server.ts";
+import type { PublicCandidate, PublicCount, PublicState, RaceCount, RegisterError, VoteError, Where } from "../lib/weekly.server.ts";
 
-export type { PublicCandidate, PublicCount, PublicState, VoteError, Where };
+export type { PublicCandidate, PublicCount, PublicState, RaceCount, RegisterError, VoteError, Where };
 
 /** The site itself asks its own address; the apps, which serve their own pages, ask the site's
  *  (mobile/web/main.tsx sets it). */
@@ -40,8 +40,18 @@ export function deviceId(): string {
 
 export const getState = () => call<PublicState>("state");
 export const getCount = () => call<{ count: PublicCount | null }>("count").then((r) => r.count);
-export const getMe = () => call<Where & { voted: boolean }>(`me?device=${deviceId()}`);
+export const getMe = () => call<Where & { voted: boolean; registered: boolean }>(`me?device=${deviceId()}`);
 export const castVote = (choice: string, state: string | null, district: number | null) => call<{ ok: boolean; error?: VoteError }>("vote", { device: deviceId(), choice, state, district });
+export interface Campaign {
+  name: string;
+  pronoun: string;
+  party: string;
+  home: string;
+  bio: string;
+  policies: string;
+  pic: string;
+}
+export const announce = (c: Campaign) => call<{ ok: boolean; id?: string; error?: RegisterError }>("register", { device: deviceId(), ...c });
 export const reportCandidate = (id: string) => call<{ ok: boolean }>("report", { device: deviceId(), id });
 export const adminCall = (password: string, action: "list" | "remove" | "restore", id?: string) => call<{ candidates: { id: string; name: string; party: string; removed: boolean; reports: number }[] }>("admin", { password, action, id });
 

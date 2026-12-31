@@ -486,7 +486,8 @@ export class Graphics {
   private layCrawl(g: G, p: Plan, ink: string) {
     const { night, placeName, clockText } = this.sc;
     const raw: { s: string; o: TextOpt }[][] = p.now.contests
-      .filter((x) => x.c.major && x.r > 0)
+      // (a place in a real count where nobody voted has nothing to list)
+      .filter((x) => x.c.major && x.r > 0 && (!x.c.track || x.c.turnout > 0))
       .sort((a, b) => placeName(a.c).localeCompare(placeName(b.c)))
       .map((x) => {
         const top = x.shares.map((v, j) => ({ v, j })).sort((a, b) => b.v - a.v).slice(0, 2);

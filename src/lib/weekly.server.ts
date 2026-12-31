@@ -2,7 +2,10 @@
 // named fields, so a count can't slip out with a row.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { ABROAD, clockAt, ELECTORS, makePoll, placeFor, POLL_EVERY, TERRITORIES, FIRST_WEEK, type Clock, type Poll } from "../engine/weekly.ts";
-import { countNight, frameAt, CLOSING_MINUTE, type Frame } from "../engine/weeklyCount.ts";
+import { placeDelegates, primaryRace, stakes, PRIMARY_PLACES } from "../engine/weeklyPrimary.ts";
+import { PRIMARY_COLORS } from "../data/primaries.ts";
+import { WEEKLY_PARTIES } from "../data/weeklyParties.ts";
+import { countNight, countPrimary, frameAt, CLOSING_MINUTE, type Frame } from "../engine/weeklyCount.ts";
 import { NIGHT_END } from "../engine/night.ts";
 import { FIRST_TICKETS } from "../data/weeklyFirst.ts";
 import type { Sql } from "./db.ts";
@@ -83,6 +86,37 @@ async function candidates(e: Env, week: string): Promise<Row[]> {
   return rows;
 }
 
+/** a party's primary votes by place and candidate */
+async function primaryVotes(e: Env, week: string, party: string, rows: Row[]): Promise<Record<string, number[]>> {
+  const race = `primary:${party}`;
+  const sums = await e.sql<{ place: string; choice: string; n: number }>`select place, choice, n from weekly_tallies where week = ${week} and race = ${race}`;
+  const index = new Map(rows.map((r, i) => [choiceKey(e, week, race, r.id), i]));
+  const out: Record<string, number[]> = {};
+  for (const s of sums) {
+    const i = index.get(s.choice);
+    if (i !== undefined) (out[s.place] ??= rows.map(() => 0))[i] += Number(s.n);
+  }
+  return out;
+}
+
+/** The general election's tickets: as registered in the first week, after that each party's nominee and
+ *  running mate (worked out from the primary's votes, so only asked once it has closed). */
+async function tickets(e: Env, week: string): Promise<Row[]> {
+  const rows = await candidates(e, week);
+  if (week === FIRST_WEEK) return rows;
+  const out: Row[] = [];
+  for (const party of [...new Set(rows.map((r) => r.party))]) {
+    const field = rows.filter((r) => r.party === party);
+    const race = primaryRace(party, await primaryVotes(e, week, party, field), field.length, mac(e.secret, `nominate|${week}|${party}`));
+    const top = field[race.nominee];
+    const mate = field[race.mate];
+    if (top) out.push({ ...top, mate_name: mate?.name ?? null, mate_home: mate?.home ?? null, mate_pic: mate?.pic ?? null });
+  }
+  return out;
+}
+/** a running mate's picture is their own candidacy's */
+const mateOwner = (rows: Row[], r: Row) => rows.find((x) => x.name === r.mate_name && x.pic === r.mate_pic)?.id;
+
 /** a picture's address: a file of the site's as it is, an uploaded one through the picture route */
 const picUrl = (week: string, id: string, field: "pic" | "mate", value: string | null) =>
   !value ? null : value.startsWith("/") ? value : `/api/weekly/pic?week=${week}&id=${encodeURIComponent(id)}&who=${field}`;
@@ -118,8 +152,12 @@ async function votesByCandidate(e: Env, week: string, race: string, rows: Row[])
 /** The polls published so far. Each six hours' one is made the first time it is asked for, then kept, so
  *  asking again can't average its error away. */
 async function polls(e: Env, clock: Clock, rows: Row[]): Promise<Poll[]> {
-  if (clock.phase !== "general" || !rows.length) return [];
-  const race = "general";
+  const races: [string, Row[]][] =
+    clock.phase === "general" ? [["general", rows]] : clock.phase === "primaries" ? [...new Set(rows.map((r) => r.party))].map((p) => [`primary:${p}`, rows.filter((r) => r.party === p)]) : [];
+  return (await Promise.all(races.map(([race, field]) => racePolls(e, clock, race, field)))).flat();
+}
+async function racePolls(e: Env, clock: Clock, race: string, rows: Row[]): Promise<Poll[]> {
+  if (rows.length < 2) return [];
   const slot = Math.floor((e.now - clock.since) / POLL_EVERY);
   const have = await e.sql<{ slot: number; body: string }>`select slot, body from weekly_polls where week = ${clock.week} and race = ${race} order by slot desc`;
   if (slot >= 1 && !have.some((p) => Number(p.slot) === slot)) {
@@ -134,30 +172,40 @@ async function polls(e: Env, clock: Clock, rows: Row[]): Promise<Poll[]> {
   return have.map((p) => JSON.parse(p.body) as Poll);
 }
 
-const publicCandidate = (week: string) => (r: Row): PublicCandidate => ({
+const publicCandidate = (week: string, all: Row[] = []) => (r: Row): PublicCandidate => ({
   id: r.id, party: r.party, partyName: r.party_name, partyShort: r.party_short, color: r.color, name: r.name, pronoun: r.pronoun, home: r.home, bio: r.bio, policies: r.policies,
   pic: picUrl(week, r.id, "pic", r.pic), symbol: r.symbol,
-  mate: r.mate_name ? { name: r.mate_name, home: r.mate_home ?? "", pic: picUrl(week, r.id, "mate", r.mate_pic) } : null,
+  mate: r.mate_name ? { name: r.mate_name, home: r.mate_home ?? "", pic: mateOwner(all, r) ? picUrl(week, mateOwner(all, r)!, "pic", r.mate_pic) : picUrl(week, r.id, "mate", r.mate_pic) } : null,
 });
 
-export interface PublicCount {
-  week: string;
-  /** the night is over */
-  done: boolean;
+/** one race being counted: the general election, or one party's primary */
+export interface RaceCount {
+  /** the party's id and name ("" for the general) */
+  party: string;
+  partyName: string;
   candidates: PublicCandidate[];
   frame: Frame;
 }
-/** The general election's count as far as it has got: nothing at all while the voting is open, the running
- *  night after it closes, and the last night's result until the next voting opens. */
+export interface PublicCount {
+  week: string;
+  primary: boolean;
+  /** the night is over */
+  done: boolean;
+  races: RaceCount[];
+}
+/** The count as far as it has got: the primaries' on their night; the general's on its own and until the
+ *  next voting opens. Nothing at all while a vote is open. */
 export async function publicCount(e: Env): Promise<PublicCount | null> {
   const clock = clockAt(e.now);
+  const sinceClose = () => Math.min(NIGHT_END, CLOSING_MINUTE + Math.floor((e.now - clock.since) / 60_000));
+  if (clock.phase === "primaryNight") return primaryCount(e, clock.week, sinceClose());
   let week = clock.week;
   let t = NIGHT_END;
-  if (clock.phase === "generalNight") t = Math.min(NIGHT_END, CLOSING_MINUTE + Math.floor((e.now - clock.since) / 60_000));
-  else if (clock.phase === "announce" || clock.phase === "primaries" || clock.phase === "primaryNight") week = new Date(Date.parse(week) - 7 * 86_400_000).toISOString().slice(0, 10);
+  if (clock.phase === "generalNight") t = sinceClose();
+  else if (clock.phase === "announce" || clock.phase === "primaries") week = new Date(Date.parse(week) - 7 * 86_400_000).toISOString().slice(0, 10);
   else return null;
   if (week < FIRST_WEEK) return null;
-  const rows = await candidates(e, week);
+  const rows = await tickets(e, week);
   if (!rows.length) return null;
   const sums = await e.sql<{ place: string; choice: string; n: number }>`select place, choice, n from weekly_tallies where week = ${week} and race = 'general'`;
   const index = new Map(rows.map((r, i) => [choiceKey(e, week, "general", r.id), i]));
@@ -169,17 +217,40 @@ export async function publicCount(e: Env): Promise<PublicCount | null> {
   // (with no votes at all there is no election to count)
   if (!Object.keys(tallies).length) return null;
   const full = countNight(tallies, rows.length, mac(e.secret, `count|${week}`));
-  return { week, done: t >= NIGHT_END, candidates: rows.map(publicCandidate(week)), frame: frameAt(full, t) };
+  const all = await candidates(e, week);
+  return { week, primary: false, done: t >= NIGHT_END, races: [{ party: "", partyName: "", candidates: rows.map(publicCandidate(week, all)), frame: frameAt(full, t) }] };
+}
+
+async function primaryCount(e: Env, week: string, t: number): Promise<PublicCount | null> {
+  const rows = await candidates(e, week);
+  const races: RaceCount[] = [];
+  for (const party of [...new Set(rows.map((r) => r.party))]) {
+    const field = rows.filter((r) => r.party === party);
+    const votes = await primaryVotes(e, week, party, field);
+    // a race with one runner, or no votes, has nothing to count
+    if (field.length < 2 || !Object.keys(votes).length) continue;
+    const race = primaryRace(party, votes, field.length, mac(e.secret, `nominate|${week}|${party}`));
+    const full = countPrimary(votes, field.length, mac(e.secret, `count|${week}|${party}`), PRIMARY_PLACES, (p) => stakes(party, p).seats, (p) => placeDelegates(party, votes[p], p, field.length, race.leader), race.nominee);
+    races.push({
+      party, partyName: field[0].party_name,
+      // (one party's colour would tell none of them apart)
+      candidates: field.map(publicCandidate(week, rows)).map((c, i) => ({ ...c, color: PRIMARY_COLORS[i % PRIMARY_COLORS.length] })),
+      frame: frameAt(full, t),
+    });
+  }
+  return races.length ? { week, primary: true, done: t >= NIGHT_END, races } : null;
 }
 
 export async function publicState(e: Env): Promise<PublicState> {
   const clock = clockAt(e.now);
-  const rows = await candidates(e, clock.week);
+  const all = await candidates(e, clock.week);
+  // the field until the primaries close; the tickets from then
+  const rows = clock.phase === "general" || clock.phase === "generalNight" ? await tickets(e, clock.week) : all;
   const live = new Set(rows.map((r) => r.id));
   return {
     ...clock,
     now: e.now,
-    candidates: rows.map(publicCandidate(clock.week)),
+    candidates: rows.map(publicCandidate(clock.week, all)),
     // (a removed candidate goes from the old polls too)
     polls: (await polls(e, clock, rows)).map((p) => ({ ...p, shares: Object.fromEntries(Object.entries(p.shares).filter(([id]) => live.has(id))) })),
   };
@@ -196,12 +267,13 @@ const deviceKey = (e: Env, device: unknown): string | null => (typeof device ===
 /** which election a phase takes votes in */
 const raceOf = (phase: Clock["phase"]) => (phase === "general" ? "general" : phase === "primaries" ? "primary" : null);
 
-export async function me(e: Env, headers: Headers, device: unknown): Promise<Where & { voted: boolean }> {
+export async function me(e: Env, headers: Headers, device: unknown): Promise<Where & { voted: boolean; registered: boolean }> {
   const clock = clockAt(e.now);
   const who = deviceKey(e, device);
   const race = raceOf(clock.phase);
   const rows = who && race ? await e.sql`select 1 from weekly_voters where week = ${clock.week} and race = ${race} and device = ${who}` : [];
-  return { ...whereOf(headers), voted: rows.length > 0 };
+  const own = who ? await e.sql`select 1 from weekly_candidates where week = ${clock.week} and owner = ${who}` : [];
+  return { ...whereOf(headers), voted: rows.length > 0, registered: own.length > 0 };
 }
 
 export type VoteError = "closed" | "bad" | "state" | "district" | "voted" | "address";
@@ -210,7 +282,7 @@ export async function vote(e: Env, headers: Headers, body: { device?: unknown; c
   const race = raceOf(clock.phase);
   if (!race) return { ok: false, error: "closed" };
   const who = deviceKey(e, body.device);
-  const rows = await candidates(e, clock.week);
+  const rows = race === "general" ? await tickets(e, clock.week) : await candidates(e, clock.week);
   const pick = rows.find((r) => r.id === body.choice);
   if (!who || !pick) return { ok: false, error: "bad" };
   const general = race === "general";
@@ -245,6 +317,38 @@ export async function vote(e: Env, headers: Headers, body: { device?: unknown; c
   if (Number(done[0]?.voted)) return { ok: true };
   const already = await e.sql`select 1 from weekly_voters where week = ${clock.week} and race = ${race} and device = ${who}`;
   return { ok: false, error: already.length ? "voted" : "address" };
+}
+
+/** announcements from one address in a week, and the most a week takes in all */
+const CAMPAIGNS_PER_IP = 3;
+const CAMPAIGNS = 200;
+const PICTURE = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+/** text as typed, without control characters, cut to length (new lines only where they're wanted) */
+const clean = (v: unknown, most: number, lines = false) =>
+  typeof v === "string" ? v.replace(lines ? /[^\P{Cc}\n]|\p{Cf}/gu : /[\p{Cc}\p{Cf}]/gu, "").trim().slice(0, most) : "";
+
+export type RegisterError = "closed" | "bad" | "name" | "picture" | "taken" | "address";
+export async function register(e: Env, headers: Headers, body: Record<string, unknown>): Promise<{ ok: true; id: string } | { ok: false; error: RegisterError }> {
+  const clock = clockAt(e.now);
+  if (clock.phase !== "announce") return { ok: false, error: "closed" };
+  const who = deviceKey(e, body.device);
+  const party = typeof body.party === "string" ? WEEKLY_PARTIES.get(body.party) : undefined;
+  const home = typeof body.home === "string" && body.home in ELECTORS ? body.home : null;
+  const pronoun = body.pronoun === "his" || body.pronoun === "her" ? body.pronoun : "their";
+  if (!who || !party || !home) return { ok: false, error: "bad" };
+  const name = clean(body.name, 40);
+  if (name.length < 2) return { ok: false, error: "name" };
+  const pic = typeof body.pic === "string" && body.pic.length <= 200_000 && PICTURE.test(body.pic) ? body.pic : null;
+  if (!pic) return { ok: false, error: "picture" };
+  const had = await e.sql`select 1 from weekly_candidates where week = ${clock.week} and owner = ${who}`;
+  if (had.length) return { ok: false, error: "taken" };
+  const many = await e.sql<{ n: number }>`select count(*)::int as n from weekly_candidates where week = ${clock.week}`;
+  if (Number(many[0].n) >= CAMPAIGNS || !(await allow(e, clock.week, "campaign", headers, CAMPAIGNS_PER_IP))) return { ok: false, error: "address" };
+  const id = mac(e.secret, `candidate|${clock.week}|${who}`).slice(0, 16);
+  const rows = await e.sql`insert into weekly_candidates (week, id, party, party_name, party_short, color, name, pronoun, home, bio, policies, pic, owner)
+    values (${clock.week}, ${id}, ${party.id}, ${party.name}, ${party.short}, ${party.color}, ${name}, ${pronoun}, ${home}, ${clean(body.bio, 600, true)}, ${clean(body.policies, 2000, true)}, ${pic}, ${who})
+    on conflict do nothing returning 1`;
+  return rows.length ? { ok: true, id } : { ok: false, error: "taken" };
 }
 
 /** reports from one address in a week, and wrong passwords */

@@ -7,6 +7,7 @@ import { adminCall, castVote, closeWeekly, getMe, getState, reportCandidate, use
 import { lang, localParty, placeName, t, type Key } from "../../i18n/core.ts";
 import { useInertBehind } from "../inertBehind.ts";
 import { Count } from "./Count.tsx";
+import { Announce, Banners } from "./Campaign.tsx";
 
 export function WeeklyLayer() {
   return useWeeklyOpen() ? <Weekly /> : null;
@@ -23,11 +24,12 @@ export const partyName = (id: string, name: string) => {
 const when = (at: number) => new Intl.DateTimeFormat(lang().locale, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(at));
 const REFUSED: Record<VoteError, Key> = { closed: "wk.errClosed", voted: "wk.voted", address: "wk.errAddress", bad: "wk.errOther", state: "wk.pickState", district: "wk.pickDistrict" };
 /** how often the page looks again while open */
-const AGAIN = 60_000;
+const AGAIN = 30_000;
+type Me = Where & { voted: boolean; registered: boolean };
 
 function Weekly() {
   const [state, setState] = useState<PublicState | null>(null);
-  const [me, setMe] = useState<(Where & { voted: boolean }) | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
   const [failed, setFailed] = useState(false);
   const back = useRef<HTMLButtonElement>(null);
   const page = useRef<HTMLDivElement>(null);
@@ -65,7 +67,7 @@ function Weekly() {
           ? t("wk.announce", { when: when(state.until) })
           : state.phase === "primaries"
             ? t("wk.primaries", { when: when(state.until) })
-            : t("wk.night");
+            : t(state.phase === "primaryNight" ? "wk.primaryNight" : "wk.night");
   return (
     <div ref={page} className="daily weekly" role="dialog" aria-modal="true" aria-labelledby="weekly-title">
       <div className="daily-in">
@@ -74,6 +76,7 @@ function Weekly() {
           <h1 id="weekly-title">{t("wk.title")}</h1>
           <p>{line}</p>
         </header>
+        {state && <Banners week={state.week} candidates={state.phase === "announce" || state.phase === "primaries" ? state.candidates : []} />}
         {!state ? (
           <div role="status">
             <p>{t(failed ? "wk.offline" : "wk.loading")}</p>
@@ -82,8 +85,9 @@ function Weekly() {
         ) : (
           <>
             {(state.phase === "generalNight" || state.phase === "announce" || state.phase === "primaries" || state.phase === "primaryNight") && <Count />}
+            {state.phase === "announce" && me && <Announce registered={me.registered} done={load} />}
             <Ballot state={state} me={me} voted={() => setMe((m) => (m ? { ...m, voted: true } : m))} />
-            {state.phase === "general" && <Polls state={state} />}
+            {(state.phase === "general" || state.phase === "primaries") && <Polls state={state} />}
           </>
         )}
         {typeof location !== "undefined" && new URLSearchParams(location.search).get("weekly") === "admin" && <Admin changed={load} />}
@@ -92,21 +96,28 @@ function Weekly() {
   );
 }
 
-function Ballot({ state, me, voted }: { state: PublicState; me: (Where & { voted: boolean }) | null; voted: () => void }) {
+function Ballot({ state, me, voted }: { state: PublicState; me: Me | null; voted: () => void }) {
   const [choice, setChoice] = useState("");
   const [picked, setPicked] = useState("");
   const [district, setDistrict] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Key | null>(null);
   const [reported, setReported] = useState<ReadonlySet<string>>(new Set());
-  const open = state.phase === "general" && !!me && !me.voted;
-  const mine = me?.state ?? picked;
-  const seats = DISTRICTS[mine] ?? 0;
+  const primary = state.phase === "primaries";
+  const voting = state.phase === "general" || primary;
+  const open = voting && !!me && !me.voted;
+  // (a primary counts someone abroad as abroad; the general has them choose a state)
+  const away = primary && !!me?.abroad;
+  const mine = me?.state ?? (away ? "abroad" : picked);
+  const seats = primary ? 0 : (DISTRICTS[mine] ?? 0);
+  // the primaries are read party by party
+  const parties = [...new Set(state.candidates.map((c) => c.party))];
+  const groups = primary || state.phase === "announce" ? parties.map((p) => state.candidates.filter((c) => c.party === p)) : [state.candidates];
   const cast = (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    castVote(choice, mine || null, seats ? Number(district) : null)
+    castVote(choice, away ? null : mine || null, seats ? Number(district) : null)
       .then((r) => (r.ok || r.error === "voted" ? voted() : setError(REFUSED[r.error ?? "bad"])), () => setError("wk.errOther"))
       .finally(() => setBusy(false));
   };
@@ -114,10 +125,13 @@ function Ballot({ state, me, voted }: { state: PublicState; me: (Where & { voted
   if (!state.candidates.length || state.phase === "generalNight") return null;
   return (
     <form onSubmit={cast}>
-      <h2 id="weekly-tickets">{t("wk.tickets")}</h2>
+      <h2 id="weekly-tickets">{t(primary || state.phase === "announce" ? "wk.candidates" : "wk.tickets")}</h2>
       <div role={open ? "radiogroup" : undefined} aria-labelledby={open ? "weekly-tickets" : undefined}>
+      {groups.map((group) => (
+      <div key={group[0].party}>
+      {groups.length > 1 && <h3>{partyName(group[0].party, group[0].partyName)}</h3>}
       <ul className="wk-list">
-        {state.candidates.map((c) => (
+        {group.map((c) => (
           <li key={c.id} className={choice === c.id ? "on" : ""} style={{ ["--party" as string]: c.color }}>
             <label className="wk-row">
               {open && <input type="radio" name="weekly-choice" value={c.id} checked={choice === c.id} onChange={() => setChoice(c.id)} />}
@@ -149,11 +163,13 @@ function Ballot({ state, me, voted }: { state: PublicState; me: (Where & { voted
         ))}
       </ul>
       </div>
-      {state.phase === "general" && me?.voted && <p className="daily-done" role="status">{t("wk.voted")}</p>}
+      ))}
+      </div>
+      {voting && me?.voted && <p className="daily-done" role="status">{t(primary ? "wk.votedPrimary" : "wk.voted")}</p>}
       {open && (
         <div className="daily-picks">
-          {me.state ? (
-            <p>{t("wk.from", { place: place(me.state) })}</p>
+          {me.state || away ? (
+            <p>{t("wk.from", { place: away ? t("wk.abroad") : place(me.state!) })}</p>
           ) : (
             <label>
               {t("wk.pickState")}
@@ -187,14 +203,24 @@ function Ballot({ state, me, voted }: { state: PublicState; me: (Where & { voted
   );
 }
 
+/** the last few polls; in the primaries, each party's latest */
+function newest(state: PublicState) {
+  if (state.phase !== "primaries") return state.polls.slice(0, 4);
+  const seen = new Set<string>();
+  return state.polls.filter((p) => {
+    const party = state.candidates.find((c) => c.id in p.shares)?.party ?? "";
+    return party && !seen.has(party) && !!seen.add(party);
+  });
+}
+
 function Polls({ state }: { state: PublicState }) {
   const by = new Map(state.candidates.map((c) => [c.id, c]));
   return (
     <section>
       <h2>{t("wk.polls")}</h2>
       {!state.polls.length && <p>{t("wk.noPolls")}</p>}
-      {state.polls.slice(0, 4).map((p) => (
-        <div key={p.at} className="wk-poll">
+      {newest(state).map((p) => (
+        <div key={`${p.at}|${Object.keys(p.shares).join()}`} className="wk-poll">
           <h3>{p.pollster}</h3>
           <p>{when(p.at)}<br />{t("wk.moe", { n: p.sample, m: p.moe })}</p>
           <ul>

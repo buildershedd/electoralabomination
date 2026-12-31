@@ -22,6 +22,8 @@ create table if not exists weekly_candidates (
   created_at timestamptz not null default now(),
   primary key (week, id)
 );
+-- one announcement a device a week
+create unique index if not exists weekly_candidates_owner on weekly_candidates (week, owner) where owner is not null;
 create table if not exists weekly_voters (
   week text not null,
   race text not null,

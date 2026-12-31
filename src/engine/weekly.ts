@@ -73,7 +73,8 @@ export function placeFor(state: string, district: number | null, general: boolea
   if (state === ABROAD) return general ? null : ABROAD;
   if (!(state in ELECTORS)) return null;
   const n = DISTRICTS[state];
-  if (!n) return state;
+  // (a primary counts Maine and Nebraska whole)
+  if (!n || !general) return state;
   return district !== null && Number.isInteger(district) && district >= 1 && district <= n ? `${state}-${district}` : null;
 }
 

@@ -31,7 +31,8 @@ async function serve(request: Request, path: string): Promise<Response> {
     }
   } else if (request.method === "POST") {
     const text = await request.text();
-    if (text.length > 4000) return json({ error: "bad" }, 413);
+    // (an announcement carries its picture)
+    if (text.length > (path === "register" ? 250_000 : 4000)) return json({ error: "bad" }, 413);
     let body: Record<string, unknown>;
     try {
       body = JSON.parse(text) as Record<string, unknown>;
@@ -41,6 +42,10 @@ async function serve(request: Request, path: string): Promise<Response> {
     if (!body || typeof body !== "object") return json({ error: "bad" }, 400);
     if (path === "vote") {
       const r = await lib.vote(env, request.headers, body);
+      return json(r, r.ok ? 200 : 409);
+    }
+    if (path === "register") {
+      const r = await lib.register(env, request.headers, body);
       return json(r, r.ok ? 200 : 409);
     }
     if (path === "report") return json({ ok: await lib.report(env, request.headers, body.device, body.id) });

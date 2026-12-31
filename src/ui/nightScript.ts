@@ -2,7 +2,7 @@
 // projection cards, and the key race on the lower third. Everything is a function of the minute,
 // so the night can be scrubbed and replayed exactly.
 import { NIGHT_END, nightAt, reported, rng, type Contest, type Night, type NightNow } from "../engine/night.ts";
-import type { Key } from "../i18n/core.ts";
+import { generalOnly, type Key } from "../i18n/core.ts";
 import { en } from "../i18n/en.ts";
 import { meters } from "./night/meters.ts";
 
@@ -357,9 +357,17 @@ export function buildScript(night: Night, name: Namer): Script {
     }
     if (i < kept.length) from = Math.max(from, kept[i].end);
   }
-  const desks = [...kept, ...banter].sort((a, b) => a.start - b.start).map(({ start, end, lines }) => ({ start, end, lines }));
+  let desks = [...kept, ...banter].sort((a, b) => a.start - b.start).map(({ start, end, lines }) => ({ start, end, lines }));
   const ms = moments(night, cards, name, A, B, desks);
   if (talks(name.look)) answers(ms, desks, night.seed);
+  // a primary's night says nothing about electors or the White House
+  if (night.primary) {
+    desks = desks.map((d) => ({ ...d, lines: d.lines.filter((l) => !generalOnly(l.line.key)) })).filter((d) => d.lines.length);
+    for (const m of ms) {
+      if (m.line && generalOnly(m.line.key)) m.line = null;
+      if (m.reply && generalOnly(m.reply.key)) m.reply = undefined;
+    }
+  }
   // a different way of saying each line, in the order they go on air
   const say = sayer(night.seed);
   const fav = B;

@@ -1445,3 +1445,10 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .weekly .wk-states li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; min-height: 36px; padding-inline-start: 8px; border-inline-start: 6px solid var(--party); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .weekly .wk-states li > :last-child { text-align: end; overflow-wrap: anywhere; }
 .weekly ~ .nb-root, .weekly .nb-root { z-index: 1000; }
+/* the announcement across the page, in the party's colour */
+.weekly .wk-banner { position: fixed; z-index: 950; inset-inline: 0; top: 30%; margin: 0; padding: 18px 16px; text-align: center; font-family: var(--font-head); font-size: clamp(20px, 4vw, 34px); font-weight: 800; overflow-wrap: anywhere; pointer-events: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); animation: wk-across 7s linear both; }
+@keyframes wk-across { 0% { transform: translateX(100%); } 10%, 90% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .weekly .wk-banner { animation: none; } }
+.weekly .wk-form textarea, .weekly .wk-form select { min-height: 40px; max-width: 100%; font: inherit; }
+.weekly .wk-form textarea { padding: 8px 10px; border: 1px solid var(--ink-2); background: transparent; color: inherit; resize: vertical; }
+.wk-preview { border-radius: 50%; object-fit: cover; }
