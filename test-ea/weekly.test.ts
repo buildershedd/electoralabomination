@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { clockAt, ELECTORS, makePoll, placeFor } from "../src/engine/weekly.ts";
+import { countNight, frameAt, toNight } from "../src/engine/weeklyCount.ts";
+import { NIGHT_END, nightAt } from "../src/engine/night.ts";
 import { admin, ipKey, me, PER_IP, publicState, vote, type Env } from "../src/lib/weekly.server.ts";
 import type { Sql } from "../src/lib/db.ts";
 
@@ -124,4 +126,47 @@ test("an IPv6 home counts as one address", () => {
   assert.equal(ipKey("2001:db8:1:2:aaaa::1"), ipKey("2001:0db8:0001:0002:bbbb:cccc:dddd:eeee"));
   assert.notEqual(ipKey("2001:db8:1:3::1"), ipKey("2001:db8:1:2::1"));
   assert.equal(ipKey("10.0.0.1"), "10.0.0.1");
+});
+
+test("a count never shows what hasn't happened, and never calls a state wrongly", () => {
+  // 3 candidates; a few states with votes, the rest empty
+  const tallies = { TX: [40, 60, 0], CA: [90, 30, 5], "ME-1": [3, 1, 0], "ME-2": [0, 4, 0], VT: [2, 2, 0] };
+  const full = countNight(tallies, 3, "s");
+  const final = (c: (typeof full.contests)[number]) => c.steps[c.steps.length - 1].votes;
+  for (const c of full.contests) {
+    assert.ok(c.callAt !== null && c.callAt <= NIGHT_END, `${c.id} is never called`);
+    const v = final(c);
+    const top = Math.max(...v);
+    if (v.filter((x) => x === top).length === 1) assert.equal(c.winner, v.indexOf(top), `${c.id} called wrongly`);
+  }
+  for (let t = 0; t <= NIGHT_END; t += 7) {
+    const f = frameAt(full, t);
+    for (const c of f.contests) {
+      assert.ok(c.steps.every((s) => s.t <= t));
+      assert.ok(c.callAt === null ? c.winner === -1 : c.callAt <= t);
+      if (t < c.close) assert.equal(c.total, 0);
+    }
+    if (full.winAt! > t) assert.deepEqual([f.winAt, f.winner, f.house], [null, -1, false]);
+  }
+  // empty states go to the national leader, so someone reaches 270
+  assert.equal(full.house, false);
+  const n = toNight(frameAt(full, NIGHT_END), [0, 1, 2].map((i) => ({ id: `c${i}`, name: `c${i}`, short: `c${i}`, plural: "", color: "#000", pos: [0, 0, 0], imp: [2, 2, 2] })), 1);
+  assert.equal(n.finalEV.reduce((a, b) => a + b, 0), 538);
+  assert.equal(nightAt(n, NIGHT_END).ev[n.winner] >= 270, true);
+});
+
+test("with no one at 270 the states' delegations choose", () => {
+  // three regions, none with a majority of electors
+  const ids = Object.keys(ELECTORS);
+  const tallies: Record<string, number[]> = {};
+  ids.forEach((s, i) => {
+    const v = [0, 0, 0];
+    v[i % 3] = 10;
+    if (s === "ME") (tallies["ME-1"] = v), (tallies["ME-2"] = v);
+    else if (s === "NE") (tallies["NE-1"] = v), (tallies["NE-2"] = v), (tallies["NE-3"] = v);
+    else tallies[s] = v;
+  });
+  const full = countNight(tallies, 3, "s");
+  assert.equal(full.house, true);
+  assert.ok(full.winner >= 0);
 });

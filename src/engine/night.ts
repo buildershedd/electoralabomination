@@ -41,7 +41,7 @@ const CATCH_UP = 0.3;
 /** votes cast per resident (about 155 million votes for 331 million people) */
 
 /** [most polls closed, all polls closed] in minutes after 6 PM Eastern */
-const CLOSE: Record<string, [number, number?]> = {
+export const CLOSE: Record<string, [number, number?]> = {
   IN: [60], KY: [60], GA: [60], SC: [60], VT: [60], VA: [60], FL: [60, 120],
   NC: [90], OH: [90], WV: [90],
   AL: [120], CT: [120], DE: [120], DC: [120], IL: [120], ME: [120], MD: [120], MA: [120], MS: [120], MO: [120], NH: [120], NJ: [120], OK: [120], PA: [120], RI: [120], TN: [120], MI: [120, 180], TX: [120, 180], KS: [120, 180],
@@ -79,7 +79,7 @@ const FAR_EAST: Record<string, number> = { JP: 138, KR: 128, KP: 127, PH: 122, G
 /** states that count mail late (the early count leans right, then shifts left) */
 const MAIL_LATE = new Set(["PA", "WI", "MI", "NY", "CA", "NV", "AZ", "UT", "OR", "WA", "AK", "MN", "ME", "MD", "NJ", "CO", "HI"]);
 /** states still counting at the end of the night */
-const SLOW = new Set(["CA", "NV", "AZ", "UT", "OR", "WA", "AK", "NY", "MD"]);
+export const SLOW = new Set(["CA", "NV", "AZ", "UT", "OR", "WA", "AK", "NY", "MD"]);
 export const REGION: Record<string, string> = {};
 for (const [r, ids] of Object.entries({
   ne: "ME NH VT MA RI CT", ma: "NY NJ PA", enc: "OH IN IL MI WI", wnc: "MN IA MO ND SD NE KS", sa: "DE MD DC VA WV NC SC GA FL",
@@ -125,6 +125,9 @@ export interface Contest {
   wrong?: { at: number; off: number; winner: number; alloc: number[] };
   /** times the leader changed (after a tenth of the vote) */
   flips: number[];
+  /** a count of real votes, as far as it has got (Weekly Elections): how much was in, and how it stood,
+   *  from each minute. It takes the place of the batches and leans above. */
+  track?: { t: number; r: number; shares: number[] }[];
 }
 export interface Night {
   seed: number;
@@ -179,6 +182,11 @@ function normalise(s: number[]): number[] {
 /** Share of the contest's vote counted at minute t (0 before the polls close, 1 at the end). */
 export function reported(c: Contest, t: number): number {
   if (t < c.close) return 0;
+  if (c.track) {
+    let r = 0;
+    for (const x of c.track) if (x.t <= t) r = x.r;
+    return r;
+  }
   const x = (t - c.close) / c.dur;
   if (x >= 1) return 1;
   // the last batch in by now
@@ -206,6 +214,11 @@ export function offsetAt(c: Contest, r: number): number {
 
 /** Shares (fractions) of the vote counted so far at reported share r. */
 export function sharesAt(c: Contest, r: number): number[] {
+  if (c.track) {
+    let s = c.final;
+    for (const x of c.track) if (x.r <= r + 1e-9) s = x.shares;
+    return s;
+  }
   return transfer(c.final, c.left, c.right, offsetAt(c, r) / 200);
 }
 

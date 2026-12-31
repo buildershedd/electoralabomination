@@ -6,15 +6,16 @@ import { BUILTIN_PARTIES, ENTITIES } from "../../data/base.ts";
 import { adminCall, castVote, closeWeekly, getMe, getState, reportCandidate, useWeeklyOpen, weeklyUrl, type PublicState, type VoteError, type Where } from "../../state/weekly.ts";
 import { lang, localParty, placeName, t, type Key } from "../../i18n/core.ts";
 import { useInertBehind } from "../inertBehind.ts";
+import { Count } from "./Count.tsx";
 
 export function WeeklyLayer() {
   return useWeeklyOpen() ? <Weekly /> : null;
 }
 
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
-const place = (id: string) => placeName(id, NAMES.get(id) ?? id);
+export const place = (id: string) => placeName(id, NAMES.get(id) ?? id);
 /** a built-in party's name in the player's language; any other as it was registered */
-const partyName = (id: string, name: string) => {
+export const partyName = (id: string, name: string) => {
   const own = BUILTIN_PARTIES.find((p) => p.id === id);
   return own ? localParty({ ...own, name }).name : name;
 };
@@ -46,7 +47,8 @@ function Weekly() {
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null;
     back.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && closeWeekly();
+    // (the broadcast, open over this page, takes Escape first)
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && closeWeekly();
     window.addEventListener("keydown", esc);
     return () => {
       window.removeEventListener("keydown", esc);
@@ -79,6 +81,7 @@ function Weekly() {
           </div>
         ) : (
           <>
+            {(state.phase === "generalNight" || state.phase === "announce" || state.phase === "primaries" || state.phase === "primaryNight") && <Count />}
             <Ballot state={state} me={me} voted={() => setMe((m) => (m ? { ...m, voted: true } : m))} />
             {state.phase === "general" && <Polls state={state} />}
           </>
@@ -107,7 +110,8 @@ function Ballot({ state, me, voted }: { state: PublicState; me: (Where & { voted
       .then((r) => (r.ok || r.error === "voted" ? voted() : setError(REFUSED[r.error ?? "bad"])), () => setError("wk.errOther"))
       .finally(() => setBusy(false));
   };
-  if (!state.candidates.length) return null;
+  // (once the polls have closed the count is the page)
+  if (!state.candidates.length || state.phase === "generalNight") return null;
   return (
     <form onSubmit={cast}>
       <h2 id="weekly-tickets">{t("wk.tickets")}</h2>

@@ -232,7 +232,17 @@ const WALL: Record<string, string> = { encyclopedia: "#132a5c", blueprint: "#0d2
 /** the last pre-rendered night, kept while the page is open (it's big: one at a time) */
 let kept: Rendered | null = null;
 
-function NightView() {
+/** A night that is really happening (Weekly Elections): its count so far and its clock are given, and
+ *  there is nothing to pause, skip or reroll. */
+export interface Feed {
+  night: Night;
+  pics: Record<string, string>;
+  /** the night's minute now */
+  minute: () => number;
+  close: () => void;
+}
+
+export function NightView({ feed }: { feed?: Feed }) {
   const { run: latest, settings, key: resultKey } = useContext(RunCtx);
   const u = useNightUi();
   const th = useTheme();
@@ -244,9 +254,10 @@ function NightView() {
   const heldRun = useRef({ run: latest, holding });
   if (heldRun.current.holding !== holding || clock.current === 0) heldRun.current = { run: latest, holding };
   const run = heldRun.current.run;
-  const pics = usePictures();
+  const own = usePictures();
+  const pics = feed?.pics ?? own;
   const eff = useMemo(() => withTickets(settings), [settings]);
-  const night = useMemo(() => buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss, errors: talks(u.look) }), [run, eff, u.seed, u.miss, u.look]);
+  const night = useMemo(() => feed?.night ?? buildNight({ run, settings: eff, entities: sim.nightEntities(settings), homeOf: (id) => sim.homeOf(id), seed: u.seed, miss: u.miss, errors: talks(u.look) }), [feed?.night, run, eff, u.seed, u.miss, u.look]);
   const names = useNames(settings, run.parties);
   const placeName = useMemo(() => {
     const byId = new Map(run.entities.map((e) => [e.id, e]));
@@ -323,7 +334,7 @@ function NightView() {
   const [job, setJob] = useState<{ done: number; total: number; started: number; ctl: AbortController } | null>(null);
   const [renderError, setRenderError] = useState("");
   const stale = !!rendered && rendered.key !== renderKey;
-  const useVideo = mode === "video" && !!rendered;
+  const useVideo = !feed && mode === "video" && !!rendered;
   const video = useRef<HTMLVideoElement | null>(null);
 
   const [minute, setMinute] = useState(0);
@@ -336,9 +347,23 @@ function NightView() {
   const [slow, setSlow] = useState(false);
   const [custom, setCustom] = useState(false);
 
+  // a real night keeps real time
+  const minuteOf = feed?.minute;
+  useEffect(() => {
+    if (!minuteOf) return;
+    const step = () => {
+      clock.current = minuteOf();
+      setMinute(Math.floor(clock.current));
+    };
+    step();
+    setPlaying(true);
+    const id = setInterval(step, 500);
+    return () => clearInterval(id);
+  }, [minuteOf]);
+
   // the live clock: a minute of night per second, waiting while a line is read
   useEffect(() => {
-    if (!playing || useVideo) return;
+    if (!playing || useVideo || minuteOf) return;
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -356,7 +381,7 @@ function NightView() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, useVideo]);
+  }, [playing, useVideo, minuteOf]);
 
   // the video plays, pauses and changes speed with the controls
   useEffect(() => {
@@ -500,7 +525,8 @@ function NightView() {
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     job?.ctl.abort();
     stopAll();
-    setNight({ open: false });
+    if (feed) feed.close();
+    else setNight({ open: false });
   };
   const playBtn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -517,7 +543,8 @@ function NightView() {
     if (e.key === "Escape" && !document.fullscreenElement) {
       e.preventDefault();
       close();
-    } else if (!typing && e.key === " " && tag !== "BUTTON") {
+    } else if (feed) return;
+    else if (!typing && e.key === " " && tag !== "BUTTON") {
       e.preventDefault();
       setPlaying((p) => !p);
     } else if (!typing && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
@@ -548,6 +575,10 @@ function NightView() {
       </span>
       <div className="nb-controls">
         <div className="nb-row">
+          {feed ? (
+            <output className="nb-time">{stampText(night, minute)}</output>
+          ) : (
+          <>
           <button
             type="button"
             ref={playBtn}
@@ -587,15 +618,21 @@ function NightView() {
               ))}
             </select>
           </label>
+          </>
+          )}
           <button type="button" onClick={toggleFull}>{t(full ? "nb.exitFull" : "nb.full")}</button>
-          <button type="button" className="nb-close" onClick={close}>{t("nb.close")}</button>
+          <button type="button" className="nb-close" ref={feed ? playBtn : undefined} onClick={close}>{t("nb.close")}</button>
         </div>
         <div className="nb-row nb-row2">
+          {!feed && (
+          <>
           <MissControl night={night} className="nb-random" disabled={!!job} />
           <span className="nb-seed">
             {t("nb.seed")} <b>{fmt(u.seed)}</b>
           </span>
           <button type="button" disabled={!!job} onClick={() => setNight({ seed: 1 + Math.floor(Math.random() * 9998) })}>{t("nb.reroll")}</button>
+          </>
+          )}
           <label className="nb-voice">
             <input type="checkbox" checked={!!u.lite} onChange={(e) => setNight({ lite: e.target.checked })} />
             <span>{t("nb.lite")}</span>
@@ -640,9 +677,11 @@ function NightView() {
             </>
           ) : (
             <>
+              {!feed && (
               <button type="button" className="nb-prerender" onClick={startRender}>
                 <Tip text={t("nb.prerenderNote")}>{t("nb.prerender")}</Tip>
               </button>
+              )}
               <label className="nb-speed nb-look">
                 <span>{t("nb.look")}</span>
                 <select value={u.look} onChange={(e) => setNight({ look: e.target.value as LookId })}>

@@ -3,6 +3,14 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: Weekly Elections, part 2 (the count)
+
+- `src/engine/weeklyCount.ts` makes the night from the votes; `/api/weekly/count` gives only what has happened by
+  now. The Weekly page shows it (`ui/weekly/Count.tsx`), and `NightView` takes a `feed` to broadcast it (two
+  minutes behind). A state is called only when uncounted votes can't change it.
+- A local server takes `x-weekly-now` (or `WEEKLY_NOW`) to try any moment.
+- Still to do: registration, primaries and running mates (before Sun 3 Jan 1 AM Central), then 420.
+
 ## 2026-12-31 — Claude: Weekly Elections, part 1 (voting and polls)
 
 - New online mode on the site: `src/engine/weekly.ts` (calendar, places, polls), `src/lib/weekly.server.ts` and

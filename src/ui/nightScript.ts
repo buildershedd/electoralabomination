@@ -418,7 +418,8 @@ function moments(night: Night, cards: Card[], name: Namer, A: number, B: number,
       out.push({ start: card.start, end: card.end + 3, kind: "nomajority", ids: [], party: -1, who: 1, line: { who: 1, key: "nr.nomajority", vars: { m: night.majority } } });
       continue;
     }
-    const cs = card.ids.map((id) => byId.get(id)!).filter(Boolean);
+    // (in a real count, a place where nobody voted has no margin to talk about)
+    const cs = card.ids.map((id) => byId.get(id)!).filter((c) => c && (!c.track || c.turnout > 0));
     const kinds = cs.map((c) => reactionFor(night, c, A, B, name.prior?.(c) ?? -1));
     const top = kinds.reduce((best, k) => (RANK.indexOf(k) < RANK.indexOf(best) ? k : best), "safe" as MomentKind);
     const star = cs[kinds.indexOf(top)] ?? cs[0];

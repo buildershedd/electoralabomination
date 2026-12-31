@@ -9,12 +9,13 @@ const json = (body: unknown, status = 200, cache = "no-store") =>
 async function serve(request: Request, path: string): Promise<Response> {
   const lib = await import("../lib/weekly.server.ts");
   const { getSql, dbSource } = await import("../lib/db.ts");
-  // A development server makes do with stand-ins (and WEEKLY_NOW moves its clock, to try the other days).
+  // A development server makes do with stand-ins (and WEEKLY_NOW, or a request's x-weekly-now, moves its
+  // clock, to try the other days).
   // A built one never does: without a database and a secret (a preview deploy) there is no election.
   const local = !!import.meta.env.DEV;
   const secret = process.env.WEEKLY_SECRET?.trim() || (local ? "local-only" : "");
   if (!secret || (!local && dbSource !== "neon")) return json({ error: "off" }, 503);
-  const env = { sql: await getSql(), secret, admin: process.env.WEEKLY_ADMIN?.trim() || (local ? "admin" : null), now: (local && Date.parse(process.env.WEEKLY_NOW ?? "")) || Date.now() };
+  const env = { sql: await getSql(), secret, admin: process.env.WEEKLY_ADMIN?.trim() || (local ? "admin" : null), now: (local && Date.parse(request.headers.get("x-weekly-now") ?? process.env.WEEKLY_NOW ?? "")) || Date.now() };
   const url = new URL(request.url);
   if (request.method === "GET") {
     if (path === "state") {
@@ -22,6 +23,7 @@ async function serve(request: Request, path: string): Promise<Response> {
       // kept a short while at Vercel's edge: everyone sees the same thing
       return json(await lib.publicState(env), 200, "public, max-age=0, s-maxage=20, stale-while-revalidate=20");
     }
+    if (path === "count") return json({ count: await lib.publicCount(env) }, 200, "public, max-age=0, s-maxage=10, stale-while-revalidate=10");
     if (path === "me") return json(await lib.me(env, request.headers, url.searchParams.get("device")));
     if (path === "pic") {
       const p = await lib.picture(env, url.searchParams.get("week") ?? "", url.searchParams.get("id") ?? "", url.searchParams.get("who") ?? "");

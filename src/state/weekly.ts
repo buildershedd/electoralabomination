@@ -1,8 +1,8 @@
 // The player's side of Weekly Elections: whether its page is open, and the calls to the server.
 import { useSyncExternalStore } from "react";
-import type { PublicState, VoteError, Where } from "../lib/weekly.server.ts";
+import type { PublicCandidate, PublicCount, PublicState, VoteError, Where } from "../lib/weekly.server.ts";
 
-export type { PublicState, VoteError, Where };
+export type { PublicCandidate, PublicCount, PublicState, VoteError, Where };
 
 /** The site itself asks its own address; the apps, which serve their own pages, ask the site's
  *  (mobile/web/main.tsx sets it). */
@@ -39,6 +39,7 @@ export function deviceId(): string {
 }
 
 export const getState = () => call<PublicState>("state");
+export const getCount = () => call<{ count: PublicCount | null }>("count").then((r) => r.count);
 export const getMe = () => call<Where & { voted: boolean }>(`me?device=${deviceId()}`);
 export const castVote = (choice: string, state: string | null, district: number | null) => call<{ ok: boolean; error?: VoteError }>("vote", { device: deviceId(), choice, state, district });
 export const reportCandidate = (id: string) => call<{ ok: boolean }>("report", { device: deviceId(), id });

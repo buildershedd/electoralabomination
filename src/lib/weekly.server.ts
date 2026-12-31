@@ -2,6 +2,8 @@
 // named fields, so a count can't slip out with a row.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { ABROAD, clockAt, ELECTORS, makePoll, placeFor, POLL_EVERY, TERRITORIES, FIRST_WEEK, type Clock, type Poll } from "../engine/weekly.ts";
+import { countNight, frameAt, CLOSING_MINUTE, type Frame } from "../engine/weeklyCount.ts";
+import { NIGHT_END } from "../engine/night.ts";
 import { FIRST_TICKETS } from "../data/weeklyFirst.ts";
 import type { Sql } from "./db.ts";
 
@@ -132,6 +134,44 @@ async function polls(e: Env, clock: Clock, rows: Row[]): Promise<Poll[]> {
   return have.map((p) => JSON.parse(p.body) as Poll);
 }
 
+const publicCandidate = (week: string) => (r: Row): PublicCandidate => ({
+  id: r.id, party: r.party, partyName: r.party_name, partyShort: r.party_short, color: r.color, name: r.name, pronoun: r.pronoun, home: r.home, bio: r.bio, policies: r.policies,
+  pic: picUrl(week, r.id, "pic", r.pic), symbol: r.symbol,
+  mate: r.mate_name ? { name: r.mate_name, home: r.mate_home ?? "", pic: picUrl(week, r.id, "mate", r.mate_pic) } : null,
+});
+
+export interface PublicCount {
+  week: string;
+  /** the night is over */
+  done: boolean;
+  candidates: PublicCandidate[];
+  frame: Frame;
+}
+/** The general election's count as far as it has got: nothing at all while the voting is open, the running
+ *  night after it closes, and the last night's result until the next voting opens. */
+export async function publicCount(e: Env): Promise<PublicCount | null> {
+  const clock = clockAt(e.now);
+  let week = clock.week;
+  let t = NIGHT_END;
+  if (clock.phase === "generalNight") t = Math.min(NIGHT_END, CLOSING_MINUTE + Math.floor((e.now - clock.since) / 60_000));
+  else if (clock.phase === "announce" || clock.phase === "primaries" || clock.phase === "primaryNight") week = new Date(Date.parse(week) - 7 * 86_400_000).toISOString().slice(0, 10);
+  else return null;
+  if (week < FIRST_WEEK) return null;
+  const rows = await candidates(e, week);
+  if (!rows.length) return null;
+  const sums = await e.sql<{ place: string; choice: string; n: number }>`select place, choice, n from weekly_tallies where week = ${week} and race = 'general'`;
+  const index = new Map(rows.map((r, i) => [choiceKey(e, week, "general", r.id), i]));
+  const tallies: Record<string, number[]> = {};
+  for (const s of sums) {
+    const i = index.get(s.choice);
+    if (i !== undefined) (tallies[s.place] ??= rows.map(() => 0))[i] += Number(s.n);
+  }
+  // (with no votes at all there is no election to count)
+  if (!Object.keys(tallies).length) return null;
+  const full = countNight(tallies, rows.length, mac(e.secret, `count|${week}`));
+  return { week, done: t >= NIGHT_END, candidates: rows.map(publicCandidate(week)), frame: frameAt(full, t) };
+}
+
 export async function publicState(e: Env): Promise<PublicState> {
   const clock = clockAt(e.now);
   const rows = await candidates(e, clock.week);
@@ -139,11 +179,7 @@ export async function publicState(e: Env): Promise<PublicState> {
   return {
     ...clock,
     now: e.now,
-    candidates: rows.map((r) => ({
-      id: r.id, party: r.party, partyName: r.party_name, partyShort: r.party_short, color: r.color, name: r.name, pronoun: r.pronoun, home: r.home, bio: r.bio, policies: r.policies,
-      pic: picUrl(clock.week, r.id, "pic", r.pic), symbol: r.symbol,
-      mate: r.mate_name ? { name: r.mate_name, home: r.mate_home ?? "", pic: picUrl(clock.week, r.id, "mate", r.mate_pic) } : null,
-    })),
+    candidates: rows.map(publicCandidate(clock.week)),
     // (a removed candidate goes from the old polls too)
     polls: (await polls(e, clock, rows)).map((p) => ({ ...p, shares: Object.fromEntries(Object.entries(p.shares).filter(([id]) => live.has(id))) })),
   };
