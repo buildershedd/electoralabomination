@@ -339,7 +339,8 @@ export async function register(e: Env, headers: Headers, body: Record<string, un
   const name = clean(body.name, 40);
   if (name.length < 2) return { ok: false, error: "name" };
   const pic = typeof body.pic === "string" && body.pic.length <= 200_000 && PICTURE.test(body.pic) ? body.pic : null;
-  if (!pic) return { ok: false, error: "picture" };
+  // (the native apps can't choose a file: a campaign may come without a picture, and shows an initial)
+  if (body.pic && !pic) return { ok: false, error: "picture" };
   const had = await e.sql`select 1 from weekly_candidates where week = ${clock.week} and owner = ${who}`;
   if (had.length) return { ok: false, error: "taken" };
   const many = await e.sql<{ n: number }>`select count(*)::int as n from weekly_candidates where week = ${clock.week}`;

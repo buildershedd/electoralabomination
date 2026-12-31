@@ -7,6 +7,7 @@ final class Engine: @unchecked Sendable {
     let queue = DispatchQueue(label: "electoral-abomination.engine", qos: .userInitiated)
     private var context: JSContext!
     private var ea: JSValue!
+    private let answers = WebAnswers()
     let dataURL: URL
 
     init() {
@@ -45,6 +46,11 @@ final class Engine: @unchecked Sendable {
         native.setObject(get, forKeyedSubscript: "get" as NSString)
         native.setObject(set, forKeyedSubscript: "set" as NSString)
         native.setObject(log, forKeyedSubscript: "log" as NSString)
+        let answers = self.answers
+        let fetch: @convention(block) (String, String) -> String = { address, body in answers.fetch(address, body) }
+        let fetched: @convention(block) (String) -> Any = { id in answers.take(id) ?? NSNull() }
+        native.setObject(fetch, forKeyedSubscript: "fetch" as NSString)
+        native.setObject(fetched, forKeyedSubscript: "fetched" as NSString)
         context.setObject(native, forKeyedSubscript: "__native" as NSString)
         let script = (try? String(contentsOf: dataURL.appendingPathComponent("core.js"), encoding: .utf8)) ?? ""
         context.evaluateScript(script, withSourceURL: URL(string: "core.js"))
@@ -80,5 +86,39 @@ final class Engine: @unchecked Sendable {
     static func json<T: Encodable>(encodable obj: T) -> String {
         guard let d = try? JSONEncoder().encode(obj) else { return "null" }
         return String(decoding: d, as: UTF8.self)
+    }
+}
+
+/// Weekly Elections' web requests: the engine asks, and looks for the answer while its page is open.
+final class WebAnswers: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done: [String: String] = [:]
+    private var asked = 0
+
+    func fetch(_ address: String, _ body: String) -> String {
+        guard address.hasPrefix("https://electoralabomination.vercel.app/"), let url = URL(string: address) else { return "" }
+        lock.lock()
+        asked += 1
+        let id = String(asked)
+        lock.unlock()
+        var request = URLRequest(url: url, timeoutInterval: 30)
+        if !body.isEmpty {
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "content-type")
+            request.httpBody = Data(body.utf8)
+        }
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            let text = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            self.lock.lock()
+            self.done[id] = text
+            self.lock.unlock()
+        }.resume()
+        return id
+    }
+
+    func take(_ id: String) -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        return done.removeValue(forKey: id)
     }
 }

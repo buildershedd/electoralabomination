@@ -3,6 +3,7 @@
 declare const __native: { read(path: string): string | null; get(key: string): string | null; set(key: string, value: string | null): void; log(msg: string): void };
 const g = globalThis as Record<string, unknown>;
 if (typeof g.__native === "undefined") g.__native = { read: () => null, get: () => null, set: () => {}, log: () => {} };
+// (__native.fetch and .fetched, the web requests of Weekly Elections, are looked for where they are used)
 g.localStorage ??= {
   getItem: (k: string) => __native.get(k),
   setItem: (k: string, v: string) => __native.set(k, String(v)),

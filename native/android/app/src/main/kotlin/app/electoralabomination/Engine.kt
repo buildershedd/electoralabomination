@@ -33,6 +33,32 @@ class Engine private constructor(private val web: WebView) {
         }
 
         @JavascriptInterface fun log(message: String) { Log.i("engine", message) }
+
+        // Weekly Elections' web requests: each on a thread of its own, the answer kept until it is asked for
+        private val answers = java.util.concurrent.ConcurrentHashMap<String, String>()
+        private val asked = java.util.concurrent.atomic.AtomicInteger()
+
+        @JavascriptInterface fun fetch(url: String, body: String): String {
+            if (!url.startsWith("https://electoralabomination.vercel.app/")) return ""
+            val id = asked.incrementAndGet().toString()
+            kotlin.concurrent.thread {
+                answers[id] = try {
+                    val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 30000
+                    c.readTimeout = 30000
+                    if (body.isNotEmpty()) {
+                        c.requestMethod = "POST"
+                        c.doOutput = true
+                        c.setRequestProperty("content-type", "application/json")
+                        c.outputStream.use { it.write(body.toByteArray()) }
+                    }
+                    (if (c.responseCode < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+                } catch (e: java.io.IOException) { "" }
+            }
+            return id
+        }
+
+        @JavascriptInterface fun fetched(id: String): String? = answers.remove(id)
     }
 
     private suspend fun run(js: String): String = suspendCoroutine { done -> web.evaluateJavascript(js) { done.resume(it) } }

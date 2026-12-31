@@ -11,6 +11,7 @@ import { buildScript } from "../../src/ui/nightScript.ts";
 import { ACCOUNT } from "../../src/ui/feed/accounts.ts";
 import { buildFeed, type Post } from "../../src/ui/feed/script.ts";
 import { placeName } from "../../src/i18n/core.ts";
+import { weeklyAct, weeklyPage } from "./weekly-page.ts";
 import type { RunResult, Settings, Ticket, Candidate } from "../../src/engine/types.ts";
 import { able, answerTo, cabinetFrom, leaderPosts, minimalWinning, openingOffer, POSTS, ROUNDS, sharePosts, type Answer, type Offer } from "../../src/engine/government.ts";
 import { OddsRunner } from "../../src/engine/odds.ts";
@@ -641,6 +642,7 @@ export function makePages(d: Deps) {
       { id: "infobox", label: tr("ib.dialog") },
       ...(s.chamber === "president" && !s.primary ? [{ id: "night", label: tr("nb.show") }, { id: "feed", label: tr("feed.title") }] : []),
       { id: "daily", label: tr("daily.title") },
+      { id: "weekly", label: tr("wk.title") },
       { id: "borders", label: tr("bd.button") },
       { id: "settings", label: tr("prefs.title") },
     ];
@@ -750,6 +752,7 @@ export function makePages(d: Deps) {
       coalition, talks: talksPage, simulate, infobox, night: nightPage, daily: dailyPage, feed: feedPage, borders: bordersPage, command: commandPage,
       settings: () => settings(arg !== "plain"),
       setup: () => setup(arg),
+      weekly: () => weeklyPage(),
     };
     return make[kind]?.() ?? null;
   }
@@ -759,6 +762,7 @@ export function makePages(d: Deps) {
     const run = () => d.run();
     switch (a.type) {
       case "ui.pref": d.setPrefs({ [String(a.key)]: v }); return {};
+      case "ui.wk": weeklyAct(a); return {};
       case "ui.dailyTab": if (daily) daily.tab = String(v); return {};
       case "ui.spend": {
         if (!daily) return {};

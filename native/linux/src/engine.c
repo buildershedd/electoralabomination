@@ -1,4 +1,6 @@
 #include "engine.h"
+#include <glib/gstdio.h>
+#include <stdlib.h>
 #include <jsc/jsc.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -64,6 +66,40 @@ static void native_set(const char *key, JSCValue *value, gpointer p) {
   g_free(file);
 }
 
+/* Weekly Elections' web requests: curl (else wget, as the updater) writes the answer to a file, which the engine
+ * looks for. Addresses and bodies go to the shell as arguments, never as part of the script. */
+static JSCValue *native_fetch(const char *url, const char *body, gpointer p) {
+  Engine *e = p;
+  static unsigned n;
+  char *id = g_strdup_printf("%u", ++n);
+  char *out = g_strdup_printf("%s/fetch-%s", e->store, id);
+  g_unlink(out);
+  const char *script = g_find_program_in_path("curl")
+    ? "if [ -n \"$3\" ]; then curl -sS --max-time 30 --proto =https -H 'content-type: application/json' --data-raw \"$3\" -o \"$1.part\" \"$2\"; "
+      "else curl -sS --max-time 30 --proto =https -o \"$1.part\" \"$2\"; fi; mv \"$1.part\" \"$1\" 2>/dev/null || : > \"$1\""
+    : "if [ -n \"$3\" ]; then wget -q --https-only --timeout=30 --content-on-error --header='content-type: application/json' --post-data=\"$3\" -O \"$1.part\" \"$2\"; "
+      "else wget -q --https-only --timeout=30 --content-on-error -O \"$1.part\" \"$2\"; fi; mv \"$1.part\" \"$1\" 2>/dev/null || : > \"$1\"";
+  char *argv[] = { "/bin/sh", "-c", (char *)script, "sh", out, (char *)url, (char *)body, NULL };
+  /* outside the AppImage's libraries */
+  char **env = g_environ_unsetenv(g_get_environ(), "LD_LIBRARY_PATH");
+  if (!g_spawn_async(NULL, argv, env, G_SPAWN_DEFAULT, NULL, NULL, NULL, NULL)) g_file_set_contents(out, "", -1, NULL);
+  g_strfreev(env);
+  JSCValue *r = jsc_value_new_string(e->ctx, id);
+  g_free(out);
+  g_free(id);
+  return r;
+}
+
+static JSCValue *native_fetched(const char *id, gpointer p) {
+  Engine *e = p;
+  char *out = g_strdup_printf("%s/fetch-%u", e->store, (unsigned)strtoul(id, NULL, 10)), *text = NULL;
+  JSCValue *r = g_file_get_contents(out, &text, NULL, NULL) ? jsc_value_new_string(e->ctx, text) : jsc_value_new_null(e->ctx);
+  if (text) g_unlink(out);
+  g_free(text);
+  g_free(out);
+  return r;
+}
+
 static void native_log(const char *msg, gpointer p) {
   (void)p;
   g_debug("engine: %s", msg);
@@ -123,6 +159,8 @@ Engine *engine_new(const char *data, const char *lang) {
   add(e, native, "get", G_CALLBACK(native_get), JSC_TYPE_VALUE, G_TYPE_STRING, 0);
   add(e, native, "set", G_CALLBACK(native_set), G_TYPE_NONE, G_TYPE_STRING, JSC_TYPE_VALUE);
   add(e, native, "log", G_CALLBACK(native_log), G_TYPE_NONE, G_TYPE_STRING, 0);
+  add(e, native, "fetch", G_CALLBACK(native_fetch), JSC_TYPE_VALUE, G_TYPE_STRING, G_TYPE_STRING);
+  add(e, native, "fetched", G_CALLBACK(native_fetched), JSC_TYPE_VALUE, G_TYPE_STRING, 0);
   jsc_context_set_value(e->ctx, "__native", native);
   g_object_unref(native);
 

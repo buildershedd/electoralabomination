@@ -66,9 +66,9 @@ private fun Bar(title: String, vararg actions: Pair<String, () -> Unit>, back: P
 }
 
 @Composable
-fun StartScreen(model: Model, choose: (String) -> Unit, open: () -> Unit, settings: () -> Unit) {
+fun StartScreen(model: Model, choose: (String) -> Unit, open: () -> Unit, settings: () -> Unit, weekly: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        Bar(model.word("menu.title"), model.word("file.open") to open, model.word("prefs.title") to settings)
+        Bar(model.word("menu.title"), model.word("file.open") to open, model.word("wk.title") to weekly, model.word("prefs.title") to settings)
         Text(model.word("menu.choose"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = pad.padding(top = 12.dp, bottom = 4.dp))
         LazyColumn(Modifier.fillMaxSize()) {
             // (Make your own needs the place picker, which this app doesn't have yet)

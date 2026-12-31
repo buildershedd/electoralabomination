@@ -39,6 +39,10 @@ struct ElectoralAbominationApp: App {
         }
         .defaultSize(width: 520, height: 760)
 
+        Window(model.t("wk.title"), id: "weekly") {
+            PageWindow(root: "weekly").environment(model)
+                .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
+        }
         Window(model.t("sim.button"), id: "simulate") {
             PageWindow(root: "simulate").environment(model)
                 .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
@@ -133,6 +137,7 @@ struct AppCommands: Commands {
             Button(model.t("mac.resimulate")) { model.resimulate() }.keyboardShortcut("r")
             Button(model.t("foot.reset")) { model.resetAll() }.keyboardShortcut(.delete, modifiers: [.command, .shift])
             Divider()
+            OpenWindowItem(title: model.t("wk.title"), id: "weekly")
             OpenWindowItem(title: model.t("sim.button"), id: "simulate").keyboardShortcut("m", modifiers: [.command, .shift])
             OpenWindowItem(title: model.t("co.title"), id: "coalition").disabled(model.state?.settings.chamber != "house")
             Divider()

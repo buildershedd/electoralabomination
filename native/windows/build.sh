@@ -26,7 +26,7 @@ x86_64-w64-mingw32-g++ -O2 -std=c++17 -Wall -Wno-unknown-pragmas -I"$B/obj" -mun
   -ld2d1 -ldwrite -lcomctl32 -luxtheme -lgdi32 -lole32 -luuid -lshell32 -ldwmapi -lgdiplus -lmfuuid -lwinmm -lcomdlg32
 x86_64-w64-mingw32-strip "$app/elabs.exe"
 node "$repo/mac/core/build-core.mjs" "$app/core.js" node13
-cp host.js update.js "$B/tools/node.exe" "$app/"
+cp host.js update.js fetch.js "$B/tools/node.exe" "$app/"
 for f in geo.json reference.json p h pre mb g w logos cand; do cp -R "$repo/public/$f" "$app/data/$f"; done
 mkdir -p "$app/intro"
 cp "$repo/public/intro/trailer.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"

@@ -63,7 +63,7 @@ class Model(private val context: Context) {
         val chosen = engine.obj("prefs")
         lang = chosen.getString("lang")
         rtl = chosen.optBoolean("rtl")
-        val keys = listOf("menu.title", "menu.choose", "menu.back", "prefs.title", "disp.theme", "disp.language", "rb.tab", "view.resim", "sp.closest", "foot.undo", "foot.reset", "intro.watch", "file.open", "file.save", "file.saved", "file.saveFail", "file.opened", "file.notElabs", "file.newer", "file.broken") + looks.map { it.label }
+        val keys = listOf("menu.title", "wk.title", "menu.choose", "menu.back", "prefs.title", "disp.theme", "disp.language", "rb.tab", "view.resim", "sp.closest", "foot.undo", "foot.reset", "intro.watch", "file.open", "file.save", "file.saved", "file.saveFail", "file.opened", "file.notElabs", "file.newer", "file.broken") + looks.map { it.label }
         words = engine.obj("strings", JSONArray(keys).toString())
         choices = engine.array("startChoices")
         refresh()
@@ -85,6 +85,14 @@ class Model(private val context: Context) {
         val answer = engine.text("openElabs", android.util.Base64.encodeToString(body, android.util.Base64.NO_WRAP))
         if (answer.isEmpty()) refresh()
         return answer
+    }
+
+    /** the Weekly Elections page, as the engine draws it */
+    suspend fun weekly(): JSONObject = engine.obj("page", "weekly")
+
+    /** a button, choice or field of that page */
+    suspend fun weeklyAct(args: JSONObject, value: Any?) {
+        engine.call("pageAct", JSONObject(args.toString()).put("type", "ui.wk").put("value", value ?: JSONObject.NULL).toString())
     }
 
     /** one of the start screen's maps */

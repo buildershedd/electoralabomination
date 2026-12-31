@@ -74,6 +74,8 @@ struct PageWindow: View {
     @Environment(AppModel.self) private var model
     @State private var current: String
     @State private var page: EnginePage?
+    /// counts the replies, so a page that asks to be asked again is, even when nothing on it changed
+    @State private var loads = 0
 
     init(root: String) {
         self.root = root
@@ -110,7 +112,7 @@ struct PageWindow: View {
     }
 
     /// changes with every reply that asks to be asked again
-    private var tickKey: String { page?.tick == nil ? "" : (page?.items.map { "\($0.text ?? "")\($0.values?.joined() ?? "")" }.joined() ?? "") }
+    private var tickKey: String { page?.tick == nil ? "" : String(loads) }
 
     @ViewBuilder private func row(_ item: PageItem) -> some View {
         switch item.kind {
@@ -170,6 +172,7 @@ struct PageWindow: View {
             DispatchQueue.main.async {
                 guard id == current else { return }
                 page = next
+                loads += 1
                 // the pages can change what the main window shows
                 if refresh { model.refresh() }
             }
