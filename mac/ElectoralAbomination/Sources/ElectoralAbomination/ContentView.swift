@@ -115,7 +115,9 @@ struct ContentView: View {
     /// a US state is open, or a place on the Expanded map: the detailed (county, district and precinct) map shows it
     private var detailOpen: Bool {
         guard let sel = model.selected, let geo = model.geometry else { return false }
-        return geo.statePaths[sel] != nil || ((model.settings?.expanded ?? false) && geo.expandedPaths[sel] != nil)
+        if geo.statePaths[sel] != nil { return true }
+        // a place with real constituencies keeps the world map, which draws them (the detailed map can't)
+        return (model.settings?.expanded ?? false) && geo.expandedPaths[sel] != nil && !model.seatRuns.contains { $0.place == sel }
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
