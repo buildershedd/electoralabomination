@@ -3,6 +3,89 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: fixes before merging Weekly Elections
+
+- The apps bundle `public/weekly/`; the broadcast reads pictures into the page first (a canvas can't use another
+  origin's). Mac engine pages now draw text fields (they drew nothing).
+
+## 2026-12-31 — Claude: Weekly Elections in the native apps; 420 prepared
+
+- `mac/core/weekly-page.ts` is the native page; each host has `__native.fetch`/`fetched` (engine.c, host.js +
+  fetch.js, Engine.kt, Engine.swift). Android's native app gained `WeeklyScreen.kt` and the internet permission.
+  Native campaigns come without a picture. Not seen on a real Mac, Windows or Android.
+- 420: versions, What's new, and `release.yml` now releases both APKs when the `ANDROID_KEYSTORE_BASE64`
+  secret is set (it checks the certificate). Tag `420` on `main` publishes.
+
+## 2026-12-31 — Claude: Weekly Elections, part 3 (campaigns and primaries)
+
+- Announcing (`ui/weekly/Campaign.tsx`, one a device a week; parties in `data/weeklyParties.ts`), the banner,
+  party primaries, delegates and running mates (`engine/weeklyPrimary.ts`), and primary night on the page and the
+  broadcast (delegate wording through `setDelegateWords`). During primary night nominees are told only as counted.
+- Still to do: the native apps, then 420.
+
+## 2026-12-31 — Claude: Weekly Elections, part 2 (the count)
+
+- `src/engine/weeklyCount.ts` makes the night from the votes; `/api/weekly/count` gives only what has happened by
+  now. The Weekly page shows it (`ui/weekly/Count.tsx`), and `NightView` takes a `feed` to broadcast it (two
+  minutes behind). A state is called only when uncounted votes can't change it.
+- A local server takes `x-weekly-now` (or `WEEKLY_NOW`) to try any moment.
+- Still to do: registration, primaries and running mates (before Sun 3 Jan 1 AM Central), then 420.
+
+## 2026-12-31 — Claude: Weekly Elections, part 1 (voting and polls)
+
+- New online mode on the site: `src/engine/weekly.ts` (calendar, places, polls), `src/lib/weekly.server.ts` and
+  `src/routes/api.weekly.$.ts` (votes; needs Neon and `WEEKLY_SECRET`, `WEEKLY_ADMIN` on Vercel Production),
+  `migrations/0002_weekly.sql`, `src/ui/weekly/`. First general: Fri 1 Jan to Sat 2 Jan 6 PM US Central.
+  `?weekly=admin` removes candidates. `npm run dev` with `WEEKLY_NOW=<ISO time>` tries the other days.
+- Nothing public may carry a count: `test-ea/weekly.test.ts` checks it; keep it that way.
+- Fixed on the way: Metro, Fluent, Breeze, Material-style and Aero menus had no Daily challenge button, and the
+  desktop and Android builds never drew its page.
+- Still to do: the live count and broadcast (before Sat 6 PM), registration and primaries (before Sun 1 AM), then
+  420 with every app.
+
+## 2026-12-31 — Claude: Mac layouts, and every place zooms
+
+- Native Mac: a Layout picker in Settings (`Layouts.swift`, arranged as the Linux app's), and places outside the
+  US now zoom in on click (Expanded-map places open the detailed map). Built by CI only; not seen running.
+
+## 2026-12-31 — Claude: more precincts, and the Mac update clash
+
+- Precincts: 2020 is now real in every state; 2012 adds DE and VT (MGGG). Still fitted: 2012 AK, DC, MT, ND,
+  SD, WY; 2008 DC. Harvard Dataverse still answers 429, so no House 2006/2010.
+- The native Mac app is now `elabs native.app`; both Mac swaps restore the old app if the new one can't be
+  put in place. Until 411 is installed: move the native app out of Applications before updating the Electron one.
+
+## 2026-12-31 — Claude: the native Linux and Windows apps update themselves
+
+- New: `native/linux/src/update.c` (GTK and Qt; AppImage only; needs curl or wget) and `native/windows/src/update.cpp`
+  with `update.js`. Both ask `EA.update` in the engine. Copies already installed have no updater: 411 is a manual download.
+- Mac: the native and Electron apps are both `elabs.app`, so the native updater replaced the Electron one. Both
+  updaters now leave a different app of that name alone. The fix is only in builds from now on.
+- Linux run here: GTK downloaded 410 over an old copy and restarted; Qt showed the offer. Windows is only
+  cross-compiled (its download-and-unzip script was run on Linux). Mac not built.
+- Queued for 411: both Android APKs signed with the owner's key (it must be a repository secret, never a file here).
+
+## 2026-12-31 — Claude: real precincts for 2008, 2012 and 2016
+
+- From Dave's Redistricting's voting districts (`tools/results/precincts-past.ts`; CC BY-SA 4.0, not to be sold: `public/pre/LICENSE.md`). 2012 lacks AK, DC, DE, MT, ND, SD, VT, WY; 2008 lacks DC.
+- House 2006 and 2010 by precinct: still no source. Not merged, not released. `public/pre/` isn't in the data repo yet; the site uses its own copy.
+- Next (owner asked): the in-app update fails in the Linux and Windows builds.
+
+## 2026-12-31 — Claude: native apps read the 2020 precincts
+
+- The native apps shipped `public/pre/` but never read it (and Android didn't ship it); both fixed. `docs/dev/data.md` says which years' precincts are real.
+- Harvard Dataverse still answers 429, so 2016 and earlier stay fitted. Not built on Mac, Windows or Android. Not merged, not released.
+
+## 2026-12-31 — Claude: every House district goes to the party that won it
+
+- The elections the app starts from now use their own year's lines (2026 included) and each district's real
+  result: `src/engine/raced.ts`, `src/data/congress.ts`, `tools/results/congress.py`.
+- The Senate view shows only that year's races. In those elections precincts are fitted to each district
+  (2024 president: the real precinct vote), with no random variation on the first count.
+- 2020's precincts come from The New York Times' map (MIT), in `public/pre/2020/`
+  (`tools/results/split-2020.py`, `precincts-2020.ts`); none for AL, AK, LA, VA, and partial in ID, IN, KY,
+  MI, MO. No source reached yet for 2016 and earlier (Harvard Dataverse). Not merged, not released.
+
 ## 2026-12-31 — Claude: 410 is released and merged into main
 
 - The 410 release is published with its six files, and the work branch is merged into `main` (the owner's go-ahead), which puts 410 on the website.

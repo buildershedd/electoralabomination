@@ -196,11 +196,17 @@ struct WorldMapView: View {
                 }
                 .overlay(alignment: .topLeading) { tooltip(proxy.size) }
                 .allowsHitTesting(interactive)
-                .onAppear { frame(world) }
+                .onAppear { frame(world); focus(world) }
+                // an opened place fills the view; closing it goes back to the whole map
+                .onChange(of: model.selected) { _, id in
+                    guard interactive else { return }
+                    if id == nil { framedFor = ""; frame(world) } else { focus(world) }
+                }
                 .onChange(of: model.mapPlaces) { a, b in
                     // another map starts at its own full view
                     if a.keys != b.keys { zoom = 1 }
                     frame(world)
+                    focus(world)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(model.t("map.region"))
@@ -209,7 +215,7 @@ struct WorldMapView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .onChange(of: zoom) { _, z in if z <= 1.001, let w = model.world { framedFor = ""; frame(w) } }
+        .onChange(of: zoom) { _, z in if z <= 1.001, let w = model.world { framedFor = ""; frame(w); focus(w) } }
     }
 
     struct Snap {
@@ -251,6 +257,16 @@ struct WorldMapView: View {
         let reach = on.map { acos(max(-1, min(1, ($0.mid * c).sum()))) + $0.radius * 0.5 }.sorted()
         let r = reach[min(reach.count - 1, Int(Double(reach.count) * 0.9))]
         view = WorldView(lon: lon, lat: lat, fit: max(1, min(14, 1.2 / max(0.06, r))))
+    }
+
+    /// Frame the open place: its largest piece, and whatever of it lies near (not what's across an ocean).
+    private func focus(_ world: WorldShapes) {
+        guard interactive, let sel = model.selected else { return }
+        let of = (world.places + (model.holders?.places ?? [])).filter { $0.id == sel || model.mapPlaces[$0.id] == sel }
+        guard let main = of.max(by: { $0.radius < $1.radius }) else { return }
+        func away(_ p: WorldShapes.Place) -> Double { acos(max(-1, min(1, (p.mid * main.mid).sum()))) }
+        let reach = of.filter { away($0) < 0.6 }.map { away($0) + $0.radius }.max() ?? main.radius
+        view = WorldView(lon: atan2(main.mid.y, main.mid.x), lat: asin(max(-1, min(1, main.mid.z))), fit: max(1, min(14, 0.8 / max(0.02, reach))))
     }
 
     /// pixels a radian: the globe's radius, or the flat map's scale

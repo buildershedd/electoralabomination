@@ -13,6 +13,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { spawn, execFileSync } = require("node:child_process");
+const { swapScript } = require("./swap.cjs");
 
 const RELEASE_HOSTS = /^https:\/\/(github\.com|objects\.githubusercontent\.com|release-assets\.githubusercontent\.com)\//;
 
@@ -90,6 +91,18 @@ function find(dir, test, depth = 0) {
   return null;
 }
 
+/** are these two .app bundles the same application (by bundle id)? */
+function sameApp(a, b) {
+  const id = (app) => {
+    try {
+      return /<key>CFBundleIdentifier<\/key>\s*<string>([^<]*)<\/string>/.exec(fs.readFileSync(path.join(app, "Contents", "Info.plist"), "utf8"))?.[1] ?? "";
+    } catch {
+      return "";
+    }
+  };
+  return !!id(a) && id(a) === id(b);
+}
+
 /** Install a downloaded release and quit; the helper started here reopens the app. */
 async function install(url, name, onProgress) {
   const t = target();
@@ -113,30 +126,12 @@ async function install(url, name, onProgress) {
     execFileSync("/usr/bin/ditto", ["-x", "-k", file, out]);
     const fresh = find(out, (e) => e.isDirectory() && e.name.endsWith(".app"));
     if (!fresh) throw new Error("no app in the zip");
-    // the new app is elabs.app, even when this copy is still "Electoral Abomination.app"
-    const dest = path.join(path.dirname(t.bundle), "elabs.app");
-    const q = (p) => `'${String(p).replace(/'/g, `'\\''`)}'`;
+    // the new app is elabs.app, even when this copy is still "Electoral Abomination.app";
+    // any other app of that name (the native one up to 410) is left alone
+    const renamed = path.join(path.dirname(t.bundle), "elabs.app");
+    const dest = !fs.existsSync(renamed) || sameApp(renamed, fresh) ? renamed : t.bundle;
     const script = path.join(dir, "swap.sh");
-    fs.writeFileSync(
-      script,
-      [
-        "#!/bin/sh",
-        `while kill -0 ${process.pid} 2>/dev/null; do sleep 0.3; done`,
-        `rm -rf ${q(dest + ".new")}`,
-        // a copy that fails (a full disk) must leave the app that is there
-        `/usr/bin/ditto ${q(fresh)} ${q(dest + ".new")} || { rm -rf ${q(dest + ".new")}; /usr/bin/open ${q(t.bundle)}; exit 1; }`,
-        `rm -rf ${q(dest)}`,
-        `mv ${q(dest + ".new")} ${q(dest)}`,
-        dest !== t.bundle ? `rm -rf ${q(t.bundle)}` : "",
-        `/usr/bin/xattr -dr com.apple.quarantine ${q(dest)} 2>/dev/null`,
-        `/usr/bin/touch ${q(dest)}`,
-        `/usr/bin/open ${q(dest)}`,
-        `rm -rf ${q(dir)}`,
-      ]
-        .filter(Boolean)
-        .join("\n"),
-      { mode: 0o755 },
-    );
+    fs.writeFileSync(script, swapScript({ pid: process.pid, fresh, dest, bundle: t.bundle, dir }), { mode: 0o755 });
     detached("/bin/sh", [script]);
     setTimeout(() => app.quit(), 300);
     return "ok";

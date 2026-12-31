@@ -196,6 +196,15 @@ struct MapView: View {
             }
         }
 
+        // the Expanded map's own places, under the districts and precincts of whichever one is open
+        if expanded {
+            for (id, p) in geo.expandedPaths {
+                let cols = pal.entity(byId[id], parties)
+                fill(p, cols)
+                if p.boundingBoxOfPath.width * s < 4 { ctx.stroke(path(p), with: .color(cols[0].color), lineWidth: 2) }
+                ctx.stroke(path(p), with: .color(pal.line), lineWidth: 0.6)
+            }
+        }
         // district lines, in ink so they stand out from the palest and the deepest fills, wider as the map
         // is zoomed in. They're the lines between districts alone (the engine works them out): a district is
         // drawn as its counties, whose outlines would put every county line on the map as well.
@@ -283,14 +292,6 @@ struct MapView: View {
             for (i, p) in pp.paths.enumerated() {
                 ctx.fill(path(p), with: .color(cols[i]))
                 if s > 3 { ctx.stroke(path(p), with: .color(pal.line.opacity(0.35)), lineWidth: 0.25) }
-            }
-        }
-        if expanded {
-            for (id, p) in geo.expandedPaths {
-                let cols = pal.entity(byId[id], parties)
-                fill(p, cols)
-                if p.boundingBoxOfPath.width * s < 4 { ctx.stroke(path(p), with: .color(cols[0].color), lineWidth: 2) }
-                ctx.stroke(path(p), with: .color(pal.line), lineWidth: 0.6)
             }
         }
         if snap.roads, let o = snap.overlay { OverlayDraw.roads(ctx, o, t, land: expanded ? geo.landExpanded : geo.land, dark: snap.dark) }

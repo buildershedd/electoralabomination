@@ -143,7 +143,16 @@ function ownNumerals(s: string): string {
 }
 const YEAR_VARS = new Set(["y", "year", "census"]);
 /** Translate a key. Numbers in vars are formatted for the language; {n} also picks the plural form. */
+/** A primary's night on the general's broadcast (Weekly Elections): what it calls electors are delegates,
+ *  and the winner is a nominee. */
+let delegateWords = false;
+export const setDelegateWords = (on: boolean) => void (delegateWords = on);
+const PRIMARY_WORDS: Partial<Record<Key, Key>> = { "n.ev": "n.delegates", "nb.presWin": "wk.nominee", "nb.presWinSub": "wk.withDelegates", "nb.sWin": "wk.sNominee", "nb.office": "wk.sNominee" };
+/** a line about electors or the White House, which a primary's night leaves unsaid */
+export const generalOnly = (key: Key) => /elector|White House|president|House will/i.test(JSON.stringify(en[key]));
+
 export function t(key: Key, vars?: Vars): string {
+  if (delegateWords) key = PRIMARY_WORDS[key] ?? key;
   const m = (cat[key] ?? en[key]) as Msg;
   let s: string;
   if (typeof m === "string") s = m;

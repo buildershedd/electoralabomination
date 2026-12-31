@@ -7,10 +7,12 @@
 //   Windows   -win-x64.zip          macOS (Electron)  -mac-x64.zip / -mac-arm64.zip
 //   Linux     -linux-x86_64.AppImage                  Android           -debug.apk (or any .apk)
 //   Mac (native) -mac-native.zip (or .dmg)
+//   Windows (native) -windows-x64-native.zip   Linux (native) -x86_64-native.AppImage
+// The native Linux and Windows apps ask through the engine (mac/core/core.ts, EA.update).
 
 export const RELEASES_API = "https://api.github.com/repos/buildershedd/electoralabomination/releases/latest";
 
-export type UpdatePlatform = "win" | "mac" | "linux" | "android";
+export type UpdatePlatform = "win" | "mac" | "linux" | "android" | "win-native" | "linux-native";
 
 export interface HostInfo {
   version: string;
@@ -32,7 +34,7 @@ interface ReleaseAsset {
   browser_download_url: string;
   size: number;
 }
-interface Release {
+export interface Release {
   tag_name: string;
   html_url: string;
   draft?: boolean;
@@ -67,6 +69,10 @@ export function assetFor(assets: ReleaseAsset[], host: HostInfo): ReleaseAsset |
     case "android":
       // not the native app's (-native.apk): another app, with an id of its own
       return assets.find((a) => /\.apk$/i.test(a.name) && !/-native\.apk$/i.test(a.name)) ?? null;
+    case "win-native":
+      return by(/-windows-x64-native\.zip$/i);
+    case "linux-native":
+      return by(/-x86_64-native\.AppImage$/i);
     case "mac":
       // the Electron Mac app (the native app has its own updater); prefer this Mac's own architecture
       return (host.arch === "arm64" ? by(/-mac-arm64\.zip$/i) : null) ?? by(/-mac-x64\.zip$/i);
@@ -77,7 +83,11 @@ export function assetFor(assets: ReleaseAsset[], host: HostInfo): ReleaseAsset |
 export async function checkForUpdate(host: HostInfo, fetchFn: typeof fetch = fetch): Promise<UpdateOffer | null> {
   const r = await fetchFn(RELEASES_API, { headers: { Accept: "application/vnd.github+json" } });
   if (!r.ok) return null;
-  const rel = (await r.json()) as Release;
+  return offerFrom((await r.json()) as Release, host);
+}
+
+/** The offer a release makes to this app, if it makes one. */
+export function offerFrom(rel: Release, host: HostInfo): UpdateOffer | null {
   if (rel.draft || rel.prerelease || !newer(rel.tag_name, host.version)) return null;
   const a = assetFor(rel.assets ?? [], host);
   if (!a) return null;

@@ -13,7 +13,7 @@ import { useSyncExternalStore } from "react";
 import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../engine/premade.ts";
-import { planKey, type HistoryProvider, type PlanProvider } from "../engine/simulate.ts";
+import { PAST_YEARS, planKey, type HistoryProvider, type PlanProvider } from "../engine/simulate.ts";
 import type { XLand } from "../engine/borders.ts";
 import { feature } from "../engine/topojson.ts";
 import { ENTITIES } from "../data/base.ts";
@@ -50,6 +50,9 @@ export const TOTAL_STATES = STATES.length;
 export const MAPPED_PLACES = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
 const units = new Map<string, Units>();
 const plans = new Map<string, Plan>();
+/** each precinct's vote in an earlier year (pre/<year>/<ST>.json), null where there is none */
+const pasts = new Map<string, (0 | [number, number])[] | null>();
+const pastLoading = new Set<string>();
 const loadingUnits = new Set<string>();
 const failedUnits = new Set<string>();
 /** loaded premade-map bundles (most recently used last): group → plan key → base64 */
@@ -368,6 +371,27 @@ export const provider: PlanProvider = {
   },
   loaded(place) {
     return units.get(place);
+  },
+  past(year, place) {
+    // (2024's vote is in the units themselves)
+    if (!PAST_YEARS.has(year)) return null;
+    const key = `${year}/${place}`;
+    const hit = pasts.get(key);
+    if (hit !== undefined) return hit;
+    if (!pastLoading.has(key)) {
+      pastLoading.add(key);
+      inFlight.add(key);
+      dataFetch(`pre/${key}.json`)
+        .then((r) => (r.ok ? (r.json() as Promise<(0 | [number, number])[]>) : Promise.reject(new Error(String(r.status)))))
+        .then((v) => void pasts.set(key, v))
+        .catch(() => void pasts.set(key, null))
+        .finally(() => {
+          inFlight.delete(key);
+          pastLoading.delete(key);
+          bump();
+        });
+    }
+    return undefined;
   },
   xland(place, whole) {
     const u = units.get(place);

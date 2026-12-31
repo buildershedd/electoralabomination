@@ -32,6 +32,8 @@ interface Props<C extends string> {
   links: ReactNode;
   note: ReactNode;
 }
+import { openDaily } from "../state/daily.ts";
+import { openWeekly } from "../state/weekly.ts";
 
 const exit = () => (globalThis as { eaWindow?: { close?: () => void } }).eaWindow?.close;
 
@@ -71,6 +73,8 @@ export function Backstage<C extends string>(p: Props<C>) {
         <nav className="mm-bs-nav" aria-label={t("menu.title")}>
           <button type="button" className="mm-bs-cmd" onClick={() => void whenPicturesReady().catch(() => {}).then(saveScenarioFile)}>{RIB_ICON.save(16)}{t("ms.save")}</button>
           <button type="button" className="mm-bs-cmd" onClick={p.importFile}>{RIB_ICON.menuOpen(16)}{t("ms.open")}</button>
+          <button type="button" className="mm-bs-cmd" onClick={openDaily}>{RIB_ICON.menuOpen(16)}{t("daily.title")}</button>
+          <button type="button" className="mm-bs-cmd" onClick={openWeekly}>{RIB_ICON.menuOpen(16)}{t("wk.title")}</button>
           {nav("new", t("ms.new"))}
           {nav("help", t("ms.help"))}
           {nav("options", t("ms.options"), RIB_ICON.gear(16))}

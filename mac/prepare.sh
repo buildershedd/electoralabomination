@@ -7,7 +7,7 @@ node mac/core/build-core.mjs
 R=mac/ElectoralAbomination/Resources/data
 rm -rf "$R" && mkdir -p "$R"
 # public/ is what the site ships; the web build copies these through unchanged
-cp -R public/geo.json public/reference.json public/p public/h public/mb public/g "$R/"
+cp -R public/geo.json public/reference.json public/p public/h public/pre public/mb public/g "$R/"
 # the world's land for the flat and globe maps (WorldMap.swift)
 mkdir -p "$R/w" && cp public/w/geo.json "$R/w/"
 # the real constituencies of Britain, Germany, Japan, South Korea, Canada, France and Australia: which precinct is in which, and

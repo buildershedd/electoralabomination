@@ -22,12 +22,12 @@ cp src/app.manifest src/app.rc "$B/obj/"
 (cd "$B/obj" && x86_64-w64-mingw32-windres app.rc app.o)
 x86_64-w64-mingw32-g++ -O2 -std=c++17 -Wall -Wno-unknown-pragmas -I"$B/obj" -municode -mwindows -static \
   -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DUNICODE -D_UNICODE \
-  src/main.cpp src/ribbon.cpp src/icons.cpp src/map.cpp src/panel.cpp src/engine.cpp src/intro.cpp src/picture.cpp "$B/obj/app.o" -o "$app/elabs.exe" \
+  src/main.cpp src/ribbon.cpp src/icons.cpp src/map.cpp src/panel.cpp src/engine.cpp src/intro.cpp src/picture.cpp src/update.cpp "$B/obj/app.o" -o "$app/elabs.exe" \
   -ld2d1 -ldwrite -lcomctl32 -luxtheme -lgdi32 -lole32 -luuid -lshell32 -ldwmapi -lgdiplus -lmfuuid -lwinmm -lcomdlg32
 x86_64-w64-mingw32-strip "$app/elabs.exe"
 node "$repo/mac/core/build-core.mjs" "$app/core.js" node13
-cp host.js "$B/tools/node.exe" "$app/"
-for f in geo.json reference.json p h mb g w logos cand; do cp -R "$repo/public/$f" "$app/data/$f"; done
+cp host.js update.js fetch.js "$B/tools/node.exe" "$app/"
+for f in geo.json reference.json p h pre mb g w logos cand; do cp -R "$repo/public/$f" "$app/data/$f"; done
 mkdir -p "$app/intro"
 cp "$repo/public/intro/trailer.mp4" "$repo/native/common/Oswald-Bold.ttf" "$repo/public/fonts/Oswald-LICENSE.txt" "$app/intro/"
 rm -f "$app/intro/rename.mp4"

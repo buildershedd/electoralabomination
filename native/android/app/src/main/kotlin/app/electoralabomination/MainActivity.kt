@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-enum class Page { Start, Results, Ballot, Settings }
+enum class Page { Start, Results, Ballot, Settings, Weekly }
 
 class MainActivity : ComponentActivity() {
     private val model by lazy { Model(this) }
@@ -84,7 +84,8 @@ class MainActivity : ComponentActivity() {
                         Box(Modifier.safeDrawingPadding(), contentAlignment = Alignment.TopCenter) {
                             if (!model.ready) CircularProgressIndicator(Modifier.align(Alignment.Center))
                             else when (page) {
-                                Page.Start -> StartScreen(model, { id -> scope.launch { model.choose(id); page = Page.Results } }, open, { page = Page.Settings })
+                                Page.Start -> StartScreen(model, { id -> scope.launch { model.choose(id); page = Page.Results } }, open, { page = Page.Settings }, { page = Page.Weekly })
+                                Page.Weekly -> WeeklyScreen(model) { page = Page.Start }
                                 Page.Results -> ResultsScreen(model, { page = Page.Start }, { page = Page.Ballot }, save, { page = Page.Settings })
                                 Page.Ballot -> BallotScreen(model) { page = Page.Results }
                                 Page.Settings -> SettingsScreen(model) { page = from }

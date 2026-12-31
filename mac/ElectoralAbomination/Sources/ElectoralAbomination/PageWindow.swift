@@ -74,6 +74,8 @@ struct PageWindow: View {
     @Environment(AppModel.self) private var model
     @State private var current: String
     @State private var page: EnginePage?
+    /// counts the replies, so a page that asks to be asked again is, even when nothing on it changed
+    @State private var loads = 0
 
     init(root: String) {
         self.root = root
@@ -110,7 +112,7 @@ struct PageWindow: View {
     }
 
     /// changes with every reply that asks to be asked again
-    private var tickKey: String { page?.tick == nil ? "" : (page?.items.map { "\($0.text ?? "")\($0.values?.joined() ?? "")" }.joined() ?? "") }
+    private var tickKey: String { page?.tick == nil ? "" : String(loads) }
 
     @ViewBuilder private func row(_ item: PageItem) -> some View {
         switch item.kind {
@@ -141,6 +143,8 @@ struct PageWindow: View {
             Picker(item.label ?? "", selection: Binding(get: { item.value?.string ?? "" }, set: { send(item.action, item, .text($0)) })) {
                 ForEach(item.options ?? [], id: \.value) { Text($0.label).tag($0.value) }
             }
+        case "text":
+            PageText(label: item.label ?? "", value: item.value?.string ?? "") { send(item.action, item, .text($0)) }
         default:
             EmptyView()
         }
@@ -170,6 +174,7 @@ struct PageWindow: View {
             DispatchQueue.main.async {
                 guard id == current else { return }
                 page = next
+                loads += 1
                 // the pages can change what the main window shows
                 if refresh { model.refresh() }
             }
@@ -200,5 +205,22 @@ struct PageWindow: View {
             engine.call("page", "none")
             DispatchQueue.main.async { model.refresh() }
         }
+    }
+}
+
+/// A typed field of an engine page: sent on Return and on leaving it, not at every letter.
+private struct PageText: View {
+    let label: String
+    let value: String
+    let commit: (String) -> Void
+    @State private var typed = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField(label, text: $typed)
+            .focused($focused)
+            .onSubmit { commit(typed) }
+            .onChange(of: focused) { _, on in if !on && typed != value { commit(typed) } }
+            .onChange(of: value, initial: true) { _, v in if !focused { typed = v } }
     }
 }

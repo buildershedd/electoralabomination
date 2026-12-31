@@ -16,7 +16,26 @@ global.__native = {
   get: (k) => read(kept(k)),
   set: (k, v) => { try { v === null ? fs.unlinkSync(kept(k)) : fs.writeFileSync(kept(k), v); } catch (e) { /* not there */ } },
   log: () => {},
+  // Weekly Elections' web requests. This process waits on stdin and runs no events, so each request is made
+  // by a Node of its own (fetch.js), which leaves the answer in a file.
+  fetch: (url, body) => {
+    const id = String(++fetches);
+    const out = path.join(store, "fetch-" + id);
+    try {
+      try { fs.unlinkSync(out); } catch (e) { /* not there */ }
+      fs.writeFileSync(out + ".body", body);
+      require("child_process").spawn(process.execPath, [path.join(__dirname, "fetch.js"), url, out], { stdio: "ignore", windowsHide: true }).on("error", () => {});
+    } catch (e) { return ""; }
+    return id;
+  },
+  fetched: (id) => {
+    const out = path.join(store, "fetch-" + Number(id));
+    const text = read(out);
+    if (text !== null) try { fs.unlinkSync(out); } catch (e) { /* gone */ }
+    return text;
+  },
 };
+let fetches = 0;
 // stdout is the protocol's, and nothing here ever waits on a timer
 const quiet = () => {};
 global.console = { log: quiet, warn: quiet, error: quiet, info: quiet, debug: quiet };

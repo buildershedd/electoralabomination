@@ -5,7 +5,7 @@ import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "
 import { feature } from "../../src/engine/topojson.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../../src/engine/premade.ts";
-import { planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
+import { PAST_YEARS, planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
 import { deSeats, homeOf, seatCountry, seatOutlines, ukSeats, type RealSeats, type SeatFile } from "../../src/engine/realSeats.ts";
 import { ENTITIES } from "../../src/data/base.ts";
 import { worldBundleOf } from "../../src/data/world.ts";
@@ -15,6 +15,8 @@ declare const __native: { read(path: string): string | null };
 export let geo: GeoData | null = null;
 const units = new Map<string, Units>();
 const failedUnits = new Set<string>();
+/** how each precinct voted in an earlier year (pre/<year>/<ST>.json), null where there is no file */
+const pasts = new Map<string, (0 | [number, number])[] | null>();
 const plans = new Map<string, Plan>();
 const bundles = new Map<string, Map<string, string> | null>();
 export const MAPPED_PLACES = new Set(ENTITIES.filter((e) => e.kind === "expanded").map((e) => e.id));
@@ -121,6 +123,13 @@ export const provider: PlanProvider = {
     if (!getUnits(place)) return false;
     if (n > 1 && !rawPlan(planKey(place, n, real), group) && (!real || !rawPlan(planKey(place, n, false), group))) return false;
     return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
+  },
+  past(year, place) {
+    // (2024's vote is in the units themselves)
+    if (!PAST_YEARS.has(year)) return null;
+    const key = `${year}/${place}`;
+    if (!pasts.has(key)) pasts.set(key, readJSON<(0 | [number, number])[]>(`pre/${key}.json`));
+    return pasts.get(key)!;
   },
   loaded: (place) => (counted.has(place) ? getUnits(place) : undefined),
   xland(place, whole) {

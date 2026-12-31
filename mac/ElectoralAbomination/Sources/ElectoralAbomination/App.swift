@@ -39,6 +39,10 @@ struct ElectoralAbominationApp: App {
         }
         .defaultSize(width: 520, height: 760)
 
+        Window(model.t("wk.title"), id: "weekly") {
+            PageWindow(root: "weekly").environment(model)
+                .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
+        }
         Window(model.t("sim.button"), id: "simulate") {
             PageWindow(root: "simulate").environment(model)
                 .environment(\.layoutDirection, model.rtl ? .rightToLeft : .leftToRight)
@@ -64,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// An update lands in the old bundle's name and keeps the old Dock icon. Renaming the bundle
     /// under a running app would leave it unable to find its own resources, so a small helper waits
-    /// for this process to end and then renames it to elabs.app.
+    /// for this process to end and then renames it to "elabs native.app" (elabs.app is the Electron app).
     private func rebrand() {
         let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         if UserDefaults.standard.string(forKey: "elabs-brand") == ver { return }
@@ -74,11 +78,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
         let icns = live.appendingPathComponent("Contents/Resources/AppIcon.icns")
         if let img = NSImage(contentsOf: icns) { NSApp.applicationIconImage = img }
-        let dest = live.deletingLastPathComponent().appendingPathComponent("elabs.app")
+        let dest = live.deletingLastPathComponent().appendingPathComponent("elabs native.app")
         let p = Process()
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        if live.lastPathComponent != "elabs.app", !fm.fileExists(atPath: dest.path) {
+        if live.lastPathComponent != "elabs native.app", !fm.fileExists(atPath: dest.path) {
             let later = #"while kill -0 "$1" 2>/dev/null; do sleep 1; done; [ -e "$3" ] || { mv "$2" "$3" && touch "$3" && "$4" -f "$3"; }"#
             p.executableURL = URL(fileURLWithPath: "/bin/sh")
             p.arguments = ["-c", later, "sh", String(ProcessInfo.processInfo.processIdentifier), live.path, dest.path, ls]
@@ -133,6 +137,7 @@ struct AppCommands: Commands {
             Button(model.t("mac.resimulate")) { model.resimulate() }.keyboardShortcut("r")
             Button(model.t("foot.reset")) { model.resetAll() }.keyboardShortcut(.delete, modifiers: [.command, .shift])
             Divider()
+            OpenWindowItem(title: model.t("wk.title"), id: "weekly")
             OpenWindowItem(title: model.t("sim.button"), id: "simulate").keyboardShortcut("m", modifiers: [.command, .shift])
             OpenWindowItem(title: model.t("co.title"), id: "coalition").disabled(model.state?.settings.chamber != "house")
             Divider()
@@ -195,6 +200,9 @@ struct PreferencesView: View {
                 Toggle(model.t("disp.romanNum"), isOn: Binding(get: { model.roman }, set: { model.setRoman($0) }))
             }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
+            Picker(model.t("prefs.layout"), selection: Binding(get: { model.layout }, set: { model.layout = $0 })) {
+                ForEach(["theme", "mac", "ribbon", "classic", "ballot", "neo", "command"], id: \.self) { Text(model.t("lay.\($0)")).tag($0) }
+            }
             Button(model.t("intro.watch")) { model.watchIntro() }.disabled(model.intro != nil)
         }
         .formStyle(.grouped)

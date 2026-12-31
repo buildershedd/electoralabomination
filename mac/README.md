@@ -55,8 +55,8 @@ This needs a Mac with Xcode (the owner's Mac mini works; a Linux box can't link 
    `src/engine`, `src/state`, `src/i18n` or `mac/core`, run `prepare.sh` again: the app runs that code.
 3. **Build on the Mac:** copy `mac/ElectoralAbomination/` (with its `Resources/`) to the Mac, then in
    Terminal `cd` into it and run `./build.sh`. It builds Apple silicon and Intel separately, joins
-   them with `lipo` and signs ad hoc. Output: `build/elabs.app` (universal, macOS 15+).
-4. **Hand it over:** `cd build && ditto -c -k --keepParent "elabs.app" "elabs.zip"`.
+   them with `lipo` and signs ad hoc. Output: `build/elabs native.app` (universal, macOS 15+).
+4. **Hand it over:** `cd build && ditto -c -k --keepParent "elabs native.app" "elabs.zip"`.
    On another Mac the first launch is right-click → Open (it isn't notarised).
 
 Notes: Package.swift is tools-version 6.0 in Swift 5 language mode (needed for `.macOS(.v15)`).

@@ -3,6 +3,7 @@
 // from the engine (engine.h); nothing is computed here.
 #include "icons.h"
 #include "intro.h"
+#include "update.h"
 #include "map.h"
 #include "panel.h"
 #include "picture.h"
@@ -23,6 +24,7 @@ enum { TOOL_FLAT, TOOL_GLOBE, TOOL_ADD, TOOL_OTHER, TOOL_CLEAR, TOOL_SELECT, TOO
 static const char *TOOL_KEY[] = { "view.flat", "view.globe", "view.addLand", "view.otherLand", "view.clear", "px.select", "map.cities", "map.towns", "map.roads" };
 enum { ID_SCREENS = 1, ID_AGAIN, ID_UNDO, ID_RESET, ID_COPY, ID_PASTE, ID_SAVE, ID_OPEN, ID_SCREEN = 100 };
 #define WM_REFRESH (WM_APP + 1)
+#define WM_UPDATE (WM_APP + 2)
 
 struct Row {
   std::string color, name, a, b, place;
@@ -51,6 +53,7 @@ static struct App {
   std::vector<Row> rows, filled;
   std::vector<Row> tiles;
   std::string placeName;
+  LPARAM release = 0; // a release waiting for the film to end
 } app;
 
 static const std::string &tr(const std::string &key) {
@@ -883,6 +886,10 @@ static void command(int id) {
 static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
   switch (message) {
   case WM_REFRESH: refresh(); return 0;
+  case WM_UPDATE:
+    if (intro::view()) SetTimer(window, 77, 500, nullptr), app.release = l; // after the film
+    else update::offer(window, app.ea, folder(), l);
+    return 0;
   case WM_SIZE:
     if (app.results.is_object() && w != SIZE_MINIMIZED) arrange();
     if (w != SIZE_MINIMIZED) intro::fit();
@@ -919,6 +926,13 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
     SetBkColor((HDC)w, GetSysColor(COLOR_WINDOW));
     return (LRESULT)GetSysColorBrush(COLOR_WINDOW);
   case WM_TIMER:
+    if (w == 77) {
+      if (!intro::view()) {
+        KillTimer(window, 77);
+        update::offer(window, app.ea, folder(), app.release);
+      }
+      return 0;
+    }
     app.ea.call("pageAct", { json{ { "type", "ui.tick" } }.dump() });
     refresh();
     return 0;
@@ -1062,6 +1076,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int shown) {
   refresh();
   DragAcceptFiles(app.window, TRUE);
   ShowWindow(app.window, shown);
+  update::look(app.window, WM_UPDATE, folder());
   if (set.empty() && layout.empty() && app.pageId.empty()) play_intro(atoi(app.ea.call("introDue").c_str()), false);
 
   MSG msg;

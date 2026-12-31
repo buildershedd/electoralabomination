@@ -11,6 +11,7 @@ import { Intro } from "@/ui/Intro.tsx";
 import { ReleaseNotes } from "@/ui/ReleaseNotes.tsx";
 import { OpenParts } from "@/ui/OpenParts.tsx";
 import { DailyLayer } from "@/ui/Daily.tsx";
+import { WeeklyLayer } from "@/ui/weekly/Weekly.tsx";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -40,6 +41,7 @@ function Home() {
       <ReleaseNotes />
       <OpenParts />
       <DailyLayer />
+      <WeeklyLayer />
     </>
   );
 }
