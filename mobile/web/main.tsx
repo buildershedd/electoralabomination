@@ -15,7 +15,7 @@ import { DailyLayer } from "../../src/ui/Daily.tsx";
 import { WeeklyLayer } from "../../src/ui/weekly/Weekly.tsx";
 
 // where Weekly Elections' votes are
-(globalThis as { __WEEKLY_SITE__?: string }).__WEEKLY_SITE__ = "https://electoralabomination.vercel.app";
+(globalThis as { __WEEKLY_SITE__?: string }).__WEEKLY_SITE__ = "https://elabs-webapp.vercel.app";
 
 // the native plugins the site reaches through window.Capacitor.Plugins (saving .elabs files)
 registerPlugin("Filesystem");

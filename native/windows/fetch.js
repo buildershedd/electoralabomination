@@ -11,7 +11,7 @@ function finish(text) {
   try { fs.unlinkSync(out + ".body"); } catch (e) { /* gone */ }
   process.exit(0);
 }
-if (!/^https:\/\/electoralabomination\.vercel\.app\//.test(url)) finish("");
+if (!/^https:\/\/elabs-webapp\.vercel\.app\//.test(url)) finish("");
 let body = "";
 try { body = fs.readFileSync(out + ".body", "utf8"); } catch (e) { /* a GET */ }
 const req = https.request(url, { method: body ? "POST" : "GET", headers: body ? { "content-type": "application/json", "content-length": Buffer.byteLength(body) } : {} }, (res) => {

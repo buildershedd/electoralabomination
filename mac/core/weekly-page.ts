@@ -14,7 +14,7 @@ import type { PublicCandidate, PublicCount, PublicState, RaceCount, Where } from
 
 declare const __native: { fetch?(url: string, body: string): string; fetched?(id: string): string | null };
 
-const SITE = "https://electoralabomination.vercel.app/api/weekly/";
+const SITE = "https://elabs-webapp.vercel.app/api/weekly/";
 /** how long what was read counts as fresh */
 const FRESH = 20_000;
 
