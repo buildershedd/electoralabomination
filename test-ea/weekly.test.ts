@@ -6,7 +6,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { clockAt, ELECTORS, makePoll, placeFor } from "../src/engine/weekly.ts";
 import { countNight, frameAt, toNight } from "../src/engine/weeklyCount.ts";
 import { NIGHT_END, nightAt } from "../src/engine/night.ts";
-import { admin, ipKey, me, PER_IP, publicCount, publicState, register, vote, type Env } from "../src/lib/weekly.server.ts";
+import { admin, faces, ipKey, me, PER_IP, publicCount, publicState, register, vote, type Env } from "../src/lib/weekly.server.ts";
 import { primaryRace } from "../src/engine/weeklyPrimary.ts";
 import type { Sql } from "../src/lib/db.ts";
 
@@ -238,4 +238,11 @@ test("primary night: delegates as the states finish, and the nominees told only 
   const n = toNight(f, [0, 1, 2].map((i) => ({ id: `c${i}`, name: "", short: "", plural: "", color: "#000", pos: [0, 0, 0], imp: [2, 2, 2] })), 1);
   assert.ok(n.finalEV[0] >= n.majority);
   assert.equal(n.total, f.contests.reduce((a, c) => a + c.ev, 0));
+});
+
+test("pictures for the native apps: uploaded ones as they are, the site's own read in", async () => {
+  const e = await db();
+  await publicState(e);
+  const got = await faces(e, "2026-12-27", ["first-d", "nobody"], async (path) => `data:${path}`);
+  assert.deepEqual(got, { "first-d": "data:/weekly/first/d-pres.jpg" });
 });

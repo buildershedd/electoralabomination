@@ -1,5 +1,14 @@
 package app.electoralabomination
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Rect
+import android.net.Uri
+import android.util.Base64
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -80,6 +90,14 @@ fun WeeklyScreen(model: Model, done: () -> Unit) {
                         Text((0 until values.length()).joinToString("  ") { values.getString(it) }, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     "button" -> OutlinedButton(onClick = { send(c, null, true) }, modifier = edge, enabled = !c.optBoolean("disabled")) { Text(c.getString("label")) }
+                    "image" -> {
+                        val context = LocalContext.current
+                        val choose = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+                            if (uri != null) squareJpeg(context, uri)?.let { send(c, it, true) }
+                        }
+                        OutlinedButton(onClick = { choose.launch("image/*") }, modifier = edge) { Text(c.getString("label")) }
+                    }
+                    "picture" -> c.optJSONObject("pic")?.let { Portrait(it, 72.dp, edge) }
                     "text" -> {
                         var typed by rememberSaveable(c.getString("label")) { mutableStateOf(c.getString("value")) }
                         // sent as typed, the page redrawn only when the field is left alone for a moment
@@ -110,3 +128,25 @@ fun WeeklyScreen(model: Model, done: () -> Unit) {
         }
     }
 }
+
+/** A candidate's picture as the server takes it: cut square from the middle, 256 across, on white. */
+private fun squareJpeg(context: Context, uri: Uri): String? = try {
+    val open = { context.contentResolver.openInputStream(uri) }
+    val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    open()?.use { BitmapFactory.decodeStream(it, null, size) }
+    // read no bigger than is needed: a phone's photo is far larger
+    val least = minOf(size.outWidth, size.outHeight)
+    val read = BitmapFactory.Options().apply { inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, least / 256))) }
+    open()?.use { BitmapFactory.decodeStream(it, null, read) }?.let { whole ->
+        val side = minOf(whole.width, whole.height)
+        val square = Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888)
+        Canvas(square).apply {
+            drawColor(android.graphics.Color.WHITE)
+            val from = Rect((whole.width - side) / 2, (whole.height - side) / 2, (whole.width + side) / 2, (whole.height + side) / 2)
+            drawBitmap(whole, from, Rect(0, 0, 256, 256), android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        }
+        val bytes = java.io.ByteArrayOutputStream()
+        square.compress(Bitmap.CompressFormat.JPEG, 85, bytes)
+        "data:image/jpeg;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+    }
+} catch (e: java.io.IOException) { null } catch (e: SecurityException) { null }

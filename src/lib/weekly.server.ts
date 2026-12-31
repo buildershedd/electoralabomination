@@ -256,6 +256,21 @@ export async function publicState(e: Env): Promise<PublicState> {
   };
 }
 
+/** several candidates' pictures as data: addresses, for the apps that can't fetch a picture themselves.
+ *  `file` reads one of the site's own (the first tickets'). */
+export async function faces(e: Env, week: string, ids: string[], file: (path: string) => Promise<string | null>): Promise<Record<string, string>> {
+  const wanted = new Set(ids.slice(0, 30));
+  const rows = await e.sql<{ id: string; pic: string | null }>`select id, pic from weekly_candidates where week = ${week} and not removed`;
+  const out: Record<string, string> = {};
+  await Promise.all(
+    rows.filter((r) => r.pic && wanted.has(r.id)).map(async (r) => {
+      const value = r.pic!.startsWith("data:") ? r.pic! : await file(r.pic!);
+      if (value) out[r.id] = value;
+    }),
+  );
+  return out;
+}
+
 export async function picture(e: Env, week: string, id: string, who: string): Promise<{ type: string; bytes: Buffer } | null> {
   const rows = await e.sql<{ pic: string | null; mate_pic: string | null }>`select pic, mate_pic from weekly_candidates where week = ${week} and id = ${id} and not removed`;
   const value = who === "mate" ? rows[0]?.mate_pic : rows[0]?.pic;

@@ -1337,6 +1337,51 @@ static void on_page_slide(GtkRange *r, App *app) {
   g_object_set_data_full(G_OBJECT(r), "timer", GUINT_TO_POINTER(g_timeout_add(200, page_slid, r)), drop_timer);
 }
 /* an entry sends on Enter, and when left if it was changed */
+/* a candidate's picture: cut square from the middle, 256 across, on white, as a JPEG data: address */
+typedef struct { App *app; JsonObject *item; } ImageAsk;
+static void on_image_chosen(GObject *d, GAsyncResult *r, gpointer p) {
+  ImageAsk *ask = p;
+  GFile *file = gtk_file_dialog_open_finish(GTK_FILE_DIALOG(d), r, NULL);
+  char *path = file ? g_file_get_path(file) : NULL;
+  GdkPixbuf *whole = path ? gdk_pixbuf_new_from_file(path, NULL) : NULL;
+  if (whole) {
+    GdkPixbuf *turned = gdk_pixbuf_apply_embedded_orientation(whole);
+    int w = gdk_pixbuf_get_width(turned), h = gdk_pixbuf_get_height(turned), side = MIN(w, h);
+    GdkPixbuf *cut = gdk_pixbuf_new_subpixbuf(turned, (w - side) / 2, (h - side) / 2, side, side);
+    GdkPixbuf *square = gdk_pixbuf_composite_color_simple(cut, 256, 256, GDK_INTERP_BILINEAR, 255, 16, 0xffffff, 0xffffff);
+    char *bytes = NULL;
+    gsize n = 0;
+    if (square && gdk_pixbuf_save_to_buffer(square, &bytes, &n, "jpeg", NULL, "quality", "85", NULL)) {
+      char *text = g_base64_encode((const guchar *)bytes, n), *address = g_strconcat("data:image/jpeg;base64,", text, NULL);
+      page_send(ask->app, ask->item, json_node_init_string(json_node_alloc(), address));
+      g_free(address);
+      g_free(text);
+    }
+    g_free(bytes);
+    g_clear_object(&square);
+    g_object_unref(cut);
+    g_object_unref(turned);
+    g_object_unref(whole);
+  }
+  g_free(path);
+  g_clear_object(&file);
+  json_object_unref(ask->item);
+  g_free(ask);
+}
+static void on_image_button(GtkButton *b, App *app) {
+  ImageAsk *ask = g_new0(ImageAsk, 1);
+  ask->app = app;
+  ask->item = json_object_ref(item_of(GTK_WIDGET(b)));
+  GtkFileDialog *d = gtk_file_dialog_new();
+  GtkFileFilter *images = gtk_file_filter_new();
+  gtk_file_filter_add_pixbuf_formats(images);
+  gtk_file_dialog_set_default_filter(d, images);
+  g_object_unref(images);
+  GtkRoot *root = gtk_widget_get_root(GTK_WIDGET(b));
+  gtk_file_dialog_open(d, GTK_IS_WINDOW(root) ? GTK_WINDOW(root) : NULL, NULL, on_image_chosen, ask);
+  g_object_unref(d);
+}
+
 static void commit_entry(GtkWidget *e, App *app, gboolean entered) {
   JsonObject *item = item_of(e);
   char *text = g_strdup(gtk_editable_get_text(GTK_EDITABLE(e)));
@@ -1363,6 +1408,13 @@ static GtkWidget *page_widget(App *app, JsonObject *item) {
     GtkWidget *l = label(str(item, "text"), json_object_has_member(item, "strong") && json_object_get_boolean_member(item, "strong") ? "heading" : "dim-label");
     gtk_label_set_selectable(GTK_LABEL(l), FALSE);
     return l;
+  }
+  if (!strcmp(kind, "image")) {
+    GtkWidget *b = gtk_button_new_with_label(text);
+    gtk_widget_set_halign(b, GTK_ALIGN_START);
+    keep_item(b, item);
+    g_signal_connect(b, "clicked", G_CALLBACK(on_image_button), app);
+    return b;
   }
   if (!strcmp(kind, "picture")) {
     GtkWidget *w = portrait(app, item, "pic", 96);

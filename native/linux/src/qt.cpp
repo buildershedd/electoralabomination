@@ -1432,6 +1432,31 @@ class Window : public QMainWindow {
       col->addLayout(line);
       return box;
     }
+    if (kind == "image") {
+      auto *b = new QPushButton(name);
+      connect(b, &QPushButton::clicked, this, [this, json] {
+        const QString path = QFileDialog::getOpenFileName(this, QString(), QString(), "(*.png *.jpg *.jpeg *.webp *.bmp *.gif)");
+        if (path.isEmpty()) return;
+        QImageReader reader(path);
+        reader.setAutoTransform(true);
+        const QImage whole = reader.read();
+        if (whole.isNull()) return;
+        const int side = qMin(whole.width(), whole.height());
+        QImage square(256, 256, QImage::Format_RGB32);
+        square.fill(Qt::white);
+        {
+          QPainter g(&square);
+          g.setRenderHint(QPainter::SmoothPixmapTransform);
+          g.drawImage(QRect(0, 0, 256, 256), whole, QRect((whole.width() - side) / 2, (whole.height() - side) / 2, side, side));
+        }
+        QByteArray bytes;
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::WriteOnly);
+        if (square.save(&buffer, "JPG", 85)) sendString(json, QStringLiteral("data:image/jpeg;base64,") + QString::fromLatin1(bytes.toBase64()));
+      });
+      col->addWidget(b, 0, Qt::AlignLeft);
+      return box;
+    }
     if (kind == "text") {
       const QString was = str(it, "value");
       auto *e = new QLineEdit(was);

@@ -104,3 +104,46 @@ HBITMAP picture(const json &pic, int size, const std::wstring &folder, COLORREF 
   round.GetHBITMAP(back, &out);
   return kept[key] = out;
 }
+
+std::string square_jpeg(const std::wstring &path) {
+  static ULONG_PTR started = 0;
+  if (!started) {
+    GdiplusStartupInput in;
+    GdiplusStartup(&started, &in, nullptr);
+  }
+  Bitmap whole(path.c_str());
+  if (whole.GetLastStatus() != Ok) return "";
+  const int w = (int)whole.GetWidth(), h = (int)whole.GetHeight(), side = std::min(w, h);
+  Bitmap square(256, 256, PixelFormat24bppRGB);
+  {
+    Graphics g(&square);
+    g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+    g.Clear(Color(255, 255, 255, 255));
+    g.DrawImage(&whole, Rect(0, 0, 256, 256), (w - side) / 2, (h - side) / 2, side, side, UnitPixel);
+  }
+  // the JPEG encoder's fixed id
+  const CLSID jpeg = { 0x557cf401, 0x1a04, 0x11d3, { 0x9a, 0x73, 0x00, 0x00, 0xf8, 0x1e, 0xf3, 0x2e } };
+  IStream *stream = nullptr;
+  if (CreateStreamOnHGlobal(nullptr, TRUE, &stream) != S_OK) return "";
+  std::string out;
+  if (square.Save(stream, &jpeg, nullptr) == Ok) {
+    HGLOBAL memory = nullptr;
+    STATSTG stat = {};
+    GetHGlobalFromStream(stream, &memory);
+    stream->Stat(&stat, STATFLAG_NONAME);
+    const BYTE *bytes = (const BYTE *)GlobalLock(memory);
+    static const char *abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    out = "data:image/jpeg;base64,";
+    const size_t n = (size_t)stat.cbSize.QuadPart;
+    for (size_t i = 0; i < n; i += 3) {
+      const unsigned v = bytes[i] << 16 | (i + 1 < n ? bytes[i + 1] << 8 : 0) | (i + 2 < n ? bytes[i + 2] : 0);
+      out += abc[v >> 18 & 63];
+      out += abc[v >> 12 & 63];
+      out += i + 1 < n ? abc[v >> 6 & 63] : '=';
+      out += i + 2 < n ? abc[v & 63] : '=';
+    }
+    GlobalUnlock(memory);
+  }
+  stream->Release();
+  return out;
+}
