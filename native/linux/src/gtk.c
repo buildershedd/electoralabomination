@@ -3,6 +3,7 @@
  * editors are dialogs, except the ones that work on the map, which take the sidebar's place. Everything shown
  * comes from the engine (mac/core); nothing is computed here. */
 #include "intro.h"
+#include "update.h"
 #include "map.h"
 #include "world.h"
 #include <adwaita.h>
@@ -1881,6 +1882,104 @@ static void start_intro(App *app, int kind, gboolean asked) {
 }
 static void on_watch(GtkButton *b, App *app) { start_intro(app, 1, TRUE); }
 
+/* ── a newer release ── asked for on a thread a few seconds after start; nothing shows unless there is one */
+typedef struct { App *app; char *json, *url, *page, *downloading, *installing, *failed, *open; gsize size; AdwMessageDialog *dialog; guint tick; gboolean ok; } Update;
+static void update_free(Update *u) {
+  g_free(u->json); g_free(u->url); g_free(u->page); g_free(u->downloading); g_free(u->installing); g_free(u->failed); g_free(u->open); g_free(u);
+}
+static gboolean update_tick(gpointer p) {
+  Update *u = p;
+  const int pct = update_percent();
+  char n[8];
+  g_snprintf(n, sizeof n, "%d%%", pct);
+  GString *s = g_string_new(u->downloading);
+  g_string_replace(s, "{pct}", n, 0);
+  adw_message_dialog_set_body(u->dialog, pct >= 100 ? u->installing : s->str);
+  g_string_free(s, TRUE);
+  return G_SOURCE_CONTINUE;
+}
+static void on_update_answer(AdwMessageDialog *d, const char *answer, Update *u) {
+  if (!strcmp(answer, "open")) gtk_show_uri(u->app->window, u->page, GDK_CURRENT_TIME);
+  update_free(u);
+}
+static gboolean update_done(gpointer p) {
+  Update *u = p;
+  g_source_remove(u->tick);
+  if (u->ok) {
+    gtk_window_destroy(GTK_WINDOW(u->dialog));
+    g_application_quit(g_application_get_default());
+    update_free(u);
+  } else {
+    adw_message_dialog_set_body(u->dialog, u->failed);
+    adw_message_dialog_set_response_label(u->dialog, "go", u->open);
+    adw_message_dialog_set_response_enabled(u->dialog, "later", TRUE);
+    adw_message_dialog_set_response_enabled(u->dialog, "go", TRUE);
+    g_signal_handlers_disconnect_matched(u->dialog, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, u);
+    adw_message_dialog_add_response(u->dialog, "open", u->open);
+    adw_message_dialog_remove_response(u->dialog, "go");
+    g_signal_connect(u->dialog, "response", G_CALLBACK(on_update_answer), u);
+    gtk_window_present(GTK_WINDOW(u->dialog));
+  }
+  return G_SOURCE_REMOVE;
+}
+static gpointer update_fetch_thread(gpointer p) {
+  Update *u = p;
+  u->ok = update_install(u->url, u->size);
+  g_idle_add(update_done, u);
+  return NULL;
+}
+static void on_update_choice(AdwMessageDialog *d, const char *answer, Update *u) {
+  if (strcmp(answer, "go")) { update_free(u); return; }
+  /* the window stays, showing how far it has got, until the download is in place */
+  adw_message_dialog_set_response_enabled(d, "go", FALSE);
+  adw_message_dialog_set_response_enabled(d, "later", FALSE);
+  gtk_window_present(GTK_WINDOW(d));
+  u->tick = g_timeout_add(200, update_tick, u);
+  g_thread_unref(g_thread_new("update", update_fetch_thread, u));
+}
+static gboolean update_offer(gpointer p) {
+  Update *u = p;
+  App *app = u->app;
+  if (app->intro) return G_SOURCE_CONTINUE; /* after the film */
+  char *out = u->json ? engine_call(app->ea, "update", u->json, "linux-native", NULL) : NULL;
+  JsonNode *node = out ? json_from_string(out, NULL) : NULL;
+  g_free(out);
+  if (!node || !JSON_NODE_HOLDS_OBJECT(node)) {
+    g_clear_pointer(&node, json_node_unref);
+    update_free(u);
+    return G_SOURCE_REMOVE;
+  }
+  JsonObject *o = json_node_get_object(node);
+#define WORD(k) g_strdup(json_object_get_string_member(o, k))
+  u->url = WORD("url"); u->page = WORD("page"); u->downloading = WORD("downloading"); u->installing = WORD("installing"); u->failed = WORD("failed"); u->open = WORD("open");
+#undef WORD
+  u->size = (gsize)json_object_get_int_member(o, "size");
+  u->dialog = ADW_MESSAGE_DIALOG(adw_message_dialog_new(app->window, json_object_get_string_member(o, "title"), json_object_get_string_member(o, "body")));
+  adw_message_dialog_add_responses(u->dialog, "later", json_object_get_string_member(o, "later"), "go", json_object_get_string_member(o, "go"), NULL);
+  adw_message_dialog_set_response_appearance(u->dialog, "go", ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(u->dialog, "go");
+  adw_message_dialog_set_close_response(u->dialog, "later");
+  /* "Update" keeps the window up (it shows the download); the other answers close it */
+  gtk_window_set_hide_on_close(GTK_WINDOW(u->dialog), TRUE);
+  g_signal_connect(u->dialog, "response", G_CALLBACK(on_update_choice), u);
+  gtk_window_present(GTK_WINDOW(u->dialog));
+  json_node_unref(node);
+  return G_SOURCE_REMOVE;
+}
+static gpointer update_look_thread(gpointer p) {
+  Update *u = p;
+  g_usleep(2 * G_USEC_PER_SEC);
+  u->json = update_latest();
+  g_timeout_add(500, update_offer, u);
+  return NULL;
+}
+static void look_for_update(App *app) {
+  if (!update_target()) return;
+  Update *u = g_new0(Update, 1);
+  u->app = app;
+  g_thread_unref(g_thread_new("update-look", update_look_thread, u));
+}
+
 static void fill_prefs(App *app) {
   GtkWidget *page = adw_preferences_page_new();
   AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP(adw_preferences_group_new());
@@ -2478,6 +2577,7 @@ static void activate(GtkApplication *gapp, App *app) {
   else if (view_env) show_view(app, view_env);
   gtk_window_present(app->window);
   if (!(page_env && *page_env) && !view_env) start_intro(app, engine_intro_due(app->ea), FALSE);
+  look_for_update(app);
 }
 
 /* a file from the file manager or the command line: into the window there is, else the one this makes */

@@ -90,6 +90,18 @@ function find(dir, test, depth = 0) {
   return null;
 }
 
+/** are these two .app bundles the same application (by bundle id)? */
+function sameApp(a, b) {
+  const id = (app) => {
+    try {
+      return /<key>CFBundleIdentifier<\/key>\s*<string>([^<]*)<\/string>/.exec(fs.readFileSync(path.join(app, "Contents", "Info.plist"), "utf8"))?.[1] ?? "";
+    } catch {
+      return "";
+    }
+  };
+  return !!id(a) && id(a) === id(b);
+}
+
 /** Install a downloaded release and quit; the helper started here reopens the app. */
 async function install(url, name, onProgress) {
   const t = target();
@@ -113,8 +125,10 @@ async function install(url, name, onProgress) {
     execFileSync("/usr/bin/ditto", ["-x", "-k", file, out]);
     const fresh = find(out, (e) => e.isDirectory() && e.name.endsWith(".app"));
     if (!fresh) throw new Error("no app in the zip");
-    // the new app is elabs.app, even when this copy is still "Electoral Abomination.app"
-    const dest = path.join(path.dirname(t.bundle), "elabs.app");
+    // the new app is elabs.app, even when this copy is still "Electoral Abomination.app";
+    // the native Mac app is also called elabs.app, and is left alone
+    const renamed = path.join(path.dirname(t.bundle), "elabs.app");
+    const dest = !fs.existsSync(renamed) || sameApp(renamed, fresh) ? renamed : t.bundle;
     const q = (p) => `'${String(p).replace(/'/g, `'\\''`)}'`;
     const script = path.join(dir, "swap.sh");
     fs.writeFileSync(

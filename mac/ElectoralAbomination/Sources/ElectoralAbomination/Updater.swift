@@ -62,16 +62,21 @@ enum Updater {
         return UpdateOffer(version: v, current: currentVersion, url: url, name: a.name, page: page)
     }
 
-    /// Where the new app goes. Always elabs.app: an older copy may still be named
+    /// is the app at this path another copy of this one? (The Electron app is also called elabs.app.)
+    private static func ours(_ app: URL) -> Bool { Bundle(url: app)?.bundleIdentifier == Bundle.main.bundleIdentifier }
+
+    /// Where the new app goes. elabs.app: an older copy may still be named
     /// "Electoral Abomination.app", and the swap removes that one after the new app is in place.
+    /// Another app under that name is left alone: this one then stays where it is, under its own name.
     static var replaceable: URL? {
         let fm = FileManager.default
         let bundle = Bundle.main.bundleURL
         let apps = URL(fileURLWithPath: "/Applications", isDirectory: true)
         let there = apps.appendingPathComponent("elabs.app")
-        if fm.isWritableFile(atPath: apps.path) && (!fm.fileExists(atPath: there.path) || fm.isWritableFile(atPath: there.path)) { return there }
+        if fm.isWritableFile(atPath: apps.path) && (!fm.fileExists(atPath: there.path) || (ours(there) && fm.isWritableFile(atPath: there.path))) { return there }
         guard bundle.pathExtension == "app", fm.isWritableFile(atPath: bundle.deletingLastPathComponent().path) else { return nil }
-        return bundle.deletingLastPathComponent().appendingPathComponent("elabs.app")
+        let renamed = bundle.deletingLastPathComponent().appendingPathComponent("elabs.app")
+        return !fm.fileExists(atPath: renamed.path) || ours(renamed) ? renamed : bundle
     }
 
     enum Failure: Error { case download, unpack, noApp }

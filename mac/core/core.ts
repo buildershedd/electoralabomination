@@ -1,6 +1,8 @@
 // The Mac app's engine: the web app's simulator, settings store, share codes, translations and
 // election-night count, behind one JSON API (globalThis.EA) that Swift calls through JavaScriptCore.
 // Nothing here draws: Swift renders every window natively.
+import { offerFrom } from "../../src/state/update.ts";
+import { RELEASE_VERSION } from "../../src/state/release.ts";
 import { primaryField, PRIMARY_FIELDS } from "../../src/data/primaries.ts";
 import { primaryParty, primarySettings } from "../../src/engine/primary.ts";
 import { primaryPoll } from "../../src/engine/primaryVote.ts";
@@ -1344,6 +1346,17 @@ const EA = {
   },
   /** the intro film's timing and words, for the native apps' players (each keeps its own "seen" mark) */
   intro: () => J({ version: INTRO_VERSION, seam: INTRO_SEAM, lines: INTRO_LINES.map(([from, to, key]) => ({ from, to, text: tr(key) })), skip: tr("intro.skip"), watch: tr("intro.watch"), sound: tr("disp.sound"), play: tr("nb.play"), title: tr("app.title"), rtl: !!lang().rtl }),
+  /** the offer a GitHub release (as its API tells it) makes to a native app, with the prompt's words, or null */
+  update(release: string, platform: "linux-native" | "win-native") {
+    let o: ReturnType<typeof offerFrom> = null;
+    try {
+      o = offerFrom(JSON.parse(release), { version: RELEASE_VERSION, platform });
+    } catch {
+      /* not a release */
+    }
+    if (!o) return "null";
+    return J({ ...o, app: tr("app.title"), title: tr("up.title"), body: tr("up.body", { new: o.version, cur: o.current }), go: tr("up.update"), later: tr("up.later"), downloading: tr("up.downloading", { pct: "{pct}" }), installing: tr("up.installing"), failed: tr("up.failed"), open: tr("up.page"), rtl: !!lang().rtl });
+  },
   prefs: () => J({ ...chosen, rtl: !!lang().rtl }),
   langs: () => J(LANGS.map((l) => ({ id: l.id, name: l.name, rtl: !!l.rtl }))),
   setLang(id: string) {

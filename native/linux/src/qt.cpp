@@ -1,8 +1,17 @@
 // The Qt 6 front: the GTK front's twin (settings, map and results in the app's layouts, and the other screens from
 // the engine's lists of controls), a thin C++ layer over the same C engine host and map.
 #include "intro.h"
+#include "update.h"
 #include "map.h"
 #include "world.h"
+#include <QDesktopServices>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMessageBox>
+#include <QPointer>
+#include <QProgressDialog>
+#include <QThread>
+#include <QUrl>
 #include <QtWidgets>
 #include <functional>
 
@@ -1933,6 +1942,68 @@ private:
     all->addStretch(1);
   }
 
+  /* ── a newer release ── asked for on a thread a few seconds after start; nothing shows unless there is one */
+  void lookForUpdate() {
+    if (!update_target()) return;
+    QPointer<Window> me(this);
+    QThread *t = QThread::create([me] {
+      char *json = update_latest();
+      const QByteArray got(json ? json : "");
+      g_free(json);
+      if (!got.isEmpty()) QMetaObject::invokeMethod(qApp, [me, got] { if (me) me->offerUpdate(got); }, Qt::QueuedConnection);
+    });
+    QObject::connect(t, &QThread::finished, t, &QObject::deleteLater);
+    t->start();
+  }
+  void offerUpdate(const QByteArray &json) {
+    if (intro) { // after the film
+      QTimer::singleShot(500, this, [this, json] { offerUpdate(json); });
+      return;
+    }
+    char *out = engine_call(ea, "update", json.constData(), "linux-native", NULL);
+    const QJsonObject o = QJsonDocument::fromJson(QByteArray(out)).object();
+    g_free(out);
+    if (o.isEmpty()) return;
+    QMessageBox ask(QMessageBox::Information, o["title"].toString(), o["body"].toString(), QMessageBox::NoButton, this);
+    QPushButton *go = ask.addButton(o["go"].toString(), QMessageBox::AcceptRole);
+    ask.addButton(o["later"].toString(), QMessageBox::RejectRole);
+    ask.setDefaultButton(go);
+    ask.exec();
+    if (ask.clickedButton() != go) return;
+    auto *wait = new QProgressDialog(o["downloading"].toString().replace("{pct}", "0%"), QString(), 0, 100, this);
+    wait->setWindowTitle(o["title"].toString());
+    wait->setWindowModality(Qt::WindowModal);
+    wait->setAutoClose(false);
+    wait->setAutoReset(false);
+    wait->setMinimumDuration(0);
+    wait->show();
+    auto *tick = new QTimer(wait);
+    QObject::connect(tick, &QTimer::timeout, wait, [wait, o] {
+      const int pct = update_percent();
+      wait->setValue(pct);
+      wait->setLabelText(pct >= 100 ? o["installing"].toString() : o["downloading"].toString().replace("{pct}", QString::number(pct) + "%"));
+    });
+    tick->start(200);
+    const QByteArray url = o["url"].toString().toUtf8();
+    const gsize size = static_cast<gsize>(o["size"].toDouble());
+    QPointer<Window> me(this);
+    QThread *t = QThread::create([me, url, size, o, wait] {
+      const bool ok = update_install(url.constData(), size);
+      QMetaObject::invokeMethod(qApp, [me, ok, o, wait] {
+        if (!me) return;
+        wait->deleteLater();
+        if (ok) { qApp->quit(); return; }
+        QMessageBox no(QMessageBox::Warning, o["title"].toString(), o["failed"].toString(), QMessageBox::NoButton, me);
+        QPushButton *page = no.addButton(o["open"].toString(), QMessageBox::AcceptRole);
+        no.addButton(o["later"].toString(), QMessageBox::RejectRole);
+        no.exec();
+        if (no.clickedButton() == page) QDesktopServices::openUrl(QUrl(o["page"].toString()));
+      }, Qt::QueuedConnection);
+    });
+    QObject::connect(t, &QThread::finished, t, &QObject::deleteLater);
+    t->start();
+  }
+
   /* ── the intro film ── kind: 1 a first start (and Preferences), 2 the first since an update */
   void startIntro(int kind, bool asked) {
     if (intro || !kind) return;
@@ -2277,6 +2348,7 @@ public:
     }
     refresh(); // fills and arranges: nothing has been read yet
     if (wanted.isEmpty() && seen.isEmpty()) QTimer::singleShot(0, this, [this] { startIntro(engine_intro_due(ea), false); });
+    lookForUpdate();
   }
   ~Window() override {
     delete intro; // closed while it played: it will play next time

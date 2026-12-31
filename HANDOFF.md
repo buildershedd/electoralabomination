@@ -3,6 +3,16 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: the native Linux and Windows apps update themselves
+
+- New: `native/linux/src/update.c` (GTK and Qt; AppImage only; needs curl or wget) and `native/windows/src/update.cpp`
+  with `update.js`. Both ask `EA.update` in the engine. Copies already installed have no updater: 411 is a manual download.
+- Mac: the native and Electron apps are both `elabs.app`, so the native updater replaced the Electron one. Both
+  updaters now leave a different app of that name alone. The fix is only in builds from now on.
+- Linux run here: GTK downloaded 410 over an old copy and restarted; Qt showed the offer. Windows is only
+  cross-compiled (its download-and-unzip script was run on Linux). Mac not built.
+- Queued for 411: both Android APKs signed with the owner's key (it must be a repository secret, never a file here).
+
 ## 2026-12-31 — Claude: real precincts for 2008, 2012 and 2016
 
 - From Dave's Redistricting's voting districts (`tools/results/precincts-past.ts`; CC BY-SA 4.0, not to be sold: `public/pre/LICENSE.md`). 2012 lacks AK, DC, DE, MT, ND, SD, VT, WY; 2008 lacks DC.
