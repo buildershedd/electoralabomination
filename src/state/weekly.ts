@@ -7,7 +7,8 @@ export type { PublicCandidate, PublicCount, PublicState, RaceCount, RegisterErro
 /** The site itself asks its own address; the apps, which serve their own pages, ask the site's
  *  (mobile/web/main.tsx sets it). */
 const base = () => (globalThis as { __WEEKLY_SITE__?: string }).__WEEKLY_SITE__ ?? "";
-export const weeklyUrl = (path: string) => (path.startsWith("/") ? base() + path : path);
+// (the apps carry the site's own files, the first tickets' pictures among them; what was uploaded they fetch)
+export const weeklyUrl = (path: string) => (path.startsWith("/api/") ? base() + path : path);
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(weeklyUrl(`/api/weekly/${path}`), body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });

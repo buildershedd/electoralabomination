@@ -1437,10 +1437,13 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .weekly .wk-poll ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .weekly .wk-poll .daily-bar { grid-column: 1 / -1; }
 .weekly .wk-poll p { margin: 0 0 8px; color: var(--ink-2); }
-.weekly .wk-tally { list-style: none; padding: 0; }
+.weekly .wk-tally { list-style: none; margin-top: 12px; padding: 0; }
 .weekly .wk-tally li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .weekly .wk-tally li > span:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
 .weekly .wk-tally img { border-radius: 50%; object-fit: cover; }
+.weekly .wk-figures { display: flex; gap: 16px; justify-content: flex-end; }
+.weekly .wk-figures span { min-width: 4.5em; text-align: end; color: var(--ink-2); }
+.weekly .daily-tabs [aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .weekly .wk-tally .daily-bar { grid-column: 1 / -1; }
 .weekly .wk-states li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; min-height: 36px; padding-inline-start: 8px; border-inline-start: 6px solid var(--party); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .weekly .wk-states li > :last-child { text-align: end; overflow-wrap: anywhere; }

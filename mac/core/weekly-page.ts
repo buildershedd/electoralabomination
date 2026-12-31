@@ -156,7 +156,7 @@ export function weeklyPage(): Page {
         { kind: "menu", label: t("wk.home"), value: form.home, options: [{ value: "", label: "—" }, ...states()], action: "ui.wk", args: { do: "form", field: "home" } },
         field("bio", "wk.bio"),
         field("policies", "wk.policies"),
-        { kind: "button", label: t("wk.submit"), action: "ui.wk", args: { do: "register" }, disabled: form.name.trim().length < 2 || !form.home || pending.has("register") },
+        { kind: "button", label: t("wk.submit"), action: "ui.wk", args: { do: "register" }, disabled: pending.has("register") },
       );
     }
   }

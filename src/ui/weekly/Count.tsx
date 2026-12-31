@@ -54,9 +54,9 @@ export function Count() {
   return (
     <section>
       {count.races.length > 1 && (
-        <div className="daily-tabs" role="tablist" aria-label={t("wk.party")}>
+        <div className="daily-tabs" role="group" aria-label={t("wk.party")}>
           {count.races.map((r) => (
-            <button key={r.party} type="button" role="tab" className="chip" aria-selected={r === race} onClick={() => setParty(r.party)}>
+            <button key={r.party} type="button" className="chip" aria-pressed={r === race} onClick={() => setParty(r.party)}>
               {partyName(r.party, r.partyName)}
             </button>
           ))}
@@ -105,7 +105,7 @@ function Board({ count, race }: { count: PublicCount; race: RaceCount }) {
   return (
     <>
       <h2 aria-live="polite">{head}</h2>
-      <p>{t("live.updated", { time: clockText(race.frame.t) })} · {t("live.toWin", { n: fmt(night.majority) })}</p>
+      <p>{t("live.updated", { time: clockText(race.frame.t) })}<br />{t("live.toWin", { n: fmt(night.majority) })}</p>
       <ul className="wk-poll wk-tally">
         {order.map((j) => (
           <li key={j} style={{ ["--party" as string]: race.candidates[j].color }}>
@@ -113,15 +113,15 @@ function Board({ count, race }: { count: PublicCount; race: RaceCount }) {
               {race.candidates[j].pic && <img src={weeklyUrl(race.candidates[j].pic!)} alt="" width={28} height={28} />}
               {nameOf(race, j)}
             </span>
-            <b>{seats(now.ev[j])} · {pct(counted ? (now.popular[j] / counted) * 100 : 0, 1)}</b>
+            <span className="wk-figures"><b>{seats(now.ev[j])}</b><span>{pct(counted ? (now.popular[j] / counted) * 100 : 0, 1)}</span></span>
             <span className="daily-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (now.ev[j] / night.total) * 100)}%`, background: "var(--party)" }} /><b style={{ left: "50%" }} /></span>
           </li>
         ))}
       </ul>
-      <div className="daily-map"><MiniMap region="usa" feats={feats} fills={fills} w={520} h={300} /></div>
+      <div className="daily-map" aria-hidden="true"><MiniMap region="usa" feats={feats} fills={fills} w={520} h={300} /></div>
       <ul className="wk-states">
         {[...states]
-          .sort((a, b) => (b.c.callAt ?? 1e9) - (a.c.callAt ?? 1e9) || placeName(a.c.place).localeCompare(placeName(b.c.place)))
+          .sort((a, b) => (b.c.callAt ?? -1) - (a.c.callAt ?? -1) || placeName(a.c.place).localeCompare(placeName(b.c.place)))
           .map((x) => (
             <li key={x.c.id} style={{ ["--party" as string]: x.status === "called" ? race.candidates[x.c.winner]?.color : "transparent" }}>
               <span>{placeName(x.c.place)}</span>
@@ -136,6 +136,16 @@ function Board({ count, race }: { count: PublicCount; race: RaceCount }) {
     </>
   );
 }
+
+const asData = async (url: string) => {
+  const blob = await (await fetch(url)).blob();
+  return new Promise<string>((done, failed) => {
+    const reader = new FileReader();
+    reader.onload = () => done(String(reader.result));
+    reader.onerror = () => failed(reader.error);
+    reader.readAsDataURL(blob);
+  });
+};
 
 /** election night's own broadcast, of this count */
 function Broadcast({ count, race, now, close }: { count: PublicCount; race: RaceCount; now: { current: { t: number; when: number } }; close: () => void }) {
@@ -156,7 +166,17 @@ function Broadcast({ count, race, now, close }: { count: PublicCount; race: Race
     const abroad = { ...run.entities[0], id: "abroad", name: t("wk.abroad"), districts: null };
     return { run: { ...run, parties, entities: [...run.entities, abroad] }, base: run, settings, key: `weekly-${count.week}-${race.party}`, live: null } as unknown as RunInfo;
   }, [count.week, who]);
-  const pics = useMemo(() => Object.fromEntries(race.candidates.flatMap((c) => [[`${c.id}:pres`, c.pic ? weeklyUrl(c.pic) : ""], [`${c.id}:vp`, c.mate?.pic ? weeklyUrl(c.mate.pic) : ""], [`${c.id}:sym`, c.symbol ? weeklyUrl(c.symbol) : ""]].filter(([, v]) => v))), [who]);
+  // The broadcast draws pictures on a canvas, so they're read into the page first: one from another
+  // address (the apps') would otherwise make the picture unreadable.
+  const [pics, setPics] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let live = true;
+    const wanted = race.candidates.flatMap((c) => [[`${c.id}:pres`, c.pic], [`${c.id}:vp`, c.mate?.pic], [`${c.id}:sym`, c.symbol]]).filter((x): x is [string, string] => !!x[1]);
+    void Promise.all(wanted.map(async ([key, path]) => [key, await asData(weeklyUrl(path)).catch(() => "")])).then((all) => live && setPics(Object.fromEntries(all.filter(([, v]) => v))));
+    return () => {
+      live = false;
+    };
+  }, [who]);
   const done = count.done;
   const minute = useMemo(() => () => Math.max(0, Math.min(480, done ? 480 : now.current.t + (Date.now() - now.current.when) / 60_000 - BEHIND)), [done, now]);
   const feed: Feed = { night, pics, minute, close };

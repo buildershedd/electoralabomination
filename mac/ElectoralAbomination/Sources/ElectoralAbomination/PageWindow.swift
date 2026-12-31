@@ -143,6 +143,8 @@ struct PageWindow: View {
             Picker(item.label ?? "", selection: Binding(get: { item.value?.string ?? "" }, set: { send(item.action, item, .text($0)) })) {
                 ForEach(item.options ?? [], id: \.value) { Text($0.label).tag($0.value) }
             }
+        case "text":
+            PageText(label: item.label ?? "", value: item.value?.string ?? "") { send(item.action, item, .text($0)) }
         default:
             EmptyView()
         }
@@ -203,5 +205,22 @@ struct PageWindow: View {
             engine.call("page", "none")
             DispatchQueue.main.async { model.refresh() }
         }
+    }
+}
+
+/// A typed field of an engine page: sent on Return and on leaving it, not at every letter.
+private struct PageText: View {
+    let label: String
+    let value: String
+    let commit: (String) -> Void
+    @State private var typed = ""
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        TextField(label, text: $typed)
+            .focused($focused)
+            .onSubmit { commit(typed) }
+            .onChange(of: focused) { _, on in if !on && typed != value { commit(typed) } }
+            .onChange(of: value, initial: true) { _, v in if !focused { typed = v } }
     }
 }

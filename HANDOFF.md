@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: fixes before merging Weekly Elections
+
+- The apps bundle `public/weekly/`; the broadcast reads pictures into the page first (a canvas can't use another
+  origin's). Mac engine pages now draw text fields (they drew nothing).
+
 ## 2026-12-31 — Claude: Weekly Elections in the native apps; 420 prepared
 
 - `mac/core/weekly-page.ts` is the native page; each host has `__native.fetch`/`fetched` (engine.c, host.js +

@@ -12,7 +12,11 @@ async function square(file: File): Promise<string> {
   const side = Math.min(img.width, img.height);
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 256;
-  canvas.getContext("2d")!.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+  const g = canvas.getContext("2d")!;
+  // (a JPEG has no see-through: white behind)
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 256, 256);
+  g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
   img.close();
   return canvas.toDataURL("image/jpeg", 0.85);
 }
