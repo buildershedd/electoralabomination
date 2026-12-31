@@ -62,20 +62,23 @@ enum Updater {
         return UpdateOffer(version: v, current: currentVersion, url: url, name: a.name, page: page)
     }
 
-    /// is the app at this path another copy of this one? (The Electron app is also called elabs.app.)
+    /// is the app at this path another copy of this one?
     private static func ours(_ app: URL) -> Bool { Bundle(url: app)?.bundleIdentifier == Bundle.main.bundleIdentifier }
 
-    /// Where the new app goes. elabs.app: an older copy may still be named
-    /// "Electoral Abomination.app", and the swap removes that one after the new app is in place.
-    /// Another app under that name is left alone: this one then stays where it is, under its own name.
+    /// The native app's bundle. Not elabs.app: that is the Electron app's name.
+    private static let bundleName = "elabs native.app"
+
+    /// Where the new app goes: "elabs native.app" in /Applications, else beside this copy. An older copy
+    /// named elabs.app is removed after the new one is in place. Another app under the name is left
+    /// alone: this one then stays where it is, under its own name.
     static var replaceable: URL? {
         let fm = FileManager.default
         let bundle = Bundle.main.bundleURL
         let apps = URL(fileURLWithPath: "/Applications", isDirectory: true)
-        let there = apps.appendingPathComponent("elabs.app")
+        let there = apps.appendingPathComponent(bundleName)
         if fm.isWritableFile(atPath: apps.path) && (!fm.fileExists(atPath: there.path) || (ours(there) && fm.isWritableFile(atPath: there.path))) { return there }
         guard bundle.pathExtension == "app", fm.isWritableFile(atPath: bundle.deletingLastPathComponent().path) else { return nil }
-        let renamed = bundle.deletingLastPathComponent().appendingPathComponent("elabs.app")
+        let renamed = bundle.deletingLastPathComponent().appendingPathComponent(bundleName)
         return !fm.fileExists(atPath: renamed.path) || ours(renamed) ? renamed : bundle
     }
 
@@ -124,18 +127,21 @@ enum Updater {
         guard let fresh = findApp(in: out) else { throw Failure.noApp }
         let script = dir.appendingPathComponent("swap.sh")
         let q = { (p: String) in "'" + p.replacingOccurrences(of: "'", with: "'\\''") + "'" }
-        let next = dest.path + ".new"
+        let next = dest.path + ".new", aside = dest.path + ".old"
         let dropOld = old.standardizedFileURL.path != dest.standardizedFileURL.path
-        // wait (at most a minute) for this app to quit, then put elabs.app in its place
+        // wait (at most a minute) for this app to quit, then put the new one in place. Every step that
+        // fails leaves the app that was there, and this one is removed only once the new one is in.
         let body = """
         #!/bin/sh
         n=0
         while kill -0 \(pid) 2>/dev/null && [ $n -lt 200 ]; do sleep 0.3; n=$((n+1)); done
         kill -9 \(pid) 2>/dev/null
-        rm -rf \(q(next))
-        /usr/bin/ditto \(q(fresh.path)) \(q(next)) || exit 1
-        rm -rf \(q(dest.path))
-        mv \(q(next)) \(q(dest.path))
+        give_up() { rm -rf \(q(next)); /usr/bin/open \(q(old.path)); exit 1; }
+        rm -rf \(q(next)) \(q(aside))
+        /usr/bin/ditto \(q(fresh.path)) \(q(next)) || give_up
+        if [ -e \(q(dest.path)) ]; then mv \(q(dest.path)) \(q(aside)) || give_up; fi
+        mv \(q(next)) \(q(dest.path)) || { [ -e \(q(aside)) ] && mv \(q(aside)) \(q(dest.path)); give_up; }
+        rm -rf \(q(aside))
         \(dropOld ? "rm -rf \(q(old.path))" : "")
         /usr/bin/xattr -dr com.apple.quarantine \(q(dest.path)) 2>/dev/null
         /usr/bin/touch \(q(dest.path))

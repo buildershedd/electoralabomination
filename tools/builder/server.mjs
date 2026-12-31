@@ -122,7 +122,7 @@ function steps(target, opts) {
     { label: "Install the app's packages", cmd: npm, args: ["install", "--no-audit", "--no-fund"], cwd: ROOT, skip: () => existsSync(p("node_modules", "esbuild")) },
     { label: "Bundle the engine and copy the map data", cmd: "bash", args: ["mac/prepare.sh"], cwd: ROOT },
     { label: "Build the app (Apple silicon and Intel)", cmd: "bash", args: ["build.sh"], cwd: p("mac", "ElectoralAbomination") },
-    { label: "Zip it for sharing", cmd: "ditto", args: ["-c", "-k", "--keepParent", "elabs.app", "elabs.zip"], cwd: p("mac", "ElectoralAbomination", "build") },
+    { label: "Zip it for sharing", cmd: "ditto", args: ["-c", "-k", "--keepParent", "elabs native.app", "elabs.zip"], cwd: p("mac", "ElectoralAbomination", "build") },
   ];
 }
 

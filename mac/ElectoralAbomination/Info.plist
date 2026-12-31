@@ -6,7 +6,7 @@
 	<key>CFBundleAllowMixedLocalizations</key><true/>
 	<key>CFBundleLocalizations</key>
 	<array><string>en</string><string>es</string><string>de</string><string>fr</string><string>it</string><string>ru</string><string>he</string><string>ko</string><string>ja</string><string>fil</string></array>
-	<key>CFBundleDisplayName</key><string>elabs</string>
+	<key>CFBundleDisplayName</key><string>elabs native</string>
 	<key>CFBundleName</key><string>elabs</string>
 	<key>CFBundleExecutable</key><string>elabs</string>
 	<key>CFBundleIdentifier</key><string>com.buildershedd.electoral-abomination</string>

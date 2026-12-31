@@ -1,11 +1,11 @@
 #!/bin/bash
-# Builds "elabs.app" (universal: Apple silicon and Intel, macOS 15+) into build/.
+# Builds "elabs native.app" (not elabs.app: that is the Electron app's name) (universal: Apple silicon and Intel, macOS 15+) into build/.
 # Needs the Xcode command line tools. The engine (Resources/core.js), map data (Resources/data)
 # and party symbols (Resources/logos) come from mac/prepare.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
 NAME="elabs"
-APP="build/$NAME.app"
+APP="build/$NAME native.app"
 BINS=()
 for arch in arm64 x86_64; do
   args=(-c release --triple "$arch-apple-macosx15.0" --scratch-path ".build/$arch")

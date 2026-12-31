@@ -86,7 +86,7 @@ jobs:
       - run: mac/ElectoralAbomination/build.sh
       - run: |
           version=$(node -p "require('./package.json').version")
-          cd mac/ElectoralAbomination/build && ditto -c -k --keepParent elabs.app "elabs-$version-mac-native.zip"
+          cd mac/ElectoralAbomination/build && ditto -c -k --keepParent "elabs native.app" "elabs-$version-mac-native.zip"
       - uses: actions/upload-artifact@v4
         with: { name: native-mac, path: "mac/ElectoralAbomination/build/*-mac-native.zip", if-no-files-found: error }
 

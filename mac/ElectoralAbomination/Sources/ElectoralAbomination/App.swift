@@ -64,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// An update lands in the old bundle's name and keeps the old Dock icon. Renaming the bundle
     /// under a running app would leave it unable to find its own resources, so a small helper waits
-    /// for this process to end and then renames it to elabs.app.
+    /// for this process to end and then renames it to "elabs native.app" (elabs.app is the Electron app).
     private func rebrand() {
         let ver = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         if UserDefaults.standard.string(forKey: "elabs-brand") == ver { return }
@@ -74,11 +74,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
         let icns = live.appendingPathComponent("Contents/Resources/AppIcon.icns")
         if let img = NSImage(contentsOf: icns) { NSApp.applicationIconImage = img }
-        let dest = live.deletingLastPathComponent().appendingPathComponent("elabs.app")
+        let dest = live.deletingLastPathComponent().appendingPathComponent("elabs native.app")
         let p = Process()
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
-        if live.lastPathComponent != "elabs.app", !fm.fileExists(atPath: dest.path) {
+        if live.lastPathComponent != "elabs native.app", !fm.fileExists(atPath: dest.path) {
             let later = #"while kill -0 "$1" 2>/dev/null; do sleep 1; done; [ -e "$3" ] || { mv "$2" "$3" && touch "$3" && "$4" -f "$3"; }"#
             p.executableURL = URL(fileURLWithPath: "/bin/sh")
             p.arguments = ["-c", later, "sh", String(ProcessInfo.processInfo.processIdentifier), live.path, dest.path, ls]

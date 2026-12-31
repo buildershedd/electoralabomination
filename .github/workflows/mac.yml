@@ -33,7 +33,7 @@ jobs:
       - run: npm ci --prefix mobile
       - run: mac/prepare.sh
       - run: mac/ElectoralAbomination/build.sh
-      - run: cd mac/ElectoralAbomination/build && ditto -c -k --keepParent elabs.app elabs.zip
+      - run: cd mac/ElectoralAbomination/build && ditto -c -k --keepParent "elabs native.app" elabs.zip
       - uses: actions/upload-artifact@v4
         with:
           name: elabs-mac
