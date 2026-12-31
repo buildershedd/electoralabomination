@@ -11,7 +11,7 @@
 | `g/XX.json` | Precinct shapes (TopoJSON) |
 | `xd/XX.json` | Expanded places' level-1 ("counties") and level-2 ("precincts") divisions, with names and shapes |
 | `m/`, `mb/` | Premade district plans; `mb/<group>.json` bundles them per House setting (served as `m/…`) |
-| `pre/2020/XX.json` | How each voting unit voted for president in 2020, from The New York Times' precinct map (MIT; `tools/results/precincts-2020.ts`) |
+| `pre/<year>/XX.json` | How each voting unit voted for president in 2008, 2012, 2016 and 2020 (`public/pre/LICENSE.md`; `tools/results/precincts-past.ts`, `-2020.ts`) |
 | `h/<year>.json` | Historic results for the decades and past elections |
 | `h/2008-cd.json`, `h/2012-cd.json` | How the real House districts of the year voted, which shapes their precincts (`engine/pastUnits.ts`, made by `tools/decades/cd-lean.ts`) |
 | `w/seats-uk.json`, `-de`, `-jp`, `-kr` | The real constituencies' outlines, as lines two of them share (made from the precincts by `tools/gen-seats/`) |
@@ -32,6 +32,8 @@ the official results in every template; inside them:
 |---|---|
 | 2024 | the real precinct vote |
 | 2020 | the real vote, moved onto 2024's precincts; fitted from the county in AL, AK, LA, VA and parts of ID, IN, KY, MI, MO |
+| 2008, 2016 | the real vote, moved onto 2024's precincts; in 2008 fitted from the county in DC |
+| 2012 | the same; fitted from the county in AK, DC, DE, MT, ND, SD, VT, WY |
 | every other year, and the House and Senate races | fitted so their county and district totals are right |
 
 The big folders (`mb/`, `g/`, `p/`, `xd/`, `h/`, `pre/`) are also published to GitHub Pages
@@ -47,6 +49,8 @@ changes.
 - The presidential vote by congressional district in 2008 and 2012: the Almanac of American Politics, by
   way of elliottmorris/politicaldata (MIT).
 - 2024 precinct results: The New York Times precinct map data (cite them if you publish).
+- 2008, 2012 and 2016 precinct results: Dave's Redistricting's voting-district data (CC BY-SA 4.0, not to be
+  sold; see `public/pre/LICENSE.md`), `tools/results/precincts-past.ts`.
 - 2006 and 2010 House votes by state: the Federal Election Commission (general-election columns; the fifty states).
 - 2026 House vote by state: The Green Papers (unofficial).
 - Expanded places: Elections Canada (2021 polling divisions and the 44th general election poll-by-poll

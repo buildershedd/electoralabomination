@@ -5,7 +5,7 @@ import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "
 import { feature } from "../../src/engine/topojson.ts";
 import type { Plan } from "../../src/engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../../src/engine/premade.ts";
-import { planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
+import { PAST_YEARS, planKey, type HistoryProvider, type PlanProvider } from "../../src/engine/simulate.ts";
 import { deSeats, homeOf, seatCountry, seatOutlines, ukSeats, type RealSeats, type SeatFile } from "../../src/engine/realSeats.ts";
 import { ENTITIES } from "../../src/data/base.ts";
 import { worldBundleOf } from "../../src/data/world.ts";
@@ -125,8 +125,8 @@ export const provider: PlanProvider = {
     return !ENTITIES.some((e) => e.id === place && e.kind === "expanded") || MAPPED_PLACES.has(place);
   },
   past(year, place) {
-    // (only 2020 has a file of its own; 2024's vote is in the units themselves)
-    if (year !== 2020) return null;
+    // (2024's vote is in the units themselves)
+    if (!PAST_YEARS.has(year)) return null;
     const key = `${year}/${place}`;
     if (!pasts.has(key)) pasts.set(key, readJSON<(0 | [number, number])[]>(`pre/${key}.json`));
     return pasts.get(key)!;

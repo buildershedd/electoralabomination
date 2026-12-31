@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: real precincts for 2008, 2012 and 2016
+
+- From Dave's Redistricting's voting districts (`tools/results/precincts-past.ts`; CC BY-SA 4.0, not to be sold: `public/pre/LICENSE.md`). 2012 lacks AK, DC, DE, MT, ND, SD, VT, WY; 2008 lacks DC.
+- House 2006 and 2010 by precinct: still no source. Not merged, not released. `public/pre/` isn't in the data repo yet; the site uses its own copy.
+- Next (owner asked): the in-app update fails in the Linux and Windows builds.
+
 ## 2026-12-31 — Claude: native apps read the 2020 precincts
 
 - The native apps shipped `public/pre/` but never read it (and Android didn't ship it); both fixed. `docs/dev/data.md` says which years' precincts are real.

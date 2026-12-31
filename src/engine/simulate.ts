@@ -28,6 +28,9 @@ import { TEMPLATES } from "../data/templates.ts";
 import { countyComposition, stateComposition } from "../data/demography.ts";
 import { NCAT } from "../data/issues.ts";
 
+/** the years with a precinct file of their own (public/pre/<year>/) */
+export const PAST_YEARS: ReadonlySet<number> = new Set([2008, 2012, 2016, 2020]);
+
 export interface PlanProvider {
   /**
    * The premade plan for a place with n districts (and the units it is built

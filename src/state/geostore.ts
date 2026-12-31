@@ -13,7 +13,7 @@ import { useSyncExternalStore } from "react";
 import { decodeGeo, decodeUnits, type GeoData, type Polygon, type Units } from "../engine/geo.ts";
 import type { Plan } from "../engine/redistrict.ts";
 import { decodePlan, wholePlan } from "../engine/premade.ts";
-import { planKey, type HistoryProvider, type PlanProvider } from "../engine/simulate.ts";
+import { PAST_YEARS, planKey, type HistoryProvider, type PlanProvider } from "../engine/simulate.ts";
 import type { XLand } from "../engine/borders.ts";
 import { feature } from "../engine/topojson.ts";
 import { ENTITIES } from "../data/base.ts";
@@ -373,8 +373,8 @@ export const provider: PlanProvider = {
     return units.get(place);
   },
   past(year, place) {
-    // (only 2020 has a file of its own; 2024's vote is in the units themselves)
-    if (year !== 2020) return null;
+    // (2024's vote is in the units themselves)
+    if (!PAST_YEARS.has(year)) return null;
     const key = `${year}/${place}`;
     const hit = pasts.get(key);
     if (hit !== undefined) return hit;

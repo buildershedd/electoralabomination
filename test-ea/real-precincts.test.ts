@@ -1,12 +1,12 @@
 // With the precincts loaded, they add up to what really happened: a district's to its result.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { ENTITIES, BUILTIN_PARTIES } from "../src/data/base.ts";
 import { HOUSE_RACES } from "../src/data/congress.ts";
 import { US_RESULTS } from "../src/data/usResults.ts";
 import { templateSettings } from "../src/data/eras.ts";
-import { Simulator, planKey, type PlanProvider } from "../src/engine/simulate.ts";
+import { PAST_YEARS, Simulator, planKey, type PlanProvider } from "../src/engine/simulate.ts";
 import { DEFAULT_SETTINGS } from "../src/engine/defaults.ts";
 import { decodePlan, wholePlan } from "../src/engine/premade.ts";
 import { delegations, racedHouse } from "../src/engine/raced.ts";
@@ -34,7 +34,7 @@ const provider: PlanProvider = {
     return { plan: decodePlan(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), u, key), units: u };
   },
   has: () => true,
-  past: (year, place) => (year === 2020 ? read(`pre/2020/${place}.json`) : null),
+  past: (year, place) => (PAST_YEARS.has(year) && existsSync(new URL(`../public/pre/${year}/${place}.json`, import.meta.url)) ? read(`pre/${year}/${place}.json`) : null),
 };
 const sim = new Simulator(ENTITIES, BUILTIN_PARTIES);
 sim.geo = geo;
@@ -83,11 +83,11 @@ test("a 2024 county's precincts add up to its real vote, with no luck of the nig
   assert.ok(US_RESULTS["2024"].MI);
 });
 
-test("2020's precinct file leans as each county really voted", () => {
-  const h = read("h/2020.json") as Record<string, [number, number, number]>;
-  for (const id of ["GA", "PA", "WI"]) {
+test("each earlier year's precinct files lean as each county really voted", () => {
+  for (const year of PAST_YEARS) for (const id of ["GA", "PA", "WI"]) {
+    const h = read(`h/${year}.json`) as Record<string, [number, number, number]>;
     const u = unitsOf(id);
-    const past = read(`pre/2020/${id}.json`) as (0 | [number, number])[];
+    const past = read(`pre/${year}/${id}.json`) as (0 | [number, number])[];
     assert.equal(past.length, u.n);
     const by = new Map<number, [number, number]>();
     past.forEach((p, k) => {
@@ -103,6 +103,6 @@ test("2020's precinct file leans as each county really voted", () => {
       if (real) off.push(Math.abs(d / (d + r) - real[0] / (real[0] + real[1])));
     }
     off.sort((a, b) => a - b);
-    assert.ok(off.length > 50 && off[off.length >> 1] < 0.015, `${id}: median ${off[off.length >> 1]} of ${off.length}`);
+    assert.ok(off.length > 50 && off[off.length >> 1] < 0.015, `${year} ${id}: median ${off[off.length >> 1]} of ${off.length}`);
   }
 });
