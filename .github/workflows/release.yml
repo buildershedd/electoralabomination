@@ -1,5 +1,6 @@
 # Builds every app. A version tag (410, 411.1…) then publishes them as a release, at once and to everyone; a push to
 # the work branch that changes this file builds them all without publishing, as a trial.
+# (Run a trial before a tag whenever native code changed: the Android and Mac apps compile nowhere else.)
 name: Release
 
 on:

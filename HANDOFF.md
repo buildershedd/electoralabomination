@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: pictures in the native apps
+
+- The native campaign form chooses a picture (page item kind `image`, in GTK, Qt, Windows, Mac and Android; not
+  the terminal app), and candidates' pictures show there, sent as data: addresses by `/api/weekly/faces`.
+
 ## 2026-12-31 — Claude: initials for candidates without pictures
 
 - Web and native Weekly pages show a candidate's initials where there's no picture (`initials` in

@@ -19,7 +19,7 @@ const SITE = "https://elabs-webapp.vercel.app/api/weekly/";
 const FRESH = 20_000;
 
 type Me = Where & { voted: boolean; registered: boolean };
-type Kind = "state" | "me" | "count" | "vote" | "register" | "report";
+type Kind = "state" | "me" | "count" | "vote" | "register" | "report" | "faces";
 
 let state: PublicState | null = null;
 let me: Me | null = null;
@@ -29,7 +29,10 @@ let read = 0;
 let message: Key | null = null;
 const pending = new Map<Kind, string>();
 const ballot = { choice: "", state: "", district: "" };
-const form = { name: "", pronoun: "their", party: "D", home: "", bio: "", policies: "" };
+const form = { name: "", pronoun: "their", party: "D", home: "", bio: "", policies: "", pic: "" };
+/** candidates' pictures by id, as data: addresses ("" where there is none to be had) */
+const faces = new Map<string, string>();
+let asked: string[] = [];
 /** campaigns already told of on this page */
 const told = new Set<string>();
 let news: PublicCandidate[] = [];
@@ -54,6 +57,16 @@ function reload(): void {
   ask("me", `me?device=${device()}`);
   ask("count", "count");
 }
+/** the pictures not read yet, a page's worth at a time */
+function wantFaces(): void {
+  if (pending.has("faces")) return;
+  for (const [week, list] of [[state?.week, state?.candidates ?? []], [count?.week, count?.races.flatMap((r) => r.candidates) ?? []]] as const) {
+    const ids = list.filter((c) => c.pic && !faces.has(c.id)).map((c) => c.id).slice(0, 30);
+    if (!week || !ids.length) continue;
+    asked = ids;
+    return ask("faces", `faces?week=${week}&ids=${ids.join(",")}`);
+  }
+}
 /** take in whatever has arrived */
 function collect(): void {
   for (const [kind, id] of [...pending]) {
@@ -66,7 +79,10 @@ function collect(): void {
     } catch {
       /* no answer */
     }
-    if (kind === "state" || kind === "me" || kind === "count") {
+    if (kind === "faces") {
+      // (one that didn't come isn't asked for again this visit)
+      for (const id of asked) faces.set(id, typeof r?.faces?.[id] === "string" ? r.faces[id] : "");
+    } else if (kind === "state" || kind === "me" || kind === "count") {
       if (!r || r.error) {
         failed = true;
         continue;
@@ -87,8 +103,8 @@ const listText = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : t("nd.list"
 const NAMES = new Map(ENTITIES.map((e) => [e.id, e.name]));
 const place = (id: string) => (id === "abroad" ? t("wk.abroad") : placeName(id, NAMES.get(id) ?? id));
 const when = (at: number) => new Intl.DateTimeFormat(lang().locale, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(at));
-/** a native app can't show the server's pictures, so a candidate goes by their initials */
-const face = (c: PublicCandidate) => ({ src: "", face: true, color: c.color, text: initials(c.name, c.partyShort), party: c.id, role: "pres" });
+/** a candidate's picture, or their initials where there's none */
+const face = (c: PublicCandidate) => ({ src: faces.get(c.id) ?? "", face: true, color: c.color, text: initials(c.name, c.partyShort), party: c.id, role: "pres" });
 const states = () => STATE_IDS.map((id) => ({ value: id, label: place(id) })).sort((a, b) => a.label.localeCompare(b.label, lang().locale));
 const about = (c: PublicCandidate) => [c.partyName, place(c.home), c.mate ? t("wk.with", { name: c.mate.name }) : ""].filter(Boolean);
 
@@ -126,6 +142,7 @@ function counted(c: PublicCount, race: RaceCount, items: Item[]): void {
 export function weeklyPage(): Page {
   collect();
   if (!pending.size && Date.now() - read > FRESH) reload();
+  wantFaces();
   const items: Item[] = [];
   const page = (tick?: number): Page => ({ id: "weekly", title: t("wk.title"), items, tick });
   if (!state) {
@@ -158,6 +175,8 @@ export function weeklyPage(): Page {
         { kind: "menu", label: t("wk.home"), value: form.home, options: [{ value: "", label: "—" }, ...states()], action: "ui.wk", args: { do: "form", field: "home" } },
         field("bio", "wk.bio"),
         field("policies", "wk.policies"),
+        { kind: "image", label: t("wk.picture"), action: "ui.wk", args: { do: "form", field: "pic" } },
+        ...(form.pic ? [{ kind: "picture", label: form.name, pic: { src: form.pic, face: true, color: "#888888", text: "", party: "", role: "pres" } } as Item] : []),
         { kind: "button", label: t("wk.submit"), action: "ui.wk", args: { do: "register" }, disabled: pending.has("register") },
       );
     }

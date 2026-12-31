@@ -30,6 +30,8 @@ export type Item =
   | { kind: "note"; text: string; strong?: boolean }
   | { kind: "row"; label: string; values: string[]; color?: string; open?: string; place?: string; pic?: Pic }
   | { kind: "picture"; label: string; pic: Pic }
+  /** a button that chooses a picture file: the front sends it back as a square JPEG data: address */
+  | { kind: "image"; label: string; action: string; args?: Args }
   | { kind: "button"; label: string; action?: string; args?: Args; open?: string; copy?: string; disabled?: boolean }
   | { kind: "toggle"; label: string; value: boolean; action: string; args?: Args; color?: string }
   | { kind: "slider"; label: string; value: number; min: number; max: number; step: number; display: string; action: string; args?: Args }

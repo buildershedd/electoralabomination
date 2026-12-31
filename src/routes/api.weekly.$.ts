@@ -24,6 +24,15 @@ async function serve(request: Request, path: string): Promise<Response> {
       return json(await lib.publicState(env), 200, "public, max-age=0, s-maxage=20, stale-while-revalidate=20");
     }
     if (path === "count") return json({ count: await lib.publicCount(env) }, 200, "public, max-age=0, s-maxage=10, stale-while-revalidate=10");
+    if (path === "faces") {
+      // one of the site's own pictures, read from the site itself
+      const file = async (at: string) => {
+        const r = await fetch(new URL(at, url.origin)).catch(() => null);
+        const type = r?.headers.get("content-type") ?? "";
+        return r?.ok && /^image\/(png|jpeg|webp)$/.test(type) ? `data:${type};base64,${Buffer.from(await r.arrayBuffer()).toString("base64")}` : null;
+      };
+      return json({ faces: await lib.faces(env, url.searchParams.get("week") ?? "", (url.searchParams.get("ids") ?? "").split(","), file) }, 200, "public, max-age=0, s-maxage=300");
+    }
     if (path === "me") return json(await lib.me(env, request.headers, url.searchParams.get("device")));
     if (path === "pic") {
       const p = await lib.picture(env, url.searchParams.get("week") ?? "", url.searchParams.get("id") ?? "", url.searchParams.get("who") ?? "");

@@ -254,6 +254,22 @@ static void item(Column &col, const json &it) {
       else if (copy.contains("open")) open_page(str(copy, "open"));
       else send(copy, json(json::value_t::discarded));
     };
+  } else if (kind == "image") {
+    Spec &s = col.add(Spec::BUTTON, px(28), 8);
+    s.text = wide(label);
+    json copy = it;
+    s.press = [copy] {
+      wchar_t path[MAX_PATH] = L"";
+      OPENFILENAMEW f = {};
+      f.lStructSize = sizeof f;
+      f.hwndOwner = app.window;
+      f.lpstrFilter = L"*.png;*.jpg;*.jpeg;*.bmp;*.gif\0*.png;*.jpg;*.jpeg;*.bmp;*.gif\0";
+      f.lpstrFile = path, f.nMaxFile = MAX_PATH;
+      f.Flags = OFN_NOCHANGEDIR | OFN_FILEMUSTEXIST;
+      if (!GetOpenFileNameW(&f)) return;
+      const std::string picked = square_jpeg(path);
+      if (!picked.empty()) send(copy, json(picked));
+    };
   } else if (kind == "toggle") {
     json copy = it;
     col.check(label, yes(it, "value"), str(it, "color"), [copy](bool on) { send(copy, on); });

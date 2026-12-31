@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // ── the shared screens (mac/core/pages.ts) ───────────────────────────────────────
 // Coalition talks and Simulate come from the engine as plain lists of controls, the same ones the
@@ -144,6 +145,14 @@ struct PageWindow: View {
             Picker(item.label ?? "", selection: Binding(get: { item.value?.string ?? "" }, set: { send(item.action, item, .text($0)) })) {
                 ForEach(item.options ?? [], id: \.value) { Text($0.label).tag($0.value) }
             }
+        case "image":
+            Button(item.label ?? "") {
+                let panel = NSOpenPanel()
+                panel.allowedContentTypes = [.image]
+                if panel.runModal() == .OK, let url = panel.url, let picked = squareJPEG(url) { send(item.action, item, .text(picked)) }
+            }
+        case "picture":
+            if let pic = item.pic { Portrait(pic: pic, size: 72) }
         case "text":
             PageText(label: item.label ?? "", value: item.value?.string ?? "") { send(item.action, item, .text($0)) }
         default:
@@ -225,4 +234,19 @@ private struct PageText: View {
             .onChange(of: focused) { _, on in if !on && typed != value { commit(typed) } }
             .onChange(of: value, initial: true) { _, v in if !focused { typed = v } }
     }
+}
+
+/// A candidate's picture as the server takes it: cut square from the middle, 256 across, on white.
+private func squareJPEG(_ url: URL) -> String? {
+    guard let image = NSImage(contentsOf: url), let whole = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+    let side = Swift.min(whole.width, whole.height)
+    guard let middle = whole.cropping(to: CGRect(x: (whole.width - side) / 2, y: (whole.height - side) / 2, width: side, height: side)),
+          let ctx = CGContext(data: nil, width: 256, height: 256, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+    else { return nil }
+    ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+    ctx.fill(CGRect(x: 0, y: 0, width: 256, height: 256))
+    ctx.interpolationQuality = .high
+    ctx.draw(middle, in: CGRect(x: 0, y: 0, width: 256, height: 256))
+    guard let out = ctx.makeImage(), let data = NSBitmapImageRep(cgImage: out).representation(using: .jpeg, properties: [.compressionFactor: 0.85]) else { return nil }
+    return "data:image/jpeg;base64," + data.base64EncodedString()
 }
