@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: Mac layouts, and every place zooms
+
+- Native Mac: a Layout picker in Settings (`Layouts.swift`, arranged as the Linux app's), and places outside the
+  US now zoom in on click (Expanded-map places open the detailed map). Built by CI only; not seen running.
+
 ## 2026-12-31 — Claude: more precincts, and the Mac update clash
 
 - Precincts: 2020 is now real in every state; 2012 adds DE and VT (MGGG). Still fitted: 2012 AK, DC, MT, ND,

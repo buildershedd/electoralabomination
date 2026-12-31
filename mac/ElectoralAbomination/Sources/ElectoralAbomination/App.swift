@@ -195,6 +195,9 @@ struct PreferencesView: View {
                 Toggle(model.t("disp.romanNum"), isOn: Binding(get: { model.roman }, set: { model.setRoman($0) }))
             }
             Text(model.t("mac.languageNote")).font(.callout).foregroundStyle(.secondary)
+            Picker(model.t("prefs.layout"), selection: Binding(get: { model.layout }, set: { model.layout = $0 })) {
+                ForEach(["theme", "mac", "ribbon", "classic", "ballot", "neo", "command"], id: \.self) { Text(model.t("lay.\($0)")).tag($0) }
+            }
             Button(model.t("intro.watch")) { model.watchIntro() }.disabled(model.intro != nil)
         }
         .formStyle(.grouped)

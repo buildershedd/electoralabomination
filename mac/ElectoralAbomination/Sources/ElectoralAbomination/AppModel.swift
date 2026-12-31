@@ -26,6 +26,8 @@ final class AppModel {
     var geometry: MapGeometry?
     var layer: MapLayer = .states
     /// 3.6 maps: the world map drawn flat or as a globe (WorldMap.swift); "flat" or "globe"
+    /// how the window is arranged (LAYOUT_IDS in mac/core/pages.ts)
+    var layout = UserDefaults.standard.string(forKey: "layout") ?? "theme" { didSet { UserDefaults.standard.set(layout, forKey: "layout") } }
     var mapView = UserDefaults.standard.string(forKey: "mapView") == "flat" ? "flat" : "globe" { didSet { UserDefaults.standard.set(mapView, forKey: "mapView") } }
     /// the land off the map, drawn faint (on at first)
     var showOtherLand = UserDefaults.standard.object(forKey: "otherLand") as? Bool ?? true { didSet { UserDefaults.standard.set(showOtherLand, forKey: "otherLand") } }

@@ -14,24 +14,7 @@ struct ContentView: View {
     @State private var showSetup = false
 
     var body: some View {
-        NavigationSplitView {
-            SettingsSidebar(editingParty: $editingParty, showTickets: $showTickets, showIssues: $showIssues)
-                .navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460)
-        } detail: {
-            ZStack {
-                if model.hidden {
-                    MysteryVeil()
-                } else if detailOpen {
-                    // an opened US state: its counties, districts and precincts on the detailed map
-                    MapView(zoom: $zoom).padding()
-                } else {
-                    WorldMapView(zoom: $zoom).padding()
-                }
-            }
-            .overlay(alignment: .bottomLeading) { legend.padding() }
-            .navigationTitle(model.fileURL?.deletingPathExtension().lastPathComponent ?? model.t("app.title"))
-            .navigationSubtitle(model.hidden ? "" : model.results.headline)
-        }
+        arranged
         .inspector(isPresented: $showInspector) {
             Group {
                 if model.hidden { Text(model.t("mys.hiddenBody")).foregroundStyle(.secondary).padding() } else { ResultsInspector() }
@@ -65,10 +48,74 @@ struct ContentView: View {
         .toolbarVisibility(model.intro == nil ? .automatic : .hidden, for: .windowToolbar)
     }
 
-    /// a US state is open: the detailed (county, district and precinct) map shows it
+    private var sidebar: some View {
+        SettingsSidebar(editingParty: $editingParty, showTickets: $showTickets, showIssues: $showIssues)
+    }
+
+    private var mapArea: some View {
+        ZStack {
+            if model.hidden {
+                MysteryVeil()
+            } else if detailOpen {
+                // an opened state or Expanded place: its counties, districts and precincts on the detailed map
+                MapView(zoom: $zoom).padding()
+            } else {
+                WorldMapView(zoom: $zoom).padding()
+            }
+        }
+        .overlay(alignment: .bottomLeading) { legend.padding() }
+        .navigationTitle(model.fileURL?.deletingPathExtension().lastPathComponent ?? model.t("app.title"))
+        .navigationSubtitle(model.hidden ? "" : model.results.headline)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// The window in the chosen layout, arranged as the Linux app's are (native/linux/src/gtk.c, arrange).
+    @ViewBuilder private var arranged: some View {
+        switch model.layout {
+        case "ribbon":
+            VStack(spacing: 0) {
+                RibbonSettings(editingParty: $editingParty, showTickets: $showTickets, showIssues: $showIssues)
+                Divider()
+                mapArea
+            }
+        case "classic":
+            VStack(spacing: 0) {
+                ClassicSettings(editingParty: $editingParty, showTickets: $showTickets, showIssues: $showIssues)
+                Divider()
+                mapArea
+            }
+        case "ballot":
+            HStack(spacing: 0) {
+                mapArea
+                Divider()
+                sidebar.frame(width: 340)
+            }
+        case "command":
+            VStack(spacing: 0) {
+                mapArea
+                Divider()
+                CommandLine()
+            }
+        default:
+            NavigationSplitView {
+                sidebar.navigationSplitViewColumnWidth(min: 300, ideal: 340, max: 460)
+            } detail: {
+                if model.layout == "neo" {
+                    VStack(spacing: 0) {
+                        PartyTiles()
+                        mapArea
+                    }
+                } else {
+                    mapArea
+                }
+            }
+        }
+    }
+
+    /// a US state is open, or a place on the Expanded map: the detailed (county, district and precinct) map shows it
     private var detailOpen: Bool {
         guard let sel = model.selected, let geo = model.geometry else { return false }
-        return geo.statePaths[sel] != nil
+        return geo.statePaths[sel] != nil || ((model.settings?.expanded ?? false) && geo.expandedPaths[sel] != nil)
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
