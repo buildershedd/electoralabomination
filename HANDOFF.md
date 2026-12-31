@@ -3,6 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: elabs 410 and release builds on GitHub
+
+- Version 410 and its What's new. `.github/workflows/release.yml` builds every app and, on a version tag, publishes the release (`tools/release-notes.ts` writes its text).
+- No Android APK in 410 (the signing key is out of reach); 411 gets it.
+
 ## 2026-12-30 — Claude: the Mac app builds on GitHub (work branch only)
 
 - `.github/workflows/mac.yml` (see `mac/README.md`). First compile of the current Swift found one error, fixed. The build is not yet run on a Mac.

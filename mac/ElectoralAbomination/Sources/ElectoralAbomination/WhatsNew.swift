@@ -1,4 +1,5 @@
 import SwiftUI
+// (of the new things, the first two are in this app; the daily challenge and the feed aren't yet)
 
 /// What's new in this version: shown once, the first time the app opens on it, and from the app's menu.
 /// The lists are the web app's (rel.* in src/i18n), which every version of the app shares.
@@ -18,7 +19,7 @@ struct WhatsNewSheet: View {
             // the last fix is this app's own
             list("rel.fixes", (lines("rel.fixed") + lines("rel.fixedMac")).reversed(), icon: "checkmark.circle.fill", tint: .green)
             VStack(alignment: .leading, spacing: 10) {
-                list("rel.themes", lines("rel.notes"), icon: "paintpalette.fill", tint: .purple)
+                list("rel.themes", Array(lines("rel.notes").prefix(2)), icon: "paintpalette.fill", tint: .purple)
                 Text(model.t("mac.themesNote"))
                     .font(.callout).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

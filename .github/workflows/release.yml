@@ -1,0 +1,130 @@
+# Builds every app. A version tag (410, 411.1…) then publishes them as a release, at once and to everyone; a push to
+# the work branch that changes this file builds them all without publishing, as a trial.
+name: Release
+
+on:
+  push:
+    branches: [claude/elegant-archimedes-n3k2k2]
+    tags: ["4*"]
+    paths: [".github/workflows/release.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  electron:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-24.04, target: "--linux AppImage", file: "*-linux-x86_64.AppImage" }
+          - { name: windows, os: ubuntu-24.04, target: "--win zip", file: "*-win-x64.zip" }
+          - { name: mac, os: macos-26, target: "--mac zip", file: "*-mac-x64.zip" }
+    name: Electron ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm ci --prefix mobile
+      - run: npm ci --prefix desktop
+      - name: The site the app carries
+        working-directory: mobile
+        run: node build-web.mjs && node build-app.mjs dist ../src/theme/themes.ts
+      - working-directory: desktop
+        run: npx electron-builder ${{ matrix.target }} --x64 --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - uses: actions/upload-artifact@v4
+        with: { name: "electron-${{ matrix.name }}", path: "desktop/release/${{ matrix.file }}", if-no-files-found: error }
+
+  native-linux:
+    name: Native Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm ci --prefix mobile
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libjavascriptcoregtk-6.0-dev libjson-glib-dev libadwaita-1-dev \
+            qt6-base-dev qt6-wayland libncurses-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-pulseaudio gstreamer1.0-alsa libopengl0 file
+      - run: native/linux/package.sh
+      - run: native/linux/test.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: native-linux, path: "native/linux/build/*-native.AppImage", if-no-files-found: error }
+
+  native-windows:
+    name: Native Windows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm ci --prefix mobile
+      - run: sudo apt-get update && sudo apt-get install -y g++-mingw-w64-x86-64 nlohmann-json3-dev imagemagick zip
+      - run: native/windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: native-windows, path: "native/windows/build/*.zip", if-no-files-found: error }
+
+  native-mac:
+    name: Native Mac
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm ci --prefix mobile
+      - run: mac/prepare.sh
+      - run: mac/ElectoralAbomination/build.sh
+      - run: |
+          version=$(node -p "require('./package.json').version")
+          cd mac/ElectoralAbomination/build && ditto -c -k --keepParent elabs.app "elabs-$version-mac-native.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: native-mac, path: "mac/ElectoralAbomination/build/*-mac-native.zip", if-no-files-found: error }
+
+  # built to see that it still compiles; not released (it has no signing key yet, and very old apps take any .apk)
+  native-android:
+    name: Native Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.9" }
+      - run: npm ci && npm ci --prefix mobile
+      - run: sh native/android/build-resources.sh
+      - run: gradle -p native/android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: native-android, path: "native/android/app/build/outputs/apk/native/*.apk", if-no-files-found: error }
+
+  publish:
+    name: Publish
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [electron, native-linux, native-windows, native-mac, native-android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: files, pattern: "{electron-*,native-linux,native-windows,native-mac}", merge-multiple: true }
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          ls -l files
+          test "$(ls files | wc -l)" -eq 6
+          node --experimental-strip-types tools/release-notes.ts > notes.md
+          gh release create "$GITHUB_REF_NAME" files/* --verify-tag --latest --title "elabs $GITHUB_REF_NAME" --notes-file notes.md
