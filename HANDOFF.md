@@ -3,6 +3,10 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: campaigns are for current US parties only
+
+- The owner's choice: D, R, L, G, C, F and PSL. Merged into `main` with 420.
+
 ## 2026-12-31 — Claude: fixes before merging Weekly Elections
 
 - The apps bundle `public/weekly/`; the broadcast reads pictures into the page first (a canvas can't use another
