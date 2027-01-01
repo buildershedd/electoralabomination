@@ -232,7 +232,8 @@
 @media (prefers-reduced-motion: reduce) { .mm-show-tile, .mm-show-tile .mm-pic, .main-menu.mm-l-show .mm-show-cap .btn.mm-go { transition: none; } .main-menu.mm-l-show .mm-show-cap .btn.mm-go::after { animation: none; display: none; } }
 .mm-show-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: auto 0 0; padding: 10px 0 18px; }
 @keyframes mm-rise { from { opacity: 0; transform: translateY(18px); } }
-@media (max-width: 1240px) { .mm-show-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 1440px) { .mm-show-name { font-size: 12.5px; letter-spacing: 0.02em; } }
+@media (max-width: 1240px) { .mm-show-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mm-show-name { font-size: 14px; letter-spacing: 0.04em; } }
 @media (max-width: 760px) {
   .mm-show-stage { min-height: 0; padding-top: 9%; }
   .mm-show-arch { height: auto; inset: 0 0 auto; }

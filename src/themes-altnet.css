@@ -162,6 +162,8 @@
 :root[data-theme="altnet"] .mm-air-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: auto 0 0; padding: 12px 0 18px; border-top: 1px solid rgba(125, 211, 252, 0.22); }
 :root[data-theme="altnet"] .mm-air-live { width: 11px; height: 11px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 10px #ff3b3b; animation: an-mm-live 1.6s steps(2, jump-none) infinite; }
 @keyframes an-mm-live { to { opacity: 0.25; } }
+:root[data-theme="altnet"] .mm-air-name > span { min-width: 0; overflow-wrap: break-word; }
+@media (max-width: 1440px) and (min-width: 1241px) { :root[data-theme="altnet"] .mm-air-name { font-size: 11px; gap: 3px; } :root[data-theme="altnet"] .mm-air-name i { font-size: 12px; } }
 @media (max-width: 1240px) { :root[data-theme="altnet"] .mm-air-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 760px) { :root[data-theme="altnet"] .mm-air-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 620px) {

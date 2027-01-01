@@ -8,6 +8,7 @@ import { ENTITIES } from "../data/base.ts";
 import { hasUS, regionPlaces, type Region } from "../data/regions.ts";
 import type { Feature, Geometry } from "geojson";
 import type { WorldGeoFeature } from "../state/geostore.ts";
+import { drawFaces, mapShare, type Face } from "./weekly/faces.ts";
 import { useTheme } from "../state/prefs.ts";
 import { seaColor, type Theme } from "../theme/themes.ts";
 
@@ -185,6 +186,8 @@ interface Props {
   labels?: (id: string) => string | undefined;
   /** a place painted by its constituencies (with `fills`): each one's land and colour, and the lines between them */
   split?: (id: string) => Split | undefined;
+  /** the candidates in front of it (Weekly Elections) */
+  faces?: readonly Face[];
 }
 export interface Split {
   feats: readonly Feature<Geometry>[];
@@ -242,11 +245,11 @@ export function tallness(region: Region, feats: readonly WorldGeoFeature[], plac
 /** the whole world in the picture */
 const whole = (w: number, h: number): [number, number, number] => [w / (2 * Math.PI), w / 2, h * 0.62];
 
-function draw(ctx: CanvasRenderingContext2D, dpr: number, th: Theme, { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels, split }: Props & { feats: readonly WorldGeoFeature[] }) {
+function draw(ctx: CanvasRenderingContext2D, dpr: number, th: Theme, { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels, split, faces }: Props & { feats: readonly WorldGeoFeature[] }) {
   const ids = places ?? (region === "custom" ? new Set<string>() : regionPlaces(region));
   const us = !places && region !== "custom" && hasUS(region);
   const on = (f: WorldGeoFeature) => ids.has(f.properties.abbr) || (us && STATE_IDS.has(f.properties.abbr));
-  const [k, tx, ty] = (region === "custom" && !places) || region === "world" ? whole(w, h) : framed(region, feats.filter(on), feats, w, h);
+  const [k, tx, ty] = (region === "custom" && !places) || region === "world" ? whole(w, h) : framed(region, feats.filter(on), feats, w, faces?.length ? h * mapShare(w, h) : h);
   // what's in the picture (with room for the lines' width), thinned to about half a pixel
   const seen = [(-tx - 2) / k, (-ty - 2) / k, (w - tx + 2) / k, (h - ty + 2) / k];
   const shown = feats.filter((f) => {
@@ -364,7 +367,7 @@ function drawOrCopy(c: HTMLCanvasElement, key: string | null, go: (ctx: CanvasRe
 
 /** A picture of a region: its places in the theme's accent (or `ink`), framed on them, the rest of the land faint. */
 export function MiniMap(props: Props) {
-  const { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels, split } = props;
+  const { region, feats, w = 240, h = 130, ink, sea, land, outline, places, fills, lines, labels, split, faces } = props;
   const cv = useRef<HTMLCanvasElement>(null);
   const th = useTheme();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -373,9 +376,12 @@ export function MiniMap(props: Props) {
     return drawSoon(() => {
       if (!cv.current) return;
       const key = fills || places || region === "custom" ? null : [region, w, h, dpr, th.id, th.dark, ink, sea, land, outline].join("|");
-      drawOrCopy(cv.current, key, (ctx) => draw(ctx, dpr, th, { ...props, feats }));
+      drawOrCopy(cv.current, key, (ctx) => {
+        draw(ctx, dpr, th, { ...props, feats });
+        if (faces) drawFaces(ctx, dpr, faces, w, h);
+      });
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [feats, region, th, w, h, dpr, ink, sea, land, outline, places, fills, lines, labels, split]);
+  }, [feats, region, th, w, h, dpr, ink, sea, land, outline, places, fills, lines, labels, split, faces]);
   return <canvas ref={cv} width={w * dpr} height={h * dpr} className="mm-pic" aria-hidden="true" style={{ "--w": `${w}px` } as CSSProperties} />;
 }

@@ -21,6 +21,7 @@ interface Props<C extends string> {
   choose: (c: C) => () => void;
   go: (c: C) => void;
   nameOf: (c: C) => string;
+  label: (c: C) => ReactNode;
   descOf: (c: C) => string;
   pic: (c: C, o?: { w?: number; h?: number }) => ReactNode;
   epic: (e: ElectionEntry, w: number, h: number) => ReactNode;
@@ -104,7 +105,7 @@ export function Backstage<C extends string>(p: Props<C>) {
                 {p.choices.map((c) => (
                   <button key={c} type="button" role="option" aria-selected={!tpl && p.sel === c} data-picked={!tpl && p.sel === c} className={`mm-bs-tpl${!tpl && p.sel === c ? " on" : ""}`} onClick={pick(c)} onDoubleClick={() => p.go(c)}>
                     {doc(p.pic(c, { w: 58, h: 40 }), c === "custom", c === "custom" ? " new" : "")}
-                    <span>{p.nameOf(c)}</span>
+                    <span>{p.label(c)}</span>
                   </button>
                 ))}
                 <button type="button" className="mm-bs-tpl" onClick={p.importFile}>
@@ -133,7 +134,7 @@ export function Backstage<C extends string>(p: Props<C>) {
               </div>
             </section>
             <aside className="mm-bs-preview">
-              <h2>{tpl ? tpl.title : p.nameOf(p.sel)}</h2>
+              <h2>{tpl ? tpl.title : p.label(p.sel)}</h2>
               <div className="mm-bs-page">
                 {tpl ? <div key={tpl.key}>{p.epic(tpl, 196, 134)}</div> : <div key={p.sel}>{p.pic(p.sel, { w: 196, h: 134 })}</div>}
                 <p>{tpl ? tpl.sub : p.descOf(p.sel)}</p>

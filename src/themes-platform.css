@@ -594,6 +594,9 @@
    Push buttons, check boxes, radio buttons and drop-downs keep the theme's own controls. */
 .main-menu { box-sizing: border-box; min-height: 100dvh; display: flex; flex-direction: column; gap: 20px; padding: clamp(16px, 4vw, 48px); background: var(--bg); color: var(--ink); font-family: var(--font); }
 .main-menu h1 { font-family: var(--font-head); }
+/* the phase Weekly Elections is in, under its name */
+.main-menu .mm-phase { display: block; margin-top: 2px; font-size: max(0.72em, 10px); font-weight: 600; line-height: 1.25; letter-spacing: 0; text-transform: none; opacity: 0.88; }
+.main-menu.mm-l-terminal .mm-phase { margin-inline-start: 4ch; font-size: 1em; }
 .main-menu .mm-pic { display: block; width: var(--w, 100%); max-width: 100%; height: auto; }
 .main-menu .mm-head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; }
 .main-menu .mm-head h1 { margin: 0; font-size: clamp(30px, 5vw, 54px); line-height: 1.05; }
