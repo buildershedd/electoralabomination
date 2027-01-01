@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: 421
+
+- Version and What's new for 421: only the menu card is new, so `RELEASE_FIXES` (state/release.ts) is false and the
+  Fixed section is left out. Set it back to true when a release has fixes. Native code is unchanged from 420.
+- Cloud sessions couldn't push the 420 tag: a release is published from GitHub if the tag push is refused.
+
 ## 2026-12-31 — Claude: Weekly Elections is the menu's first card
 
 - `"weekly"` heads `CHOICES` in `ui/MainMenu.tsx`: first under Maps in every theme and chosen when the menu opens, so

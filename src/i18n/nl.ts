@@ -1572,7 +1572,7 @@ export const nl: Catalog = {
   "rel.title": "Wat is nieuw",
   "rel.version": "Je gebruikt elabs Versie 4 ({version}).",
   "rel.themes": "Nieuw",
-  "rel.notes": "Weekverkiezingen: kondig een kandidaat aan, stem bij de voorverkiezingen en de verkiezing en volg de telling live\nEchte uitslagen per stembureau van 2008 tot 2020 in bijna elke staat\nDe native apps voor Linux en Windows werken zichzelf bij\nNative Mac-app: elke indeling, en op elke plaats kun je inzoomen",
+  "rel.notes": "Weekverkiezingen staat nu als eerste kaart in het hoofdmenu\nDe kaart toont de kandidaten van deze week en in welke fase de verkiezing zit",
   "rel.fixes": "Opgeloste fouten",
   "rel.fixed": "Huisdistricten en Senaatszetels gaan naar de partij die ze echt won\nDe dagelijkse uitdaging staat weer in de menu’s die haar kwijt waren, en in de desktop- en Android-apps",
   "rel.fixedMac": "Mac: de native app heet nu ‘elabs native’, zodat het bijwerken van de ene elabs-app de andere met rust laat",

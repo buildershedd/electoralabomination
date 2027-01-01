@@ -1612,7 +1612,7 @@ export const en = {
   "rel.title": "What's new",
   "rel.version": "You're on elabs Version 4 ({version}).",
   "rel.themes": "New",
-  "rel.notes": "Weekly Elections: announce a candidate, vote in the primaries and the general, and watch the count live\nReal precinct results for 2008 to 2020 in almost every state\nThe native Linux and Windows apps update themselves\nNative Mac app: every layout, and any place zooms in",
+  "rel.notes": "Weekly Elections is now the first card on the main menu\nIts card shows this week's candidates and which phase the election is in",
   "rel.fixes": "Fixed bugs",
   "rel.fixed": "House districts and Senate seats go to the party that really won them\nThe daily challenge is back in the menus that had lost it, and in the desktop and Android apps",
   "rel.fixedMac": "Mac: the native app is now “elabs native”, so updating one elabs app leaves the other alone",

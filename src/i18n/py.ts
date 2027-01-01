@@ -1557,7 +1557,7 @@ export const py: Catalog = {
   "rel.title": "Gēng xīn shuō míng",
   "rel.version": "Nǐ zhèng zài shǐ yòng elabs bǎn běn 4 ({version}).",
   "rel.themes": "Xīn gōng néng",
-  "rel.notes": "Měi Zhōu Dàxuǎn: tuīchū hòuxuǎnrén, cānjiā chūxuǎn hé dàxuǎn tóupiào, shíshí guānkàn jìpiào\n2008 zhì 2020 nián jīhū suǒyǒu zhōu de zhēnshí xuǎnqū jiéguǒ\nLinux hé Windows yuánshēng yìngyòng kě zìdòng gēngxīn\nMac yuánshēng yìngyòng: quánbù bùjú, rènyì dìdiǎn jūn kě fàngdà",
+  "rel.notes": "Měi Zhōu Dàxuǎn xiànzài shì zhǔ càidān de dì yī zhāng kǎpiàn\nKǎpiàn xiǎnshì běn zhōu de hòuxuǎnrén hé xuǎnjǔ suǒ chǔ de jiēduàn",
   "rel.fixes": "Xiū fù de wèn tí",
   "rel.fixed": "Zhòngyìyuàn xuǎnqū hé Cānyìyuàn xíwèi guī shíjì shèngchū de zhèngdǎng\nMěirì tiǎozhàn huídàole diūshī tā de càidān, yǐjí zhuōmiàn bǎn hé Android yìngyòng",
   "rel.fixedMac": "Mac: yuánshēng yìngyòng xiàn míng “elabs native”, gēngxīn yí gè bú huì yǐngxiǎng lìng yí gè",

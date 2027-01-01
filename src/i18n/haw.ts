@@ -1557,7 +1557,7 @@ export const haw: Catalog = {
   "rel.title": "He aha ka mea hou",
   "rel.version": "Aia ʻoe ma elabs Mana 4 ({version}).",
   "rel.themes": "Hou",
-  "rel.notes": "Koho Pāloka o ka Pule: hoʻolaha i moho, koho ma nā koho mua a me ke koho nui, a nānā i ka helu ʻana\nNā hopena ʻoiaʻiʻo mai 2008 a 2020 ma ka hapa nui o nā mokuʻāina\nHoʻohou nā polokalamu Linux a me Windows iā lākou iho\nPolokalamu Mac: nā hoʻonohonoho a pau, a hiki ke hoʻonui i kēlā me kēia wahi",
+  "rel.notes": "ʻO ke Koho Pāloka o ka Pule ke kāleka mua ma ka papa kuhikuhi nui\nHōʻike ke kāleka i nā moho o kēia pule a me ke kūlana o ke koho pāloka",
   "rel.fixes": "Nā hewa i hoʻoponopono ʻia",
   "rel.fixed": "Hele nā ʻāpana a me nā noho ʻAhaʻelele i ka ʻaoʻao i lanakila maoli\nUa hoʻi mai ka pāhana o kēia lā i nā papa kuhikuhi",
   "rel.fixedMac": "Mac: ʻo “elabs native” ka inoa o ka polokalamu, no laila ʻaʻole hoʻopā kekahi i kekahi",

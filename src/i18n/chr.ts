@@ -1558,7 +1558,7 @@ export const chr: Catalog = {
   "rel.title": "ᎢᏤ",
   "rel.version": "ᎯᎠ elabs 4 ({version}).",
   "rel.themes": "ᎢᏤ",
-  "rel.notes": "ᏒᎾᏙᏓᏆᏍᏗ ᎠᎾᏑᏰᏍᎬᎢ: ᎠᏑᏰᏍᎩ ᎯᏃᎮᏍᎨᏍᏗ, ᎭᏑᏰᏍᎨᏍᏗ, ᎠᎴ ᎠᎪᎵᏰᎥ\n2008 – 2020 ᏚᏳᎪᏛ ᏧᎾᏑᏰᏛ\nLinux ᎠᎴ Windows ᎤᏅᏒ ᎠᎾᎵᏍᏓᏁᎲᏍᎦ\nMac: ᏂᎦᏓ ᏗᎦᎸᏫᏍᏓᏁᏗ",
+  "rel.notes": "ᏒᎾᏙᏓᏆᏍᏗ ᎠᎾᏑᏰᏍᎬᎢ ᏃᏊ ᎢᎬᏱ\nᎠᎾᏑᏰᏍᎩ ᎠᎴ ᏃᏊ ᎨᏒ ᎠᎪᏩᏛᏗ",
   "rel.fixes": "Fixed bugs",
   "rel.fixed": "ᎠᎵᎪᎯ ᏧᎾᏓᏓᎶᏫᏎᎸᎢ ᏓᎾᏁᎳᎩ\nᎪᎯ ᎢᎦ ᎠᏁᎶᏗ ᎤᎷᏨ",
   "rel.fixedMac": "Mac: “elabs native” ᏃᏉ ᏚᏙᎥ",

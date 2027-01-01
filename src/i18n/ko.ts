@@ -1557,7 +1557,7 @@ export const ko: Catalog = {
   "rel.title": "새로운 점",
   "rel.version": "elabs 버전 4({version})입니다.",
   "rel.themes": "새 기능",
-  "rel.notes": "주간 선거: 후보를 출마시키고, 경선과 본선에 투표하고, 개표를 실시간으로 지켜보세요\n2008~2020년 거의 모든 주의 실제 투표구 결과\nLinux·Windows 네이티브 앱이 스스로 업데이트합니다\nMac 네이티브 앱: 모든 레이아웃과 모든 지역 확대",
+  "rel.notes": "주간 선거가 이제 메인 메뉴의 첫 번째 카드입니다\n카드에 이번 주 후보와 선거의 현재 단계가 표시됩니다",
   "rel.fixes": "고친 버그",
   "rel.fixed": "하원 선거구와 상원 의석이 실제로 이긴 정당에 돌아갑니다\n일일 도전이 사라졌던 메뉴와 데스크톱·Android 앱에 돌아왔습니다",
   "rel.fixedMac": "Mac: 네이티브 앱 이름이 “elabs native”가 되어, 한 앱을 업데이트해도 다른 앱은 그대로입니다",

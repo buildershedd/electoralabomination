@@ -1557,7 +1557,7 @@ export const gul: Catalog = {
   "rel.title": "Wuh new",
   "rel.version": "Oona de pan elabs Version 4 ({version}).",
   "rel.themes": "New",
-  "rel.notes": "Weekly Elections: announce a candidate, vote in the primaries and the general, and watch the count live\nReal precinct results for 2008 to 2020 in almost every state\nThe native Linux and Windows apps update themselves\nNative Mac app: every layout, and any place zooms in",
+  "rel.notes": "Weekly Elections da fus card pon de main menu now\nDe card show dis week candidate dem an wa phase de election dey",
   "rel.fixes": "Bug dem wuh fix",
   "rel.fixed": "House districts and Senate seats go to the party that really won them\nThe daily challenge is back in the menus that had lost it, and in the desktop and Android apps",
   "rel.fixedMac": "Mac: the native app is now “elabs native”, so updating one elabs app leaves the other alone",

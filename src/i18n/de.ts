@@ -1569,7 +1569,7 @@ export const de: Catalog = {
   "rel.title": "Was neu ist",
   "rel.version": "Sie nutzen elabs Version 4 ({version}).",
   "rel.themes": "Neu",
-  "rel.notes": "Wochenwahl: Kandidatur bekanntgeben, in Vorwahlen und Hauptwahl abstimmen und die Auszählung live verfolgen\nEchte Wahlbezirksergebnisse 2008 bis 2020 in fast allen Staaten\nDie nativen Apps für Linux und Windows aktualisieren sich selbst\nNative Mac-App: alle Layouts, und jeder Ort lässt sich heranzoomen",
+  "rel.notes": "Die Wochenwahl ist jetzt die erste Karte im Hauptmenü\nDie Karte zeigt die Kandidaturen dieser Woche und den Stand der Wahl",
   "rel.fixes": "Behobene Fehler",
   "rel.fixed": "Wahlkreise und Senatssitze gehen an die Partei, die sie wirklich gewonnen hat\nDie Tagesaufgabe ist wieder in den Menüs, in denen sie fehlte, und in den Desktop- und Android-Apps",
   "rel.fixedMac": "Mac: Die native App heißt jetzt „elabs native“, so lässt das Update einer elabs-App die andere in Ruhe",

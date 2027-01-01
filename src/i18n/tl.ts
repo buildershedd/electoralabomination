@@ -1557,7 +1557,7 @@ export const tl: Catalog = {
   "rel.title": "Ano ang bago",
   "rel.version": "Nasa elabs Bersyon 4 ({version}) ka.",
   "rel.themes": "Bago",
-  "rel.notes": "Lingguhang Halalan: magdeklara ng kandidato, bumoto sa primarya at heneral, at panoorin nang live ang bilang\nTotoong resulta kada presinto mula 2008 hanggang 2020 sa halos lahat ng estado\nKusang nag-a-update ang mga native app sa Linux at Windows\nNative Mac app: lahat ng layout, at puwedeng i-zoom ang kahit saang lugar",
+  "rel.notes": "Lingguhang Halalan na ang unang card sa pangunahing menu\nIpinapakita ng card ang mga kandidato ngayong linggo at kung nasaang yugto ang halalan",
   "rel.fixes": "Mga naayos na bug",
   "rel.fixed": "Napupunta ang mga distrito ng Kamara at upuan ng Senado sa partidong talagang nanalo\nBumalik ang hamon ng araw sa mga menu na nawalan nito, at sa desktop at Android app",
   "rel.fixedMac": "Mac: “elabs native” na ang native app, kaya hindi nagagalaw ang isa kapag in-update ang isa pa",

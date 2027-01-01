@@ -1588,7 +1588,7 @@ export const zh: Catalog = {
   "rel.title": "更新说明",
   "rel.version": "你正在使用 elabs 版本 4（{version}）。",
   "rel.themes": "新功能",
-  "rel.notes": "每周大选：推出候选人，参加初选和大选投票，实时观看计票\n2008至2020年几乎所有州的真实选区结果\nLinux 和 Windows 原生应用可自动更新\nMac 原生应用：全部布局，任意地点均可放大",
+  "rel.notes": "每周大选现在是主菜单上的第一张卡片\n卡片显示本周的候选人和选举所处的阶段",
   "rel.fixes": "修复的问题",
   "rel.fixed": "众议院选区和参议院席位归实际胜出的政党\n每日挑战回到了丢失它的菜单，以及桌面版和 Android 应用",
   "rel.fixedMac": "Mac：原生应用现名“elabs native”，更新一个不会影响另一个",
