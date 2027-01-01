@@ -1571,7 +1571,7 @@ export const la: Catalog = {
   "rel.title": "Quid novi",
   "rel.version": "elabs editione IV ({version}) uteris.",
   "rel.themes": "Nova",
-  "rel.notes": "Comitia hebdomadalia: candidatum profitere, in primariis et comitiis suffragium fer, numerationem vivam specta\nVerae suffragiorum tabulae ab anno MMVIII ad MMXX in fere omnibus civitatibus\nApplicationes nativae Linux et Windows se ipsae renovant\nApplicatio nativa Mac: omnes formae, et quivis locus augeri potest",
+  "rel.notes": "Comitia hebdomadalia nunc prima tabella in indice principali sunt\nTabella candidatos huius hebdomadis et gradum comitiorum ostendit",
   "rel.fixes": "Errores correcti",
   "rel.fixed": "Regiones et sedes senatus ad factionem eunt quae revera vicit\nCertamen diei in indices unde abierat rediit, et in applicationes mensales et Android",
   "rel.fixedMac": "Mac: applicatio nativa nunc «elabs native» appellatur, ne una alteram deleat",

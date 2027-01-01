@@ -3,7 +3,7 @@
 import { Logo } from "./Logo.tsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "../i18n/core.ts";
-import { RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/release.ts";
+import { RELEASE_FIXES, RELEASE_SEEN_KEY, RELEASE_VERSION, releaseUnseen } from "../state/release.ts";
 import { INTRO_DONE, introPending } from "../state/intro.ts";
 import { useTheme } from "../state/prefs.ts";
 import { wizKind } from "./Wizard.tsx";
@@ -18,8 +18,12 @@ export function ReleaseList() {
     <>
       <h3 className="rel-head">{t("rel.themes")}</h3>
       <ul className="rel-list">{t("rel.notes").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
-      <h3 className="rel-head">{t("rel.fixes")}</h3>
-      <ul className="rel-list">{t("rel.fixed").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
+      {RELEASE_FIXES && (
+        <>
+          <h3 className="rel-head">{t("rel.fixes")}</h3>
+          <ul className="rel-list">{t("rel.fixed").split("\n").map((l) => <li key={l}>{l}</li>)}</ul>
+        </>
+      )}
     </>
   );
 }

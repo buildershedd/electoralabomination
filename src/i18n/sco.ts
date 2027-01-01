@@ -1573,7 +1573,7 @@ export const sco: Catalog = {
   "rel.title": "Whit's new",
   "rel.version": "Ye're on elabs Version 4 ({version}).",
   "rel.themes": "New",
-  "rel.notes": "Weekly Elections: annoonce a candidate, vote in the primaries an the general, an watch the coont live\nReal precinct results for 2008 tae 2020 in near aboot ivery state\nThe native Linux an Windows apps update theirsels\nNative Mac app: ivery layoot, an ony place zooms in",
+  "rel.notes": "Weekly Elections is noo the first caird on the main menu\nThe caird shaws this week's candidates an whit stage the election is at",
   "rel.fixes": "Sortit bugs",
   "rel.fixed": "Hoose destricts an Senate seats gang tae the pairty that really won them\nThe daily challenge is back in the menus that had lost it, an in the desktop an Android apps",
   "rel.fixedMac": "Mac: the native app is noo “elabs native”, sae updatin ae elabs app leaves the ither alane",

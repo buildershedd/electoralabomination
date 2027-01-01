@@ -1574,7 +1574,7 @@ export const jam: Catalog = {
   "rel.title": "Wah new",
   "rel.version": "Yu de pan elabs Version 4 ({version}).",
   "rel.themes": "Nyuu",
-  "rel.notes": "Weekly Elections: announce a candidate, vote inna di primaries and di general, and watch di count live\nReal precinct result fi 2008 to 2020 inna almost every state\nDi native Linux and Windows app update demself\nNative Mac app: every layout, and any place zoom in",
+  "rel.notes": "Weekly Elections a di fos card pon di main menu now\nDi card show dis week candidate dem an which stage di election deh",
   "rel.fixes": "Bug dem weh fix",
   "rel.fixed": "House district and Senate seat go to di party weh really win dem\nDi daily challenge come back inna di menu weh lose it, and inna di desktop and Android app",
   "rel.fixedMac": "Mac: di native app name “elabs native” now, so update one elabs app lef di other one",

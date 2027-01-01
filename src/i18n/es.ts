@@ -1569,7 +1569,7 @@ export const es: Catalog = {
   "rel.title": "Novedades",
   "rel.version": "Estás en elabs Versión 4 ({version}).",
   "rel.themes": "Nuevo",
-  "rel.notes": "Elecciones semanales: anuncia una candidatura, vota en las primarias y en las generales y sigue el recuento en directo\nResultados reales por precinto de 2008 a 2020 en casi todos los estados\nLas apps nativas de Linux y Windows se actualizan solas\nApp nativa de Mac: todas las disposiciones, y cualquier lugar se amplía",
+  "rel.notes": "Las Elecciones semanales son ahora la primera tarjeta del menú principal\nLa tarjeta muestra las candidaturas de la semana y en qué fase está la elección",
   "rel.fixes": "Errores corregidos",
   "rel.fixed": "Los distritos de la Cámara y los escaños del Senado son del partido que de verdad los ganó\nEl reto diario vuelve a los menús que lo habían perdido, y a las apps de escritorio y Android",
   "rel.fixedMac": "Mac: la app nativa ahora es «elabs native», así que actualizar una app elabs no toca la otra",

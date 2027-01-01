@@ -1571,7 +1571,7 @@ export const oe: Catalog = {
   "rel.title": "Hwæt nīwe",
   "rel.version": "Þū bricst elabs, ūtgefene 4 ({version}).",
   "rel.themes": "Nīwe",
-  "rel.notes": "Wucan cyre: bēod mann, cēos on forecyre and on cyre, and seoh þā telinge libbende\nSōðe tācn of MMVIII oð MMXX on fullnēah ǣlcre scīre\nÞā inlendan weorc for Linux and Windows nīwiað hīe selfe\nInlenda Mac weorc: ǣlc endebyrdnes, and ǣlc stōw māg bēon genēahlǣht",
+  "rel.notes": "Wucan cyre is nū þæt forme bred on þām hēafodgewrite\nÞæt bred ætīeweþ þisse wucan menn and hwǣr sēo cyre stent",
   "rel.fixes": "Gebētte wōhnessa",
   "rel.fixed": "Dǣlas and sætu gāð tō þǣm hēape þe hīe sōðlīce wann\nSe dæglica wedd is eft on þǣm gemētum þe hine forluron",
   "rel.fixedMac": "Mac: þæt inlende weorc hātte nū „elabs native“, þæt nīwung ān ne derige ōðer",
