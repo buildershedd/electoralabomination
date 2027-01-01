@@ -9,9 +9,6 @@ ${list(en["rel.notes"])}
 ${RELEASE_FIXES ? `
 ## Fixed
 ${list(en["rel.fixed"])}
-- ${en["rel.fixedMac"]}
-` : ""}${RELEASE_VERSION === "421" ? `
-The native apps are unchanged from 420 apart from the version number.
 ` : ""}
 ## Files
 - \`elabs-${RELEASE_VERSION}.0.0-linux-x86_64.AppImage\`, \`-win-x64.zip\`, \`-mac-x64.zip\`: the desktop app (Linux, Windows, Intel Mac)

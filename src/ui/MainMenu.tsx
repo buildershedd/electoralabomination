@@ -28,10 +28,8 @@ import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { openDaily } from "../state/daily.ts";
 import { getState, openWeekly } from "../state/weekly.ts";
-import { STATES } from "../data/states.ts";
-import { ARCH } from "../theme/themes.ts";
-import { mix } from "./mapdraw.ts";
 import { facesOf, type Face } from "./weekly/faces.ts";
+import { weeklyFill } from "./weekly/fill.ts";
 import { phaseLine, phaseName } from "./weekly/phase.ts";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu, AirMenu } from "./menus.tsx";
 import { Backstage } from "./Backstage.tsx";
@@ -54,13 +52,6 @@ const CHOICES: Choice[] = ["weekly", ...REGIONS, "wgu", "wgc", "custom"];
 type Item = Choice | `e:${string}`;
 const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" : c === "weekly" ? "usa" : c);
 const mapName = (c: Choice) => (c === "weekly" ? t("wk.title") : c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
-/** the weekly card's US: the logo's colours from the west coast to the east, so that it reads as neither the
- *  United States' own card nor a result */
-const COLUMN = new Map(STATES.map((s) => [s.abbr, s.col / 10]));
-const weeklyFill = (id: string) => {
-  const x = COLUMN.get(id);
-  return x === undefined ? undefined : x < 0.5 ? mix(ARCH.violet, ARCH.blue, x * 2) : mix(ARCH.red, ARCH.violet, x * 2 - 1);
-};
 const mapNote = (c: Exclude<Choice, "weekly">) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
 type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "air" | "charter" | "class" | "wiki" | "carbon";

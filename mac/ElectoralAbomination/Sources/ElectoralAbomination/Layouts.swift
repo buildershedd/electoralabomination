@@ -45,28 +45,31 @@ struct RibbonSettings: View {
 
     var body: some View {
         let shown = model.ballot.first { $0.id == tab } ?? (tab == "parties" ? nil : model.ballot.first)
-        VStack(alignment: .leading, spacing: 8) {
-            Picker("", selection: Binding(get: { shown?.id ?? "parties" }, set: { tab = $0 })) {
-                ForEach(model.ballot) { s in Text(s.caption).tag(s.id) }
-                Text(model.t("tab.parties")).tag("parties")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            ScrollView([.horizontal, .vertical]) {
-                HStack(alignment: .top, spacing: 20) {
-                    if let s = shown {
-                        ForEach(Array(s.controls.enumerated()), id: \.offset) { _, c in ControlView(control: c).frame(width: 230, alignment: .leading) }
-                        if s.id == "issues", model.settings?.advanced == true {
-                            Button(model.t("mac.editIssues")) { showIssues = true }.glassButton()
-                        }
-                    } else {
-                        PartyStrip(editingParty: $editingParty, showTickets: $showTickets)
-                    }
+        HStack(alignment: .top, spacing: 16) {
+            WeeklyCard(face: 22).frame(width: 190)
+            VStack(alignment: .leading, spacing: 8) {
+                Picker("", selection: Binding(get: { shown?.id ?? "parties" }, set: { tab = $0 })) {
+                    ForEach(model.ballot) { s in Text(s.caption).tag(s.id) }
+                    Text(model.t("tab.parties")).tag("parties")
                 }
-                .padding(.bottom, 8)
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                ScrollView([.horizontal, .vertical]) {
+                    HStack(alignment: .top, spacing: 20) {
+                        if let s = shown {
+                            ForEach(Array(s.controls.enumerated()), id: \.offset) { _, c in ControlView(control: c).frame(width: 230, alignment: .leading) }
+                            if s.id == "issues", model.settings?.advanced == true {
+                                Button(model.t("mac.editIssues")) { showIssues = true }.glassButton()
+                            }
+                        } else {
+                            PartyStrip(editingParty: $editingParty, showTickets: $showTickets)
+                        }
+                    }
+                    .padding(.bottom, 8)
+                }
+                .frame(height: 170)
             }
-            .frame(height: 170)
         }
         .padding(.horizontal, 12).padding(.top, 8)
         .disabled(!model.ready)
@@ -83,6 +86,7 @@ struct ClassicSettings: View {
     var body: some View {
         ScrollView([.horizontal, .vertical]) {
             HStack(alignment: .top, spacing: 20) {
+                WeeklyCard(face: 28).frame(width: 230)
                 ForEach(model.ballot) { s in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(s.caption).font(.headline)

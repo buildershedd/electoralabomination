@@ -9,13 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppWeeklyRouteImport } from './routes/_app/weekly'
 import { Route as ApiWeeklySplatRouteImport } from './routes/api.weekly.$'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWeeklyRoute = AppWeeklyRouteImport.update({
+  id: '/weekly',
+  path: '/weekly',
+  getParentRoute: () => AppRoute,
 } as any)
 const ApiWeeklySplatRoute = ApiWeeklySplatRouteImport.update({
   id: '/api/weekly/$',
@@ -24,39 +35,57 @@ const ApiWeeklySplatRoute = ApiWeeklySplatRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/weekly': typeof AppWeeklyRoute
   '/api/weekly/$': typeof ApiWeeklySplatRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/weekly': typeof AppWeeklyRoute
+  '/': typeof AppIndexRoute
   '/api/weekly/$': typeof ApiWeeklySplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/weekly': typeof AppWeeklyRoute
+  '/_app/': typeof AppIndexRoute
   '/api/weekly/$': typeof ApiWeeklySplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/weekly/$'
+  fullPaths: '/' | '/weekly' | '/api/weekly/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/weekly/$'
-  id: '__root__' | '/' | '/api/weekly/$'
+  to: '/weekly' | '/' | '/api/weekly/$'
+  id: '__root__' | '/_app' | '/_app/weekly' | '/_app/' | '/api/weekly/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
   ApiWeeklySplatRoute: typeof ApiWeeklySplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/weekly': {
+      id: '/_app/weekly'
+      path: '/weekly'
+      fullPath: '/weekly'
+      preLoaderRoute: typeof AppWeeklyRouteImport
+      parentRoute: typeof AppRoute
     }
     '/api/weekly/$': {
       id: '/api/weekly/$'
@@ -68,8 +97,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppRouteChildren {
+  AppWeeklyRoute: typeof AppWeeklyRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppWeeklyRoute: AppWeeklyRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
   ApiWeeklySplatRoute: ApiWeeklySplatRoute,
 }
 export const routeTree = rootRouteImport

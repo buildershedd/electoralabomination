@@ -43,6 +43,7 @@ import type { Plan } from "../../src/engine/redistrict.ts";
 import EXPANDED_MAP from "../../src/data/expandedMap.json";
 import { geo, loadGeo, provider, history, getPlan, getReference, getUnits, getShapePolys, constituencies, constituencyLand, constituencyNames, countPlaces, placeLand, landIds, worldPlaces, worldRoads } from "./data.ts";
 import { makeScreen } from "./screen.ts";
+import { weeklyCard } from "./weekly-page.ts";
 import { governmentOf } from "../../src/state/government.ts";
 import { BALLOT_RULES, leadIn, oneWinner, STV_SEATS } from "../../src/engine/ballots.ts";
 import { homeOf, HOMES, realSeats, seatCountry, type Home } from "../../src/engine/realSeats.ts";
@@ -1401,6 +1402,8 @@ const EA = {
     if (a.toggle) SCREEN.toggle(a.toggle);
     else SCREEN.pick(a.pick ?? []);
   },
+  // Weekly Elections' card, which every front shows before the maps
+  weeklyCard: () => J(weeklyCard()),
   startChoices: () => J(SCREEN.choices()),
   startGallery: () => J(SCREEN.gallery()),
   startPicture: (choice: string, w: number, h: number) => J(SCREEN.picture(choice, w, h)),

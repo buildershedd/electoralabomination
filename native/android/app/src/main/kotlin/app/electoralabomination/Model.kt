@@ -41,6 +41,11 @@ class Model(private val context: Context) {
         private set
     var map by mutableStateOf<WorldMap?>(null)
         private set
+    /** Weekly Elections' card on the start screen (EA.weeklyCard), and the map behind its faces */
+    var weeklyCard by mutableStateOf<JSONObject?>(null)
+        private set
+    var weeklyMap by mutableStateOf<JSONObject?>(null)
+        private set
 
     fun word(key: String): String = words.optString(key, key)
 
@@ -85,6 +90,14 @@ class Model(private val context: Context) {
         val answer = engine.text("openElabs", android.util.Base64.encodeToString(body, android.util.Base64.NO_WRAP))
         if (answer.isEmpty()) refresh()
         return answer
+    }
+
+    /** looks at the card again; how long until it is worth another look (ms) */
+    suspend fun lookAtWeekly(): Long {
+        if (weeklyMap == null) weeklyMap = engine.obj("startPicture", "weekly", CARD_WIDE, CARD_HIGH)
+        val next = engine.obj("weeklyCard")
+        weeklyCard = next
+        return next.optLong("tick")
     }
 
     /** the Weekly Elections page, as the engine draws it */

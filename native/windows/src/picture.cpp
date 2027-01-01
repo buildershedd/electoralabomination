@@ -37,7 +37,9 @@ static std::unique_ptr<Bitmap> load(const std::string &src, const std::wstring &
     // copied out of the stream, so that it can go
     Bitmap from(stream);
     if (from.GetLastStatus() == Ok) b.reset(from.Clone(0, 0, from.GetWidth(), from.GetHeight(), PixelFormat32bppPARGB));
-    if (b) b->GetPixel(0, 0, nullptr);
+    // decoded now, while the stream is there (with nowhere to put the pixel, the call fails and the picture was dropped)
+    Color first;
+    if (b) b->GetPixel(0, 0, &first);
     stream->Release();
   } else if (!src.empty() && src.find("..") == std::string::npos) {
     b.reset(new Bitmap((folder + L"\\data\\" + wide(src)).c_str()));
@@ -46,49 +48,131 @@ static std::unique_ptr<Bitmap> load(const std::string &src, const std::wstring &
   return b;
 }
 
-HBITMAP picture(const json &pic, int size, const std::wstring &folder, COLORREF behind) {
-  if (!pic.is_object() || size <= 0) return nullptr;
+static void start_gdiplus() {
   static ULONG_PTR started = 0;
-  static std::map<std::string, HBITMAP> kept;
   if (!started) {
     GdiplusStartupInput in;
     GdiplusStartup(&started, &in, nullptr);
   }
+}
+static unsigned rgb_of(const std::string &hex) { return hex.size() == 7 ? (unsigned)strtoul(hex.c_str() + 1, nullptr, 16) : 0x888888; }
+static Color colour_of(const std::string &hex) {
+  const unsigned rgb = rgb_of(hex);
+  return Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
+}
+
+// the face or symbol on its colour, filling a size × size square (a circle is cut from it after)
+static void draw_square(Graphics &g, const json &pic, int size, const std::wstring &folder) {
+  const std::string src = str(pic, "src"), text = str(pic, "text");
+  g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
+  g.SetPixelOffsetMode(PixelOffsetModeHighQuality);
+  g.Clear(colour_of(str(pic, "color")));
+  std::unique_ptr<Bitmap> image = load(src, folder);
+  REAL w = image ? (REAL)image->GetWidth() : 0, h = image ? (REAL)image->GetHeight() : 0;
+  if (w > 0 && h > 0 && yes(pic, "face")) {
+    REAL k = std::max(size / w, size / h);
+    // a little high: the face is
+    g.DrawImage(image.get(), RectF((size - w * k) / 2, (size - h * k) / 4, w * k, h * k));
+  } else if (w > 0 && h > 0) {
+    REAL k = std::min(size * 0.72f / w, size * 0.72f / h);
+    ColorMatrix white = { { { 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0 }, { 0, 0, 0, 1, 0 }, { 1, 1, 1, 0, 1 } } };
+    ImageAttributes tint;
+    tint.SetColorMatrix(&white);
+    g.DrawImage(image.get(), RectF((size - w * k) / 2, (size - h * k) / 2, w * k, h * k), 0, 0, w, h, UnitPixel, &tint);
+  } else {
+    std::wstring words = wide(text);
+    Font font(L"Segoe UI", std::max(8.0f, size * 0.3f), FontStyleBold, UnitPixel);
+    StringFormat middle;
+    middle.SetAlignment(StringAlignmentCenter);
+    middle.SetLineAlignment(StringAlignmentCenter);
+    SolidBrush ink(Color(255, 255, 255, 255));
+    g.SetTextRenderingHint(TextRenderingHintAntiAlias);
+    g.DrawString(words.c_str(), -1, &font, RectF(0, 0, (REAL)size, (REAL)size), &middle, &ink);
+  }
+}
+
+// a ring of [x0, y0, x1, y1, …]
+static void add_ring(GraphicsPath &path, const json &ring) {
+  if (!ring.is_array() || ring.size() < 6) return;
+  std::vector<PointF> points;
+  for (size_t i = 0; i + 1 < ring.size(); i += 2) points.emplace_back(ring[i].get<REAL>(), ring[i + 1].get<REAL>());
+  path.AddPolygon(points.data(), (INT)points.size());
+}
+
+HBITMAP card_picture(const json &map, const json &faces, int w, int h, const std::wstring &folder) {
+  if (!map.is_object() || w <= 0 || h <= 0) return nullptr;
+  static std::map<std::string, HBITMAP> kept;
+  const std::string key = std::to_string(w) + "x" + std::to_string(h) + "|" + faces.dump();
+  auto had = kept.find(key);
+  if (had != kept.end()) return had->second;
+  start_gdiplus();
+  Bitmap card(w, h, PixelFormat32bppPARGB);
+  {
+    Graphics g(&card);
+    g.Clear(Color(255, 233, 240, 247));
+    g.SetSmoothingMode(SmoothingModeAntiAlias);
+    const json rest = map.contains("rest") ? map["rest"] : json::array(), places = map.contains("places") ? map["places"] : json::array();
+    const json colors = map.contains("colors") ? map["colors"] : json::array();
+    SolidBrush land(Color(255, 225, 229, 234));
+    for (auto &ring : rest) {
+      GraphicsPath path;
+      add_ring(path, ring);
+      g.FillPath(&land, &path);
+    }
+    for (size_t i = 0; i < places.size(); i++) {
+      GraphicsPath path;
+      add_ring(path, places[i]);
+      SolidBrush own(colour_of(i < colors.size() && colors[i].is_string() ? colors[i].get<std::string>() : ""));
+      g.FillPath(&own, &path);
+    }
+    // white, then the party's colour, round each face: it stands on a map
+    const int n = faces.is_array() ? (int)faces.size() : 0;
+    if (n) {
+      const int gap = std::max(2, w / 64), size = std::min(h * 3 / 10, (w - gap * (n + 1)) / n);
+      int x = (w - (size + gap) * n + gap) / 2, y = h - size - gap;
+      for (auto &pic : faces) {
+        const REAL ring = std::max(1.0f, size * 0.06f);
+        SolidBrush white(Color(255, 255, 255, 255)), party(colour_of(str(pic, "color")));
+        g.FillEllipse(&white, (REAL)x, (REAL)y, (REAL)size, (REAL)size);
+        g.FillEllipse(&party, x + ring * 0.6f, y + ring * 0.6f, size - ring * 1.2f, size - ring * 1.2f);
+        const int inner = std::max(1, (int)(size - ring * 3.2f));
+        // cut to a circle on its own, as picture() does, then laid over the ring
+        Bitmap square(inner, inner, PixelFormat32bppPARGB), cut(inner, inner, PixelFormat32bppPARGB);
+        {
+          Graphics s(&square);
+          draw_square(s, pic, inner, folder);
+        }
+        {
+          Graphics c(&cut);
+          c.Clear(Color(0, 0, 0, 0));
+          c.SetSmoothingMode(SmoothingModeAntiAlias);
+          c.SetPixelOffsetMode(PixelOffsetModeHighQuality);
+          TextureBrush brush(&square);
+          c.FillEllipse(&brush, 0, 0, inner, inner);
+        }
+        g.DrawImage(&cut, x + (size - inner) / 2, y + (size - inner) / 2, inner, inner);
+        x += size + gap;
+      }
+    }
+  }
+  HBITMAP out = nullptr;
+  card.GetHBITMAP(Color(255, 233, 240, 247), &out);
+  return kept[key] = out;
+}
+
+HBITMAP picture(const json &pic, int size, const std::wstring &folder, COLORREF behind) {
+  if (!pic.is_object() || size <= 0) return nullptr;
+  static std::map<std::string, HBITMAP> kept;
+  start_gdiplus();
   const std::string src = str(pic, "src"), hex = str(pic, "color"), text = str(pic, "text");
-  const bool face = yes(pic, "face");
   const std::string key = src + "|" + hex + "|" + text + "|" + std::to_string(size) + "|" + std::to_string(behind);
   auto had = kept.find(key);
   if (had != kept.end()) return had->second;
 
-  unsigned rgb = hex.size() == 7 ? (unsigned)strtoul(hex.c_str() + 1, nullptr, 16) : 0x888888;
   Bitmap square(size, size, PixelFormat32bppPARGB);
   {
     Graphics g(&square);
-    g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
-    g.SetPixelOffsetMode(PixelOffsetModeHighQuality);
-    g.Clear(Color(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255));
-    std::unique_ptr<Bitmap> image = load(src, folder);
-    REAL w = image ? (REAL)image->GetWidth() : 0, h = image ? (REAL)image->GetHeight() : 0;
-    if (w > 0 && h > 0 && face) {
-      REAL k = std::max(size / w, size / h);
-      // a little high: the face is
-      g.DrawImage(image.get(), RectF((size - w * k) / 2, (size - h * k) / 4, w * k, h * k));
-    } else if (w > 0 && h > 0) {
-      REAL k = std::min(size * 0.72f / w, size * 0.72f / h);
-      ColorMatrix white = { { { 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0 }, { 0, 0, 0, 1, 0 }, { 1, 1, 1, 0, 1 } } };
-      ImageAttributes tint;
-      tint.SetColorMatrix(&white);
-      g.DrawImage(image.get(), RectF((size - w * k) / 2, (size - h * k) / 2, w * k, h * k), 0, 0, w, h, UnitPixel, &tint);
-    } else {
-      std::wstring words = wide(text);
-      Font font(L"Segoe UI", std::max(8.0f, size * 0.3f), FontStyleBold, UnitPixel);
-      StringFormat middle;
-      middle.SetAlignment(StringAlignmentCenter);
-      middle.SetLineAlignment(StringAlignmentCenter);
-      SolidBrush ink(Color(255, 255, 255, 255));
-      g.SetTextRenderingHint(TextRenderingHintAntiAlias);
-      g.DrawString(words.c_str(), -1, &font, RectF(0, 0, (REAL)size, (REAL)size), &middle, &ink);
-    }
+    draw_square(g, pic, size, folder);
   }
   const Color back(255, GetRValue(behind), GetGValue(behind), GetBValue(behind));
   Bitmap round(size, size, PixelFormat32bppPARGB);

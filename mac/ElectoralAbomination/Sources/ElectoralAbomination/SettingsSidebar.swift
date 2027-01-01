@@ -10,6 +10,7 @@ struct SettingsSidebar: View {
 
     var body: some View {
         Form {
+            Section { WeeklyCard() }
             ForEach(model.ballot) { sec in
                 Section {
                     Text(sec.title).font(.headline)

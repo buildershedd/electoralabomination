@@ -121,7 +121,13 @@ static void draw(Ribbon &r, Ribbon::Item &i, NMCUSTOMDRAW *d) {
       glyph(dc, 0xE70D, a, icon_tiny, DIM);
     } else {
       if (fill != CARD_FILL) round_rect(dc, c, px(8), fill, it->on ? ON_EDGE : fill);
-      if (it->kind == RibItem::BIG) {
+      if (it->kind == RibItem::PHOTO) {
+        HDC from = CreateCompatibleDC(dc);
+        HGDIOBJ old = SelectObject(from, it->picture);
+        BitBlt(dc, (w - it->picture_w) / 2, (h - it->picture_h) / 2, it->picture_w, it->picture_h, from, 0, 0, SRCCOPY);
+        SelectObject(from, old);
+        DeleteDC(from);
+      } else if (it->kind == RibItem::BIG) {
         RECT g = { 0, px(8), w, px(42) }, t = { px(2), px(44), w - px(2), h - px(4) };
         glyph(dc, it->glyph, g, icon_big, off ? FAINT : ACCENT);
         say(dc, it->text, t, font_of(FONT_PLAIN), ink, DT_CENTER);
@@ -149,9 +155,9 @@ static int group_width(const RibGroup &g, std::vector<RECT> &at) {
     column = 0, rows = 0;
   };
   for (auto &it : g.items) {
-    if (it.kind == RibItem::BIG) {
+    if (it.kind == RibItem::BIG || it.kind == RibItem::PHOTO) {
       close();
-      int w = std::max(px(56), width_in(it.text, font_of(FONT_PLAIN)) + px(14));
+      int w = it.kind == RibItem::PHOTO ? it.picture_w + px(6) : std::max(px(56), width_in(it.text, font_of(FONT_PLAIN)) + px(14));
       at.push_back({ x, y0, x + w, y0 + px(ROW * 3) });
       x += w + px(2);
       continue;
@@ -177,7 +183,7 @@ static int group_width(const RibGroup &g, std::vector<RECT> &at) {
   // a column's controls are as wide as its widest
   close();
   for (size_t i = 0; i < at.size(); i++)
-    if (g.items[i].kind != RibItem::BIG && g.items[i].kind != RibItem::SLIDER) {
+    if (g.items[i].kind != RibItem::BIG && g.items[i].kind != RibItem::PHOTO && g.items[i].kind != RibItem::SLIDER) {
       int wide = 0;
       for (size_t j = 0; j < at.size(); j++)
         if (at[j].left == at[i].left) wide = std::max(wide, (int)(at[j].right - at[j].left));
