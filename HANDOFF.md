@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2027-01-01 — Claude: districts drawn by hand on a real election
+
+- Starting from a real House election (2026, say) and drawing a state's districts by hand changed nothing: the real
+  races' winners were put on whatever lines there were. Hand-drawn states are now counted from their precincts
+  (`simulate.ts`, `fromDistricts`), and the other states keep their real results. On the work branch only.
+
 ## 2027-01-01 — Claude: Weekly Elections in the native apps, a vote count, /weekly
 
 - Native apps: GTK, Qt and Android show it first on their start screens. Mac, Windows and the terminal have no start

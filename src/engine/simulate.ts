@@ -2537,7 +2537,8 @@ export class Simulator {
       const fromDistricts = (n0: number) => {
         // a past decade's real map: some states elected members statewide, the rest by district
         const real = !s.expanded && Math.round(s.houseSize) === 435 && n0 === house[e.id] && e.kind === "state" && !this.bcur;
-        const raced = real ? racedHouse(s) : null;
+        // (districts drawn by hand are no longer the ones that raced: counted from their precincts)
+        const raced = real && !s.borders?.plans?.[e.id] ? racedHouse(s) : null;
         const seated = raced ? delegations(raced.year)[e.id] : undefined;
         // that year's delegation: who sat statewide (one seat to a single-district state), and by district
         const statewide = seated && (seated.numbered > 0 || seated.atLarge.length > 1) ? seated.atLarge : [];

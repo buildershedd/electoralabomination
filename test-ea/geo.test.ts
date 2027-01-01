@@ -259,6 +259,20 @@ test("2026 midterms: every state's House vote, a Democratic wave without wipe-ou
   }
 });
 
+test("2026 with one state's districts drawn by hand: they elect their own members, and the other states keep theirs", () => {
+  const s = S({ baseline: "2026", year: 2026 });
+  const before = sim.run(s);
+  const of = (r: typeof before, id: string) => r.entities.find((e) => e.id === id)!;
+  const u = byId.get("NC")!;
+  const n = of(before, "NC").total;
+  const plan = encodeAssign(n, unitDistricts(buildPlan(geo, u, n, 1, 1, "hand", 1), u.n));
+  const after = sim.run({ ...s, borders: { moves: {}, added: [], removed: [], plans: { NC: plan } } });
+  const margins = (r: typeof before, id: string) => of(r, id).districts!.map((d) => `${d.winner}:${d.margin.toFixed(4)}`);
+  assert.notDeepEqual(margins(after, "NC"), margins(before, "NC"));
+  assert.equal(of(after, "NC").total, n);
+  assert.deepEqual(margins(after, "GA"), margins(before, "GA"));
+});
+
 test("the count: places, districts and the nation add up from whole precinct votes", () => {
   const r = sim.run(DEFAULT_SETTINGS);
   assert.ok(r.counted, "a national count");
