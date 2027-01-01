@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { DISTRICTS, initials, STATE_IDS } from "../../engine/weekly.ts";
 import { BUILTIN_PARTIES, ENTITIES } from "../../data/base.ts";
-import { adminCall, castVote, closeWeekly, getMe, getState, reportCandidate, useWeeklyOpen, weeklyUrl, type PublicState, type VoteError, type Where } from "../../state/weekly.ts";
+import { adminCall, castVote, closeWeekly, getMe, getState, rememberVote, reportCandidate, useWeeklyOpen, weeklyUrl, type PublicState, type VoteError, type Where } from "../../state/weekly.ts";
 import { lang, localParty, placeName, t, type Key } from "../../i18n/core.ts";
 import { useInertBehind } from "../inertBehind.ts";
 import { Count } from "./Count.tsx";
+import { phaseLine, when } from "./phase.ts";
 import { Announce, Banners } from "./Campaign.tsx";
 
 export function WeeklyLayer() {
@@ -20,8 +21,6 @@ export const partyName = (id: string, name: string) => {
   const own = BUILTIN_PARTIES.find((p) => p.id === id);
   return own ? localParty({ ...own, name }).name : name;
 };
-/** a time, in the player's own zone and language */
-const when = (at: number) => new Intl.DateTimeFormat(lang().locale, { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date(at));
 const REFUSED: Record<VoteError, Key> = { closed: "wk.errClosed", voted: "wk.voted", address: "wk.errAddress", bad: "wk.errOther", state: "wk.pickState", district: "wk.pickDistrict" };
 /** how often the page looks again while open */
 const AGAIN = 30_000;
@@ -57,24 +56,13 @@ function Weekly() {
       from?.focus?.();
     };
   }, []);
-  const line = !state
-    ? ""
-    : state.phase === "soon"
-      ? t("wk.soon", { when: when(state.until) })
-      : state.phase === "general"
-        ? t("wk.closes", { when: when(state.until) })
-        : state.phase === "announce"
-          ? t("wk.announce", { when: when(state.until) })
-          : state.phase === "primaries"
-            ? t("wk.primaries", { when: when(state.until) })
-            : t(state.phase === "primaryNight" ? "wk.primaryNight" : "wk.night");
   return (
     <div ref={page} className="daily weekly" role="dialog" aria-modal="true" aria-labelledby="weekly-title">
       <div className="daily-in">
         <header className="daily-head">
           <button ref={back} type="button" className="btn" onClick={closeWeekly}>{t("menu.back")}</button>
           <h1 id="weekly-title">{t("wk.title")}</h1>
-          <p>{line}</p>
+          <p>{state && phaseLine(state)}</p>
         </header>
         {state && <Banners week={state.week} candidates={state.phase === "announce" || state.phase === "primaries" ? state.candidates : []} />}
         {!state ? (
@@ -86,7 +74,7 @@ function Weekly() {
           <>
             {(state.phase === "generalNight" || state.phase === "announce" || state.phase === "primaries" || state.phase === "primaryNight") && <Count />}
             {state.phase === "announce" && me && <Announce registered={me.registered} done={load} />}
-            <Ballot state={state} me={me} voted={() => setMe((m) => (m ? { ...m, voted: true } : m))} />
+            <Ballot state={state} me={me} voted={() => (rememberVote(state), setMe((m) => (m ? { ...m, voted: true } : m)))} />
             {(state.phase === "general" || state.phase === "primaries") && <Polls state={state} />}
           </>
         )}
