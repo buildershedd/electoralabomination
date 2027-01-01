@@ -543,7 +543,9 @@ class Window : public QMainWindow {
   QWidget *start = new QWidget, *prefsPage = new QWidget, *cardsHost = nullptr, *heroHost = nullptr;
   QListWidget *mapList = nullptr;
   QLineEdit *search = nullptr;
-  QString choice = "usa";
+  QString choice = "weekly"; // the first of the maps: it has a page of its own
+  QTimer *cardTimer = new QTimer(this); // asks for Weekly Elections' card again
+  QByteArray card_;                     // the card as drawn
   int cardColumns = 0;
   QHash<QString, QPixmap> pictures;
 
@@ -638,7 +640,7 @@ class Window : public QMainWindow {
     return p;
   }
   // a face in a circle, or a party's one-colour symbol in white on its colour (core.ts, picture)
-  QPixmap portrait(JsonObject *pic, int size) {
+  QPixmap portrait(JsonObject *pic, int size, bool ringed = false) {
     const QString src = str(pic, "src");
     QImage image;
     if (src.startsWith("data:")) image.loadFromData(QByteArray::fromBase64(src.mid(src.indexOf(',') + 1).toLatin1()));
@@ -649,6 +651,17 @@ class Window : public QMainWindow {
     out.fill(Qt::transparent);
     QPainter p(&out);
     p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    if (ringed) { // white, then the party's colour, round the face: it stands on a map
+      const qreal ring = qMax(1.5, size * 0.06);
+      p.setPen(Qt::NoPen);
+      p.setBrush(Qt::white);
+      p.drawEllipse(QRectF(0, 0, size, size));
+      p.setBrush(colourOf(str(pic, "color")));
+      p.drawEllipse(QRectF(0, 0, size, size).adjusted(ring * 0.6, ring * 0.6, -ring * 0.6, -ring * 0.6));
+      const int inner = qRound(size - ring * 3.2);
+      p.drawPixmap(QPointF((size - inner) / 2.0, (size - inner) / 2.0), portrait(pic, inner));
+      return out;
+    }
     QPainterPath round;
     round.addEllipse(0, 0, size, size);
     p.setClipPath(round);
@@ -1536,7 +1549,8 @@ class Window : public QMainWindow {
         closeDialog();
         showView("prefs");
       } else {
-        if (!page.isEmpty()) showView("editor");
+        // (Weekly Elections opened from its card is a window over the start screen, not over the editor)
+        if (!page.isEmpty() && !(page == "weekly" && shown() == "start")) showView("editor");
         arrange();
         refresh();
       }
@@ -1635,6 +1649,8 @@ class Window : public QMainWindow {
     });
     p->addWidget(entry);
 
+    cardTimer->setSingleShot(true);
+    connect(cardTimer, &QTimer::timeout, this, [this] { cardAgain(); });
     tick->setParent(this);
     connect(tick, &QTimer::timeout, this, [this] {
       JsonNode *out = engine_page_do(ea, "ui.tick", NULL);
@@ -1722,23 +1738,67 @@ class Window : public QMainWindow {
     const QJsonObject o = QJsonDocument::fromJson(take(engine_call(ea, "startPicture", of.toUtf8().constData(), ws.constData(), hs.constData(), NULL)).toUtf8()).object();
     QPainter cr(&p);
     cr.setRenderHint(QPainter::Antialiasing);
+    const QJsonArray colours = o["colors"].toArray(); // (Weekly Elections': each state its own)
     for (const char *which : { "rest", "places" }) {
+      const bool mine = !qstrcmp(which, "places");
+      const QColor fill = mine ? palette().color(QPalette::Highlight) : QColor(dark ? "#31363b" : "#e1e5ea");
       QPainterPath path;
       const QJsonArray rings = o[which].toArray();
-      for (const QJsonValue &v : rings) {
-        const QJsonArray r = v.toArray();
+      for (int i = 0; i < rings.size(); i++) {
+        const QJsonArray r = rings[i].toArray();
         path.moveTo(r[0].toDouble(), r[1].toDouble());
         for (int j = 2; j + 1 < r.size(); j += 2) path.lineTo(r[j].toDouble(), r[j + 1].toDouble());
         path.closeSubpath();
+        if (mine && i < colours.size()) {
+          cr.fillPath(path, colourOf(colours[i].toString()));
+          path.clear();
+        }
       }
       path.setFillRule(Qt::WindingFill);
-      cr.fillPath(path, !qstrcmp(which, "places") ? palette().color(QPalette::Highlight) : QColor(dark ? "#31363b" : "#e1e5ea"));
+      cr.fillPath(path, fill);
     }
     cr.end();
     pictures.insert(key, p);
     return p;
   }
+  // Weekly Elections' map, with who is standing along its foot
+  QPixmap weeklyPicture(JsonObject *c, int w, int h, int face) {
+    QPixmap p = picture("weekly", w, h);
+    JsonArray *who = arr(c, "faces");
+    const int n = who ? int(len(who)) : 0;
+    if (!n) return p;
+    const int gap = qMax(2, face / 8);
+    face = qMin(face, (w - gap * (n + 1)) / n);
+    QPainter over(&p);
+    int x = (w - (face + gap) * n + gap) / 2;
+    for (int i = 0; i < n; i++, x += face + gap) over.drawPixmap(x, h - face - gap, portrait(at(who, i), face, true));
+    return p;
+  }
+  // the card, without the time to ask again, as text to compare
+  static QByteArray cardText(JsonObject *c, int *again) {
+    *again = int(num(c, "tick"));
+    json_object_remove_member(c, "tick");
+    JsonNode *n = json_node_init_object(json_node_alloc(), c);
+    const QByteArray out = text(n);
+    json_node_unref(n);
+    return out;
+  }
+  // it asks the server while the start screen is up: look again until it has its answer, then now and then
+  void cardAgain() {
+    Json all(ea, "startChoices");
+    if (!all.array() || !len(all.array())) return;
+    int again;
+    if (cardText(at(all.array(), 0), &again) != card_) {
+      const bool had = mapList && mapList->hasFocus();
+      fillStart();
+      if (had) mapList->setFocus();
+    } else if (again) cardTimer->start(again);
+  }
   void goMap(const QString &map) {
+    if (map == "weekly") {
+      openPage(map);
+      return;
+    }
     engine_act(ea, "map", map.toUtf8().constData());
     open.clear();
     showView("editor");
@@ -1763,7 +1823,12 @@ class Window : public QMainWindow {
       auto *line = new QHBoxLayout;
       line->setSpacing(18);
       auto *pic = new QLabel;
-      pic->setPixmap(picture(choice, 300, 170));
+      pic->setPixmap(choice == "weekly" ? weeklyPicture(c, 300, 170, 44) : picture(choice, 300, 170));
+      if (choice == "weekly") {
+        QStringList who;
+        for (const QJsonValue &v : QJsonDocument::fromJson(text(json_object_get_member(c, "faces"))).array()) who << v.toObject()["text"].toString();
+        pic->setAccessibleName(who.join(", "));
+      }
       pic->setFixedSize(300, 170);
       line->addWidget(pic);
       auto *words = new QVBoxLayout;
@@ -1785,7 +1850,7 @@ class Window : public QMainWindow {
       col->addLayout(line);
     }
   }
-  QToolButton *tile(const QString &picture_, const QString &title, const QString &tip, bool on) {
+  QToolButton *tile(const QPixmap &picture_, const QString &title, const QString &tip, bool on, const QString &under = QString()) {
     auto *b = new QToolButton;
     b->setObjectName(on ? "tileOn" : "tile");
     if (!web_look) {
@@ -1797,8 +1862,9 @@ class Window : public QMainWindow {
     }
     b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     b->setIconSize(QSize(188, 100));
-    b->setIcon(QIcon(picture(picture_, 188, 100)));
-    b->setText(QFontMetrics(b->font()).elidedText(title, Qt::ElideRight, 184));
+    b->setIcon(QIcon(picture_));
+    const QFontMetrics fm(b->font());
+    b->setText(fm.elidedText(title, Qt::ElideRight, 184) + (under.isEmpty() ? QString() : "\n" + fm.elidedText(under, Qt::ElideRight, 184)));
     b->setAccessibleName(title);
     b->setToolTip(tip);
     b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -1816,8 +1882,11 @@ class Window : public QMainWindow {
       auto *grid = new QGridLayout;
       grid->setSpacing(8);
       int n = 0;
+      bool deep = false; // the first tile has a second line: its row takes one each, to stay level
       for (guint i = 0; all.array() && i < len(all.array()); i++)
         if (QToolButton *b = make(at(all.array(), i))) {
+          if (!n) deep = b->text().contains('\n');
+          else if (deep && n < cardColumns) b->setText(b->text() + "\n ");
           grid->addWidget(b, n / cardColumns, n % cardColumns);
           n++;
         }
@@ -1833,14 +1902,15 @@ class Window : public QMainWindow {
     section(tr_("ms.maps"), "startChoices", [&](JsonObject *c) -> QToolButton * {
       const QString id = str(c, "id"), name = str(c, "name");
       if (id == "custom" || !name.contains(query, Qt::CaseInsensitive)) return nullptr; // (no map maker here yet)
-      auto *b = tile(id, name, str(c, "desc"), id == choice);
+      const bool weekly = id == "weekly";
+      auto *b = tile(weekly ? weeklyPicture(c, 188, 100, 30) : picture(id, 188, 100), name, str(c, "desc"), id == choice, weekly ? str(c, "desc") : QString());
       connect(b, &QToolButton::clicked, this, [this, id] { goMap(id); });
       return b;
     });
     section(tr_("eg.button"), "startGallery", [&](JsonObject *e) -> QToolButton * {
       const QString value = str(e, "value"), title = str(e, "title"), sub_ = str(e, "sub");
       if (!(title + " " + sub_).contains(query, Qt::CaseInsensitive)) return nullptr;
-      auto *b = tile(str(e, "picture"), title, sub_, false);
+      auto *b = tile(picture(str(e, "picture"), 188, 100), title, sub_, false);
       connect(b, &QToolButton::clicked, this, [this, value] { goElection(value); });
       return b;
     });
@@ -1889,7 +1959,8 @@ private:
       JsonObject *c = at(choices.array(), i);
       const QString id = str(c, "id");
       if (id == "custom") continue;
-      auto *item = new QListWidgetItem(QIcon(picture(id, 32, 22)), str(c, "name"), mapList);
+      const QString name = id == "weekly" ? str(c, "name") + "\n" + str(c, "desc") : str(c, "name");
+      auto *item = new QListWidgetItem(QIcon(picture(id, 32, 22)), name, mapList);
       item->setData(Qt::UserRole, id);
       if (id == choice) mapList->setCurrentItem(item);
     }
@@ -1927,6 +1998,10 @@ private:
     all->addWidget(area, 1);
     fillHero();
     fillCards();
+    int again = 0;
+    if (choices.array() && len(choices.array())) card_ = cardText(at(choices.array(), 0), &again);
+    if (again) cardTimer->start(again);
+    else cardTimer->stop();
   }
 
   /* ── Preferences: a page of its own, from the engine's controls ── */

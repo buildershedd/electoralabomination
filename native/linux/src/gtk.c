@@ -48,6 +48,8 @@ typedef struct {
   JsonNode *results;    /* EA.results() for this refresh */
   World *world;         /* the results map (world.c); `map` is the borders editor's */
   guint choice;         /* the start screen's map */
+  guint card_timer;     /* asks for Weekly Elections' card again */
+  char *card;           /* the card as drawn */
   char *data;           /* the app's resources */
   GtkWidget *over, *cover, *screen_area, *sound_button, *play_button; /* the intro film, over everything */
   Intro *intro;
@@ -151,7 +153,7 @@ static GtkWidget *swatch(App *app, const char *hex) {
 typedef struct {
   cairo_surface_t *image;
   double r, g, b;
-  gboolean face;
+  gboolean face, ringed;
   char *text;
 } Portrait;
 static void portrait_free(gpointer data) {
@@ -186,6 +188,17 @@ static void draw_portrait(GtkDrawingArea *area, cairo_t *cr, int w, int h, gpoin
   Portrait *p = data;
   double n = MIN(w, h);
   cairo_translate(cr, (w - n) / 2, (h - n) / 2);
+  if (p->ringed) { /* white, then the party's colour, round the face: it stands on a map */
+    double ring = MAX(1.5, n * 0.06);
+    cairo_arc(cr, n / 2, n / 2, n / 2, 0, 2 * G_PI);
+    cairo_set_source_rgb(cr, 1, 1, 1);
+    cairo_fill(cr);
+    cairo_arc(cr, n / 2, n / 2, n / 2 - ring * 0.6, 0, 2 * G_PI);
+    cairo_set_source_rgb(cr, p->r, p->g, p->b);
+    cairo_fill(cr);
+    cairo_translate(cr, ring * 1.6, ring * 1.6);
+    n -= ring * 3.2;
+  }
   cairo_arc(cr, n / 2, n / 2, n / 2, 0, 2 * G_PI);
   cairo_clip(cr);
   cairo_set_source_rgb(cr, p->r, p->g, p->b);
@@ -220,11 +233,8 @@ static void draw_portrait(GtkDrawingArea *area, cairo_t *cr, int w, int h, gpoin
     g_object_unref(l);
   }
 }
-/* `pic` is a core.ts Pic; NULL when there is none */
-static GtkWidget *portrait(App *app, JsonObject *o, const char *member, int size) {
-  JsonNode *node = o && json_object_has_member(o, member) ? json_object_get_member(o, member) : NULL;
-  if (!node || !JSON_NODE_HOLDS_OBJECT(node)) return NULL;
-  JsonObject *pic = json_node_get_object(node);
+/* `pic` is a core.ts Pic */
+static GtkWidget *portrait_of(App *app, JsonObject *pic, int size) {
   Portrait *p = g_new0(Portrait, 1);
   p->image = portrait_image(app, str(pic, "src"));
   p->face = json_object_get_boolean_member(pic, "face");
@@ -234,9 +244,15 @@ static GtkWidget *portrait(App *app, JsonObject *o, const char *member, int size
   gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(w), size);
   gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(w), size);
   gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(w), draw_portrait, p, portrait_free);
+  g_object_set_data(G_OBJECT(w), "portrait", p);
   gtk_widget_set_valign(w, GTK_ALIGN_CENTER);
   gtk_widget_set_halign(w, GTK_ALIGN_CENTER);
   return w;
+}
+/* the picture `member` of `o` holds; NULL when there is none */
+static GtkWidget *portrait(App *app, JsonObject *o, const char *member, int size) {
+  JsonNode *node = o && json_object_has_member(o, member) ? json_object_get_member(o, member) : NULL;
+  return node && JSON_NODE_HOLDS_OBJECT(node) ? portrait_of(app, json_node_get_object(node), size) : NULL;
 }
 static void spoken(GtkWidget *w, const char *name) {
   gtk_accessible_update_property(GTK_ACCESSIBLE(w), GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
@@ -1650,7 +1666,8 @@ static void open_page(App *app, const char *id) {
   world_tools(app->world)->selecting = world_tools(app->world)->adding = FALSE;
   set_tick(app, 0);
   if (now && !strcmp(now, "settings")) show_view(app, "prefs");
-  else if (now) show_view(app, "editor");
+  /* Weekly Elections opened from its card is a window over the start screen, not over the editor */
+  else if (now && !(!strcmp(now, "weekly") && !strcmp(adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack)), "start"))) show_view(app, "editor");
   house_panel(app);
   arrange(app);
   changed(app);
@@ -2103,6 +2120,12 @@ static void draw_choice(GtkDrawingArea *area, cairo_t *cr, int width, int height
       cairo_move_to(cr, element(p, 0), element(p, 1));
       for (guint j = 2; j + 1 < n; j += 2) cairo_line_to(cr, element(p, j), element(p, j + 1));
       cairo_close_path(cr);
+      if (k && json_object_has_member(o, "colors")) { /* each state its own (Weekly Elections' card) */
+        double r, g, b;
+        map_colour(json_array_get_string_element(arr(o, "colors"), i), &r, &g, &b);
+        cairo_set_source_rgb(cr, r, g, b);
+        cairo_fill(cr);
+      }
     }
     if (k) cairo_set_source_rgb(cr, 0.21, 0.52, 0.89);
     else cairo_set_source_rgb(cr, dark ? 0.26 : 0.94, dark ? 0.27 : 0.94, dark ? 0.29 : 0.93);
@@ -2122,7 +2145,12 @@ static void on_prev(GtkButton *b, App *app) { pick_choice(app, (int)app->choice 
 static void on_next(GtkButton *b, App *app) { pick_choice(app, (int)app->choice + 1); }
 static void on_dot(GtkButton *b, App *app) { pick_choice(app, GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "at"))); }
 static void on_go(GtkButton *b, App *app) {
-  engine_act(app->ea, "map", g_object_get_data(G_OBJECT(b), "map"));
+  const char *map = g_object_get_data(G_OBJECT(b), "map");
+  if (!strcmp(map, "weekly")) {
+    open_page(app, "weekly");
+    return;
+  }
+  engine_act(app->ea, "map", map);
   g_clear_pointer(&app->open, g_free);
   show_view(app, "editor");
   changed(app);
@@ -2167,6 +2195,30 @@ static void on_import(GtkButton *b, App *app) {
   g_object_unref(d);
 }
 static void act_open(App *app) { on_import(NULL, app); }
+/* Weekly Elections' card, without the time to ask again, as text to compare; the time is returned */
+static char *card_text(JsonObject *c, guint *again) {
+  *again = (guint)num(c, "tick");
+  json_object_remove_member(c, "tick");
+  JsonNode *n = json_node_init_object(json_node_alloc(), c);
+  char *text = json_to_string(n, FALSE);
+  json_node_unref(n);
+  return text;
+}
+/* it asks the server while the start screen is up: look again until it has its answer, then now and then */
+static gboolean card_again(gpointer p) {
+  App *app = p;
+  app->card_timer = 0;
+  JsonNode *keep;
+  JsonArray *all = choices(app, &keep);
+  if (!all) return G_SOURCE_REMOVE;
+  guint again;
+  char *now = card_text(at(all, 0), &again);
+  json_node_unref(keep);
+  if (app->choice == 0 && g_strcmp0(now, app->card)) fill_start(app);
+  else if (again) app->card_timer = g_timeout_add(again, card_again, app);
+  g_free(now);
+  return G_SOURCE_REMOVE;
+}
 static void fill_start(App *app) {
   GtkWidget *host = app->start;
   empty(host);
@@ -2177,6 +2229,11 @@ static void fill_start(App *app) {
   if (app->choice >= n) app->choice = 0;
   JsonObject *c = at(all, app->choice);
   JsonNode *args = engine_json_picture(app, str(c, "id"));
+  guint again;
+  g_free(app->card);
+  app->card = card_text(at(all, 0), &again);
+  if (app->card_timer) g_source_remove(app->card_timer);
+  app->card_timer = again ? g_timeout_add(again, card_again, app) : 0;
 
   GtkWidget *carousel = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0), *back = gtk_button_new_from_icon_name("go-previous-symbolic"), *on = gtk_button_new_from_icon_name("go-next-symbolic");
   GtkWidget *middle = column(10), *picture = gtk_drawing_area_new(), *frame = column(0);
@@ -2195,7 +2252,22 @@ static void fill_start(App *app) {
   gtk_widget_add_css_class(frame, "card");
   gtk_widget_set_overflow(frame, GTK_OVERFLOW_HIDDEN);
   gtk_widget_set_halign(frame, GTK_ALIGN_CENTER);
-  gtk_box_append(GTK_BOX(frame), picture);
+  if (!strcmp(str(c, "id"), "weekly")) { /* who is standing, along the foot of the map */
+    GtkWidget *over = gtk_overlay_new(), *line = row();
+    JsonArray *who = arr(c, "faces");
+    for (guint i = 0; i < json_array_get_length(who); i++) {
+      GtkWidget *face = portrait_of(app, at(who, i), 68);
+      ((Portrait *)g_object_get_data(G_OBJECT(face), "portrait"))->ringed = TRUE;
+      spoken(face, str(at(who, i), "text"));
+      gtk_box_append(GTK_BOX(line), face);
+    }
+    gtk_widget_set_halign(line, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(line, GTK_ALIGN_END);
+    gtk_widget_set_margin_bottom(line, 12);
+    gtk_overlay_set_child(GTK_OVERLAY(over), picture);
+    gtk_overlay_add_overlay(GTK_OVERLAY(over), line);
+    gtk_box_append(GTK_BOX(frame), over);
+  } else gtk_box_append(GTK_BOX(frame), picture);
   gtk_widget_set_hexpand(middle, TRUE);
   gtk_widget_set_valign(middle, GTK_ALIGN_CENTER);
   gtk_box_append(GTK_BOX(middle), frame);
@@ -2244,7 +2316,7 @@ static void fill_start(App *app) {
   json_node_unref(keep);
 }
 static gboolean on_window_key(GtkEventControllerKey *c, guint key, guint code, GdkModifierType mods, App *app) {
-  if (mods & (GDK_CONTROL_MASK | GDK_ALT_MASK) || strcmp(adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack)), "start")) return FALSE;
+  if (mods & (GDK_CONTROL_MASK | GDK_ALT_MASK) || app->dialog || strcmp(adw_view_stack_get_visible_child_name(ADW_VIEW_STACK(app->stack)), "start")) return FALSE;
   if (key != GDK_KEY_Left && key != GDK_KEY_Right) return FALSE;
   pick_choice(app, (int)app->choice + (key == GDK_KEY_Left ? -1 : 1));
   return TRUE;

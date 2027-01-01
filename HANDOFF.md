@@ -3,6 +3,17 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2027-01-01 — Claude: Weekly Elections in the native apps, a vote count, /weekly
+
+- Native apps: GTK, Qt and Android show it first on their start screens. Mac, Windows and the terminal have no start
+  screen, so the card is where the settings are (the terminal's first line). Engine: `weeklyCard()` and
+  `startPicture("weekly")`.
+- The Weekly page shows how many votes are in: a total only. `/weekly` opens that page (`routes/_app/weekly.tsx`).
+- Fixed: the native Windows app had dropped every `data:` picture since 410 (GDI+ `GetPixel` with no colour).
+- 421 isn't published yet; its notes cover all of this.
+- Not seen running: the Mac card (GitHub compiles it) and the Android card (built; the emulator here never got the
+  engine's WebView loaded).
+
 ## 2026-12-31 — Claude: 421
 
 - Version and What's new for 421: only the menu card is new, so `RELEASE_FIXES` (state/release.ts) is false and the

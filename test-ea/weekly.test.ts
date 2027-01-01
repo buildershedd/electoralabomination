@@ -100,11 +100,14 @@ test("nothing public holds a count or says who a vote was for", async () => {
   const later = { ...e, now: e.now + 7 * 3_600_000 };
   const state = await publicState(later);
   assert.equal(state.polls.length, 1);
-  assert.deepEqual(Object.keys(state).sort(), ["candidates", "now", "phase", "polls", "since", "until", "week"]);
+  assert.deepEqual(Object.keys(state).sort(), ["candidates", "now", "phase", "polls", "since", "submitted", "until", "week"]);
+  // the one figure that is public: how many have voted, all told
+  assert.equal(state.submitted, 40);
   assert.doesNotMatch(JSON.stringify(state), /tall|"votes"|"n":/i);
   // a poll stays as it was published
   await vote(later, from("OH", "3.0.0.1"), { device: dev(100), choice: "first-r" });
   assert.deepEqual((await publicState(later)).polls, state.polls);
+  assert.equal((await publicState(later)).submitted, 41);
   const rows = await e.sql<Record<string, unknown>>`select * from weekly_tallies`;
   assert.doesNotMatch(JSON.stringify(rows), /first-/);
   // the owner's page lists candidates, not votes

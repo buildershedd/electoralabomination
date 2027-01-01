@@ -94,7 +94,10 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 mapArea
                 Divider()
-                CommandLine()
+                HStack(alignment: .top, spacing: 0) {
+                    WeeklyCard(face: 22).frame(width: 190).padding([.leading, .vertical], 10)
+                    CommandLine()
+                }
             }
         default:
             NavigationSplitView {

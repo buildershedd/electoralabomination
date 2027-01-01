@@ -31,6 +31,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -67,12 +69,25 @@ private fun Bar(title: String, vararg actions: Pair<String, () -> Unit>, back: P
 
 @Composable
 fun StartScreen(model: Model, choose: (String) -> Unit, open: () -> Unit, settings: () -> Unit, weekly: () -> Unit) {
+    // it asks the server while this screen is up: until it has its answer, then now and then
+    LaunchedEffect(model.lang) {
+        while (true) {
+            val wait = model.lookAtWeekly()
+            if (wait <= 0) break
+            delay(wait)
+        }
+    }
     Column(Modifier.fillMaxSize()) {
-        Bar(model.word("menu.title"), model.word("file.open") to open, model.word("wk.title") to weekly, model.word("prefs.title") to settings)
+        Bar(model.word("menu.title"), model.word("file.open") to open, model.word("prefs.title") to settings)
         Text(model.word("menu.choose"), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = pad.padding(top = 12.dp, bottom = 4.dp))
         LazyColumn(Modifier.fillMaxSize()) {
+            // Weekly Elections is the first of the maps, as a card with its own page
+            item {
+                WeeklyCard(model, weekly)
+                HorizontalDivider(pad)
+            }
             // (Make your own needs the place picker, which this app doesn't have yet)
-            items(model.choices.objects().filter { it.getString("id") != "custom" }) { c ->
+            items(model.choices.objects().filter { it.getString("id") != "custom" && it.getString("id") != "weekly" }) { c ->
                 Column(Modifier.fillMaxWidth().clickable { choose(c.getString("id")) }.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Text(c.getString("name"), style = MaterialTheme.typography.titleMedium)
                     Text(c.getString("desc"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

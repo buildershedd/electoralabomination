@@ -140,6 +140,9 @@ export interface PublicState extends Clock {
   now: number;
   candidates: PublicCandidate[];
   polls: Poll[];
+  /** how many have voted in the election that is open or being counted (null when there is none).
+   *  Only ever the total, never for whom. */
+  submitted: number | null;
 }
 
 /** this race's votes by candidate, for a poll; never sent as it is */
@@ -241,6 +244,13 @@ async function primaryCount(e: Env, week: string, t: number): Promise<PublicCoun
   return races.length ? { week, primary: true, done: t >= NIGHT_END, races } : null;
 }
 
+async function submitted(e: Env, clock: Clock): Promise<number | null> {
+  const race = clock.phase === "general" || clock.phase === "generalNight" ? "general" : clock.phase === "primaries" || clock.phase === "primaryNight" ? "primary" : null;
+  if (!race) return null;
+  const rows = await e.sql<{ n: number }>`select count(*)::int as n from weekly_voters where week = ${clock.week} and race = ${race}`;
+  return Number(rows[0]?.n ?? 0);
+}
+
 export async function publicState(e: Env): Promise<PublicState> {
   const clock = clockAt(e.now);
   const all = await candidates(e, clock.week);
@@ -251,6 +261,7 @@ export async function publicState(e: Env): Promise<PublicState> {
     ...clock,
     now: e.now,
     candidates: rows.map(publicCandidate(clock.week, all)),
+    submitted: await submitted(e, clock),
     // (a removed candidate goes from the old polls too)
     polls: (await polls(e, clock, rows)).map((p) => ({ ...p, shares: Object.fromEntries(Object.entries(p.shares).filter(([id]) => live.has(id))) })),
   };

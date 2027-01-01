@@ -63,6 +63,7 @@ function Weekly() {
           <button ref={back} type="button" className="btn" onClick={closeWeekly}>{t("menu.back")}</button>
           <h1 id="weekly-title">{t("wk.title")}</h1>
           <p>{state && phaseLine(state)}</p>
+          {state?.submitted != null && <p role="status">{t("wk.submitted", { n: state.submitted })}</p>}
         </header>
         {state && <Banners week={state.week} candidates={state.phase === "announce" || state.phase === "primaries" ? state.candidates : []} />}
         {!state ? (
@@ -74,7 +75,15 @@ function Weekly() {
           <>
             {(state.phase === "generalNight" || state.phase === "announce" || state.phase === "primaries" || state.phase === "primaryNight") && <Count />}
             {state.phase === "announce" && me && <Announce registered={me.registered} done={load} />}
-            <Ballot state={state} me={me} voted={() => setMe((m) => (m ? { ...m, voted: true } : m))} />
+            <Ballot
+              state={state}
+              me={me}
+              voted={() => {
+                setMe((m) => (m ? { ...m, voted: true } : m));
+                // (counted here: the server's answer is a cached one for some seconds yet)
+                setState((s) => (s?.submitted != null ? { ...s, submitted: s.submitted + 1 } : s));
+              }}
+            />
             {(state.phase === "general" || state.phase === "primaries") && <Polls state={state} />}
           </>
         )}

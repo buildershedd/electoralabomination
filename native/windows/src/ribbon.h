@@ -8,11 +8,13 @@
 #include <windows.h>
 
 struct RibItem {
-  enum Kind { BIG, SMALL, TOGGLE, DROP, SLIDER } kind = SMALL;
+  enum Kind { BIG, SMALL, TOGGLE, DROP, SLIDER, PHOTO } kind = SMALL;
   std::wstring text, name; // shown; said by a screen reader (the text when empty)
   wchar_t glyph = 0;       // from Segoe Fluent Icons
   bool on = false, enabled = true;
-  std::function<void()> press;            // BIG, SMALL, TOGGLE
+  std::function<void()> press;            // BIG, SMALL, TOGGLE, PHOTO
+  HBITMAP picture = nullptr;              // PHOTO: a bitmap of picture_w × picture_h pixels, the height of BIG
+  int picture_w = 0, picture_h = 0;
   std::vector<std::wstring> items;        // DROP
   int chosen = -1;
   std::function<void(int)> pick;          // DROP, SLIDER

@@ -10,6 +10,7 @@ import { ENTITIES } from "../../src/data/base.ts";
 import { buildScript } from "../../src/ui/nightScript.ts";
 import { fmt, lang, localParty, num, pct, placeName, setDelegateWords, t, type Key } from "../../src/i18n/core.ts";
 import { liveClock } from "../../src/ui/live/live.ts";
+import { phaseName } from "../../src/ui/weekly/phase.ts";
 import type { PublicCandidate, PublicCount, PublicState, RaceCount, Where } from "../../src/lib/weekly.server.ts";
 
 declare const __native: { fetch?(url: string, body: string): string; fetched?(id: string): string | null };
@@ -27,6 +28,8 @@ let count: PublicCount | null = null;
 let failed = false;
 let read = 0;
 let message: Key | null = null;
+/** the count with this device's own vote in it: the server's answer is a cached one for some seconds yet */
+let mine = { until: 0, submitted: 0 };
 const pending = new Map<Kind, string>();
 const ballot = { choice: "", state: "", district: "" };
 const form = { name: "", pronoun: "their", party: "D", home: "", bio: "", policies: "", pic: "" };
@@ -57,14 +60,17 @@ function reload(): void {
   ask("me", `me?device=${device()}`);
   ask("count", "count");
 }
+function askFaces(week: string, ids: string[]): void {
+  asked = ids;
+  ask("faces", `faces?week=${week}&ids=${ids.join(",")}`);
+}
 /** the pictures not read yet, a page's worth at a time */
 function wantFaces(): void {
   if (pending.has("faces")) return;
   for (const [week, list] of [[state?.week, state?.candidates ?? []], [count?.week, count?.races.flatMap((r) => r.candidates) ?? []]] as const) {
     const ids = list.filter((c) => c.pic && !faces.has(c.id)).map((c) => c.id).slice(0, 30);
     if (!week || !ids.length) continue;
-    asked = ids;
-    return ask("faces", `faces?week=${week}&ids=${ids.join(",")}`);
+    return askFaces(week, ids);
   }
 }
 /** take in whatever has arrived */
@@ -94,6 +100,7 @@ function collect(): void {
     } else if (kind === "vote" || kind === "register") {
       const why: Record<string, Key> = { closed: "wk.errClosed", voted: "wk.voted", address: "wk.errAddress", bad: "wk.errOther", state: "wk.pickState", district: "wk.pickDistrict", name: "wk.errName", taken: "wk.registered" };
       message = r?.ok ? null : (why[r?.error] ?? "wk.errOther");
+      if (kind === "vote" && r?.ok && state?.submitted != null) mine = { until: state.until, submitted: state.submitted + 1 };
       reload();
     } else message = r?.ok ? "wk.reported" : "wk.offline";
   }
@@ -139,6 +146,48 @@ function counted(c: PublicCount, race: RaceCount, items: Item[]): void {
   }
 }
 
+/** a start screen's card has room for this many faces */
+const MOST = 6;
+/** whom the card shows, drawn once for a field of candidates and kept while it stands */
+let shown = { field: "", ids: [] as string[] };
+let cardRead = 0;
+
+export interface WeeklyCard {
+  title: string;
+  /** what is on now ("" until the server has said, and offline) */
+  phase: string;
+  /** who is standing: as pictures, and by name for the terminal */
+  faces: ReturnType<typeof face>[];
+  names: string[];
+  /** ask again in this many milliseconds */
+  tick: number;
+}
+/** Weekly Elections on an app's first screen: its name, the phase it is in and the candidates. */
+export function weeklyCard(): WeeklyCard {
+  collect();
+  if (!pending.size && Date.now() - cardRead > FRESH) {
+    cardRead = Date.now();
+    ask("state", "state"); // only this: nothing of the device's is sent until the page is opened
+  }
+  const all = state?.candidates ?? [];
+  const field = all.map((c) => c.id).join();
+  if (field !== shown.field) {
+    // (every nominee; of a primary's crowd, some, drawn afresh so that none is always left out)
+    const some = all.length > MOST ? all.map((c) => [Math.random(), c.id] as const).sort((a, b) => a[0] - b[0]).slice(0, MOST).map((x) => x[1]) : all.map((c) => c.id);
+    shown = { field, ids: some };
+  }
+  const who = shown.ids.flatMap((id) => all.filter((c) => c.id === id));
+  const unread = who.filter((c) => c.pic && !faces.has(c.id)).map((c) => c.id);
+  if (state && unread.length && !pending.has("faces")) askFaces(state.week, unread);
+  return {
+    title: t("wk.title"),
+    phase: state ? phaseName(state) : "",
+    faces: who.map(face),
+    names: who.map((c) => c.name),
+    tick: pending.size ? 500 : 60_000,
+  };
+}
+
 export function weeklyPage(): Page {
   collect();
   if (!pending.size && Date.now() - read > FRESH) reload();
@@ -155,6 +204,8 @@ export function weeklyPage(): Page {
     : phase === "announce" ? t("wk.announce", { when: when(state.until) }) : phase === "primaries" ? t("wk.primaries", { when: when(state.until) })
     : t(phase === "primaryNight" ? "wk.primaryNight" : "wk.night");
   items.push({ kind: "note", strong: true, text: line });
+  // (a server from before the count was added sends none)
+  if (state.submitted != null) items.push({ kind: "note", text: t("wk.submitted", { n: mine.until === state.until ? Math.max(state.submitted, mine.submitted) : state.submitted }) });
   if (message) items.push({ kind: "note", strong: true, text: t(message) });
   if (phase === "announce" || phase === "primaries") {
     for (const c of state.candidates) if (!told.has(c.id)) (told.add(c.id), news.push(c));

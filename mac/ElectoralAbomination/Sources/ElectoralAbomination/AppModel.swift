@@ -91,6 +91,9 @@ final class AppModel {
     var hidden: Bool { mystery && isPresident && revealedVersion != version }
     var fileMessage: String?
     var version = 0
+    /// Weekly Elections where the settings are (WeeklyCard.swift)
+    var weeklyCard: WeeklyCardData?
+    var weeklyMap: WeeklyMap?
 
     // a cache filled while views draw: not observed (a change to an observed property during a view update crashes SwiftUI)
     @ObservationIgnored private var strings: [String: String] = [:]
@@ -282,6 +285,20 @@ final class AppModel {
         act("reset")
     }
     func resimulate() { act("resimulate") }
+
+    /// Reads Weekly Elections' card from the engine; how many milliseconds to wait before reading it again.
+    func lookAtWeekly() async -> Int {
+        let eng = engine, haveMap = weeklyMap != nil
+        let (card, map): (WeeklyCardData?, WeeklyMap?) = await withCheckedContinuation { done in
+            eng.queue.async {
+                let map = haveMap ? nil : eng.decode(WeeklyMap.self, "startPicture", "weekly", WeeklyMap.wide, WeeklyMap.high)
+                done.resume(returning: (eng.decode(WeeklyCardData.self, "weeklyCard"), map))
+            }
+        }
+        if let map { weeklyMap = map }
+        if let card { weeklyCard = card }
+        return card?.tick ?? 60_000
+    }
 
     /// Re-read the run and every model from the engine.
     func refresh() {

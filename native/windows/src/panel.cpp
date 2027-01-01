@@ -90,6 +90,7 @@ static LRESULT CALLBACK panel_proc(HWND window, UINT message, WPARAM w, LPARAM l
     auto *c = l ? (Panel::Control *)GetWindowLongPtrW((HWND)l, GWLP_USERDATA) : nullptr;
     if (!c) break;
     if (c->spec.kind == Spec::BUTTON && HIWORD(w) == BN_CLICKED && c->spec.press) c->spec.press();
+    else if (c->spec.kind == Spec::PICTURE && HIWORD(w) == STN_CLICKED && c->spec.press) c->spec.press();
     else if (c->spec.kind == Spec::CHECK && HIWORD(w) == BN_CLICKED && c->spec.toggle) c->spec.toggle(SendMessageW((HWND)l, BM_GETCHECK, 0, 0) == BST_CHECKED);
     else if (c->spec.kind == Spec::COMBO && HIWORD(w) == CBN_SELCHANGE && c->spec.pick) c->spec.pick((int)SendMessageW((HWND)l, CB_GETCURSEL, 0, 0));
     return 0;
@@ -193,14 +194,15 @@ void Panel::show(const std::vector<Spec> &specs) {
   HWND after = HWND_TOP;
   for (size_t i = 0; i < specs.size(); i++) {
     const Spec &s = specs[i];
-    bool made = i >= controls.size() || controls[i]->spec.kind != s.kind || controls[i]->spec.right != s.right || controls[i]->spec.left != s.left;
+    bool made = i >= controls.size() || controls[i]->spec.kind != s.kind || controls[i]->spec.right != s.right || controls[i]->spec.left != s.left
+                || (s.kind == Spec::PICTURE && !controls[i]->spec.press != !s.press);
     if (made) {
       auto fresh = std::make_unique<Control>();
       const wchar_t *type = L"STATIC";
       DWORD style = WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS;
       switch (s.kind) {
       case Spec::TEXT: style |= SS_NOPREFIX | (s.right ? SS_RIGHT : SS_LEFT); break;
-      case Spec::SWATCH: case Spec::PICTURE: style |= SS_OWNERDRAW; break;
+      case Spec::SWATCH: case Spec::PICTURE: style |= SS_OWNERDRAW | (s.press ? SS_NOTIFY : 0); break;
       case Spec::BUTTON: type = L"BUTTON", style |= WS_TABSTOP | BS_PUSHBUTTON | BS_MULTILINE | (s.left ? BS_LEFT : BS_CENTER); break;
       case Spec::CHECK: type = L"BUTTON", style |= WS_TABSTOP | BS_AUTOCHECKBOX | BS_MULTILINE | BS_TOP; break;
       case Spec::GROUP: type = L"BUTTON", style |= BS_GROUPBOX; break;

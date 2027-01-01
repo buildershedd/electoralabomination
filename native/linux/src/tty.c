@@ -44,7 +44,7 @@ static void cell(int y, int x, int width, const char *s) {
 typedef struct {
   char *text;
   char *right; /* what's set now, at the right */
-  int kind;    /* 0 heading, 1 a line to pick */
+  int kind;    /* 0 heading, 1 a line to pick, 2 more about the line above */
   int ref, sub;
 } Line;
 static void line_clear(gpointer p) {
@@ -73,7 +73,7 @@ static void draw_list(GArray *a, int top, int rows, int sel, int *first) {
     move(top + i, 0);
     clrtoeol();
     int right = l->right ? MIN(COLS / 2, 40) : 0;
-    cell(top + i, l->kind ? 2 : 0, COLS - right - 3, l->text);
+    cell(top + i, l->kind * 2, COLS - right - 3, l->text);
     if (l->right) cell(top + i, COLS - right, right, l->right);
     attroff(A_BOLD | A_REVERSE);
   }
@@ -81,7 +81,7 @@ static void draw_list(GArray *a, int top, int rows, int sel, int *first) {
 
 static int step(GArray *a, int sel, int by) {
   for (int i = sel + by; i >= 0 && i < (int)a->len; i += by)
-    if (g_array_index(a, Line, i).kind) return i;
+    if (g_array_index(a, Line, i).kind == 1) return i;
   return sel;
 }
 
@@ -369,10 +369,21 @@ static void screens(void) {
 }
 
 /* ── the results ── */
-/* the lines of the first screen: the parties, the closest races, then every place */
-static GArray *main_lines(JsonObject *r, GPtrArray *ids) {
+#define WEEKLY (-2) /* the ref of the Weekly Elections line */
+
+/* the lines of the first screen: Weekly Elections, the parties, the closest races, then every place */
+static GArray *main_lines(JsonObject *r, GPtrArray *ids, JsonObject *card) {
   JsonArray *parties = arr(r, "parties"), *entities = arr(r, "entities"), *closest = arr(r, "closest");
   GArray *a = lines_new();
+  if (card) {
+    /* its name and phase, and under them who is running (a line kept even while empty, so nothing moves when they arrive) */
+    JsonArray *names = arr(card, "names");
+    GString *who = g_string_new(NULL);
+    for (guint i = 0; i < json_array_get_length(names); i++) g_string_append_printf(who, "%s%s", i ? ", " : "", json_array_get_string_element(names, i));
+    put(a, 1, WEEKLY, 0, g_strdup(str(card, "title")), g_strdup(str(card, "phase")));
+    put(a, 2, 0, 0, g_string_free(who, FALSE), NULL);
+    put(a, 0, 0, 0, g_strdup(""), NULL);
+  }
   for (guint j = 0; j < json_array_get_length(parties); j++) {
     JsonObject *p = at(parties, j);
     if (!json_object_get_boolean_member(p, "onBallot") || (num(p, "seats") == 0 && num(p, "vote") < 0.5)) continue;
@@ -426,7 +437,9 @@ static void run_screen(void) {
     if (!root) break;
     JsonObject *r = json_node_get_object(root);
     GPtrArray *ids = g_ptr_array_new_with_free_func(g_free);
-    GArray *a = main_lines(r, ids);
+    JsonNode *weekly = engine_json(ea, "weeklyCard", NULL);
+    JsonObject *card = weekly && JSON_NODE_HOLDS_OBJECT(weekly) ? json_node_get_object(weekly) : NULL;
+    GArray *a = main_lines(r, ids, card);
     if (sel <= 0 || sel >= (int)a->len || !g_array_index(a, Line, sel).kind) sel = step(a, MIN(MAX(sel, 0), (int)a->len - 1) - 1, 1);
     erase();
     attron(A_BOLD);
@@ -437,7 +450,11 @@ static void run_screen(void) {
     draw_list(a, 3, LINES - 4, sel, &first);
     cell(LINES - 1, 0, COLS, keys);
     g_free(keys);
+    /* looks again when Weekly Elections has more to say */
+    timeout(card ? (int)num(card, "tick") : -1);
+    if (weekly) json_node_unref(weekly);
     int c = getch();
+    timeout(-1);
     if (c == KEY_UP || c == 'k') sel = step(a, sel, -1);
     else if (c == KEY_DOWN || c == 'j') sel = step(a, sel, 1);
     else if (c == KEY_PPAGE) for (int i = 0; i < LINES - 5; i++) sel = step(a, sel, -1);
@@ -472,6 +489,8 @@ static void run_screen(void) {
       char code[4096];
       ask("> ", code, sizeof code);
       g_free(engine_call(ea, "loadCode", code, NULL));
+    } else if ((c == '\n' || c == KEY_ENTER) && g_array_index(a, Line, sel).ref == WEEKLY) {
+      screen("weekly");
     } else if ((c == '\n' || c == KEY_ENTER) && g_array_index(a, Line, sel).ref >= 0) {
       one_place(g_ptr_array_index(ids, g_array_index(a, Line, sel).ref));
     }

@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
                 val bar = if (look.dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
                 enableEdgeToEdge(bar, bar)
             }
-            val from = if (page == Page.Results || page == Page.Settings) Page.Start else Page.Results
+            val from = if (page == Page.Results || page == Page.Settings || page == Page.Weekly) Page.Start else Page.Results
             BackHandler(page != Page.Start) { page = from }
             look.Apply {
                 CompositionLocalProvider(LocalLayoutDirection provides if (model.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {

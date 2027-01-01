@@ -11,6 +11,8 @@ import { FOREIGN_ELECTIONS } from "../../src/data/foreignElections.ts";
 import { TEMPLATES } from "../../src/data/templates.ts";
 import { fmt, num, pct, ucfirst, type Key, type Vars } from "../../src/i18n/core.ts";
 import { REGIONS, hasUS, isoOf, regionPlaces, type Region } from "../../src/data/regions.ts";
+import { weeklyFill } from "../../src/ui/weekly/fill.ts";
+import { weeklyCard } from "./weekly-page.ts";
 
 interface Deps {
   tr: (k: string, v?: Vars) => string;
@@ -174,19 +176,31 @@ export function makeScreen(d: Deps) {
   function choices() {
     const name = (c: string) => (c === "custom" ? tr("menu.custom") : c === "wgu" ? tr("gov.wu") : c === "wgc" ? tr("gov.wc") : tr(`region.${c}` as Key));
     const desc = (c: string) => (c === "custom" ? tr("menu.customD") : c === "wgu" ? tr("gov.wu.d") : c === "wgc" ? tr("gov.wc.d") : tr(`region.${c}.d` as Key));
-    return CHOICES.map((c) => ({ id: c, name: name(c), desc: desc(c) }));
+    // Weekly Elections, which opens its own page, comes before the maps: its desc is the phase it is in, and it
+    // has who is standing and when to ask again
+    const card = weeklyCard();
+    return [{ id: "weekly", name: card.title, desc: card.phase, faces: card.faces, tick: card.tick }, ...CHOICES.map((c) => ({ id: c, name: name(c), desc: desc(c) }))];
   }
   /** a choice's map in a w × h frame: the places voting, and the land around them, ready to draw */
   const pictures = new Map<string, unknown>();
-  function picture(choice: string, w: number, h: number) {
-    const key = `${choice}:${w}x${h}`;
+  function picture(choice: string, w: number, h: number, paint?: (id: string) => string | undefined): unknown {
+    const key = `${choice}:${w}x${h}${paint ? ":painted" : ""}`;
     if (pictures.has(key)) return pictures.get(key);
+    // (the weekly card's map is the US, each state in its own colour: `colors`, one for every ring of `places`)
+    if (choice === "weekly") {
+      const us = picture("usa", w, h, weeklyFill);
+      pictures.set(key, us);
+      return us;
+    }
     const region = choice.startsWith("iso:") ? null : (choice === "wgu" || choice === "wgc" ? "world" : choice === "custom" ? null : choice) as Region | null;
     const iso = choice.startsWith("iso:") ? choice.slice(4) : "";
     const ids = new Set<string>(iso ? d.allLand().filter((id) => isoOf(id) === iso) : region ? regionPlaces(region) : []);
     if (region && hasUS(region)) for (const id of d.states()) ids.add(id);
-    const mine: number[][] = [], rest: number[][] = [];
-    for (const id of d.allLand()) for (const r of d.placeLand(id) ?? []) (ids.has(id) ? mine : rest).push(r);
+    const mine: number[][] = [], rest: number[][] = [], whose: string[] = [];
+    for (const id of d.allLand()) for (const r of d.placeLand(id) ?? []) {
+      if (ids.has(id)) mine.push(r), whose.push(id);
+      else rest.push(r);
+    }
     // frame the places (the far side of the date line stays off), or the whole world
     let x0 = -180, x1 = 180, y0 = -58, y1 = 84;
     if (iso || (region && region !== "world")) {
@@ -214,8 +228,13 @@ export function makeScreen(d: Deps) {
         if (!out.length || Math.abs(x - out[out.length - 2]) + Math.abs(y - out[out.length - 1]) > 0.7) out.push(x, y);
       }
       return seen && out.length >= 6 ? out : null;
-    }).filter(Boolean);
-    const made = { places: fit(mine), rest: fit(rest) };
+    });
+    const places = fit(mine);
+    const made = {
+      places: places.filter(Boolean),
+      rest: fit(rest).filter(Boolean),
+      ...(paint ? { colors: whose.filter((_, i) => places[i]).map((id) => paint(id) ?? "#888888") } : {}),
+    };
     pictures.set(key, made);
     return made;
   }

@@ -50,6 +50,7 @@ static struct App {
   bool pending = false, painting = false;
   // what the engine last said
   json ballot, results, pageNow;
+  json card, cardMap; // Weekly Elections' card (EA.weeklyCard), and the map behind its faces
   std::vector<Row> rows, filled;
   std::vector<Row> tiles;
   std::string placeName;
@@ -310,20 +311,65 @@ static std::vector<Spec> page_specs(int w) {
   }
   return out;
 }
+// ── Weekly Elections' card: the first thing in each layout's controls, as it is first on the website's menu ──
+// (these screens have no start screen of maps to put it on)
+static std::string card_words(bool names) {
+  std::string words = str(app.card, "title");
+  if (!str(app.card, "phase").empty()) words += (names ? ", " : "\n") + str(app.card, "phase");
+  if (names)
+    for (auto &n : list(app.card, "names")) words += ", " + n.get<std::string>();
+  return words;
+}
+static HBITMAP card_bitmap(int w, int h) {
+  const std::string size = std::to_string(w) + "x" + std::to_string(h);
+  if (!app.cardMap.is_object() || str(app.cardMap, "size") != size) {
+    app.cardMap = app.ea.get("startPicture", { "weekly", std::to_string(w), std::to_string(h) });
+    if (app.cardMap.is_object()) app.cardMap["size"] = size;
+  }
+  return card_picture(app.cardMap, list(app.card, "faces"), w, h, folder());
+}
+static void weekly_picture(Column &col, int x, int y, int w, int h) {
+  Spec s;
+  s.kind = Spec::PICTURE, s.x = x, s.y = y, s.w = w, s.h = h, s.text = wide(card_words(true));
+  s.picture = card_bitmap(w, h);
+  s.press = [] { open_page("weekly"); };
+  if (s.picture) col.to.push_back(s);
+}
+static void weekly_button(Column &col, int x, int y, int w, int h) {
+  Spec s;
+  s.kind = Spec::BUTTON, s.x = x, s.y = y, s.w = w, s.h = h, s.text = wide(card_words(false));
+  s.press = [] { open_page("weekly"); };
+  col.to.push_back(s);
+}
+// the picture with the name and phase under it
+static void weekly_card(Column &col) {
+  if (!app.card.is_object()) return;
+  const int h = col.w * 29 / 52;
+  weekly_picture(col, col.x, col.y, col.w, h);
+  weekly_button(col, col.x, col.y + h + px(4), col.w, px(42));
+  col.y += h + px(4) + px(42) + px(10);
+}
 static std::vector<Spec> settings_specs(int w) {
   std::vector<Spec> out;
   Column col{ out, px(4), px(4), w - px(10) };
+  weekly_card(col);
   for (auto &s : app.ballot) section(col, s);
   return out;
 }
 // Classic: the sections side by side, wrapped to the width
 static std::vector<Spec> across_specs(int w) {
   std::vector<Spec> out;
-  int each = px(190), gap = px(16), in_row = std::max(1, (w - px(8)) / (each + gap));
-  each = (w - px(8)) / in_row - gap;
+  int gap = px(16), left = px(4);
+  if (app.card.is_object()) { // the card stands at the left, beside every row
+    Column col{ out, left, px(4), px(190) };
+    weekly_card(col);
+    left += px(190) + gap;
+  }
+  int each = px(190), in_row = std::max(1, (w - left - px(4)) / (each + gap));
+  each = (w - left - px(4)) / in_row - gap;
   int y = px(4), lowest = y, i = 0;
   for (auto &s : app.ballot) {
-    Column col{ out, px(4) + (i % in_row) * (each + gap), y, each };
+    Column col{ out, left + (i % in_row) * (each + gap), y, each };
     section(col, s);
     lowest = std::max(lowest, col.y);
     if (++i % in_row == 0) y = lowest;
@@ -336,6 +382,12 @@ static std::vector<Spec> ribbon_specs() {
   if (!app.ballot.is_array() || app.ballot.empty()) return out;
   json s = app.ballot[std::max(0, std::min(app.tab, (int)app.ballot.size() - 1))];
   int x = px(8);
+  if (app.card.is_object()) { // the card, on every tab: its picture and, beside it, its name and phase
+    Column col{ out, x, px(4), px(200) };
+    weekly_picture(col, x, px(4), px(104), px(58));
+    weekly_button(col, x + px(108), px(4), px(112), px(58));
+    x += px(236);
+  }
   for (auto &c : list(s, "controls")) {
     if (str(c, "kind") == "note") continue;
     Column col{ out, x, px(6), px(200) };
@@ -440,6 +492,15 @@ static RibSpec fluent_spec() {
   spec.share = rib_button(RibItem::SMALL, tr("mac.copyCode"), 0xE72D, [] { command(ID_COPY); });
   spec.open = rib_button(RibItem::SMALL, tr("mac.pasteCode"), 0xE77F, [] { command(ID_PASTE); });
   if (spec.tab == 0) {
+    if (app.card.is_object()) { // Weekly Elections first: its picture and button, the phase named under them
+      RibGroup weekly;
+      weekly.caption = wide(str(app.card, "phase"));
+      RibItem photo = rib_button(RibItem::PHOTO, card_words(true), 0, [] { open_page("weekly"); });
+      photo.picture_w = px(118), photo.picture_h = px(66), photo.picture = card_bitmap(photo.picture_w, photo.picture_h);
+      if (photo.picture) weekly.items.push_back(photo);
+      weekly.items.push_back(rib_button(RibItem::BIG, str(app.card, "title"), 0xE73A, [] { open_page("weekly"); }));
+      spec.groups.push_back(weekly);
+    }
     RibGroup scenario;
     scenario.caption = wtr("rd.scenario");
     scenario.items = { rib_button(RibItem::BIG, tr("mac.resimulate"), 0xE72C, [] { command(ID_AGAIN); }),
@@ -708,9 +769,17 @@ static void arrange() {
   } else {
     app.settings.place(0, 0, 0, 0);
     app.settings.show({});
-    int rw = px(330);
+    int rw = px(330), under = 0;
+    if (app.layout == LAY_COMMAND && app.card.is_object()) { // no column of controls here: the card tops the results
+      under = std::min(rw * 29 / 52 + px(62), (bottom - top) / 2);
+      std::vector<Spec> specs;
+      Column col{ specs, px(4), px(4), rw - px(10) - GetSystemMetrics(SM_CXVSCROLL) };
+      weekly_card(col);
+      app.settings.place(right - rw, top, rw, under);
+      app.settings.show(specs);
+    }
     middle(left, top, right - left - rw - m, bottom - top);
-    results_at(right - rw, top, rw, bottom - top);
+    results_at(right - rw, top + under, rw, bottom - top - under);
   }
 }
 
@@ -769,6 +838,18 @@ static void play_intro(int kind, bool asked) {
   }))
     app.ea.call("introSeen"); // shown: quitting halfway must not bring it back
 }
+// the card, without the time to ask again; true if it changed. It asks the server itself: look again until it has
+// its answer, then now and then
+static bool look_at_weekly() {
+  json now = app.ea.get("weeklyCard");
+  if (!now.is_object()) return false;
+  const int again = (int)num(now, "tick");
+  now.erase("tick");
+  if (again) SetTimer(app.window, 3, again, nullptr);
+  if (now == app.card) return false;
+  app.card = now;
+  return true;
+}
 static void refresh() {
   app.pending = false;
   if (read_prefs()) name_things();
@@ -786,6 +867,7 @@ static void refresh() {
   if (tick) SetTimer(app.window, 1, tick, nullptr);
   else KillTimer(app.window, 1);
   app.ballot = app.ea.get("ballot");
+  look_at_weekly();
   load_results();
   SendMessageW(app.bar, TB_ENABLEBUTTON, ID_UNDO, yes(app.ea.get("state"), "canUndo"));
   if (app.layout == LAY_COMMAND) {
@@ -947,6 +1029,11 @@ static LRESULT CALLBACK proc(HWND window, UINT message, WPARAM w, LPARAM l) {
         KillTimer(window, 77);
         update::offer(window, app.ea, folder(), app.release);
       }
+      return 0;
+    }
+    if (w == 3) {
+      KillTimer(window, 3);
+      if (look_at_weekly()) later();
       return 0;
     }
     app.ea.call("pageAct", { json{ { "type", "ui.tick" } }.dump() });

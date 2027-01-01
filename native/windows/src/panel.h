@@ -16,7 +16,7 @@ struct Spec {
   int chosen = -1;            // COMBO
   int steps = 0, at = 0;      // SLIDER
   COLORREF colour = 0;        // SWATCH
-  HBITMAP picture = nullptr;  // PICTURE (picture.h keeps it); `text` is what a screen reader says
+  HBITMAP picture = nullptr;  // PICTURE (picture.h keeps it); `text` is what a screen reader says; `press`, if set, a click
   std::function<void()> press;                      // BUTTON
   std::function<void(bool)> toggle;                 // CHECK
   std::function<void(int)> pick;                    // COMBO, SLIDER
