@@ -1456,3 +1456,15 @@ select.ea-open { outline: 2px solid var(--focus); outline-offset: 1px; }
 .weekly .wk-form textarea, .weekly .wk-form select { min-height: 40px; max-width: 100%; font: inherit; }
 .weekly .wk-form textarea { padding: 8px 10px; border: 1px solid var(--ink-2); background: transparent; color: inherit; resize: vertical; }
 .wk-preview { border-radius: 50%; object-fit: cover; }
+
+/* the main menu's strip for it, over every theme's menu */
+.mm-page { --wk-strip: 73px; display: flex; flex-direction: column; min-height: 100dvh; }
+.mm-page > .main-menu { flex: 1 0 auto; }
+.wk-strip { box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 12px 32px; min-height: 73px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 7%, var(--bg)); color: var(--ink); font-family: var(--font); }
+.wk-strip p { display: grid; gap: 2px; min-width: 0; margin: 0; }
+.wk-strip strong { font-family: var(--font-head); font-size: 22px; line-height: 1.15; }
+.wk-strip p span { min-height: 1.3em; line-height: 1.3; color: var(--ink-2); }
+.wk-strip .btn.primary { flex: none; white-space: nowrap; min-height: 44px; padding-inline: 22px; font-size: 17px; }
+/* the desktop window's buttons are at the top: the strip goes to the bottom there */
+.ea-desk .wk-strip { order: 1; position: sticky; bottom: 0; z-index: 5; border-top: 1px solid var(--line); border-bottom: 0; }
+@media (max-width: 560px) { .wk-strip { justify-content: space-between; gap: 12px; padding: 10px 14px; } .wk-strip strong { font-size: 18px; } .wk-strip p span { font-size: 13px; } .wk-strip .btn.primary { padding-inline: 14px; font-size: 15px; } }

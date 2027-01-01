@@ -3,6 +3,12 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2026-12-31 — Claude: Weekly Elections leads the main menu
+
+- A strip over every theme's menu (`ui/weekly/Strip.tsx`) says what is on and opens it; the small links went.
+  Full-height menus subtract `--wk-strip`. On the desktop app the strip is at the bottom (window buttons are on top).
+  Site only for now: the apps get it with their next release.
+
 ## 2026-12-31 — Claude: 420 is released
 
 - Published with eight files (both APKs) and its notes; `main` is at the `420` tag and the site runs it.

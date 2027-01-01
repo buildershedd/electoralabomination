@@ -84,7 +84,7 @@
 :root[data-theme="altnet"] .ea-chrome button { width: 40px; }
 :root[data-theme="altnet"] .ea-chrome button:hover { background: rgba(255, 255, 255, 0.2); }
 :root[data-theme="altnet"] .ea-chrome .ea-close:hover { background: #fff; color: #0b1433; }
-:root[data-theme="altnet"].ea-desk .mm-air-stage { min-height: clamp(300px, calc(100dvh - 380px - var(--ea-chrome-h)), 760px); }
+:root[data-theme="altnet"].ea-desk .mm-air-stage { min-height: clamp(300px, calc(calc(100dvh - var(--wk-strip, 0px)) - 380px - var(--ea-chrome-h)), 760px); }
 
 /* from themes-editor.css */
 :root[data-theme="altnet"] .bd-panel { border: 1px solid #2a3a68; border-radius: 14px; background: linear-gradient(180deg, #13225a, #0b1433 30%); box-shadow: 0 0 40px rgba(70, 140, 255, 0.3); }
@@ -136,7 +136,7 @@
 :root[data-theme="altnet"] .mm-air-bar .mm-lead { margin: 5px 0 0; font-size: 14.5px; }
 :root[data-theme="altnet"] .mm-air-titles { flex: 1 1 380px; min-width: 0; }
 @media (min-width: 761px) { :root[data-theme="altnet"] .mm-air-titles { min-width: min-content; } :root[data-theme="altnet"] .mm-air-bar select { max-width: 250px; } }
-:root[data-theme="altnet"] .mm-air-stage { position: relative; display: grid; justify-items: center; align-content: end; min-height: clamp(300px, calc(100dvh - 380px), 760px); isolation: isolate; }
+:root[data-theme="altnet"] .mm-air-stage { position: relative; display: grid; justify-items: center; align-content: end; min-height: clamp(300px, calc(calc(100dvh - var(--wk-strip, 0px)) - 380px), 760px); isolation: isolate; }
 :root[data-theme="altnet"] .mm-air-arch { position: absolute; inset: auto 0 0; z-index: -1; width: 100%; height: 100%; }
 :root[data-theme="altnet"] .mm-air-arch .halo { animation: an-mm-halo 5s ease-in-out infinite alternate; }
 @keyframes an-mm-halo { from { opacity: 0.45; } to { opacity: 0.8; } }

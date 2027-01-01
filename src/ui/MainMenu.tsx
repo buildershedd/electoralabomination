@@ -27,7 +27,7 @@ import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { openDaily } from "../state/daily.ts";
-import { openWeekly } from "../state/weekly.ts";
+import { WeeklyStrip } from "./weekly/Strip.tsx";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu, AirMenu } from "./menus.tsx";
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
@@ -232,7 +232,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     <>
       <button type="button" className="btn mm-import mm-file" onClick={importFile}>{t("menu.import")}</button>
       <button type="button" className="btn mm-import" onClick={openDaily}>{t("daily.title")}</button>
-      <button type="button" className="btn mm-import" onClick={openWeekly}>{t("wk.title")}</button>
       {online() && (
         <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>
       )}
@@ -274,8 +273,11 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     );
 
   const shell = (body: ReactNode, extra = "") => (
-    <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
-      {body}
+    <div className="mm-page">
+      <WeeklyStrip />
+      <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
+        {body}
+      </div>
     </div>
   );
   const choose = (c: Item) => () => setSel(c);
@@ -454,7 +456,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             </ul>
             <button type="button" className="mm-s16-open" onClick={importFile}>{ICON.folder}{t("menu.import")}</button>
             <button type="button" className="mm-s16-open" onClick={openDaily}>{ICON.page}{t("daily.title")}</button>
-            <button type="button" className="mm-s16-open" onClick={openWeekly}>{ICON.page}{t("wk.title")}</button>
             <div className="mm-s16-prefs">{prefs}</div>
           </aside>
           <main className="mm-s16-main">
@@ -537,7 +538,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             </button>
             <div className="mm-365-foot">
               <button type="button" onClick={openDaily}>{t("daily.title")}</button>
-              <button type="button" onClick={openWeekly}>{t("wk.title")}</button>
               {online() && <a href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
               <a href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
               <button type="button" className={pane === "options" ? "on" : ""} onClick={() => setPane("options")}>{t("ms.options")}</button>
@@ -656,7 +656,6 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <span className="mm-kde-sep" />
             <button type="button" onClick={importFile}>{ICON.open}<span>{t("menu.import")}</span></button>
             <button type="button" onClick={openDaily}>{ICON.open}<span>{t("daily.title")}</span></button>
-            <button type="button" onClick={openWeekly}>{ICON.open}<span>{t("wk.title")}</span></button>
             <div className="mm-kde-links">
               {online() && <a className="mm-link" href={RELEASES} target="_blank" rel="noopener noreferrer">{t("dl.releases")}</a>}
               <a className="mm-link" href={DISCORD} target="_blank" rel="noopener noreferrer">{t("menu.discord")}</a>
