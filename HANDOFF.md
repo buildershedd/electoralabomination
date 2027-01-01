@@ -3,6 +3,13 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
+## 2027-01-01 — Claude: a new intro film
+
+- The intro is a new film: 90 seconds, 4:5, its words in the picture in English for every language. The owner chose all of
+  that. `INTRO_VERSION` is 4.2, so people who saw the old one see this once. Source and how it was made: `tools/intro/`.
+- The old-name film that played before it is gone, with its code. Every player now expects 1024 × 1280.
+- **On the work branch only.** The owner decides about merging on Sunday, January 3. Don't merge it before then.
+
 ## 2027-01-01 — Claude: districts drawn by hand on a real election
 
 - Starting from a real House election (2026, say) and drawing a state's districts by hand changed nothing: the real

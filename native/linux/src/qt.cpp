@@ -503,8 +503,8 @@ protected:
     cairo_surface_t *pic = intro_picture(film);
     if (!pic) return;
     cairo_surface_flush(pic);
-    const QImage image(cairo_image_surface_get_data(pic), 1920, 1080, cairo_image_surface_get_stride(pic), QImage::Format_RGB32);
-    const QSize fit = QSize(1920, 1080).scaled(size(), Qt::KeepAspectRatio);
+    const QImage image(cairo_image_surface_get_data(pic), INTRO_W, INTRO_H, cairo_image_surface_get_stride(pic), QImage::Format_RGB32);
+    const QSize fit = QSize(INTRO_W, INTRO_H).scaled(size(), Qt::KeepAspectRatio);
     p.setRenderHint(QPainter::SmoothPixmapTransform);
     p.drawImage(QRect(QPoint((width() - fit.width()) / 2, (height() - fit.height()) / 2), fit), image);
   }

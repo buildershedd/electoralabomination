@@ -5,6 +5,10 @@
 #include <cairo.h>
 #include <glib.h>
 
+/* the film's picture (public/intro/trailer.webm) */
+#define INTRO_W 1024
+#define INTRO_H 1280
+
 G_BEGIN_DECLS
 typedef struct Intro Intro;
 

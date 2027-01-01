@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.Canvas as Drawing
@@ -127,7 +126,7 @@ fun Intro(info: JSONObject, updated: Boolean, stopped: Boolean, done: (Boolean) 
     }
     // the film itself is never mirrored; only its words' side and the buttons follow the language
     Box(Modifier.fillMaxSize().background(Color(0xFF0D001F)).clickable(interactionSource = null, indication = null) {}) {
-        Box(Modifier.align(Alignment.Center).fillMaxWidth().aspectRatio(16f / 9f)) {
+        Box(Modifier.align(Alignment.Center).aspectRatio(4f / 5f)) {
             AndroidView({ c ->
                 TextureView(c).apply {
                     isOpaque = false
@@ -163,7 +162,7 @@ fun Intro(info: JSONObject, updated: Boolean, stopped: Boolean, done: (Boolean) 
 
 private fun outExpo(k: Double) = if (k >= 1) 1.0 else 1 - 2.0.pow(-10 * k)
 
-/** One line on the app's own headline plate, in the film's 1920 × 1080. */
+/** One line on the app's own headline plate, in 1920 × 1080 (this film has none: INTRO_LINES). */
 private fun plate(canvas: Canvas, face: Typeface, l: Line, t: Double, rtl: Boolean) {
     val into = outExpo(((t - l.from) / 0.55).coerceIn(0.0, 1.0))
     val out = ((t - l.to) / 0.35).coerceIn(0.0, 1.0).pow(3)

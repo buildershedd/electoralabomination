@@ -14,7 +14,7 @@ using json = nlohmann::json;
 namespace intro {
 namespace {
 
-constexpr int W = 1920, H = 1080;
+constexpr int W = 1024, H = 1280;
 enum { ID_PLAY = 101, ID_SOUND, ID_SKIP };
 #define WM_FRAME (WM_APP + 20)
 #define WM_OVER (WM_APP + 21) // lParam: it failed

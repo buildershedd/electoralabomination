@@ -8,8 +8,8 @@
 #include <pango/pangocairo.h>
 #include <string.h>
 
-#define W 1920
-#define H 1080
+#define W INTRO_W
+#define H INTRO_H
 typedef struct { double from, to; char *text; } Line;
 typedef struct { GstElement *bin, *sink; } Film;
 struct Intro {

@@ -30,7 +30,7 @@ struct IntroView: View {
                 IntroLayer(player: player.av)
                 IntroCaptions(info: info, time: player.time, on: !player.renaming && !player.held)
             }
-            .aspectRatio(16 / 9, contentMode: .fit)
+            .aspectRatio(4 / 5, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .environment(\.layoutDirection, .leftToRight)
             HStack(spacing: 8) {
@@ -157,7 +157,7 @@ private struct IntroLayer: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) {}
 }
 
-/// The words, on the app's own headline plate, drawn in the film's 1920 × 1080.
+/// The words, on the app's own headline plate, drawn in 1920 × 1080 (this film has none: INTRO_LINES).
 private struct IntroCaptions: View {
     let info: IntroInfo
     let time: Double

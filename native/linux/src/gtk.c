@@ -1882,8 +1882,8 @@ static void draw_intro(GtkDrawingArea *area, cairo_t *cr, int w, int h, gpointer
   cairo_paint(cr);
   cairo_surface_t *pic = app->intro ? intro_picture(app->intro) : NULL;
   if (!pic) return;
-  double k = MIN(w / 1920.0, h / 1080.0);
-  cairo_translate(cr, (w - 1920 * k) / 2, (h - 1080 * k) / 2);
+  double k = MIN(w / (double)INTRO_W, h / (double)INTRO_H);
+  cairo_translate(cr, (w - INTRO_W * k) / 2, (h - INTRO_H * k) / 2);
   cairo_scale(cr, k, k);
   cairo_set_source_surface(cr, pic, 0, 0);
   cairo_pattern_set_filter(cairo_get_source(cr), CAIRO_FILTER_BILINEAR);

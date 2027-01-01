@@ -1,30 +1,30 @@
 # The intro film
 
-`public/intro/trailer` (30 s) plays the first time elabs opens. After an update from Electoral Abomination,
-`public/intro/rename` (4.4 s) plays before it, and the trailer then starts at 2.2 s, on the same picture.
-`src/state/intro.ts` decides when, `src/ui/Intro.tsx` plays them and lays the words over them in the app's language.
+`public/intro/trailer` (90 s, 4:5) plays the first time elabs opens, and once more to someone who has only seen an
+earlier film (`src/state/intro.ts`). `src/ui/Intro.tsx` plays it on the web and in the Electron apps; the native apps each
+have a player. Its words are in the picture, in English for every language (the owner's choice), so `INTRO_LINES` is empty.
+On wide windows it stands in the middle with the film's dark purple at the sides.
 
-- `stage.html`, `stage.js`: the edit. `draw(t)` and `rename(t)` make the picture at `t` seconds, always the same one.
-- `render.cjs`: every picture to a JPEG (`plain` for the app's copy, without the words).
-- `score.py`: the music, a television news theme, and the wipes' swishes, from notes (FluidSynth, FluidR3 soundfont, MIT
-  licence). Two beats to the second; the cuts fall on them.
-- `encode.sh`: pictures and sound to WebM and MP4.
-- `glyphs.js`: the logo's letters, from Gelasio Bold Italic (SIL OFL).
+The story: the 2026 midterms as they happened, then rebuilt one "what if" at a time. **Every number on screen is elabs' own.**
 
-The footage is the app itself, stepped 16 ms at a time in a browser and photographed at each step. It is too big to keep
-here (about 1 GB). A new cut needs a folder of `0000.jpg`, `0001.jpg`… for each of these:
-
-| Folder | What it shows |
+| File | What it does |
 | --- | --- |
-| `us` | US map, 1600×1000 at 1.5: zoom to South Carolina, its counties, its precincts |
-| `rules` | UK, the voting system menu: first past the post, proportional, single transferable vote |
-| `c-uk` `c-de` `c-jp` `c-kr` `c-ca` `c-fr` `c-au` | each country's result, the map drifting |
-| `talks` | Germany on a phone (412×880 at 2.5): an offer refused, the programme moved, the government formed |
-| `wall` | 40 US results, one picture each |
-| `sim` | Simulate pressed, and the map of the average |
-| `themes` | one picture a theme, by its id |
-| `n1` `n2` `n3` `n4` | election night, 1920×1080, 30 a second: projected winners, a lead change, the West Coast, the winner |
+| `engine.cjs` | the native apps' engine in Node (run `native/linux/build-resources.sh` first) |
+| `plans.ts` | every state's districts drawn again, for "What if the lines moved?" |
+| `numbers.cjs` | runs each what if and saves its results and maps to `data/` (`base`, `turnout`, `systems`, `k1`, `uk`, `six`, `pri`, `lines`, `night`, `land uk de …`) |
+| `pack.mjs` | the maps as triangles, and everything else as `meta.json`, in `out/` |
+| `kit.js` | three.js, letters, numbers, maps, seats, and motion blur (several moments averaged into each picture) |
+| `scenes.js` | the scenes, in any look (`SKIN`) |
+| `compose.js`, `film.js` | the running order, and this film: the House's 435 seats are every scene in turn |
+| `render.cjs` | `node render.cjs film frames from 0 90 [fps=120] [w=4]`, or `at 1,2.5,40` for stills |
+| `music.py`, `mix.py` | the music cut to its bars (160 a minute, so 1.5 s a bar), and the effects on their moments |
+| `cutouts.py` | the candidates' pictures, cut out |
 
-The owner's rules: it looks and sounds like a news broadcast. Hard-edged panels, wipes and titles that rise from a line; no
-glows, sparks, streaks of light or shimmering sounds. No beating or pulsing, in picture or sound, so no drum beat either.
-Nothing flashes more than three times in a second (WCAG 2.3.1).
+`draw(t)` always makes the same picture for the same moment, so any second can be rendered alone. What isn't kept here:
+the fonts folder (Oswald from `public/fonts`, the rest from Fontsource), `a/` (cut-outs, ballots, the logo), `a4/`
+(the voting page, photographed) and `shots/` (the app in its themes, and a daily challenge).
+
+- Music: "Tech Rave" by Spring Spring (CC0, OpenGameArt). Effects: Wyzowl's SFX Kit (CC0).
+- The app's copies are 1024 × 1280, H.264 with AAC and VP9 with Opus, each under 25 MB. `test-ea/intro.test.ts` checks that
+  the players expect that size. The poster is the picture at `INTRO_STILL`.
+- Nothing flashes more than three times in a second (WCAG 2.3.1).
