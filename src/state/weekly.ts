@@ -53,23 +53,6 @@ export interface Campaign {
   pic: string;
 }
 export const announce = (c: Campaign) => call<{ ok: boolean; id?: string; error?: RegisterError }>("register", { device: deviceId(), ...c });
-const VOTED = "ea-weekly-voted";
-const election = (s: PublicState) => `${s.week}|${s.phase}`;
-/** whether this browser has voted in what is on now, as it remembers it (the server has the say) */
-export function votedIn(s: PublicState): boolean {
-  try {
-    return localStorage.getItem(VOTED) === election(s);
-  } catch {
-    return false;
-  }
-}
-export function rememberVote(s: PublicState) {
-  try {
-    localStorage.setItem(VOTED, election(s));
-  } catch {
-    /* storage unavailable */
-  }
-}
 export const reportCandidate = (id: string) => call<{ ok: boolean }>("report", { device: deviceId(), id });
 export const adminCall = (password: string, action: "list" | "remove" | "restore", id?: string) => call<{ candidates: { id: string; name: string; party: string; removed: boolean; reports: number }[] }>("admin", { password, action, id });
 

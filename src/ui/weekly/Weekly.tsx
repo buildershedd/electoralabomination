@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { DISTRICTS, initials, STATE_IDS } from "../../engine/weekly.ts";
 import { BUILTIN_PARTIES, ENTITIES } from "../../data/base.ts";
-import { adminCall, castVote, closeWeekly, getMe, getState, rememberVote, reportCandidate, useWeeklyOpen, weeklyUrl, type PublicState, type VoteError, type Where } from "../../state/weekly.ts";
+import { adminCall, castVote, closeWeekly, getMe, getState, reportCandidate, useWeeklyOpen, weeklyUrl, type PublicState, type VoteError, type Where } from "../../state/weekly.ts";
 import { lang, localParty, placeName, t, type Key } from "../../i18n/core.ts";
 import { useInertBehind } from "../inertBehind.ts";
 import { Count } from "./Count.tsx";
@@ -74,7 +74,7 @@ function Weekly() {
           <>
             {(state.phase === "generalNight" || state.phase === "announce" || state.phase === "primaries" || state.phase === "primaryNight") && <Count />}
             {state.phase === "announce" && me && <Announce registered={me.registered} done={load} />}
-            <Ballot state={state} me={me} voted={() => (rememberVote(state), setMe((m) => (m ? { ...m, voted: true } : m)))} />
+            <Ballot state={state} me={me} voted={() => setMe((m) => (m ? { ...m, voted: true } : m))} />
             {(state.phase === "general" || state.phase === "primaries") && <Polls state={state} />}
           </>
         )}

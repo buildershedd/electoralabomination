@@ -148,6 +148,7 @@
 .mm-cl-opts label:hover { background: #eef4ff; }
 .mm-cl-opts .on i { background: var(--focus); border-color: var(--focus); color: #fff; box-shadow: 0 0 0 4px rgba(214, 51, 108, 0.2); }
 .mm-cl-opts .on span { text-decoration: underline wavy #d6336c 2px; text-underline-offset: 5px; }
+.main-menu .mm-cl-opts .on .mm-phase { margin-top: 9px; }
 .mm-cl-opts input:focus-visible + i { outline: 3px solid #1c7ed6; outline-offset: 2px; }
 .mm-cl-note { display: grid; gap: 10px; margin: 16px -8px 0; padding: 14px 16px 16px; background: #fff3a0; box-shadow: 2px 5px 9px -4px rgba(0, 0, 0, 0.35); transform: rotate(0.8deg); }
 .mm-cl-note p { margin: 0; font-size: 18px; line-height: 1.25; }
@@ -265,9 +266,9 @@
 .main-menu .mm-show-bar > .mm-swap { margin-inline-end: 6px; }
 .main-menu .mm-show-bar > .mm-swap button { font: inherit; text-transform: uppercase; }
 /* a list longer than its window scrolls in it */
-.main-menu.mm-l-aqua .mm-icons { max-height: max(300px, calc(calc(100dvh - var(--wk-strip, 0px)) - 230px)); overflow-y: auto; overscroll-behavior: contain; }
+.main-menu.mm-l-aqua .mm-icons { max-height: max(300px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; }
 @media (min-width: 760.02px) {
-  .main-menu.mm-l-glass .mm-window { height: max(560px, calc(calc(100dvh - var(--wk-strip, 0px)) - 96px)); min-height: 0; flex: none; grid-template-rows: minmax(0, 1fr); }
+  .main-menu.mm-l-glass .mm-window { height: max(560px, calc(100dvh - 96px)); min-height: 0; flex: none; grid-template-rows: minmax(0, 1fr); }
   .main-menu.mm-l-glass .mm-side { min-height: 0; }
   .main-menu.mm-l-glass .mm-nav { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .main-menu.mm-l-glass .mm-toolbar { align-items: center; gap: 12px; }

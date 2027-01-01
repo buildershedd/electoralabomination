@@ -197,7 +197,7 @@
 .mm-show-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 0 6px; }
 .mm-show-bar h1 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.1; }
 .mm-show-titles { flex: 1 1 240px; min-width: 0; }
-.mm-show-stage { position: relative; display: grid; justify-items: center; align-content: end; min-height: clamp(300px, calc(calc(100dvh - var(--wk-strip, 0px)) - 330px), 780px); isolation: isolate; }
+.mm-show-stage { position: relative; display: grid; justify-items: center; align-content: end; min-height: clamp(300px, calc(100dvh - 330px), 780px); isolation: isolate; }
 .mm-show-arch { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
 .mm-show-map { width: min(41%, 60vh, 700px); animation: mm-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .mm-show-map .mm-pic { width: 100%; }
@@ -205,12 +205,12 @@
 .mm-show-cap h2 { margin: 0; font-size: clamp(26px, 3vw, 44px); line-height: 1.05; }
 .mm-show-cap p { margin: 0; color: var(--ink-2); font-size: 15px; }
 .main-menu.mm-l-show .mm-show-cap .btn.mm-go { min-width: 190px; min-height: 48px; margin: 8px 0 0; font-size: 17px; }
-.mm-show-wall { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 9px; margin: 20px 0 14px; padding-top: 6px; }
+.mm-show-wall { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 9px; margin: 20px 0 14px; padding-top: 6px; }
 /* each map a slab of the board: lit from the top, a strip of its own colour along the foot (blue at one end of the
    row to red at the other), rising and catching the light when pointed at */
 .mm-show-tile { --tint: #9a2ad4; position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; overflow: hidden; padding: 10px 8px 16px; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 12px; background: linear-gradient(170deg, color-mix(in srgb, var(--tint) 42%, #2a0e58), #1b0840 58%, #12042e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 22px -14px rgba(0, 0, 0, 0.9); color: #fff; text-align: center; cursor: pointer; transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s, border-color 0.22s; }
 .mm-show-tile:nth-child(1) { --tint: #2f46ff; } .mm-show-tile:nth-child(2) { --tint: #3f41fb; } .mm-show-tile:nth-child(3) { --tint: #543cf2; } .mm-show-tile:nth-child(4) { --tint: #7233e4; } .mm-show-tile:nth-child(5) { --tint: #9a2ad4; }
-.mm-show-tile:nth-child(6) { --tint: #b124ae; } .mm-show-tile:nth-child(7) { --tint: #c41e86; } .mm-show-tile:nth-child(8) { --tint: #d31860; } .mm-show-tile:nth-child(9) { --tint: #dc0f38; } .mm-show-tile:nth-child(10) { --tint: #e10600; }
+.mm-show-tile:nth-child(6) { --tint: #b124ae; } .mm-show-tile:nth-child(7) { --tint: #c41e86; } .mm-show-tile:nth-child(8) { --tint: #d31860; } .mm-show-tile:nth-child(9) { --tint: #d9133e; } .mm-show-tile:nth-child(10) { --tint: #de0a20; } .mm-show-tile:nth-child(11) { --tint: #e10600; }
 .mm-show-tile::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: linear-gradient(90deg, var(--tint), color-mix(in srgb, var(--tint) 45%, #fff), var(--tint)); }
 .mm-show-tile::before { content: ""; position: absolute; inset: 0 auto 0 -70%; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.3), transparent); transform: skewX(-12deg); pointer-events: none; }
 .mm-show-tile .mm-pic { width: 100%; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)); transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -232,7 +232,8 @@
 @media (prefers-reduced-motion: reduce) { .mm-show-tile, .mm-show-tile .mm-pic, .main-menu.mm-l-show .mm-show-cap .btn.mm-go { transition: none; } .main-menu.mm-l-show .mm-show-cap .btn.mm-go::after { animation: none; display: none; } }
 .mm-show-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: auto 0 0; padding: 10px 0 18px; }
 @keyframes mm-rise { from { opacity: 0; transform: translateY(18px); } }
-@media (max-width: 1240px) { .mm-show-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1440px) { .mm-show-name { font-size: 12.5px; letter-spacing: 0.02em; } }
+@media (max-width: 1240px) { .mm-show-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mm-show-name { font-size: 14px; letter-spacing: 0.04em; } }
 @media (max-width: 760px) {
   .mm-show-stage { min-height: 0; padding-top: 9%; }
   .mm-show-arch { height: auto; inset: 0 0 auto; }

@@ -19,6 +19,8 @@ export interface MenuParts<C extends string> {
   choose: (c: C) => () => void;
   go: (c: C) => void;
   nameOf: (c: C) => string;
+  /** the name as a card has it (Weekly Elections with its phase under it) */
+  label: (c: C) => ReactNode;
   descOf: (c: C) => string;
   regionOf: (c: C) => Region;
   /** how many places a template election has, where it isn't a whole region */
@@ -53,7 +55,7 @@ const onEnter = (f: () => void) => (e: KeyboardEvent) => {
 };
 
 /** Election Night: the logo as large as the screen, with the chosen map where its word is and the others under it. */
-export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
+export function ShowMenu<C extends string>({ choices, sel, choose, go, label, descOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
   const lit = leanFill(ARCH.blue, ARCH.red);
   return (
     <div className="mm-show">
@@ -74,7 +76,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
         </svg>
         <div className="mm-show-map" key={sel}>{pic(sel, { w: 760, h: 360, sea: "transparent", land: "transparent", fills: lit, lines: "#170033" })}</div>
         <div className="mm-show-cap">
-          <h2>{nameOf(sel)}</h2>
+          <h2>{label(sel)}</h2>
           <p>{descOf(sel)}</p>
           <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
         </div>
@@ -83,7 +85,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
         {choices.map((c) => (
           <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-show-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
             {pic(c, { w: 168, h: 92, ink: sel === c ? "#170033" : "#b48af0", sea: "transparent", land: sel === c ? "rgba(23,0,51,0.12)" : "rgba(180,138,240,0.2)" })}
-            <span className="mm-show-name">{nameOf(c)}</span>
+            <span className="mm-show-name">{label(c)}</span>
           </button>
         ))}
       </div>
@@ -96,7 +98,7 @@ export function ShowMenu<C extends string>({ choices, sel, choose, go, nameOf, d
 }
 
 /** Alternative Network: the studio's arch with the chosen map under it, the others on a wall of screens. */
-export function AirMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, placesOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
+export function AirMenu<C extends string>({ choices, sel, choose, go, label, descOf, regionOf, placesOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
   const lit = leanFill("#2a76dc", "#e2101f");
   const at = choices.indexOf(sel);
   return (
@@ -125,7 +127,7 @@ export function AirMenu<C extends string>({ choices, sel, choose, go, nameOf, de
         <div className="mm-air-cap">
           <b className="mm-air-no" aria-hidden="true">{two(at + 1)}</b>
           <div>
-            <h2>{nameOf(sel)}</h2>
+            <h2>{label(sel)}</h2>
             <p>{descOf(sel)}</p>
           </div>
           <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
@@ -135,7 +137,7 @@ export function AirMenu<C extends string>({ choices, sel, choose, go, nameOf, de
         {choices.map((c) => (
           <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-air-tile${sel === c ? " on" : ""}`} onClick={() => (sel === c ? go(c) : choose(c)())} onMouseEnter={choose(c)} onDoubleClick={() => go(c)}>
             {pic(c, { w: 168, h: 92, ink: "#b7c6ff", sea: "transparent", land: "rgba(150,170,230,0.16)" })}
-            <span className="mm-air-name">{nameOf(c)}{c !== "custom" && <i aria-hidden="true">{placesOf(c) ?? sizeOf(regionOf(c))}</i>}</span>
+            <span className="mm-air-name"><span>{label(c)}</span>{c !== "custom" && <i aria-hidden="true">{placesOf(c) ?? sizeOf(regionOf(c))}</i>}</span>
           </button>
         ))}
       </div>
@@ -149,7 +151,7 @@ export function AirMenu<C extends string>({ choices, sel, choose, go, nameOf, de
 }
 
 /** New Generation: a command room. A honeycomb of sectors, the chosen one in the sights, its readouts, and a launch plate. */
-export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, regionOf, placesOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
+export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf, label, descOf, regionOf, placesOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
   const at = choices.indexOf(sel);
   const n = placesOf(sel) ?? sizeOf(regionOf(sel));
   const words = t("menu.title").split(" ");
@@ -176,7 +178,7 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
               <span className="mm-cr-hex">
                 <i aria-hidden="true">{two(i + 1)}</i>
                 {pic(c, { w: 150, h: 84, ink: sel === c ? "#000000" : "#ff8a00", sea: "transparent", land: sel === c ? "rgba(0,0,0,0.22)" : "rgba(255,138,0,0.16)" })}
-                <b className={nameOf(c).length > 24 ? "long" : undefined}>{nameOf(c)}</b>
+                <b className={nameOf(c).length > 24 ? "long" : undefined}>{label(c)}</b>
               </span>
             </button>
           ))}
@@ -195,7 +197,7 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
           <span className="mm-cr-corner" aria-hidden="true" />
         </section>
         <aside className="mm-cr-side">
-          <h2>{nameOf(sel)}</h2>
+          <h2>{label(sel)}</h2>
           <p>{descOf(sel)}</p>
           <div className="mm-cr-read" aria-hidden="true">
             <b>{pad3(n)}</b>
@@ -213,7 +215,7 @@ export function CommandMenu<C extends string>({ choices, sel, choose, go, nameOf
 }
 
 /** Charter: an engrossed sheet. The maps are its articles, the chosen one an engraving in a cartouche, sealed to begin. */
-export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
+export function CharterMenu<C extends string>({ choices, sel, choose, go, label, descOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
   const rose = Array.from({ length: 16 }, (_, i) => {
     const a = (i * Math.PI) / 8, r = i % 4 === 0 ? 46 : i % 2 === 0 ? 32 : 20, b = Math.PI / 16;
     const p = (q: number, z: number) => `${(50 + z * Math.sin(q)).toFixed(1)} ${(50 - z * Math.cos(q)).toFixed(1)}`;
@@ -233,7 +235,7 @@ export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf
             <li key={c}>
               <Noted tip={descOf(c)} role="option" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)} onDoubleClick={() => go(c)} onKeyDown={onEnter(() => go(c))}>
                 <i aria-hidden="true">{roman(i + 1)}.</i>
-                <b>{nameOf(c)}</b>
+                <b>{label(c)}</b>
               </Noted>
             </li>
           ))}
@@ -242,7 +244,7 @@ export function CharterMenu<C extends string>({ choices, sel, choose, go, nameOf
           <div className="mm-ch-frame">
             {pic(sel, { w: 600, h: 360, ink: "#3a2511", sea: "transparent", land: "rgba(90,55,20,0.12)", outline: true })}
             <svg className="mm-ch-rose" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="24" /><circle cx="50" cy="50" r="27" />{rose.map((x, i) => <g key={i}><path d={x.full} className="f" /><path d={x.line} /></g>)}</svg>
-            <h2>{nameOf(sel)}</h2>
+            <h2>{label(sel)}</h2>
           </div>
           <button type="button" className="mm-ch-seal" onClick={() => go(sel)}>
             <Logo form="square" size={132} theme="charter" />
@@ -259,7 +261,7 @@ const CLASSROOM = ["#f4a6b4", "#f8d27a", "#a8d8a0", "#a9c8ef", "#cdb4e6", "#f7b9
 /** each place in one of the classroom map's colours */
 const schoolFill = (id: string) => CLASSROOM[[...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % CLASSROOM.length];
 /** Civics class: a quiz on ruled paper beside the classroom's pull-down map. */
-export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
+export function ClassMenu<C extends string>({ choices, sel, choose, go, label, descOf, pic, prefs, links, note, ask, swap }: MenuParts<C>) {
   return (
     <div className="mm-cl">
       <header className="mm-cl-head">
@@ -278,7 +280,7 @@ export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, 
               <label key={c} className={sel === c ? "on" : ""}>
                 <input type="radio" name="mm-quiz" data-picked={sel === c} checked={sel === c} onChange={choose(c)} />
                 <i aria-hidden="true">{String.fromCharCode(65 + i)}</i>
-                <span>{nameOf(c)}</span>
+                <span>{label(c)}</span>
               </label>
             ))}
           </div>
@@ -290,7 +292,7 @@ export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, 
         <section className="mm-cl-wall">
           <div className="mm-cl-roller" aria-hidden="true" />
           <div className="mm-cl-map">
-            <h2>{nameOf(sel)}</h2>
+            <h2>{label(sel)}</h2>
             {pic(sel, { w: 720, h: 420, sea: "#cfe6f5", land: "#f3eedd", fills: schoolFill, lines: "#5b5a55" })}
           </div>
           <div className="mm-cl-rod" aria-hidden="true" />
@@ -302,14 +304,14 @@ export function ClassMenu<C extends string>({ choices, sel, choose, go, nameOf, 
 }
 
 /** Encyclopedia: its front page. The sidebar, the tabs, a featured map, the past elections, and every map in a table. */
-export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
+export function WikiMenu<C extends string>({ choices, sel, choose, go, label, descOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
   return (
     <div className="mm-wk">
       <aside className="mm-wk-side">
         <Logo form="square" size={118} />
         <b className="mm-wk-name sr-only">{t("menu.title")}</b>
         <h3>{t("ms.maps")}</h3>
-        <ul>{choices.map((c) => <li key={c}><button type="button" className="mm-link" onClick={() => go(c)}>{nameOf(c)}</button></li>)}</ul>
+        <ul>{choices.map((c) => <li key={c}><button type="button" className="mm-link" onClick={() => go(c)}>{label(c)}</button></li>)}</ul>
         <div className="mm-wk-links">{links}</div>
       </aside>
       <main className="mm-wk-main">
@@ -323,7 +325,7 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
           {note}
           <div className="mm-wk-cols">
             <section className="mm-wk-box a" aria-live="polite">
-              <h2>{nameOf(sel)}</h2>
+              <h2>{label(sel)}</h2>
               <div>
                 {pic(sel, { w: 420, h: 230, ink: "#3366cc", sea: "#d6e6f5", land: "#f6f6ee" })}
                 <p>{descOf(sel)}</p>
@@ -351,7 +353,7 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
               {choices.map((c) => (
                 <tr key={c} data-picked={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
                   <td>{pic(c, { w: 72, h: 42, ink: "#3366cc", sea: "#d6e6f5", land: "#f6f6ee" })}</td>
-                  <th scope="row"><button type="button" className="mm-link" onFocus={choose(c)} onClick={(e) => (e.stopPropagation(), go(c))}>{nameOf(c)}</button></th>
+                  <th scope="row"><button type="button" className="mm-link" onFocus={choose(c)} onClick={(e) => (e.stopPropagation(), go(c))}>{label(c)}</button></th>
                   <td>{descOf(c)}</td>
                 </tr>
               ))}
@@ -365,7 +367,7 @@ export function WikiMenu<C extends string>({ choices, sel, choose, go, nameOf, d
 
 /** Carbon: IBM's UI shell (header and side navigation), its big light type, a grid of clickable tiles, and
  *  the past elections as a data table with a search in its toolbar. */
-export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf, descOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
+export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf, label, descOf, pic, epic, elections, startElection, prefs, links, note }: MenuParts<C>) {
   const [q, setQ] = useState("");
   const rows = elections.filter((e) => `${e.title} ${e.sub}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
@@ -387,8 +389,8 @@ export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf,
         <div className="mm-cb-grid">
           {choices.map((c) => (
             <Noted tip={descOf(c)} key={c} className={`mm-cb-tile is-${c}`} onFocus={choose(c)} onClick={() => go(c)}>
-              <b>{nameOf(c)}</b>
-              {pic(c, c === "usa" ? { w: 520, h: 300 } : { w: 240, h: 130 })}
+              <b>{label(c)}</b>
+              {pic(c, c === "weekly" ? { w: 520, h: 300 } : { w: 240, h: 130 })}
               <Ico n="arrow" />
             </Noted>
           ))}

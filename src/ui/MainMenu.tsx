@@ -27,7 +27,12 @@ import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { openDaily } from "../state/daily.ts";
-import { WeeklyStrip } from "./weekly/Strip.tsx";
+import { getState, openWeekly } from "../state/weekly.ts";
+import { STATES } from "../data/states.ts";
+import { ARCH } from "../theme/themes.ts";
+import { mix } from "./mapdraw.ts";
+import { facesOf, type Face } from "./weekly/faces.ts";
+import { phaseLine, phaseName } from "./weekly/phase.ts";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu, AirMenu } from "./menus.tsx";
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
@@ -42,13 +47,21 @@ const RELEASES = "https://github.com/buildershedd/electoralabomination/releases"
 
 // the two world governments are templates on the world map: one state (every seat drawn across
 // the whole world) or every country a state
-type Choice = Region | "custom" | "wgu" | "wgc";
-const CHOICES: Choice[] = [...REGIONS, "wgu", "wgc", "custom"];
+// Weekly Elections, which opens its own page, comes before the maps.
+type Choice = Region | "custom" | "wgu" | "wgc" | "weekly";
+const CHOICES: Choice[] = ["weekly", ...REGIONS, "wgu", "wgc", "custom"];
 /** what a menu lists: the maps, or the template elections by their keys */
 type Item = Choice | `e:${string}`;
-const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" : c);
-const mapName = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
-const mapNote = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
+const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" : c === "weekly" ? "usa" : c);
+const mapName = (c: Choice) => (c === "weekly" ? t("wk.title") : c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
+/** the weekly card's US: the logo's colours from the west coast to the east, so that it reads as neither the
+ *  United States' own card nor a result */
+const COLUMN = new Map(STATES.map((s) => [s.abbr, s.col / 10]));
+const weeklyFill = (id: string) => {
+  const x = COLUMN.get(id);
+  return x === undefined ? undefined : x < 0.5 ? mix(ARCH.violet, ARCH.blue, x * 2) : mix(ARCH.red, ARCH.violet, x * 2 - 1);
+};
+const mapNote = (c: Exclude<Choice, "weekly">) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
 type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "air" | "charter" | "class" | "wiki" | "carbon";
 function layoutOf(id: string): Layout {
@@ -90,7 +103,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const layout = layoutOf(th.id);
   const feats = useWorldGeo();
   const [picking, setPicking] = useState(false);
-  const [sel, setSel] = useState<Item>("usa");
+  const [sel, setSel] = useState<Item>(CHOICES[0]);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [msg, setMsg] = useState<string | null>(null);
   // the office-style pages' panes: the maps, or the display choices
@@ -105,7 +118,27 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     if (e) return startElection(e);
     openMap(c as Choice);
   };
+  // what Weekly Elections has on now (nothing until the server answers, and offline), and who is standing
+  const [weekly, setWeekly] = useState<{ phase: string; note: string } | null>(null);
+  const [faces, setFaces] = useState<readonly Face[]>();
+  useEffect(() => {
+    let live = true;
+    getState().then(
+      (s) => {
+        if (!live) return;
+        // (before the first vote its phase already is the time it opens)
+        setWeekly({ phase: phaseName(s), note: s.phase === "soon" ? "" : phaseLine(s) });
+        void facesOf(s.candidates).then((f) => live && setFaces(f));
+      },
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
   const openMap = (c: Choice) => {
+    // (over the menu, which is there again when its page closes)
+    if (c === "weekly") return openWeekly();
     if (c === "custom") return setPicking(true);
     chooseRegion(regionFor(c));
     // a world government is the House drawn by its rule; any other map drops one
@@ -158,7 +191,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const items: Item[] = list === "elections" ? elections.map((e): Item => `e:${e.key}`) : CHOICES;
   const entryOf = (c: Item) => (c.startsWith("e:") ? elections.find((e) => `e:${e.key}` === c) : undefined);
   const nameOf = (c: Item) => entryOf(c)?.title ?? mapName(c as Choice);
-  const descOf = (c: Item) => entryOf(c)?.sub ?? mapNote(c as Choice);
+  /** the name as a card has it: Weekly Elections with its phase under it */
+  const label = (c: Item): ReactNode => (c === "weekly" && weekly ? <>{nameOf(c)} <small className="mm-phase">{weekly.phase}</small></> : nameOf(c));
+  const descOf = (c: Item) => entryOf(c)?.sub ?? (c === "weekly" ? (weekly?.note ?? "") : mapNote(c as Exclude<Choice, "weekly">));
   const ask = t(list === "maps" ? "menu.choose" : "eg.button");
   const swap = (
     <div className="seg mm-swap" role="radiogroup" aria-label={t("ms.new")}>
@@ -171,7 +206,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           onClick={() => {
             if (list === x) return;
             setList(x);
-            setSel(x === "maps" ? "usa" : `e:${electionEntries()[0].key}`);
+            setSel(x === "maps" ? CHOICES[0] : `e:${electionEntries()[0].key}`);
           }}
         >
           {t(x === "maps" ? "ms.maps" : "eg.button")}
@@ -187,7 +222,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...page} w={w} h={h} />;
   const pic = (c: Item, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => {
     const e = entryOf(c);
-    return e ? <MiniMap feats={feats} {...page} {...o} region={e.region} places={e.places} fills={e.fills} /> : <MiniMap region={regionFor(c as Choice)} feats={feats} {...page} {...o} />;
+    return e ? <MiniMap feats={feats} {...page} {...o} region={e.region} places={e.places} fills={e.fills} /> : <MiniMap region={regionFor(c as Choice)} feats={feats} {...page} {...o} {...(c === "weekly" ? { fills: weeklyFill, faces } : {})} />;
   };
 
   // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
@@ -273,17 +308,14 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     );
 
   const shell = (body: ReactNode, extra = "") => (
-    <div className="mm-page">
-      <WeeklyStrip />
-      <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
-        {body}
-      </div>
+    <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
+      {body}
     </div>
   );
   const choose = (c: Item) => () => setSel(c);
 
   const regionOfItem = (c: Item) => entryOf(c)?.region ?? regionFor(c as Choice);
-  const parts = { choices: items, sel, choose, go, nameOf, descOf, regionOf: regionOfItem, placesOf: (c: Item) => entryOf(c)?.places?.size, pic, epic, elections, startElection, prefs, links, note, ask, swap };
+  const parts = { choices: items, sel, choose, go, nameOf, label, descOf, regionOf: regionOfItem, placesOf: (c: Item) => entryOf(c)?.places?.size, pic, epic, elections, startElection, prefs, links, note, ask, swap };
 
   switch (layout) {
     // ── the most dressed-up pages (menus.tsx) ──
@@ -329,7 +361,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                   <span className="oval" aria-hidden="true" />
                   {pic(c, { w: 150, h: 80 })}
                   <span className="mm-row-text">
-                    <b>{nameOf(c)}</b>
+                    <b>{label(c)}</b>
                   </span>
                 </Noted>
               ))}
@@ -360,7 +392,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             {items.map((c) => (
               <Noted tip={descOf(c)} key={c} className="mm-card" onClick={() => go(c)}>
                 {pic(c, { w: 300, h: 160 })}
-                <b>{nameOf(c)}</b>
+                <b>{label(c)}</b>
               </Noted>
             ))}
           </div>
@@ -368,9 +400,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </>,
       );
 
-    // ── the newspapers: a front page; the world is the lead story ──
+    // ── the newspapers: a front page; the first on the list is the lead story ──
     case "paper": {
-      const lead: Item = list === "maps" ? "world" : items[0];
+      const lead: Item = items[0];
       const date = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
       return shell(
         <>
@@ -382,14 +414,14 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <div className="mm-front">
             <Noted tip={descOf(lead)} className="mm-story mm-lead-story" onClick={() => go(lead)}>
               {pic(lead, { w: 640, h: 330 })}
-              <b>{nameOf(lead)}</b>
+              <b>{label(lead)}</b>
             </Noted>
             <div className="mm-briefs">
               {items.filter((c) => c !== lead).map((c) => (
                 <Noted tip={descOf(c)} key={c} className="mm-story" onClick={() => go(c)}>
                   {pic(c, { w: 200, h: 110 })}
                   <span className="mm-story-text">
-                    <b>{nameOf(c)}</b>
+                    <b>{label(c)}</b>
                   </span>
                 </Noted>
               ))}
@@ -410,7 +442,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               {items.map((c) => (
                 <button key={c} type="button" data-picked={sel === c} className={`mm-nav-item${sel === c ? " on" : ""}`} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
                   {pic(c, { w: 44, h: 28 })}
-                  <span>{nameOf(c)}</span>
+                  <span>{label(c)}</span>
                 </button>
               ))}
             </nav>
@@ -420,7 +452,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <div className="mm-toolbar">{swap}{prefs}</div>
             <div className="mm-hero">
               {pic(sel, { w: 720, h: 400 })}
-              <h1>{nameOf(sel)}</h1>
+              <h1>{label(sel)}</h1>
               <p>{descOf(sel)}</p>
               <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
               {note}
@@ -449,7 +481,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 <li key={c}>
                   <Noted tip={descOf(c)} onClick={() => go(c)}>
                     <span className="mm-s16-ico">{ICON.page}</span>
-                    <b>{nameOf(c)}</b>
+                    <b>{label(c)}</b>
                   </Noted>
                 </li>
               ))}
@@ -467,7 +499,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             </div>
             <p className="mm-s16-sugg">
               <span>{t("ms.suggested")}</span>
-              {CHOICES.slice(0, 6).map((c) => (
+              {CHOICES.slice(1, 7).map((c) => (
                 <button key={c} type="button" onClick={() => setQuery(nameOf(c))}>{nameOf(c)}</button>
               ))}
             </p>
@@ -475,7 +507,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               {shownC.map((c) => (
                 <button key={c} type="button" data-picked={sel === c} className={`mm-s16-tpl${sel === c ? " on" : ""}`} onClick={() => go(c)} onMouseEnter={() => setSel(c)}>
                   <span className="mm-s16-thumb">{pic(c, { w: 116, h: 150 })}</span>
-                  <span className="mm-s16-cap">{nameOf(c)}</span>
+                  <span className="mm-s16-cap">{label(c)}</span>
                 </button>
               ))}
             </div>
@@ -518,7 +550,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
       const card = (c: Choice) => (
         <button key={c} type="button" data-picked={sel === c} className={`mm-365-card${sel === c ? " on" : ""}`} onClick={() => go(c)} onFocus={() => setSel(c)}>
           <span className="mm-365-thumb">{pic(c, { w: 150, h: 96 })}</span>
-          <span className="mm-365-cap">{nameOf(c)}</span>
+          <span className="mm-365-cap">{label(c)}</span>
         </button>
       );
       const listed = CHOICES.filter((c) => !query || nameOf(c).toLowerCase().includes(query.toLowerCase()));
@@ -568,7 +600,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 <h1>{greet}</h1>
                 <details className="mm-365-new" open>
                   <summary>{t("ms.new")}</summary>
-                  <div className="mm-365-row">{CHOICES.slice(0, 6).map(card)}</div>
+                  <div className="mm-365-row">{CHOICES.slice(0, 7).map(card)}</div>
                 </details>
                 <div className="mm-365-morerow">
                   <button type="button" className="mm-365-more" onClick={() => setPane("new")}>{t("ms.more")} <span aria-hidden="true">→</span></button>
@@ -613,7 +645,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                     {listed.map((c) => (
                       <tr key={c} tabIndex={0} onClick={() => go(c)} onKeyDown={(e) => e.key === "Enter" && go(c)}>
                         <td>{pic(c, { w: 36, h: 24 })}</td>
-                        <td>{nameOf(c)}</td>
+                        <td>{label(c)}</td>
                         <td>{descOf(c)}</td>
                       </tr>
                     ))}
@@ -650,7 +682,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             {CHOICES.map((c) => (
               <button key={c} type="button" data-picked={sel === c} className={sel === c ? "on" : ""} aria-current={sel === c} onClick={choose(c)} onDoubleClick={() => go(c)}>
                 {pic(c, { w: 32, h: 22 })}
-                <span>{nameOf(c)}</span>
+                <span>{label(c)}</span>
               </button>
             ))}
             <span className="mm-kde-sep" />
@@ -665,7 +697,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <section className="mm-kde-hero">
               {pic(sel, { w: 300, h: 170 })}
               <div>
-                <h1>{nameOf(sel)}</h1>
+                <h1>{label(sel)}</h1>
                 <p>{descOf(sel)}</p>
                 <button type="button" className="btn primary mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
               </div>
@@ -675,7 +707,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               {shownC.map((c) => (
                 <Noted tip={descOf(c)} key={c} className={`mm-kde-card${sel === c ? " on" : ""}`} onClick={() => go(c)}>
                   {pic(c, { w: 240, h: 130 })}
-                  <b>{nameOf(c)}</b>
+                  <b>{label(c)}</b>
                 </Noted>
               ))}
             </div>
@@ -711,7 +743,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             <button type="button" className="btn mm-arrow" onClick={step(-1)} aria-label={t("menu.back")}>‹</button>
             <div className="mm-status">
               {pic(sel, { w: 520, h: 290 })}
-              <h1>{nameOf(sel)}</h1>
+              <h1>{label(sel)}</h1>
               <p>{descOf(sel)}</p>
               <button type="button" className="btn mm-go suggested" onClick={() => go(sel)}>{t("menu.start")}</button>
             </div>
@@ -742,7 +774,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <Noted tip={descOf(c)} key={c} className="mm-mcard" onClick={() => go(c)}>
                 {pic(c, { w: 520, h: 220 })}
                 <div className="mm-mcard-text">
-                  <b>{nameOf(c)}</b>
+                  <b>{label(c)}</b>
                 </div>
               </Noted>
             ))}
@@ -764,7 +796,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           </header>
           <div className="mm-tabs" role="tablist">
             {items.map((c) => (
-              <button key={c} type="button" role="tab" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)}>{nameOf(c)}</button>
+              <button key={c} type="button" role="tab" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onClick={choose(c)}>{label(c)}</button>
             ))}
           </div>
           <div className="mm-tabpage">
@@ -786,7 +818,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           <ol className="mm-textmenu" role="listbox" aria-label={ask}>
             {items.map((c, i) => (
               <Noted as="li" tip={descOf(c)} key={c} role="option" aria-selected={sel === c} data-picked={sel === c} className={sel === c ? "on" : ""} onMouseEnter={choose(c)} onClick={() => go(c)}>
-                <span className="mm-key">[{i + 1}]</span> <b>{nameOf(c)}</b>
+                <span className="mm-key">[{i + 1}]</span> <b>{label(c)}</b>
               </Noted>
             ))}
           </ol>
@@ -811,7 +843,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 {items.map((c) => (
                   <label key={c} className="mm-wiz-opt">
                     <input type="radio" name="mm-wiz" data-picked={sel === c} checked={sel === c} onChange={choose(c)} />
-                    <span>{nameOf(c)}</span>
+                    <span>{label(c)}</span>
                   </label>
                 ))}
               </fieldset>
@@ -841,7 +873,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             {items.map((c) => (
               <button key={c} type="button" role="option" aria-selected={sel === c} data-picked={sel === c} className={`mm-icon${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
                 {pic(c, { w: 128, h: 80 })}
-                <span>{nameOf(c)}</span>
+                <span>{label(c)}</span>
               </button>
             ))}
           </div>
@@ -867,14 +899,14 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               {items.map((c) => (
                 <button key={c} type="button" data-picked={sel === c} className={`mm-gs-item${sel === c ? " on" : ""}`} onClick={choose(c)} onDoubleClick={() => go(c)}>
                   {pic(c, { w: 64, h: 40 })}
-                  <span>{nameOf(c)}</span>
+                  <span>{label(c)}</span>
                 </button>
               ))}
             </div>
             <div className="mm-gs-detail">
               {pic(sel, { w: 260, h: 150 })}
               <div>
-                <b>{nameOf(sel)}</b>
+                <b>{label(sel)}</b>
                 <p>{descOf(sel)}</p>
                 <button type="button" className="btn mm-go" onClick={() => go(sel)}>{t("menu.start")}</button>
               </div>
@@ -903,7 +935,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
               <Noted tip={descOf(c)} key={c} className="mm-sheet" onClick={() => go(c)}>
                 {pic(c, { w: 260, h: 150, ink: th.c.ink, sea: "transparent", land: "rgba(255,255,255,0.07)", outline: true })}
                 <span className="mm-titleblock">
-                  <b>{nameOf(c)}</b>
+                  <b>{label(c)}</b>
                   <i>{String(i + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}</i>
                 </span>
               </Noted>
@@ -932,7 +964,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             {items.map((c) => (
               <li key={c}>
                 <Noted tip={descOf(c)} onClick={() => go(c)}>
-                  <b>{nameOf(c)}</b>
+                  <b>{label(c)}</b>
                 </Noted>
               </li>
             ))}
