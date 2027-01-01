@@ -350,7 +350,7 @@
 :root[data-theme="aero"][data-kit] .main-menu.mm-l-backstage .mm-bs-title { padding: 6px 12px 5px 34px; color: #000; font: 400 12px/20px var(--font); text-align: start; text-shadow: 0 0 6px #fff, 0 0 9px #fff, 0 0 14px #fff; }
 
 :root.ea-desk[data-theme="aero"][data-kit] .main-menu.mm-l-backstage .mm-bs-title { text-align: left; }
-@media (min-width: 721px) and (min-height: 420px) { :root:not(.ea-desk)[data-theme="aero"][data-kit] .main-menu.mm-l-backstage { --bs-out: 20px; min-height: calc(calc(100dvh - var(--wk-strip, 0px)) - 20px); } }
+@media (min-width: 721px) and (min-height: 420px) { :root:not(.ea-desk)[data-theme="aero"][data-kit] .main-menu.mm-l-backstage { --bs-out: 20px; min-height: calc(100dvh - 20px); } }
 
 /* ---------- a wide window ---------- */
 @media (min-width: 1000px) {

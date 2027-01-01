@@ -3,11 +3,11 @@
 Newest entry first. Each agent adds one entry when it pushes: date, who, what changed, and
 anything left unfinished or worth knowing. Keep it short; the commits hold the detail.
 
-## 2026-12-31 — Claude: Weekly Elections leads the main menu
+## 2026-12-31 — Claude: Weekly Elections is the menu's first card
 
-- A strip over every theme's menu (`ui/weekly/Strip.tsx`) says what is on and opens it; the small links went.
-  Full-height menus subtract `--wk-strip`. On the desktop app the strip is at the bottom (window buttons are on top).
-  Site only for now: the apps get it with their next release.
+- `"weekly"` heads `CHOICES` in `ui/MainMenu.tsx`: first under Maps in every theme and chosen when the menu opens, so
+  Start and Enter open it. Its map is in the logo's colours (not a result). It took the place of a strip that was
+  on the site for an hour, and of the small links. The published 420 apps still have the links.
 
 ## 2026-12-31 — Claude: 420 is released
 

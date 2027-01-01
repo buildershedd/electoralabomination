@@ -388,7 +388,7 @@ export function CarbonMenu<C extends string>({ choices, sel, choose, go, nameOf,
           {choices.map((c) => (
             <Noted tip={descOf(c)} key={c} className={`mm-cb-tile is-${c}`} onFocus={choose(c)} onClick={() => go(c)}>
               <b>{nameOf(c)}</b>
-              {pic(c, c === "usa" ? { w: 520, h: 300 } : { w: 240, h: 130 })}
+              {pic(c, c === "weekly" ? { w: 520, h: 300 } : { w: 240, h: 130 })}
               <Ico n="arrow" />
             </Noted>
           ))}

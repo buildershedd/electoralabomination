@@ -265,9 +265,9 @@
 .main-menu .mm-show-bar > .mm-swap { margin-inline-end: 6px; }
 .main-menu .mm-show-bar > .mm-swap button { font: inherit; text-transform: uppercase; }
 /* a list longer than its window scrolls in it */
-.main-menu.mm-l-aqua .mm-icons { max-height: max(300px, calc(calc(100dvh - var(--wk-strip, 0px)) - 230px)); overflow-y: auto; overscroll-behavior: contain; }
+.main-menu.mm-l-aqua .mm-icons { max-height: max(300px, calc(100dvh - 230px)); overflow-y: auto; overscroll-behavior: contain; }
 @media (min-width: 760.02px) {
-  .main-menu.mm-l-glass .mm-window { height: max(560px, calc(calc(100dvh - var(--wk-strip, 0px)) - 96px)); min-height: 0; flex: none; grid-template-rows: minmax(0, 1fr); }
+  .main-menu.mm-l-glass .mm-window { height: max(560px, calc(100dvh - 96px)); min-height: 0; flex: none; grid-template-rows: minmax(0, 1fr); }
   .main-menu.mm-l-glass .mm-side { min-height: 0; }
   .main-menu.mm-l-glass .mm-nav { flex: 0 1 auto; grid-auto-rows: max-content; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .main-menu.mm-l-glass .mm-toolbar { align-items: center; gap: 12px; }

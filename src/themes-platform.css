@@ -592,7 +592,7 @@
 /* ══════════ 3.6 main menu: a different page for each theme (MainMenu.tsx picks the build) ══════════
    These rules lay the pages out and draw each one's own chrome (windows, bars, tiles, sheets).
    Push buttons, check boxes, radio buttons and drop-downs keep the theme's own controls. */
-.main-menu { box-sizing: border-box; min-height: calc(100dvh - var(--wk-strip, 0px)); display: flex; flex-direction: column; gap: 20px; padding: clamp(16px, 4vw, 48px); background: var(--bg); color: var(--ink); font-family: var(--font); }
+.main-menu { box-sizing: border-box; min-height: 100dvh; display: flex; flex-direction: column; gap: 20px; padding: clamp(16px, 4vw, 48px); background: var(--bg); color: var(--ink); font-family: var(--font); }
 .main-menu h1 { font-family: var(--font-head); }
 .main-menu .mm-pic { display: block; width: var(--w, 100%); max-width: 100%; height: auto; }
 .main-menu .mm-head { display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: flex-end; justify-content: space-between; }
@@ -693,7 +693,7 @@
 
 /* Liquid Glass: a Mac window; the sidebar floats on it as a refracting glass card (fx.ts) */
 .main-menu.mm-l-glass { background: transparent; }
-.main-menu.mm-l-glass .mm-window { flex: 1; display: grid; grid-template-columns: 270px minmax(0, 1fr); width: min(1280px, 100%); min-height: min(780px, calc(calc(100dvh - var(--wk-strip, 0px)) - 96px)); margin: 0 auto; border-radius: 28px; background: color-mix(in srgb, var(--panel) 62%, transparent); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 34px 90px -34px rgba(16, 24, 64, 0.5); }
+.main-menu.mm-l-glass .mm-window { flex: 1; display: grid; grid-template-columns: 270px minmax(0, 1fr); width: min(1280px, 100%); min-height: min(780px, calc(100dvh - 96px)); margin: 0 auto; border-radius: 28px; background: color-mix(in srgb, var(--panel) 62%, transparent); box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 34px 90px -34px rgba(16, 24, 64, 0.5); }
 .main-menu.mm-l-glass .mm-side { display: flex; flex-direction: column; gap: 10px; margin: 10px; padding: 14px 10px; border-radius: 20px; background-color: var(--glass-strong, var(--panel)); backdrop-filter: var(--lg-f, blur(24px)) blur(10px) saturate(185%) brightness(1.04); -webkit-backdrop-filter: blur(24px) saturate(185%); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 30px -14px rgba(0, 0, 0, 0.3); }
 .main-menu.mm-l-glass .mm-side-title { padding: 4px 10px 6px; color: var(--ink-2); font-size: 12px; font-weight: 700; }
 .main-menu.mm-l-glass .mm-nav { display: grid; gap: 2px; }
@@ -715,7 +715,7 @@
    section bars over the templates, which light gold; a preview with a square Create tile; the
    blue sweep in the corner */
 .main-menu.mm-l-backstage { align-items: stretch; justify-content: stretch; padding: 0 !important; background: transparent; }
-.main-menu.mm-l-backstage .mm-bs-win { display: flex; flex-direction: column; overflow: hidden; flex: 1; width: 100%; min-height: calc(100dvh - var(--wk-strip, 0px)); border: 0; border-radius: 0; color: #262626; font: 400 12px/1.35 var(--font); }
+.main-menu.mm-l-backstage .mm-bs-win { display: flex; flex-direction: column; overflow: hidden; flex: 1; width: 100%; min-height: 100dvh; border: 0; border-radius: 0; color: #262626; font: 400 12px/1.35 var(--font); }
 .main-menu.mm-l-backstage :is(.mm-bs-tabs, .mm-bs-body) { margin-inline: 7px; }
 /* the tabs: File is where we are, the others lead to the page */
 .main-menu.mm-l-backstage .mm-bs-tabs { display: flex; align-items: stretch; flex: none; min-height: 23px; background: linear-gradient(#fff, #fbfcfe); border-bottom: 2px solid #7f9fd6; }
@@ -782,7 +782,7 @@
 .main-menu.mm-l-backstage .mm-bs-win > .mm-msg { margin: 6px 10px; }
 @media (max-width: 860px) { .main-menu.mm-l-backstage .mm-bs-body { grid-template-columns: fit-content(150px) minmax(0, 1fr) 218px; } .main-menu.mm-l-backstage .mm-bs-preview { padding-inline: 12px; } .main-menu.mm-l-backstage .mm-bs-page { width: 194px; min-height: 240px; } }
 /* the panes scroll, not the page: the commands and Create stay where they are */
-@media (min-width: 721px) and (min-height: 420px) { .main-menu.mm-l-backstage .mm-bs-win { flex: none; height: calc(calc(100dvh - var(--wk-strip, 0px)) - var(--bs-out, 0px)); min-height: 0 !important; } }
+@media (min-width: 721px) and (min-height: 420px) { .main-menu.mm-l-backstage .mm-bs-win { flex: none; height: calc(100dvh - var(--bs-out, 0px)); min-height: 0 !important; } }
 /* a phone, or a narrow window: the commands in a row, and Create along the bottom */
 @media (max-width: 720px) {
   .main-menu.mm-l-backstage .mm-bs-win { overflow: visible; }
@@ -804,7 +804,7 @@
    suggested searches and the maps as page-shaped templates */
 .main-menu.mm-l-start16 { padding: 0; --s16: #2b579a; }
 .main-menu.mm-l-start16 .mm-ico { width: 22px; height: 22px; flex: none; }
-.main-menu.mm-l-start16 .mm-s16 { flex: 1; display: grid; grid-template-columns: minmax(280px, 30%) minmax(0, 1fr); min-height: calc(100dvh - var(--wk-strip, 0px)); font-family: var(--font); }
+.main-menu.mm-l-start16 .mm-s16 { flex: 1; display: grid; grid-template-columns: minmax(280px, 30%) minmax(0, 1fr); min-height: 100dvh; font-family: var(--font); }
 .main-menu.mm-l-start16 .mm-s16-side { display: flex; flex-direction: column; gap: 6px; padding: 44px 0 20px; background: var(--s16); color: #fff; overflow: auto; }
 .main-menu.mm-l-start16 .mm-s16-side h1 { margin: 0 0 26px; padding: 0 36px; font: 300 44px/1.1 var(--font-head); }
 .main-menu.mm-l-start16 .mm-s16-side h2 { margin: 0 0 6px; padding: 0 20px; font: 300 36px/1.1 var(--font-head); }
@@ -845,7 +845,7 @@
    (the chosen one marked with a bar), a greeting, the New row of templates with More maps, a search
    box and underlined tabs over the list */
 .main-menu.mm-l-m365 { padding: 0; }
-.main-menu.mm-l-m365 .mm-365 { flex: 1; display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: calc(100dvh - var(--wk-strip, 0px)); background: #f5f5f5; color: #242424; font: 400 14px var(--font); }
+.main-menu.mm-l-m365 .mm-365 { flex: 1; display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100dvh; background: #f5f5f5; color: #242424; font: 400 14px var(--font); }
 :root[data-mode="dark"] .main-menu.mm-l-m365 .mm-365 { background: #1f1f1f; color: #f0f0f0; }
 .main-menu.mm-l-m365 .mm-365-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px; background: #e9edf2; font-size: 13px; }
 :root[data-mode="dark"] .main-menu.mm-l-m365 .mm-365-bar { background: #2b2b2b; }
@@ -1139,7 +1139,7 @@
 
 /* Breeze main menu: a Kirigami app (toolbar, sidebar, cards) */
 .main-menu.mm-l-kde { padding: 0; background: var(--adw-window); color: var(--adw-fg); }
-.main-menu.mm-l-kde .mm-kde { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: calc(100dvh - var(--wk-strip, 0px)); }
+.main-menu.mm-l-kde .mm-kde { flex: 1; display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100dvh; }
 .main-menu.mm-l-kde .mm-kde-tool { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 10px; background: var(--adw-header); box-shadow: inset 0 -1px var(--adw-border); }
 .main-menu.mm-l-kde .mm-kde-app { width: 22px; height: 22px; border-radius: 5px; background: linear-gradient(135deg, #3daee9, #1d99f3); }
 .main-menu.mm-l-kde .mm-kde-tool b { font-weight: 600; }

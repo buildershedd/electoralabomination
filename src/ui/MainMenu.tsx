@@ -27,7 +27,11 @@ import { PlaceList } from "./PlaceList.tsx";
 import WorldCanvas from "./WorldCanvas.tsx";
 import { Logo } from "./Logo.tsx";
 import { openDaily } from "../state/daily.ts";
-import { WeeklyStrip } from "./weekly/Strip.tsx";
+import { getState, openWeekly } from "../state/weekly.ts";
+import { STATES } from "../data/states.ts";
+import { ARCH } from "../theme/themes.ts";
+import { mix } from "./mapdraw.ts";
+import { phaseLine } from "./weekly/phase.ts";
 import { CharterMenu, ClassMenu, CommandMenu, ShowMenu, WikiMenu, CarbonMenu, AirMenu } from "./menus.tsx";
 import { Backstage } from "./Backstage.tsx";
 import { MiniMap } from "./MiniMap.tsx";
@@ -42,13 +46,21 @@ const RELEASES = "https://github.com/buildershedd/electoralabomination/releases"
 
 // the two world governments are templates on the world map: one state (every seat drawn across
 // the whole world) or every country a state
-type Choice = Region | "custom" | "wgu" | "wgc";
-const CHOICES: Choice[] = [...REGIONS, "wgu", "wgc", "custom"];
+// Weekly Elections, which opens its own page, comes before the maps.
+type Choice = Region | "custom" | "wgu" | "wgc" | "weekly";
+const CHOICES: Choice[] = ["weekly", ...REGIONS, "wgu", "wgc", "custom"];
 /** what a menu lists: the maps, or the template elections by their keys */
 type Item = Choice | `e:${string}`;
-const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" : c);
-const mapName = (c: Choice) => (c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
-const mapNote = (c: Choice) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
+const regionFor = (c: Choice): Region => (c === "wgu" || c === "wgc" ? "world" : c === "weekly" ? "usa" : c);
+const mapName = (c: Choice) => (c === "weekly" ? t("wk.title") : c === "custom" ? t("menu.custom") : c === "wgu" ? t("gov.wu") : c === "wgc" ? t("gov.wc") : t(`region.${c}` as Key));
+/** the weekly card's US: the logo's colours from the west coast to the east, so that it reads as neither the
+ *  United States' own card nor a result */
+const COLUMN = new Map(STATES.map((s) => [s.abbr, s.col / 10]));
+const weeklyFill = (id: string) => {
+  const x = COLUMN.get(id);
+  return x === undefined ? undefined : x < 0.5 ? mix(ARCH.violet, ARCH.blue, x * 2) : mix(ARCH.red, ARCH.violet, x * 2 - 1);
+};
+const mapNote = (c: Exclude<Choice, "weekly">) => (c === "custom" ? t("menu.customD") : c === "wgu" ? t("gov.wu.d") : c === "wgc" ? t("gov.wc.d") : t(`region.${c}.d` as Key));
 
 type Layout = "ballot" | "cards" | "paper" | "glass" | "m365" | "adwaita" | "kde" | "material" | "holo" | "start16" | "nerv" | "terminal" | "wizard" | "aqua" | "backstage" | "aero" | "blueprint" | "contrast" | "show" | "air" | "charter" | "class" | "wiki" | "carbon";
 function layoutOf(id: string): Layout {
@@ -90,7 +102,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const layout = layoutOf(th.id);
   const feats = useWorldGeo();
   const [picking, setPicking] = useState(false);
-  const [sel, setSel] = useState<Item>("usa");
+  const [sel, setSel] = useState<Item>(CHOICES[0]);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [msg, setMsg] = useState<string | null>(null);
   // the office-style pages' panes: the maps, or the display choices
@@ -105,7 +117,18 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     if (e) return startElection(e);
     openMap(c as Choice);
   };
+  // what Weekly Elections has on now ("" until the server answers, and offline)
+  const [weekly, setWeekly] = useState("");
+  useEffect(() => {
+    let live = true;
+    getState().then((s) => live && setWeekly(phaseLine(s)), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
   const openMap = (c: Choice) => {
+    // (over the menu, which is there again when its page closes)
+    if (c === "weekly") return openWeekly();
     if (c === "custom") return setPicking(true);
     chooseRegion(regionFor(c));
     // a world government is the House drawn by its rule; any other map drops one
@@ -158,7 +181,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const items: Item[] = list === "elections" ? elections.map((e): Item => `e:${e.key}`) : CHOICES;
   const entryOf = (c: Item) => (c.startsWith("e:") ? elections.find((e) => `e:${e.key}` === c) : undefined);
   const nameOf = (c: Item) => entryOf(c)?.title ?? mapName(c as Choice);
-  const descOf = (c: Item) => entryOf(c)?.sub ?? mapNote(c as Choice);
+  const descOf = (c: Item) => entryOf(c)?.sub ?? (c === "weekly" ? weekly : mapNote(c as Exclude<Choice, "weekly">));
   const ask = t(list === "maps" ? "menu.choose" : "eg.button");
   const swap = (
     <div className="seg mm-swap" role="radiogroup" aria-label={t("ms.new")}>
@@ -171,7 +194,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
           onClick={() => {
             if (list === x) return;
             setList(x);
-            setSel(x === "maps" ? "usa" : `e:${electionEntries()[0].key}`);
+            setSel(x === "maps" ? CHOICES[0] : `e:${electionEntries()[0].key}`);
           }}
         >
           {t(x === "maps" ? "ms.maps" : "eg.button")}
@@ -187,7 +210,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
   const epic = (e: ElectionEntry, w: number, h: number) => <MiniMap region={e.region} places={e.places} feats={feats} fills={e.fills} {...page} w={w} h={h} />;
   const pic = (c: Item, o?: Parameters<typeof MiniMap>[0] extends infer P ? Partial<P> : never) => {
     const e = entryOf(c);
-    return e ? <MiniMap feats={feats} {...page} {...o} region={e.region} places={e.places} fills={e.fills} /> : <MiniMap region={regionFor(c as Choice)} feats={feats} {...page} {...o} />;
+    return e ? <MiniMap feats={feats} {...page} {...o} region={e.region} places={e.places} fills={e.fills} /> : <MiniMap region={regionFor(c as Choice)} feats={feats} {...page} {...o} {...(c === "weekly" ? { fills: weeklyFill } : {})} />;
   };
 
   // the keyboard: arrows move the choice, Enter takes it, a number picks one (the terminal's way, and everyone's)
@@ -273,11 +296,8 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
     );
 
   const shell = (body: ReactNode, extra = "") => (
-    <div className="mm-page">
-      <WeeklyStrip />
-      <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
-        {body}
-      </div>
+    <div className={`main-menu mm-l-${layout} ${extra}`} role="main" aria-label={t("menu.title")}>
+      {body}
     </div>
   );
   const choose = (c: Item) => () => setSel(c);
@@ -368,9 +388,9 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
         </>,
       );
 
-    // ── the newspapers: a front page; the world is the lead story ──
+    // ── the newspapers: a front page; the first on the list is the lead story ──
     case "paper": {
-      const lead: Item = list === "maps" ? "world" : items[0];
+      const lead: Item = items[0];
       const date = new Date().toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
       return shell(
         <>
@@ -467,7 +487,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
             </div>
             <p className="mm-s16-sugg">
               <span>{t("ms.suggested")}</span>
-              {CHOICES.slice(0, 6).map((c) => (
+              {CHOICES.slice(1, 7).map((c) => (
                 <button key={c} type="button" onClick={() => setQuery(nameOf(c))}>{nameOf(c)}</button>
               ))}
             </p>
@@ -568,7 +588,7 @@ export default function MainMenu({ onClose }: { onClose: () => void }) {
                 <h1>{greet}</h1>
                 <details className="mm-365-new" open>
                   <summary>{t("ms.new")}</summary>
-                  <div className="mm-365-row">{CHOICES.slice(0, 6).map(card)}</div>
+                  <div className="mm-365-row">{CHOICES.slice(0, 7).map(card)}</div>
                 </details>
                 <div className="mm-365-morerow">
                   <button type="button" className="mm-365-more" onClick={() => setPane("new")}>{t("ms.more")} <span aria-hidden="true">→</span></button>
